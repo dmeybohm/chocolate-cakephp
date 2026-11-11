@@ -167,22 +167,31 @@ which already says CakePHP 2 will get its own.
 - `getControllerSubclasses` adds, when `cake2Enabled`, the concrete subclasses of `\Controller`
   that are not `AppController`, a plugin's `{Plugin}AppController`, or the framework's own,
   such as `CakeErrorController`. The app's `PagesController` stays in.
-- Only classes in a `Controller` directory the app loads from count: the one directly under
-  `cake2AppDirectory`, and the one directly under a plugin directory, which is a child of the
-  app's `Plugin` directory, of the `plugins` directory beside the app, or a configured
-  CakePHP 2 plugin's path. Anything else is left out. `cakeTwoPluginName` alone is not enough:
-  it returns null for any file outside a plugin, and takes any directory named `Plugin` as a
-  plugin root, and the framework ships controllers in `lib/Cake/Test/test_app/Controller`,
-  `lib/Cake/Test/test_app/Plugin/TestPlugin/Controller` and
-  `lib/Cake/Console/Templates/skel/Controller` that would otherwise be offered as the app's
-  and as a `TestPlugin` plugin's.
-- `cakeTwoRouteControllerName(settings, phpClass)`: the plugin from `cakeTwoPluginName` on the
+- One location rule, `cakeTwoUnitOf(settings, file)`, says which CakePHP 2 unit a file belongs
+  to: the app, a named plugin, or none. It is anchored at the app root the way
+  [composer-json-app-root](composer-json-app-root.md) anchors every configured path, with no
+  matching by directory name alone:
+  - the app directory is `settings.configuredDirectory(cake2AppDirectory)`;
+  - a plugin is a child of the app directory's `Plugin` directory, a child of the `plugins`
+    directory beside the app directory, or a configured CakePHP 2 plugin's path resolved with
+    `settings.configuredDirectory`;
+  - a file belongs to the innermost of those directories it is under, and to none otherwise.
+
+  A child of the `plugins` directory that has a `src` directory is a CakePHP 3+ plugin and not
+  a unit here, since that directory is also where 3+ keeps its plugins.
+- A controller is a class whose file is directly in the `Controller` directory of a unit.
+  Anything else is left out, which covers the controllers the framework ships in
+  `lib/Cake/Test/test_app/Controller`, `lib/Cake/Test/test_app/Plugin/TestPlugin/Controller`
+  and `lib/Cake/Console/Templates/skel/Controller`. `cakeTwoPluginName` is not used for this:
+  it returns null for any file outside a plugin and takes any directory named `Plugin` as a
+  plugin root.
+- `cakeTwoRouteControllerName(settings, phpClass)`: the plugin from `cakeTwoUnitOf` on the
   class's file, no prefix, and the class name without `Controller`. Completion spells the
   `controller` key as `Inflector::underscore` of that name, `routed_things`, and the `plugin`
   key the same way, `debug_kit`.
 - Resolving a controller by name camelizes the key, so `routed_things` and `RoutedThings` both
   find `\RoutedThingsController`, then filters the classes of that name by plugin with
-  `cakeTwoPluginName`, since the FQN cannot tell an app controller from a plugin one of the
+  `cakeTwoUnitOf`, since the FQN cannot tell an app controller from a plugin one of the
   same name. A target with a plugin matches only that plugin's controllers and a target with
   none only the app's. Plugin names compare after camelizing.
 - A `Router::connect()` target with a `plugin` key and no `controller` key resolves to the
@@ -227,10 +236,14 @@ which already says CakePHP 2 will get its own.
   an action by name is case-insensitive.
 
 Which rules apply to an array is decided by the file it is written in, never mixed. With one
-version enabled it is that version's. With both enabled a file under `cake2AppDirectory` or a
-CakePHP 2 plugin directory gets the CakePHP 2 rules, the same location test
-`isCakeTwoController` in `ViewFileIndexService.kt` applies to a controller file, and any other
-file gets the 3+ rules, as today. The controller list follows from the rules, since CakePHP 2
+version enabled it is that version's. With both enabled a file in a CakePHP 2 unit, by step 2's
+`cakeTwoUnitOf`, gets the CakePHP 2 rules, and any other file gets the 3+ rules, as today.
+Discovery and this choice share the one rule, so a file whose controllers are offered as
+CakePHP 2 ones is always read by the CakePHP 2 rules. The existing `isCakeTwoController` in
+`ViewFileIndexService.kt` is not reused: it only classifies files under a `Controller`
+directory, matches the app directory by its trailing names, and knows a plugin in the
+`plugins` directory beside the app only when it is configured. Moving it onto the same rule
+is a separate change. The controller list follows from the rules, since CakePHP 2
 controllers descend from `\Controller` and 3+ ones from `\Cake\Controller\Controller`. The two
 versions read the same keys differently (`'plugin' => false`, the `prefix` key, the
 `controller` spelling), so a merged list would be half wrong in every file. Deciding from the
@@ -311,7 +324,12 @@ Cases, for completion and goto unless one is named:
 - Nothing offered for an unrelated method's array.
 - With both versions enabled, in the style of `BothVersionsLayoutNavigationTest`: a routes
   file under the CakePHP 2 app directory offers only the CakePHP 2 controllers, underscored,
-  while 3+ controllers exist in the project.
+  while 3+ controllers exist in the project. A controller and a view of an unconfigured
+  plugin in the `plugins` directory beside the app get the CakePHP 2 rules and offer that
+  plugin's controllers, and a 3+ plugin with a `src` directory in the same `plugins`
+  directory gets the 3+ rules.
+- A directory named like the app directory elsewhere in the project, `examples/app/Controller`,
+  contributes no controllers and its files get no CakePHP 2 rules.
 
 ## Out of scope
 
@@ -361,3 +379,12 @@ Two gaps from a review of the plan, both closed before implementation:
   inherited `$uses = array()` on `AppController` does not: the fixtures' `Form->create(null)`
   looked for a `Routed` model until the `Routed` and `Probed` controllers set
   `$uses = false`. The options array may also be the first and only argument.
+
+### Session #3
+
+A second review round found that step 2's discovery rule and step 3's choice of rules for a
+project with both versions enabled named different location tests, which could disagree about
+which files are CakePHP 2. Both now use one rule, `cakeTwoUnitOf`, anchored at the app root
+through `settings.configuredDirectory`. A plugin in the `plugins` directory beside the app is
+found without being configured, which `testRootPluginsDirectoryPluginRendersItsTemplate` in
+the assumption suite already pins as a place CakePHP 2 loads plugins from.
