@@ -211,6 +211,17 @@ which already says CakePHP 2 will get its own.
   with none it leaves out every method that starts with a listed prefix and `_`. Looking up
   an action by name is case-insensitive.
 
+Which rules apply to an array is decided by the file it is written in, never mixed. With one
+version enabled it is that version's. With both enabled a file under `cake2AppDirectory` or a
+CakePHP 2 plugin directory gets the CakePHP 2 rules, the same location test
+`isCakeTwoController` in `ViewFileIndexService.kt` applies to a controller file, and any other
+file gets the 3+ rules, as today. The controller list follows from the rules, since CakePHP 2
+controllers descend from `\Controller` and 3+ ones from `\Cake\Controller\Controller`. The two
+versions read the same keys differently (`'plugin' => false`, the `prefix` key, the
+`controller` spelling), so a merged list would be half wrong in every file. Deciding from the
+code instead, by what `Router::` resolves to or the enclosing class's ancestry, has no answer
+for a helper call in a view file and would need the location rule as a fallback anyway.
+
 How CakePHP 2 and 3+ share these functions, a `when` on the version at each call site or a small
 resolver interface with an implementation per version, is decided once step 2 shows how many
 functions differ.
@@ -280,12 +291,9 @@ Cases, for completion and goto unless one is named:
   with `false` as the model.
 - `Router::mapResources()` with a string, a `Plugin.name` and an array; `Router::redirect()`.
 - Nothing offered for an unrelated method's array.
-
-## Open questions
-
-- A project with both CakePHP 2 and 3+ enabled (`BothVersionsLayoutNavigationTest` covers one
-  for layouts): offer both sets of controllers, or pick one per file by its location under
-  `cake2AppDirectory`?
+- With both versions enabled, in the style of `BothVersionsLayoutNavigationTest`: a routes
+  file under the CakePHP 2 app directory offers only the CakePHP 2 controllers, underscored,
+  while 3+ controllers exist in the project.
 
 ## Out of scope
 
