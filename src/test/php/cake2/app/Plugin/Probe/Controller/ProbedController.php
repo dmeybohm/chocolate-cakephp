@@ -10,6 +10,8 @@ class ProbedController extends ProbeAppController {
 
 	public $helpers = array('Html', 'Form');
 
+	public $uses = false;
+
 	public function index() {
 		$this->autoRender = false;
 		return 'probe:ProbedController::index';

@@ -167,6 +167,15 @@ which already says CakePHP 2 will get its own.
 - `getControllerSubclasses` adds, when `cake2Enabled`, the concrete subclasses of `\Controller`
   that are not `AppController`, a plugin's `{Plugin}AppController`, or the framework's own,
   such as `CakeErrorController`. The app's `PagesController` stays in.
+- Only classes in a `Controller` directory the app loads from count: the one directly under
+  `cake2AppDirectory`, and the one directly under a plugin directory, which is a child of the
+  app's `Plugin` directory, of the `plugins` directory beside the app, or a configured
+  CakePHP 2 plugin's path. Anything else is left out. `cakeTwoPluginName` alone is not enough:
+  it returns null for any file outside a plugin, and takes any directory named `Plugin` as a
+  plugin root, and the framework ships controllers in `lib/Cake/Test/test_app/Controller`,
+  `lib/Cake/Test/test_app/Plugin/TestPlugin/Controller` and
+  `lib/Cake/Console/Templates/skel/Controller` that would otherwise be offered as the app's
+  and as a `TestPlugin` plugin's.
 - `cakeTwoRouteControllerName(settings, phpClass)`: the plugin from `cakeTwoPluginName` on the
   class's file, no prefix, and the class name without `Controller`. Completion spells the
   `controller` key as `Inflector::underscore` of that name, `routed_things`, and the `plugin`
@@ -201,10 +210,16 @@ which already says CakePHP 2 will get its own.
   an explicit none like `null`; a missing `action` key copies the candidate's action only
   when the `controller` key is absent or equals the candidate's underscored name exactly; and
   an `action` key written with the resolved prefix, `admin_edit`, is the action `edit`.
-- The `url` option of `Form->create()` resolves in the same candidates, except that a missing
-  `controller` key comes from the first argument when it is a string literal: the model name
-  without its `Plugin.` part, pluralized and underscored. With `false`, `null` or no
-  first argument it comes from the candidate, and with a non-literal argument it is unknown.
+- The `url` option of `Form->create()` resolves in the same candidates, except for a missing
+  `controller` key, which comes from the call's model: its name without a `Plugin.` part,
+  pluralized and underscored. The plugin still comes from the candidate, not the model's
+  plugin part. The model is the first argument when it is a string literal. With `false` there
+  is none and the controller is the candidate's. With `null`, no arguments, or the options
+  array as the only argument, it is the candidate controller's first model: the first entry
+  of a literal `$uses` array on the class, none for `$uses = false`, and with no `$uses`
+  property of its own the default model, the controller's name singularized. A non-literal
+  model argument or `$uses` leaves the controller unknown; that is a choice for the plugin,
+  not something the runtime can be asked.
 - `routeActions` gains a CakePHP 2 form: public non-static methods, inherited ones included,
   excluding those `\Controller` and its parent `\CakeObject` declare and names starting with
   `_`. With a known prefix it lists only the `{prefix}_` methods with the prefix stripped;
@@ -235,7 +250,8 @@ functions differ.
 - `$this->Html->url()` with the target first, alongside `Html->link()`, and
   `$this->Form->postButton()` with the target second, alongside `Form->postLink()`.
 - The `url` option of `Form->create()` is its own kind of position, so step 3 can read the
-  model argument of the call.
+  model argument of the call. The options array is the second argument, or the first when it
+  is the only one.
 - The keys recognized in a target array are `controller`, `action` and `plugin` everywhere,
   and `prefix` in `Router::connect()` only. The `'{prefix}' => true` flags have no string to
   complete.
@@ -267,7 +283,8 @@ test for the CakePHP 2 naming and action rules if they end up in their own funct
 Fixtures under `src/test/fixtures/cake2`: a second app controller with `admin_` actions, a
 two-word controller, a plugin controller with the same short name as an app one, a
 `core.php` with `Routing.prefixes`, and view files for a plain and an `admin_` action. Each
-completion test keeps at least two candidates in play so the popup appears.
+completion test keeps at least two candidates in play so the popup appears. A controller under a directory the app
+does not load from, as the framework's `test_app` is, checks that it is not offered.
 
 Cases, for completion and goto unless one is named:
 
@@ -288,7 +305,8 @@ Cases, for completion and goto unless one is named:
   file, an `admin_` view file and a plugin view.
 - `Form->create('Movie', array('url' => array('action' => ...)))` offers the actions of
   `MoviesController` from another controller's view, and those of the rendering controller
-  with `false` as the model.
+  with `false` as the model. With no model it offers those of the controller of the
+  rendering controller's first `$uses` model.
 - `Router::mapResources()` with a string, a `Plugin.name` and an array; `Router::redirect()`.
 - Nothing offered for an unrelated method's array.
 - With both versions enabled, in the style of `BothVersionsLayoutNavigationTest`: a routes
@@ -326,3 +344,20 @@ Every assumption in step 1 held except one:
 Steps 2 to 6 were then rewritten for these results: the underscored spelling, the two prefix
 forms and where each applies, the prefix list, the URL array rules that differ from 3+, the
 `Form->create()` model default and the `Router::mapResources()` forms.
+
+### Session #2
+
+Two gaps from a review of the plan, both closed before implementation:
+
+- Controller discovery was by class name and `cakeTwoPluginName` alone, which would have
+  offered the controllers the framework ships under `lib/Cake/Test/test_app` and
+  `lib/Cake/Console/Templates/skel`. Step 2 now restricts candidates to the `Controller`
+  directories the app loads from.
+- Step 3 described `Form->create()` with a `Plugin.Model` name, `null`, no model and a
+  non-literal model without tests. Four more tests (65 in `RouteTargetTest`, 113 in the suite,
+  all passing) pinned them, and corrected the plan for `null` and no model: the controller is
+  not the request's but that of the controller's first model, from `$uses` or the default
+  model. Only `$uses = false` or a `false` model argument gives the request's controller. An
+  inherited `$uses = array()` on `AppController` does not: the fixtures' `Form->create(null)`
+  looked for a `Routed` model until the `Routed` and `Probed` controllers set
+  `$uses = false`. The options array may also be the first and only argument.

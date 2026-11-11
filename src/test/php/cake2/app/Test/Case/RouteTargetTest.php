@@ -331,6 +331,29 @@ class RouteTargetTest extends CakeTestCase {
 		$this->assertContains('action="/widgets/other"', $links['createModel']);
 	}
 
+	public function testFormCreateWithAPluginModelTakesTheControllerFromTheModelNameAlone() {
+		$links = $this->linksBuiltIn('/routed/links', array('action' => 'other'));
+		$this->assertContains('action="/trinkets/other"', $links['createPluginModel']);
+	}
+
+	public function testFormCreateWithNoModelTakesTheRequestControllerWhenTheControllerUsesNoModel() {
+		$links = $this->linksBuiltIn('/routed/links', array('action' => 'other'));
+		$this->assertContains('action="/routed/other"', $links['createNull']);
+		$this->assertContains('action="/routed/other"', $links['createOptionsOnly']);
+	}
+
+	public function testFormCreateWithNoModelTakesTheControllerFromTheFirstModelTheControllerUses() {
+		$links = $this->linksBuiltIn('/forms/links', array('action' => 'other'));
+		$this->assertContains('action="/gadgets/other"', $links['createNull']);
+		$this->assertContains('action="/gadgets/other"', $links['createOptionsOnly']);
+	}
+
+	public function testFormCreateWithNoModelTakesTheControllerFromTheDefaultModel() {
+		$links = $this->linksBuiltIn('/sprocket/links', array('action' => 'other'));
+		$this->assertContains('action="/sprockets/other"', $links['createNull']);
+		$this->assertContains('action="/sprocket/other"', $links['create']);
+	}
+
 	public function testControllerRedirectBuildsUrlsLikeRouterUrl() {
 		$this->urlBuiltIn('/routed/redirecting', array('action' => 'other'));
 		$headers = $this->response->header();

@@ -306,6 +306,10 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | Helpers in a template rendered by a plugin controller keep the request's plugin | `testHelpersInPluginTemplateKeepTheRequestPlugin` |
 | `Form->create('Gadget', ...)` fills a missing `controller` key from the model name, `gadgets`, not the request | `testFormCreateWithAModelTakesTheControllerFromTheModelName` |
 | `Form->create('Gadget', ...)` keeps an explicit `controller` key | `testFormCreateWithAModelKeepsAnExplicitControllerKey` |
+| `Form->create('Probe.Trinket', ...)` takes the controller from the model name alone, `trinkets`, and the plugin from the request | `testFormCreateWithAPluginModelTakesTheControllerFromTheModelNameAlone` |
+| `Form->create()` with `null` or only an options array, in a controller with `$uses = false`, takes the request's controller | `testFormCreateWithNoModelTakesTheRequestControllerWhenTheControllerUsesNoModel` |
+| With no model argument, the controller comes from the first model in the controller's `$uses` | `testFormCreateWithNoModelTakesTheControllerFromTheFirstModelTheControllerUses` |
+| With no model argument and no `$uses` property, it comes from the controller's default model: `SprocketController` builds `/sprockets/...`, where a `false` model builds `/sprocket/...` | `testFormCreateWithNoModelTakesTheControllerFromTheDefaultModel` |
 | `Controller::redirect()` builds a target array like `Router::url()` | `testControllerRedirectBuildsUrlsLikeRouterUrl` |
 | `Router::redirect()` connects a `RedirectRoute` whose target has no request defaults, so no `action` key is `index` | `testRouterRedirectTargetHasNoRequestDefaults` |
 | `Router::mapResources()` takes the underscored controller name | `testMapResourcesNameIsTheUnderscoredController` |

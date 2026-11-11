@@ -8,6 +8,8 @@ App::uses('RoutedBaseController', 'Controller');
  */
 class RoutedController extends RoutedBaseController {
 
+	public $uses = false;
+
 	public function index() {
 		return $this->_report(__FUNCTION__);
 	}
