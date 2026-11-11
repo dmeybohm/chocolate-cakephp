@@ -25,26 +25,33 @@ What is there today (`cake/CakeRoutes.kt`, `routing/RouteTarget*.kt`):
 
 ## How CakePHP 2 resolves a route target
 
-To be pinned by a CakePHP 2 `RouteTargetTest` before the plan settles (step 1). The list below
-is from the previous feature log and a reading of the 2.10.24 sources (`Router`, `Dispatcher`,
-`Controller`, `CakeRoute`, `FormHelper`); each item is an assumption until a test says
-otherwise.
+Pinned by the CakePHP 2 `RouteTargetTest` in `src/test/php/cake2` on 2.10.24 (see the CakePHP 2
+table in `src/test/php/README.md`). Session #1 below lists what the tests added to the first
+reading of the sources.
 
 - Routes are connected with the static `Router::connect('/path', array(...))` in
   `app/Config/routes.php`. There is no route builder and no `scope()`, `prefix()` or
   `plugin()` closure, so there is no enclosing scope to walk.
 - `controller` is conventionally underscored, `'controller' => 'blog_posts'`, and the
-  `Dispatcher` camelizes it to `BlogPostsController`. Whether the CamelCase spelling
-  `'BlogPosts'` dispatches and builds the same URL needs a test.
+  `Dispatcher` camelizes it to `BlogPostsController`. The CamelCase spelling `'BlogPosts'`
+  dispatches too, but a URL array writes the key into the URL as given, `/BlogPosts/...`, and
+  compares it as written with the request's controller.
 - `plugin` is underscored too, `'plugin' => 'debug_kit'`, camelized to the `DebugKit` plugin.
-  `'plugin' => null` (and `false`?) targets the app.
+  `'DebugKit'` dispatches from `Router::connect()`, but in a URL array it builds
+  `/DebugKit/...`, which the default routes do not parse back to the plugin. `'plugin' => null`
+  and `false` both target the app, in a route and in a URL array. A `plugin` key with no
+  `controller` key in `Router::connect()` names the controller of the plugin's own name. A
+  `plugin` key never reaches an app controller, nor a target without one a plugin controller.
 - There is no prefix namespace. `Routing.prefixes` in `core.php` lists the prefixes, and a
   target selects one with `'admin' => true` or `'prefix' => 'admin'`. The action method is the
   prefix, `_` and the action: `'action' => 'index'` with `'admin' => true` runs `admin_index()`.
   A prefixed method requested without its prefix is a private action, so `admin_index` is not
-  an action of an unprefixed route.
-- `action` is a public method of the controller that `Controller` does not declare and whose
-  name does not start with `_`. Whether 2.x matches it case-insensitively needs a test.
+  an action of an unprefixed route, and a prefixed route never reaches an unprefixed method.
+  A `prefix` key in `Router::connect()` naming a prefix that is not configured registers it;
+  a `'{name}' => true` flag for one does not.
+- `action` is a public method of the controller, inherited ones from the app's base classes
+  included, that `Controller` and `CakeObject` do not declare and whose name does not start
+  with `_`. It is matched case-insensitively.
 - Controllers are global classes: the app's `PostsController extends AppController`, and a
   plugin's `PostsController extends DebugKitAppController` in
   `app/Plugin/DebugKit/Controller/`. A plugin is told apart by the file's location, not the
@@ -54,7 +61,9 @@ otherwise.
   key left out is filled from the current request: the controller, the plugin, and the prefix
   unless the array sets it to `false`; the action is the request's when the controller is,
   and `index` otherwise. A URL array selects a prefix with `'admin' => true`; the `prefix`
-  key is only read by `Router::connect()`.
+  key is only read by `Router::connect()`, and a request routed by the `prefix` key alone
+  does not pass its prefix on to the URLs built in it. `'action' => 'admin_edit'` builds the
+  same URL as `'edit'` when the prefix is set or inherited.
 - `$this->Form->create($model, array('url' => ...))` fills a missing `controller` key from
   the model name rather than the request.
 - `Router::redirect('/from', array(...))` takes a target as its second argument, and
@@ -237,3 +246,46 @@ offered for an unrelated method's array.
 - `requestAction()` URLs, which take the same array but are rare and deprecated in 2.x.
 - Inspections flagging an unknown controller or action.
 - URL strings (`'/posts/view/1'`).
+
+## Implementation Progress
+
+### Session #1
+
+Wrote `RouteTargetTest` for CakePHP 2 (61 tests, all passing on 2.10.24) with `Routed`,
+`RoutedThings` and `Twins` controllers in the app, `Probed`, `Probe` and `Twins` controllers in
+the Probe plugin, a `Gadget` model, and `/rt` routes in `app/Config/routes.php` ahead of the
+defaults. The tests dispatch through the real `Dispatcher` rather than `ControllerTestCase`,
+whose mock generation loads the controller class by its own rule. The four tests about which
+file a class name loads from run in separate processes, since the classes are global. The
+catalogue rows are in the CakePHP 2 table of `src/test/php/README.md`.
+
+Every assumption in step 1 held except one:
+
+- A CamelCase `plugin` key in a URL array does match the default plugin routes and builds
+  `/Probe/probed/other`. That URL does not parse back to the plugin, so the underscored
+  spelling is still the only one to offer.
+
+`TemplateResolutionTest::testRoutingPrefixResolvesToPrefixTemplate` already pins that an
+`admin_index` action renders `admin_index.ctp`, so no test was added for it.
+
+What this settles for the steps that follow, which still read as first planned:
+
+- Completion offers the underscored spelling for `controller` and `plugin`. Navigation from a
+  `Router::connect()` target may resolve the CamelCase spelling too, since it dispatches.
+- The `prefix` key is completed and resolved in `Router::connect()` only. In a URL array the
+  prefix comes from a `'{prefix}' => true` flag, and `false` or `null` there is an explicit
+  none.
+- The prefix list is `Routing.prefixes` plus every `prefix` key value in a `Router::connect()`
+  call.
+- A view file or controller method gives its candidates a prefix only as an `admin_`-style
+  name; whether the request carries the flag depends on the route, which is not known, so a
+  prefixed candidate is treated as carrying it, as the default routes do.
+- In a URL array `'plugin' => false` is an explicit none, unlike 3+, and a missing `action`
+  key compares the `controller` key with the request's controller as written.
+- An `action` key resolves case-insensitively, and with a prefix set or inherited in a URL
+  array it resolves with or without the prefix written.
+- The `url` option of `Form->create()` is a URL array whose missing `controller` key comes
+  from the model name when the first argument is one, and from the request when it is
+  `false` or `null`.
+- `Router::mapResources()` is a `Resources` position for a string or each string of an array,
+  with an optional `Plugin.` part.

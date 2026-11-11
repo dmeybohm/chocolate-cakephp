@@ -190,7 +190,7 @@ Relied on by view helper resolution. Controller-side helpers on CakePHP 2 work d
 
 Relied on by route target completion and navigation: the `controller`, `action`, `prefix` and
 `plugin` keys of a route target array, in the route builder and in URL building. CakePHP 2 routes
-differently and will get its own table, so "Same" here means 3, 4 and 5. The app's routes use
+differently and has its own table below, so "Same" here means 3, 4 and 5. The app's routes use
 `DashedRoute`, as the application skeleton does; "plain route" means the base `Route` class.
 
 | Behavior | Test method | Versions |
@@ -244,6 +244,74 @@ differently and will get its own table, so "Same" here means 3, 4 and 5. The app
 | Helpers in a template rendered by a plugin controller keep the request's plugin | `testHelpersInPluginTemplateKeepTheRequestPlugin` | Same |
 | Helpers in a template rendered by a prefixed controller keep the request's prefix | `testHelpersInPrefixedTemplateKeepTheRequestPrefix` | Same |
 | A URL built in a cell's template takes the calling request's plugin and controller, not the cell's | `testUrlInCellTemplateTakesTheCallingRequest` | Same |
+
+#### CakePHP 2
+
+CakePHP 2 has no route builder: routes are connected with the static `Router::connect()`, the
+controllers are global classes, and a prefix selects an `admin_` method rather than a namespace.
+`Routing.prefixes` is `admin` in the suite's app.
+
+| Behavior | Test method |
+|---|---|
+| An underscored `controller` key dispatches to the camelized class: `routed_things` is `RoutedThingsController` | `testUnderscoredControllerKeyDispatchesToTheCamelizedClass` |
+| A CamelCase `controller` key dispatches to the same class | `testCamelCaseControllerKeyDispatchesToo` |
+| An underscored `plugin` key selects the plugin's controllers | `testUnderscoredPluginKeySelectsThePlugin` |
+| A CamelCase `plugin` key selects the plugin too | `testCamelCasePluginKeySelectsThePluginToo` |
+| `'plugin' => null` targets the app | `testNullPluginKeyTargetsTheApp` |
+| `'plugin' => false` targets the app | `testFalsePluginKeyTargetsTheApp` |
+| A `plugin` key with no `controller` key names the controller of the plugin's own name | `testPluginKeyWithoutControllerKeyNamesThePluginsOwnController` |
+| A `plugin` key does not reach a controller only the app has: `MissingControllerException` | `testPluginKeyDoesNotReachAnAppController` |
+| A target with no `plugin` key does not reach a controller only a plugin has: `MissingControllerException` | `testNoPluginKeyDoesNotReachAPluginController` |
+| With an app and a plugin controller of the same class name, the `plugin` key picks which file loads | `testNoPluginKeyPicksTheAppControllerOfASharedClassName`, `testPluginKeyPicksThePluginControllerOfASharedClassName` |
+| The `action` key is the method name | `testActionKeyIsTheMethodName` |
+| An `action` key in the wrong case dispatches to the method | `testActionKeyIsCaseInsensitive` |
+| An underscored method whose first word is not a prefix, `view_all`, is an action | `testUnderscoredMethodIsAnAction` |
+| A public method of the app's own base controller is an action | `testInheritedActionDispatches` |
+| A method of `Controller` is not an action: `PrivateActionException` | `testBaseControllerMethodIsNotAnAction` |
+| A method of `CakeObject`, such as `requestAction`, is not an action | `testCakeObjectMethodIsNotAnAction` |
+| A protected method is not an action | `testProtectedMethodIsNotAnAction` |
+| A public method starting with `_` is not an action | `testUnderscorePrefixedMethodIsNotAnAction` |
+| `'action' => 'admin_index'` without the prefix is a private action | `testPrefixedMethodIsNotAnActionWithoutThePrefix` |
+| A prefixed route does not reach an unprefixed method: `MissingActionException` | `testPrefixedRouteDoesNotReachAnUnprefixedMethod` |
+| `'admin' => true` runs `admin_` + the action | `testPrefixFlagRunsThePrefixedMethod` |
+| `'prefix' => 'admin'` runs `admin_` + the action | `testPrefixKeyRunsThePrefixedMethod` |
+| A `prefix` key naming a prefix not in `Routing.prefixes` registers it and runs its method | `testPrefixKeyRegistersAnUnconfiguredPrefix` |
+| A `'{name}' => true` flag for a name not in `Routing.prefixes` is not a prefix | `testFlagOfAnUnconfiguredPrefixIsNotAPrefix` |
+| A request routed by the prefix flag has `action` `admin_x`, `prefix` `admin` and `admin` `true` | `testPrefixFlagRequestHasThePrefixedActionAndBothPrefixParams` |
+| A request routed by the `prefix` key alone has no `admin` param | `testPrefixKeyRequestHasNoPrefixFlagParam` |
+| `Router::url()` with `controller` and `action` keys builds the route's URL | `testUrlControllerAndActionKeysBuildTheUrl` |
+| `Router::url()` with only an `action` key keeps the request's controller | `testUrlActionOnlyKeepsTheRequestController` |
+| `Router::url()` with no `action` key copies the request's action when the `controller` key is the request's controller | `testUrlNoActionKeyCopiesTheRequestActionForTheSameController` |
+| `Router::url()` with no `action` key defaults to `index` for another controller | `testUrlNoActionKeyDefaultsToIndexForAnotherController` |
+| That comparison is on the key as written: `Routed` in a request to `routed` is another controller | `testUrlNoActionKeyComparesTheControllerKeyAsWritten` |
+| `Router::url()` with no `action` key copies the request's action for the same controller name in another plugin | `testUrlNoActionKeyCopiesTheRequestActionAcrossPlugins` |
+| The `controller` key is written into the URL as given: `Routed` builds `/Routed/other` | `testUrlControllerKeyIsWrittenIntoTheUrlAsGiven` |
+| `'admin' => true` in a URL array selects the prefix | `testUrlPrefixFlagSelectsThePrefix` |
+| `'prefix' => 'admin'` in a URL array does not: it becomes a named parameter | `testUrlPrefixKeyDoesNotSelectThePrefix` |
+| `Router::url()` keeps the request's prefix | `testUrlKeepsTheRequestPrefix` |
+| `'admin' => false` drops the request's prefix | `testUrlFalsePrefixFlagDropsTheRequestPrefix` |
+| `'admin' => null` drops the request's prefix | `testUrlNullPrefixFlagDropsTheRequestPrefix` |
+| The prefix of a request routed by the `prefix` key alone is not kept | `testUrlDoesNotKeepThePrefixOfARequestRoutedByPrefixKeyAlone` |
+| `'action' => 'admin_edit'` builds the same URL as `'edit'` when the prefix is set or inherited | `testUrlPrefixedActionKeyIsStrippedWhenThePrefixIsSet`, `testUrlPrefixedActionKeyIsStrippedWhenThePrefixIsInherited` |
+| With no `action` key in a prefixed request, the action copied is the request's without its prefix | `testUrlNoActionKeyCopiesTheRequestActionWithoutItsPrefix` |
+| With `'admin' => false` as well, the action copied keeps the prefix: `/routed/admin_url` | `testUrlNoActionKeyWithFalsePrefixFlagCopiesThePrefixedAction` |
+| `Router::url()` keeps the request's plugin | `testUrlKeepsTheRequestPlugin` |
+| `'plugin' => null` drops the request's plugin | `testUrlNullPluginKeyDropsTheRequestPlugin` |
+| `'plugin' => false` drops the request's plugin, unlike 3, 4 and 5 | `testUrlFalsePluginKeyDropsTheRequestPlugin` |
+| A `plugin` key selects the plugin's routes | `testUrlPluginKeySelectsThePlugin` |
+| A CamelCase `plugin` key is written into the URL as given: `/Probe/probed/other` | `testUrlCamelCasePluginKeyIsWrittenIntoTheUrlAsGiven` |
+| That URL does not parse back to the plugin: the default routes match only the underscored plugin name | `testUrlWithACamelCasePluginDoesNotParseBackToThePlugin` |
+| `Html->url()`, `Html->link()`, `Form->postLink()`, `Form->postButton()` and `Form->create(false, ...)`'s `url` option build a target array like `Router::url()` | `testHelpersBuildUrlsLikeRouterUrl` |
+| Helpers in a template rendered by a prefixed action keep the request's prefix | `testHelpersInPrefixedTemplateKeepTheRequestPrefix` |
+| Helpers in a template rendered by a plugin controller keep the request's plugin | `testHelpersInPluginTemplateKeepTheRequestPlugin` |
+| `Form->create('Gadget', ...)` fills a missing `controller` key from the model name, `gadgets`, not the request | `testFormCreateWithAModelTakesTheControllerFromTheModelName` |
+| `Form->create('Gadget', ...)` keeps an explicit `controller` key | `testFormCreateWithAModelKeepsAnExplicitControllerKey` |
+| `Controller::redirect()` builds a target array like `Router::url()` | `testControllerRedirectBuildsUrlsLikeRouterUrl` |
+| `Router::redirect()` connects a `RedirectRoute` whose target has no request defaults, so no `action` key is `index` | `testRouterRedirectTargetHasNoRequestDefaults` |
+| `Router::mapResources()` takes the underscored controller name | `testMapResourcesNameIsTheUnderscoredController` |
+| `Router::mapResources()` underscores a CamelCase name | `testMapResourcesUnderscoresACamelCaseName` |
+| `Router::mapResources()` takes a `Plugin.name` | `testMapResourcesTakesAPluginPrefixedName` |
+| `Router::mapResources()` takes an array of names | `testMapResourcesTakesAnArrayOfNames` |
 
 ### `TableLocatorTest`
 
