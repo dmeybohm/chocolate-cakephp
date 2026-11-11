@@ -178,7 +178,9 @@ which already says CakePHP 2 will get its own.
   - a file belongs to the innermost of those directories it is under, and to none otherwise.
 
   A child of the `plugins` directory that has a `src` directory is a CakePHP 3+ plugin and not
-  a unit here, since that directory is also where 3+ keeps its plugins.
+  a unit here, since that directory is also where 3+ keeps its plugins. That only applies to
+  a plugin found by its location: a directory configured as a CakePHP 2 plugin is one, with
+  or without a `src` directory.
 - A controller is a class whose file is directly in the `Controller` directory of a unit.
   Anything else is left out, which covers the controllers the framework ships in
   `lib/Cake/Test/test_app/Controller`, `lib/Cake/Test/test_app/Plugin/TestPlugin/Controller`
@@ -327,7 +329,8 @@ Cases, for completion and goto unless one is named:
   while 3+ controllers exist in the project. A controller and a view of an unconfigured
   plugin in the `plugins` directory beside the app get the CakePHP 2 rules and offer that
   plugin's controllers, and a 3+ plugin with a `src` directory in the same `plugins`
-  directory gets the 3+ rules.
+  directory gets the 3+ rules. A plugin there that has a `src` directory and is configured
+  as a CakePHP 2 plugin gets the CakePHP 2 rules.
 - A directory named like the app directory elsewhere in the project, `examples/app/Controller`,
   contributes no controllers and its files get no CakePHP 2 rules.
 
@@ -388,3 +391,6 @@ which files are CakePHP 2. Both now use one rule, `cakeTwoUnitOf`, anchored at t
 through `settings.configuredDirectory`. A plugin in the `plugins` directory beside the app is
 found without being configured, which `testRootPluginsDirectoryPluginRendersItsTemplate` in
 the assumption suite already pins as a place CakePHP 2 loads plugins from.
+
+A third round asked that the `src` check not override a setting, so a configured CakePHP 2
+plugin is a unit whatever it contains, with a test for it in step 6.
