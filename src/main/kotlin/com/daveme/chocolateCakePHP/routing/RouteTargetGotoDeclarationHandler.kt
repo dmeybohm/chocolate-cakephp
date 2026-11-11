@@ -14,6 +14,7 @@ import com.daveme.chocolateCakePHP.cake.routeScopeOf
 import com.daveme.chocolateCakePHP.cake.routeTargetControllers
 import com.daveme.chocolateCakePHP.cake.routeTargetFromArray
 import com.daveme.chocolateCakePHP.cake.routeTargetFromString
+import com.daveme.chocolateCakePHP.cake.usesCakeTwoRouteRules
 import com.daveme.chocolateCakePHP.getControllerSubclasses
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
@@ -40,11 +41,15 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val settings = Settings.getInstance(project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cake2Enabled && !settings.cake3Enabled) {
             return PsiElement.EMPTY_ARRAY
         }
         val literal = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val position = routeTargetPositionOf(literal) ?: return PsiElement.EMPTY_ARRAY
+        val cakeTwo = usesCakeTwoRouteRules(settings, literal.containingFile?.virtualFile)
+        val position = routeTargetPositionOf(literal, cakeTwo) ?: return PsiElement.EMPTY_ARRAY
+        if (cakeTwo) {
+            return CakeTwoRouteTargets(project, settings).gotoTargets(position, literal).distinct().toTypedArray()
+        }
         val phpIndex = PhpIndex.getInstance(project)
 
         val targets: List<PsiElement> = when (position) {

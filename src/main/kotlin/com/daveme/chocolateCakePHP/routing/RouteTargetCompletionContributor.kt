@@ -17,6 +17,7 @@ import com.daveme.chocolateCakePHP.cake.routeScopeOf
 import com.daveme.chocolateCakePHP.cake.routeTargetControllers
 import com.daveme.chocolateCakePHP.cake.routeTargetFromArray
 import com.daveme.chocolateCakePHP.cake.routeTargetFromString
+import com.daveme.chocolateCakePHP.cake.usesCakeTwoRouteRules
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.getControllerSubclasses
 import com.intellij.codeInsight.completion.CompletionContributor
@@ -59,10 +60,11 @@ class RouteTargetCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            if (!settings.cake3Enabled) {
+            if (!settings.cake2Enabled && !settings.cake3Enabled) {
                 return
             }
-            val position = routeTargetPositionOf(literal) ?: return
+            val cakeTwo = usesCakeTwoRouteRules(settings, literal.containingFile?.originalFile?.virtualFile)
+            val position = routeTargetPositionOf(literal, cakeTwo) ?: return
 
             // Target strings contain `.`, `/` and `::`, so match against all of the typed text:
             val valueRange = literal.valueRange
@@ -70,6 +72,10 @@ class RouteTargetCompletionContributor : CompletionContributor() {
                 .coerceIn(valueRange.startOffset, valueRange.endOffset)
             val typed = literal.text.substring(valueRange.startOffset, caretInLiteral)
             val resultSet = completionResultSet.withPrefixMatcher(typed)
+            if (cakeTwo) {
+                CakeTwoRouteTargets(project, settings).complete(position, resultSet)
+                return
+            }
             val completion = Completion(project, settings, resultSet)
 
             when (position) {

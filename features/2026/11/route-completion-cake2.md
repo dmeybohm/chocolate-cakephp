@@ -394,3 +394,34 @@ the assumption suite already pins as a place CakePHP 2 loads plugins from.
 
 A third round asked that the `src` check not override a setting, so a configured CakePHP 2
 plugin is a unit whatever it contains, with a test for it in step 6.
+
+### Session #4
+
+Implemented steps 2 to 6.
+
+- How the versions share the code: most functions differ, so CakePHP 2 has its own,
+  `cake/CakeTwoRoutes.kt` for the model and `routing/CakeTwoRouteTargets.kt` for completion and
+  navigation. The contributor and handler decide the rules once per file with
+  `usesCakeTwoRouteRules` and hand a CakePHP 2 file to `CakeTwoRouteTargets`; the 3+ path is
+  unchanged. Only the `RouteTarget`, `ResolvedRouteTarget`, `RouteContextController` and
+  `RouteControllerName` types are shared.
+- `routeTargetPositionOf` takes the rules as a parameter, defaulting to the file's. Under the
+  CakePHP 2 rules it skips the `Controller::action` string and `resources()`, reads the `prefix`
+  key in `Router::connect()` only, and adds `Router::mapResources()`, `Html->url()`,
+  `Form->postButton()` and a `Form->create()` given only its options. Those calls are not
+  recognized under the 3+ rules; `Form->postButton()` exists on 3+ too and could be added there
+  separately.
+- The `url` option of `Form->create()` keeps the `URL_BUILDER` kind rather than getting its own,
+  since the 3+ tests and code switch on the kind; the CakePHP 2 code recognizes it by the call
+  name `create`, which only `Form->create()` reaches as a URL builder.
+- The prefix list reads `Configure::write('Routing.prefixes', ...)` in the app's
+  `Config/core.php` and the `prefix` keys of `Router::connect()` calls in each unit's
+  `Config/routes.php`, not every file in the project.
+- Controller completion shows `Plugin.ClassName` as the type text for a plugin's controller.
+- `getControllerSubclasses` adds the CakePHP 2 controllers; the 3+ code still filters them out
+  through `routeControllerNameFromClass`, which needs a namespace.
+- No separate model test: the naming and action rules are covered through
+  `cake2/RouteTargetCompletionTest` (30 tests) and `cake2/RouteTargetGotoDeclarationTest` (17).
+  `cake2/BothVersionsRouteTargetTest` (6) covers the choice of rules with both versions enabled.
+  New fixtures: `ArticlesController` with `admin_` actions, `BlogPostsController`, the `Probe`
+  plugin with its own `ArticlesController`, `Config/core.php`, `Config/routes.php` and views.
