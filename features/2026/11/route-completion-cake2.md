@@ -26,8 +26,9 @@ What is there today (`cake/CakeRoutes.kt`, `routing/RouteTarget*.kt`):
 ## How CakePHP 2 resolves a route target
 
 To be pinned by a CakePHP 2 `RouteTargetTest` before the plan settles (step 1). The list below
-is from the previous feature log and a reading of the 2.x sources; each item is an assumption
-until a test says otherwise.
+is from the previous feature log and a reading of the 2.10.24 sources (`Router`, `Dispatcher`,
+`Controller`, `CakeRoute`, `FormHelper`); each item is an assumption until a test says
+otherwise.
 
 - Routes are connected with the static `Router::connect('/path', array(...))` in
   `app/Config/routes.php`. There is no route builder and no `scope()`, `prefix()` or
@@ -49,12 +50,16 @@ until a test says otherwise.
   `app/Plugin/DebugKit/Controller/`. A plugin is told apart by the file's location, not the
   class name, so an app and a plugin controller may share a name.
 - `Router::url()`, `$this->Html->link()`, `$this->Html->url()`, `$this->Form->postLink()`,
-  `$this->Form->create($model, array('url' => ...))` and a controller's `$this->redirect()`
-  take the same array. A key left out is filled from the current request: the controller,
-  the plugin, and the prefix unless the array sets it to `false`; the action is the request's
-  when the controller is, and `index` otherwise.
+  `$this->Form->postButton()` and a controller's `$this->redirect()` take the same array. A
+  key left out is filled from the current request: the controller, the plugin, and the prefix
+  unless the array sets it to `false`; the action is the request's when the controller is,
+  and `index` otherwise. A URL array selects a prefix with `'admin' => true`; the `prefix`
+  key is only read by `Router::connect()`.
+- `$this->Form->create($model, array('url' => ...))` fills a missing `controller` key from
+  the model name rather than the request.
 - `Router::redirect('/from', array(...))` takes a target as its second argument, and
-  `Router::mapResources('posts')` a bare controller name like `resources()`.
+  `Router::mapResources()` a controller name like `resources()`, as `'posts'`,
+  `'Plugin.posts'` or an array of either.
 - There is no `'Controller::action'` string form.
 
 ## Scope
@@ -65,26 +70,85 @@ In the order to implement them, each with cake2 tests.
 
 Add `RouteTargetTest` to `src/test/php/cake2/app/Test/Case`, with `Routed` controllers in the
 app and the `Probe` plugin, an `admin_` action, and routes in `app/Config/routes.php` ahead of
-the defaults, recording:
+the defaults. `Routing.prefixes` is already `array('admin')` in the suite's `core.php`.
+
+Naming and dispatch:
 
 - `'controller' => 'routed'` and `'controller' => 'Routed'` both dispatch to
   `RoutedController`, or only one does; same for a two-word controller, `'routed_things'`
   against `'RoutedThings'`. This decides the spelling completion offers.
 - `'plugin' => 'probe'` and `'Probe'` reach the plugin's controller; `'plugin' => null` and
   `false` reach the app's.
-- `'admin' => true` and `'prefix' => 'admin'` both run `admin_index()` for
-  `'action' => 'index'`; `'action' => 'admin_index'` without a prefix is a private action.
-- An action is matched case-insensitively or not; a method declared by `Controller`, a
-  protected method and a `_`-prefixed method are not actions; an inherited public method from
+- A `plugin` key with no `controller` key in `Router::connect()` dispatches to the controller
+  named after the plugin (`ProbeController`), since the dispatcher defaults the controller to
+  the plugin name.
+- A `plugin` key does not reach a controller that only the app has, and a target with no
+  `plugin` key does not reach one that only the plugin has. This is what lets the `controller`
+  completion filter by plugin.
+- An app and a plugin controller of the same class name: the `plugin` key picks the file.
+  The classes are global, so each case needs `@runInSeparateProcess`, or the class loaded
+  first answers both.
+
+Actions:
+
+- An action is matched case-insensitively or not.
+- A method `Controller` or `CakeObject` declares (`redirect`, `requestAction`), a protected
+  method and a `_`-prefixed method are not actions; an inherited public method from
   `AppController` is.
+- An underscored method whose first segment is not a prefix, `view_all`, is an action.
+- `'action' => 'admin_index'` without a prefix is a private action.
+- `'admin' => true` with `'action' => 'view'` on a controller that has `view()` but no
+  `admin_view()` is a missing action: a prefixed route never reaches an unprefixed method.
+
+Prefixes:
+
+- `'admin' => true` and `'prefix' => 'admin'` each run `admin_index()` for
+  `'action' => 'index'` in `Router::connect()`.
+- `'prefix' => 'manager'` in `Router::connect()`, with `manager` not in `Routing.prefixes`,
+  runs `manager_index()`: connecting a route registers its prefix. `'manager' => true` alone
+  does not. This decides whether the prefix list can come from `core.php` only.
+- The request params of a prefixed request: `action` is `admin_index`, and whether the
+  `admin` key is set depends on which of the two forms the route used.
+
+URL building:
+
 - `Router::url(array('action' => 'other'))` in a request to `RoutedController` builds the URL
   for `routed/other`; with no `action` key and another controller it builds `index`, and with
   the request's controller it keeps the request's action.
+- The request's controller is compared as written: `'controller' => 'Routed'` with no
+  `action` key in a request to `routed` builds `index`, not the request's action.
 - In an `admin_` request, `Router::url()` keeps the prefix unless the array has
-  `'admin' => false`; in a plugin request it keeps the plugin unless `'plugin' => null`.
-- `Html->link()`, `Html->url()`, `Form->postLink()`, `Form->create()`'s `url` option and
-  `Controller::redirect()` build the array as `Router::url()` does.
-- `Router::redirect()` and `Router::mapResources('routed')` connect the targets expected.
+  `'admin' => false`; `'admin' => null` is tested too. Whether a request routed by
+  `'prefix' => 'admin'` alone, with no `'admin' => true`, keeps it as well.
+- `Router::url(array(..., 'prefix' => 'admin'))` against the default routes does not select
+  the prefix, only `'admin' => true` does. If so, the `prefix` key is completed and resolved
+  in `Router::connect()` only.
+- `'action' => 'admin_edit'` in a URL array with the prefix set or inherited builds the same
+  URL as `'action' => 'edit'`, so navigation resolves both spellings there.
+- With no `action` key in an `admin_` request the copied action is the request's with the
+  prefix stripped; with `'admin' => false` as well it is the unstripped `admin_index`.
+- In a plugin request the plugin is kept unless the array has `'plugin' => null` or `false`,
+  both of which target the app. CakePHP 3+ leaves the request's plugin for `false`.
+- The same controller name with another `plugin` key and no `action` key copies the
+  request's action, as on 3+.
+- `'plugin' => 'Probe'` and `'controller' => 'Routed'` in a URL array against the default
+  routes: the plugin routes only match the underscored plugin name, and the controller is
+  written into the URL as given.
+
+Callers:
+
+- `Html->link()`, `Html->url()`, `Form->postLink()`, `Form->postButton()` and
+  `Controller::redirect()` build the array as `Router::url()` does, in an app request and in
+  plugin and `admin_` requests.
+- `Form->create('Model', array('url' => array('action' => 'add')))` takes the controller from
+  the model name, pluralized and underscored, not from the request; with a `false` model it
+  takes the request's. The `url` option cannot share the request-context resolution.
+- `Router::redirect('/from', array(...))` redirects to the target with no request defaults,
+  so a missing `action` key is `index`.
+- `Router::mapResources()`: `'routed'` and `'Routed'` connect the same controller,
+  `'Probe.routed'` the plugin's, and an array of names each of them.
+- An `admin_index` action renders `admin_index.ctp`, if `TemplateResolutionTest` does not
+  already pin it in the form needed, so a view file's name gives its candidates' prefix.
 
 Catalogue rows go in a new CakePHP 2 table under `RouteTargetTest` in `src/test/php/README.md`,
 which already says CakePHP 2 will get its own.
