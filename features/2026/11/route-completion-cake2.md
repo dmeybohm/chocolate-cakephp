@@ -462,3 +462,13 @@ the branch adds under a CakePHP 2 name is now `CakeTwoRouteRules` and the locati
   position and return nothing for the second.
 - `routeTargetPositionOf` keeps its `cakeTwo` parameter; the contributor and handler use its
   default, the file's rules.
+
+### Session #6
+
+Five more tests in `cake2/RouteTargetCompletionTest` (35) for cases of the plan that had none:
+`'admin' => null` in a URL array, `Form->create()` with a non-literal model, with and without a
+`controller` key, and `Form->create(null)` in a controller with `$uses = false`, beside the same
+controller without `$uses`. The last two use a singular `WidgetController`, whose default model
+names a controller that does not exist, so the request's controller and the model's are told
+apart. `Form->create()` given only its options was already covered by the first `$uses` model
+test.

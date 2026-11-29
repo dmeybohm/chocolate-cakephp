@@ -151,6 +151,15 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
         assertDoesntContain(result, "edit", "admin_index")
     }
 
+    fun `test a null admin flag in an admin method offers the unprefixed actions`() {
+        val result = completeInArticlesController("""
+            public function admin_add() { ${'$'}this->redirect(array('admin' => null, 'action' => '<caret>')); }
+        """)
+        assertNotNull(result)
+        assertContainsElements(result!!, "index", "view")
+        assertDoesntContain(result, "edit", "admin_index")
+    }
+
     fun `test a false plugin key in a plugin controller offers the app's controllers`() {
         val result = completeIn("cake2/app/Plugin/Probe/Controller/ProbeController.php", """
             class ProbeController extends ProbeAppController {
@@ -220,6 +229,44 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
         assertNotNull(result)
         assertContainsElements(result!!, "index", "view", "view_all")
         assertDoesntContain(result, "add")
+    }
+
+    fun `test Form create with a variable model offers no actions without a controller key`() {
+        val result = completeIn("cake2/app/View/Articles/index.ctp", """echo ${'$'}this->Form->create(${'$'}model, array('url' => array('action' => '<caret>')));""")
+        assertNoCompletions(result)
+    }
+
+    fun `test Form create with a variable model offers the actions of the controller key`() {
+        val result = completeIn("cake2/app/View/Articles/index.ctp", """echo ${'$'}this->Form->create(${'$'}model, array('url' => array('controller' => 'blog_posts', 'action' => '<caret>')));""")
+        assertSameElements(result!!, "index", "add")
+    }
+
+    // The default model of WidgetController is Widget, whose controller would be the missing WidgetsController:
+    fun `test Form create with null in a controller that uses no models offers the rendering controller's actions`() {
+        myFixture.addFileToProject("cake2/app/Controller/WidgetController.php", """
+            <?php
+            class WidgetController extends AppController {
+                public ${'$'}uses = false;
+                public function index() {}
+                public function tally() {}
+            }
+        """.trimIndent())
+        myFixture.addFileToProject("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
+        val result = completeIn("cake2/app/View/Widget/index.ctp", """echo ${'$'}this->Form->create(null, array('url' => array('action' => '<caret>')));""")
+        assertSameElements(result!!, "index", "tally")
+    }
+
+    fun `test Form create with null in a controller with the default model offers the actions of that model's controller`() {
+        myFixture.addFileToProject("cake2/app/Controller/WidgetController.php", """
+            <?php
+            class WidgetController extends AppController {
+                public function index() {}
+                public function tally() {}
+            }
+        """.trimIndent())
+        myFixture.addFileToProject("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
+        val result = completeIn("cake2/app/View/Widget/index.ctp", """echo ${'$'}this->Form->create(null, array('url' => array('action' => '<caret>')));""")
+        assertNoCompletions(result)
     }
 
     fun `test mapResources offers app controllers and plugin controllers with their plugin`() {
