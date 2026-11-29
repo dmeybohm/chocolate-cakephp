@@ -53,23 +53,22 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
     }
 
     /**
-     * The routing prefixes of the project: the literal `Routing.prefixes` written in the app's
-     * `Config/core.php`, and the literal `prefix` keys of the `Router::connect()` calls in each
-     * unit's `Config/routes.php`.
+     * The routing prefixes of the project: the ones given in the settings, the literal
+     * `Routing.prefixes` written in the app's `Config/core.php` and `Config/bootstrap.php`, and
+     * the literal `prefix` keys of the `Router::connect()` calls in each unit's
+     * `Config/routes.php`.
      */
     private val prefixes: Set<String> by lazy {
         val psiManager = PsiManager.getInstance(project)
         val result = linkedSetOf<String>()
+        result.addAll(settings.cake2RoutingPrefixes)
         val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory) ?: return@lazy result
-        appDirectory.findFileByRelativePath("Config/core.php")?.let { psiManager.findFile(it) }?.let { core ->
-            for (call in PsiTreeUtil.findChildrenOfType(core, MethodReference::class.java)) {
-                val arguments = call.parameterList?.parameters ?: continue
-                if (call.name != "write" || (arguments.getOrNull(0) as? StringLiteralExpression)?.contents != "Routing.prefixes") {
-                    continue
+        for (path in listOf("Config/core.php", "Config/bootstrap.php")) {
+            val config = appDirectory.findFileByRelativePath(path)?.let { psiManager.findFile(it) } ?: continue
+            for (call in PsiTreeUtil.findChildrenOfType(config, MethodReference::class.java)) {
+                if (call.name == "write") {
+                    result.addAll(writtenPrefixes(call.parameterList?.parameters ?: continue))
                 }
-                val values = arguments.getOrNull(1) as? ArrayCreationExpression ?: continue
-                PsiTreeUtil.findChildrenOfType(values, StringLiteralExpression::class.java)
-                    .mapTo(result) { it.contents }
             }
         }
         for (unit in cakeTwoUnits(settings)) {
@@ -274,6 +273,36 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
     override fun prefixNames(targets: List<ResolvedRouteTarget>): Collection<String> = prefixes
 
     override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
+
+    /**
+     * The routing prefixes a `Configure::write()` call with [arguments] writes: the value of
+     * `Routing.prefixes`, or of the `prefixes` key of `Routing`, given as a key and a value or as
+     * an array of keys.
+     */
+    private fun writtenPrefixes(arguments: Array<PsiElement>): List<String> =
+        when (val first = arguments.getOrNull(0)) {
+            is StringLiteralExpression -> prefixesWrittenTo(first.contents, arguments.getOrNull(1))
+            is ArrayCreationExpression -> first.hashElements.flatMap { element ->
+                (element.key as? StringLiteralExpression)?.let { prefixesWrittenTo(it.contents, element.value) }.orEmpty()
+            }
+            else -> emptyList()
+        }
+
+    private fun prefixesWrittenTo(key: String, value: PsiElement?): List<String> = when (key) {
+        "Routing.prefixes" -> prefixList(value)
+        "Routing" -> (value as? ArrayCreationExpression)?.hashElements
+            ?.filter { (it.key as? StringLiteralExpression)?.contents == "prefixes" }
+            ?.flatMap { prefixList(it.value) }
+            .orEmpty()
+        else -> emptyList()
+    }
+
+    // array('admin', 'manager'), or 'admin' for a single prefix
+    private fun prefixList(value: PsiElement?): List<String> = when (value) {
+        is StringLiteralExpression -> listOf(value.contents)
+        is ArrayCreationExpression -> PsiTreeUtil.findChildrenOfType(value, StringLiteralExpression::class.java).map { it.contents }
+        else -> emptyList()
+    }
 
     /**
      * How a route target names [phpClass], or null when the class is not a controller: a class

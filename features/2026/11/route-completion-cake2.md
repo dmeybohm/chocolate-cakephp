@@ -491,3 +491,16 @@ written in the first two counts and one written in `routes.php` does not. The li
 as `Configure::write('Routing.prefixes', ...)`, as `Configure::write('Routing', array('prefixes'
 => ...))`, or with either as a key of `Configure::write(array(...))`, and a single prefix may be
 a string.
+
+Steps 2 and 3 done in `CakeTwoRouteRules.prefixes` and the settings.
+
+- The list is read from `Config/core.php` and `Config/bootstrap.php`, in each written form the
+  tests pin. Every write found adds to the list, though at runtime a later write replaces an
+  earlier one: a list written under a condition is then still complete, at the cost of a
+  replaced prefix staying on it.
+- `SettingsState.cake2RoutingPrefixes` is a comma separated string, shown as "Routing Prefixes"
+  in the CakePHP 2 panel of the settings form, and added to the prefixes read from the code.
+  The form field has not been looked at in a running IDE.
+- Eight tests in `cake2/RouteTargetCompletionTest` (43): the `bootstrap.php` forms, other
+  configuration left out, and a prefix of the settings in the `prefix` key list, behind a flag
+  and kept out of the unprefixed actions.

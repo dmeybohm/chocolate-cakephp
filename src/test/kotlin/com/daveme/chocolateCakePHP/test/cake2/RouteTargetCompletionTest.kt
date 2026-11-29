@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
@@ -113,6 +114,75 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
             Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));
         """.trimIndent())
         assertSameElements(result!!, "admin", "manager")
+    }
+
+    private fun prefixesWith(bootstrap: String): List<String>? {
+        myFixture.addFileToProject("cake2/app/Config/bootstrap.php", "<?php\n$bootstrap")
+        return completeRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
+    }
+
+    fun `test prefix key offers the prefixes written in bootstrap`() {
+        val result = prefixesWith("""Configure::write('Routing.prefixes', array('admin', 'manager'));""")
+        assertSameElements(result!!, "admin", "manager")
+    }
+
+    fun `test prefix key offers the prefixes written under the Routing key`() {
+        val result = prefixesWith("""Configure::write('Routing', array('prefixes' => array('manager', 'staff')));""")
+        assertSameElements(result!!, "admin", "manager", "staff")
+    }
+
+    fun `test prefix key offers the prefixes written in an array of keys`() {
+        val result = prefixesWith("""
+            Configure::write(array('Routing.prefixes' => array('manager')));
+            Configure::write(array('debug' => 1, 'Routing' => array('prefixes' => array('staff'))));
+        """.trimIndent())
+        assertSameElements(result!!, "admin", "manager", "staff")
+    }
+
+    fun `test prefix key offers a single prefix written as a string`() {
+        val result = prefixesWith("""Configure::write('Routing.prefixes', 'manager');""")
+        assertSameElements(result!!, "admin", "manager")
+    }
+
+    fun `test prefix key does not offer other configuration written in bootstrap`() {
+        val result = prefixesWith("""
+            Configure::write('Routing.prefixes', array('manager'));
+            Configure::write('Routing.other', array('staff'));
+            Configure::write('Other', array('prefixes' => array('staff')));
+        """.trimIndent())
+        assertSameElements(result!!, "admin", "manager")
+    }
+
+    private fun setRoutingPrefixes(prefixes: String) {
+        val settings = Settings.getInstance(myFixture.project)
+        settings.loadState(settings.state.copy(cake2RoutingPrefixes = prefixes))
+    }
+
+    fun `test prefix key offers the prefixes of the settings`() {
+        setRoutingPrefixes("manager, staff,")
+        val result = completeRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
+        assertSameElements(result!!, "admin", "manager", "staff")
+    }
+
+    fun `test the flag of a prefix of the settings offers its actions without their prefix`() {
+        setRoutingPrefixes("staff")
+        val result = completeInArticlesController("""
+            public function staff_report() {}
+            public function staff_tally() {}
+            public function add() { ${'$'}this->redirect(array('staff' => true, 'action' => '<caret>')); }
+        """)
+        assertSameElements(result!!, "report", "tally")
+    }
+
+    fun `test the methods of a prefix of the settings are not unprefixed actions`() {
+        setRoutingPrefixes("staff")
+        val result = completeInArticlesController("""
+            public function staff_report() {}
+            public function add() { ${'$'}this->redirect(array('action' => '<caret>')); }
+        """)
+        assertNotNull(result)
+        assertContainsElements(result!!, "index", "add")
+        assertDoesntContain(result, "staff_report", "report")
     }
 
     fun `test plugin key offers the plugins underscored`() {
