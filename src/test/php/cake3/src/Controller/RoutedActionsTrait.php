@@ -60,4 +60,14 @@ trait RoutedActionsTrait
 
         return $this->response->withStringBody(Router::url($target));
     }
+
+    /**
+     * Builds a URL from the array JSON-encoded in the query string key `target`.
+     */
+    public function keyedUrl()
+    {
+        $target = json_decode((string)$this->getRequest()->getQuery('target'), true);
+
+        return $this->response->withStringBody(Router::url($target));
+    }
 }

@@ -36,6 +36,23 @@ internal fun routeRulesOf(project: Project, settings: Settings, file: VirtualFil
 }
 
 /**
+ * The kind of value a route target key takes.
+ */
+enum class RouteTargetKeyValue { STRING, ARRAY, TRUE, FALSE }
+
+/**
+ * A key a route target array can take, with a short description of it.
+ */
+data class RouteTargetKey(val name: String, val typeText: String?, val value: RouteTargetKeyValue)
+
+internal val controllerTargetKey = RouteTargetKey("controller", null, RouteTargetKeyValue.STRING)
+internal val actionTargetKey = RouteTargetKey("action", null, RouteTargetKeyValue.STRING)
+internal val pluginTargetKey = RouteTargetKey("plugin", null, RouteTargetKeyValue.STRING)
+internal val prefixTargetKey = RouteTargetKey("prefix", null, RouteTargetKeyValue.STRING)
+internal val queryTargetKey = RouteTargetKey("?", "query", RouteTargetKeyValue.ARRAY)
+internal val fragmentTargetKey = RouteTargetKey("#", "fragment", RouteTargetKeyValue.STRING)
+
+/**
  * How one CakePHP version reads the route targets of a project.
  */
 internal abstract class RouteRules(protected val project: Project, protected val settings: Settings) {
@@ -124,6 +141,11 @@ internal abstract class RouteRules(protected val project: Project, protected val
      * The directories the prefix of [target] stands for.
      */
     abstract fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement>
+
+    /**
+     * The keys the target array of a [kind] call to the method [method] can take.
+     */
+    abstract fun targetKeys(kind: RouteTargetCallKind, method: String): List<RouteTargetKey>
 
     /**
      * Whether an `action` key written as [written] names the action [name].

@@ -244,6 +244,19 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | Helpers in a template rendered by a plugin controller keep the request's plugin | `testHelpersInPluginTemplateKeepTheRequestPlugin` | Same |
 | Helpers in a template rendered by a prefixed controller keep the request's prefix | `testHelpersInPrefixedTemplateKeepTheRequestPrefix` | Same |
 | A URL built in a cell's template takes the calling request's plugin and controller, not the cell's | `testUrlInCellTemplateTakesTheCallingRequest` | Same |
+| `Router::url()` with `_name` builds the named route | `testUrlNameKeyBuildsTheNamedRoute` | Same |
+| `Router::url()` with `_ext` adds the extension | `testUrlExtKeyAddsTheExtension` | Same |
+| `Router::url()` with `'_full' => true` builds a full URL | `testUrlFullKeyBuildsAFullUrl` | Same |
+| `Router::url()` with `?` adds the query string | `testUrlQueryKeyAddsTheQueryString` | Same |
+| `Router::url()` with `#` adds the fragment | `testUrlFragmentKeyAddsTheFragment` | Same |
+| `Router::url()` with `_host`, `_scheme` or `_port` builds a full URL with it | `testUrlHostKeyBuildsAFullUrlOnTheHost`, `testUrlSchemeKeyBuildsAFullUrlWithTheScheme`, `testUrlPortKeyBuildsAFullUrlOnThePort` | Same |
+| `Router::url()` with `'_https' => true`, `'_ssl' => true` on 3, builds an https URL | `testUrlHttpsKeyBuildsAnHttpsUrl`, `testUrlSslKeyBuildsAnHttpsUrl` | 4, 5: `_https`. 3: `_ssl` |
+| `Router::url()` with `'_ssl' => true` still builds an https URL, with a deprecation | `testUrlSslKeyBuildsAnHttpsUrlWithADeprecation` | 4 |
+| `Router::url()` with `'_base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` | Same |
+| `Router::url()` with `_path` names the controller and action like a string target | `testUrlPathKeyNamesTheControllerAndAction` | 4, 5 |
+| `Router::url()` with `_method` picks the route connected for that method, `GET` when left out | `testUrlMethodKeySelectsTheRouteConnectedForTheMethod` | Same |
+| A `_method` key in a `connect()` target limits the route to that method | `testMethodKeyInConnectLimitsTheRouteToTheMethod` | Same |
+| A route builder `redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRedirectTargetTakesTheUrlKeys` | Same |
 
 #### CakePHP 2
 
@@ -324,6 +337,12 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | `Router::mapResources()` underscores a CamelCase name | `testMapResourcesUnderscoresACamelCaseName` |
 | `Router::mapResources()` takes a `Plugin.name` | `testMapResourcesTakesAPluginPrefixedName` |
 | `Router::mapResources()` takes an array of names | `testMapResourcesTakesAnArrayOfNames` |
+| `Router::url()` with `?` adds the query string | `testUrlQueryKeyAddsTheQueryString` |
+| `Router::url()` with `#` adds the fragment | `testUrlFragmentKeyAddsTheFragment` |
+| `Router::url()` with `ext` adds the extension | `testUrlExtKeyAddsTheExtension` |
+| `Router::url()` with `'full_base' => true` builds a full URL | `testUrlFullBaseKeyBuildsAFullUrl` |
+| `Router::url()` with `'base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` |
+| A `Router::redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRouterRedirectTargetTakesTheUrlKeys` |
 
 ### `TableLocatorTest`
 

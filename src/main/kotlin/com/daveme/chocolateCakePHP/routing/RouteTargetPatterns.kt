@@ -20,6 +20,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Parameter
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.PhpClass
+import com.jetbrains.php.lang.psi.elements.PhpPsiElement
 import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
@@ -125,6 +126,49 @@ fun routeTargetPositionOf(
         index == 1 && name in routeBuilderTargetMethods && isRouteBuilderCall(call) -> RouteTargetPosition.StringTarget(call)
         else -> null
     }
+}
+
+/**
+ * A string literal that is a key of a route target array, or a lone value of one standing for a
+ * key not yet followed by `=>` ([loneValue]).
+ */
+data class RouteTargetKeyPosition(
+    val array: ArrayCreationExpression,
+    val call: MethodReference,
+    val kind: RouteTargetCallKind,
+    val loneValue: Boolean,
+)
+
+/**
+ * The route target key position of [literal], or null when it is not a key of a route target
+ * array. A lone value only counts when it is the only element of the array without a key, so a
+ * value after a passed argument is not taken for a key.
+ */
+fun routeTargetKeyPositionOf(
+    literal: StringLiteralExpression,
+    cakeTwo: Boolean = usesCakeTwoRouteRules(
+        Settings.getInstance(literal.project),
+        literal.containingFile?.originalFile?.virtualFile,
+    ),
+): RouteTargetKeyPosition? {
+    val wrapper = literal.parent ?: return null
+    val hashElement = wrapper.parent as? ArrayHashElement
+    val (array, loneValue) = when {
+        hashElement != null && hashElement.key == literal ->
+            (hashElement.parent as? ArrayCreationExpression ?: return null) to false
+        wrapper is PhpPsiElement && wrapper !is ArrayHashElement && wrapper.parent is ArrayCreationExpression -> {
+            val array = wrapper.parent as ArrayCreationExpression
+            val unkeyed = PsiTreeUtil.getChildrenOfTypeAsList(array, PhpPsiElement::class.java)
+                .filter { it !is ArrayHashElement }
+            if (unkeyed != listOf(wrapper)) {
+                return null
+            }
+            array to true
+        }
+        else -> return null
+    }
+    val (call, kind) = targetArrayCall(array, cakeTwo) ?: return null
+    return RouteTargetKeyPosition(array, call, kind, loneValue)
 }
 
 // Router::mapResources('posts') or Router::mapResources(array('posts', 'Plugin.comments'))
@@ -248,6 +292,17 @@ object RouteTargetPatterns {
      */
     val stringForCompletion: ElementPattern<LeafPsiElement> = psiElement(LeafPsiElement::class.java)
         .withParent(psiElement(StringLiteralExpression::class.java).with(InRouteTarget))
+
+    private object InRouteTargetKey : PatternCondition<StringLiteralExpression>("InRouteTargetKey") {
+        override fun accepts(literal: StringLiteralExpression, context: ProcessingContext): Boolean =
+            routeTargetKeyPositionOf(literal) != null
+    }
+
+    /**
+     * The token the caret is in while typing a key of a route target array, for completion.
+     */
+    val keyForCompletion: ElementPattern<LeafPsiElement> = psiElement(LeafPsiElement::class.java)
+        .withParent(psiElement(StringLiteralExpression::class.java).with(InRouteTargetKey))
 
     /**
      * A route target string, for navigation.

@@ -245,6 +245,21 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
 
     override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
 
+    // Router::connect() reads the `prefix` key; Router::redirect() builds its target as a URL:
+    override fun targetKeys(kind: RouteTargetCallKind, method: String): List<RouteTargetKey> {
+        val prefixFlags = prefixes.map { RouteTargetKey(it, "prefix flag", RouteTargetKeyValue.TRUE) }
+        if (kind == RouteTargetCallKind.ROUTE_BUILDER && method != "redirect") {
+            return listOf(controllerTargetKey, actionTargetKey, pluginTargetKey, prefixTargetKey) + prefixFlags
+        }
+        return listOf(controllerTargetKey, actionTargetKey, pluginTargetKey) + prefixFlags + listOf(
+            queryTargetKey,
+            fragmentTargetKey,
+            RouteTargetKey("ext", "extension", RouteTargetKeyValue.STRING),
+            RouteTargetKey("full_base", "full URL", RouteTargetKeyValue.TRUE),
+            RouteTargetKey("base", "base path", RouteTargetKeyValue.FALSE),
+        )
+    }
+
     /**
      * How a route target names [phpClass], or null when the class is not a controller: a class
      * named `...Controller` directly in the `Controller` directory of a unit.
