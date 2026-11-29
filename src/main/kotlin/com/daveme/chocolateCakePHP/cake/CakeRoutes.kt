@@ -90,6 +90,11 @@ data class ResolvedRouteTarget(
  */
 data class RouteControllerName(val plugin: String?, val prefix: String?, val name: String)
 
+/**
+ * An action of a controller: the method that runs and the name a route target gives it.
+ */
+data class RouteAction(val method: Method, val name: String)
+
 private val stringRouteTarget =
     Regex("""^(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)\.)?(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)/)?([A-Za-z0-9]+)::([A-Za-z0-9_]+)$""")
 
@@ -264,7 +269,7 @@ fun resolveInContext(target: RouteTarget, candidates: List<RouteContextControlle
     }.distinct()
 }
 
-private fun resolveKey(key: RouteKey, default: RouteValue): RouteValue = when (key) {
+internal fun resolveKey(key: RouteKey, default: RouteValue): RouteValue = when (key) {
     is RouteKey.Named -> RouteValue.Known(key.name)
     RouteKey.None, RouteKey.False -> RouteValue.Known(null)
     RouteKey.Absent -> default

@@ -12,6 +12,8 @@ Configure::write('Exception', array(
 	'log' => false,
 ));
 Configure::write('Routing.prefixes', array('admin'));
+// For RouteTargetTest: whether the Router has read the prefixes by the time this file runs
+Configure::write('RouteTarget.routerLoadedInCore', class_exists('Router', false));
 Configure::write('App.encoding', 'UTF-8');
 Configure::write('Security.salt', 'assumption-tests-only-assumption-tests-only');
 Configure::write('Security.cipherSeed', '7685930965746');

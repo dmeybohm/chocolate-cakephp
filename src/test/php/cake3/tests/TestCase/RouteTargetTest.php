@@ -9,6 +9,7 @@ use App\Controller\Admin\RoutedController as AdminRoutedController;
 use App\Controller\RoutedController;
 use BadMethodCallException;
 use Cake\Controller\Exception\MissingActionException;
+use Cake\Core\Configure;
 use Cake\Routing\Exception\MissingControllerException;
 use Cake\Routing\Exception\MissingRouteException;
 use Cake\Routing\RouteBuilder;
@@ -351,5 +352,96 @@ class RouteTargetTest extends TestCase
     {
         $this->get('/rt/probe/cellurl');
         $this->assertResponseContains('cell:/rt/probe/camel');
+    }
+
+    // The special keys of a URL-building target array
+
+    private function keyedUrl(array $target)
+    {
+        $this->get('/rt/keyed-url?' . http_build_query(['target' => json_encode($target)]));
+
+        return (string)$this->_response->getBody();
+    }
+
+    public function testUrlNameKeyBuildsTheNamedRoute()
+    {
+        $this->assertSame('/rt/named', $this->keyedUrl(['_name' => 'rt-named']));
+    }
+
+    public function testUrlExtKeyAddsTheExtension()
+    {
+        $target = ['controller' => 'Other', 'action' => 'exted', '_ext' => 'json'];
+        $this->assertSame('/rt/exted.json', $this->keyedUrl($target));
+    }
+
+    public function testUrlFullKeyBuildsAFullUrl()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '_full' => true];
+        $this->assertSame('http://localhost/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlQueryKeyAddsTheQueryString()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '?' => ['page' => '2']];
+        $this->assertSame('/rt/camel?page=2', $this->keyedUrl($target));
+    }
+
+    public function testUrlFragmentKeyAddsTheFragment()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '#' => 'top'];
+        $this->assertSame('/rt/camel#top', $this->keyedUrl($target));
+    }
+
+    public function testUrlHostKeyBuildsAFullUrlOnTheHost()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '_host' => 'example.com'];
+        $this->assertSame('http://example.com/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlSchemeKeyBuildsAFullUrlWithTheScheme()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '_scheme' => 'https'];
+        $this->assertSame('https://localhost/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlPortKeyBuildsAFullUrlOnThePort()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '_port' => 8080];
+        $this->assertSame('http://localhost:8080/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlMethodKeySelectsTheRouteConnectedForTheMethod()
+    {
+        $this->assertSame('/rt/get-only', $this->keyedUrl(['controller' => 'Other', 'action' => 'methoded']));
+        $target = ['controller' => 'Other', 'action' => 'methoded', '_method' => 'POST'];
+        $this->assertSame('/rt/post-only', $this->keyedUrl($target));
+    }
+
+    public function testMethodKeyInConnectLimitsTheRouteToTheMethod()
+    {
+        $this->post('/rt/methoded');
+        $this->assertResponseEquals(RoutedController::class . '::index');
+        $this->get('/rt/methoded');
+        $this->assertResponseEquals(RoutedController::class . '::viewAll');
+    }
+
+    public function testUrlSslKeyBuildsAnHttpsUrl()
+    {
+        $target = ['controller' => 'Routed', 'action' => 'viewAll', '_ssl' => true];
+        $this->assertSame('https://localhost/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlFalseBaseKeyLeavesOutTheBase()
+    {
+        Configure::write('App.base', '/sub');
+        $target = ['controller' => 'Routed', 'action' => 'viewAll'];
+        $this->assertSame('/sub/rt/camel', $this->keyedUrl($target));
+        $this->assertSame('/rt/camel', $this->keyedUrl($target + ['_base' => false]));
+    }
+
+    public function testRedirectTargetTakesTheUrlKeys()
+    {
+        $this->get('/rt/redirect-keyed');
+        $this->assertHeader('Location', 'http://localhost/rt/camel?page=2#top');
     }
 }

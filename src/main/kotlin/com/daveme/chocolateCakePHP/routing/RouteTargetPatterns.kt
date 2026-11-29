@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.routing
 
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isRouteScopeClosure
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.isProbablyControllerClass
@@ -19,6 +20,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Parameter
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.PhpClass
+import com.jetbrains.php.lang.psi.elements.PhpPsiElement
 import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
@@ -68,7 +70,8 @@ sealed class RouteTargetPosition {
     }
 
     /**
-     * The controller name given to `resources()`.
+     * The controller name given to `resources()`, or to `Router::mapResources()` on its own or in
+     * an array.
      */
     data class Resources(override val call: MethodReference) : RouteTargetPosition() {
         override val kind get() = RouteTargetCallKind.ROUTE_BUILDER
@@ -85,8 +88,19 @@ sealed class RouteTargetPosition {
  *   `$this->redirect()`, with the target as the first argument;
  * - `$this->Html->link()` and `$this->Form->postLink()`, with the target as the second argument;
  * - the `url` option of `$this->Form->create()`.
+ *
+ * Under the CakePHP 2 rules ([cakeTwo]) there is no `Controller::action` string or
+ * `resources()`, the `prefix` key is only read by `Router::connect()`, and the calls also include
+ * `Router::mapResources()`, `$this->Html->url()` and `$this->Form->postButton()`, and the `url`
+ * option of a `Form->create()` given only its options.
  */
-fun routeTargetPositionOf(literal: StringLiteralExpression): RouteTargetPosition? {
+fun routeTargetPositionOf(
+    literal: StringLiteralExpression,
+    cakeTwo: Boolean = usesCakeTwoRouteRules(
+        Settings.getInstance(literal.project),
+        literal.containingFile?.originalFile?.virtualFile,
+    ),
+): RouteTargetPosition? {
     val hashElement = hashElementWithValue(literal)
     if (hashElement != null) {
         val key = (hashElement.key as? StringLiteralExpression)?.contents ?: return null
@@ -94,8 +108,14 @@ fun routeTargetPositionOf(literal: StringLiteralExpression): RouteTargetPosition
             return null
         }
         val array = hashElement.parent as? ArrayCreationExpression ?: return null
-        val (call, kind) = targetArrayCall(array) ?: return null
+        val (call, kind) = targetArrayCall(array, cakeTwo) ?: return null
+        if (cakeTwo && key == "prefix" && !(kind == RouteTargetCallKind.ROUTE_BUILDER && call.name == "connect")) {
+            return null
+        }
         return RouteTargetPosition.ArrayKey(key, array, call, kind)
+    }
+    if (cakeTwo) {
+        return mapResourcesPosition(literal)
     }
     val parameterList = literal.parent as? ParameterList ?: return null
     val call = parameterList.parent as? MethodReference ?: return null
@@ -109,9 +129,64 @@ fun routeTargetPositionOf(literal: StringLiteralExpression): RouteTargetPosition
 }
 
 /**
+ * A string literal that is a key of a route target array, or a lone value of one standing for a
+ * key not yet followed by `=>` ([loneValue]).
+ */
+data class RouteTargetKeyPosition(
+    val array: ArrayCreationExpression,
+    val call: MethodReference,
+    val kind: RouteTargetCallKind,
+    val loneValue: Boolean,
+)
+
+/**
+ * The route target key position of [literal], or null when it is not a key of a route target
+ * array. A lone value only counts when it is the only element of the array without a key, so a
+ * value after a passed argument is not taken for a key.
+ */
+fun routeTargetKeyPositionOf(
+    literal: StringLiteralExpression,
+    cakeTwo: Boolean = usesCakeTwoRouteRules(
+        Settings.getInstance(literal.project),
+        literal.containingFile?.originalFile?.virtualFile,
+    ),
+): RouteTargetKeyPosition? {
+    val wrapper = literal.parent ?: return null
+    val hashElement = wrapper.parent as? ArrayHashElement
+    val (array, loneValue) = when {
+        hashElement != null && hashElement.key == literal ->
+            (hashElement.parent as? ArrayCreationExpression ?: return null) to false
+        wrapper is PhpPsiElement && wrapper !is ArrayHashElement && wrapper.parent is ArrayCreationExpression -> {
+            val array = wrapper.parent as ArrayCreationExpression
+            val unkeyed = PsiTreeUtil.getChildrenOfTypeAsList(array, PhpPsiElement::class.java)
+                .filter { it !is ArrayHashElement }
+            if (unkeyed != listOf(wrapper)) {
+                return null
+            }
+            array to true
+        }
+        else -> return null
+    }
+    val (call, kind) = targetArrayCall(array, cakeTwo) ?: return null
+    return RouteTargetKeyPosition(array, call, kind, loneValue)
+}
+
+// Router::mapResources('posts') or Router::mapResources(array('posts', 'Plugin.comments'))
+private fun mapResourcesPosition(literal: StringLiteralExpression): RouteTargetPosition? {
+    val argument = (literal.parent as? ArrayCreationExpression ?: literal.parent?.parent as? ArrayCreationExpression)
+        ?.takeIf { hashElementWithValue(literal) == null }
+        ?: literal
+    val (call, index) = argumentCall(argument) ?: return null
+    return if (index == 0 && call.name == "mapResources" && isRouterCall(call))
+        RouteTargetPosition.Resources(call)
+    else
+        null
+}
+
+/**
  * The call [array] is the route target of, with where it is written, or null.
  */
-private fun targetArrayCall(array: ArrayCreationExpression): Pair<MethodReference, RouteTargetCallKind>? {
+private fun targetArrayCall(array: ArrayCreationExpression, cakeTwo: Boolean): Pair<MethodReference, RouteTargetCallKind>? {
     val parent = hashElementWithValue(array)
     if (parent != null) {
         // $this->Form->create($context, ['url' => [...]])
@@ -120,7 +195,8 @@ private fun targetArrayCall(array: ArrayCreationExpression): Pair<MethodReferenc
         }
         val options = parent.parent as? ArrayCreationExpression ?: return null
         val (call, index) = argumentCall(options) ?: return null
-        return if (index == 1 && call.name == "create" && isHelperCall(call, "Form"))
+        val optionsIndex = if (cakeTwo && call.parameterList?.parameters?.size == 1) 0 else 1
+        return if (index == optionsIndex && call.name == "create" && isHelperCall(call, "Form"))
             call to RouteTargetCallKind.URL_BUILDER
         else
             null
@@ -139,6 +215,10 @@ private fun targetArrayCall(array: ArrayCreationExpression): Pair<MethodReferenc
         index == 1 && name == "link" && isHelperCall(call, "Html") ->
             call to RouteTargetCallKind.URL_BUILDER
         index == 1 && name == "postLink" && isHelperCall(call, "Form") ->
+            call to RouteTargetCallKind.URL_BUILDER
+        cakeTwo && index == 0 && name == "url" && isHelperCall(call, "Html") ->
+            call to RouteTargetCallKind.URL_BUILDER
+        cakeTwo && index == 1 && name == "postButton" && isHelperCall(call, "Form") ->
             call to RouteTargetCallKind.URL_BUILDER
         else -> null
     }
@@ -212,6 +292,17 @@ object RouteTargetPatterns {
      */
     val stringForCompletion: ElementPattern<LeafPsiElement> = psiElement(LeafPsiElement::class.java)
         .withParent(psiElement(StringLiteralExpression::class.java).with(InRouteTarget))
+
+    private object InRouteTargetKey : PatternCondition<StringLiteralExpression>("InRouteTargetKey") {
+        override fun accepts(literal: StringLiteralExpression, context: ProcessingContext): Boolean =
+            routeTargetKeyPositionOf(literal) != null
+    }
+
+    /**
+     * The token the caret is in while typing a key of a route target array, for completion.
+     */
+    val keyForCompletion: ElementPattern<LeafPsiElement> = psiElement(LeafPsiElement::class.java)
+        .withParent(psiElement(StringLiteralExpression::class.java).with(InRouteTargetKey))
 
     /**
      * A route target string, for navigation.
