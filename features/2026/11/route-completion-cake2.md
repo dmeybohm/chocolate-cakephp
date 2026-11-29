@@ -519,3 +519,27 @@ The review's second point stands as decided in step 3 of the plan: a view or met
 prefix is taken to run with the prefix flag, as a request through the default routes does. A
 route connected with the `prefix` key alone does not pass the prefix on, which could be told
 apart only by reading the routes that reach the action.
+
+### Session #9
+
+On the follow-up branch `cake2-routing-prefixes-ui`, after `route-completion-cake2` merged: the
+"Routing Prefixes" field of the settings form gave no sign of its format or of what the plugin
+had already found.
+
+- A "Detected: admin, manager" label under the field shows the prefixes found in the code, or
+  "Detected: none", in the style of the form's version labels.
+- The field is the platform's `ExpandableTextField`, which expands to one prefix per line. It
+  still stores the comma separated string, so `SettingsState` is unchanged.
+- The detection moved out of `CakeTwoRouteRules` into `detectedCakeTwoRoutingPrefixes` in
+  `cake/CakeTwoRoutingPrefixes.kt`, so the form can show it without the settings' own prefixes.
+  The rules add the two together as before.
+- `cake2/RoutingPrefixDetectionTest` (4) covers the detection on its own, and
+  `cake2/ConfigFormRoutingPrefixesTest` builds the form, checks the label and the field, and
+  applies an edit. The form has still not been looked at in a running IDE.
+
+Two review rounds on the follow-up PR, ending where it started. The first found the detected
+label stale after the CakePHP 2 app directory is changed, so the label was made to follow the
+directory fields as they are edited. The second found that scanning on every keystroke can stall
+the form in a large project. A debounce would fix that, but a stale label is a small matter for
+a rarely used field, so the refresh was reverted: the label is worked out once, when the form
+opens, and is right again the next time it does.
