@@ -29,18 +29,13 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
     private fun view(pluginDir: String): VirtualFile =
         myFixture.addFileToProject("$pluginDir/View/Posts/index.ctp", "<?php echo 1;").virtualFile
 
-    private fun controller(pluginDir: String): VirtualFile =
-        myFixture.addFileToProject("$pluginDir/Controller/PostsController.php", """
-            <?php
-            class PostsController extends AppController {}
-        """.trimIndent()).virtualFile
-
     private fun assertRecognised(pluginDir: String) {
         val view = view(pluginDir)
         assertNotNull(templatesDirectoryOfViewFile(project, settings, view))
         assertEquals("Shop", viewFileOf(project, settings, view)?.plugin)
         assertTrue(isInConfiguredPlugin(view, settings))
-        assertTrue(lookupControllerFileInfo(controller(pluginDir), settings).isCakeTwo)
+        val controller = controller("Posts", directory = "$pluginDir/Controller").virtualFile
+        assertTrue(lookupControllerFileInfo(controller, settings).isCakeTwo)
     }
 
     fun `test configured plugin under the root is recognised`() {
@@ -49,7 +44,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
 
     fun `test copy of the configured path outside the root is not the plugin`() {
         val view = view("examples/lib/Shop")
-        val controller = controller("examples/lib/Shop")
+        val controller = controller("Posts", directory = "examples/lib/Shop/Controller").virtualFile
 
         assertNull(templatesDirectoryOfViewFile(project, settings, view))
         assertNull(cakeTwoPluginName(view, projectDir, settings))

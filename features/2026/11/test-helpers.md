@@ -99,9 +99,11 @@ silently match a different overload.
 
 The builders live in `BaseTestCase`. The version base classes supply what differs by version:
 `controllerDirectory`, `controllerNamespace` (null on CakePHP 2), `templatesDirectory` and
-`templateExtension`.
+`templateExtension`. `controllerParent` (default `AppController`) is the parent class a controller
+extends unless the call says otherwise; a test class whose controllers all extend Cake's
+`Controller` overrides it once instead of passing `parent` at every call.
 
-- `controller(name = "Movie", body = null, action = "index", members = "", parent = "AppController",
+- `controller(name = "Movie", body = null, action = "index", members = "", parent = controllerParent,
   namespace = controllerNamespace, directory = controllerDirectory): PsiFile` adds a controller.
   `body` becomes the body of the single `action` method; `members` is written into the class as is,
   for tests that spell out their own methods.
@@ -116,6 +118,21 @@ The builders live in `BaseTestCase`. The version base classes supply what differ
 
 One-line bodies passed to the builders use `"\$this"` in ordinary strings, as the newer tests
 already do. That removes most of the `${'$'}` escapes without a Kotlin upgrade.
+
+### Step 2b: remove the private builders that shadow the shared ones
+
+A private `controller(...)` or `template(...)` in a test class wins over the shared builder for
+calls in that class, because Kotlin prefers the candidate that needs fewer default arguments. So
+before converting anything else, remove every private helper with those names, rewriting its calls
+as named-argument calls to the shared builders. Where a file-specific shape is worth a name (a
+plugin's source directory and namespace, a plugin template's fixed path), keep a wrapper under a
+different name that delegates to the shared builder. After this step every `controller(...)` and
+`template(...)` call in the tests reaches the shared builder.
+
+The `configureController` and `configureTemplate` helpers do not shadow anything and are converted
+with their classes in step 3, except where they do something the builders don't: writing at the
+project root (`ConfiguredAssociationTest`), appending to the fixture `MovieController`
+(`EntityVirtualFieldTest`), or using the `cake5_nested` layout (`AutoDetectionGatingTest`).
 
 ### Step 3: convert the older files
 
@@ -169,4 +186,9 @@ While converting, drop `assertNotNull(x)` where the next line dereferences `x!!`
   Where a block assigns a field from a parameter of the same name, it writes `this.field = field`.
 - Step 2: added `controller`, `template` and `configure`, and converted `TemplateNameCaseTest` in
   all four versions to them.
+- Step 2b: removed the private `controller` and `template` helpers from `LayoutNavigationTest`,
+  `PluginAwareViewKeysTest`, `ViewVariableCallsTest`, `ControllerSideHelperTest` and
+  `AnchoredPluginPathTest`. Added `controllerParent` so the classes whose controllers extend Cake's
+  `Controller` say so once. Kept `blogController`, `sourceController` and `pluginTemplate` as named
+  wrappers over the shared builders. Test counts per class are unchanged.
 

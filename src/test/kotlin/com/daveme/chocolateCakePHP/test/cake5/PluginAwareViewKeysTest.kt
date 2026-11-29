@@ -13,11 +13,11 @@ import com.jetbrains.php.lang.psi.elements.Variable
 
 class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
-    private val app = "cake5/templates"
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     private val blog = "cake5/plugins/Blog/templates"
     private val other = "cake5/plugins/Other/templates"
     private val override = "cake5/templates/plugin/Blog"
-    private val extension = "php"
     private val element = "element"
     private val cell = "cell"
     private val appSource = "cake5/src5"
@@ -29,18 +29,13 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     override fun setUpTestFiles() {
     }
 
-    private fun template(path: String, code: String = "echo 1;"): PsiFile =
-        myFixture.addFileToProject("$path.$extension", "<?php $code")
-
-    private fun controller(source: String, namespace: String, actions: String, name: String = "Articles") {
-        myFixture.addFileToProject("$source/Controller/${name}Controller.php", """
-            <?php
-            namespace $namespace\Controller;
-            class ${name}Controller extends \Cake\Controller\Controller {
-                $actions
-            }
-        """.trimIndent())
-    }
+    private fun sourceController(source: String, namespace: String, members: String, name: String = "Articles") =
+        controller(
+            name,
+            members = members,
+            namespace = "$namespace\\Controller",
+            directory = "$source/Controller",
+        )
 
     private fun widgetCell(source: String, namespace: String, variable: String) {
         myFixture.addFileToProject("$source/View/Cell/WidgetCell.php", """
@@ -53,10 +48,10 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     }
 
     private fun appAction(variable: String = "appVar") =
-        controller(appSource, "App", "public function index() { \$this->set('$variable', 1); }")
+        sourceController(appSource, "App", "public function index() { \$this->set('$variable', 1); }")
 
     private fun blogAction(variable: String = "blogVar") =
-        controller(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
+        sourceController(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
 
     private fun viewFile(file: PsiFile) = viewFileOf(project, settings, file.virtualFile)!!
 
@@ -82,8 +77,8 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test plugin with own template keeps controller variables apart`() {
         appAction()
         blogAction()
-        val appTemplate = template("$app/Articles/index")
-        val blogTemplate = template("$blog/Articles/index")
+        val appTemplate = template("Articles/index")
+        val blogTemplate = template("Articles/index", directory = blog)
 
         assertEquals(setOf("appVar"), variables(appTemplate))
         assertEquals(setOf("blogVar"), variables(blogTemplate))
@@ -94,7 +89,7 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test plugin without its own template renders the app's`() {
         appAction()
         blogAction()
-        val appTemplate = template("$app/Articles/index")
+        val appTemplate = template("Articles/index")
 
         assertEquals(setOf("appVar", "blogVar"), variables(appTemplate))
         assertEquals(setOf("\\App\\Controller\\ArticlesController", "\\Blog\\Controller\\ArticlesController"), relatedOwners(appTemplate))
@@ -103,10 +98,10 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test adding the plugin template drops the plugin's class from the app's`() {
         appAction()
         blogAction()
-        val appTemplate = template("$app/Articles/index")
+        val appTemplate = template("Articles/index")
         assertEquals(setOf("appVar", "blogVar"), variables(appTemplate))
 
-        template("$blog/Articles/index")
+        template("Articles/index", directory = blog)
         assertEquals(setOf("appVar"), variables(appTemplate))
         assertEquals(setOf("\\App\\Controller\\ArticlesController"), relatedOwners(appTemplate))
     }
@@ -114,8 +109,8 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test related items list only the matching class`() {
         appAction()
         blogAction()
-        val appTemplate = template("$app/Articles/index")
-        val blogTemplate = template("$blog/Articles/index")
+        val appTemplate = template("Articles/index")
+        val blogTemplate = template("Articles/index", directory = blog)
 
         assertEquals(setOf("\\App\\Controller\\ArticlesController"), relatedOwners(appTemplate))
         assertEquals(setOf("\\Blog\\Controller\\ArticlesController"), relatedOwners(blogTemplate))
@@ -125,8 +120,8 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test cell variables are kept apart`() {
         widgetCell(appSource, "App", "appVar")
         widgetCell(blogSource, "Blog", "blogVar")
-        val appTemplate = template("$app/$cell/Widget/display")
-        val blogTemplate = template("$blog/$cell/Widget/display")
+        val appTemplate = template("$cell/Widget/display")
+        val blogTemplate = template("$cell/Widget/display", directory = blog)
 
         assertEquals(setOf("appVar"), variables(appTemplate))
         assertEquals(setOf("blogVar"), variables(blogTemplate))
@@ -135,24 +130,24 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test plugin cell without its own template renders the app's`() {
         widgetCell(appSource, "App", "appVar")
         widgetCell(blogSource, "Blog", "blogVar")
-        assertEquals(setOf("appVar", "blogVar"), variables(template("$app/$cell/Widget/display")))
+        assertEquals(setOf("appVar", "blogVar"), variables(template("$cell/Widget/display")))
     }
 
     fun `test prefixed render links to the plugin template, or the app's without one`() {
-        controller(appSource, "App", "public function show() { \$this->render('Blog.other'); }", "Pages")
-        val appTemplate = template("$app/Pages/other")
+        sourceController(appSource, "App", "public function show() { \$this->render('Blog.other'); }", "Pages")
+        val appTemplate = template("Pages/other")
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(appTemplate))
 
-        val blogTemplate = template("$blog/Pages/other")
+        val blogTemplate = template("Pages/other", directory = blog)
         assertEquals(emptySet<String>(), referringPaths(appTemplate))
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(blogTemplate))
     }
 
     fun `test render of another plugin never reaches the calling plugin`() {
-        controller(blogSource, "Blog", "public function show() { \$this->render('Other.x'); }", "Pages")
-        val blogTemplate = template("$blog/Pages/x")
-        val appTemplate = template("$app/Pages/x")
-        val otherTemplate = template("$other/Pages/x")
+        sourceController(blogSource, "Blog", "public function show() { \$this->render('Other.x'); }", "Pages")
+        val blogTemplate = template("Pages/x", directory = blog)
+        val appTemplate = template("Pages/x")
+        val otherTemplate = template("Pages/x", directory = other)
 
         assertEquals(emptySet<String>(), referringPaths(blogTemplate))
         assertEquals(emptySet<String>(), referringPaths(appTemplate))
@@ -161,15 +156,15 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
     fun `test cell call resolves in its prefix or the app, not the calling file`() {
         val caller = "\$this->cell('Blog.Widget');"
-        val appCaller = template("$app/Pages/home", caller)
-        val appWidget = template("$app/$cell/Widget/display")
+        val appCaller = template("Pages/home", caller)
+        val appWidget = template("$cell/Widget/display")
         assertTrue(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
 
-        val blogWidget = template("$blog/$cell/Widget/display")
+        val blogWidget = template("$cell/Widget/display", directory = blog)
         assertFalse(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
         assertTrue(directReferencesTo(project, settings, viewFile(blogWidget)).any { it.file == appCaller.virtualFile })
 
-        val pluginCaller = template("$blog/Pages/home", "\$this->cell('Widget');")
+        val pluginCaller = template("Pages/home", "\$this->cell('Widget');", directory = blog)
         assertFalse(directReferencesTo(project, settings, viewFile(blogWidget)).any { it.file == pluginCaller.virtualFile })
         assertTrue(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == pluginCaller.virtualFile })
     }
@@ -177,17 +172,17 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     fun `test override template resolves to the plugin's controller`() {
         appAction()
         blogAction()
-        val overrideTemplate = template("$override/Articles/index")
+        val overrideTemplate = template("Articles/index", directory = override)
 
         assertEquals(setOf("blogVar"), variables(overrideTemplate))
         assertEquals(setOf("\\Blog\\Controller\\ArticlesController"), relatedOwners(overrideTemplate))
     }
 
     fun `test element data stays with the plugin of the calling template`() {
-        val appElement = template("$app/$element/shared")
-        val blogElement = template("$blog/$element/shared")
-        template("$blog/Pages/home", "\$this->element('shared', ['blogData' => 1]);")
-        template("$app/Pages/home", "\$this->element('shared', ['appData' => 1]);")
+        val appElement = template("$element/shared")
+        val blogElement = template("$element/shared", directory = blog)
+        template("Pages/home", "\$this->element('shared', ['blogData' => 1]);", directory = blog)
+        template("Pages/home", "\$this->element('shared', ['appData' => 1]);")
 
         assertEquals(setOf("appData"), variables(appElement))
         assertEquals(setOf("blogData"), variables(blogElement))
@@ -195,30 +190,30 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
     fun `test two calls in one template are told apart by offset`() {
         appAction()
-        template("$app/Articles/index", """
+        template("Articles/index", """
             ${'$'}this->element('Blog.shared', ['blogOnly' => 1]);
             ${'$'}this->element('shared', ['appOnly' => 1]);
         """.trimIndent())
-        val appElement = template("$app/$element/shared")
-        val blogElement = template("$blog/$element/shared")
+        val appElement = template("$element/shared")
+        val blogElement = template("$element/shared", directory = blog)
 
         assertEquals(setOf("appVar", "appOnly"), variables(appElement))
         assertEquals(setOf("blogOnly"), variables(blogElement) - "appVar")
     }
 
     fun `test element data past the lookup budget is still read`() {
-        val shared = template("$app/$element/shared")
+        val shared = template("$element/shared")
         for (i in 1..20) {
-            template("$app/Pages/page$i", "\$this->element('shared', ['data$i' => 1]);")
+            template("Pages/page$i", "\$this->element('shared', ['data$i' => 1]);")
         }
         assertEquals((1..20).map { "data$it" }.toSet(), variables(shared))
     }
 
     fun `test type follows the template's own class`() {
-        controller(appSource, "App", "public function index() { \$this->set('shared', 1); }")
-        controller(blogSource, "Blog", "public function index() { \$this->set('shared', 'text'); }")
-        val appTemplate = template("$app/Articles/index", "echo \$shared;")
-        val blogTemplate = template("$blog/Articles/index", "echo \$shared;")
+        sourceController(appSource, "App", "public function index() { \$this->set('shared', 1); }")
+        sourceController(blogSource, "Blog", "public function index() { \$this->set('shared', 'text'); }")
+        val appTemplate = template("Articles/index", "echo \$shared;")
+        val blogTemplate = template("Articles/index", "echo \$shared;", directory = blog)
 
         assertEquals("int", variableType(appTemplate))
         assertEquals("string", variableType(blogTemplate))
@@ -229,28 +224,28 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
             .type.global(project).types.map { it.removePrefix("\\") }.filterNot { it == "?" }.joinToString("|")
 
     fun `test element usages follow the rule from both elements`() {
-        val appElement = template("$app/$element/shared")
-        val blogElement = template("$blog/$element/shared")
-        template("$app/Pages/plain", "\$this->element('shared');")
-        template("$app/Pages/prefixed", "\$this->element('Blog.shared');")
-        template("$blog/Pages/plain", "\$this->element('shared');")
+        val appElement = template("$element/shared")
+        val blogElement = template("$element/shared", directory = blog)
+        template("Pages/plain", "\$this->element('shared');")
+        template("Pages/prefixed", "\$this->element('Blog.shared');")
+        template("Pages/plain", "\$this->element('shared');", directory = blog)
 
         assertEquals(setOf("templates/Pages/plain.php"), elementUsages(appElement))
         assertEquals(setOf("templates/Pages/prefixed.php", "plugins/Blog/templates/Pages/plain.php"), elementUsages(blogElement))
     }
 
     fun `test element in the override directory finds its usages`() {
-        val overrideElement = template("$override/$element/shared")
-        template("$blog/$element/unrelated")
-        template("$blog/Pages/plain", "\$this->element('shared');")
+        val overrideElement = template("$element/shared", directory = override)
+        template("$element/unrelated", directory = blog)
+        template("Pages/plain", "\$this->element('shared');", directory = blog)
         assertEquals(setOf("plugins/Blog/templates/Pages/plain.php"), elementUsages(overrideElement))
     }
 
     fun `test element in a fallback template follows the rendering plugin controller`() {
         blogAction()
-        template("$app/Articles/index", "\$this->element('shared');")
-        val appElement = template("$app/$element/shared")
-        val blogElement = template("$blog/$element/shared")
+        template("Articles/index", "\$this->element('shared');")
+        val appElement = template("$element/shared")
+        val blogElement = template("$element/shared", directory = blog)
 
         assertEquals(setOf("blogVar"), variables(blogElement))
         assertEquals(emptySet<String>(), variables(appElement))
@@ -258,10 +253,10 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
     fun `test prefixed hop keeps carried references`() {
         appAction()
-        template("$app/Articles/index", "\$this->element('Blog.a');")
-        template("$blog/$element/a", "\$this->element('b');")
-        val appB = template("$app/$element/b")
-        val blogB = template("$blog/$element/b")
+        template("Articles/index", "\$this->element('Blog.a');")
+        template("$element/a", "\$this->element('b');", directory = blog)
+        val appB = template("$element/b")
+        val blogB = template("$element/b", directory = blog)
 
         assertEquals(setOf("appVar"), variables(appB))
         assertEquals(emptySet<String>(), variables(blogB))
@@ -269,9 +264,9 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
     fun `test set in an including template follows the rendering class`() {
         blogAction()
-        template("$app/Articles/index", "\$this->set('fromTemplate', 1); \$this->element('shared', ['passed' => 1]);")
-        val appElement = template("$app/$element/shared")
-        val blogElement = template("$blog/$element/shared")
+        template("Articles/index", "\$this->set('fromTemplate', 1); \$this->element('shared', ['passed' => 1]);")
+        val appElement = template("$element/shared")
+        val blogElement = template("$element/shared", directory = blog)
 
         assertEquals(setOf("blogVar", "fromTemplate", "passed"), variables(blogElement))
         assertEquals(emptySet<String>(), variables(appElement))
@@ -283,7 +278,7 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
                 pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
             ))
         }
-        val file = template("cake5/vendor/acme/vendored/templates/Articles/index")
+        val file = template("Articles/index", directory = "cake5/vendor/acme/vendored/templates")
         assertEquals("Vendored", viewFile(file).plugin)
         assertEquals("Articles/index", viewFile(file).templateKey)
     }

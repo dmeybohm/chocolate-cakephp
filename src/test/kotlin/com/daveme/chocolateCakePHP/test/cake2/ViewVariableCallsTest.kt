@@ -126,21 +126,15 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "fromSet").concreteTypeNames())
     }
 
-    private fun controller(body: String) {
-        val declaration = "class MovieController extends AppController"
-        myFixture.addFileToProject("cake2/app/Controller/MovieController.php",
-            "<?php $declaration { public function review() { $body } }")
-    }
-
     fun `test controller set preserves expanded calls and concrete overrides`() {
-        controller("""
+        controller(body = """
             ${'$'}data = ['first' => 1];
             ${'$'}this->set(${'$'}data);
             ${'$'}data = ['second' => 2];
             ${'$'}this->set(${'$'}data);
             ${'$'}this->set('data', 'literal');
             ${'$'}this->set('first', 'last');
-        """)
+        """, action = "review")
         caller("echo 1;")
         val vars = variables("Movie/review")
         assertEquals(setOf("first", "second", "data"), vars.keys)
@@ -148,14 +142,14 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     }
 
     fun `test compact forwards inherited variable without local reference`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("${'$'}this->element('review', compact('movie'));")
         assertEquals(setOf("int"), ViewVariableIndexService
             .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "movie").concreteTypeNames())
     }
 
     fun `test compact ignores same-named variable inside a closure`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("""
             ${'$'}format = function (\DateTime ${'$'}movie) { return ${'$'}movie; };
             ${'$'}this->element('review', compact('movie'));
@@ -165,7 +159,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     }
 
     fun `test compact ignores same-named assignment after the call`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("""
             ${'$'}this->element('review', compact('movie'));
             ${'$'}movie = new \\DateTime();
@@ -248,7 +242,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     }
 
     fun `test repeated render calls do not exhaust the lookup budget`() {
-        controller("${'$'}this->set('fromController', 1);")
+        controller(body = "${'$'}this->set('fromController', 1);", action = "review")
         myFixture.addFileToProject("$root/Elements/outer.$extension", "<?php " + "${'$'}this->element('review');".repeat(4))
         caller("${'$'}this->element('outer');".repeat(4))
         assertTrue(exists("fromController"))

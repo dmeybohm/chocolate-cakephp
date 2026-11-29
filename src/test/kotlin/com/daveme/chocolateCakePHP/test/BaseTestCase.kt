@@ -52,6 +52,11 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     protected open val controllerNamespace: String? = null
 
     /**
+     * The class a controller extends unless a test says otherwise.
+     */
+    protected open val controllerParent: String = "AppController"
+
+    /**
      * The directory of the app's templates, from the fixture root.
      */
     protected open val templatesDirectory: String
@@ -261,7 +266,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         body: String? = null,
         action: String = "index",
         members: String = "",
-        parent: String = "AppController",
+        parent: String = controllerParent,
         namespace: String? = controllerNamespace,
         directory: String = controllerDirectory,
     ): PsiFile {

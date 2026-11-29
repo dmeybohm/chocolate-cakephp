@@ -17,6 +17,8 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ControllerSideHelperTest : Cake5BaseTestCase() {
 
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     private val movieHelper = "\\App\\View\\Helper\\MovieFormatterHelper"
     private val artistHelper = "\\App\\View\\Helper\\ArtistFormatterHelper"
     private val conventionHelper = "\\App\\View\\Helper\\FmtHelper"
@@ -38,16 +40,6 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         """.trimIndent())
     }
 
-    private fun controller(name: String, body: String, parent: String = "\\Cake\\Controller\\Controller") {
-        myFixture.addFileToProject("cake5/src5/Controller/${name}Controller.php", """
-            <?php
-            namespace App\Controller;
-            class ${name}Controller extends $parent {
-                $body
-            }
-        """.trimIndent())
-    }
-
     private fun pluginController(name: String, body: String) {
         myFixture.addFileToProject("cake5/plugins/Blog/src/Controller/${name}Controller.php", """
             <?php
@@ -63,9 +55,6 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     private fun fmtInInitialize(helperClass: String) =
         "public function initialize(): void { \$this->viewBuilder()->addHelper('Fmt', ['className' => '$helperClass']); }"
-
-    private fun template(path: String, code: String = "echo 1;") =
-        myFixture.addFileToProject("cake5/templates/$path.php", "<?php $code")
 
     private fun configureWithCaret(path: String, text: String) {
         myFixture.addFileToProject(path, text.replace("<caret>", ""))
@@ -83,7 +72,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper added in an action resolves in its controller's template`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         val types = fmtTypesIn("Movie/index")
         assertTrue("$types", types.contains(movieHelper))
         assertFalse("$types", types.contains(artistHelper))
@@ -91,20 +80,20 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper added in an action keeps its convention type`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         val types = fmtTypesIn("Movie/index")
         assertTrue("$types", types.containsAll(listOf(movieHelper, conventionHelper)))
     }
 
     fun `test a helper added in initialize determines the type`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("Movie/index"))
     }
 
     fun `test the array forms and a chained call resolve`() {
         appView()
-        controller("Movie", """
+        controller("Movie", members = """
             public function index() {
                 ${'$'}this->viewBuilder()->setLayout('x')->addHelpers(['Fmt' => ['className' => 'MovieFormatter']]);
             }
@@ -118,7 +107,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test an element created after the template calling it reaches the rendering controller`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         template("Movie/index", "echo \$this->element('nav');")
         assertNull(myFixture.tempDirFixture.getFile("cake5/templates/element"))
 
@@ -131,8 +120,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test an element only one template includes leaves out other controllers`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
-        controller("Artist", fmtIn("ArtistFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
+        controller("Artist", members = fmtIn("ArtistFormatter"))
         template("Movie/index", "echo \$this->element('movie_only');")
         val types = fmtTypesIn("element/movie_only")
         assertTrue("$types", types.contains(movieHelper))
@@ -141,16 +130,16 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a layout gets the union of all controllers`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
-        controller("Artist", fmtIn("ArtistFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
+        controller("Artist", members = fmtIn("ArtistFormatter"))
         val types = fmtTypesIn("layout/default")
         assertTrue("$types", types.containsAll(listOf(movieHelper, artistHelper)))
     }
 
     fun `test an element in a layout gets the union of all controllers`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
-        controller("Artist", fmtIn("ArtistFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
+        controller("Artist", members = fmtIn("ArtistFormatter"))
         template("layout/default", "echo \$this->element('nav');")
         val types = fmtTypesIn("element/nav")
         assertTrue("$types", types.containsAll(listOf(movieHelper, artistHelper)))
@@ -158,7 +147,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a plugin controller bypassing AppController counts in a layout`() {
         appView()
-        controller("App", "")
+        controller("App", members = "")
         pluginController("Posts", fmtIn("ArtistFormatter"))
         assertTrue(fmtTypesIn("layout/default").contains(artistHelper))
     }
@@ -196,21 +185,21 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a configured plugin's controller in a library counts in a layout`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         libraryPluginController("Posts", fmtInInitialize("ArtistFormatter") + "\npublic function index() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("layout/default"))
     }
 
     fun `test a project controller counts in a layout when a library has a copy of it`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         libraryController("vendor/test/copy", "App", "Movie", "public function index() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("layout/default"))
     }
 
     fun `test changing the plugin path drops a library controller from a layout`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         libraryPluginController("Posts", fmtInInitialize("ArtistFormatter") + "\npublic function index() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("layout/default"))
         setPluginPath("vendor/test/other_plugin")
@@ -221,29 +210,29 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test controllers that only reach the framework through AppController count in a layout`() {
         appView()
-        controller("App", "")
-        controller("Movie", fmtIn("MovieFormatter"), parent = "AppController")
+        controller("App", members = "")
+        controller("Movie", members = fmtIn("MovieFormatter"), parent = "AppController")
         assertTrue(fmtTypesIn("layout/default").contains(movieHelper))
     }
 
     fun `test a layout unions the aliases without the convention type when every project controller settles it`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
-        controller("Artist", fmtInInitialize("ArtistFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Artist", members = fmtInInitialize("ArtistFormatter") + "\npublic function index() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("layout/default"))
     }
 
     fun `test a helper AppController adds in initialize settles the type in a subclass's template`() {
         appView()
-        controller("App", fmtInInitialize("MovieFormatter"))
-        controller("Movie", "public function index() {}", parent = "AppController")
+        controller("App", members = fmtInInitialize("MovieFormatter"))
+        controller("Movie", members = "public function index() {}", parent = "AppController")
         assertEquals(setOf(movieHelper), fmtTypesIn("Movie/index"))
     }
 
     fun `test a cell template inherits the helpers of the view calling it`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
-        controller("Artist", fmtIn("ArtistFormatter") + "\npublic function other() {}")
+        controller("Movie", members = fmtIn("MovieFormatter"))
+        controller("Artist", members = fmtIn("ArtistFormatter") + "\npublic function other() {}")
         template("Movie/index", "echo \$this->cell('Widget');")
         val types = fmtTypesIn("cell/Widget/display")
         assertTrue("$types", types.contains(movieHelper))
@@ -252,7 +241,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test an element in a cell template inherits the helpers of the view calling the cell`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         template("Movie/index", "echo \$this->cell('Widget');")
         template("cell/Widget/display", "echo \$this->element('in_cell');")
         assertTrue(fmtTypesIn("element/in_cell").contains(movieHelper))
@@ -260,13 +249,13 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a view class load wins over the controller's`() {
         appView("\$this->loadHelper('Fmt', ['className' => 'ArtistFormatter']);")
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         assertEquals(setOf(artistHelper), fmtTypesIn("Movie/index"))
     }
 
     fun `test a view class helper resolves whatever renders the template`() {
         appView("\$this->loadHelper('Fmt', ['className' => 'ArtistFormatter']);")
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         assertEquals(setOf(artistHelper), fmtTypesIn("Movie/index"))
         assertEquals(setOf(artistHelper), fmtTypesIn("Unrendered/index"))
         assertEquals(setOf(artistHelper), fmtTypesIn("layout/default"))
@@ -274,7 +263,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test goto declaration finds the controller's helper`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         fmtTypesIn("Movie/index")
         val targets = gotoDeclarationHandlerTargets(ViewHelperGotoDeclarationHandler())
         assertEquals(listOf(movieHelper), targets!!.map { (it as PhpClass).fqn })
@@ -282,7 +271,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a template completes the helper its controller adds`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         configureWithCaret("cake5/templates/Movie/index.php", "<?php\n\$this-><caret>\n")
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -342,7 +331,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test helper methods off the view builder are not read as loads`() {
         appView()
-        controller("Movie", """
+        controller("Movie", members = """
             public function index() {
                 ${'$'}this->setHelpers(['Fmt' => ['className' => 'MovieFormatter']]);
                 ${'$'}this->other()->addHelper('Fmt', ['className' => 'ArtistFormatter']);
@@ -356,7 +345,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     fun `test an element in a plugin's cell reaches the app controller rendering the caller`() {
         val blogTemplates = "cake5/plugins/Blog/templates"
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         template("Movie/index", "echo \$this->cell('Blog.Widget');")
         myFixture.addFileToProject("$blogTemplates/cell/Widget/display.php", "<?php echo \$this->element('in_cell');")
         assertTrue(fmtTypesIn("element/in_cell", blogTemplates).contains(movieHelper))
@@ -387,7 +376,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper a cell's initialize adds settles the type in its template`() {
         appView()
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         template("Movie/index", "echo \$this->cell('Widget');")
         cell("""
             public function initialize(): void { ${'$'}this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }
@@ -398,7 +387,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper a cell's initialize adds does not settle the type in a shared element`() {
         appView()
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         template("Movie/index", "echo \$this->element('shared');")
         template("cell/Widget/display", "echo \$this->element('shared');")
         cell("""
@@ -411,7 +400,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a cell's helper stays out of other templates`() {
         appView()
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         cell("public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
         assertFalse(fmtTypesIn("Movie/index").contains(movieHelper))
     }
@@ -424,7 +413,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 protected array ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             }
         """.trimIndent())
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         assertFalse(fmtTypesIn("Movie/index").contains(movieHelper))
         assertFalse(completionsIn("Movie/other").contains("Fmt"))
     }
@@ -481,7 +470,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helpers property on a controller is ignored`() {
         appView()
-        controller("Movie", """
+        controller("Movie", members = """
             public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             public function index() {}
             public function other() {}
@@ -501,7 +490,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a controller's alias of an existing helper's name settles the type`() {
         appView()
-        controller("Movie", """
+        controller("Movie", members = """
             public function initialize(): void {
                 ${'$'}this->viewBuilder()->addHelper('ArtistFormatter', ['className' => 'MovieFormatter']);
             }
@@ -512,7 +501,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper only an action adds has no magic get type`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         val types = fmtTypesIn("Movie/index")
         assertFalse("$types", types.contains("\\null"))
         assertFalse("$types", types.contains("\\Cake\\View\\Helper"))
@@ -520,7 +509,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helper nothing configures keeps its convention type`() {
         appView()
-        controller("Movie", "public function index() {}")
+        controller("Movie", members = "public function index() {}")
         assertTrue(fmtTypesIn("Movie/index", field = "ArtistFormatter").contains(artistHelper))
     }
 
@@ -531,7 +520,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a caller's helper wins over the helper of a cell's initialize`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         cell(addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("cell/Widget/display"))
@@ -539,8 +528,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a cell's initialize helper stays when a caller does not configure the alias`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
-        controller("Other", "public function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Other", members = "public function index() {}")
         calledFromMovieIndex()
         template("Other/index", "echo \$this->cell('Widget');")
         cell(addFmtToArtistInInitialize + "\npublic function display() {}")
@@ -549,7 +538,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a cell's initialize helper stays when a caller only adds the alias in an action`() {
         appView()
-        controller("Movie", fmtIn("MovieFormatter"))
+        controller("Movie", members = fmtIn("MovieFormatter"))
         calledFromMovieIndex()
         cell(addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cell/Widget/display"))
@@ -557,7 +546,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a cell action's helper stays alongside a caller's`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         cell("public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'ArtistFormatter']); }")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cell/Widget/display"))
@@ -565,7 +554,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a caller's helper settles the type in a cell that does not configure it`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         cell("public function display() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("cell/Widget/display"))
@@ -573,7 +562,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test an element in a cell template keeps the union`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         template("cell/Widget/display", "echo \$this->element('in_cell');")
         cell(addFmtToArtistInInitialize + "\npublic function display() {}")
@@ -591,7 +580,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test completion in a cell template shows the caller's helper over the cell's initialize`() {
         appView()
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         cell(addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals("App\\View\\Helper\\MovieFormatterHelper", completedFmtTypeIn("cell/Widget/display"))
@@ -599,7 +588,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test completion shows the view class's helper over the controller's`() {
         appView("\$this->loadHelper('Fmt', ['className' => 'ArtistFormatter']);")
-        controller("Movie", fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         assertEquals("App\\View\\Helper\\ArtistFormatterHelper", completedFmtTypeIn("Movie/index"))
     }
 }
