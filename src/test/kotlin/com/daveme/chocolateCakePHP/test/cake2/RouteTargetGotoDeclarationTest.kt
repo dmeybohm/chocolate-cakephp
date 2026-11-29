@@ -20,9 +20,6 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
         )
     }
 
-    private fun targets(): List<Any> =
-        gotoDeclarationHandlerTargets(RouteTargetGotoDeclarationHandler())?.toList() ?: emptyList()
-
     private fun configureRoutes(body: String) {
         myFixture.configureByFilePathAndText("cake2/app/Config/routes.php", "<?php\n$body")
     }
@@ -41,10 +38,10 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
 
     // Class name and directory, since an app and a plugin controller share a name:
     private fun classTargets(): List<Pair<String, String?>> =
-        targets().filterIsInstance<PhpClass>().map { it.name to it.containingFile?.virtualFile?.parent?.parent?.name }
+        gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.name to it.containingFile?.virtualFile?.parent?.parent?.name }
 
     private fun methodTargets(): List<Pair<String?, String>> =
-        targets().filterIsInstance<Method>().map {
+        gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<Method>().map {
             "${it.containingFile?.virtualFile?.parent?.parent?.name}/${it.containingClass?.name}" to it.name
         }
 
@@ -85,19 +82,19 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
 
     fun `test a prefixed action without a prefix goes nowhere`() {
         configureRoutes("""Router::connect('/x', array('controller' => 'articles', 'action' => 'admin_in<caret>dex'));""")
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
     fun `test plugin key alone goes nowhere but resolves the action in the plugin's controller`() {
         configureRoutes("""Router::connect('/x', array('plugin' => 'pro<caret>be', 'action' => 'status'));""")
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
         configureRoutes("""Router::connect('/x', array('plugin' => 'probe', 'action' => 'sta<caret>tus'));""")
         assertEquals(listOf("Probe/ProbeController" to "status"), methodTargets())
     }
 
     fun `test prefix key goes nowhere`() {
         configureRoutes("""Router::connect('/x', array('prefix' => 'ad<caret>min', 'controller' => 'articles'));""")
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
     fun `test action key with no controller in an admin method goes to the prefixed method`() {

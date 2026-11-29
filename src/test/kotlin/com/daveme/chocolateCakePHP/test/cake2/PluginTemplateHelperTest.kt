@@ -1,9 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
-
 class PluginTemplateHelperTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
@@ -54,15 +50,6 @@ class PluginTemplateHelperTest : Cake2BaseTestCase() {
         myFixture.addFileToProject(path, text.replace("<caret>", ""))
         myFixture.configureFromTempProjectFile(path)
         myFixture.editor.caretModel.moveToOffset(text.indexOf("<caret>"))
-    }
-
-    private fun fieldTypeAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
     }
 
     fun `test same-named app and plugin elements each get their own controllers`() {

@@ -1,11 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.intellij.codeInsight.lookup.LookupElementPresentation
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredHelperTest : Cake4BaseTestCase() {
@@ -43,45 +40,29 @@ class ConfiguredHelperTest : Cake4BaseTestCase() {
         """.trimIndent())
     }
 
-    private fun helperTypesAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
-    }
-
-    private fun completions(): List<String> {
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        return result!!
-    }
-
     fun `test aliased helper in a template resolves through the view`() {
         configureTemplate("\$this->Fm<caret>t;")
-        assertEquals(setOf("\\App\\View\\Helper\\MovieFormatterHelper"), helperTypesAtCaret())
+        assertEquals(setOf("\\App\\View\\Helper\\MovieFormatterHelper"), fieldTypeAtCaret())
     }
 
     fun `test plugin prefixed helper in a template resolves to the plugin helper only`() {
         configureTemplate("\$this->Sha<caret>red;")
-        assertEquals(setOf("\\TestPlugin\\View\\Helper\\SharedHelper"), helperTypesAtCaret())
+        assertEquals(setOf("\\TestPlugin\\View\\Helper\\SharedHelper"), fieldTypeAtCaret())
     }
 
     fun `test helper the view does not load keeps convention in a template`() {
         configureTemplate("\$this->ArtistForm<caret>atter;")
-        assertTrue(helperTypesAtCaret().contains("\\App\\View\\Helper\\ArtistFormatterHelper"))
+        assertTrue(fieldTypeAtCaret().contains("\\App\\View\\Helper\\ArtistFormatterHelper"))
     }
 
     fun `test aliased helper in a helper resolves through the helpers array`() {
         configureConfiguredHelper("\$this->Ali<caret>as;")
-        assertEquals(setOf("\\App\\View\\Helper\\ArtistFormatterHelper"), helperTypesAtCaret())
+        assertEquals(setOf("\\App\\View\\Helper\\ArtistFormatterHelper"), fieldTypeAtCaret())
     }
 
     fun `test plain helper in a helper resolves by name`() {
         configureConfiguredHelper("\$this->MovieForm<caret>atter;")
-        assertEquals(setOf("\\App\\View\\Helper\\MovieFormatterHelper"), helperTypesAtCaret())
+        assertEquals(setOf("\\App\\View\\Helper\\MovieFormatterHelper"), fieldTypeAtCaret())
     }
 
     fun `test helper completion in a template lists the loaded aliases first and keeps convention`() {
@@ -136,7 +117,7 @@ class ConfiguredHelperTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent())
-        val types = helperTypesAtCaret()
+        val types = fieldTypeAtCaret()
         assertTrue(types.contains("\\App\\View\\Helper\\ArtistFormatterHelper"))
         // MovieFormatterHelper does not load Alias, so it keeps the convention candidates:
         assertTrue(types.contains("\\App\\View\\Helper\\AliasHelper"))

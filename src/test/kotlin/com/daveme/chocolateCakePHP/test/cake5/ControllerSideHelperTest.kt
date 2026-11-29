@@ -79,16 +79,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         myFixture.addFileToProject("$templates/$path.php", code)
         myFixture.configureFromTempProjectFile("$templates/$path.php")
         myFixture.editor.caretModel.moveToOffset(code.indexOf(field) + 1)
-        return fmtTypesAtCaret()
-    }
-
-    private fun fmtTypesAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
+        return fieldTypeAtCaret()
     }
 
     fun `test a helper added in an action resolves in its controller's template`() {
@@ -225,9 +216,9 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         libraryPluginController("Posts", fmtInInitialize("ArtistFormatter") + "\npublic function index() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("layout/default"))
         setPluginPath("vendor/test/other_plugin")
-        assertEquals(setOf(movieHelper), fmtTypesAtCaret())
+        assertEquals(setOf(movieHelper), fieldTypeAtCaret())
         setPluginPath("vendor/test/test_plugin")
-        assertEquals(setOf(movieHelper, artistHelper), fmtTypesAtCaret())
+        assertEquals(setOf(movieHelper, artistHelper), fieldTypeAtCaret())
     }
 
     fun `test controllers that only reach the framework through AppController count in a layout`() {

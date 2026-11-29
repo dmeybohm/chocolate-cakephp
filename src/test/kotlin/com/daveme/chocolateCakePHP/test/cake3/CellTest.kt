@@ -24,9 +24,6 @@ class CellTest : Cake3BaseTestCase() {
         myFixture.copyFileToProject("cake3/vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp")
     }
 
-    private fun gotoTargets() =
-        gotoDeclarationHandlerTargets(CellGotoDeclarationHandler())?.toList() ?: emptyList()
-
     fun `test cell name goes to the cell class`() {
         myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
         <?php
@@ -34,7 +31,7 @@ class CellTest : Cake3BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("\\App\\View\\Cell\\InventoryCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
@@ -45,7 +42,7 @@ class CellTest : Cake3BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("src/Template/Cell/Inventory/compact.ctp"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
         )
     }
 
@@ -131,7 +128,7 @@ class CellTest : Cake3BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("\\TestPlugin\\View\\Cell\\WidgetCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
@@ -142,8 +139,7 @@ class CellTest : Cake3BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
         )
     }
-
 }

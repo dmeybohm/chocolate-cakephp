@@ -532,14 +532,6 @@ class ViewVariableTest : Cake3BaseTestCase() {
 
     // ---- data passed to elements and $this->set() inside view files -----------------------
 
-    private fun typeTextOf(lookupString: String): String? {
-        val element = myFixture.lookupElements!!.find { it.lookupString == lookupString }
-        assertNotNull("Should find $lookupString in completion", element)
-        val presentation = LookupElementPresentation()
-        element!!.renderElement(presentation)
-        return presentation.typeText
-    }
-
     fun `test variables passed to element are completed`() {
         myFixture.configureByFilePathAndText("cake3/src/Template/Movie/film_director.ctp", """
         <?php

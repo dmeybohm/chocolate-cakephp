@@ -24,9 +24,6 @@ class CellTest : Cake4BaseTestCase() {
         myFixture.copyFileToProject("cake4/vendor/test/test_plugin/templates/cell/Widget/display.php")
     }
 
-    private fun gotoTargets() =
-        gotoDeclarationHandlerTargets(CellGotoDeclarationHandler())?.toList() ?: emptyList()
-
     fun `test cell name goes to the cell class`() {
         myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
         <?php
@@ -34,7 +31,7 @@ class CellTest : Cake4BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("\\App\\View\\Cell\\InventoryCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
@@ -45,7 +42,7 @@ class CellTest : Cake4BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("templates/cell/Inventory/compact.php"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
         )
     }
 
@@ -131,7 +128,7 @@ class CellTest : Cake4BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("\\TestPlugin\\View\\Cell\\WidgetCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
@@ -142,7 +139,7 @@ class CellTest : Cake4BaseTestCase() {
         """.trimIndent())
         assertEquals(
             listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
         )
     }
 
@@ -167,5 +164,4 @@ class CellTest : Cake4BaseTestCase() {
         assertNotNull(result)
         assertContainsElements(result!!, "myCustomArticleMethod")
     }
-
 }

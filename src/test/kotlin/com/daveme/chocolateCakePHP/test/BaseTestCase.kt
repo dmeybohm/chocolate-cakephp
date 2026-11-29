@@ -1,18 +1,24 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
+import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import kotlin.collections.any
 import kotlin.reflect.KClass
@@ -131,4 +137,95 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         assertTrue("Expected to find $expectedClassName", matchingClass)
     }
 
+
+    /**
+     * Runs basic completion at the caret and returns the lookup strings shown in the popup.
+     */
+    protected fun completions(): List<String> {
+        myFixture.completeBasic()
+        val result = myFixture.lookupElementStrings
+        assertNotNull(
+            "No completion popup: either nothing was offered, or the IDE inserted the only candidate",
+            result
+        )
+        return result!!
+    }
+
+    /**
+     * The type text of the completion [lookupString] in the current lookup.
+     */
+    protected fun typeTextOf(lookupString: String): String? {
+        val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
+        assertEquals("Expected one completion named $lookupString", 1, matches.size)
+        val presentation = LookupElementPresentation()
+        matches.single().renderElement(presentation)
+        return presentation.typeText
+    }
+
+    /**
+     * The fully qualified class types of the field reference at the caret.
+     */
+    protected fun fieldTypeAtCaret(): Set<String> {
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)
+        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
+        assertNotNull(fieldReference)
+        return fieldReference!!.type.lookupCompleteType(project, null).types
+            .filter { it.startsWith("\\") }
+            .toSet()
+    }
+
+    /**
+     * The targets the goto declaration handler [H] offers at the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> gotoTargets(): List<PsiElement> =
+        gotoDeclarationHandlerTargets(newHandler<H>())?.toList() ?: emptyList()
+
+    protected inline fun <reified H : GotoDeclarationHandler> assertGoesToFilename(filename: String) =
+        assertGotoDeclarationHandlerGoesToFilename(newHandler<H>(), filename)
+
+    protected inline fun <reified H : GotoDeclarationHandler> assertGoesToTableClass(className: String) =
+        assertGotoDeclarationHandlerGoesToTableClass(newHandler<H>(), className)
+
+    /**
+     * Asserts the goto declaration handler [H] returns an empty, non-null array of targets at the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> assertNoGotoTargets() {
+        val targets = gotoDeclarationHandlerTargets(newHandler<H>())
+        assertNotNull(targets)
+        assertEmpty(targets!!)
+    }
+
+    protected inline fun <reified H : GotoDeclarationHandler> newHandler(): H =
+        H::class.java.getDeclaredConstructor().newInstance()
+
+    /**
+     * Asserts [element] has exactly one marker from [provider] and returns that marker's related items.
+     */
+    protected fun relatedItemsForMarker(
+        element: PsiElement,
+        provider: KClass<out LineMarkerProvider>
+    ): MutableCollection<out GotoRelatedItem> {
+        val markers = calculateLineMarkers(element, provider)
+        assertEquals(1, markers.size)
+        return gotoRelatedItems(markers.first())
+    }
+
+    /**
+     * Loads the default settings, changed by [block].
+     */
+    protected fun resetSettings(block: SettingsState.() -> Unit) {
+        val state = Settings.getDefaults(project).state.copy()
+        state.block()
+        Settings.getInstance(project).loadState(state)
+    }
+
+    /**
+     * Loads the current settings, changed by [block].
+     */
+    protected fun updateSettings(block: SettingsState.() -> Unit) {
+        val settings = Settings.getInstance(project)
+        val state = settings.state.copy()
+        state.block()
+        settings.loadState(state)
+    }
 }

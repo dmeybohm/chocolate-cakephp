@@ -18,16 +18,13 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
         )
     }
 
-    private fun targets(): List<Any> =
-        gotoDeclarationHandlerTargets(CellGotoDeclarationHandler())?.toList() ?: emptyList()
-
     private fun assertGoesToClass(fqn: String) {
-        val classes = targets().filterIsInstance<PhpClass>()
+        val classes = gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>()
         assertEquals(listOf(fqn), classes.map { it.fqn })
     }
 
     private fun assertGoesToMethod(classFqn: String, methodName: String) {
-        val methods = targets().filterIsInstance<Method>()
+        val methods = gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<Method>()
         assertEquals(1, methods.size)
         assertEquals(methodName, methods[0].name)
         assertEquals(classFqn, methods[0].containingClass?.fqn)
@@ -116,7 +113,7 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
         ${'$'}obj = new SomeOtherObject();
         echo ${'$'}obj->cell('<caret>Inventory');
         """.trimIndent())
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
     }
 
     fun `test cell call in a class with its own cell method does not navigate`() {
@@ -135,7 +132,7 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent())
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on false branch of ternary in cell`() {
@@ -145,5 +142,4 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
         """.trimIndent())
         assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
     }
-
 }
