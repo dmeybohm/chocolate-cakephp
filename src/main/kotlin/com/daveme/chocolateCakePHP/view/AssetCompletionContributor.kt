@@ -3,7 +3,8 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.effectivePluginName
-import com.daveme.chocolateCakePHP.cake.assetDirectoryFromViewFile
+import com.daveme.chocolateCakePHP.cake.AssetKind
+import com.daveme.chocolateCakePHP.cake.appWebrootOfViewFile
 import com.daveme.chocolateCakePHP.cake.appRootDirectoryFromViewFile
 import com.daveme.chocolateCakePHP.findRelativeFile
 import com.intellij.codeInsight.completion.*
@@ -66,24 +67,14 @@ class AssetCompletionContributor : CompletionContributor() {
                 return
             }
 
-            // Get the asset directory
             val virtualFile = completionParameters.originalFile.virtualFile ?: return
-            val assetDir = assetDirectoryFromViewFile(
-                project,
-                settings,
-                virtualFile
-            ) ?: return
+            val kind = AssetKind.fromMethodName(methodName) ?: return
+            val subdirectory = kind.directory
+            val extension = kind.extension
+            val stripExtension = extension.isNotEmpty()
 
-            // Determine subdirectory and extension based on method name
-            val (subdirectory, extension, stripExtension) = when (methodName.lowercase()) {
-                "css" -> Triple("css", ".css", true)
-                "script" -> Triple("js", ".js", true)
-                "image" -> Triple("img", "", false)
-                else -> return
-            }
-
-            // Scan the asset directory
-            val assetSubdir = assetDir.directory.findChild(subdirectory)
+            // Scan the app's asset directory
+            val assetSubdir = appWebrootOfViewFile(project, settings, virtualFile)?.findChild(subdirectory)
             if (assetSubdir != null) {
                 for (file in assetSubdir.children) {
                     if (!file.isDirectory && !file.name.startsWith(".")) {
