@@ -334,3 +334,36 @@ The query string rule undid the fix for the first: with a query, `css()` and `sc
 extension, so they too can name any file, and a set of kinds per file says nothing. The kind left
 the index key, which is now just the file name, and `assetFileName` became the one place that
 turns a literal into that name for both the resolver and the indexer.
+
+### Session #4
+
+Implemented steps 2 to 7.
+
+- `cake/CakeAssets.kt` holds `AssetKind`, `assetFileName`, `resolveAssetFiles`, `webrootOfFile`
+  and `isRecognizedAsset`. The goto handler and completion call it, and
+  `assetDirectoryFromViewFile` is gone. Completion in a plugin's view now lists the app's assets
+  unprefixed, as the framework resolves them, rather than the plugin's.
+- The app's webroot is the `webroot` beside the configured composer.json on CakePHP 3 to 5, and
+  the CakePHP 2 app directory's `webroot`. The view file only decides that a call is in a view.
+- A vendor-namespaced prefix matches a plugin by its plugin name or by its namespace written with
+  slashes (`\Acme\Vendored` is `Acme/Vendored`).
+- `assetFileNameCandidates` gives the index both readings of a dotted name.
+- The index is `view/assetusageindex/`. `assetUsages` checks each candidate against
+  `AssetMethodPatterns` as well as the resolver, so the literal is one goto declaration acts on.
+- The navigate-or-popup handling moved to `openNavigationTargets` in `ViewNavigationPopup.kt`. It
+  takes a null editor and centres the popup, for editors that are not text editors.
+
+Where the code differs from the plan:
+
+- `webrootOfFile(settings, file)` takes no project, since every webroot it knows comes from the
+  settings.
+- `isRecognizedAsset(file, webroot)` takes the webroot so it can tell a file is under `img`.
+  `update()` calls both functions.
+
+Tests: `AssetUsagesTest` on all four versions, and `GotoAssetUsagesActionTest`,
+`AssetToUsagesGotoRelatedTest` and the new `AssetGotoDeclarationTest` cases on CakePHP 5. The
+resolver's rules on 2 to 4 are covered through `AssetUsagesTest`, not separate goto declaration
+cases.
+
+Still to check in a running IDE: the toolbar icon in CSS, JS and image editors, and whether the
+shared `ctrl alt shift HOME` shortcut goes to whichever of the two actions is enabled.
