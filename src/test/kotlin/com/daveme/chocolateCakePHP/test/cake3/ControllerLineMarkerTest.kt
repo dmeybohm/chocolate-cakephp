@@ -25,6 +25,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         configure(controller(action = "movie", body = ""))
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
 
         val items = relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(2, items.size)
@@ -47,6 +48,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         configure(controller(action = "movie", body = "\$this->render(\"artist\");"))
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
 
         val items = relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(3, items.size)
@@ -71,6 +73,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         configure(controller(action = "movie", body = "\$this->render(\"custom/nested\");"))
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
 
         val items = relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(3, items.size)
@@ -95,6 +98,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         configure(controller(action = "movie", body = "\$this->render(\"custom/nested\");"))
 
         val methodReference = PsiTreeUtil.findChildOfType(myFixture.file, MethodReference::class.java, false)
+        assertNotNull(methodReference)
 
         val items = relatedItemsForMarker(methodReference!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
         assertEquals(1, items.size)
@@ -152,6 +156,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         // Find the viewBuilder() method reference, then get the $this variable from it
         val allMethodRefs = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
         val viewBuilderRef = allMethodRefs.find { it.name == "viewBuilder" }
+        assertNotNull(viewBuilderRef)
 
         // Get the $this variable element (which is what the marker is placed on)
         val items = relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
@@ -174,6 +179,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         // Find the viewBuilder() method reference, then get the $this variable from it
         val allMethodRefs = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
         val viewBuilderRef = allMethodRefs.find { it.name == "viewBuilder" }
+        assertNotNull(viewBuilderRef)
 
         // Get the $this variable element (which is what the marker is placed on)
         val items = relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
@@ -195,6 +201,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
 
         val allMethodRefs = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
         val viewBuilderRef = allMethodRefs.find { it.name == "viewBuilder" }
+        assertNotNull(viewBuilderRef)
 
         val items = relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
         assertEquals(1, items.size)
@@ -215,6 +222,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
 
         val allMethodRefs = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
         val viewBuilderRef = allMethodRefs.find { it.name == "viewBuilder" }
+        assertNotNull(viewBuilderRef)
 
         val items = relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
         assertEquals(1, items.size)
@@ -239,6 +247,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
 
         val allMethodRefs = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
         val viewBuilderRef = allMethodRefs.find { it.name == "viewBuilder" }
+        assertNotNull(viewBuilderRef)
 
         val items = relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class)
         assertEquals(1, items.size)
@@ -285,6 +294,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         configure(controller(action = "movie", body = "\$this->viewBuilder()->setTemplatePath('Movie/Nested');"))
 
         val methodReference = PsiTreeUtil.findChildOfType(myFixture.file, MethodReference::class.java, false)
+        assertNotNull(methodReference)
 
         val markers = calculateLineMarkers(methodReference!!.firstChild!!.firstChild!!,
             ControllerMethodLineMarker::class)
@@ -307,6 +317,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         }
 
         // The marker should be on the $this variable element
+        assertNotNull(viewAssignment)
         val fieldRef = viewAssignment!!.variable as FieldReference
         val thisVariable = fieldRef.classReference as Variable
         val items = relatedItemsForMarker(thisVariable.firstChild!!, ControllerMethodLineMarker::class)
@@ -332,6 +343,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
             fieldRef?.name == "view"
         }
 
+        assertNotNull(viewAssignment)
         val fieldRef = viewAssignment!!.variable as FieldReference
         val thisVariable = fieldRef.classReference as Variable
         val items = relatedItemsForMarker(thisVariable.firstChild!!, ControllerMethodLineMarker::class)
@@ -361,6 +373,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         val renderRef = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
             .find { it.name == "render" }
 
+        assertNotNull(renderRef)
         val infos = getRelatedItemInfos(relatedItemsForMarker(renderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class))
         val expected = setOf(
             RelatedItemInfo(filename = "artist.ctp", containingDir = "Movie"),
@@ -384,6 +397,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         val viewBuilderRef = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
             .find { it.name == "viewBuilder" }
 
+        assertNotNull(viewBuilderRef)
         val infos = getRelatedItemInfos(relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class))
         val expected = setOf(
             RelatedItemInfo(filename = "artist.ctp", containingDir = "Movie"),
@@ -402,6 +416,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         val viewBuilderRef = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
             .find { it.name == "viewBuilder" }
 
+        assertNotNull(viewBuilderRef)
         val infos = getRelatedItemInfos(relatedItemsForMarker(viewBuilderRef!!.firstChild!!.firstChild!!, ControllerMethodLineMarker::class))
         val expected = setOf(
             RelatedItemInfo(filename = "custom.ctp", containingDir = "Nested"),
@@ -420,6 +435,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         val viewAssignment = PsiTreeUtil.findChildrenOfType(myFixture.file, AssignmentExpression::class.java)
             .find { (it.variable as? FieldReference)?.name == "view" }
 
+        assertNotNull(viewAssignment)
         val fieldRef = viewAssignment!!.variable as FieldReference
         val thisVariable = fieldRef.classReference as Variable
         val infos = getRelatedItemInfos(relatedItemsForMarker(thisVariable.firstChild!!, ControllerMethodLineMarker::class))
@@ -439,6 +455,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         )
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
 
         val infos = getRelatedItemInfos(relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class))
         val expected = setOf(
@@ -544,6 +561,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
 
         val viewAssignment = PsiTreeUtil.findChildrenOfType(myFixture.file, AssignmentExpression::class.java)
             .find { (it.variable as? FieldReference)?.name == "view" }
+        assertNotNull(viewAssignment)
         val thisVariable = (viewAssignment!!.variable as FieldReference).classReference as Variable
         val markers = calculateLineMarkers(thisVariable.firstChild!!, ControllerMethodLineMarker::class)
         assertMarkerTargets(markers, RelatedItemInfo(filename = "artist.ctp", containingDir = "Movie"))
@@ -578,6 +596,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
         )
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
         val markers = calculateLineMarkers(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertMarkerTargets(markers,
             RelatedItemInfo(filename = "movie.ctp", containingDir = "Movie"),

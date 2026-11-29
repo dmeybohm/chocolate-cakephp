@@ -149,7 +149,9 @@ Order, by lines saved:
    `FetchTableTest`, `StaticTableRegistry*Test`, `TableLocatorPluginNotationTest`)
 6. `ControllerLineMarkerTest` (cake3, 948 lines) and the other line marker tests
 
-While converting, drop `assertNotNull(x)` where the next line dereferences `x!!` anyway.
+Keep every assertion a converted test makes. An `assertNotNull` that a shared helper now makes (for
+example the one after `lookupElementStrings`, which `completions()` makes) goes; one that guards a
+later `x!!` stays, so a null fails as an assertion rather than a `NullPointerException`.
 
 ## Verification
 
@@ -206,4 +208,8 @@ While converting, drop `assertNotNull(x)` where the next line dereferences `x!!`
   `ContainCompletionTest`'s dotted path test, whose expected text now matches the builder, because
   its private helper already went through it), model `Table` sources, and completions read with
   `.orEmpty()`, which do not require the popup.
+- Put back the `assertNotNull` guards in front of a `!!` (20, in `ControllerLineMarkerTest` and
+  `ThemedViewToControllerTest`) and the `$cleaned` lookup check in `ViewVariableTest`, which an
+  earlier version of this plan said to drop. The asserts that went are the ones a shared helper now
+  makes.
 

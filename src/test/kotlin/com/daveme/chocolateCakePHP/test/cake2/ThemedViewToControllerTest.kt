@@ -78,6 +78,7 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
         """.trimIndent()))
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
+        assertNotNull(method)
 
         val items = relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertTrue("Should find at least one related view", items.size >= 1)

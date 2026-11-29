@@ -79,6 +79,10 @@ class ViewVariableTest : Cake2BaseTestCase() {
         val result = completionsInView("Movie/expression_variety_test", "echo \$<caret>")
         assertTrue(result.contains("\$cleaned"))
 
+        val elements = myFixture.lookupElements!!
+        val cleanedElement = elements.find { it.lookupString == "\$cleaned" }
+        assertNotNull(cleanedElement)
+
         // Note: Without PHP stubs loaded, str_replace() may not have type information available.
         // This test primarily validates that function call expressions are recognized and indexed.
     }
