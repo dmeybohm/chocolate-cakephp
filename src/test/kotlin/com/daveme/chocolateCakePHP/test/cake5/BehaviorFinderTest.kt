@@ -167,4 +167,12 @@ class BehaviorFinderTest : Cake5BaseTestCase() {
 
         assertDoesntContain(result, "oldest", "recent", "latest")
     }
+
+    fun `test a behavior with an unread className offers no finders`() {
+        writeTable("UnreadClassPages", "\$this->addBehavior('Audit', ['className' => \$auditClass]);")
+
+        val result = completionsInController("\$this->UnreadClassPages->find('<caret>');")
+
+        assertDoesntContain(result, "audited")
+    }
 }

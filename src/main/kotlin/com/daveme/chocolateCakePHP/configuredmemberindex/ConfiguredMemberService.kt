@@ -346,6 +346,10 @@ object ConfiguredMemberService {
      * first of the app's class and the core's that exists.
      */
     private fun resolveBehaviorLoad(phpIndex: PhpIndex, settings: Settings, load: MemberLoad): List<String> {
+        // The class an unread className names is unknown, not the one the alias would name:
+        if (load.hasUnreadClassName) {
+            return emptyList()
+        }
         val className = load.className
         if (className != null && className.contains('\\')) {
             return listOf(className.absoluteClassName())

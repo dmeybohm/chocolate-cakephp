@@ -1001,3 +1001,14 @@ Two other comments in that review were left as they are, since the plan already 
 child table that skips `parent::initialize()` still gets its ancestors' behaviors (the first
 accepted misread in step 2; every other kind behaves the same way, and a fix would need an indexed
 flag applied to all kinds), and an `implementedEvents()` override is not read (Out of scope).
+
+**Unread `className`, from review.** `resolveBehaviorLoad()` fell back to the alias when a
+`className` option could not be read, so `addBehavior('Audit', ['className' => $cls])` resolved to
+`AuditBehavior` and offered its finders. It now resolves to no class, as `InitializeChainResolver`
+and `EntityAssociations` already treat such loads. The load still holds its alias in the
+load-in-force rule, so a plain load of the same alias elsewhere does not take over; it offers no
+members, in line with an unread option offering nothing. A `BehaviorFinderTest` case covers it and
+fails without the fix. The same review's other points were outdated or already settled: #331 has
+merged, `TimestampBehavior` maps its methods in `$_defaultConfig` so `handleEvent` is never
+reflected, and the registry and `implementedEvents()` cases are out of scope. `main` merged at
+`ca426acb` with no conflicts.
