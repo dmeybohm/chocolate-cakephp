@@ -6,7 +6,6 @@ import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.ui.DocumentAdapter;
 import com.intellij.ui.components.fields.ExpandableTextField;
 import com.intellij.util.indexing.FileBasedIndex;
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexServiceKt;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
 import java.util.Set;
 
 import static com.daveme.chocolateCakePHP.SettingsKt.copySettingsState;
@@ -73,21 +71,10 @@ class ConfigForm implements SearchableConfigurable {
         cake2TemplateExtensionTextField.setText(settings.getCake2TemplateExtension());
         cake2AppDirectoryTextField.setText(settings.getCake2AppDirectory());
         cake2RoutingPrefixesTextField.setText(settings.getState().getCake2RoutingPrefixes());
-        showDetectedRoutingPrefixes(settings);
-    }
-
-    private void showDetectedRoutingPrefixes(@NotNull Settings settings) {
         Set<String> detectedPrefixes = ReadAction.compute(() ->
                 CakeTwoRoutingPrefixesKt.detectedCakeTwoRoutingPrefixes(project, settings));
         cake2RoutingPrefixesDetectedLabel.setText(
                 "Detected: " + (detectedPrefixes.isEmpty() ? "none" : String.join(", ", detectedPrefixes)));
-    }
-
-    // The prefixes are found under the directories the form names, saved or not:
-    private void showDetectedRoutingPrefixesOfForm() {
-        Settings formSettings = Settings.fromSettings(Settings.getInstance(project));
-        applyToSettings(formSettings);
-        showDetectedRoutingPrefixes(formSettings);
     }
 
     private static void showDetected(JLabel label, boolean detected, @Nullable Integer majorVersion) {
@@ -168,15 +155,6 @@ class ConfigForm implements SearchableConfigurable {
         cake2TemplateExtensionDefaultButton.addActionListener(e ->
                 this.cake2TemplateExtensionTextField.setText(defaults.getCake2TemplateExtension())
         );
-
-        DocumentAdapter refreshDetectedRoutingPrefixes = new DocumentAdapter() {
-            @Override
-            protected void textChanged(@NotNull DocumentEvent e) {
-                showDetectedRoutingPrefixesOfForm();
-            }
-        };
-        cake2AppDirectoryTextField.getDocument().addDocumentListener(refreshDetectedRoutingPrefixes);
-        composerJsonPathTextField.getDocument().addDocumentListener(refreshDetectedRoutingPrefixes);
 
         forceEnableCakePHP3CheckBox.addActionListener(e ->
             this.updateCake3SettingsVisibility()

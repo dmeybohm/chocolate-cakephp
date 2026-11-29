@@ -537,7 +537,9 @@ had already found.
   `cake2/ConfigFormRoutingPrefixesTest` builds the form, checks the label and the field, and
   applies an edit. The form has still not been looked at in a running IDE.
 
-From a review of the follow-up PR: the detected label was worked out once, when the form opened,
-so it kept the old directory's prefixes after the CakePHP 2 app directory was changed. It now
-follows the app directory and `composer.json` path fields as they are edited, read from the
-form's values saved or not, with a second test in `cake2/ConfigFormRoutingPrefixesTest`.
+Two review rounds on the follow-up PR, ending where it started. The first found the detected
+label stale after the CakePHP 2 app directory is changed, so the label was made to follow the
+directory fields as they are edited. The second found that scanning on every keystroke can stall
+the form in a large project. A debounce would fix that, but a stale label is a small matter for
+a rarely used field, so the refresh was reverted: the label is worked out once, when the form
+opens, and is right again the next time it does.
