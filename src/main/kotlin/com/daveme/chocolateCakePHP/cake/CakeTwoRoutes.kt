@@ -157,17 +157,12 @@ fun cakeTwoResolveInRoute(target: RouteTarget): ResolvedRouteTarget {
 }
 
 /**
- * A controller a CakePHP 2 URL-building array may run under, with its class.
- */
-data class CakeTwoRouteContext(val controller: RouteContextController, val phpClass: PhpClass)
-
-/**
  * The CakePHP 2 controllers a URL-building array at [element] may run under: the enclosing
  * controller class, with the prefix and action from the enclosing public method's name, or every
  * controller of the view file's plugin that renders it, with the prefix from the view file's name
  * and an unknown action. Empty anywhere else.
  */
-fun cakeTwoRouteContextOf(settings: Settings, element: PsiElement, prefixes: Set<String>): List<CakeTwoRouteContext> {
+fun cakeTwoRouteContextOf(settings: Settings, element: PsiElement, prefixes: Set<String>): List<Pair<RouteContextController, PhpClass>> {
     val project = element.project
     val enclosingClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java)
     if (enclosingClass != null) {
@@ -175,7 +170,7 @@ fun cakeTwoRouteContextOf(settings: Settings, element: PsiElement, prefixes: Set
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java)
             ?.takeIf { it.access.isPublic && !it.isStatic }
         val (prefix, action) = method?.name?.let { splitPrefix(it, prefixes) } ?: (null to null)
-        return listOf(CakeTwoRouteContext(RouteContextController(name.plugin, prefix, name.name, action), enclosingClass))
+        return listOf(RouteContextController(name.plugin, prefix, name.name, action) to enclosingClass)
     }
     // During completion the element is in a copy of the file, so look up the original:
     val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
@@ -190,9 +185,9 @@ fun cakeTwoRouteContextOf(settings: Settings, element: PsiElement, prefixes: Set
             if (!samePlugin(name.plugin, viewFile.plugin)) {
                 return@mapNotNull null
             }
-            CakeTwoRouteContext(RouteContextController(name.plugin, prefix, name.name, null), phpClass)
+            RouteContextController(name.plugin, prefix, name.name, null) to phpClass
         }
-        .distinctBy { it.phpClass }
+        .distinctBy { it.second }
 }
 
 // `admin_index` with `admin` listed is the action `index` with the prefix `admin`:
@@ -217,8 +212,8 @@ private fun samePlugin(a: String?, b: String?): Boolean = when {
  */
 fun cakeTwoResolveInContext(
     target: RouteTarget,
-    candidates: List<CakeTwoRouteContext>,
-    controller: (CakeTwoRouteContext) -> FormCreateController = { FormCreateController.Request },
+    candidates: List<Pair<RouteContextController, PhpClass>>,
+    controller: (PhpClass) -> FormCreateController = { FormCreateController.Request },
 ): List<ResolvedRouteTarget> {
     if (candidates.isEmpty()) {
         return listOf(
@@ -230,9 +225,8 @@ fun cakeTwoResolveInContext(
             )
         )
     }
-    return candidates.mapNotNull { context ->
-        val candidate = context.controller
-        val defaultController = when (val value = controller(context)) {
+    return candidates.mapNotNull { (candidate, candidateClass) ->
+        val defaultController = when (val value = controller(candidateClass)) {
             FormCreateController.Request -> null
             FormCreateController.Unknown -> if (target.controller == null) return@mapNotNull null else null
             is FormCreateController.Named -> value.name
@@ -275,16 +269,16 @@ sealed class FormCreateController {
  * under [candidate]: from the model argument when it is a string literal, the request's for
  * `false`, and otherwise from the candidate's first model.
  */
-fun cakeTwoFormCreateController(call: MethodReference, candidate: CakeTwoRouteContext): FormCreateController {
+fun cakeTwoFormCreateController(call: MethodReference, candidate: PhpClass): FormCreateController {
     val arguments = call.parameterList?.parameters ?: emptyArray()
     val model = arguments.getOrNull(0)?.takeIf { arguments.size >= 2 || it !is ArrayCreationExpression }
     val modelName = when {
-        model == null -> firstModelOf(candidate.phpClass) ?: return FormCreateController.Request
+        model == null -> firstModelOf(candidate) ?: return FormCreateController.Request
         model is StringLiteralExpression -> model.contents.ifEmpty { null }
-            ?: firstModelOf(candidate.phpClass) ?: return FormCreateController.Request
+            ?: firstModelOf(candidate) ?: return FormCreateController.Request
         model is ConstantReference && model.name.equals("false", ignoreCase = true) -> return FormCreateController.Request
         model is ConstantReference && model.name.equals("null", ignoreCase = true) ->
-            firstModelOf(candidate.phpClass) ?: return FormCreateController.Request
+            firstModelOf(candidate) ?: return FormCreateController.Request
         else -> return FormCreateController.Unknown
     }
     if (modelName.isEmpty()) {
@@ -332,11 +326,6 @@ fun ResolvedRouteTarget.cakeTwoMatches(name: RouteControllerName): Boolean {
 }
 
 /**
- * A CakePHP 2 action: the method that runs and the name a route target gives it.
- */
-data class CakeTwoAction(val method: Method, val name: String)
-
-/**
  * The actions of [controllerClass] under the CakePHP 2 rules: its public, non-static methods,
  * inherited ones included, that `Controller` and `CakeObject` do not declare and whose name does
  * not start with `_`. With a known prefix only the methods named with it, under the name without
@@ -347,13 +336,13 @@ fun cakeTwoRouteActions(
     controllerClass: PhpClass,
     prefix: RouteValue,
     prefixes: Set<String>,
-): List<CakeTwoAction> {
+): List<RouteAction> {
     val excluded = listOf(CAKE_TWO_CONTROLLER_PARENT_CLASS, CAKE_TWO_OBJECT_CLASS)
         .flatMap { phpIndex.getClassesByFQN(it) }
         .flatMap { it.methods.toList() }
         .mapTo(HashSet()) { it.name.lowercase() }
     val seen = HashSet<String>()
-    val result = mutableListOf<CakeTwoAction>()
+    val result = mutableListOf<RouteAction>()
     val visited = mutableSetOf<String>()
     var current: PhpClass? = controllerClass
     while (current != null && visited.add(current.fqn) &&
@@ -372,7 +361,7 @@ fun cakeTwoRouteActions(
                     else -> withoutPrefix(name, prefixName)
                 }
             } ?: continue
-            result.add(CakeTwoAction(method, actionName))
+            result.add(RouteAction(method, actionName))
         }
         current = current.superClass
     }

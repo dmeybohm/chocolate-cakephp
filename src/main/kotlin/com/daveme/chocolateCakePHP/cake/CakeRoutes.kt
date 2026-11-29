@@ -90,6 +90,11 @@ data class ResolvedRouteTarget(
  */
 data class RouteControllerName(val plugin: String?, val prefix: String?, val name: String)
 
+/**
+ * An action of a controller: the method that runs and the name a route target gives it.
+ */
+data class RouteAction(val method: Method, val name: String)
+
 private val stringRouteTarget =
     Regex("""^(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)\.)?(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)/)?([A-Za-z0-9]+)::([A-Za-z0-9_]+)$""")
 
