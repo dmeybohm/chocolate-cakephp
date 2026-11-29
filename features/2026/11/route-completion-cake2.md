@@ -536,3 +536,8 @@ had already found.
 - `cake2/RoutingPrefixDetectionTest` (4) covers the detection on its own, and
   `cake2/ConfigFormRoutingPrefixesTest` builds the form, checks the label and the field, and
   applies an edit. The form has still not been looked at in a running IDE.
+
+From a review of the follow-up PR: the detected label was worked out once, when the form opened,
+so it kept the old directory's prefixes after the CakePHP 2 app directory was changed. It now
+follows the app directory and `composer.json` path fields as they are edited, read from the
+form's values saved or not, with a second test in `cake2/ConfigFormRoutingPrefixesTest`.
