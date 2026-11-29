@@ -281,6 +281,7 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | A `Routing.prefixes` written after the Router loaded is not read | `testPrefixesWrittenAfterTheRouterLoadedAreNotRead` |
 | The Router is not loaded yet when `core.php` and `bootstrap.php` run, so a list written in either is read | `testRouterIsNotLoadedWhenCoreAndBootstrapRun` |
 | The Router has read the list by the time `routes.php` runs, so a list written there is not | `testRouterIsLoadedWhenRoutesRun` |
+| A later write replaces the list, and a `Routing` written without a `prefixes` key empties it | `testALaterWriteReplacesThePrefixes` |
 | `Configure::write('Routing', array('prefixes' => ...))` writes the list | `testPrefixesMayBeWrittenUnderTheRoutingKey` |
 | `Configure::write(array(...))` writes the list, as a `Routing.prefixes` key or a nested `Routing` one | `testPrefixesMayBeWrittenInAnArrayOfKeys` |
 | A single prefix may be written as a string | `testASinglePrefixMayBeWrittenAsAString` |

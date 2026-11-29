@@ -23,6 +23,7 @@ import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
@@ -54,23 +55,30 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
 
     /**
      * The routing prefixes of the project: the ones given in the settings, the literal
-     * `Routing.prefixes` written in the app's `Config/core.php` and `Config/bootstrap.php`, and
+     * `Routing.prefixes` the app's `Config/core.php` and `Config/bootstrap.php` leave written, and
      * the literal `prefix` keys of the `Router::connect()` calls in each unit's
      * `Config/routes.php`.
      */
     private val prefixes: Set<String> by lazy {
         val psiManager = PsiManager.getInstance(project)
         val result = linkedSetOf<String>()
-        result.addAll(settings.cake2RoutingPrefixes)
-        val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory) ?: return@lazy result
+        val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory)
+            ?: return@lazy settings.cake2RoutingPrefixes.toSet()
         for (path in listOf("Config/core.php", "Config/bootstrap.php")) {
             val config = appDirectory.findFileByRelativePath(path)?.let { psiManager.findFile(it) } ?: continue
             for (call in PsiTreeUtil.findChildrenOfType(config, MethodReference::class.java)) {
-                if (call.name == "write") {
-                    result.addAll(writtenPrefixes(call.parameterList?.parameters ?: continue))
+                if (call.name != "write") {
+                    continue
                 }
+                val written = writtenPrefixes(call.parameterList?.parameters ?: continue) ?: continue
+                // A write the file always runs replaces the list; one under a condition may not run:
+                if (call.parent?.parent?.parent is PsiFile) {
+                    result.clear()
+                }
+                result.addAll(written)
             }
         }
+        result.addAll(settings.cake2RoutingPrefixes)
         for (unit in cakeTwoUnits(settings)) {
             val routes = unit.directory.findFileByRelativePath("Config/routes.php")?.let { psiManager.findFile(it) } ?: continue
             for (call in PsiTreeUtil.findChildrenOfType(routes, MethodReference::class.java)) {
@@ -275,26 +283,27 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
     override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
 
     /**
-     * The routing prefixes a `Configure::write()` call with [arguments] writes: the value of
-     * `Routing.prefixes`, or of the `prefixes` key of `Routing`, given as a key and a value or as
-     * an array of keys.
+     * The routing prefixes a `Configure::write()` call with [arguments] writes, or null when it
+     * does not write them: the value of `Routing.prefixes`, or of the `prefixes` key of `Routing`,
+     * given as a key and a value or as an array of keys. A `Routing` without the key writes none.
      */
-    private fun writtenPrefixes(arguments: Array<PsiElement>): List<String> =
+    private fun writtenPrefixes(arguments: Array<PsiElement>): List<String>? =
         when (val first = arguments.getOrNull(0)) {
             is StringLiteralExpression -> prefixesWrittenTo(first.contents, arguments.getOrNull(1))
-            is ArrayCreationExpression -> first.hashElements.flatMap { element ->
-                (element.key as? StringLiteralExpression)?.let { prefixesWrittenTo(it.contents, element.value) }.orEmpty()
-            }
-            else -> emptyList()
+            is ArrayCreationExpression -> first.hashElements
+                .mapNotNull { element -> (element.key as? StringLiteralExpression)?.let { prefixesWrittenTo(it.contents, element.value) } }
+                .takeIf { it.isNotEmpty() }
+                ?.flatten()
+            else -> null
         }
 
-    private fun prefixesWrittenTo(key: String, value: PsiElement?): List<String> = when (key) {
+    private fun prefixesWrittenTo(key: String, value: PsiElement?): List<String>? = when (key) {
         "Routing.prefixes" -> prefixList(value)
         "Routing" -> (value as? ArrayCreationExpression)?.hashElements
             ?.filter { (it.key as? StringLiteralExpression)?.contents == "prefixes" }
             ?.flatMap { prefixList(it.value) }
             .orEmpty()
-        else -> emptyList()
+        else -> null
     }
 
     // array('admin', 'manager'), or 'admin' for a single prefix

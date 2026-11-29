@@ -221,6 +221,16 @@ class RouteTargetTest extends CakeTestCase {
 		$this->assertSame(array('admin'), Configure::read('RouteTarget.prefixesInRoutes'));
 	}
 
+	public function testALaterWriteReplacesThePrefixes() {
+		Configure::write('Routing.prefixes', array('admin'));
+		Configure::write('Routing.prefixes', array('manager'));
+		Router::reload();
+		$this->assertSame(array('manager'), Router::prefixes());
+		Configure::write('Routing', array('other' => true));
+		Router::reload();
+		$this->assertSame(array(), Router::prefixes());
+	}
+
 	public function testPrefixesMayBeWrittenUnderTheRoutingKey() {
 		Configure::write('Routing', array('prefixes' => array('admin', 'manager')));
 		Router::reload();

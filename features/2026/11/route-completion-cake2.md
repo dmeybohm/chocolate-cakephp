@@ -504,3 +504,18 @@ Steps 2 and 3 done in `CakeTwoRouteRules.prefixes` and the settings.
 - Eight tests in `cake2/RouteTargetCompletionTest` (43): the `bootstrap.php` forms, other
   configuration left out, and a prefix of the settings in the `prefix` key list, behind a flag
   and kept out of the unprefixed actions.
+
+### Session #8
+
+From a review of the PR: the prefix list kept every `Routing.prefixes` write, so a prefix a later
+write replaced still hid its `{prefix}_` methods from the unprefixed actions.
+`testALaterWriteReplacesThePrefixes` (73 in `RouteTargetTest`) pins that a later write replaces
+the list and that a `Routing` written without a `prefixes` key empties it. The writes of
+`core.php` and then `bootstrap.php` are now read in order: one that is a statement of the file
+itself replaces the list, and one inside an `if` or another block adds to it, since it may not
+run. The settings' prefixes and the ones `Router::connect()` registers are added after.
+
+The review's second point stands as decided in step 3 of the plan: a view or method named with a
+prefix is taken to run with the prefix flag, as a request through the default routes does. A
+route connected with the `prefix` key alone does not pass the prefix on, which could be told
+apart only by reading the routes that reach the action.
