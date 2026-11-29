@@ -104,4 +104,67 @@ class BehaviorFinderTest : Cake5BaseTestCase() {
 
         assertContainsElements(result, "audited", "slugged")
     }
+
+    private fun writeConstantConfigBehavior() {
+        writeFile("cake5/src5/Model/Behavior/ConstantConfigBehavior.php", """
+        <?php
+        namespace App\Model\Behavior;
+
+        use Cake\ORM\Behavior;
+        use Cake\ORM\Query\SelectQuery;
+
+        class ConstantConfigBehavior extends Behavior
+        {
+            protected const CONFIG = ['implementedFinders' => ['recent' => 'findLatest']];
+
+            protected array ${'$'}_defaultConfig = self::CONFIG;
+
+            public function findLatest(SelectQuery ${'$'}query): SelectQuery
+            {
+                return ${'$'}query;
+            }
+
+            public function findOldest(SelectQuery ${'$'}query): SelectQuery
+            {
+                return ${'$'}query;
+            }
+        }
+        """.trimIndent())
+    }
+
+    private fun writeTable(name: String, initialize: String) {
+        writeFile("cake5/src5/Model/Table/${name}Table.php", """
+        <?php
+        namespace App\Model\Table;
+
+        use Cake\ORM\Table;
+
+        class ${name}Table extends Table
+        {
+            public function initialize(array ${'$'}config): void
+            {
+                $initialize
+            }
+        }
+        """.trimIndent())
+    }
+
+    fun `test an explicit finder map is offered when the default config is unreadable`() {
+        writeConstantConfigBehavior()
+        writeTable("ConstantPages", "\$this->addBehavior('ConstantConfig', ['implementedFinders' => ['oldest' => 'findOldest']]);")
+
+        val result = completionsInController("\$this->ConstantPages->find('<caret>');")
+
+        assertContainsElements(result, "oldest")
+        assertDoesntContain(result, "recent", "latest")
+    }
+
+    fun `test an unreadable default config without a finder map offers no finders`() {
+        writeConstantConfigBehavior()
+        writeTable("PlainConstantPages", "\$this->addBehavior('ConstantConfig');")
+
+        val result = completionsInController("\$this->PlainConstantPages->find('<caret>');")
+
+        assertDoesntContain(result, "oldest", "recent", "latest")
+    }
 }

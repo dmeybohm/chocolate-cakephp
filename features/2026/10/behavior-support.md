@@ -708,8 +708,10 @@ Commit after each step. Steps 5, 6 and 7 are independent once step 4 lands.
   version detection arrives, `withStrikeoutness` on the mixed-in elements is a one-line change.
 - **An unread `implementedMethods` option offers nothing** rather than falling back to
   reflection, because the option exists to restrict or rename, and offering the unrestricted
-  set would show methods the author turned off. The same applies to an unreadable
-  `$_defaultConfig` map.
+  set would show methods the author turned off. An unreadable `$_defaultConfig` map offers
+  nothing either, unless the load passes a literal map for that key: merged onto the defaults or
+  replacing reflection, the option's own entries are in force, after `array_flip()` collapses an
+  alias repeated for one method.
 - **Shadowing is by name against the whole table chain**, including `\Cake\ORM\Table`'s own
   methods, since `__call` never runs for a method the class has. A behavior method that happens
   to share a name with a `Table` method is therefore never offered, which matches runtime.
@@ -973,3 +975,17 @@ text too. `completionsInController(body)` sits beside `completionsInView()`; the
 tests, which are left for #330 or a follow-up. `finderTargets()` stays private: rendering goto
 targets as `Class::method` has no other user. `ConfiguredMemberIndexerTest` is a plain
 `BasePlatformTestCase` indexer test that #330 does not touch, and is unchanged.
+
+**Unreadable defaults, from review.** A PR comment found that `applyOption()` dropped a literal
+`implementedFinders` or `implementedMethods` option when `$_defaultConfig` could not be read, such
+as `$_defaultConfig = self::CONFIG`. With the defaults unknown, the plugin cannot tell whether the
+option merges onto them or replaces reflection, but its own entries are in force under either rule,
+so they are now offered. Merging collapses an alias repeated for one method through `array_flip()`
+and replacing does not, so the entries offered are the collapsed ones, which hold in both cases.
+Two `BehaviorFinderTest` cases cover it: an explicit map offers its finder and not the unreadable
+defaults' one, and a load without an option still offers nothing. The first fails without the fix.
+
+Two other comments in that review were left as they are, since the plan already accepts them: a
+child table that skips `parent::initialize()` still gets its ancestors' behaviors (the first
+accepted misread in step 2; every other kind behaves the same way, and a fix would need an indexed
+flag applied to all kinds), and an `implementedEvents()` override is not read (Out of scope).

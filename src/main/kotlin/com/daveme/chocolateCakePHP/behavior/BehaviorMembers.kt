@@ -182,8 +182,12 @@ object BehaviorMembers {
      */
     private fun applyOption(defaults: DefaultAliases, custom: Map<String, String>?, isUnread: Boolean): Map<String, String> {
         val base = defaults.aliases
-        if (isUnread || base == null) {
+        if (isUnread) {
             return emptyMap()
+        }
+        if (base == null) {
+            // Merged or replacing, the option's own entries are in force either way:
+            return custom?.let { flipped(it).flip() }.orEmpty()
         }
         if (custom == null) {
             return base
@@ -191,14 +195,21 @@ object BehaviorMembers {
         if (!defaults.isConfigured || custom.isEmpty()) {
             return custom
         }
-        // array_flip() keeps the first position of a repeated value and the last key for it:
-        val aliasByMethod = linkedMapOf<String, String>()
-        custom.forEach { (alias, method) -> aliasByMethod[method] = alias }
-        val defaultAliasByMethod = linkedMapOf<String, String>()
-        base.forEach { (alias, method) -> defaultAliasByMethod[method] = alias }
-        defaultAliasByMethod.forEach { (method, alias) -> aliasByMethod.putIfAbsent(method, alias) }
+        val aliasByMethod = flipped(custom)
+        flipped(base).forEach { (method, alias) -> aliasByMethod.putIfAbsent(method, alias) }
+        return aliasByMethod.flip()
+    }
+
+    // array_flip() keeps the first position of a repeated value and the last key for it:
+    private fun flipped(aliases: Map<String, String>): LinkedHashMap<String, String> {
         val result = linkedMapOf<String, String>()
-        aliasByMethod.forEach { (method, alias) -> result[alias] = method }
+        aliases.forEach { (alias, method) -> result[method] = alias }
+        return result
+    }
+
+    private fun Map<String, String>.flip(): Map<String, String> {
+        val result = linkedMapOf<String, String>()
+        forEach { (method, alias) -> result[alias] = method }
         return result
     }
 
