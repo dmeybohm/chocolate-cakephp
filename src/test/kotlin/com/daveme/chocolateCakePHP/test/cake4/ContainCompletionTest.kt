@@ -23,13 +23,11 @@ class ContainCompletionTest : Cake4BaseTestCase() {
     }
 
     fun `test completing table names in contain string parameter`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}query = ${'$'}articles->find();
             ${'$'}query->contain('<caret>');
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
@@ -37,60 +35,50 @@ class ContainCompletionTest : Cake4BaseTestCase() {
     }
 
     fun `test completing table names in contain array parameter`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}query = ${'$'}articles->find();
             ${'$'}query->contain(['<caret>']);
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test completing second element in array`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}query = ${'$'}articles->find();
             ${'$'}query->contain(['Authors', '<caret>']);
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test contain completion from query find method`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}articles->find()->contain('<caret>');
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test contain completion works on table object directly`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}articles->contain('<caret>');
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test completing plugin table names in contain`() {
-        configure(controller("Article", body = """
+        val result = completionsInController(name = "Article", body = """
             ${'$'}articles = ${'$'}this->fetchTable('Articles');
             ${'$'}query = ${'$'}articles->find();
             ${'$'}query->contain('<caret>');
-        """.trimIndent()))
-
-        val result = completions()
+        """.trimIndent())
         assertTrue(result.contains("PluginItems"))
     }
 
