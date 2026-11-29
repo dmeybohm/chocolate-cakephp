@@ -32,6 +32,13 @@ Router::scope('/rt', function ($routes) {
     $routes->connect('/other', ['controller' => 'Other', 'action' => 'index']);
     $routes->connect('/other-view', ['controller' => 'Other', 'action' => 'viewAll']);
     $routes->connect('/url', ['controller' => 'Routed', 'action' => 'url']);
+    $routes->connect('/keyed-url', ['controller' => 'Routed', 'action' => 'keyedUrl']);
+    $routes->connect('/named', ['controller' => 'Other', 'action' => 'named'], ['_name' => 'rt-named']);
+    $routes->connect('/exted', ['controller' => 'Other', 'action' => 'exted'], ['_ext' => ['json']]);
+    $routes->connect('/post-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'POST']);
+    $routes->connect('/get-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'GET']);
+    $routes->connect('/methoded', ['controller' => 'Routed', 'action' => 'index', '_method' => 'POST']);
+    $routes->connect('/methoded', ['controller' => 'Routed', 'action' => 'viewAll']);
     $routes->prefix('Admin', function ($routes) {
         $routes->connect('/scoped', ['controller' => 'Routed', 'action' => 'index']);
         $routes->connect('/unprefixed', ['prefix' => null, 'controller' => 'Routed', 'action' => 'index']);

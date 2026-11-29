@@ -458,4 +458,33 @@ class RouteTargetTest extends CakeTestCase {
 		$this->assertSame(array(':routed', 'probe:probed'), $this->mappedControllers());
 	}
 
+	// The special keys of a URL-building target array
+
+	public function testUrlQueryKeyAddsTheQueryString() {
+		$target = array('action' => 'other', '?' => array('page' => '2'));
+		$this->assertSame('/routed/other?page=2', $this->urlBuiltIn('/routed/url', $target));
+	}
+
+	public function testUrlFragmentKeyAddsTheFragment() {
+		$target = array('action' => 'other', '#' => 'top');
+		$this->assertSame('/routed/other#top', $this->urlBuiltIn('/routed/url', $target));
+	}
+
+	public function testUrlExtKeyAddsTheExtension() {
+		$target = array('action' => 'other', 'ext' => 'json');
+		$this->assertSame('/routed/other.json', $this->urlBuiltIn('/routed/url', $target));
+	}
+
+	public function testUrlFullBaseKeyBuildsAFullUrl() {
+		$target = array('action' => 'other', 'full_base' => true);
+		$this->assertSame(Router::fullBaseUrl() . '/routed/other', $this->urlBuiltIn('/routed/url', $target));
+	}
+
+	public function testUrlFalseBaseKeyLeavesOutTheBase() {
+		Configure::write('App.base', '/sub');
+		$this->assertSame('/sub/routed/other', $this->urlBuiltIn('/routed/url', array('action' => 'other')));
+		$target = array('action' => 'other', 'base' => false);
+		$this->assertSame('/routed/other', $this->urlBuiltIn('/routed/url', $target));
+	}
+
 }
