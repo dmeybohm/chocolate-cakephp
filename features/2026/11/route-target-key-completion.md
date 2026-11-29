@@ -29,20 +29,22 @@ What is there today (`routing/RouteTargetPatterns.kt`):
 
 ## The keys CakePHP reads
 
-From the 3.10, 4.6 and 5.4 sources in `src/test/php/cakeN/vendor` and the 2.10 sources; step 1
-pins the ones not already covered by `RouteTargetTest`.
+Read from the 3.10, 4.6, 5.4 and 2.10 sources and pinned by `RouteTargetTest` on each version
+(see the catalogue in `src/test/php/README.md` and Session #1 below).
 
 ### CakePHP 3, 4 and 5
 
 - **Route builder targets** (the defaults of `connect()` and the verb methods): `controller`,
   `action`, `plugin`, `prefix`, plus `_method` in `connect()` (`Route` validates it; the verb
-  methods set it themselves). `_name`, `_ext`, `_host` and the rest are options, the third
+  methods overwrite it with their own method, `$target['_method'] = $method` in
+  `RouteBuilder`). `_name`, `_ext`, `_host` and the rest are options, the third
   argument, not keys of the target.
 - **URL-building targets** (`Router::url()` and the helpers that call it): `controller`,
   `action`, `plugin`, `prefix`, and
   - `_name` (a named route), `_ext`, `_full`, `?` (query), `#` (fragment) on every version;
   - `_host`, `_port`, `_scheme`, matched against the route;
-  - `_https` on 4 and 5; `_ssl` on 3, kept on 4 as a deprecated alias;
+  - `_https` on 4 and 5; `_ssl` on 3. 4 still reads `_ssl` as a deprecated alias of
+    `_https`, but completion offers only `_https` there;
   - `_path` (`'Prefix/Controller::action'`) on 4.1+ and 5;
   - `_method`, which `Route::match()` compares with the route's methods.
 
@@ -66,9 +68,9 @@ Extend `RouteTargetTest` on each version with the keys not yet pinned:
   says; `_https` on 4 and 5 and `_ssl` on 3 set the scheme; `_path` on 4 and 5 builds the same
   URL as the equivalent `controller`/`action` array; `_method` in `connect()` limits the route
   to that method, and in `Router::url()` picks the route connected for it.
-- 2: `Router::url()` with `?`, `#`, `ext`, `full_base` and `'base' => false`; a
-  `'{prefix}' => true` flag in a URL array builds the prefixed URL (the flag in
-  `Router::connect()` is already pinned).
+- 2: `Router::url()` with `?`, `#`, `ext`, `full_base` and `'base' => false`. The
+  `'{prefix}' => true` flag is already pinned, in `Router::connect()` and in a URL array
+  (`testUrlPrefixFlagSelectsThePrefix`).
 
 Catalogue rows go in `src/test/php/README.md`. A key whose test fails is left out of the
 completion list, or limited to the versions where it passed.
@@ -137,3 +139,25 @@ Cases:
 - Passed arguments and named route elements (`:id`, `{id}`) as keys.
 
 ## Implementation Progress
+
+### Session #1
+
+Assumption tests for step 1, added to `RouteTargetTest` on each version. All pass, and the
+key lists above stand as planned.
+
+- 3, 4, 5: a `keyedUrl` action in `RoutedActionsTrait` builds `Router::url()` from a
+  JSON-encoded `target` query key, so each test passes the array it is about. New routes in the
+  `/rt` scope: a named route, a route with the `json` extension, a pair of `Other::methoded`
+  routes for `POST` and `GET`, and a `/rt/methoded` path connected for `POST` and for any
+  method.
+- Pinned on 3, 4 and 5: `_name`, `_ext`, `_full`, `?`, `#`, `_host`, `_scheme`, `_port`, and
+  `_method` in `Router::url()` (a route connected for a method is only built when the array
+  asks for it, `GET` by default) and in `connect()`. `_https` on 4 and 5, `_ssl` on 3, `_path`
+  on 4 and 5.
+- Pinned on 2: `?`, `#`, `ext`, `full_base` and `'base' => false`.
+- Not tested: `_ssl` on 4, which completion leaves out, and `_path` on 3, where it is not read.
+- The full suite has two errors in `TemplateResolutionTest` on 3, 4 and 5
+  (`testPluginLoadedWithExplicitPathRendersItsTemplate`,
+  `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory`) and a warning in
+  `ViewHelperTest` on 4. They fail the same way without this branch's changes, so they are not
+  caused by it.
