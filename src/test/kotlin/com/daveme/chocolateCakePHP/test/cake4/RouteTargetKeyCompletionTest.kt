@@ -104,7 +104,7 @@ class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
         val element = myFixture.lookupElements!!.first { it.lookupString == "_ssl" }
         val presentation = LookupElementPresentation()
         element.renderElement(presentation)
-        assertEquals("https (deprecated)", presentation.typeText)
+        assertEquals("https (deprecated in 4.5)", presentation.typeText)
     }
 
     fun `test the lone value shape after hash elements is accepted`() {

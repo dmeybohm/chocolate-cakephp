@@ -130,7 +130,7 @@ internal class CakeThreeRouteRules(project: Project, settings: Settings) : Route
             RouteTargetKey("_port", "port", RouteTargetKeyValue.STRING),
             RouteTargetKey("_scheme", "scheme", RouteTargetKeyValue.STRING),
             RouteTargetKey("_https", "https", RouteTargetKeyValue.TRUE).takeIf { version >= 4 },
-            RouteTargetKey("_ssl", if (version >= 4) "https (deprecated)" else "https", RouteTargetKeyValue.TRUE)
+            RouteTargetKey("_ssl", if (version >= 4) "https (deprecated in 4.5)" else "https", RouteTargetKeyValue.TRUE)
                 .takeIf { version <= 4 },
             RouteTargetKey("_path", "route path", RouteTargetKeyValue.STRING).takeIf { version >= 4 },
             methodKey,

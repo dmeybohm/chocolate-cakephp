@@ -206,7 +206,7 @@ Steps 2 to 4 implemented.
   `RouteTargetPatterns.keyForCompletion` matches the token inside such a literal.
 - `RouteRules.targetKeys(kind, method)` gives each version's keys as `RouteTargetKey`s (name,
   type text, kind of value). `CakeThreeRouteRules` picks `_https`, `_ssl` and `_path` from
-  `Settings.cakeMajorVersion`, and marks `_ssl` deprecated on 4. `CakeTwoRouteRules` builds the
+  `Settings.cakeMajorVersion`, and marks `_ssl` "deprecated in 4.5" on 4. `CakeTwoRouteRules` builds the
   prefix flags from its prefix list.
 - `RouteTargetKeyCompletionContributor` offers the keys not already in the array, the four
   target keys first. In the lone-value shape the insert handler adds the closing quote when
@@ -216,3 +216,11 @@ Steps 2 to 4 implemented.
   the four target keys, which have value completion.
 - `RouteTargetKeyCompletionTest` on cake5, cake4, cake3 and cake2 covers the cases listed in
   step 4. All pass, as do the existing `RouteTarget*` tests.
+
+### Session #4
+
+A review of PR #329 noted that `_path` (4.1) and `_https` (4.5) are offered on every 4.x
+release. Minor versions are deliberately not told apart: the plugin only knows the major
+version, from the composer.json constraint, and offering a key a release does not read costs
+little in completion. The `_ssl` type text now says "deprecated in 4.5", which is right on
+every 4.x release.
