@@ -16,13 +16,12 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(
-            CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"),
-            CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop/"),
-        )
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(
+                CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"),
+                CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop/"),
+            )
+        }
     }
 
     private fun postsController(pluginDir: String) {

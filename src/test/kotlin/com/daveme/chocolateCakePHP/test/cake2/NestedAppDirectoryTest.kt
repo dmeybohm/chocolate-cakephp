@@ -11,13 +11,12 @@ class NestedAppDirectoryTest : BaseTestCase() {
     override fun setUp() {
         super.setUp()
 
-        val originalSettings = Settings.getInstance(myFixture.project)
-        val newState = Settings.getDefaults(myFixture.project).state.copy()
-        newState.cake2ForceEnabled = true
-        newState.autoDetect = false
-        newState.cake2AppDirectory = "src/app"  // Nested path
-        newState.composerJsonPath = "cake2_nested/composer.json"
-        originalSettings.loadState(newState)
+        resetSettings {
+            cake2ForceEnabled = true
+            autoDetect = false
+            cake2AppDirectory = "src/app"  // Nested path
+            composerJsonPath = "cake2_nested/composer.json"
+        }
         myFixture.copyFileToProject("cake2_nested/composer.json")
 
         setUpTestFiles()

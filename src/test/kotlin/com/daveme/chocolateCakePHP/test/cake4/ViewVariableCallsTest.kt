@@ -9,6 +9,8 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import java.io.*
 
 class ViewVariableCallsTest : Cake4BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
     private val root = "cake4/templates"
     private val extension = "php"
     private val elementKey = "element/review"
@@ -126,21 +128,15 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
             .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "fromSet").concreteTypeNames())
     }
 
-    private fun controller(body: String) {
-        val declaration = "namespace App\\Controller; class MovieController extends \\Cake\\Controller\\Controller"
-        myFixture.addFileToProject("cake4/src4/Controller/MovieController.php",
-            "<?php $declaration { public function review() { $body } }")
-    }
-
     fun `test controller set preserves expanded calls and concrete overrides`() {
-        controller("""
+        controller(body = """
             ${'$'}data = ['first' => 1];
             ${'$'}this->set(${'$'}data);
             ${'$'}data = ['second' => 2];
             ${'$'}this->set(${'$'}data);
             ${'$'}this->set('data', 'literal');
             ${'$'}this->set('first', 'last');
-        """)
+        """, action = "review")
         caller("echo 1;")
         val vars = variables("Movie/review")
         assertEquals(setOf("first", "second", "data"), vars.keys)
@@ -148,14 +144,14 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
     }
 
     fun `test compact forwards inherited variable without local reference`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("${'$'}this->element('review', compact('movie'));")
         assertEquals(setOf("int"), ViewVariableIndexService
             .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "movie").concreteTypeNames())
     }
 
     fun `test compact ignores same-named variable inside a closure`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("""
             ${'$'}format = function (\DateTime ${'$'}movie) { return ${'$'}movie; };
             ${'$'}this->element('review', compact('movie'));
@@ -165,7 +161,7 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
     }
 
     fun `test compact ignores same-named assignment after the call`() {
-        controller("${'$'}this->set('movie', 42);")
+        controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("""
             ${'$'}this->element('review', compact('movie'));
             ${'$'}movie = new \\DateTime();
@@ -248,7 +244,7 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
     }
 
     fun `test repeated render calls do not exhaust the lookup budget`() {
-        controller("${'$'}this->set('fromController', 1);")
+        controller(body = "${'$'}this->set('fromController', 1);", action = "review")
         myFixture.addFileToProject("$root/element/outer.$extension", "<?php " + "${'$'}this->element('review');".repeat(4))
         caller("${'$'}this->element('outer');".repeat(4))
         assertTrue(exists("fromController"))

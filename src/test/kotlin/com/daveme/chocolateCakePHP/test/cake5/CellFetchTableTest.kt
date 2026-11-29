@@ -32,21 +32,15 @@ class CellFetchTableTest : Cake5BaseTestCase() {
     }
 
     fun `test fetchTable in a cell returns the table class`() {
-        cellWithBody("${'$'}this->fetchTable('Articles')-><caret>")
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "myCustomArticleMethod")
+        cellWithBody("\$this->fetchTable('Articles')-><caret>")
+        val result = completions()
+        assertContainsElements(result, "myCustomArticleMethod")
     }
 
     fun `test fetchTable argument in a cell is completed`() {
-        cellWithBody("${'$'}this->fetchTable('<caret>')")
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "Articles", "Movies")
+        cellWithBody("\$this->fetchTable('<caret>')")
+        val result = completions()
+        assertContainsElements(result, "Articles", "Movies")
     }
 
     fun `test get through fetchTable in a cell returns the entity`() {
@@ -55,16 +49,13 @@ class CellFetchTableTest : Cake5BaseTestCase() {
             ${'$'}article = ${'$'}articles->get(${'$'}id);
             ${'$'}article-><caret>
         """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "someArticleMethod")
+        val result = completions()
+        assertContainsElements(result, "someArticleMethod")
     }
 
     fun `test goto declaration from fetchTable in a cell`() {
-        cellWithBody("${'$'}this->fetchTable('<caret>Movies');")
-        assertGotoDeclarationHandlerGoesToTableClass(TableLocatorGotoDeclarationHandler(), "MoviesTable")
+        cellWithBody("\$this->fetchTable('<caret>Movies');")
+        assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
 
 }

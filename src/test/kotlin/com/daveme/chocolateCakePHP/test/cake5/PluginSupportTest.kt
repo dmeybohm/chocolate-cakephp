@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
@@ -32,34 +31,32 @@ class PluginSupportTest : Cake5BaseTestCase() {
         super.setUp()
 
         // Configure the TestPlugin
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(
-            CakeThreePluginConfig(
-                pluginName = "TestPlugin",
-                namespace = "\\TestPlugin",
-                pluginPath = "plugins/TestPlugin",
-                srcPath = "src",
-                assetPath = "webroot"
-            ),
-            CakeThreePluginConfig(
-                pluginName = "TestPluginExtra",
-                namespace = "\\TestPluginExtra",
-                pluginPath = "plugins/TestPluginExtra",
-                srcPath = "src",
-                assetPath = "webroot"
+        updateSettings {
+            pluginConfigs = listOf(
+                CakeThreePluginConfig(
+                    pluginName = "TestPlugin",
+                    namespace = "\\TestPlugin",
+                    pluginPath = "plugins/TestPlugin",
+                    srcPath = "src",
+                    assetPath = "webroot"
+                ),
+                CakeThreePluginConfig(
+                    pluginName = "TestPluginExtra",
+                    namespace = "\\TestPluginExtra",
+                    pluginPath = "plugins/TestPluginExtra",
+                    srcPath = "src",
+                    assetPath = "webroot"
+                )
             )
-        )
-        settings.loadState(state)
+        }
     }
 
     fun `test element of a plugin with no template directory goes nowhere`() {
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
-        )
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(
+                CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+            )
+        }
 
         myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
         <?php
@@ -71,12 +68,11 @@ class PluginSupportTest : Cake5BaseTestCase() {
     }
 
     fun `test render of a plugin with no template directory goes nowhere`() {
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
-        )
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(
+                CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+            )
+        }
 
         myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
         <?php

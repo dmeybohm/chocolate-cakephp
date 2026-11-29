@@ -4,11 +4,7 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.entity.EntityAssociations
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
-import com.intellij.codeInsight.lookup.LookupElementPresentation
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import java.io.File
 
@@ -51,31 +47,10 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
     private fun configureEntityParameter(entity: String, body: String) =
         configureAction("probe($entities\\$entity \$entity)", body)
 
-    private fun fieldTypeAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
-    }
-
     private fun assertFieldType(entity: String, field: String, vararg expected: String) {
         val caretAt = field.length / 2
         configureEntityParameter(entity, "\$entity->${field.substring(0, caretAt)}<caret>${field.substring(caretAt)};")
         assertEquals(expected.toSet(), fieldTypeAtCaret())
-    }
-
-    private fun completeStrings(): List<String> {
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings!!
-    }
-
-    private fun typeTextOf(lookupString: String): String? {
-        val element = myFixture.lookupElements!!.single { it.lookupString == lookupString }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        return presentation.typeText
     }
 
     fun `test belongsTo is singular and nullable`() {
@@ -142,7 +117,7 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
         )
 
         configureEntityParameter("Critique", "\$entity-><caret>;")
-        val result = completeStrings()
+        val result = completions()
         assertEquals(1, result.count { it == "author" })
         assertEquals("string", typeTextOf("author"))
     }
@@ -182,7 +157,7 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
     fun `test completion follows the inherited association rule`() {
         configureNotesTables()
         configureEntityParameter("Note", "\$entity-><caret>;")
-        val result = completeStrings()
+        val result = completions()
         assertContainsElements(result, "comment", "comments", "label")
         assertDoesntContain(result, "labels")
     }
@@ -197,7 +172,7 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
 
     fun `test completion offers association properties`() {
         configureEntityParameter("Review", "\$entity-><caret>;")
-        val result = completeStrings()
+        val result = completions()
         assertContainsElements(result, "movie", "author", "editor", "comments", "ratings")
         assertDoesntContain(result, "authors", "Authors")
         assertTrue(typeTextOf("author")!!.contains("User"))
@@ -205,7 +180,7 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
 
     fun `test completion on an entity whose table configures none`() {
         configureEntityParameter("Movie", "\$entity-><caret>;")
-        val result = completeStrings()
+        val result = completions()
         assertContainsElements(result, "full_title")
         assertDoesntContain(result, "reviews", "author")
     }

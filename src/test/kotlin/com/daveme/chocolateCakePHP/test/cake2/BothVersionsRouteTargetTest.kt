@@ -14,15 +14,15 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
 
     override fun setUp() {
         super.setUp()
-        val state = Settings.getDefaults(myFixture.project).state.copy()
-        state.cake2ForceEnabled = true
-        state.cake3ForceEnabled = true
-        state.cakeMajorVersion = 5
-        state.cake2AppDirectory = "app"
-        state.appDirectory = "src"
-        state.appNamespace = "\\App"
-        state.composerJsonPath = "cake2/composer.json"
-        settings.loadState(state)
+        resetSettings {
+            cake2ForceEnabled = true
+            cake3ForceEnabled = true
+            cakeMajorVersion = 5
+            cake2AppDirectory = "app"
+            appDirectory = "src"
+            appNamespace = "\\App"
+            composerJsonPath = "cake2/composer.json"
+        }
         myFixture.copyFileToProject("cake2/composer.json")
         myFixture.configureByFiles(
             "cake2/app/Config/core.php",
@@ -104,9 +104,9 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     }
 
     fun `test a configured CakePHP 2 plugin with a src directory gets the CakePHP 2 rules`() {
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop"))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop"))
+        }
         assertTrue(rulesOf("cake2/plugins/Shop/Controller/CartsController.php"))
     }
 

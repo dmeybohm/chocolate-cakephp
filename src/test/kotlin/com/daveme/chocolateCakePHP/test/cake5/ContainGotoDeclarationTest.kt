@@ -4,6 +4,9 @@ import com.daveme.chocolateCakePHP.model.ContainGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ContainGotoDeclarationTest : Cake5BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake5/src5/Controller/ArticleController.php",
@@ -20,150 +23,71 @@ class ContainGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test can navigate to table from contain string parameter`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>Authors');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>Authors');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "AuthorsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("AuthorsTable.php")
     }
 
     fun `test can navigate to table from contain array parameter`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain(['<caret>Comments']);
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain(['<caret>Comments']);
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "CommentsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("CommentsTable.php")
     }
 
     fun `test can navigate from second element in array`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain(['Authors', '<caret>Comments']);
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain(['Authors', '<caret>Comments']);
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "CommentsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("CommentsTable.php")
     }
 
     fun `test does not navigate on empty string`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        val targets = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(targets)
-        assertEmpty(targets!!)
+        assertNoGotoTargets<ContainGotoDeclarationHandler>()
     }
 
     fun `test navigates to first part of nested association`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>Authors.Addresses');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>Authors.Addresses');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "AuthorsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("AuthorsTable.php")
     }
 
     fun `test navigation works from query find method`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}articles->find()->contain('<caret>Movies');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}articles->find()->contain('<caret>Movies');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "MoviesTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("MoviesTable.php")
     }
 
     fun `test navigation works on table object directly`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}articles->contain('<caret>Authors');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}articles->contain('<caret>Authors');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "AuthorsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("AuthorsTable.php")
     }
 
     fun `test navigation works in custom finder method`() {
@@ -183,29 +107,17 @@ class ContainGotoDeclarationTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "AuthorsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("AuthorsTable.php")
     }
 
     fun `test can navigate to plugin table from contain`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>PluginItems');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>PluginItems');
-            }
-        }
-        """.trimIndent())
-
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "PluginItemsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("PluginItemsTable.php")
     }
 
     fun `test navigation works in custom finder method with array`() {
@@ -225,41 +137,16 @@ class ContainGotoDeclarationTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        val handler = ContainGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "CommentsTable.php")
+        assertGoesToFilename<ContainGotoDeclarationHandler>("CommentsTable.php")
     }
 
     private fun assertReviewsQueryGoesTo(call: String, filename: String) {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}this->fetchTable('Reviews')->find()->$call;
-            }
-        }
-        """.trimIndent())
-        assertGotoDeclarationHandlerGoesToFilename(ContainGotoDeclarationHandler(), filename)
+        configure(controller("Article", body = "\$this->fetchTable('Reviews')->find()->$call;"))
+        assertGoesToFilename<ContainGotoDeclarationHandler>(filename)
     }
 
     private fun assertReviewsQueryGoesNowhere(call: String) {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}this->fetchTable('Reviews')->find()->$call;
-            }
-        }
-        """.trimIndent())
+        configure(controller("Article", body = "\$this->fetchTable('Reviews')->find()->$call;"))
         assertEmpty(gotoDeclarationHandlerTargets(ContainGotoDeclarationHandler()).orEmpty().toList())
     }
 

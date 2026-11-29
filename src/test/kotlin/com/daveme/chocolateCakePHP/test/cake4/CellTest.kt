@@ -24,28 +24,19 @@ class CellTest : Cake4BaseTestCase() {
         myFixture.copyFileToProject("cake4/vendor/test/test_plugin/templates/cell/Widget/display.php")
     }
 
-    private fun gotoTargets() =
-        gotoDeclarationHandlerTargets(CellGotoDeclarationHandler())?.toList() ?: emptyList()
-
     fun `test cell name goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('<caret>Inventory');
-        """.trimIndent())
+        configure(template("Movie/artist", "echo \$this->cell('<caret>Inventory');"))
         assertEquals(
             listOf("\\App\\View\\Cell\\InventoryCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
     fun `test render on a cell goes to the cell template`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('Inventory')->render('<caret>compact');
-        """.trimIndent())
+        configure(template("Movie/artist", "echo \$this->cell('Inventory')->render('<caret>compact');"))
         assertEquals(
             listOf("templates/cell/Inventory/compact.php"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
         )
     }
 
@@ -70,21 +61,15 @@ class CellTest : Cake4BaseTestCase() {
     }
 
     fun `test cell action variables complete in the cell template and caller variables do not`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
+        template("Movie/artist", """
         ${'$'}this->set('fromCaller', 1);
         echo ${'$'}this->cell('Inventory');
         """.trimIndent())
-        myFixture.configureByFilePathAndText("cake4/templates/cell/Inventory/display.php", """
-        <?php
+        val result = completionsInView("cell/Inventory/display", """
         ${'$'}local = 1;
         echo ${'$'}<caret>
         """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "\$items")
+        assertContainsElements(result, "\$items")
         assertDoesntContain(result, "\$limit", "\$fromCaller", "\$metadata")
     }
 
@@ -101,48 +86,28 @@ class CellTest : Cake4BaseTestCase() {
     }
 
     fun `test cell names are completed including plugin cells`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('<caret>');
-        """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "Inventory", "TestPlugin.Widget")
+        val result = completionsInView("Movie/artist", "echo \$this->cell('<caret>');")
+        assertContainsElements(result, "Inventory", "TestPlugin.Widget")
     }
 
     fun `test cell actions are completed after the separator`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('Inventory::<caret>');
-        """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "Inventory::display", "Inventory::compact")
+        val result = completionsInView("Movie/artist", "echo \$this->cell('Inventory::<caret>');")
+        assertContainsElements(result, "Inventory::display", "Inventory::compact")
     }
 
     fun `test plugin cell name goes to the plugin cell class`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('TestPlugin.<caret>Widget');
-        """.trimIndent())
+        configure(template("Movie/artist", "echo \$this->cell('TestPlugin.<caret>Widget');"))
         assertEquals(
             listOf("\\TestPlugin\\View\\Cell\\WidgetCell"),
-            gotoTargets().filterIsInstance<PhpClass>().map { it.fqn }
+            gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn }
         )
     }
 
     fun `test render on a plugin cell goes to the plugin's cell template`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->cell('TestPlugin.Widget')->render('<caret>display');
-        """.trimIndent())
+        configure(template("Movie/artist", "echo \$this->cell('TestPlugin.Widget')->render('<caret>display');"))
         assertEquals(
             listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"),
-            gotoTargets().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
+            gotoTargets<CellGotoDeclarationHandler>().mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
         )
     }
 
@@ -161,11 +126,7 @@ class CellTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "myCustomArticleMethod")
+        val result = completions()
+        assertContainsElements(result, "myCustomArticleMethod")
     }
-
 }

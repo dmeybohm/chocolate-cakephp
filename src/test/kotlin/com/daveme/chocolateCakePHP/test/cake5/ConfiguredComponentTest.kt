@@ -2,11 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import java.io.File
 
@@ -39,15 +36,6 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
 
     private fun configureConfiguredController(body: String) =
         configureControllerWithBody("cake5/src5/Controller/ConfiguredController.php", body)
-
-    private fun fieldTypeAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
-    }
 
     private fun completionsOnThis(): List<String> {
         myFixture.completeBasic()
