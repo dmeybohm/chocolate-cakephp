@@ -278,11 +278,11 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     }
 
     fun `test configured vendor plugin is a plugin`() {
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(com.daveme.chocolateCakePHP.CakeThreePluginConfig(
-            pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
-        ))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(com.daveme.chocolateCakePHP.CakeThreePluginConfig(
+                pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
+            ))
+        }
         val file = template("cake5/vendor/acme/vendored/templates/Articles/index")
         assertEquals("Vendored", viewFile(file).plugin)
         assertEquals("Articles/index", viewFile(file).templateKey)

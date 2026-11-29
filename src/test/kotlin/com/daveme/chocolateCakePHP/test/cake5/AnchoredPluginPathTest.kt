@@ -25,10 +25,10 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     private fun configure(pluginNamespaces: List<String>) {
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(blog)
-        state.pluginNamespaces = pluginNamespaces
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(blog)
+            this.pluginNamespaces = pluginNamespaces
+        }
     }
 
     private fun template(pluginDir: String, name: String = "Posts/index"): VirtualFile =
@@ -65,10 +65,10 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     fun `test path relative to the project directory is recognised without a composer json`() {
-        val state = settings.state.copy()
-        state.composerJsonPath = "missing/composer.json"
-        state.pluginConfigs = listOf(blog.copy(pluginPath = "cake5/vendor/acme/blog"))
-        settings.loadState(state)
+        updateSettings {
+            composerJsonPath = "missing/composer.json"
+            pluginConfigs = listOf(blog.copy(pluginPath = "cake5/vendor/acme/blog"))
+        }
         val template = template("cake5/vendor/acme/blog")
         assertEquals("Blog", viewFileOf(project, settings, template)?.plugin)
         assertTrue(isInConfiguredPlugin(template, settings))

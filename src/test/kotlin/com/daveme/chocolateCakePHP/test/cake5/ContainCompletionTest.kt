@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
@@ -172,11 +171,10 @@ class ContainCompletionTest : Cake5BaseTestCase() {
 
         class StrayTable extends \Cake\ORM\Table {}
         """.trimIndent())
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = state.pluginConfigs +
-            CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit")
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = pluginConfigs +
+                CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit")
+        }
 
         myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
         <?php

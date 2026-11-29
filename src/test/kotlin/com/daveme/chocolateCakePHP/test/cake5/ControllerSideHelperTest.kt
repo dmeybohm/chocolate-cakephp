@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.lookupCompleteType
@@ -190,10 +189,9 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         libraryController("vendor/test/test_plugin", "TestPlugin", name, body)
 
     private fun setPluginPath(pluginPath: String) {
-        val settings = Settings.getInstance(project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(CakeThreePluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(CakeThreePluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
+        }
     }
 
     fun `test a configured plugin's controller in a library counts in a layout`() {

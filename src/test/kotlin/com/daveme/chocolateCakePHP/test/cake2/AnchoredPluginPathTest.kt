@@ -21,9 +21,9 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
     }
 
     private fun configure(pluginPath: String) {
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Shop", pluginPath = pluginPath))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Shop", pluginPath = pluginPath))
+        }
     }
 
     private fun view(pluginDir: String): VirtualFile =
@@ -66,17 +66,17 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
     }
 
     fun `test nested app directory setting resolves its configured plugin from the root`() {
-        val state = settings.state.copy()
-        state.cake2AppDirectory = "src/app"
-        settings.loadState(state)
+        updateSettings {
+            cake2AppDirectory = "src/app"
+        }
         myFixture.addFileToProject("cake2/src/app/Controller/AppController.php", "<?php class AppController {}")
         assertRecognised("cake2/lib/Shop")
     }
 
     fun `test path relative to the project directory is recognised without a composer json`() {
-        val state = settings.state.copy()
-        state.composerJsonPath = "missing/composer.json"
-        settings.loadState(state)
+        updateSettings {
+            composerJsonPath = "missing/composer.json"
+        }
         configure("cake2/lib/Shop")
         assertRecognised("cake2/lib/Shop")
     }

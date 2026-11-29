@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
@@ -15,14 +14,13 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
 
     override fun setUp() {
         super.setUp()
-        val settings = Settings.getInstance(myFixture.project)
-        val state = Settings.getDefaults(myFixture.project).state.copy()
-        state.cake2ForceEnabled = true
-        state.cake3ForceEnabled = true
-        state.cake2AppDirectory = "app"
-        state.appDirectory = "src"
-        state.composerJsonPath = "cake2/composer.json"
-        settings.loadState(state)
+        resetSettings {
+            cake2ForceEnabled = true
+            cake3ForceEnabled = true
+            cake2AppDirectory = "app"
+            appDirectory = "src"
+            composerJsonPath = "cake2/composer.json"
+        }
         myFixture.copyFileToProject("cake2/composer.json")
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
@@ -55,10 +53,9 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     }
 
     fun `test configured plugin controller beside the app stores CakePHP 2 layout keys`() {
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
+        }
         myFixture.addFileToProject("cake2/templates/Posts/index.php", "<?php echo 1;")
         val controller = myFixture.addFileToProject("cake2/plugins/Blog/Controller/PostsController.php", """
             <?php
@@ -73,10 +70,9 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     }
 
     fun `test configured plugin beside the app navigates from its template and layout`() {
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
+        }
         myFixture.addFileToProject("cake2/plugins/Blog/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
@@ -103,11 +99,10 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     }
 
     private fun layoutKeysOfControllerIn(appPath: String, cake2AppDirectory: String, appDirectory: String): Set<String> {
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.cake2AppDirectory = cake2AppDirectory
-        state.appDirectory = appDirectory
-        settings.loadState(state)
+        updateSettings {
+            this.cake2AppDirectory = cake2AppDirectory
+            this.appDirectory = appDirectory
+        }
         val controller = myFixture.addFileToProject("cake2/$appPath/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
@@ -76,12 +75,11 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
 
     fun `test controller line marker navigates to themed view`() {
         // Add a ThemeConfig so controller → view navigation can find the themed view
-        val settings = Settings.getInstance(myFixture.project)
-        val newState = settings.state.copy()
-        newState.themeConfigs = listOf(ThemeConfig(
-            pluginPath = "app/View/Themed/MyTheme"
-        ))
-        settings.loadState(newState)
+        updateSettings {
+            themeConfigs = listOf(ThemeConfig(
+                pluginPath = "app/View/Themed/MyTheme"
+            ))
+        }
 
         val files = myFixture.configureByFiles(
             "cake2/app/View/Themed/MyTheme/Movie/themed_index.ctp",

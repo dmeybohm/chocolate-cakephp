@@ -13,8 +13,7 @@ class ConfigFormRoutingPrefixesTest : Cake2BaseTestCase() {
     }
 
     fun `test form shows the detected prefixes and saves the ones typed`() {
-        val settings = Settings.getInstance(project)
-        settings.loadState(settings.state.copy(cake2RoutingPrefixes = "staff, owner"))
+        updateSettings { cake2RoutingPrefixes = "staff, owner" }
         val cls = Class.forName("com.daveme.chocolateCakePHP.ConfigForm")
         val ctor = cls.getDeclaredConstructor(Project::class.java).apply { isAccessible = true }
         val form = ctor.newInstance(project) as Configurable
