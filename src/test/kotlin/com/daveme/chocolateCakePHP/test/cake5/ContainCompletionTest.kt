@@ -5,6 +5,9 @@ import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class ContainCompletionTest : Cake5BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake5/src5/Controller/ArticleController.php",
@@ -21,147 +24,75 @@ class ContainCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test completing table names in contain string parameter`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
         assertTrue(result.contains("Movies"))
     }
 
     fun `test completing table names in contain array parameter`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain(['<caret>']);
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain(['<caret>']);
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test completing second element in array`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain(['Authors', '<caret>']);
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain(['Authors', '<caret>']);
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test contain completion from query find method`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}articles->find()->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}articles->find()->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Authors"))
+        val result = completions()
+        assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test contain completion works on table object directly`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}articles->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}articles->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Authors"))
+        val result = completions()
+        assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
     }
 
     fun `test completing plugin table names in contain`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}query = ${'$'}articles->find();
+            ${'$'}query->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}query = ${'$'}articles->find();
-                ${'$'}query->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("PluginItems"))
+        val result = completions()
+        assertTrue(result.contains("PluginItems"))
     }
 
     fun `test cakephp 2 plugin does not widen contain completion`() {
@@ -176,25 +107,13 @@ class ContainCompletionTest : Cake5BaseTestCase() {
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit")
         }
 
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
+        configure(controller("Article", body = """
+            ${'$'}articles = ${'$'}this->fetchTable('Articles');
+            ${'$'}articles->find()->contain('<caret>');
+        """.trimIndent()))
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                ${'$'}articles = ${'$'}this->fetchTable('Articles');
-                ${'$'}articles->find()->contain('<caret>');
-            }
-        }
-        """.trimIndent())
-
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
         assertFalse(result.contains("Stray"))
     }
 
@@ -215,29 +134,15 @@ class ContainCompletionTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Authors"))
         assertTrue(result.contains("Comments"))
         assertTrue(result.contains("Movies"))
     }
 
     private fun completeInController(body: String): List<String> {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/ArticleController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
-        {
-            public function index() {
-                $body
-            }
-        }
-        """.trimIndent())
+        configure(controller("Article", body = body))
         myFixture.completeBasic()
         return myFixture.lookupElementStrings.orEmpty()
     }
@@ -289,14 +194,14 @@ class ContainCompletionTest : Cake5BaseTestCase() {
         <?php
         namespace App\Controller;
 
-        use Cake\Controller\Controller;
-
-        class ArticleController extends Controller
+        class ArticleController extends \Cake\Controller\Controller
         {
-            public function index() {
+            public function index()
+            {
                 ${'$'}this->fetchTable('Reviews')->find()->contain('Authors.Profiles');
             }
         }
+
         """.trimIndent())
     }
 
