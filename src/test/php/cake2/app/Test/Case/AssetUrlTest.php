@@ -40,6 +40,14 @@ class AssetUrlTest extends CakeTestCase {
 		$this->assertSame('/vendor/shared.css', $this->_css($this->_viewIn(null), '/vendor/shared'));
 	}
 
+	public function testQueryStringIsKeptAndSuppressesTheExtension() {
+		$view = $this->_viewIn(null);
+		$image = $view->Html->assetUrl('shared.png?v=1', array('pathPrefix' => Configure::read('App.imageBaseUrl')));
+		$this->assertSame('/img/shared.png?v=1', $image);
+		$this->assertSame('/css/shared.css?v=1', $this->_css($view, 'shared.css?v=1'));
+		$this->assertSame('/css/shared?v=1', $this->_css($view, 'shared?v=1'));
+	}
+
 	public function testUnprefixedNameInPluginViewIsAppAsset() {
 		$this->assertSame('/css/shared.css', $this->_css($this->_viewIn('Probe'), 'shared'));
 	}

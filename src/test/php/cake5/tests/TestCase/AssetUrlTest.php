@@ -45,6 +45,14 @@ class AssetUrlTest extends TestCase
         $this->assertSame('/vendor/shared.css', $this->viewIn(null)->Url->css('/vendor/shared'));
     }
 
+    public function testQueryStringIsKeptAndSuppressesTheExtension(): void
+    {
+        $view = $this->viewIn(null);
+        $this->assertSame('/img/shared.png?v=1', $view->Url->image('shared.png?v=1'));
+        $this->assertSame('/css/shared.css?v=1', $view->Url->css('shared.css?v=1'));
+        $this->assertSame('/css/shared?v=1', $view->Url->css('shared?v=1'));
+    }
+
     public function testUnprefixedNameInPluginViewIsAppAsset(): void
     {
         $this->assertSame('/css/shared.css', $this->viewIn('Probe')->Url->css('shared'));

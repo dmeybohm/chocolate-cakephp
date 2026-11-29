@@ -137,6 +137,7 @@ which names the webroot file.
 |---|---|---|
 | A name gets its kind's directory, and its extension unless it is an image | `testNameGetsDirectoryAndExtension` | Same |
 | A name already ending in the extension does not get it twice | `testExtensionAlreadyPresentIsNotRepeated` | Same |
+| A query string stays on the URL, and a name with one gets no extension added | `testQueryStringIsKeptAndSuppressesTheExtension` | Same |
 | A name with a leading slash is relative to the webroot, not the kind's directory | `testLeadingSlashSkipsAssetDirectory` | Same |
 | An unprefixed name in a plugin's view is the app's asset, not the plugin's | `testUnprefixedNameInPluginViewIsAppAsset` | Same |
 | A `Plugin.name` name is the plugin's asset | `testPrefixedNameIsPluginAsset` | Same |
