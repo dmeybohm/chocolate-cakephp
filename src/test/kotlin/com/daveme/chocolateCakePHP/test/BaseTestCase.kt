@@ -14,6 +14,7 @@ import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
@@ -278,7 +279,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
             body?.let { append("    public function $action()\n    {\n        $it\n    }\n") }
             append("}\n")
         }
-        return myFixture.addFileToProject("$directory/${name}Controller.php", text)
+        return writeFile("$directory/${name}Controller.php", text)
     }
 
     /**
@@ -290,7 +291,24 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         code: String = "echo 1;",
         directory: String = templatesDirectory,
     ): PsiFile =
-        myFixture.addFileToProject("$directory/$path.$templateExtension", "<?php\n$code\n")
+        writeFile("$directory/$path.$templateExtension", "<?php\n$code\n")
+
+    /**
+     * Writes [text] to the project file at [path], replacing the file if it exists.
+     */
+    protected fun writeFile(path: String, text: String): PsiFile {
+        val existing = myFixture.findFileInTempDir(path) ?: return myFixture.addFileToProject(path, text)
+        myFixture.saveText(existing, text)
+        return PsiManager.getInstance(project).findFile(existing)!!
+    }
+
+    /**
+     * Opens a template containing [code] in the editor and returns the completions at its caret.
+     */
+    protected fun completionsInView(path: String, code: String): List<String> {
+        configure(template(path, code))
+        return completions()
+    }
 
     /**
      * Opens [file] in the editor, placing the caret at its `<caret>` marker.
