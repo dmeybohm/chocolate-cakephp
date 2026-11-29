@@ -186,7 +186,8 @@ object BehaviorMembers {
             return emptyMap()
         }
         if (base == null) {
-            // Merged or replacing, the option's own entries are in force either way:
+            // Merged or replacing, the option's aliases are in force either way. Their methods are
+            // too, unless a default reuses an alias for another method, which then wins the merge:
             return custom?.let { flipped(it).flip() }.orEmpty()
         }
         if (custom == null) {

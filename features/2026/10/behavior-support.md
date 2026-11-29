@@ -710,8 +710,13 @@ Commit after each step. Steps 5, 6 and 7 are independent once step 4 lands.
   reflection, because the option exists to restrict or rename, and offering the unrestricted
   set would show methods the author turned off. An unreadable `$_defaultConfig` map offers
   nothing either, unless the load passes a literal map for that key: merged onto the defaults or
-  replacing reflection, the option's own entries are in force, after `array_flip()` collapses an
-  alias repeated for one method.
+  replacing reflection, the option's aliases are in force, after `array_flip()` collapses an
+  alias repeated for one method. Their methods are taken as written, which is right unless a
+  default the plugin cannot read reuses one of the aliases for another method; the merge then
+  maps the alias to the default's method, and the plugin's navigation, and the return type step 4
+  reads, follow the option's method instead. That takes an unreadable `$_defaultConfig` and an
+  option remapping one of its aliases, which CakePHP ignores even when the defaults are readable,
+  so it is accepted rather than offering nothing for every such load.
 - **Shadowing is by name against the whole table chain**, including `\Cake\ORM\Table`'s own
   methods, since `__call` never runs for a method the class has. A behavior method that happens
   to share a name with a `Table` method is therefore never offered, which matches runtime.
@@ -979,9 +984,16 @@ targets as `Class::method` has no other user. `ConfiguredMemberIndexerTest` is a
 **Unreadable defaults, from review.** A PR comment found that `applyOption()` dropped a literal
 `implementedFinders` or `implementedMethods` option when `$_defaultConfig` could not be read, such
 as `$_defaultConfig = self::CONFIG`. With the defaults unknown, the plugin cannot tell whether the
-option merges onto them or replaces reflection, but its own entries are in force under either rule,
+option merges onto them or replaces reflection, but its aliases are in force under either rule,
 so they are now offered. Merging collapses an alias repeated for one method through `array_flip()`
-and replacing does not, so the entries offered are the collapsed ones, which hold in both cases.
+and replacing does not, so the aliases offered are the collapsed ones, which hold in both cases.
+A follow-up comment pointed out that the methods behind them are less certain: when a default
+reuses an option's alias for another method, the merge keeps the default's method, so with
+`['oldest' => 'findLatest']` in the defaults and `['oldest' => 'findOldest']` in the option,
+`oldest` is `findLatest` at runtime and the plugin navigates to `findOldest`. With the defaults
+unreadable, any alias might collide, so no entry can be singled out as safe, and offering nothing
+would bring back the bug for the common, non-colliding case. It is recorded as an accepted
+limitation under the decisions.
 Two `BehaviorFinderTest` cases cover it: an explicit map offers its finder and not the unreadable
 defaults' one, and a load without an option still offers nothing. The first fails without the fix.
 
