@@ -73,8 +73,18 @@ Add these, then delete the private copies that are identical to them.
   empty array only if every existing call site already does; otherwise keep two forms.
 - `fieldTypeAtCaret(): Set<String>` and the sibling `…TypesAtCaret()` helpers, where the copies are
   identical.
-- `withSettings { … }` copies the current settings state, applies the block, and loads it. The
-  version base classes (`Cake2BaseTestCase` … `Cake5BaseTestCase`) use it for their own setup.
+- Two settings helpers, because the tests start from two different states and the difference
+  matters:
+  - `resetSettings { … }` starts from `Settings.getDefaults(project).state`, applies the block, and
+    loads it. The version base classes (`Cake2BaseTestCase` … `Cake5BaseTestCase`) use this one, as
+    do tests that set up a whole configuration themselves (22 `getDefaults` call sites today). It
+    keeps a test from inheriting whatever an earlier test left in the settings.
+  - `updateSettings { … }` starts from the current state, applies the block, and loads it. This is
+    for a test that adjusts one field on top of its base class's setup (41 `state.copy()` call
+    sites today).
+
+  Each call site converts to the helper that matches the state it copies now. None changes from
+  one to the other.
 - `relatedFilesForMarker(element, Provider::class): Set<RelatedItemInfo>` asserts exactly one
   marker and returns its related files.
 
@@ -86,10 +96,21 @@ version.
 - `configureController(name, body, …)` writes a controller with one action containing `body` and
   opens it in the editor. Before choosing the signature, read the 20 existing `controller(...)`
   helpers and cover the common cases; the unusual ones stay private.
-- `configureTemplate(path, code)` does the same for a template, replacing the `template(path, code)`
-  copies.
-- `completionsInView(path, code)` covers the 85 tests that only configure a view, complete, and
-  assert one string is present.
+- `template(path, code = "echo 1;"): PsiFile` adds a template file to the project and returns it,
+  without opening it in the editor. This is what the existing private `template(path, code)`
+  helpers do (`myFixture.addFileToProject`), and tests rely on both properties: they create several
+  templates in one test and inspect the returned files. The base class supplies the version's
+  template extension. The existing copies do not agree on what `path` is relative to (most take a
+  path from the fixture root, `ControllerSideHelperTest` takes one under `cake5/templates`), so
+  settle that when implementing and leave the odd ones private.
+- `configureTemplate(path, code)` is the separate editor-opening form, for tests that need a caret:
+  it writes the template and makes it the fixture's current file.
+- `completionsInView(path, code)` is `configureTemplate` followed by `completions()`. It covers the
+  85 tests that only configure a view, complete, and assert one string is present.
+
+The same split applies to controllers: where an existing `controller(...)` helper returns a
+`PsiFile` without opening it (as in `TemplateNameCaseTest`), the shared replacement must too, and
+`configureController` stays the editor-opening form.
 
 One-line bodies passed to the builders use `"\$this"` in ordinary strings, as the newer tests
 already do. That removes most of the `${'$'}` escapes without a Kotlin upgrade.
@@ -124,5 +145,7 @@ While converting, drop `assertNotNull(x)` where the next line dereferences `x!!`
   it replaces, or leave that call site alone.
 - The private helpers with the same name are not all the same. `typeTextOf` uses `first` in one file
   and `single` in another. Check each copy before deleting it.
+- A helper that opens a file in the editor is not interchangeable with one that only adds it:
+  opening changes `myFixture.file` and the caret, which later lines of a test may depend on.
 - Builders hide the PHP under test. Keep the builder's template short and its parameters few, so
   that the test still shows the line that matters.
