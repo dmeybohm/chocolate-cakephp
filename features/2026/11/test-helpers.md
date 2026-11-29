@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-11-29. Steps 1 and 2 in progress; see Implementation Progress.
+Planned 2026-11-29. Steps 1, 2, 2b and the ordered list in step 3 done; see Implementation Progress.
 
 ## The problem
 
@@ -145,7 +145,8 @@ Order, by lines saved:
 2. `TemplateGotoDeclarationTest` (72 `val handler =` lines)
 3. `AssetGotoDeclarationTest` (41)
 4. `ContainGotoDeclarationTest` and `ContainCompletionTest`
-5. `ElementGotoDeclarationTest`, `TableLocatorGotoDeclarationTest`
+5. `ElementGotoDeclarationTest`, and the table locator goto tests (`GetTableLocatorTest`,
+   `FetchTableTest`, `StaticTableRegistry*Test`, `TableLocatorPluginNotationTest`)
 6. `ControllerLineMarkerTest` (cake3, 948 lines) and the other line marker tests
 
 While converting, drop `assertNotNull(x)` where the next line dereferences `x!!` anyway.
@@ -191,4 +192,18 @@ While converting, drop `assertNotNull(x)` where the next line dereferences `x!!`
   `AnchoredPluginPathTest`. Added `controllerParent` so the classes whose controllers extend Cake's
   `Controller` say so once. Kept `blogController`, `sourceController` and `pluginTemplate` as named
   wrappers over the shared builders. Test counts per class are unchanged.
+- Step 3: converted, in order, `ViewVariableTest`, `TemplateGotoDeclarationTest`,
+  `AssetGotoDeclarationTest`, `ContainGotoDeclarationTest`, `ContainCompletionTest`,
+  `ElementGotoDeclarationTest`, the table locator goto tests, `ControllerLineMarkerTest`,
+  `ThemedViewToControllerTest`, `CellTest` and `CellMethodLineMarkerTest`. One commit per class
+  across versions; test counts per class are unchanged.
+- `template()` and `controller()` write through `writeFile`, which replaces a file that already
+  exists. `addFileToProject` refuses to, and several tests rewrite a fixture template that
+  `setUpTestFiles` has already copied in.
+- Where a test class writes every controller extending Cake's `Controller` (as the copied
+  `use Cake\Controller\Controller;` headers do), it overrides `controllerParent` once.
+- Left alone: controllers whose text a test compares with `checkResult` (except
+  `ContainCompletionTest`'s dotted path test, whose expected text now matches the builder, because
+  its private helper already went through it), model `Table` sources, and completions read with
+  `.orEmpty()`, which do not require the popup.
 
