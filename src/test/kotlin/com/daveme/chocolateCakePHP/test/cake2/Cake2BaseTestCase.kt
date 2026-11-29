@@ -5,6 +5,9 @@ import com.daveme.chocolateCakePHP.test.BaseTestCase
 abstract class Cake2BaseTestCase : BaseTestCase() {
 
     override val cakeMajorVersion = 2
+    override val controllerDirectory = "cake2/app/Controller"
+    override val templatesDirectory = "cake2/app/View"
+    override val templateExtension = "ctp"
 
     override fun setUp() {
         super.setUp()

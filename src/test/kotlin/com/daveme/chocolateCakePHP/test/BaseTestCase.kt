@@ -40,6 +40,28 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected open val attachesFramework: Boolean = true
 
+    /**
+     * The directory of the app's controllers, from the fixture root.
+     */
+    protected open val controllerDirectory: String
+        get() = error("No controller directory for this test case")
+
+    /**
+     * The namespace of the app's controllers, or null if they have none.
+     */
+    protected open val controllerNamespace: String? = null
+
+    /**
+     * The directory of the app's templates, from the fixture root.
+     */
+    protected open val templatesDirectory: String
+        get() = error("No templates directory for this test case")
+
+    /**
+     * The extension of a template file, without the dot.
+     */
+    protected open val templateExtension: String = "php"
+
     private val realVendorDescriptor: RealCakeVendorProjectDescriptor?
         get() = cakeMajorVersion?.takeIf { attachesFramework }
             ?.let { RealCakeVendorProjectDescriptor.forVersion(it) }
@@ -228,4 +250,49 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         state.block()
         settings.loadState(state)
     }
+    /**
+     * Adds a controller class to the project.
+     *
+     * [body] becomes the body of a single [action] method, and [members] is written into the class
+     * as is. The file is not opened in the editor.
+     */
+    protected fun controller(
+        name: String = "Movie",
+        body: String? = null,
+        action: String = "index",
+        members: String = "",
+        parent: String = "AppController",
+        namespace: String? = controllerNamespace,
+        directory: String = controllerDirectory,
+    ): PsiFile {
+        val text = buildString {
+            append("<?php\n")
+            namespace?.let { append("namespace $it;\n\n") }
+            append("class ${name}Controller extends $parent\n{\n")
+            if (members.isNotEmpty()) append("    $members\n")
+            body?.let { append("    public function $action()\n    {\n        $it\n    }\n") }
+            append("}\n")
+        }
+        return myFixture.addFileToProject("$directory/${name}Controller.php", text)
+    }
+
+    /**
+     * Adds a template file containing [code] to the project, at [path] under [directory] without
+     * its extension. The file is not opened in the editor.
+     */
+    protected fun template(
+        path: String,
+        code: String = "echo 1;",
+        directory: String = templatesDirectory,
+    ): PsiFile =
+        myFixture.addFileToProject("$directory/$path.$templateExtension", "<?php\n$code\n")
+
+    /**
+     * Opens [file] in the editor, placing the caret at its `<caret>` marker.
+     */
+    protected fun configure(file: PsiFile): PsiFile {
+        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        return myFixture.file
+    }
+
 }

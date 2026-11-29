@@ -6,6 +6,10 @@ import com.daveme.chocolateCakePHP.test.BaseTestCase
 abstract class Cake3BaseTestCase : BaseTestCase() {
 
     override val cakeMajorVersion = 3
+    override val controllerDirectory = "cake3/src/Controller"
+    override val templatesDirectory = "cake3/src/Template"
+    override val controllerNamespace: String? = "App\\Controller"
+    override val templateExtension = "ctp"
 
     override fun setUp() {
         super.setUp()

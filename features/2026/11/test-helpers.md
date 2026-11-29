@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-11-29. Nothing implemented yet.
+Planned 2026-11-29. Steps 1 and 2 in progress; see Implementation Progress.
 
 ## The problem
 
@@ -85,32 +85,34 @@ Add these, then delete the private copies that are identical to them.
 
   Each call site converts to the helper that matches the state it copies now. None changes from
   one to the other.
-- `relatedFilesForMarker(element, Provider::class): Set<RelatedItemInfo>` asserts exactly one
-  marker and returns its related files.
+- `relatedItemsForMarker(element, Provider::class)` asserts exactly one marker and returns its
+  related items. It returns the items rather than a set of file infos, because several tests also
+  check the number of items.
 
 ### Step 2: PHP source builders
 
-These go on the version base classes, because the paths and the controller superclass differ by
-version.
+The existing private builders differ mostly in which pieces they take (a body, raw members, a
+parent class, a directory, a name), and in what order. Rather than one helper per shape, there is
+one builder per kind of file, and every variation is an optional named parameter. Call sites name
+the parameters they set, so a reader sees which variation a test uses, and a positional call can't
+silently match a different overload.
 
-- `configureController(name, body, …)` writes a controller with one action containing `body` and
-  opens it in the editor. Before choosing the signature, read the 20 existing `controller(...)`
-  helpers and cover the common cases; the unusual ones stay private.
-- `template(path, code = "echo 1;"): PsiFile` adds a template file to the project and returns it,
-  without opening it in the editor. This is what the existing private `template(path, code)`
-  helpers do (`myFixture.addFileToProject`), and tests rely on both properties: they create several
-  templates in one test and inspect the returned files. The base class supplies the version's
-  template extension. The existing copies do not agree on what `path` is relative to (most take a
-  path from the fixture root, `ControllerSideHelperTest` takes one under `cake5/templates`), so
-  settle that when implementing and leave the odd ones private.
-- `configureTemplate(path, code)` is the separate editor-opening form, for tests that need a caret:
-  it writes the template and makes it the fixture's current file.
-- `completionsInView(path, code)` is `configureTemplate` followed by `completions()`. It covers the
-  85 tests that only configure a view, complete, and assert one string is present.
+The builders live in `BaseTestCase`. The version base classes supply what differs by version:
+`controllerDirectory`, `controllerNamespace` (null on CakePHP 2), `templatesDirectory` and
+`templateExtension`.
 
-The same split applies to controllers: where an existing `controller(...)` helper returns a
-`PsiFile` without opening it (as in `TemplateNameCaseTest`), the shared replacement must too, and
-`configureController` stays the editor-opening form.
+- `controller(name = "Movie", body = null, action = "index", members = "", parent = "AppController",
+  namespace = controllerNamespace, directory = controllerDirectory): PsiFile` adds a controller.
+  `body` becomes the body of the single `action` method; `members` is written into the class as is,
+  for tests that spell out their own methods.
+- `template(path, code = "echo 1;", directory = templatesDirectory): PsiFile` adds a template.
+  `path` is always relative to `directory` and has no extension. Plugin and vendor templates pass
+  their own `directory`.
+- Neither builder opens the file. `configure(file)` opens a file in the editor and turns its
+  `<caret>` marker into the caret, so opening stays a separate, visible step:
+  `configure(controller(body = "\$this-><caret>"))`.
+- `completionsInView(path, code)` is `configure(template(path, code))` followed by `completions()`,
+  for the tests that only configure a view, complete, and check one string.
 
 One-line bodies passed to the builders use `"\$this"` in ordinary strings, as the newer tests
 already do. That removes most of the `${'$'}` escapes without a Kotlin upgrade.
@@ -149,3 +151,22 @@ While converting, drop `assertNotNull(x)` where the next line dereferences `x!!`
   opening changes `myFixture.file` and the caret, which later lines of a test may depend on.
 - Builders hide the PHP under test. Keep the builder's template short and its parameters few, so
   that the test still shows the line that matters.
+
+## Implementation Progress
+
+### Session #1
+
+- Merged `route-target-key-completion` into the branch first.
+- Step 1: added `completions`, `typeTextOf`, `fieldTypeAtCaret`, `gotoTargets<H>`,
+  `assertGoesToFilename<H>`, `assertGoesToTableClass<H>`, `assertNoGotoTargets<H>`,
+  `relatedItemsForMarker`, `resetSettings` and `updateSettings` to `BaseTestCase`. Deleted the
+  private copies of the first four (including the identical `helperTypesAtCaret` and
+  `fmtTypesAtCaret`, and `completeStrings`), and the `targets()` / `gotoTargets()` wrappers.
+  `tableTypesAtCaret` and `queryTypesAtCaret` differ, so they stay private.
+- `typeTextOf` uses `single`. The copies that used `first` or `find` pass with it unchanged.
+- Converted every `state.copy()` settings sequence outside `core/SettingsTest` (which tests the
+  settings themselves) to `resetSettings` or `updateSettings`, matching the state each one copied.
+  Where a block assigns a field from a parameter of the same name, it writes `this.field = field`.
+- Step 2: added `controller`, `template` and `configure`, and converted `TemplateNameCaseTest` in
+  all four versions to them.
+
