@@ -75,7 +75,6 @@ data class CakeTwoTemplatesDir(override val directory: VirtualFile): TemplatesDi
         get() = "Elements"
 }
 
-data class AssetDirectory(val directory: VirtualFile)
 data class PluginRootDirectory(val directory: VirtualFile)
 data class AppRootDirectory(val directory: VirtualFile)
 
@@ -299,31 +298,6 @@ fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): PluginRootD
         is CakeTwoTemplatesDir -> templatesDir.directory.parent      // View -> root (app/ or plugin/)
     } ?: return null
     return PluginRootDirectory(dir)
-}
-
-fun assetDirectoryFromViewFile(
-    project: Project,
-    settings: Settings,
-    virtualFile: VirtualFile
-): AssetDirectory? {
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, virtualFile)
-        ?: return null
-    val pluginRoot = pluginRootDirectoryFromTemplatesDir(templatesDir) ?: return null
-    val webroot = findRelativeFile(pluginRoot.directory, "webroot")
-    if (webroot != null) return AssetDirectory(webroot)
-    // Fallback for themed views: walk up from the templates dir to find the app dir's webroot
-    if (templatesDir is CakeTwoTemplatesDir) {
-        var dir = templatesDir.directory.parent
-        while (dir != null) {
-            if (matchesCake2AppDirectory(dir, settings)) {
-                val appWebroot = findRelativeFile(dir, "webroot")
-                if (appWebroot != null) return AssetDirectory(appWebroot)
-                break
-            }
-            dir = dir.parent
-        }
-    }
-    return null
 }
 
 /**
