@@ -100,7 +100,7 @@ lists the app's views among its users, which is what the theme is for. On CakePH
 
 ### What the reverse direction needs beyond that
 
-- **Recognizing the webroot.** `assetKindOfFile` accepts the app's webroot, each configured
+- **Recognizing the webroot.** `assetKindsOfFile` accepts the app's webroot, each configured
   plugin's `pluginPath/assetPath`, each configured theme's, and on CakePHP 2 a `Themed/*/webroot`.
   A plugin missing from the settings gets no icon: its prefix does not resolve in the forward
   direction either, which matches how the framework treats an unloaded plugin.
