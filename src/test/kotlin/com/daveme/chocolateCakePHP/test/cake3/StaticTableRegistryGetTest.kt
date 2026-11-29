@@ -33,10 +33,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test static TableRegistry get returns methods from the users custom table entity with intermediate var`() {
@@ -57,10 +56,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test TableRegistry static method argument can be autocompleted with quotes`() {
@@ -80,10 +78,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test get returns entity`() {
@@ -104,10 +101,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someMovieMethod"))
+        assertTrue(result.contains("someMovieMethod"))
     }
 
     fun `test get returns entity from associated table`() {
@@ -128,10 +124,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through TableRegistry`() {
@@ -154,10 +149,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var`() {
@@ -179,10 +173,9 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     //
@@ -204,7 +197,6 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToTableClass(handler, "MoviesTable")
+        assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
 }

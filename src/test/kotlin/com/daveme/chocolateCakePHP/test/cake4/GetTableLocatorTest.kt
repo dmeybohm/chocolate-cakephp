@@ -1,9 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class GetTableLocatorTest : Cake4BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
@@ -38,10 +39,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test TableLocator get returns methods from the users custom namespace when stored in a variable`() {
@@ -67,10 +67,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test TableRegistry from getTableLocator method can be autocompleted with quotes and saved in a variable`() {
@@ -91,10 +90,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test types from TableRegistry from getTableLocator method can be determined when saved in a variable`() {
@@ -115,10 +113,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test TableRegistry from getTableLocator method can be autocompleted with quotes inline`() {
@@ -137,10 +134,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test types from getTableLocator method can be autocompleted when inline`() {
@@ -160,10 +156,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test entities are returned from finders`() {
@@ -186,10 +181,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through getTableLocator`() {
@@ -209,10 +203,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through getTableLocator with intermediate var`() {
@@ -233,10 +226,9 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     //
@@ -244,40 +236,12 @@ class GetTableLocatorTest : Cake4BaseTestCase() {
     //
 
     fun `test goto declaration from getTableLocator get method`() {
-        myFixture.configureByFilePathAndText("cake4/src4/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                ${'$'}articlesTable = ${'$'}this->getTableLocator()->get('<caret>Articles');
-            }
-        }
-        """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToTableClass(handler, "ArticlesTable")
+        configure(controller(body = "\$articlesTable = \$this->getTableLocator()->get('<caret>Articles');"))
+        assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("ArticlesTable")
     }
 
     fun `test goto declaration does not work on non-get methods on TableLocator`() {
-        myFixture.configureByFilePathAndText("cake4/src4/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                ${'$'}result = ${'$'}this->getTableLocator()->someOtherMethod('<caret>Movies');
-            }
-        }
-        """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        configure(controller(body = "\$result = \$this->getTableLocator()->someOtherMethod('<caret>Movies');"))
+        assertNoGotoTargets<TableLocatorGotoDeclarationHandler>()
     }
 }

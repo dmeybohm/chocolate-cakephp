@@ -10,6 +10,8 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
 
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
@@ -230,19 +232,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
     }
 
     private fun gotoTargets(call: String): Set<String> {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                $call;
-            }
-        }
-        """.trimIndent())
+        configure(controller(body = "$call;"))
         val targets = gotoDeclarationHandlerTargets(TableLocatorGotoDeclarationHandler())
         assertNotNull(targets)
         return targets!!.map { (it as PhpClass).fqn }.toSet()
