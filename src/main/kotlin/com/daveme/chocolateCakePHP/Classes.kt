@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP
 
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
-import com.daveme.chocolateCakePHP.cake.cakeTwoRouteControllers
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
@@ -149,20 +148,16 @@ fun PhpIndex.getCellSubclasses(settings: Settings): Collection<PhpClass> {
 /**
  * The controllers a route target can name: the concrete subclasses of the CakePHP 3+ base
  * controller, leaving out the framework's own, `AppController` and classes not named as
- * controllers, and the CakePHP 2 controllers of the app and its plugins.
+ * controllers.
  */
 fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
-    val result = mutableListOf<PhpClass>()
-    if (settings.cake2Enabled) {
-        cakeTwoRouteControllers(this, settings).mapTo(result) { it.first }
+    if (!settings.cake3Enabled) {
+        return emptyList()
     }
-    if (settings.cake3Enabled) {
-        getAllSubclassesRecursively(CONTROLLER_PARENT_CLASS).filterTo(result) {
-            !it.isAbstract && it.name != "AppController" && it.name.endsWith("Controller") &&
-                !it.fqn.startsWith("\\Cake\\", ignoreCase = true)
-        }
+    return getAllSubclassesRecursively(CONTROLLER_PARENT_CLASS).filter {
+        !it.isAbstract && it.name != "AppController" && it.name.endsWith("Controller") &&
+            !it.fqn.startsWith("\\Cake\\", ignoreCase = true)
     }
-    return result
 }
 
 fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {

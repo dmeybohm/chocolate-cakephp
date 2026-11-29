@@ -448,3 +448,17 @@ commit per step, with the behaviour and the tests unchanged.
    `CakeTwoRouteRules`. The 3+ implementation delegates to the functions in `cake/CakeRoutes.kt`,
    which stay as they are for their tests. `getControllerSubclasses` goes back to the 3+
    controllers only: each implementation lists its own.
+
+Done as planned, one commit per step, with the 186 route target tests (cake2 to cake5) passing
+after steps 3 and 4. `cake/CakeTwoRoutes.kt` and `routing/CakeTwoRouteTargets.kt` are gone. What
+the branch adds under a CakePHP 2 name is now `CakeTwoRouteRules` and the location rule
+(`CakeTwoUnit`, `cakeTwoUnitOf`, `cakeTwoUnits`).
+
+- `RouteRules` has the shared `resolve` and `actionMethodsOf`, and one abstract member for each
+  thing the versions do differently: reading and resolving a target, matching and listing
+  controllers and actions, the spellings of a controller, and the plugin and prefix names.
+- The contributor's `Completion` and the handler have a single path. The `Controller::action`
+  string and the prefix directories are 3+ only: the CakePHP 2 rules never produce the first
+  position and return nothing for the second.
+- `routeTargetPositionOf` keeps its `cakeTwo` parameter; the contributor and handler use its
+  default, the file's rules.

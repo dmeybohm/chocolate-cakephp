@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isRouteScopeClosure
-import com.daveme.chocolateCakePHP.cake.usesCakeTwoRouteRules
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.isProbablyControllerClass
 import com.intellij.patterns.ElementPattern
@@ -115,7 +114,7 @@ fun routeTargetPositionOf(
         return RouteTargetPosition.ArrayKey(key, array, call, kind)
     }
     if (cakeTwo) {
-        return cakeTwoResourcesPosition(literal)
+        return mapResourcesPosition(literal)
     }
     val parameterList = literal.parent as? ParameterList ?: return null
     val call = parameterList.parent as? MethodReference ?: return null
@@ -129,7 +128,7 @@ fun routeTargetPositionOf(
 }
 
 // Router::mapResources('posts') or Router::mapResources(array('posts', 'Plugin.comments'))
-private fun cakeTwoResourcesPosition(literal: StringLiteralExpression): RouteTargetPosition? {
+private fun mapResourcesPosition(literal: StringLiteralExpression): RouteTargetPosition? {
     val argument = (literal.parent as? ArrayCreationExpression ?: literal.parent?.parent as? ArrayCreationExpression)
         ?.takeIf { hashElementWithValue(literal) == null }
         ?: literal
