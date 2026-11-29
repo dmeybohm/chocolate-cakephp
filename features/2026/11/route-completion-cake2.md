@@ -425,3 +425,26 @@ Implemented steps 2 to 6.
   `cake2/BothVersionsRouteTargetTest` (6) covers the choice of rules with both versions enabled.
   New fixtures: `ArticlesController` with `admin_` actions, `BlogPostsController`, the `Probe`
   plugin with its own `ArticlesController`, `Config/core.php`, `Config/routes.php` and views.
+
+### Session #5
+
+Plan: fold the parallel CakePHP 2 pipeline of session #4 into the 3+ one, since it left four
+`CakeTwo...` classes and some sixteen `cakeTwo...` functions beside the code they mirror. One
+commit per step, with the behaviour and the tests unchanged.
+
+1. Move the location rule (`CakeTwoUnit`, `cakeTwoUnitOf`, `cakeTwoUnits`) to
+   `cake/CakePlugins.kt`, next to `cakeTwoPluginName`, which it should replace in time.
+2. Remove the duplicates: `cakeTwoResolveKey` is `resolveKey`, `cakeTwoCamelize` and
+   `cakeTwoUnderscore` wrap existing string extensions, and the `{prefix}_` check is written three
+   times.
+3. Share the types: `CakeTwoAction` becomes `RouteAction`, used by every version, and
+   `CakeTwoRouteContext` becomes a pair of the existing `RouteContextController` and its class.
+   `RouteContextController` does not get the class as a field, as that would change its
+   equality for the 3+ code and tests.
+4. One `RouteRules` class in `routing/` with an implementation per version,
+   `CakeThreeRouteRules` and `CakeTwoRouteRules`, chosen per file by `routeRulesOf`. The
+   contributor and the handler work on a `RouteRules` only, so `CakeTwoRouteTargets` and the
+   `if (cakeTwo)` branches go, and the CakePHP 2 functions become private members of
+   `CakeTwoRouteRules`. The 3+ implementation delegates to the functions in `cake/CakeRoutes.kt`,
+   which stay as they are for their tests. `getControllerSubclasses` goes back to the 3+
+   controllers only: each implementation lists its own.
