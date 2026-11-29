@@ -264,7 +264,7 @@ fun resolveInContext(target: RouteTarget, candidates: List<RouteContextControlle
     }.distinct()
 }
 
-private fun resolveKey(key: RouteKey, default: RouteValue): RouteValue = when (key) {
+internal fun resolveKey(key: RouteKey, default: RouteValue): RouteValue = when (key) {
     is RouteKey.Named -> RouteValue.Known(key.name)
     RouteKey.None, RouteKey.False -> RouteValue.Known(null)
     RouteKey.Absent -> default

@@ -15,7 +15,7 @@ import com.daveme.chocolateCakePHP.cake.cakeTwoRouteContextOf
 import com.daveme.chocolateCakePHP.cake.cakeTwoRouteControllers
 import com.daveme.chocolateCakePHP.cake.cakeTwoRouteTargetFromArray
 import com.daveme.chocolateCakePHP.cake.cakeTwoRoutingPrefixes
-import com.daveme.chocolateCakePHP.cake.cakeTwoUnderscore
+import com.daveme.chocolateCakePHP.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.lookup.LookupElementBuilder
@@ -94,7 +94,7 @@ internal class CakeTwoRouteTargets(private val project: Project, private val set
         when (position.key) {
             "controller" -> for ((phpClass, name) in controllers) {
                 if (targets.any { it.copy(controller = null).cakeTwoMatches(name) }) {
-                    addController(resultSet, cakeTwoUnderscore(name.name), phpClass, name)
+                    addController(resultSet, name.name.camelCaseToUnderscore(), phpClass, name)
                 }
             }
             "action" -> {
@@ -113,7 +113,7 @@ internal class CakeTwoRouteTargets(private val project: Project, private val set
                     }
                 }
             }
-            "plugin" -> for (name in cakeTwoUnits(settings).mapNotNull { it.plugin }.map { cakeTwoUnderscore(it) }.distinct()) {
+            "plugin" -> for (name in cakeTwoUnits(settings).mapNotNull { it.plugin }.map { it.camelCaseToUnderscore() }.distinct()) {
                 resultSet.addElement(LookupElementBuilder.create(name).withIcon(AllIcons.Nodes.Folder))
             }
             "prefix" -> for (prefix in prefixes) {
@@ -125,7 +125,7 @@ internal class CakeTwoRouteTargets(private val project: Project, private val set
     // The app's controllers underscored, and each plugin's as `Plugin.name`:
     private fun completeResources(resultSet: CompletionResultSet) {
         for ((phpClass, name) in controllers) {
-            val lookup = name.plugin?.let { "$it." }.orEmpty() + cakeTwoUnderscore(name.name)
+            val lookup = name.plugin?.let { "$it." }.orEmpty() + name.name.camelCaseToUnderscore()
             addController(resultSet, lookup, phpClass, name)
         }
     }

@@ -66,18 +66,8 @@ fun cakeTwoRouteControllers(phpIndex: PhpIndex, settings: Settings): List<Pair<P
         .filter { !it.isAbstract }
         .mapNotNull { phpClass -> cakeTwoRouteControllerName(settings, phpClass)?.let { phpClass to it } }
         .filter { (_, name) ->
-            name.name != "App" && (name.plugin == null || name.name != cakeTwoCamelize(name.plugin) + "App")
+            name.name != "App" && (name.plugin == null || name.name != name.plugin.underscoreToCamelCase().latinCapitalize() + "App")
         }
-
-/**
- * A route key value as the CakePHP 2 dispatcher reads a controller or plugin name.
- */
-fun cakeTwoCamelize(name: String): String = name.underscoreToCamelCase().latinCapitalize()
-
-/**
- * How CakePHP 2 spells a controller or plugin name in a route key.
- */
-fun cakeTwoUnderscore(name: String): String = name.camelCaseToUnderscore()
 
 /**
  * The routing prefixes of the project: the literal `Routing.prefixes` written in the app's
@@ -206,15 +196,16 @@ fun cakeTwoRouteContextOf(settings: Settings, element: PsiElement, prefixes: Set
 }
 
 // `admin_index` with `admin` listed is the action `index` with the prefix `admin`:
-private fun splitPrefix(name: String, prefixes: Set<String>): Pair<String?, String> {
-    val prefix = prefixes.firstOrNull { name.startsWith(it + "_") && name.length > it.length + 1 }
-        ?: return null to name
-    return prefix to name.substring(prefix.length + 1)
-}
+private fun splitPrefix(name: String, prefixes: Set<String>): Pair<String?, String> =
+    prefixes.firstNotNullOfOrNull { prefix -> withoutPrefix(name, prefix)?.let { prefix to it } } ?: (null to name)
+
+// `admin_index` without the prefix `admin` is `index`; null for a name not written with the prefix
+private fun withoutPrefix(name: String, prefix: String): String? =
+    name.takeIf { it.startsWith(prefix + "_") && it.length > prefix.length + 1 }?.substring(prefix.length + 1)
 
 private fun samePlugin(a: String?, b: String?): Boolean = when {
     a == null || b == null -> a == b
-    else -> cakeTwoCamelize(a) == cakeTwoCamelize(b)
+    else -> a.underscoreToCamelCase().latinCapitalize() == b.underscoreToCamelCase().latinCapitalize()
 }
 
 /**
@@ -232,10 +223,10 @@ fun cakeTwoResolveInContext(
     if (candidates.isEmpty()) {
         return listOf(
             ResolvedRouteTarget(
-                plugin = cakeTwoResolveKey(target.plugin, RouteValue.Unknown),
-                prefix = cakeTwoResolveKey(target.prefix, RouteValue.Unknown),
+                plugin = resolveKey(target.plugin, RouteValue.Unknown),
+                prefix = resolveKey(target.prefix, RouteValue.Unknown),
                 controller = target.controller,
-                action = target.action?.let { stripPrefix(it, cakeTwoResolveKey(target.prefix, RouteValue.Unknown)) },
+                action = target.action?.let { stripPrefix(it, resolveKey(target.prefix, RouteValue.Unknown)) },
             )
         )
     }
@@ -246,9 +237,9 @@ fun cakeTwoResolveInContext(
             FormCreateController.Unknown -> if (target.controller == null) return@mapNotNull null else null
             is FormCreateController.Named -> value.name
         }
-        val prefix = cakeTwoResolveKey(target.prefix, RouteValue.Known(candidate.prefix))
+        val prefix = resolveKey(target.prefix, RouteValue.Known(candidate.prefix))
         val writtenController = target.controller ?: defaultController
-        val sameController = writtenController == null || writtenController == cakeTwoUnderscore(candidate.controller)
+        val sameController = writtenController == null || writtenController == candidate.controller.camelCaseToUnderscore()
         val action = when {
             target.action != null -> stripPrefix(target.action, prefix)
             !sameController -> "index"
@@ -258,7 +249,7 @@ fun cakeTwoResolveInContext(
             else -> candidate.action
         }
         ResolvedRouteTarget(
-            plugin = cakeTwoResolveKey(target.plugin, RouteValue.Known(candidate.plugin)),
+            plugin = resolveKey(target.plugin, RouteValue.Known(candidate.plugin)),
             prefix = prefix,
             controller = writtenController ?: candidate.controller,
             action = action,
@@ -266,16 +257,8 @@ fun cakeTwoResolveInContext(
     }.distinct()
 }
 
-private fun cakeTwoResolveKey(key: RouteKey, default: RouteValue): RouteValue = when (key) {
-    is RouteKey.Named -> RouteValue.Known(key.name)
-    RouteKey.None, RouteKey.False -> RouteValue.Known(null)
-    RouteKey.Absent -> default
-}
-
-private fun stripPrefix(action: String, prefix: RouteValue): String {
-    val name = (prefix as? RouteValue.Known)?.name ?: return action
-    return if (action.startsWith(name + "_") && action.length > name.length + 1) action.substring(name.length + 1) else action
-}
+private fun stripPrefix(action: String, prefix: RouteValue): String =
+    (prefix as? RouteValue.Known)?.name?.let { withoutPrefix(action, it) } ?: action
 
 /**
  * The controller a `Form->create()` call fills in for a missing `controller` key of its `url`
@@ -307,7 +290,7 @@ fun cakeTwoFormCreateController(call: MethodReference, candidate: CakeTwoRouteCo
     if (modelName.isEmpty()) {
         return FormCreateController.Unknown
     }
-    return FormCreateController.Named(cakeTwoUnderscore(modelName.substringAfterLast('.').pluralize()))
+    return FormCreateController.Named(modelName.substringAfterLast('.').pluralize().camelCaseToUnderscore())
 }
 
 /**
@@ -339,7 +322,7 @@ private fun firstModelOf(controllerClass: PhpClass): String? {
  * controller key camelized is the class name, and the plugin, when known, is the class's unit's.
  */
 fun ResolvedRouteTarget.cakeTwoMatches(name: RouteControllerName): Boolean {
-    if (controller != null && cakeTwoCamelize(controller) != name.name) {
+    if (controller != null && controller.underscoreToCamelCase().latinCapitalize() != name.name) {
         return false
     }
     return when (val plugin = plugin) {
@@ -386,8 +369,7 @@ fun cakeTwoRouteActions(
                 RouteValue.Unknown -> name
                 is RouteValue.Known -> when (val prefixName = prefix.name) {
                     null -> name.takeIf { splitPrefix(it, prefixes).first == null }
-                    else -> name.takeIf { it.startsWith(prefixName + "_") && it.length > prefixName.length + 1 }
-                        ?.substring(prefixName.length + 1)
+                    else -> withoutPrefix(name, prefixName)
                 }
             } ?: continue
             result.add(CakeTwoAction(method, actionName))
