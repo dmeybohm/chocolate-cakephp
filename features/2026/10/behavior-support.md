@@ -954,3 +954,22 @@ the 3-to-5 sources, which follows 5. Two `ConfiguredMemberIndexerTest` cases and
 `BehaviorFinderTest` case for the merged-alias scenario cover it; the finder case fails without
 the fix. Components and helpers go through the same registry and have the same bug from before
 this branch; that fix is a separate commit.
+
+### Session #4
+
+`main` merged at `82c21260` (2026-11-29). The one conflict was `cake2/app/Model/AppModel.php`,
+which both sides added; it keeps `main`'s doc comment and this branch's `$actsAs = ['Baseline']`.
+Every assumption suite passes on the merged tree, 153 tests on 2 and 262, 267 and 266 on 3, 4 and
+5, once the assumption vendors are reinstalled: the worktree's ignored `vendor/` directories
+predated the composer-installed plugins `main` added, which showed up as two
+`TemplateResolutionTest` errors that a clean checkout of `main` does not have.
+
+The `test-helpers` branch (#330) is merged too, and `BehaviorFinderTest` uses its helpers:
+`controller(...)`, `configure()`, `gotoTargets<H>()`, `writeFile()` and `completions()`. Two helpers
+were added to `BaseTestCase` beside the ones #330 adds. `tailTextOf()` sits beside `typeTextOf()`,
+and both read through one `presentationOf()`, since parts 2 and 3 show a behavior's name as tail
+text too. `completionsInController(body)` sits beside `completionsInView()`; the
+`configure(controller(...))` + `completions()` pair it stands for occurs 19 times in the converted
+tests, which are left for #330 or a follow-up. `finderTargets()` stays private: rendering goto
+targets as `Class::method` has no other user. `ConfiguredMemberIndexerTest` is a plain
+`BasePlatformTestCase` indexer test that #330 does not touch, and is unchanged.

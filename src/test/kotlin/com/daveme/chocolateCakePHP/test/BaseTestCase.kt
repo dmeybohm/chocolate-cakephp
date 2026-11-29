@@ -182,12 +182,21 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     /**
      * The type text of the completion [lookupString] in the current lookup.
      */
-    protected fun typeTextOf(lookupString: String): String? {
+    protected fun typeTextOf(lookupString: String): String? =
+        presentationOf(lookupString).typeText
+
+    /**
+     * The tail text of the completion [lookupString] in the current lookup.
+     */
+    protected fun tailTextOf(lookupString: String): String? =
+        presentationOf(lookupString).tailText
+
+    private fun presentationOf(lookupString: String): LookupElementPresentation {
         val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
         assertEquals("Expected one completion named $lookupString", 1, matches.size)
         val presentation = LookupElementPresentation()
         matches.single().renderElement(presentation)
-        return presentation.typeText
+        return presentation
     }
 
     /**
@@ -307,6 +316,15 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun completionsInView(path: String, code: String): List<String> {
         configure(template(path, code))
+        return completions()
+    }
+
+    /**
+     * Opens a controller whose action contains [body] in the editor and returns the completions
+     * at its caret.
+     */
+    protected fun completionsInController(body: String, name: String = "Movie"): List<String> {
+        configure(controller(name, body = body))
         return completions()
     }
 
