@@ -443,4 +443,10 @@ class RouteTargetTest extends TestCase
         $this->assertSame('/sub/rt/camel', $this->keyedUrl($target));
         $this->assertSame('/rt/camel', $this->keyedUrl($target + ['_base' => false]));
     }
+
+    public function testRedirectTargetTakesTheUrlKeys(): void
+    {
+        $this->get('/rt/redirect-keyed');
+        $this->assertHeader('Location', 'http://localhost/rt/camel?page=2#top');
+    }
 }

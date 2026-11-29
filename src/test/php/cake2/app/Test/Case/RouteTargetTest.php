@@ -487,4 +487,15 @@ class RouteTargetTest extends CakeTestCase {
 		$this->assertSame('/routed/other', $this->urlBuiltIn('/routed/url', $target));
 	}
 
+	public function testRouterRedirectTargetTakesTheUrlKeys() {
+		Router::redirect('/rt/redirect-keyed', array('controller' => 'widgets', '?' => array('page' => '2'), '#' => 'top', 'ext' => 'json'));
+		$routes = Router::$routes;
+		$route = end($routes);
+		$route->stop = false;
+		$route->response = $this->getMock('CakeResponse', array('send'));
+		$route->parse('/rt/redirect-keyed');
+		$headers = $route->response->header();
+		$this->assertStringEndsWith('/widgets.json?page=2#top', $headers['Location']);
+	}
+
 }

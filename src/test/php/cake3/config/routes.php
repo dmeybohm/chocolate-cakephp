@@ -39,6 +39,7 @@ Router::scope('/rt', function ($routes) {
     $routes->connect('/get-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'GET']);
     $routes->connect('/methoded', ['controller' => 'Routed', 'action' => 'index', '_method' => 'POST']);
     $routes->connect('/methoded', ['controller' => 'Routed', 'action' => 'viewAll']);
+    $routes->redirect('/redirect-keyed', ['controller' => 'Routed', 'action' => 'viewAll', '?' => ['page' => '2'], '#' => 'top']);
     $routes->prefix('Admin', function ($routes) {
         $routes->connect('/scoped', ['controller' => 'Routed', 'action' => 'index']);
         $routes->connect('/unprefixed', ['prefix' => null, 'controller' => 'Routed', 'action' => 'index']);

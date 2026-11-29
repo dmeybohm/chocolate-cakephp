@@ -256,6 +256,7 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | `Router::url()` with `_path` names the controller and action like a string target | `testUrlPathKeyNamesTheControllerAndAction` | 4, 5 |
 | `Router::url()` with `_method` picks the route connected for that method, `GET` when left out | `testUrlMethodKeySelectsTheRouteConnectedForTheMethod` | Same |
 | A `_method` key in a `connect()` target limits the route to that method | `testMethodKeyInConnectLimitsTheRouteToTheMethod` | Same |
+| A route builder `redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRedirectTargetTakesTheUrlKeys` | Same |
 
 #### CakePHP 2
 
@@ -341,6 +342,7 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | `Router::url()` with `ext` adds the extension | `testUrlExtKeyAddsTheExtension` |
 | `Router::url()` with `'full_base' => true` builds a full URL | `testUrlFullBaseKeyBuildsAFullUrl` |
 | `Router::url()` with `'base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` |
+| A `Router::redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRouterRedirectTargetTakesTheUrlKeys` |
 
 ### `TableLocatorTest`
 

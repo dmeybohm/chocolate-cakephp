@@ -34,11 +34,14 @@ Read from the 3.10, 4.6, 5.4 and 2.10 sources and pinned by `RouteTargetTest` on
 
 ### CakePHP 3, 4 and 5
 
-- **Route builder targets** (the defaults of `connect()` and the verb methods): `controller`,
-  `action`, `plugin`, `prefix`, plus `_method` in `connect()` (`Route` validates it; the verb
-  methods overwrite it with their own method, `$target['_method'] = $method` in
-  `RouteBuilder`). `_name`, `_ext`, `_host` and the rest are options, the third
-  argument, not keys of the target.
+- **Route builder targets** depend on the method, not only on the call kind:
+  - `connect()`: `controller`, `action`, `plugin`, `prefix` and `_method` (`Route` validates
+    it). `_name`, `_ext`, `_host` and the rest are options, the third argument, not keys of
+    the target.
+  - The verb methods (`get()`, `post()`, ...): the four target keys only. They overwrite
+    `_method` with their own method, `$target['_method'] = $method` in `RouteBuilder`.
+  - `redirect()`: the four target keys and the URL-building keys below. `RedirectRoute` keeps
+    the target and hands it to `Router::url()` when the route matches.
 - **URL-building targets** (`Router::url()` and the helpers that call it): `controller`,
   `action`, `plugin`, `prefix`, and
   - `_name` (a named route), `_ext`, `_full`, `_base`, `?` (query), `#` (fragment) on every
@@ -60,6 +63,8 @@ Read from the 3.10, 4.6, 5.4 and 2.10 sources and pinned by `RouteTargetTest` on
 
 - **`Router::connect()` defaults**: `controller`, `action`, `plugin`, `prefix`, and a
   `'{prefix}' => true` flag for each routing prefix.
+- **`Router::redirect()` targets**: the URL-building keys below, since `RedirectRoute` builds
+  the target with `Router::url()`.
 - **URL-building targets**: `controller`, `action`, `plugin`, the `'{prefix}' => true` flags,
   and `?`, `#`, `ext`, `full_base`, `base`. The `prefix` key is not a URL key there, which
   `routeTargetPositionOf` already reflects for values.
@@ -93,9 +98,12 @@ changes as the key is typed:
 - a **lone value** in a target array, before `=>` is written: `['con<caret>']`. The literal
   sits in a `PhpPsiElement` wrapper whose parent is the `ArrayCreationExpression`.
 
-The lone-value shape is only accepted when the other elements of the array are all hash
-elements, so a positional passed argument (`['controller' => 'Articles', 'action' => 'view',
-'<caret>']`) is not mistaken for a key. `targetArrayCall` is reused as it is, so the calls that
+The lone-value shape is only accepted when it is the only element of the array without a
+key, so a string after a positional passed argument (`['controller' => 'Articles', 'action' =>
+'view', 5, '<caret>']`) is not taken for a key. The first passed argument written as a string
+literal, `['controller' => 'Articles', 'action' => 'view', '<caret>']`, cannot be told apart
+from a key being typed, and is offered keys like any other lone value; a typed value that
+matches no key shows nothing. `targetArrayCall` is reused as it is, so the calls that
 take a target are listed once.
 
 ### 3. Completion (`routing/RouteTargetKeyCompletionContributor.kt`)
@@ -103,8 +111,10 @@ take a target are listed once.
 A separate contributor, registered in `plugin.xml`, gated like `RouteTargetCompletionContributor`
 on the version being enabled and `DumbService`.
 
-- The keys offered are the version's keys for the call kind, from the lists above, as a
-  property of `RouteRules` so `CakeThreeRouteRules` and `CakeTwoRouteRules` each own theirs.
+- The keys offered are the version's keys for the call, from the lists above, as a function
+  of `RouteRules` taking the call kind and the method name, so `CakeThreeRouteRules` and
+  `CakeTwoRouteRules` each own theirs. The call kind alone is not enough: `connect()`, the
+  verb methods and `redirect()` are all route builder calls, and each has its own list.
   CakePHP 2's prefix flags come from the rules' prefix list.
 - Keys the array already has are left out.
 - The four target keys come first (higher priority), and the special keys after them, with a
@@ -127,13 +137,14 @@ Cases:
 - `Form->postLink()` and `Html->link()` in a template: the four keys and the URL keys are
   offered, in the key shape and the lone-value shape.
 - A key already in the array is not offered again.
-- `connect()` offers the four keys and `_method`, not the URL keys; `get()` leaves out
-  `_method`.
+- `connect()` offers the four keys and `_method`, not the URL keys; `get()` offers only the
+  four keys; a route builder `redirect()` offers the four keys and the URL keys.
 - Version differences: `_https` on 4 and 5, `_ssl` on 3 and 4, `_path` not on 3.
-- CakePHP 2: `Router::connect()` offers `prefix` and the prefix flags, `Html->link()` offers
-  the prefix flags but not `prefix`, plus `ext`, `full_base`, `base`.
-- The lone-value shape after a hash element is accepted, and a lone value after another lone
-  value is not.
+- CakePHP 2: `Router::connect()` offers `prefix` and the prefix flags, `Html->link()` and
+  `Router::redirect()` offer the prefix flags but not `prefix`, plus `ext`, `full_base`,
+  `base`.
+- The lone-value shape after hash elements is accepted, and one after a passed argument (a
+  lone `5` or `$id`) is not.
 - Inserting `controller` in the lone-value shape gives `'controller' => ''` with the caret in
   the value.
 - Nothing is offered in an unrelated method's array, or in the third argument of
@@ -171,3 +182,17 @@ key lists above stand as planned.
   `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory`) and a warning in
   `ViewHelperTest` on 4. They fail the same way without this branch's changes, so they are not
   caused by it.
+
+### Session #2
+
+A review of the plan found two contradictions, both fixed above.
+
+- The lone-value rule accepted a string when every other element had a key, yet its example,
+  a string after `'action' => 'view'`, was meant to be rejected. The rule is now "the only
+  element without a key", with an example after a passed argument. The first passed argument
+  as a string literal is the one case left ambiguous, and it gets keys.
+- The key list was chosen by call kind, but `connect()`, the verb methods and `redirect()` are
+  all route builder calls with different keys. The list now takes the method name too.
+  Checking `redirect()` showed that its target goes through `Router::url()`, so it takes the
+  URL keys rather than the `connect()` ones. Pinned by `testRedirectTargetTakesTheUrlKeys` on
+  3, 4 and 5 and `testRouterRedirectTargetTakesTheUrlKeys` on 2.

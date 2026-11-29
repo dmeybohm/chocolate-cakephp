@@ -40,6 +40,7 @@ return static function (RouteBuilder $routes): void {
         $builder->connect('/get-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'GET']);
         $builder->connect('/methoded', ['controller' => 'Routed', 'action' => 'index', '_method' => 'POST']);
         $builder->connect('/methoded', ['controller' => 'Routed', 'action' => 'viewAll']);
+        $builder->redirect('/redirect-keyed', ['controller' => 'Routed', 'action' => 'viewAll', '?' => ['page' => '2'], '#' => 'top']);
         $builder->prefix('Admin', static function (RouteBuilder $builder): void {
             $builder->connect('/scoped', ['controller' => 'Routed', 'action' => 'index']);
             $builder->connect('/unprefixed', ['prefix' => null, 'controller' => 'Routed', 'action' => 'index']);
