@@ -9,6 +9,7 @@ use App\Controller\Admin\RoutedController as AdminRoutedController;
 use App\Controller\RoutedController;
 use BadMethodCallException;
 use Cake\Controller\Exception\MissingActionException;
+use Cake\Core\Configure;
 use Cake\Routing\Exception\MissingControllerException;
 use Cake\Routing\Exception\MissingRouteException;
 use Cake\Routing\RouteBuilder;
@@ -428,5 +429,13 @@ class RouteTargetTest extends TestCase
     {
         $target = ['controller' => 'Routed', 'action' => 'viewAll', '_ssl' => true];
         $this->assertSame('https://localhost/rt/camel', $this->keyedUrl($target));
+    }
+
+    public function testUrlFalseBaseKeyLeavesOutTheBase()
+    {
+        Configure::write('App.base', '/sub');
+        $target = ['controller' => 'Routed', 'action' => 'viewAll'];
+        $this->assertSame('/sub/rt/camel', $this->keyedUrl($target));
+        $this->assertSame('/rt/camel', $this->keyedUrl($target + ['_base' => false]));
     }
 }

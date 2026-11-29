@@ -251,6 +251,8 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | `Router::url()` with `#` adds the fragment | `testUrlFragmentKeyAddsTheFragment` | Same |
 | `Router::url()` with `_host`, `_scheme` or `_port` builds a full URL with it | `testUrlHostKeyBuildsAFullUrlOnTheHost`, `testUrlSchemeKeyBuildsAFullUrlWithTheScheme`, `testUrlPortKeyBuildsAFullUrlOnThePort` | Same |
 | `Router::url()` with `'_https' => true`, `'_ssl' => true` on 3, builds an https URL | `testUrlHttpsKeyBuildsAnHttpsUrl`, `testUrlSslKeyBuildsAnHttpsUrl` | 4, 5: `_https`. 3: `_ssl` |
+| `Router::url()` with `'_ssl' => true` still builds an https URL, with a deprecation | `testUrlSslKeyBuildsAnHttpsUrlWithADeprecation` | 4 |
+| `Router::url()` with `'_base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` | Same |
 | `Router::url()` with `_path` names the controller and action like a string target | `testUrlPathKeyNamesTheControllerAndAction` | 4, 5 |
 | `Router::url()` with `_method` picks the route connected for that method, `GET` when left out | `testUrlMethodKeySelectsTheRouteConnectedForTheMethod` | Same |
 | A `_method` key in a `connect()` target limits the route to that method | `testMethodKeyInConnectLimitsTheRouteToTheMethod` | Same |

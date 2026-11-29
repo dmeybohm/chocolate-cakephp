@@ -41,12 +41,20 @@ Read from the 3.10, 4.6, 5.4 and 2.10 sources and pinned by `RouteTargetTest` on
   argument, not keys of the target.
 - **URL-building targets** (`Router::url()` and the helpers that call it): `controller`,
   `action`, `plugin`, `prefix`, and
-  - `_name` (a named route), `_ext`, `_full`, `?` (query), `#` (fragment) on every version;
+  - `_name` (a named route), `_ext`, `_full`, `_base`, `?` (query), `#` (fragment) on every
+    version;
   - `_host`, `_port`, `_scheme`, matched against the route;
-  - `_https` on 4 and 5; `_ssl` on 3. 4 still reads `_ssl` as a deprecated alias of
-    `_https`, but completion offers only `_https` there;
+  - `_https` on 4 and 5, and `_ssl` on 3 and 4. `_https` arrived in 4.5.0, and from then on
+    `_ssl` is a deprecated alias of it, so 4 offers both to cover 4.0 to 4.4;
   - `_path` (`'Prefix/Controller::action'`) on 4.1+ and 5;
   - `_method`, which `Route::match()` compares with the route's methods.
+
+  The book documents these under "Reserved Route Elements" and "Using `Router::url()`"
+  ([5](https://book.cakephp.org/5/en/development/routing.html#reserved-route-elements),
+  [4](https://book.cakephp.org/4.x/en/development/routing.html#reserved-route-elements),
+  [3](https://book.cakephp.org/3/en/development/routing.html#reserved-route-elements)), all but
+  `_path`, which is how `Router::pathUrl()` hands its argument to `Router::url()`. All of them
+  are offered, the undocumented and the deprecated ones included.
 
 ### CakePHP 2
 
@@ -65,8 +73,8 @@ In the order to implement them, each with cake5 tests first, then cake4, cake3 a
 Extend `RouteTargetTest` on each version with the keys not yet pinned:
 
 - 3, 4, 5: `Router::url()` with `_name`, `_ext`, `_full`, `?` and `#` builds what the key
-  says; `_https` on 4 and 5 and `_ssl` on 3 set the scheme; `_path` on 4 and 5 builds the same
-  URL as the equivalent `controller`/`action` array; `_method` in `connect()` limits the route
+  says, as does `'_base' => false`; `_https` on 4 and 5 and `_ssl` on 3 and 4 set the scheme;
+  `_path` on 4 and 5 builds the same URL as the equivalent `controller`/`action` array; `_method` in `connect()` limits the route
   to that method, and in `Router::url()` picks the route connected for it.
 - 2: `Router::url()` with `?`, `#`, `ext`, `full_base` and `'base' => false`. The
   `'{prefix}' => true` flag is already pinned, in `Router::connect()` and in a URL array
@@ -121,7 +129,7 @@ Cases:
 - A key already in the array is not offered again.
 - `connect()` offers the four keys and `_method`, not the URL keys; `get()` leaves out
   `_method`.
-- Version differences: `_https` on 4 and 5, `_ssl` on 3, `_path` not on 3.
+- Version differences: `_https` on 4 and 5, `_ssl` on 3 and 4, `_path` not on 3.
 - CakePHP 2: `Router::connect()` offers `prefix` and the prefix flags, `Html->link()` offers
   the prefix flags but not `prefix`, plus `ext`, `full_base`, `base`.
 - The lone-value shape after a hash element is accepted, and a lone value after another lone
@@ -154,8 +162,10 @@ key lists above stand as planned.
   `_method` in `Router::url()` (a route connected for a method is only built when the array
   asks for it, `GET` by default) and in `connect()`. `_https` on 4 and 5, `_ssl` on 3, `_path`
   on 4 and 5.
+- Added after reading the book: `'_base' => false` on 3, 4 and 5, which the first list had
+  missed, and `_ssl` on 4, which builds an https URL with a deprecation warning.
 - Pinned on 2: `?`, `#`, `ext`, `full_base` and `'base' => false`.
-- Not tested: `_ssl` on 4, which completion leaves out, and `_path` on 3, where it is not read.
+- Not tested: `_path` on 3, where it is not read.
 - The full suite has two errors in `TemplateResolutionTest` on 3, 4 and 5
   (`testPluginLoadedWithExplicitPathRendersItsTemplate`,
   `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory`) and a warning in
