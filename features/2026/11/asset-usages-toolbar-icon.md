@@ -106,7 +106,7 @@ lists the app's views among its users, which is what the theme is for. On CakePH
   direction either, which matches how the framework treats an unloaded plugin.
 - **The index key.** The indexer cannot tell `Probe.shared` (plugin `Probe`, file `shared.css`)
   from `jquery.min` (file `jquery.min.js`), since that depends on the settings. A dotted name is
-  recorded under both readings, `css:Probe.shared` and `css:shared`, and the forward filter
+  recorded under both readings, `css:Probe.shared.css` and `css:shared.css`, and the forward filter
   discards the wrong one.
 - **Same-named files.** `shared.css` in the app and in two plugins share a key. The filter keeps
   them apart, since each call resolves to exactly the files its prefix allows.
@@ -131,13 +131,19 @@ They move to one place both directions use:
   direction, taking over the body of `extractAssetPathFromMethodCall` and gaining the rules it
   lacks: the extension already present, the leading `/`, external URLs, and the three corrections
   under "Plugins and themes". It returns a list because of themes.
-- `assetKindOfFile(project, settings, file): AssetKind?`, which says whether one of the helpers
-  can name a file. The file must be under a webroot: the app's, a configured plugin's or a
-  configured theme's, found the way `assetDirectoryFromViewFile` and `parseAndLookupPlugin` find
-  them. Its kind comes from the file, not from the directory, because a leading-slash name
-  reaches anywhere in the webroot: `.css` is css, `.js` is script, and an image file type, or any
-  file under `img`, is image. Limiting it to the `css`, `js` and `img` directories would leave
-  `webroot/vendor/x.css` with forward navigation from `css('/vendor/x')` and no way back.
+- `assetKindsOfFile(project, settings, file): Set<AssetKind>`, the kinds of call that can name
+  a file, empty when none can. The file must be under a webroot: the app's, a configured
+  plugin's or a configured theme's, found the way `assetDirectoryFromViewFile` and
+  `parseAndLookupPlugin` find them. The kinds come from the file and not its directory, because
+  a leading-slash name reaches anywhere in the webroot:
+  - css, for a `.css` file, since `css()` always ends up at one;
+  - script, for a `.js` file, likewise;
+  - image, for every file, since `image()` adds no extension: `image('/css/shared.css')` names
+    the stylesheet.
+- `isRecognizedAsset(file, kinds): Boolean`, which decides only whether the toolbar icon shows:
+  a `.css` or `.js` file, an image file type, or any file under `img`. It is narrower than
+  `assetKindsOfFile` on purpose. Every webroot file is nameable by `image()`, and an icon on
+  `index.php` and `.htaccess` would be noise.
 
 `AssetGotoDeclarationHandler` and `AssetCompletionContributor` call the shared functions. Their
 existing tests cover the move.
@@ -147,8 +153,9 @@ existing tests cover the move.
 A `FileBasedIndex` over PHP files recording every `css`, `script` and `image` call with a string
 first argument, or an array of strings.
 
-- Key: the asset kind and the name's last path segment without its extension, such as
-  `css:my-css`. An indexer sees one file's content and no settings, so it cannot tell a plugin
+- Key: the asset kind and the file name the call ends up at, taken from the name's last path
+  segment: `css:my-css.css` for both `css('my-css')` and `css('my-css.css')`, and
+  `image:logo.png` for `image('logo.png')`. An indexer sees one file's content and no settings, so it cannot tell a plugin
   prefix from a dotted file name or know which webroot the call means. The key is deliberately
   only a candidate filter, and a dotted name is recorded under both of its readings.
 - Value: the offset of each string literal with that key.
@@ -183,8 +190,9 @@ and re-indexing every project for an unrelated feature.
 
 `assetUsages(project, settings, assetFile): List<PsiElement>`:
 
-1. take the kind from `assetKindOfFile` and build the key from the file name;
-2. read the candidates for that key from the index;
+1. take the kinds from `assetKindsOfFile` and build one key per kind from the file name, so
+   `shared.css` asks for `css:shared.css` and `image:shared.css`;
+2. read the candidates for those keys from the index;
 3. run each candidate through `resolveAssetFiles` and keep those whose result includes
    `assetFile`.
 
@@ -203,7 +211,7 @@ action, as `tryToNavigateFromView` does.
 A new action in `EditorContextBarMenu` with `CakeIcons.LOGO_PNG`, text "Go to Asset Users".
 
 - `update()` runs on a background thread, shows the action when the plugin is enabled and
-  `assetKindOfFile` is non-null, and hides it otherwise.
+  `isRecognizedAsset` holds, and hides it otherwise.
 - `actionPerformed()` calls `assetUsages` and reuses the navigate-or-popup handling in
   `ToggleBetweenControllerAndViewAction.openTargets`, which moves to a shared function.
 
@@ -219,7 +227,9 @@ whichever action is enabled, which needs checking in a running IDE.
 
 A `GotoRelatedProvider` returning `CakeGotoRelatedItem`s for `assetUsages`, grouped by whether the
 calling file is a view, an element or a layout. This mirrors `ElementToUsagesGotoRelatedProvider`
-and is the route for editors that have no floating toolbar.
+and is the route for editors that have no floating toolbar. It answers for any file
+`assetKindsOfFile` gives a kind to, which is every file under a webroot, so a file the icon skips
+can still list its users here.
 
 ### 7. Tests
 
@@ -230,12 +240,14 @@ Under `src/test/kotlin`, cake5 first, then the other versions:
   unprefixed from a plugin's view, a theme asset used from an app view, a dotted file name that
   is not a plugin (`jquery.min`), a same-named file in another plugin that must not be
   listed, a file outside `css` reached by a leading-slash name, a call on a helper other than
-  `Html` that names the file, which is listed, and one that names a different file, which is
-  not.
+  `Html` that names the file, which is listed, one that names a different file, which is
+  not, and a stylesheet named by both `css('shared')` and `image('/css/shared.css')`, which
+  lists both.
 - `GotoAssetUsagesActionTest`: the action is visible in `webroot/css`, `webroot/js` and
   `webroot/img` files and in `webroot/vendor/x.css`, and hidden in a view, a controller, a CSS
-  file outside any webroot and a non-asset file inside one.
-- `AssetToUsagesGotoRelatedTest`: the items and their groups.
+  file outside any webroot and a non-asset file inside one, such as `webroot/index.php`.
+- `AssetToUsagesGotoRelatedTest`: the items and their groups, and a webroot file with no icon
+  that an `image()` call names.
 - `AssetGotoDeclarationTest` gains the cases the shared resolver adds: the extension already
   present, a leading `/`, an external URL that resolves to nothing, an unprefixed name in a
   plugin's view, a vendor-namespaced prefix, a name a theme shadows, and a call on a helper
@@ -299,3 +311,8 @@ Review comments on the plan, all three accepted as problems:
 - Leading-slash names made forward navigation reach files the icon did not cover. Asset
   recognition now goes by the file under any webroot, not by the `css`, `js` and `img`
   directories.
+
+A follow-up comment on that last change: a file has more than one kind, since `image()` adds no
+extension and so can name any file, a stylesheet included. Recognition now returns a set of kinds
+and the lookup asks the index for each. That made every webroot file nameable, so showing the
+icon became a separate, narrower question from finding the users.
