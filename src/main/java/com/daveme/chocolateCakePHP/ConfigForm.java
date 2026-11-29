@@ -1,8 +1,12 @@
 package com.daveme.chocolateCakePHP;
 
+import com.daveme.chocolateCakePHP.cake.CakeTwoRoutingPrefixesKt;
 import com.intellij.icons.AllIcons;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.text.StringUtil;
+import com.intellij.ui.components.fields.ExpandableTextField;
 import com.intellij.util.indexing.FileBasedIndex;
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexServiceKt;
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexServiceKt;
@@ -11,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
+import java.util.Set;
 
 import static com.daveme.chocolateCakePHP.SettingsKt.copySettingsState;
 import static com.daveme.chocolateCakePHP.StringsKt.pathNormalize;
@@ -28,6 +33,8 @@ class ConfigForm implements SearchableConfigurable {
     private JButton cake2AppDirectoryDefaultButton;
     private JTextField cake2TemplateExtensionTextField;
     private JButton cake2TemplateExtensionDefaultButton;
+    private ExpandableTextField cake2RoutingPrefixesTextField;
+    private JLabel cake2RoutingPrefixesDetectedLabel;
     private JTextField appNamespaceTextField;
     private JTextField appDirectoryTextField;
     private JButton appDirectoryDefaultButton;
@@ -63,6 +70,11 @@ class ConfigForm implements SearchableConfigurable {
         updateCake2SettingsVisibility();
         cake2TemplateExtensionTextField.setText(settings.getCake2TemplateExtension());
         cake2AppDirectoryTextField.setText(settings.getCake2AppDirectory());
+        cake2RoutingPrefixesTextField.setText(settings.getState().getCake2RoutingPrefixes());
+        Set<String> detectedPrefixes = ReadAction.compute(() ->
+                CakeTwoRoutingPrefixesKt.detectedCakeTwoRoutingPrefixes(project, settings));
+        cake2RoutingPrefixesDetectedLabel.setText(
+                "Detected: " + (detectedPrefixes.isEmpty() ? "none" : String.join(", ", detectedPrefixes)));
     }
 
     private static void showDetected(JLabel label, boolean detected, @Nullable Integer majorVersion) {
@@ -71,6 +83,13 @@ class ConfigForm implements SearchableConfigurable {
                 : "Detected: CakePHP " + majorVersion;
         label.setText(text);
         label.setIcon(detected ? AllIcons.General.InspectionsOK : AllIcons.General.Error);
+    }
+
+    // One prefix per line when expanded, comma separated when not:
+    private void createUIComponents() {
+        cake2RoutingPrefixesTextField = new ExpandableTextField(
+                text -> StringUtil.split(text, ",").stream().map(String::trim).toList(),
+                lines -> String.join(", ", lines));
     }
 
     private void applyToSettings(@NotNull Settings settings) {
@@ -92,6 +111,7 @@ class ConfigForm implements SearchableConfigurable {
         newState.setCake2ForceEnabled(enableCake2SupportCheckBox.isSelected());
         newState.setCake2TemplateExtension(cake2TemplateExtensionTextField.getText());
         newState.setCake2AppDirectory(pathNormalize(cake2AppDirectoryTextField.getText()));
+        newState.setCake2RoutingPrefixes(cake2RoutingPrefixesTextField.getText().trim());
 
         settings.loadState(newState);
     }

@@ -3,7 +3,7 @@
 App::uses('Helper', 'View');
 
 /**
- * The application helper the framework's own helpers extend.
+ * The application's base helper, which the framework's own helpers extend.
  */
 class AppHelper extends Helper {
 }
