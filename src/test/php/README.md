@@ -128,6 +128,24 @@ Relied on by element navigation and element related usages.
 | An unprefixed element in another plugin's template is the controller plugin's | `testElementInOtherPluginTemplateResolvesInControllerPlugin` | Same |
 | A camelCase element name is not underscored: `camelElement` is `camelElement` | `testCamelCaseElementNameIsNotUnderscored` | Same |
 
+### `AssetUrlTest`
+
+Relied on by asset navigation and asset related usages. Each asserts the URL a helper produces,
+which names the webroot file.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| A name gets its kind's directory, and its extension unless it is an image | `testNameGetsDirectoryAndExtension` | Same |
+| A name already ending in the extension does not get it twice | `testExtensionAlreadyPresentIsNotRepeated` | Same |
+| A name with a leading slash is relative to the webroot, not the kind's directory | `testLeadingSlashSkipsAssetDirectory` | Same |
+| An unprefixed name in a plugin's view is the app's asset, not the plugin's | `testUnprefixedNameInPluginViewIsAppAsset` | Same |
+| A `Plugin.name` name is the plugin's asset | `testPrefixedNameIsPluginAsset` | Same |
+| A `Vendor/Plugin.name` name is the vendor-namespaced plugin's asset | `testVendorPrefixedNameIsPluginAsset` | 3, 4, 5 |
+| A dotted prefix that is not a loaded plugin is part of the file name | `testPrefixOfUnloadedPluginIsPartOfFileName` | Same |
+| A theme's asset shadows the app's asset of the same name | `testThemeAssetShadowsAppAsset` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name/webroot` |
+| A name the theme does not have is the app's asset | `testThemeFallsBackToAppAsset` | Same |
+| `Html->css()` produces the same URL as `Url->css()` | `testHtmlHelperUsesTheSameUrl` | 3, 4, 5 |
+
 ### `CellTest`
 
 Relied on by cell navigation, the cell action line marker, cell view variables and view helper
