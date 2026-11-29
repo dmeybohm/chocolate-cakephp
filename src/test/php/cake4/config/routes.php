@@ -33,6 +33,14 @@ return static function (RouteBuilder $routes): void {
         $builder->connect('/other', ['controller' => 'Other', 'action' => 'index']);
         $builder->connect('/other-view', ['controller' => 'Other', 'action' => 'viewAll']);
         $builder->connect('/url', ['controller' => 'Routed', 'action' => 'url']);
+        $builder->connect('/keyed-url', ['controller' => 'Routed', 'action' => 'keyedUrl']);
+        $builder->connect('/named', ['controller' => 'Other', 'action' => 'named'], ['_name' => 'rt-named']);
+        $builder->connect('/exted', ['controller' => 'Other', 'action' => 'exted'], ['_ext' => ['json']]);
+        $builder->connect('/post-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'POST']);
+        $builder->connect('/get-only', ['controller' => 'Other', 'action' => 'methoded', '_method' => 'GET']);
+        $builder->connect('/methoded', ['controller' => 'Routed', 'action' => 'index', '_method' => 'POST']);
+        $builder->connect('/methoded', ['controller' => 'Routed', 'action' => 'viewAll']);
+        $builder->redirect('/redirect-keyed', ['controller' => 'Routed', 'action' => 'viewAll', '?' => ['page' => '2'], '#' => 'top']);
         $builder->prefix('Admin', static function (RouteBuilder $builder): void {
             $builder->connect('/scoped', ['controller' => 'Routed', 'action' => 'index']);
             $builder->connect('/unprefixed', ['prefix' => null, 'controller' => 'Routed', 'action' => 'index']);

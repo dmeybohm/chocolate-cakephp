@@ -21,6 +21,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
+private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyValue.STRING)
+
 /**
  * The route target rules of CakePHP 3 and later.
  */
@@ -103,6 +105,36 @@ internal class CakeThreeRouteRules(project: Project, settings: Settings) : Route
             }
         }
         return prefixes
+    }
+
+    // A verb method overwrites `_method`, and redirect() builds its target as a URL:
+    override fun targetKeys(kind: RouteTargetCallKind, method: String): List<RouteTargetKey> {
+        val targetKeys = listOf(controllerTargetKey, actionTargetKey, pluginTargetKey, prefixTargetKey)
+        return when {
+            kind == RouteTargetCallKind.URL_BUILDER || method == "redirect" -> targetKeys + urlKeys()
+            method == "connect" -> targetKeys + methodKey
+            else -> targetKeys
+        }
+    }
+
+    private fun urlKeys(): List<RouteTargetKey> {
+        val version = settings.cakeMajorVersion
+        return listOfNotNull(
+            RouteTargetKey("_name", "named route", RouteTargetKeyValue.STRING),
+            RouteTargetKey("_ext", "extension", RouteTargetKeyValue.STRING),
+            RouteTargetKey("_full", "full URL", RouteTargetKeyValue.TRUE),
+            RouteTargetKey("_base", "base path", RouteTargetKeyValue.FALSE),
+            queryTargetKey,
+            fragmentTargetKey,
+            RouteTargetKey("_host", "host", RouteTargetKeyValue.STRING),
+            RouteTargetKey("_port", "port", RouteTargetKeyValue.STRING),
+            RouteTargetKey("_scheme", "scheme", RouteTargetKeyValue.STRING),
+            RouteTargetKey("_https", "https", RouteTargetKeyValue.TRUE).takeIf { version >= 4 },
+            RouteTargetKey("_ssl", if (version >= 4) "https (deprecated in 4.5)" else "https", RouteTargetKeyValue.TRUE)
+                .takeIf { version <= 4 },
+            RouteTargetKey("_path", "route path", RouteTargetKeyValue.STRING).takeIf { version >= 4 },
+            methodKey,
+        )
     }
 
     // The directory of the prefix's namespace, found through the controllers in it:
