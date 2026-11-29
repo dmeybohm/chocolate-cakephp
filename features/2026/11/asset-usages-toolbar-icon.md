@@ -16,7 +16,7 @@ name the file.
 
 ## Behaviour
 
-- Opening a file under a webroot's `css`, `js` or `img` directory shows the cake icon in the
+- Opening a stylesheet, script or image anywhere under a webroot shows the cake icon in the
   floating toolbar.
 - Clicking it navigates to the call that uses the file. One user navigates straight there; several
   open a popup of the call sites, as the view toolbar icon does; none shows the same
@@ -131,10 +131,13 @@ They move to one place both directions use:
   direction, taking over the body of `extractAssetPathFromMethodCall` and gaining the rules it
   lacks: the extension already present, the leading `/`, external URLs, and the three corrections
   under "Plugins and themes". It returns a list because of themes.
-- `assetKindOfFile(project, settings, file): AssetKind?`, which says whether a file sits in a
-  webroot directory one of the helpers reads. A webroot is the app's, a configured plugin's or a
+- `assetKindOfFile(project, settings, file): AssetKind?`, which says whether one of the helpers
+  can name a file. The file must be under a webroot: the app's, a configured plugin's or a
   configured theme's, found the way `assetDirectoryFromViewFile` and `parseAndLookupPlugin` find
-  them.
+  them. Its kind comes from the file, not from the directory, because a leading-slash name
+  reaches anywhere in the webroot: `.css` is css, `.js` is script, and an image file type, or any
+  file under `img`, is image. Limiting it to the `css`, `js` and `img` directories would leave
+  `webroot/vendor/x.css` with forward navigation from `css('/vendor/x')` and no way back.
 
 `AssetGotoDeclarationHandler` and `AssetCompletionContributor` call the shared functions. Their
 existing tests cover the move.
@@ -151,6 +154,26 @@ first argument, or an array of strings.
 - Value: the offset of each string literal with that key.
 - The indexer walks the AST the way `ViewFileDataIndexer` does and matches the same receiver
   shape as `AssetMethodPatterns`, so the index and the goto handler agree on what a call is.
+
+#### Which calls count
+
+`AssetMethodPatterns` accepts `$this->Anything->css(...)`: it checks `$this` and the method name
+and not that the field is `Html`. That stays, in both directions, as a decision rather than an
+accident:
+
+- A helper under another name is supported: an app's own `$this->MyHtml->css()` extending or
+  wrapping `HtmlHelper`, and `$this->Url->css()`, `script()` and `image()`, which resolve names
+  identically (`testHtmlHelperUsesTheSameUrl`).
+- Requiring the field to be `Html` is a guess by name too. An indexer cannot resolve types, so it
+  could not tell an aliased or replaced `Html` from the framework's.
+- The cost is small. An unrelated `$this->Other->css('shared')` is listed only when `shared`
+  resolves to the very file that is open, since every candidate goes through the forward
+  resolver. A helper whose `css()` means something else would have to be passed the name of a
+  real stylesheet.
+
+If false positives do turn up, the place to tighten is the filter in step 4, by resolving the
+receiver's type there and accepting `HtmlHelper`, `UrlHelper` and their subclasses. That keeps
+custom helpers that extend the framework's, and loses ones that only delegate to it.
 
 A separate index rather than a new `ElementType` in `ViewFileIndex`: that index is keyed by view
 path and its value carries view-specific fields, and adding assets would mean bumping its version
@@ -169,7 +192,11 @@ The reverse direction is the forward direction filtered, so the two cannot disag
 user of a file exactly when goto declaration on that call opens the file. Plugin prefixes, themes
 and subdirectories (`css('admin/forms')`) need no reverse logic of their own.
 
-It runs in a smart-mode non-blocking read action, as `tryToNavigateFromView` does.
+`assetUsages` is a plain synchronous function that needs a read action and smart mode, and each
+caller supplies them. `GotoRelatedProvider.getItems()` has to return its items directly, so the
+provider checks for dumb mode and calls it inline, as `ElementToUsagesGotoRelatedProvider` does
+with `directReferencesTo`. The toolbar action wraps the call in a smart-mode non-blocking read
+action, as `tryToNavigateFromView` does.
 
 ### 5. Toolbar action (`view/GotoAssetUsagesAction.kt`)
 
@@ -201,14 +228,18 @@ Under `src/test/kotlin`, cake5 first, then the other versions:
 - `AssetUsagesTest`: one user, several users, no users, an array argument, a name written with
   its extension, a subdirectory, a plugin asset from a `Plugin.name` call, an app asset used
   unprefixed from a plugin's view, a theme asset used from an app view, a dotted file name that
-  is not a plugin (`jquery.min`), and a same-named file in another plugin that must not be
-  listed.
+  is not a plugin (`jquery.min`), a same-named file in another plugin that must not be
+  listed, a file outside `css` reached by a leading-slash name, a call on a helper other than
+  `Html` that names the file, which is listed, and one that names a different file, which is
+  not.
 - `GotoAssetUsagesActionTest`: the action is visible in `webroot/css`, `webroot/js` and
-  `webroot/img` files and hidden in a view, a controller and a CSS file outside any webroot.
+  `webroot/img` files and in `webroot/vendor/x.css`, and hidden in a view, a controller, a CSS
+  file outside any webroot and a non-asset file inside one.
 - `AssetToUsagesGotoRelatedTest`: the items and their groups.
 - `AssetGotoDeclarationTest` gains the cases the shared resolver adds: the extension already
   present, a leading `/`, an external URL that resolves to nothing, an unprefixed name in a
-  plugin's view, a vendor-namespaced prefix, and a name a theme shadows.
+  plugin's view, a vendor-namespaced prefix, a name a theme shadows, and a call on a helper
+  other than `Html`, pinning the receiver decision.
 
 ## Open questions
 
@@ -227,8 +258,10 @@ Under `src/test/kotlin`, cake5 first, then the other versions:
 
 ## Out of scope
 
-- Other helpers that take an asset name: `$this->Url->css()`, `script()`, `image()` and
-  `assetUrl()`, `Html->meta('icon')`, `Html->media()` and `Html->scriptBlock()`.
+- Methods with other names that take an asset name: `Url->assetUrl()`, `Html->meta('icon')`,
+  `Html->media()` and `Html->scriptBlock()`.
+- Calls that are not on a field of `$this`, such as `$html->css()` or `$this->css()` inside a
+  helper.
 - Source files that compile to an asset (SCSS, LESS, TypeScript) and bundler output directories.
 - References between assets, such as a CSS `url()` naming an image.
 - Find Usages and rename refactoring for asset files. The usage index makes both possible later.
@@ -252,3 +285,17 @@ Where the first draft of the plan was wrong:
 - It had the resolver return one file, which a theme shadowing an app asset does not fit.
 
 No plugin code has changed yet.
+
+### Session #2
+
+Review comments on the plan, all three accepted as problems:
+
+- `assetUsages` was specified as running in a non-blocking read action, which a
+  `GotoRelatedProvider` cannot wait on. It is now synchronous, with the toolbar action doing the
+  wrapping.
+- The receiver match was inherited from `AssetMethodPatterns` without saying that it accepts any
+  helper. The match stays as it is, on purpose, and is now stated and tested; see "Which calls
+  count". This also brings `$this->Url->css()` and its siblings into scope.
+- Leading-slash names made forward navigation reach files the icon did not cover. Asset
+  recognition now goes by the file under any webroot, not by the `css`, `js` and `img`
+  directories.
