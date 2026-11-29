@@ -311,6 +311,15 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
+     * Opens a controller whose action contains [body] in the editor and returns the completions
+     * at its caret.
+     */
+    protected fun completionsInController(body: String, name: String = "Movie"): List<String> {
+        configure(controller(name, body = body))
+        return completions()
+    }
+
+    /**
      * Opens [file] in the editor, placing the caret at its `<caret>` marker.
      */
     protected fun configure(file: PsiFile): PsiFile {
