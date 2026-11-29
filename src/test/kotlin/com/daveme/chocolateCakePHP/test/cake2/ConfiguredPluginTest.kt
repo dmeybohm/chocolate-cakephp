@@ -22,13 +22,12 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
         myFixture.addFileToProject("cake2/lib/Shop/webroot/css/shop_style.css", "")
         myFixture.addFileToProject("cake2/lib/Blog/View/Elements/teaser.ctp", "")
 
-        val settings = Settings.getInstance(myFixture.project)
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(
-            CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop"),
-            CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
-        )
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(
+                CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop"),
+                CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
+            )
+        }
     }
 
     fun `test can go to element of a configured plugin`() {

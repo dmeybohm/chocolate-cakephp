@@ -1,18 +1,25 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
+import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import kotlin.collections.any
 import kotlin.reflect.KClass
@@ -33,6 +40,33 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * Whether the CakePHP framework source is attached to the project as a library.
      */
     protected open val attachesFramework: Boolean = true
+
+    /**
+     * The directory of the app's controllers, from the fixture root.
+     */
+    protected open val controllerDirectory: String
+        get() = error("No controller directory for this test case")
+
+    /**
+     * The namespace of the app's controllers, or null if they have none.
+     */
+    protected open val controllerNamespace: String? = null
+
+    /**
+     * The class a controller extends unless a test says otherwise.
+     */
+    protected open val controllerParent: String = "AppController"
+
+    /**
+     * The directory of the app's templates, from the fixture root.
+     */
+    protected open val templatesDirectory: String
+        get() = error("No templates directory for this test case")
+
+    /**
+     * The extension of a template file, without the dot.
+     */
+    protected open val templateExtension: String = "php"
 
     private val realVendorDescriptor: RealCakeVendorProjectDescriptor?
         get() = cakeMajorVersion?.takeIf { attachesFramework }
@@ -129,6 +163,159 @@ abstract class BaseTestCase : BasePlatformTestCase() {
             }
         }
         assertTrue("Expected to find $expectedClassName", matchingClass)
+    }
+
+
+    /**
+     * Runs basic completion at the caret and returns the lookup strings shown in the popup.
+     */
+    protected fun completions(): List<String> {
+        myFixture.completeBasic()
+        val result = myFixture.lookupElementStrings
+        assertNotNull(
+            "No completion popup: either nothing was offered, or the IDE inserted the only candidate",
+            result
+        )
+        return result!!
+    }
+
+    /**
+     * The type text of the completion [lookupString] in the current lookup.
+     */
+    protected fun typeTextOf(lookupString: String): String? {
+        val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
+        assertEquals("Expected one completion named $lookupString", 1, matches.size)
+        val presentation = LookupElementPresentation()
+        matches.single().renderElement(presentation)
+        return presentation.typeText
+    }
+
+    /**
+     * The fully qualified class types of the field reference at the caret.
+     */
+    protected fun fieldTypeAtCaret(): Set<String> {
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)
+        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
+        assertNotNull(fieldReference)
+        return fieldReference!!.type.lookupCompleteType(project, null).types
+            .filter { it.startsWith("\\") }
+            .toSet()
+    }
+
+    /**
+     * The targets the goto declaration handler [H] offers at the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> gotoTargets(): List<PsiElement> =
+        gotoDeclarationHandlerTargets(newHandler<H>())?.toList() ?: emptyList()
+
+    protected inline fun <reified H : GotoDeclarationHandler> assertGoesToFilename(filename: String) =
+        assertGotoDeclarationHandlerGoesToFilename(newHandler<H>(), filename)
+
+    protected inline fun <reified H : GotoDeclarationHandler> assertGoesToTableClass(className: String) =
+        assertGotoDeclarationHandlerGoesToTableClass(newHandler<H>(), className)
+
+    /**
+     * Asserts the goto declaration handler [H] returns an empty, non-null array of targets at the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> assertNoGotoTargets() {
+        val targets = gotoDeclarationHandlerTargets(newHandler<H>())
+        assertNotNull(targets)
+        assertEmpty(targets!!)
+    }
+
+    protected inline fun <reified H : GotoDeclarationHandler> newHandler(): H =
+        H::class.java.getDeclaredConstructor().newInstance()
+
+    /**
+     * Asserts [element] has exactly one marker from [provider] and returns that marker's related items.
+     */
+    protected fun relatedItemsForMarker(
+        element: PsiElement,
+        provider: KClass<out LineMarkerProvider>
+    ): MutableCollection<out GotoRelatedItem> {
+        val markers = calculateLineMarkers(element, provider)
+        assertEquals(1, markers.size)
+        return gotoRelatedItems(markers.first())
+    }
+
+    /**
+     * Loads the default settings, changed by [block].
+     */
+    protected fun resetSettings(block: SettingsState.() -> Unit) {
+        val state = Settings.getDefaults(project).state.copy()
+        state.block()
+        Settings.getInstance(project).loadState(state)
+    }
+
+    /**
+     * Loads the current settings, changed by [block].
+     */
+    protected fun updateSettings(block: SettingsState.() -> Unit) {
+        val settings = Settings.getInstance(project)
+        val state = settings.state.copy()
+        state.block()
+        settings.loadState(state)
+    }
+    /**
+     * Adds a controller class to the project.
+     *
+     * [body] becomes the body of a single [action] method, and [members] is written into the class
+     * as is. The file is not opened in the editor.
+     */
+    protected fun controller(
+        name: String = "Movie",
+        body: String? = null,
+        action: String = "index",
+        members: String = "",
+        parent: String = controllerParent,
+        namespace: String? = controllerNamespace,
+        directory: String = controllerDirectory,
+    ): PsiFile {
+        val text = buildString {
+            append("<?php\n")
+            namespace?.let { append("namespace $it;\n\n") }
+            append("class ${name}Controller extends $parent\n{\n")
+            if (members.isNotEmpty()) append("    $members\n")
+            body?.let { append("    public function $action()\n    {\n        $it\n    }\n") }
+            append("}\n")
+        }
+        return writeFile("$directory/${name}Controller.php", text)
+    }
+
+    /**
+     * Adds a template file containing [code] to the project, at [path] under [directory] without
+     * its extension. The file is not opened in the editor.
+     */
+    protected fun template(
+        path: String,
+        code: String = "echo 1;",
+        directory: String = templatesDirectory,
+    ): PsiFile =
+        writeFile("$directory/$path.$templateExtension", "<?php\n$code\n")
+
+    /**
+     * Writes [text] to the project file at [path], replacing the file if it exists.
+     */
+    protected fun writeFile(path: String, text: String): PsiFile {
+        val existing = myFixture.findFileInTempDir(path) ?: return myFixture.addFileToProject(path, text)
+        myFixture.saveText(existing, text)
+        return PsiManager.getInstance(project).findFile(existing)!!
+    }
+
+    /**
+     * Opens a template containing [code] in the editor and returns the completions at its caret.
+     */
+    protected fun completionsInView(path: String, code: String): List<String> {
+        configure(template(path, code))
+        return completions()
+    }
+
+    /**
+     * Opens [file] in the editor, placing the caret at its `<caret>` marker.
+     */
+    protected fun configure(file: PsiFile): PsiFile {
+        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        return myFixture.file
     }
 
 }

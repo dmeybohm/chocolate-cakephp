@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 
 class AssetGotoDeclarationTest : Cake4BaseTestCase() {
@@ -22,88 +21,48 @@ class AssetGotoDeclarationTest : Cake4BaseTestCase() {
     }
 
     fun `test can go to css assets`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->css('<caret>movie');
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "movie.css")
+        configure(template("Movie/artist", "\$this->Html->css('<caret>movie');"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("movie.css")
     }
 
     fun `test other methods are not affected`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->notCss('<caret>movie');
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        val targets = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(targets)
-        assertEmpty(targets!!)
+        configure(template("Movie/artist", "\$this->Html->notCss('<caret>movie');"))
+        assertNoGotoTargets<AssetGotoDeclarationHandler>()
     }
 
     fun `test can go to js assets`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->script('<caret>movie');
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "movie.js")
+        configure(template("Movie/artist", "\$this->Html->script('<caret>movie');"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("movie.js")
     }
 
     fun `test can go to img assets`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->image('<caret>pluginIcon.svg');
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "pluginIcon.svg")
+        configure(template("Movie/artist", "\$this->Html->image('<caret>pluginIcon.svg');"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("pluginIcon.svg")
     }
 
     fun `test can go to css assets in array`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->css(['<caret>movie']);
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "movie.css")
+        configure(template("Movie/artist", "\$this->Html->css(['<caret>movie']);"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("movie.css")
     }
 
     fun `test can go to js assets in array`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->script(['<caret>movie']);
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "movie.js")
+        configure(template("Movie/artist", "\$this->Html->script(['<caret>movie']);"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("movie.js")
     }
 
     fun `test can go to image assets in array`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->image(['<caret>pluginIcon.svg']);
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "pluginIcon.svg")
+        configure(template("Movie/artist", "\$this->Html->image(['<caret>pluginIcon.svg']);"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("pluginIcon.svg")
     }
 
     fun `test can go to second element in array`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->css(['forms', '<caret>movie']);
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "movie.css")
+        configure(template("Movie/artist", "\$this->Html->css(['forms', '<caret>movie']);"))
+        assertGoesToFilename<AssetGotoDeclarationHandler>("movie.css")
     }
 
     fun `test does not navigate on empty string in array`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->Html->css(['<caret>']);
-        """.trimIndent())
-        val handler = AssetGotoDeclarationHandler()
-        val targets = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(targets)
-        assertEmpty(targets!!)
+        configure(template("Movie/artist", "\$this->Html->css(['<caret>']);"))
+        assertNoGotoTargets<AssetGotoDeclarationHandler>()
     }
 
 }

@@ -1,9 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class FetchTableTest : Cake5BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
@@ -32,10 +33,9 @@ class FetchTableTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test fetchTable argument can be autocompleted with quotes`() {
@@ -55,10 +55,9 @@ class FetchTableTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test fetchTable argument can be autocompleted with quotes when stored in a var`() {
@@ -79,10 +78,9 @@ class FetchTableTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test get returns entity from associated table through fetchTable`() {
@@ -102,10 +100,9 @@ class FetchTableTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through fetchTable with intermediate var`() {
@@ -126,10 +123,9 @@ class FetchTableTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     //
@@ -137,62 +133,23 @@ class FetchTableTest : Cake5BaseTestCase() {
     //
 
     fun `test goto declaration from fetchTable in controller`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function filmDirector() {
-                ${'$'}moviesTable = ${'$'}this->fetchTable('<caret>Movies');
-                ${'$'}this->set(compact('moviesTable'));
-            }
-        }
-        """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToTableClass(handler, "MoviesTable")
+        configure(controller(action = "filmDirector", body = """
+            ${'$'}moviesTable = ${'$'}this->fetchTable('<caret>Movies');
+            ${'$'}this->set(compact('moviesTable'));
+        """.trimIndent()))
+        assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
 
     fun `test goto declaration does not work on other methods`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                ${'$'}obj = new SomeOtherObject();
-                ${'$'}result = ${'$'}obj->fetchTable('<caret>Movies');
-            }
-        }
-        """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        configure(controller(body = """
+            ${'$'}obj = new SomeOtherObject();
+            ${'$'}result = ${'$'}obj->fetchTable('<caret>Movies');
+        """.trimIndent()))
+        assertNoGotoTargets<TableLocatorGotoDeclarationHandler>()
     }
 
     fun `test goto declaration handles non-existent table gracefully`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                ${'$'}nonExistent = ${'$'}this->fetchTable('<caret>NonExistentTable');
-            }
-        }
-        """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        configure(controller(body = "\$nonExistent = \$this->fetchTable('<caret>NonExistentTable');"))
+        assertNoGotoTargets<TableLocatorGotoDeclarationHandler>()
     }
 }

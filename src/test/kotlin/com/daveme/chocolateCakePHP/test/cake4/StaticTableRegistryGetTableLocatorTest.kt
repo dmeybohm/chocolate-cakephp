@@ -33,10 +33,9 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test TableRegistry static method argument can be autocompleted with quotes`() {
@@ -56,10 +55,9 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test get returns entity from associated table through TableRegistry`() {
@@ -83,10 +81,9 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var1`() {
@@ -108,10 +105,9 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var2`() {
@@ -134,10 +130,9 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
         }
         """.trimIndent())
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 
     //
@@ -159,7 +154,6 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent())
-        val handler = TableLocatorGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToTableClass(handler, "ArticlesTable")
+        assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("ArticlesTable")
     }
 }

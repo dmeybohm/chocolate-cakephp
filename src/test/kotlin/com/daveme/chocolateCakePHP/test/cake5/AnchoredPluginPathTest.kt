@@ -25,51 +25,51 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     private fun configure(pluginNamespaces: List<String>) {
-        val state = settings.state.copy()
-        state.pluginConfigs = listOf(blog)
-        state.pluginNamespaces = pluginNamespaces
-        settings.loadState(state)
+        updateSettings {
+            pluginConfigs = listOf(blog)
+            this.pluginNamespaces = pluginNamespaces
+        }
     }
 
-    private fun template(pluginDir: String, name: String = "Posts/index"): VirtualFile =
-        myFixture.addFileToProject("$pluginDir/templates/$name.php", "<?php echo 1;").virtualFile
+    private fun pluginTemplate(pluginDir: String): VirtualFile =
+        template("Posts/index", directory = "$pluginDir/templates").virtualFile
 
     private fun allTemplatePaths(sourceFile: VirtualFile) = allTemplatePathsFromTopSourceDirectory(
         project, settings, topSourceDirectoryFromSourceFile(settings, sourceFile)!!
     )!!
 
     fun `test configured plugin under the root is recognised`() {
-        val template = template("cake5/vendor/acme/blog")
+        val template = pluginTemplate("cake5/vendor/acme/blog")
         assertEquals("Blog", viewFileOf(project, settings, template)?.plugin)
         assertTrue(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy of the configured path outside the root is not the plugin`() {
-        val template = template("examples/vendor/acme/blog")
+        val template = pluginTemplate("examples/vendor/acme/blog")
         assertNull(viewFileOf(project, settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy in another plugin's vendor directory is not the plugin`() {
         myFixture.addFileToProject("cake5/plugins/Foo/src/FooPlugin.php", "<?php namespace Foo; class FooPlugin {}")
-        val template = template("cake5/plugins/Foo/vendor/acme/blog")
+        val template = pluginTemplate("cake5/plugins/Foo/vendor/acme/blog")
         assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy in a package's vendor directory is not the plugin`() {
         myFixture.addFileToProject("cake5/packages/Parent/src/ParentPlugin.php", "<?php namespace Parent; class ParentPlugin {}")
-        val template = template("cake5/packages/Parent/vendor/acme/blog")
+        val template = pluginTemplate("cake5/packages/Parent/vendor/acme/blog")
         assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test path relative to the project directory is recognised without a composer json`() {
-        val state = settings.state.copy()
-        state.composerJsonPath = "missing/composer.json"
-        state.pluginConfigs = listOf(blog.copy(pluginPath = "cake5/vendor/acme/blog"))
-        settings.loadState(state)
-        val template = template("cake5/vendor/acme/blog")
+        updateSettings {
+            composerJsonPath = "missing/composer.json"
+            pluginConfigs = listOf(blog.copy(pluginPath = "cake5/vendor/acme/blog"))
+        }
+        val template = pluginTemplate("cake5/vendor/acme/blog")
         assertEquals("Blog", viewFileOf(project, settings, template)?.plugin)
         assertTrue(isInConfiguredPlugin(template, settings))
     }
@@ -83,7 +83,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     fun `test blank configured path has no template paths`() {
         configure(pluginNamespaces = listOf("\\Legacy"))
-        template("cake5/vendor/acme/blog")
+        pluginTemplate("cake5/vendor/acme/blog")
         val appTemplate = myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
         val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
         val allTemplatePaths = allTemplatePaths(controller)
@@ -100,7 +100,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     fun `test navigation from an app controller reaches a configured plugin template`() {
-        val blogTemplate = template("cake5/vendor/acme/blog")
+        val blogTemplate = pluginTemplate("cake5/vendor/acme/blog")
         myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;")
         myFixture.copyFileToProject("cake5/src5/Controller/AppController.php")
         val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", """
@@ -120,7 +120,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     fun `test path for creating a configured plugin view is project relative`() {
-        template("cake5/vendor/acme/blog")
+        pluginTemplate("cake5/vendor/acme/blog")
         myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;")
         val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
         val allViewPaths = allViewPathsFromPluginTemplate(

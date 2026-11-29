@@ -6,6 +6,8 @@ import com.jetbrains.php.lang.psi.elements.FieldReference
 
 class ControllerSideHelperTest : Cake3BaseTestCase() {
 
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     private val movieHelper = "\\App\\View\\Helper\\MovieFormatterHelper"
     private val artistHelper = "\\App\\View\\Helper\\ArtistFormatterHelper"
     private val conventionHelper = "\\App\\View\\Helper\\FmtHelper"
@@ -16,17 +18,6 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
             namespace App\View\Helper;
             class MovieFormatterHelper extends \Cake\View\Helper {}
             class ArtistFormatterHelper extends \Cake\View\Helper {}
-        """.trimIndent())
-    }
-
-    private fun controller(body: String, name: String = "Movie", parent: String = "\\Cake\\Controller\\Controller") {
-        myFixture.addFileToProject("cake3/src/Controller/${name}Controller.php", """
-            <?php
-            namespace App\Controller;
-            class ${name}Controller extends $parent {
-                $body
-                public function index() {}
-            }
         """.trimIndent())
     }
 
@@ -44,25 +35,25 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test the deprecated controller helpers property resolves in the template and a layout`() {
-        controller("public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];")
+        controller(members = "public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];", body = "")
         assertEquals(setOf(movieHelper), fmtTypesIn("cake3/src/Template/Movie/index.ctp"))
         assertTrue(fmtTypesIn("cake3/src/Template/Layout/default.ctp").contains(movieHelper))
     }
 
     fun `test a helpers property on AppController settles the type in a subclass's template`() {
-        controller("public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];", name = "App")
-        controller("", parent = "AppController")
+        controller(members = "public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];", body = "", name = "App")
+        controller(body = "", parent = "AppController")
         assertEquals(setOf(movieHelper), fmtTypesIn("cake3/src/Template/Movie/index.ctp"))
     }
 
     fun `test a layout unions the aliases without the convention type when every project controller settles it`() {
-        controller("public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];")
-        controller("public ${'$'}helpers = ['Fmt' => ['className' => 'ArtistFormatter']];", name = "Artist")
+        controller(members = "public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];", body = "")
+        controller(members = "public ${'$'}helpers = ['Fmt' => ['className' => 'ArtistFormatter']];", body = "", name = "Artist")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cake3/src/Template/Layout/default.ctp"))
     }
 
     fun `test setHelpers on the view builder resolves in the template`() {
-        controller("public function beforeRender(\\Cake\\Event\\Event ${'$'}event) { \$this->viewBuilder()->setHelpers(['Fmt' => ['className' => 'MovieFormatter']]); }")
+        controller(members = "public function beforeRender(\\Cake\\Event\\Event ${'$'}event) { \$this->viewBuilder()->setHelpers(['Fmt' => ['className' => 'MovieFormatter']]); }", body = "")
         assertTrue(fmtTypesIn("cake3/src/Template/Movie/index.ctp").contains(movieHelper))
     }
 
@@ -74,7 +65,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
                 protected ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             }
         """.trimIndent())
-        controller("")
+        controller(body = "")
         assertFalse(fmtTypesIn("cake3/src/Template/Movie/index.ctp").contains(movieHelper))
     }
 

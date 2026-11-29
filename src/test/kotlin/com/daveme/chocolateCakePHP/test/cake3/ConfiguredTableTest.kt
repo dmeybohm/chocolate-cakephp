@@ -1,9 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
-
 class ConfiguredTableTest : Cake3BaseTestCase() {
 
     override fun setUpTestFiles() {
@@ -29,15 +25,6 @@ class ConfiguredTableTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent())
-    }
-
-    private fun fieldTypeAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
     }
 
     fun `test loadModel overrides the convention candidates`() {

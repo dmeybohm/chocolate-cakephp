@@ -56,13 +56,6 @@ class ConfiguredAssociationTest : Cake4BaseTestCase() {
             .toSet()
     }
 
-    private fun completions(): List<String> {
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        return result!!
-    }
-
     fun `test aliased association inside the table resolves to the class name`() {
         configureReviewsTable("\$this->Auth<caret>ors;")
         assertEquals(setOf("\\App\\Model\\Table\\UsersTable"), tableTypesAtCaret())

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake5BaseTestCase() {
@@ -18,65 +17,41 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test ElementGotoDeclarationHandler can go to render calls`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.php")
+        configure(template("Movie/artist", "\$this->element('<caret>Director/filmography');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
     fun `test ElementGotoDeclarationHandler does not go to render calls on other objects`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();
         ${'$'}obj->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        """.trimIndent()))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
     fun `test goto declaration on true branch of ternary in element`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->element(${'$'}compact ? '<caret>Director/filmography' : 'breadcrumb');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.php")
+        configure(template("Movie/artist", "echo \$this->element(\$compact ? '<caret>Director/filmography' : 'breadcrumb');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
     fun `test goto declaration on false branch of ternary in element`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->element(${'$'}compact ? 'Director/filmography' : '<caret>breadcrumb');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "breadcrumb.php")
+        configure(template("Movie/artist", "echo \$this->element(\$compact ? 'Director/filmography' : '<caret>breadcrumb');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("breadcrumb.php")
     }
 
     fun `test goto declaration on match arm in element`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->element(match (${'$'}mode) {
             'full' => '<caret>Director/filmography',
             default => 'breadcrumb',
         });
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.php")
+        """.trimIndent()))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
     fun `test goto declaration on ternary condition literal in element does not navigate`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
-        echo ${'$'}this->element((${'$'}mode === 'Director/<caret>filmography') ? 'breadcrumb' : 'breadcrumb');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        configure(template("Movie/artist", "echo \$this->element((\$mode === 'Director/<caret>filmography') ? 'breadcrumb' : 'breadcrumb');"))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
 }

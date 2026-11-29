@@ -25,14 +25,12 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     fun `test does not include the prefixes of the settings`() {
-        val settings = Settings.getInstance(project)
-        settings.loadState(settings.state.copy(cake2RoutingPrefixes = "staff"))
+        updateSettings { cake2RoutingPrefixes = "staff" }
         assertEquals(setOf("admin"), detected())
     }
 
     fun `test detects nothing without an app directory`() {
-        val settings = Settings.getInstance(project)
-        settings.loadState(settings.state.copy(cake2AppDirectory = "missing"))
+        updateSettings { cake2AppDirectory = "missing" }
         assertEquals(emptySet<String>(), detected())
     }
 }

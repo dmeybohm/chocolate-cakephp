@@ -6,6 +6,8 @@ import com.jetbrains.php.lang.psi.elements.FieldReference
 
 class ControllerSideHelperTest : Cake4BaseTestCase() {
 
+    override val controllerParent = "\\Cake\\Controller\\Controller"
+
     private val movieHelper = "\\App\\View\\Helper\\MovieFormatterHelper"
     private val artistHelper = "\\App\\View\\Helper\\ArtistFormatterHelper"
     private val conventionHelper = "\\App\\View\\Helper\\FmtHelper"
@@ -16,16 +18,6 @@ class ControllerSideHelperTest : Cake4BaseTestCase() {
             namespace App\View\Helper;
             class MovieFormatterHelper extends \Cake\View\Helper {}
             class ArtistFormatterHelper extends \Cake\View\Helper {}
-        """.trimIndent())
-    }
-
-    private fun controller(body: String, name: String = "Movie", parent: String = "\\Cake\\Controller\\Controller") {
-        myFixture.addFileToProject("cake4/src4/Controller/${name}Controller.php", """
-            <?php
-            namespace App\Controller;
-            class ${name}Controller extends $parent {
-                $body
-            }
         """.trimIndent())
     }
 
@@ -43,7 +35,7 @@ class ControllerSideHelperTest : Cake4BaseTestCase() {
     }
 
     fun `test a helper added through the view builder resolves in the template and a layout`() {
-        controller("public function index() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
+        controller(members = "public function index() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
         assertTrue(fmtTypesIn("cake4/templates/Movie/index.php").contains(movieHelper))
         assertTrue(fmtTypesIn("cake4/templates/layout/default.php").contains(movieHelper))
     }
@@ -52,14 +44,14 @@ class ControllerSideHelperTest : Cake4BaseTestCase() {
         "public function initialize(): void { \$this->viewBuilder()->addHelper('Fmt', ['className' => '$helperClass']); }"
 
     fun `test a helper AppController adds in initialize settles the type in a subclass's template`() {
-        controller(fmtInInitialize("MovieFormatter"), name = "App")
-        controller("public function index() {}", parent = "AppController")
+        controller(members = fmtInInitialize("MovieFormatter"), name = "App")
+        controller(members = "public function index() {}", parent = "AppController")
         assertEquals(setOf(movieHelper), fmtTypesIn("cake4/templates/Movie/index.php"))
     }
 
     fun `test a layout unions the aliases without the convention type when every project controller settles it`() {
-        controller(fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
-        controller(fmtInInitialize("ArtistFormatter") + "\npublic function index() {}", name = "Artist")
+        controller(members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
+        controller(members = fmtInInitialize("ArtistFormatter") + "\npublic function index() {}", name = "Artist")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cake4/templates/layout/default.php"))
     }
 
@@ -71,12 +63,12 @@ class ControllerSideHelperTest : Cake4BaseTestCase() {
                 protected ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             }
         """.trimIndent())
-        controller("public function index() {}")
+        controller(members = "public function index() {}")
         assertFalse(fmtTypesIn("cake4/templates/Movie/index.php").contains(movieHelper))
     }
 
     fun `test a helpers property on a controller is ignored`() {
-        controller("""
+        controller(members = """
             public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             public function index() {}
         """)

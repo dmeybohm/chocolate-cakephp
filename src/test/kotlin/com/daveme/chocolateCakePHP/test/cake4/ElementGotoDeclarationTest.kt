@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake4BaseTestCase() {
@@ -18,33 +17,21 @@ class ElementGotoDeclarationTest : Cake4BaseTestCase() {
     }
 
     fun `test ElementGotoDeclarationHandler can go to render calls`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
-        ${'$'}this->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.php")
+        configure(template("Movie/artist", "\$this->element('<caret>Director/filmography');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
     fun `test ElementGotoDeclarationHandler does not go to render calls on other objects`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();
         ${'$'}obj->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        """.trimIndent()))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
     fun `test ElementGotoDeclarationHandler can go to element calls with parameters`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/element_with_params.php", """
-        <?php
-        ${'$'}this->element('<caret>Director/filmography', ['director' => ${'$'}someDirector]);
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.php")
+        configure(template("Movie/element_with_params", "\$this->element('<caret>Director/filmography', ['director' => \$someDirector]);"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
 }

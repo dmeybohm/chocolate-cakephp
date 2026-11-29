@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake3BaseTestCase() {
@@ -17,24 +16,16 @@ class ElementGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     fun `test ElementGotoDeclarationHandler can go to render calls`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
-        ${'$'}this->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        assertGotoDeclarationHandlerGoesToFilename(handler, "filmography.ctp")
+        configure(template("Movie/artist", "\$this->element('<caret>Director/filmography');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.ctp")
     }
 
     fun `test ElementGotoDeclarationHandler does not go to render calls on other objects`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();
         ${'$'}obj->element('<caret>Director/filmography');
-        """.trimIndent())
-        val handler = ElementGotoDeclarationHandler()
-        val elements = gotoDeclarationHandlerTargets(handler)
-        assertNotNull(elements)
-        assertTrue(elements!!.isEmpty())
+        """.trimIndent()))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
 }

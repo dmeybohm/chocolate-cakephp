@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
@@ -188,8 +187,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     private fun setRoutingPrefixes(prefixes: String) {
-        val settings = Settings.getInstance(myFixture.project)
-        settings.loadState(settings.state.copy(cake2RoutingPrefixes = prefixes))
+        updateSettings { cake2RoutingPrefixes = prefixes }
     }
 
     fun `test prefix key offers the prefixes of the settings`() {

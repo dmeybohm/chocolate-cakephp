@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.Lookup
@@ -10,6 +9,8 @@ import com.intellij.codeInsight.lookup.impl.LookupImpl
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
+
+    override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
@@ -103,12 +104,13 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
     }
 
     private fun configurePlugin(pluginName: String, namespace: String, pluginPath: String) {
-        val settings = Settings.getInstance(project)
-        settings.loadState(settings.state.copy(pluginConfigs = listOf(CakeThreePluginConfig(
-            pluginName = pluginName,
-            namespace = namespace,
-            pluginPath = pluginPath,
-        ))))
+        updateSettings {
+            pluginConfigs = listOf(CakeThreePluginConfig(
+                pluginName = pluginName,
+                namespace = namespace,
+                pluginPath = pluginPath,
+            ))
+        }
     }
 
     fun `test configured plugin name is not a table alias`() {
@@ -230,19 +232,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
     }
 
     private fun gotoTargets(call: String): Set<String> {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
-        <?php
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function index() {
-                $call;
-            }
-        }
-        """.trimIndent())
+        configure(controller(body = "$call;"))
         val targets = gotoDeclarationHandlerTargets(TableLocatorGotoDeclarationHandler())
         assertNotNull(targets)
         return targets!!.map { (it as PhpClass).fqn }.toSet()

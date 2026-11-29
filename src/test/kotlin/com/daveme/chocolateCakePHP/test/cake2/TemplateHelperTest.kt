@@ -1,9 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class TemplateHelperTest : Cake2BaseTestCase() {
@@ -42,15 +39,6 @@ class TemplateHelperTest : Cake2BaseTestCase() {
         if (caret >= 0) {
             myFixture.editor.caretModel.moveToOffset(caret)
         }
-    }
-
-    private fun fieldTypeAtCaret(): Set<String> {
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
     }
 
     fun `test a helper an AppView does not list keeps its convention type`() {

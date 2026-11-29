@@ -17,13 +17,12 @@ class AutoDetectionGatingTest : BaseTestCase() {
     override fun setUp() {
         super.setUp()
 
-        val originalSettings = Settings.getInstance(myFixture.project)
-        val newState = Settings.getDefaults(myFixture.project).state.copy()
-        newState.autoDetect = true
-        newState.cake3ForceEnabled = false  // Rely on detection
-        newState.cake2ForceEnabled = false
-        // appDirectory left at its default; the nested path must come from composer.json.
-        originalSettings.loadState(newState)
+        resetSettings {
+            autoDetect = true
+            cake3ForceEnabled = false  // Rely on detection
+            cake2ForceEnabled = false
+            // appDirectory left at its default; the nested path must come from composer.json.
+        }
 
         myFixture.configureByFiles(
             "cake5_nested/app/src5/Controller/AppController.php",
@@ -103,8 +102,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
     }
 
     private fun setComposerJsonPath(path: String) {
-        val settings = Settings.getInstance(myFixture.project)
-        settings.loadState(settings.state.copy(composerJsonPath = path))
+        updateSettings { composerJsonPath = path }
     }
 
     private fun composerJsonRequiring(constraint: String) = """

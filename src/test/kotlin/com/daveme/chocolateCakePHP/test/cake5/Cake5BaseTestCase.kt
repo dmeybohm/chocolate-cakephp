@@ -1,28 +1,28 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 
 abstract class Cake5BaseTestCase : BaseTestCase()  {
 
     override val cakeMajorVersion = 5
+    override val controllerDirectory = "cake5/src5/Controller"
+    override val templatesDirectory = "cake5/templates"
+    override val controllerNamespace: String? = "App\\Controller"
 
     override fun setUp() {
         super.setUp()
 
-        // change app directory:
-        val originalSettings = Settings.getInstance(myFixture.project)
-        val newState = Settings.getDefaults(myFixture.project).state.copy()
-        newState.cake3ForceEnabled = true
-        newState.cake2ForceEnabled = false
-        newState.appDirectory = "src5"
-        newState.pluginConfigs = listOf(CakeThreePluginConfig(
-            namespace = "\\TestPlugin",
-            pluginPath = "vendor/test/test_plugin"
-        ))
-        newState.composerJsonPath = "cake5/composer.json"
-        originalSettings.loadState(newState)
+        resetSettings {
+            cake3ForceEnabled = true
+            cake2ForceEnabled = false
+            appDirectory = "src5"
+            pluginConfigs = listOf(CakeThreePluginConfig(
+                namespace = "\\TestPlugin",
+                pluginPath = "vendor/test/test_plugin"
+            ))
+            composerJsonPath = "cake5/composer.json"
+        }
         myFixture.copyFileToProject("cake5/composer.json")
 
         setUpTestFiles()

@@ -19,9 +19,6 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
         )
     }
 
-    private fun targets(): List<Any> =
-        gotoDeclarationHandlerTargets(RouteTargetGotoDeclarationHandler())?.toList() ?: emptyList()
-
     private fun configureRoutes(body: String) {
         myFixture.configureByFilePathAndText("cake3/config/routes.php", """
         <?php
@@ -33,11 +30,11 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     private fun assertGoesToClasses(vararg fqns: String) {
-        assertEquals(fqns.toList(), targets().filterIsInstance<PhpClass>().map { it.fqn })
+        assertEquals(fqns.toList(), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn })
     }
 
     private fun assertGoesToMethod(classFqn: String, methodName: String) {
-        val methods = targets().filterIsInstance<Method>()
+        val methods = gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<Method>()
         assertEquals(listOf(classFqn to methodName), methods.map { it.containingClass?.fqn to it.name })
     }
 
@@ -53,7 +50,7 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
 
     fun `test a framework method is not an action target`() {
         configureRoutes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'redi<caret>rect']);""")
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
     fun `test controller key inside a prefix scope goes to the prefixed class`() {
@@ -72,7 +69,7 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
 
     fun `test prefix key goes to the prefix directory`() {
         configureRoutes("""${'$'}routes->connect('/x', ['prefix' => 'ad<caret>min', 'controller' => 'Reports']);""")
-        assertEquals(listOf("Admin"), targets().filterIsInstance<PsiDirectory>().map { it.name })
+        assertEquals(listOf("Admin"), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PsiDirectory>().map { it.name })
     }
 
     fun `test string target goes to the class before the separator and the method after it`() {
@@ -101,7 +98,7 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
         <?php
         echo ${'$'}this->Url->build(['controller' => 'Wid<caret>gets']);
         """.trimIndent())
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
     fun `test a controller key outside any context matches by name across plugins`() {
@@ -120,6 +117,6 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
         <?php
         echo ${'$'}this->Form->button('x', ['action' => 'me<caret>ta']);
         """.trimIndent())
-        assertEmpty(targets())
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 }
