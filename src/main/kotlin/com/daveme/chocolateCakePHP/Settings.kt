@@ -150,6 +150,8 @@ data class SettingsState(
     var pluginPath: String = "plugins",
     var cake2AppDirectory: String =  "app",
     var cake2TemplateExtension: String = "ctp",
+    // Routing prefixes beside the ones read from the app's config, comma separated:
+    var cake2RoutingPrefixes: String = "",
     // Force enables CakePHP 2, whatever is detected. Saved under its old name:
     @OptionTag("cake2Enabled")
     var cake2ForceEnabled: Boolean = false,
@@ -333,6 +335,12 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     val cake2AppDirectory get() = state.cake2AppDirectory
     val cake2TemplateExtension get() = state.cake2TemplateExtension
+
+    /**
+     * The CakePHP 2 routing prefixes given in the settings.
+     */
+    val cake2RoutingPrefixes: List<String>
+        get() = state.cake2RoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     val cake2Enabled get() = cake2ForceEnabled ||
             (state.autoDetect && getAutoDetectedValues().cake2Present)

@@ -346,7 +346,7 @@
               </vspacer>
             </children>
           </grid>
-          <grid id="f69bd" binding="cake2Panel" layout-manager="GridLayoutManager" row-count="2" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+          <grid id="f69bd" binding="cake2Panel" layout-manager="GridLayoutManager" row-count="3" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
             <margin top="0" left="0" bottom="0" right="0"/>
             <constraints>
               <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="8" fill="2" indent="0" use-parent-layout="false"/>
@@ -393,6 +393,26 @@
                 </constraints>
                 <properties>
                   <text value="Default"/>
+                </properties>
+              </component>
+              <component id="c7a41" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <text value="Routing Prefixes"/>
+                  <toolTipText value="Comma separated, added to the Routing.prefixes found in Config/core.php and Config/bootstrap.php"/>
+                </properties>
+              </component>
+              <component id="d19e6" class="javax.swing.JTextField" binding="cake2RoutingPrefixesTextField">
+                <constraints>
+                  <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="7" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="525" height="-1"/>
+                    <maximum-size width="525" height="-1"/>
+                  </grid>
+                </constraints>
+                <properties>
+                  <toolTipText value="Comma separated, added to the Routing.prefixes found in Config/core.php and Config/bootstrap.php"/>
                 </properties>
               </component>
               <component id="b4c7d" class="javax.swing.JTextField" binding="cake2AppDirectoryTextField">

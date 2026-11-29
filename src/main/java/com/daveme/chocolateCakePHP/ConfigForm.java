@@ -28,6 +28,7 @@ class ConfigForm implements SearchableConfigurable {
     private JButton cake2AppDirectoryDefaultButton;
     private JTextField cake2TemplateExtensionTextField;
     private JButton cake2TemplateExtensionDefaultButton;
+    private JTextField cake2RoutingPrefixesTextField;
     private JTextField appNamespaceTextField;
     private JTextField appDirectoryTextField;
     private JButton appDirectoryDefaultButton;
@@ -63,6 +64,7 @@ class ConfigForm implements SearchableConfigurable {
         updateCake2SettingsVisibility();
         cake2TemplateExtensionTextField.setText(settings.getCake2TemplateExtension());
         cake2AppDirectoryTextField.setText(settings.getCake2AppDirectory());
+        cake2RoutingPrefixesTextField.setText(settings.getState().getCake2RoutingPrefixes());
     }
 
     private static void showDetected(JLabel label, boolean detected, @Nullable Integer majorVersion) {
@@ -92,6 +94,7 @@ class ConfigForm implements SearchableConfigurable {
         newState.setCake2ForceEnabled(enableCake2SupportCheckBox.isSelected());
         newState.setCake2TemplateExtension(cake2TemplateExtensionTextField.getText());
         newState.setCake2AppDirectory(pathNormalize(cake2AppDirectoryTextField.getText()));
+        newState.setCake2RoutingPrefixes(cake2RoutingPrefixesTextField.getText().trim());
 
         settings.loadState(newState);
     }
