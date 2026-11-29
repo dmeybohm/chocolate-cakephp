@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -24,26 +23,15 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test themed view receives variables from controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Themed/MyTheme/Movie/themed_index.ctp", """
-        <?php
-        echo ${'$'}<caret>
-        """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull("Completion results should not be null - themed view should resolve to controller", result)
+        val result = completionsInView("Themed/MyTheme/Movie/themed_index", "echo \$<caret>")
         assertTrue("Should contain \$title variable from controller, but got: $result",
-                   result!!.contains("\$title"))
+                   result.contains("\$title"))
         assertTrue("Should contain \$subtitle variable from controller, but got: $result",
                    result.contains("\$subtitle"))
     }
 
     fun `test themed view variable has correct type`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Themed/MyTheme/Movie/themed_index.ctp", """
-        <?php
-        echo ${'$'}<caret>
-        """.trimIndent())
-        myFixture.completeBasic()
+        completionsInView("Themed/MyTheme/Movie/themed_index", "echo \$<caret>")
 
         val elements = myFixture.lookupElements
         assertNotNull("Lookup elements should not be null", elements)
@@ -81,33 +69,17 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
             ))
         }
 
-        val files = myFixture.configureByFiles(
+        myFixture.configureByFiles(
             "cake2/app/View/Themed/MyTheme/Movie/themed_index.ctp",
-            "cake2/app/Controller/MovieController.php",
         )
-
-        val lastFile = files.last()
-        myFixture.saveText(lastFile.virtualFile, """
-        <?php
-
-        class MovieController extends AppController
-        {
-            public function themed_index() {
-                ${'$'}this->set('title', 'Themed Index');
-                ${'$'}this->set('subtitle', 'My Theme');
-            }
-        }
-        """.trimIndent())
-        myFixture.openFileInEditor(lastFile.virtualFile)
+        configure(controller(action = "themed_index", body = """
+            ${'$'}this->set('title', 'Themed Index');
+            ${'$'}this->set('subtitle', 'My Theme');
+        """.trimIndent()))
 
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)
-        assertNotNull(method)
 
-        val markers = calculateLineMarkers(method!!.nameIdentifier!!,
-            ControllerMethodLineMarker::class)
-        assertEquals(1, markers.size)
-
-        val items = gotoRelatedItems(markers.first())
+        val items = relatedItemsForMarker(method!!.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertTrue("Should find at least one related view", items.size >= 1)
 
         val infos = getRelatedItemInfos(items)
