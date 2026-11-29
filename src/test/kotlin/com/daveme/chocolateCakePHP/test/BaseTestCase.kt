@@ -180,6 +180,31 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
+     * Runs basic completion at the caret and asserts nothing was offered: no popup appeared and
+     * the file is unchanged.
+     */
+    protected fun assertNoCompletions() {
+        val before = myFixture.editor.document.text
+        myFixture.completeBasic()
+        val result = myFixture.lookupElementStrings
+        assertTrue("Expected no completions, but the popup offered $result", result.isNullOrEmpty())
+        assertEquals("Expected no completions, but the IDE inserted one", before, myFixture.editor.document.text)
+    }
+
+    /**
+     * Runs basic completion at the caret and asserts the IDE inserted the only candidate without
+     * showing a popup.
+     */
+    protected fun insertedCompletion() {
+        val before = myFixture.editor.document.text
+        myFixture.completeBasic()
+        val result = myFixture.lookupElementStrings
+        assertNull("Expected the only candidate to be inserted, but the popup offered $result", result)
+        assertFalse("Expected the only candidate to be inserted, but nothing was offered",
+            before == myFixture.editor.document.text)
+    }
+
+    /**
      * The type text of the completion [lookupString] in the current lookup.
      */
     protected fun typeTextOf(lookupString: String): String? =
@@ -326,6 +351,24 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     protected fun completionsInController(body: String, name: String = "Movie"): List<String> {
         configure(controller(name, body = body))
         return completions()
+    }
+
+    /**
+     * Opens a controller whose action contains [body] in the editor and asserts completion at its
+     * caret offers nothing.
+     */
+    protected fun assertNoCompletionsInController(body: String, name: String = "Movie") {
+        configure(controller(name, body = body))
+        assertNoCompletions()
+    }
+
+    /**
+     * Opens a controller whose action contains [body] in the editor and asserts completion at its
+     * caret inserts the only candidate.
+     */
+    protected fun insertedCompletionInController(body: String, name: String = "Movie") {
+        configure(controller(name, body = body))
+        insertedCompletion()
     }
 
     /**
