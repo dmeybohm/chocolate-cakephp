@@ -29,7 +29,6 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.ui.awt.RelativePoint
-import com.intellij.util.PsiNavigateUtil
 import com.intellij.util.concurrency.AppExecutorUtil
 import com.jetbrains.php.lang.psi.elements.Method
 import java.awt.Point
@@ -166,31 +165,12 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             .inSmartMode(project)                        // wait until indices are ready
             .expireWith(settings)                         // cancel if settings removed
             .finishOnUiThread(ModalityState.defaultModalityState()) { targets ->
-                openTargets(project, targets, editor, point?.let {
+                openNavigationTargets(project, targets, editor, point?.let {
                     RelativePoint(Point(max(0, it.x - 400), it.y))
                 })
             }
             .submit(AppExecutorUtil.getAppExecutorService())
 
-    }
-
-    private fun openTargets(
-        project: Project,
-        targetList: List<PsiElement>,
-        editor: Editor,
-        relativePoint: RelativePoint?
-    ) {
-        when (targetList.size) {
-            0 -> {
-                showErrorDialog("No related file found", "Chocolate CakePHP")
-            }
-            1 -> {
-                PsiNavigateUtil.navigate(targetList.first())
-            }
-            else -> {
-                showPsiElementPopupFromEditor(targetList, project, editor, relativePoint)
-            }
-        }
     }
 
     private fun getPsiFile(project: Project, e: AnActionEvent): PsiFile? {

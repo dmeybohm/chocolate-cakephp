@@ -14,6 +14,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.ui.awt.RelativePoint
+import com.intellij.util.PsiNavigateUtil
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.PhpPresentationUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -83,6 +84,40 @@ fun showPsiElementPopupFromEditor(
         popup.show(relativePoint)
     } else {
         popup.showInBestPositionFor(editor)
+    }
+}
+
+/**
+ * Navigates to the one target, offers a popup to choose among several, or reports that there
+ * are none.
+ */
+fun openNavigationTargets(
+    project: Project,
+    targetList: List<PsiElement>,
+    editor: Editor?,
+    relativePoint: RelativePoint?
+) {
+    when (targetList.size) {
+        0 -> {
+            showErrorDialog("No related file found", "Chocolate CakePHP")
+        }
+        1 -> {
+            PsiNavigateUtil.navigate(targetList.first())
+        }
+        else -> {
+            if (editor != null) {
+                showPsiElementPopupFromEditor(targetList, project, editor, relativePoint)
+            } else {
+                val popup = PsiTargetNavigator(targetList.toTypedArray())
+                    .presentationProvider(CakePhpNavigationPresentationProvider())
+                    .createPopup(project, title="Select Target to Navigate")
+                if (relativePoint != null) {
+                    popup.show(relativePoint)
+                } else {
+                    popup.showCenteredInCurrentWindow(project)
+                }
+            }
+        }
     }
 }
 
