@@ -61,8 +61,10 @@
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
+        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider" />
 
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.assetusageindex.AssetUsageIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberIndex" />
 
@@ -89,6 +91,18 @@
                 text="Toggle Controller / View"
                 icon="com.daveme.chocolateCakePHP.cake.CakeIcons.LOGO_PNG"
                 description="Toggle between controller and related view.">
+            <add-to-group group-id="EditorContextBarMenu" anchor="first" />
+
+            <keyboard-shortcut first-keystroke="ctrl alt shift HOME" keymap="$default" />
+            <keyboard-shortcut first-keystroke="control meta shift UP" keymap="Mac OS X" />
+            <keyboard-shortcut first-keystroke="control meta shift UP" keymap="Mac OS X 10.5+" />
+        </action>
+
+        <action id="com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction"
+                class="com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction"
+                text="Go to Asset Users"
+                icon="com.daveme.chocolateCakePHP.cake.CakeIcons.LOGO_PNG"
+                description="Go to the views, elements and layouts that include this asset.">
             <add-to-group group-id="EditorContextBarMenu" anchor="first" />
 
             <keyboard-shortcut first-keystroke="ctrl alt shift HOME" keymap="$default" />
