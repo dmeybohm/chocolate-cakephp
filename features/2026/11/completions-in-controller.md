@@ -56,3 +56,22 @@ Two of its callers depend on that. `contain('Missing.<caret>')` asserts that not
 and `contain('Authors.Pro<caret>')` relies on the IDE inserting the only candidate and then checks
 the file text. Under #330's rule, a weaker form stays unless the stronger one passes unchanged, so
 it is left as it is.
+
+### Session #2
+
+The two cases the private helper covered now have shared helpers of their own, beside
+`completions()`, each with an `InController` form like `completionsInController()`:
+
+- `assertNoCompletions()`: nothing was offered, meaning no popup and the file unchanged. It takes
+  the `assert` prefix, as `assertNoGotoTargets()` does, since it returns nothing.
+- `insertedCompletion()`: the IDE inserted the only candidate, meaning no popup and the file
+  changed. The test checks the text afterwards.
+
+Both cases leave `lookupElementStrings` null, so each helper compares the document before and
+after completion to tell them apart, and its failure message says which case happened instead.
+
+The private `completeInController()` is gone from all three files. Per file, three tests use
+`assertNoCompletionsInController()` (an unknown association, an undeclared association, and option
+values under a key), one uses `insertedCompletionInController()` (`Authors.Pro`), and the other
+twelve use `completionsInController()`. The twelve get the stronger popup check, which they pass
+as written. The classes keep their counts, 23, 24 and 25, and pass.

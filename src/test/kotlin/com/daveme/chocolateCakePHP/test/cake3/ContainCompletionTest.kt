@@ -98,18 +98,12 @@ class ContainCompletionTest : Cake3BaseTestCase() {
         assertTrue(result.contains("Movies"))
     }
 
-    private fun completeInController(body: String): List<String> {
-        configure(controller("Article", body = body))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings.orEmpty()
-    }
-
     private fun assertOffersOnlyReviewsAssociations(result: List<String>) {
         assertSameElements(result, "Movies", "Authors", "Ratings", "Editors", "Comments")
     }
 
     fun `test contain offers the configured aliases of the receiver`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('<caret>');")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('<caret>');", name = "Article")
         assertOffersOnlyReviewsAssociations(result)
 
         val authors = myFixture.lookupElements!!.first { it.lookupString == "Authors" }
@@ -119,34 +113,34 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test contain on a controller table property offers its aliases`() {
-        assertOffersOnlyReviewsAssociations(completeInController("\$this->Reviews->find()->contain('<caret>');"))
+        assertOffersOnlyReviewsAssociations(completionsInController("\$this->Reviews->find()->contain('<caret>');", name = "Article"))
     }
 
     fun `test contain on a query from an association chain offers its aliases`() {
-        assertOffersOnlyReviewsAssociations(completeInController("\$this->Movies->Reviews->find()->contain('<caret>');"))
+        assertOffersOnlyReviewsAssociations(completionsInController("\$this->Movies->Reviews->find()->contain('<caret>');", name = "Article"))
     }
 
     fun `test contain after another query method keeps the receiver`() {
         assertOffersOnlyReviewsAssociations(
-            completeInController("\$this->getTableLocator()->get('Reviews')->find()->matching('Authors')->contain('<caret>');")
+            completionsInController("\$this->getTableLocator()->get('Reviews')->find()->matching('Authors')->contain('<caret>');", name = "Article")
         )
     }
 
     fun `test each association path method offers the aliases`() {
         for (method in listOf("matching", "notMatching", "innerJoinWith", "leftJoinWith")) {
             assertOffersOnlyReviewsAssociations(
-                completeInController("\$this->getTableLocator()->get('Reviews')->find()->$method('<caret>');")
+                completionsInController("\$this->getTableLocator()->get('Reviews')->find()->$method('<caret>');", name = "Article")
             )
         }
     }
 
     fun `test dotted path offers the associations of the hop`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors.<caret>');")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors.<caret>');", name = "Article")
         assertSameElements(result, "Profiles", "Reviews")
     }
 
     fun `test dotted path matches and inserts only the last segment`() {
-        completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors.Pro<caret>');")
+        insertedCompletionInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors.Pro<caret>');", name = "Article")
         myFixture.checkResult("""
         <?php
         namespace App\Controller;
@@ -163,53 +157,52 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test dotted path through an unconfigured table offers the convention list`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Comments.<caret>');")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Comments.<caret>');", name = "Article")
         assertTrue(result.contains("Articles"))
         assertTrue(result.contains("Users"))
     }
 
     fun `test dotted path through an unknown association offers nothing`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Missing.<caret>');")
-        assertEmpty(result)
+        assertNoCompletionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Missing.<caret>');", name = "Article")
     }
 
     fun `test dotted path through an undeclared association offers nothing`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Articles.<caret>');")
-        assertEmpty(result)
+        assertNoCompletionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Articles.<caret>');", name = "Article")
     }
 
     fun `test array key offers the aliases`() {
         assertOffersOnlyReviewsAssociations(
-            completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['<caret>' => ['fields' => ['id']]]);")
+            completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['<caret>' => ['fields' => ['id']]]);", name = "Article")
         )
     }
 
     fun `test array under a key offers the associations of the key`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['<caret>']]);")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['<caret>']]);", name = "Article")
         assertSameElements(result, "Profiles", "Reviews")
     }
 
     fun `test key of an array under a key offers the associations of the key`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['<caret>' => []]]);")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['<caret>' => []]]);", name = "Article")
         assertSameElements(result, "Profiles", "Reviews")
     }
 
     fun `test deeper nesting and dotted keys walk every segment`() {
-        val result = completeInController(
-            "\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors.Reviews' => ['Authors' => ['<caret>']]]);"
+        val result = completionsInController(
+            "\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors.Reviews' => ['Authors' => ['<caret>']]]);",
+            name = "Article",
         )
         assertSameElements(result, "Profiles", "Reviews")
     }
 
     fun `test option values under a key offer nothing`() {
-        val result = completeInController(
-            "\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['fields' => ['<caret>']]]);"
+        assertNoCompletionsInController(
+            "\$this->getTableLocator()->get('Reviews')->find()->contain(['Authors' => ['fields' => ['<caret>']]]);",
+            name = "Article",
         )
-        assertEmpty(result)
     }
 
     fun `test second argument offers nothing`() {
-        val result = completeInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors', '<caret>');")
+        val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('Authors', '<caret>');", name = "Article")
         assertFalse(result.contains("Movies"))
     }
 
