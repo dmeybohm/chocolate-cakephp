@@ -1,5 +1,8 @@
 <?php
 
+// For RouteTargetTest: the prefixes the Router has read by the time this file runs
+Configure::write('RouteTarget.prefixesInRoutes', Router::prefixes());
+
 // Route targets for RouteTargetTest, ahead of the default routes:
 Router::connect('/rt/lower', array('controller' => 'routed', 'action' => 'view'));
 Router::connect('/rt/camel', array('controller' => 'Routed', 'action' => 'view'));

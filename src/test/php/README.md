@@ -277,6 +277,13 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | `'prefix' => 'admin'` runs `admin_` + the action | `testPrefixKeyRunsThePrefixedMethod` |
 | A `prefix` key naming a prefix not in `Routing.prefixes` registers it and runs its method | `testPrefixKeyRegistersAnUnconfiguredPrefix` |
 | A `'{name}' => true` flag for a name not in `Routing.prefixes` is not a prefix | `testFlagOfAnUnconfiguredPrefixIsNotAPrefix` |
+| The Router reads `Routing.prefixes` when it loads or reloads, and any name on the list is a prefix | `testPrefixesAreReadWhenTheRouterLoads` |
+| A `Routing.prefixes` written after the Router loaded is not read | `testPrefixesWrittenAfterTheRouterLoadedAreNotRead` |
+| The Router is not loaded yet when `core.php` and `bootstrap.php` run, so a list written in either is read | `testRouterIsNotLoadedWhenCoreAndBootstrapRun` |
+| The Router has read the list by the time `routes.php` runs, so a list written there is not | `testRouterIsLoadedWhenRoutesRun` |
+| `Configure::write('Routing', array('prefixes' => ...))` writes the list | `testPrefixesMayBeWrittenUnderTheRoutingKey` |
+| `Configure::write(array(...))` writes the list, as a `Routing.prefixes` key or a nested `Routing` one | `testPrefixesMayBeWrittenInAnArrayOfKeys` |
+| A single prefix may be written as a string | `testASinglePrefixMayBeWrittenAsAString` |
 | A request routed by the prefix flag has `action` `admin_x`, `prefix` `admin` and `admin` `true` | `testPrefixFlagRequestHasThePrefixedActionAndBothPrefixParams` |
 | A request routed by the `prefix` key alone has no `admin` param | `testPrefixKeyRequestHasNoPrefixFlagParam` |
 | `Router::url()` with `controller` and `action` keys builds the route's URL | `testUrlControllerAndActionKeysBuildTheUrl` |

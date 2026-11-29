@@ -24,6 +24,7 @@ class RouteTargetTest extends CakeTestCase {
 		while (Router::getRequest()) {
 			Router::popRequest();
 		}
+		Configure::write('Routing', array('prefixes' => array('admin')));
 		Router::reload();
 		parent::tearDown();
 	}
@@ -189,6 +190,57 @@ class RouteTargetTest extends CakeTestCase {
 		Router::connect('/rt/manager-flag', array('controller' => 'routed', 'action' => 'index', 'manager' => true));
 		$this->assertSame(array('admin'), Router::prefixes());
 		$this->assertSame('app:RoutedController::index', $this->dispatch('/rt/manager-flag'));
+	}
+
+	private function connectManagerFlag() {
+		Router::connect('/rt/manager-flag', array('controller' => 'routed', 'action' => 'index', 'manager' => true));
+		return $this->dispatch('/rt/manager-flag');
+	}
+
+	public function testPrefixesAreReadWhenTheRouterLoads() {
+		Configure::write('Routing.prefixes', array('admin', 'manager'));
+		Router::reload();
+		$this->assertSame(array('admin', 'manager'), Router::prefixes());
+		$this->assertSame('app:RoutedController::manager_index', $this->connectManagerFlag());
+	}
+
+	public function testPrefixesWrittenAfterTheRouterLoadedAreNotRead() {
+		Configure::write('Routing.prefixes', array('admin', 'manager'));
+		$this->assertSame(array('admin'), Router::prefixes());
+		$this->assertSame('app:RoutedController::index', $this->connectManagerFlag());
+	}
+
+	public function testRouterIsNotLoadedWhenCoreAndBootstrapRun() {
+		$this->assertFalse(Configure::read('RouteTarget.routerLoadedInCore'));
+		$this->assertFalse(Configure::read('RouteTarget.routerLoadedInBootstrap'));
+	}
+
+	public function testRouterIsLoadedWhenRoutesRun() {
+		Router::reload();
+		$this->dispatch('/rt/lower');
+		$this->assertSame(array('admin'), Configure::read('RouteTarget.prefixesInRoutes'));
+	}
+
+	public function testPrefixesMayBeWrittenUnderTheRoutingKey() {
+		Configure::write('Routing', array('prefixes' => array('admin', 'manager')));
+		Router::reload();
+		$this->assertSame('app:RoutedController::manager_index', $this->connectManagerFlag());
+	}
+
+	public function testPrefixesMayBeWrittenInAnArrayOfKeys() {
+		Configure::write(array('Routing.prefixes' => array('admin', 'manager')));
+		Router::reload();
+		$this->assertSame('app:RoutedController::manager_index', $this->connectManagerFlag());
+		Configure::write(array('Routing' => array('prefixes' => array('admin'))));
+		Router::reload();
+		$this->assertSame('app:RoutedController::index', $this->connectManagerFlag());
+	}
+
+	public function testASinglePrefixMayBeWrittenAsAString() {
+		Configure::write('Routing.prefixes', 'manager');
+		Router::reload();
+		$this->assertSame(array('manager'), Router::prefixes());
+		$this->assertSame('app:RoutedController::manager_index', $this->connectManagerFlag());
 	}
 
 	public function testPrefixFlagRequestHasThePrefixedActionAndBothPrefixParams() {

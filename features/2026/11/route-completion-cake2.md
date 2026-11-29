@@ -472,3 +472,22 @@ controller without `$uses`. The last two use a singular `WidgetController`, whos
 names a controller that does not exist, so the request's controller and the model's are told
 apart. `Form->create()` given only its options was already covered by the first `$uses` model
 test.
+
+### Session #7
+
+`Routing.prefixes` may name any prefix, not only `admin`, and an app may write it somewhere other
+than a literal in `core.php`, which is all session #4 reads. Plan:
+
+1. Assumption tests for where and how the list can be written.
+2. Read the list from `Config/bootstrap.php` as well as `Config/core.php`, in every form the
+   tests pin.
+3. A CakePHP 2 "Routing Prefixes" setting, added to what is read from the code, for a list that
+   is computed at runtime.
+
+Seven tests added to the CakePHP 2 `RouteTargetTest` (72, all passing on 2.10.24), with rows in
+the catalogue. The Router reads `Routing.prefixes` only when it loads or reloads. It is not
+loaded when `core.php` and `bootstrap.php` run and it is by the time `routes.php` does, so a list
+written in the first two counts and one written in `routes.php` does not. The list may be written
+as `Configure::write('Routing.prefixes', ...)`, as `Configure::write('Routing', array('prefixes'
+=> ...))`, or with either as a key of `Configure::write(array(...))`, and a single prefix may be
+a string.
