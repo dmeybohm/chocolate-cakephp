@@ -7,10 +7,6 @@ import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.ui.components.fields.ExpandableTextField;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberIndexKt;
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexServiceKt;
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexServiceKt;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -254,16 +250,9 @@ class ConfigForm implements SearchableConfigurable {
         }
 
         if (needsReindex) {
-            requestIndexRebuild();
+            AllIndexesKt.requestAllIndexesRebuild();
         }
-        GatedIndexesKt.rememberEnabledWhenIndexed(project);
-    }
-
-    private void requestIndexRebuild() {
-        FileBasedIndex fileIndex = FileBasedIndex.getInstance();
-        fileIndex.requestRebuild(ViewFileIndexServiceKt.getVIEW_FILE_INDEX_KEY());
-        fileIndex.requestRebuild(ViewVariableIndexServiceKt.getVIEW_VARIABLE_INDEX_KEY());
-        fileIndex.requestRebuild(ConfiguredMemberIndexKt.getCONFIGURED_MEMBER_INDEX_KEY());
+        AllIndexesKt.rememberEnabledWhenIndexed(project);
     }
 
 }

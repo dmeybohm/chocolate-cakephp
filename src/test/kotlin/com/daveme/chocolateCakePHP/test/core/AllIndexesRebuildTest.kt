@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.rememberEnabledWhenIndexed
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
-class GatedIndexRebuildTest : BasePlatformTestCase() {
+class AllIndexesRebuildTest : BasePlatformTestCase() {
 
     private var rebuilds = 0
 

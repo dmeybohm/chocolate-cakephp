@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view.assetusageindex
 
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AssetKind
 import com.daveme.chocolateCakePHP.cake.assetFileNameCandidates
 import com.daveme.chocolateCakePHP.isArrayCreationExpression
@@ -23,6 +24,9 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 object AssetUsageDataIndexer : DataIndexer<String, List<AssetUsageData>, FileContent> {
 
     override fun map(inputData: FileContent): Map<String, List<AssetUsageData>> {
+        if (!Settings.getInstance(inputData.project).enabled) {
+            return emptyMap()
+        }
         val rootNode = inputData.psiFile.node ?: return emptyMap()
         val result = HashMap<String, MutableList<AssetUsageData>>()
         visit(rootNode, result)
