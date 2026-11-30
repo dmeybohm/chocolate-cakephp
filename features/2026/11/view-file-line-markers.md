@@ -570,3 +570,12 @@ Step 4 on cake5.
 
 `ViewFileLineMarkerTest` covers the cases listed under step 7, plus a non-literal name and a
 controller `render()`. All the existing tests that compute line markers still pass.
+
+### Session #12
+
+Step 5 on cake5. `TemplateGotoDeclarationHandler.handleRenderCall` keeps the controller lookup,
+and when the file is not a controller it falls back to `viewCallResolution` with the clicked
+branch's literal. The marker and Ctrl-B therefore use the same lookup. Five cases in
+`TemplateGotoDeclarationTest`: a render in a template, a leading slash from an element, an
+unslashed render in an element going nowhere, a ternary branch, and a prefixed render with its
+fallback to the app. The existing template goto tests pass on all four versions.
