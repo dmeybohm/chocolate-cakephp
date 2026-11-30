@@ -74,7 +74,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val settings = Settings.getInstance(project)
 
         if (isCakeViewFile(project, settings, psiFile)) {
-            tryToNavigateFromView(project, settings, virtualFile, psiFile, e)
+            tryToNavigateFromView(project, settings, virtualFile, e)
         } else if (isCakeControllerFile(psiFile) || (settings.cake3Enabled && isCakeCellFile(virtualFile))) {
             tryToNavigateToView(project, settings, virtualFile, psiFile, e)
         }
@@ -140,7 +140,6 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         project: Project,
         settings: Settings,
         virtualFile: VirtualFile,
-        psiFile: PsiFile,
         e: AnActionEvent,
     ) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return

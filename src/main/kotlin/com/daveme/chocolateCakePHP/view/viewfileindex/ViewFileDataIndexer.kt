@@ -718,7 +718,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             val astMethods = findMethodDeclarations(rootNode)
                 .filter { it.isPublic && !cakeSkipRenderingMethods.contains(it.name.lowercase()) }
             
-            indexImplicitRender(result, projectDir, settings, astMethods, virtualFile, pluginContext)
+            indexImplicitRender(result, projectDir, astMethods, virtualFile)
         }
 
         return result
@@ -889,10 +889,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
     private fun indexImplicitRender(
         result: MutableMap<String, List<ViewReferenceData>>,
         projectDir: VirtualFile,
-        settings: Settings,
         methods: List<MethodInfo>,
         controllerFile: VirtualFile,
-        pluginContext: ReferencePluginContext?
     ) {
         // todo check for $this->autoRender = false
         if (methods.isEmpty()) {
