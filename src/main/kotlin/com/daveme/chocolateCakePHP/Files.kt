@@ -7,10 +7,9 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import java.io.IOException
-import java.util.HashSet
 
 fun virtualFilesToPsiFiles(project: Project, files: Collection<VirtualFile>): Collection<PsiFile> {
-    val psiFiles = HashSet<PsiFile>()
+    val psiFiles = LinkedHashSet<PsiFile>()
     val psiManager = PsiManager.getInstance(project)
 
     for (file in files) {

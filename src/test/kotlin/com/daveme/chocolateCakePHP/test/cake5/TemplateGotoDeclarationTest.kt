@@ -273,4 +273,42 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         // PhpStorm's own navigation to the variable's assignment must win
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
+
+    fun `test render in a template goes to the template in its directory`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test render with a leading slash in an element goes to the template from the root`() {
+        template("Admin/edit")
+        configure(template("element/box", "echo \$this->render('<caret>/Admin/edit');"))
+        assertEquals(listOf("templates/Admin/edit.php"), targetPaths())
+    }
+
+    fun `test unslashed render in an element goes nowhere`() {
+        configure(template("element/box", "echo \$this->render('<caret>artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
+    fun `test render on a ternary branch in a template goes to that branch`() {
+        configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
+        template("Movie/artist", directory = "cake5/plugins/Blog/templates")
+        configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
+        assertEquals(
+            listOf("plugins/Blog/templates/Movie/artist.php", "templates/Movie/artist.php"),
+            targetPaths()
+        )
+    }
+
+    fun `test render with an unknown plugin prefix in a template goes nowhere`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>UnknownPlugin.artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
+    private fun targetPaths(): List<String> =
+        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 }

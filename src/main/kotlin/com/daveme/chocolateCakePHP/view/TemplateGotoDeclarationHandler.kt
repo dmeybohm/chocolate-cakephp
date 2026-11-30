@@ -106,7 +106,15 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        return navigateToViews(psiElement, settings, listOf(renderedTemplateName(stringLiteral.contents)))
+        navigateToViews(psiElement, settings, listOf(renderedTemplateName(stringLiteral.contents)))
+            ?.let { return it }
+
+        // A view file rendering another view file:
+        val project = psiElement.project
+        val file = psiElement.containingFile.originalFile.virtualFile ?: return null
+        return viewCallResolution(project, settings, file, "render", stringLiteral.contents)
+            ?.files(project)
+            ?.toTypedArray<PsiElement>()
     }
 
     private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {

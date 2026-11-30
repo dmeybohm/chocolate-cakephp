@@ -100,4 +100,28 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/camelelement');
         $this->assertResponseEquals('app:element/camelElement');
     }
+
+    public function testAppOverrideWinsOverPluginElement()
+    {
+        $this->get('/probe/things/overriddenelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testAppOverrideWinsForPrefixedElement()
+    {
+        $this->get('/widgets/prefixedoverrideelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testThemeElementShadowsAppElement()
+    {
+        $this->get('/widgets/themedelement');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testThemeFallsBackToAppElement()
+    {
+        $this->get('/widgets/themedappelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
 }

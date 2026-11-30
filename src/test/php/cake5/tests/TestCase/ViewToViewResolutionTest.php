@@ -1,0 +1,106 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase;
+
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+
+/**
+ * How a template or element resolves the view files it names with render(), which view file line
+ * markers and navigation depend on.
+ */
+class ViewToViewResolutionTest extends TestCase
+{
+    use IntegrationTestTrait;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->disableErrorHandlerMiddleware();
+    }
+
+    public function testRenderFromTemplateResolvesInControllerDirectory(): void
+    {
+        $this->get('/nesting/renders');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory(): void
+    {
+        $this->get('/nesting/outside');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testCamelCaseRenderNameFromTemplateIsUnderscored(): void
+    {
+        $this->get('/nesting/rendercamel');
+        $this->assertResponseEquals('app:Nesting/other_view');
+    }
+
+    public function testRenderNameWithSlashFromTemplateIsNotUnderscored(): void
+    {
+        $this->get('/nesting/rendersub');
+        $this->assertResponseEquals('app:Nesting/Sub/otherView');
+    }
+
+    public function testRenderNameWithLeadingSlashFromTemplateIsFromTemplatesRoot(): void
+    {
+        $this->get('/nesting/renderroot');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRenderFromElementResolvesInControllerDirectory(): void
+    {
+        $this->get('/nesting/renderelement');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testRenderFromPluginTemplateFindsPluginTemplate(): void
+    {
+        $this->get('/probe/things/nestedrender');
+        $this->assertResponseEquals('plugin:Things/nested_target');
+    }
+
+    public function testRenderFromPluginTemplateFallsBackToAppTemplate(): void
+    {
+        $this->get('/probe/things/nestedrenderapp');
+        $this->assertResponseEquals('app:Things/nested_app_only');
+    }
+
+    public function testRenderFromFallbackTemplateResolvesInControllerPlugin(): void
+    {
+        $this->get('/probe/things/nestedfallback');
+        $this->assertResponseEquals('plugin:Things/nested_target');
+    }
+
+    public function testRenderFromPrefixedPluginTemplateResolvesInApp(): void
+    {
+        $this->get('/nesting/prefixedrender');
+        $this->assertResponseEquals('app:Nesting/nested_target');
+    }
+
+    public function testRenderFromTemplateFindsThemeTemplate(): void
+    {
+        $this->get('/nesting/themedrender');
+        $this->assertResponseEquals('plugin:Nesting/themed_target');
+    }
+
+    public function testPrefixedRenderFromAppTemplateFindsPluginTemplate(): void
+    {
+        $this->get('/nesting/prefixedrenderplugin');
+        $this->assertResponseEquals('plugin:Nesting/nested_target');
+    }
+
+    public function testPrefixedRenderFromTemplateFallsBackToAppTemplate(): void
+    {
+        $this->get('/nesting/prefixedrenderfallback');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath(): void
+    {
+        $this->get('/nesting/pathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+}
