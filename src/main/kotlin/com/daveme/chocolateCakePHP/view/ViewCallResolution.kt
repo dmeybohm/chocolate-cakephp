@@ -110,8 +110,11 @@ fun viewCallResolution(
     val candidates = plugins.flatMap { plugin ->
         candidates(roots.app, structure.overridePrefix(plugin)) + candidates(roots.plugin(plugin))
     } + candidates(roots.app) + (if (prefixPlugin == null) candidates(roots.themes) else emptyList())
-    val createRoots = plugins.mapNotNull { roots.plugin(it).firstOrNull() } +
-        (if (prefixPlugin == null) roots.app.take(1) else emptyList())
+    // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
+    // with no directory can do:
+    val pluginRoots = plugins.mapNotNull { roots.plugin(it).firstOrNull() }
+    val createRoots = pluginRoots +
+        (if (prefixPlugin == null || pluginRoots.isEmpty()) roots.app.take(1) else emptyList())
     return ViewCallResolution(candidates.distinct(), createRoots.map { viewPath(it) }.distinct())
 }
 

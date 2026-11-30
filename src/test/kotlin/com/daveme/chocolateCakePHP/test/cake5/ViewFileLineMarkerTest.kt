@@ -153,4 +153,19 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
         val file = template("Movie/index", "echo \$this->element(\$a ? 'UnknownPlugin.sidebar' : 'box');")
         assertEquals(listOf("element/box.php" to "templates/element/box.php"), creates(marker(file, "element")))
     }
+
+    fun `test a configured plugin with no directory targets the app's element`() {
+        template("element/sidebar")
+        val file = template("Movie/index", "echo \$this->element('TestPlugin.sidebar');")
+        val marker = marker(file, "element")
+        assertEquals(setOf("templates/element/sidebar.php"), targets(marker))
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+    }
+
+    fun `test a configured plugin with no directory offers the app's path`() {
+        val file = template("Movie/index", "echo \$this->element('TestPlugin.sidebar');")
+        val marker = marker(file, "element")
+        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+    }
 }

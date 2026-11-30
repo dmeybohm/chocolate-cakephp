@@ -611,3 +611,10 @@ null, which would have found a file literally named `UnknownPlugin.sidebar.php`.
 
 The index still splits any capitalized prefix, so Related Symbol can still link such a name to
 the app's file. That is unchanged by this branch.
+
+A second point from the review: a configured plugin whose directory is missing counts as known
+but has no create root, so a prefixed name in it had no create path and lost its marker, even
+when the app's fallback file exists for Ctrl-B to reach. Such a name now offers the app's path,
+where CakePHP resolves it when the plugin lacks the file. Nothing is offered under the
+configured path itself, which usually means the package is not installed or the path is wrong.
+A plugin with a directory still offers only its own path.
