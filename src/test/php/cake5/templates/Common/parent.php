@@ -1,1 +1,0 @@
-app:Common/parent[<?= $this->fetch('content') ?>]

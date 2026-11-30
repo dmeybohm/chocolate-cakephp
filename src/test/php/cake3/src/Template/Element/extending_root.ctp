@@ -1,1 +1,0 @@
-<?php $this->extend('/Common/parent') ?>child

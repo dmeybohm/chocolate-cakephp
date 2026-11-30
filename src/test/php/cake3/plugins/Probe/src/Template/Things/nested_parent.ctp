@@ -1,1 +1,0 @@
-plugin:Things/nested_parent[<?= $this->fetch('content') ?>]

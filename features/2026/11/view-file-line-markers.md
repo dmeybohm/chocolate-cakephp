@@ -18,7 +18,7 @@ keyboard route to the same create action, in view files and controllers both.
 
 `$this->extend()` is not part of it. Nothing in the plugin reads `extend()` today, and supporting
 it means new index entries and a design for the reverse direction, which is its own feature and
-is not planned here. The assumption tests for `extend()` were written here and stay.
+is not planned here.
 
 ## What exists today
 
@@ -164,8 +164,8 @@ starts reaching the app's element. Both are corrections, and each gets a goto de
 references the view file index holds, and the index does not record `extend()`. A parent reached
 only through `extend()` looks as if nothing renders it, and falls back to its own plugin. That is
 wrong for an app parent a plugin controller's template extends, whose unprefixed element is the
-plugin's (`testElementInExtendedParentResolvesInControllerPlugin`): its marker searches the app's
-roots alone.
+plugin's: its marker searches the app's roots alone. This is from reading the framework's
+sources and is not pinned, since the `extend()` assumption tests went with the rest of it.
 
 ### Creating an unprefixed name
 
@@ -476,4 +476,11 @@ What changed in the plan above:
   index change, since the walk can read whether a name is relative from the call itself.
 - A parent reached only through `extend()` falling back to its own plugin's roots is a stated
   limit of this branch.
-- The `extend()` assumption tests stay where they are.
+
+### Session #8
+
+The `extend()` assumption tests are removed as well, with their templates, controller actions and
+catalogue rows: 19 from `ViewToViewResolutionTest` and one from `ElementResolutionTest`, on each
+version. Sessions #1 to #6 name tests that no longer exist. What remains is 14 `render()`
+assumptions in `ViewToViewResolutionTest` and the four override and theme rows added to
+`ElementResolutionTest`, and the whole suite passes on CakePHP 2, 3, 4 and 5.

@@ -1,1 +1,0 @@
-app:element/element_parent[<?php echo $this->fetch('content'); ?>]

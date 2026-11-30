@@ -1,1 +1,0 @@
-<?php $this->extend('nested_app_parent') ?>child

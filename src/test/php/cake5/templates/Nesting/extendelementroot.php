@@ -1,1 +1,0 @@
-<?= $this->element('extending_root') ?>

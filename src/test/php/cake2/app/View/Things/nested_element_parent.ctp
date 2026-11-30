@@ -1,1 +1,0 @@
-<?php echo $this->element('shared'); ?>[<?php echo $this->fetch('content'); ?>]

@@ -1,1 +1,0 @@
-app:element/camelParent[<?php echo $this->fetch('content'); ?>]

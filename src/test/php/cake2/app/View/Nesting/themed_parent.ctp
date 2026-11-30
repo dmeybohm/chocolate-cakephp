@@ -1,1 +1,0 @@
-app:Nesting/themed_parent[<?php echo $this->fetch('content'); ?>]

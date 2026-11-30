@@ -1,1 +1,0 @@
-app:Nesting/Sub/parentView[<?php echo $this->fetch('content'); ?>]

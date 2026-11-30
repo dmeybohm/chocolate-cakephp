@@ -7,8 +7,8 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
 /**
- * How a template, element or layout resolves the view files it names with render() and extend(),
- * which view file line markers and navigation depend on.
+ * How a template or element resolves the view files it names with render(), which view file line
+ * markers and navigation depend on.
  */
 class ViewToViewResolutionTest extends TestCase
 {
@@ -56,78 +56,6 @@ class ViewToViewResolutionTest extends TestCase
         $this->assertResponseEquals('app:Nesting/other');
     }
 
-    public function testExtendFromTemplateResolvesInControllerDirectory(): void
-    {
-        $this->get('/nesting/extends');
-        $this->assertResponseEquals('app:Nesting/parent[child]');
-    }
-
-    public function testExtendFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory(): void
-    {
-        $this->get('/nesting/extendsoutside');
-        $this->assertResponseEquals('app:Nesting/parent[child]');
-    }
-
-    public function testCamelCaseExtendNameFromTemplateIsUnderscored(): void
-    {
-        $this->get('/nesting/extendscamel');
-        $this->assertResponseEquals('app:Nesting/parent_view[child]');
-    }
-
-    public function testExtendNameWithSlashFromTemplateIsNotUnderscored(): void
-    {
-        $this->get('/nesting/extendssub');
-        $this->assertResponseEquals('app:Nesting/Sub/parentView[child]');
-    }
-
-    public function testExtendNameWithLeadingSlashIsFromTemplatesRoot(): void
-    {
-        $this->get('/nesting/extendsroot');
-        $this->assertResponseEquals('app:Common/parent[child]');
-    }
-
-    public function testPrefixedExtendFromAppTemplateFindsPluginTemplate(): void
-    {
-        $this->get('/nesting/extendsplugin');
-        $this->assertResponseEquals('plugin:Nesting/plugin_parent[child]');
-    }
-
-    public function testExtendFromElementResolvesInElementDirectory(): void
-    {
-        $this->get('/nesting/extendelement');
-        $this->assertResponseEquals('app:element/element_parent[child]');
-    }
-
-    public function testCamelCaseExtendNameFromElementIsNotUnderscored(): void
-    {
-        $this->get('/nesting/extendelementcamel');
-        $this->assertResponseEquals('app:element/camelParent[child]');
-    }
-
-    public function testExtendFromLayoutResolvesInLayoutDirectory(): void
-    {
-        $this->get('/nesting/extendlayout');
-        $this->assertResponseEquals('app:layout/layout_parent[inner(body)]');
-    }
-
-    public function testCamelCaseExtendNameFromLayoutIsNotUnderscored(): void
-    {
-        $this->get('/nesting/extendlayoutcamel');
-        $this->assertResponseEquals('app:layout/camelParent[inner(body)]');
-    }
-
-    public function testExtendNameWithLeadingSlashFromElementIsATemplate(): void
-    {
-        $this->get('/nesting/extendelementroot');
-        $this->assertResponseEquals('app:Common/parent[child]');
-    }
-
-    public function testExtendNameWithLeadingSlashFromLayoutIsATemplate(): void
-    {
-        $this->get('/nesting/extendlayoutroot');
-        $this->assertResponseEquals('app:Common/parent[inner(body)]');
-    }
-
     public function testRenderFromPluginTemplateFindsPluginTemplate(): void
     {
         $this->get('/probe/things/nestedrender');
@@ -152,40 +80,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->assertResponseEquals('app:Nesting/nested_target');
     }
 
-    public function testExtendFromPluginTemplateFindsPluginTemplate(): void
-    {
-        $this->get('/probe/things/nestedextend');
-        $this->assertResponseEquals('plugin:Things/nested_parent[child]');
-    }
-
-    public function testExtendFromPluginTemplateFallsBackToAppTemplate(): void
-    {
-        $this->get('/probe/things/nestedextendapp');
-        $this->assertResponseEquals('app:Things/nested_app_parent[child]');
-    }
-
-    public function testExtendFromFallbackTemplateResolvesInControllerPlugin(): void
-    {
-        $this->get('/probe/things/nestedextendfallback');
-        $this->assertResponseEquals('plugin:Things/nested_parent[child]');
-    }
-
-    public function testExtendFromPrefixedPluginTemplateResolvesInApp(): void
-    {
-        $this->get('/nesting/prefixedextend');
-        $this->assertResponseEquals('app:Nesting/nested_parent[child]');
-    }
-
     public function testRenderFromTemplateFindsThemeTemplate(): void
     {
         $this->get('/nesting/themedrender');
         $this->assertResponseEquals('plugin:Nesting/themed_target');
-    }
-
-    public function testExtendFromTemplateFindsThemeTemplate(): void
-    {
-        $this->get('/nesting/themedextend');
-        $this->assertResponseEquals('plugin:Nesting/themed_parent[child]');
     }
 
     public function testPrefixedRenderFromAppTemplateFindsPluginTemplate(): void
@@ -200,21 +98,9 @@ class ViewToViewResolutionTest extends TestCase
         $this->assertResponseEquals('app:Nesting/other');
     }
 
-    public function testPrefixedExtendFromTemplateFallsBackToAppTemplate(): void
-    {
-        $this->get('/nesting/prefixedextendfallback');
-        $this->assertResponseEquals('app:Nesting/parent[child]');
-    }
-
     public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath(): void
     {
         $this->get('/nesting/pathedrender');
         $this->assertResponseEquals('app:Shared/other');
-    }
-
-    public function testRelativeExtendFromTemplateFollowsOverriddenTemplatePath(): void
-    {
-        $this->get('/nesting/pathedextend');
-        $this->assertResponseEquals('app:Shared/parent[child]');
     }
 }

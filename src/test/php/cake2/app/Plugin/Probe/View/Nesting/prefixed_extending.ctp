@@ -1,1 +1,0 @@
-<?php $this->extend('nested_parent') ?>child

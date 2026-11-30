@@ -1,1 +1,0 @@
-app:Things/nested_app_parent[<?php echo $this->fetch('content'); ?>]

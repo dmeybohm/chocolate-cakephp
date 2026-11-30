@@ -1,1 +1,0 @@
-<?= $this->element('shared') ?>[<?= $this->fetch('content') ?>]
