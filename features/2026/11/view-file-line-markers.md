@@ -515,3 +515,35 @@ key, so its relative names are not recognized and keep the old behaviour.
 CakePHP 3's older `viewBuilder()->templatePath('X')` setter now counts as an override too, when it
 is given an argument. `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` pins it on
 3.10, where it still works behind a deprecation warning.
+
+### Session #10
+
+Step 3 on cake5. The two goto declaration tests the plan starts with, and four more for the
+roots, failed against the old lookup as expected, and pass now.
+
+What differs from the plan as written:
+
+- The function is `viewCallResolution` in a new `view/ViewCallResolution.kt` rather than in
+  `cake/CakeView.kt`, since it reads `ViewFile` and `RenderingControllers`. It returns a
+  `ViewCallResolution` rather than a `TemplatePathResolution`, which is tied to
+  `AllTemplatePaths.allPaths`: the existing candidates, each a `ViewPath` under a templates
+  directory, in the framework's order, and the create paths, the default first.
+- A create path does not need its templates directory to exist, so a plugin with only `src` so far
+  is still offered `plugins/Name/templates/...`. The candidates the lookup searches are the
+  existing directories only.
+- Roots are only of the calling file's kind (CakePHP 2, 3 or 4+), since the element directory
+  name and the extension follow from it.
+- A plugin's roots come from its configuration and from the conventional `plugins/Name` (and on
+  CakePHP 2, the units `cakeTwoUnits` finds), since rendering plugins are often not configured.
+- A plugin prefix is split with `TemplateDirStructure.resolveName`, as the index splits it, rather
+  than `parseAndLookupPlugin`, which only knows configured plugins.
+- `RenderingControllers` records each renderer's plugin, and gains `pluginsOf`.
+- `ElementGotoDeclarationHandler` uses the function in view files. In any other file it keeps the
+  old lookup.
+
+`virtualFilesToPsiFiles` now keeps the order it is given, in its own commit. It collected into a
+`HashSet`, so targets came out in an order that could change between runs, which flaked
+multi-target assertions.
+
+Tests: the six new `ElementGotoDeclarationTest` cases and `ViewCallResolutionTest`, on cake5
+only. The other versions come with step 7.
