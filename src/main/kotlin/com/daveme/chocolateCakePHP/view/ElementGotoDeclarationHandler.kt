@@ -44,6 +44,10 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val contents = stringLiteral.contents
         val containingFile = psiElement.containingFile
 
+        containingFile.originalFile.virtualFile
+            ?.let { viewCallResolution(project, settings, it, "element", contents) }
+            ?.let { return it.files(project).toTypedArray() }
+
         val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, containingFile)
             ?: return PsiElement.EMPTY_ARRAY
         val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)

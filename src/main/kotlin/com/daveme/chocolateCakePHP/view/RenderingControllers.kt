@@ -30,14 +30,28 @@ object RenderingControllers {
 
     private const val MAX_INCLUDING_FILES = 200
 
-    private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<ViewFile, List<String>>>>(
+    private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<ViewFile, List<Renderer>>>>(
         "com.daveme.chocolateCakePHP.view.RenderingControllers"
     )
 
     /**
+     * A controller or cell class that renders a view file, and the plugin it is in, or null for the app.
+     */
+    private data class Renderer(val fqn: String, val plugin: String?)
+
+    /**
      * The controllers and cells that render [viewFile], directly or through the files that include it.
      */
-    fun of(project: Project, viewFile: ViewFile): List<String> {
+    fun of(project: Project, viewFile: ViewFile): List<String> =
+        renderers(project, viewFile).map { it.fqn }.distinct()
+
+    /**
+     * The plugins of the controllers and cells that render [viewFile], with null for the app.
+     */
+    fun pluginsOf(project: Project, viewFile: ViewFile): Set<String?> =
+        renderers(project, viewFile).mapTo(linkedSetOf()) { it.plugin }
+
+    private fun renderers(project: Project, viewFile: ViewFile): List<Renderer> {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
         tracker.ensureArmed()
         val cache = CachedValuesManager.getManager(project).getCachedValue(
@@ -45,7 +59,7 @@ object RenderingControllers {
             CACHE_KEY,
             {
                 CachedValueProvider.Result.create(
-                    ConcurrentHashMap<ViewFile, List<String>>(),
+                    ConcurrentHashMap<ViewFile, List<Renderer>>(),
                     tracker,
                     ProjectRootManager.getInstance(project),
                     project.getService(CakePhpFilesModificationTracker::class.java),
@@ -91,8 +105,8 @@ object RenderingControllers {
         private data class Step(val viewFile: ViewFile, val pending: Set<ViewFile>, val directories: Set<String>)
 
         // An element renders in the including view, so walk back through the files that include it:
-        fun find(viewFile: ViewFile): List<String> {
-            val controllers = linkedSetOf<String>()
+        fun find(viewFile: ViewFile): List<Renderer> {
+            val controllers = linkedSetOf<Renderer>()
             val start = Step(viewFile, emptySet(), emptySet())
             val visited = mutableSetOf(start)
             val queue = ArrayDeque(listOf(start))
@@ -101,9 +115,12 @@ object RenderingControllers {
                 val (current, pending, directories) = queue.removeFirst()
                 // Any controller of the project may render a layout, so whatever a layout includes gets them all:
                 if (current.structure.isLayoutKey(current.templateKey)) {
-                    allControllers(current.structure)
-                        .filter { pendingResolve(pending, pluginOf(current, it)) && rendersRelativeNames(it, directories) }
-                        .mapTo(controllers) { it.fqn }
+                    for (phpClass in allControllers(current.structure)) {
+                        val plugin = pluginOf(current, phpClass)
+                        if (pendingResolve(pending, plugin) && rendersRelativeNames(phpClass, directories)) {
+                            controllers += Renderer(phpClass.fqn, plugin)
+                        }
+                    }
                     continue
                 }
                 for (reference in ViewFileIndexService.referencingElementsInSmartReadAction(project, current.templateKey)) {
@@ -119,7 +136,7 @@ object RenderingControllers {
                             pendingResolve(pending, plugin) &&
                             rendersRelativeNames(phpClass, directories)
                         ) {
-                            controllers += phpClass.fqn
+                            controllers += Renderer(phpClass.fqn, plugin)
                         }
                         continue
                     }
