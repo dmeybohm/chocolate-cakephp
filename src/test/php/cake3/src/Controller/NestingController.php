@@ -55,4 +55,11 @@ class NestingController extends AppController
         $this->viewBuilder()->setTemplatePath('Shared');
         $this->render('/Nesting/pathed_rendering');
     }
+
+    public function olderpathedrender()
+    {
+        // Deprecated since 3.4, but still a working setter on 3.10:
+        @$this->viewBuilder()->templatePath('Shared');
+        $this->render('/Nesting/pathed_rendering');
+    }
 }

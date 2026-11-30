@@ -103,4 +103,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/pathedrender');
         $this->assertResponseEquals('app:Shared/other');
     }
+
+    public function testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter()
+    {
+        $this->get('/nesting/olderpathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+    }
 }

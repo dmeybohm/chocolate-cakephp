@@ -105,6 +105,27 @@ class RelativeRenderLinkTest : Cake3BaseTestCase() {
         assertEquals(emptyList<String>(), controllers(other))
     }
 
+    fun `test the older templatePath setter carries no relative hop`() {
+        controller("Shared", members = """
+            public function initialize() { ${'$'}this->viewBuilder()->templatePath('Nesting'); }
+            public function index() {}
+        """.trimIndent())
+        template("Shared/index", "echo \$this->render('other');")
+        val other = template("Shared/other")
+
+        assertEquals(emptyList<String>(), controllers(other))
+    }
+
+    fun `test the templatePath getter is not an override`() {
+        controller("Shared", members = """
+            public function index() { ${'$'}path = ${'$'}this->viewBuilder()->templatePath(); }
+        """.trimIndent())
+        template("Shared/index", "echo \$this->render('other');")
+        val other = template("Shared/other")
+
+        assertEquals(listOf("\\App\\Controller\\SharedController"), controllers(other))
+    }
+
     fun `test a relative render in an element carries no controller`() {
         controller("Shared", members = "public function index() {}")
         template("Shared/index", "echo \$this->element('box');")

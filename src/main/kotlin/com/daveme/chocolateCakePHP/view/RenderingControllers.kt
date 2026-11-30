@@ -70,7 +70,8 @@ object RenderingControllers {
     private fun overridesTemplatePath(phpClass: PhpClass): Boolean =
         phpClass.findOwnFieldByName("viewPath", false) != null ||
             PsiTreeUtil.findChildrenOfType(phpClass, MethodReference::class.java).any {
-                it.name.equals("setTemplatePath", ignoreCase = true)
+                it.name.equals("setTemplatePath", ignoreCase = true) ||
+                    (it.name.equals("templatePath", ignoreCase = true) && it.parameters.isNotEmpty())
             } ||
             PsiTreeUtil.findChildrenOfType(phpClass, FieldReference::class.java).any {
                 it.name == "viewPath" && (it.parent as? AssignmentExpression)?.variable == it

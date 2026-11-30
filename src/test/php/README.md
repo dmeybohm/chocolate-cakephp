@@ -152,6 +152,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
 | A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
 | When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5: `setTemplatePath()`. 2: `$this->viewPath` |
+| CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`
 

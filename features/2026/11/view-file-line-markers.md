@@ -510,5 +510,8 @@ the change.
 
 Not handled, from reading the code: a calling file in the app's override directory or under a
 data view subdirectory such as `json/` is indexed under a different directory from its template
-key, so its relative names are not recognized and keep the old behaviour. CakePHP 3's older
-`viewBuilder()->templatePath('X')` setter is not counted as an override.
+key, so its relative names are not recognized and keep the old behaviour.
+
+CakePHP 3's older `viewBuilder()->templatePath('X')` setter now counts as an override too, when it
+is given an argument. `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` pins it on
+3.10, where it still works behind a deprecation warning.
