@@ -547,3 +547,26 @@ multi-target assertions.
 
 Tests: the six new `ElementGotoDeclarationTest` cases and `ViewCallResolutionTest`, on cake5
 only. The other versions come with step 7.
+
+### Session #11
+
+Step 4 on cake5.
+
+- `viewFileGutterMarker` (`controller/ViewFileGutterMarker.kt`) is the gutter builder taken out of
+  `ControllerMethodLineMarker`, in its own commit, and both markers use it.
+- `ViewFileLineMarker` is registered beside the controller marker. It checks the PSI shape first
+  (the `$this` leaf of an `element()` or `render()` call) and only then the file, so most
+  elements cost nothing. A controller's `render()` gets no second marker, since
+  `viewCallResolution` returns null outside view files.
+- `createViewActionPopupFromAllViewPaths` did not need to change. It already lists every
+  `otherViewPaths` entry, and only collapses entries with the same label. The marker puts each
+  name's create paths in it, the first as the default. When one name can be created in more than
+  one place it labels them with their full paths, so none collapse. Otherwise the label is the
+  path under the templates directory, such as `element/sidebar.php`.
+- A ternary or `match` gives one marker: the targets of every branch, and the create paths of
+  each branch in order.
+- A call with no create path at all gets no marker. That is a prefixed name whose plugin has no
+  directory to create in.
+
+`ViewFileLineMarkerTest` covers the cases listed under step 7, plus a non-literal name and a
+controller `render()`. All the existing tests that compute line markers still pass.
