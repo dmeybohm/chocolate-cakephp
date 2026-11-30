@@ -13,6 +13,13 @@
 - Type, complete and navigate entity virtual fields from their `_get` and `_set` accessors, and the properties an entity gets from its table's associations, on CakePHP 3 to 5, and stop the magic property warning on them
 - Complete and navigate the `controller`, `action`, `plugin` and `prefix` keys of route target arrays in `connect()`, the HTTP verb methods, `redirect()` and `resources()` on a route builder, following the enclosing `scope()`, `prefix()` and `plugin()` closures, and in `Router::url()`, `$this->Html->link()`, `$this->Form->postLink()`, `$this->Form->create()`'s `url` option, `$this->Url->build()` and `$this->redirect()`, following the enclosing controller or the template's rendering controllers, on CakePHP 3 to 5
 - Add a CakePHP version setting, used when composer.json does not give one, and show the detected version in the settings dialog
+- Support view cells on CakePHP 3 to 5: complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and their templates, and complete and type-infer the cell's view variables in its templates
+- Resolve components, tables, helpers and associations from the code that configures them, such as `loadComponent()`, `$helpers` and `belongsTo()`, and CakePHP 2's `$components`, `$uses`, `$helpers` and association properties, including `className` aliases, for types, completion and navigation
+- Complete and navigate association paths in `contain()`, `matching()`, `notMatching()`, `innerJoinWith()` and `leftJoinWith()`, following the associations each table configures
+- Navigate between layouts and the controllers and templates that name them, with "Go to related" and the cake icon in the editor toolbar
+- Add a cake icon to stylesheets, scripts and images under a webroot, and a "Go to related" entry, for going to the `css()`, `script()` and `image()` calls that include them
+- Complete the keys of route target arrays, including special keys such as `_name`, `_ext`, `?` and `#`
+- Complete and navigate route targets on CakePHP 2, with a routing prefixes setting that shows the prefixes detected from the app's configuration
 
 ### Changed
 - Keep the view variables and related items of app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app, and support templates in the app's plugin override directory
@@ -20,11 +27,14 @@
 - A table locator alias without a plugin prefix now navigates only to the app's table, as CakePHP loads it, and completion inserts the `Plugin.Table` alias for plugin tables
 - Add a composer.json setting, defaulting to `composer.json`, naming the file CakePHP is detected from. Plugin and theme paths are relative to the directory containing it, so a copy of a configured plugin elsewhere in the project, such as in another package's `vendor` directory, is no longer taken for it. If your app is in a subdirectory of the project and you entered plugin paths relative to that subdirectory, point the setting at its composer.json
 - One "Auto-detect CakePHP from composer.json" checkbox, beside the composer.json setting, replaces the separate CakePHP 2 and CakePHP 3+ auto-detect checkboxes. It takes the CakePHP 3+ checkbox's saved value, so a project that had only CakePHP 2 auto-detection turned off detects CakePHP 2 again; use force enable or turn auto-detection off
+- Auto-detection reads the `cakephp/cakephp` version constraint in composer.json, so an app requiring CakePHP 2 through composer is detected as CakePHP 2 instead of CakePHP 3+
 
 ### Fixed
 - Label an implicitly rendered controller action with its method name in "Go to related" from a template
 - Link and navigate to the underscored template CakePHP renders for a camelCase name in `render()`, `setTemplate()`, `$this->view` and a cell's `render()`, and for a camelCase action on CakePHP 2, while keeping names with a slash as written
 - Navigate from the templates, layouts and elements of a configured CakePHP 2 plugin outside the app directory, such as one under `plugins/` or loaded from an explicit path, and complete its view variables and helpers
+- Stop CakePHP's own `__get()` return type from diluting the type and completions of components, tables, models and helpers
+- Fix element references and CakePHP 2 controllers being missed depending on which directories existed when a file was indexed
 
 ## [1.1.0] - 2026-04-09
 

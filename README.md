@@ -13,7 +13,7 @@ The plugin understands CakePHP's conventions and provides navigation between MVC
 - **MVC Navigation**: Navigate between controllers, views, models, components, and helpers using keyboard shortcuts or gutter icons
 - **Code Completion**: Context-aware completion for CakePHP-specific methods, properties, and conventions
 - **View Variable Type Resolution**: Resolves and provides type hints for variables passed from controllers to views
-- **Framework Version Support**: Supports CakePHP 5, 4, 3, and 2 (CakePHP 2 disabled by default)
+- **Framework Version Support**: Supports CakePHP 5, 4, 3, and 2, detected from the `cakephp/cakephp` version in `composer.json`
 
 ### Supported Features
 
@@ -24,6 +24,8 @@ The plugin understands CakePHP's conventions and provides navigation between MVC
 - Navigate back from views to controllers using `Ctrl+Alt+Shift+Home`
 (Windows/Linux) or `Ctrl+Cmd+Shift+Up` (Mac)
 - Autocompletion for variables set in controllers when working in view files
+- View cells (CakePHP 3+): complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and their templates, and complete the cell's variables in its templates
+- Navigate between layouts and the controllers and templates that name them
 
 #### Model & Database Layer
 - Navigate to and autocomplete custom finder methods in models
@@ -34,13 +36,24 @@ The plugin understands CakePHP's conventions and provides navigation between MVC
 - Component suggestions in controllers
 - Complete and navigate to view helpers in views and other helpers
 - Support for helper-to-helper references and completion
+- Components, tables, helpers and associations are resolved from the code that configures them, such as `loadComponent()`, `$helpers` and `belongsTo()`, including `className` aliases
 
 #### Additional Navigation
 - Navigate to element files from `$this->element()` calls
 - Jump to template files from render calls
 - Navigate to CSS/JS files from asset method calls
+- Navigate from a stylesheet, script or image under a webroot to the `css()`, `script()` and `image()` calls that include it, with the cake icon in the editor toolbar
 - Support for CakePHP plugins with configurable paths
 - Navigate between themed views and base views
+
+#### Routing
+- Complete the keys of route target arrays, and complete and navigate their `controller`, `action`, `plugin` and `prefix` values, in route builder calls such as `connect()` and in URL-building calls such as `Router::url()`, `$this->Html->link()` and `$this->redirect()`
+
+#### Go to Related Symbol
+The IDE's built-in **Navigate** → **Related Symbol** action (`Ctrl+Alt+Home` on Windows/Linux, `Ctrl+Cmd+Up` on Mac, the plugin's own shortcut without `Shift`) lists everything related to the current file in one popup:
+- From a template or layout, the controllers and views that render it
+- From an element, the views, layouts and other elements that include it
+- From an asset file, the views, elements and layouts that include it
 
 ### Configuration
 
@@ -93,6 +106,9 @@ Marketplace](https://plugins.jetbrains.com/plugin/10006-chocolate-cakephp)
 |                             | Ctrl+click gutter when view exists  | Cmd+Click gutter icon when view exists |
 | Navigate to element         | Ctrl+B on element name              | Cmd+B on element name                  |
 |                             | Ctrl+click on element name          | Cmd+Click on element name              |
+| Navigate Asset → Users      | Click floating cake icon in toolbar | Click floating cake icon in toolbar    |
+|                             | `Ctrl+Alt+Shift+Home`               | `Ctrl+Cmd+Shift+Up`                    |
+| Go to Related Symbol        | `Ctrl+Alt+Home`                     | `Ctrl+Cmd+Up`                          |
 
 ## Screenshots
 
@@ -113,7 +129,7 @@ Marketplace](https://plugins.jetbrains.com/plugin/10006-chocolate-cakephp)
 | 1.0.0          | 5.x, 4.x, 3.x, 2.x* | 2024.2.6+        | 2024.2.6+ (Ultimate) |
 | 0.9.x          | 5.x, 4.x, 3.x, 2.x* | 2022.1+          | 2022.1+ (Ultimate)   |
 
-*CakePHP 2 support is disabled by default but can be enabled in settings
+*CakePHP 2 is detected from the `cakephp/cakephp` version in `composer.json`. For CakePHP 2 apps that do not install CakePHP through composer, enable it in settings
 
 ## Contributing
 
