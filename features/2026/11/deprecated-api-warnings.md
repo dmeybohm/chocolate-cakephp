@@ -99,8 +99,8 @@ that is always there.
    sites. Confirm `sign`'s output before choosing.
 5. **Make new deprecations fail the release build**: set `failureLevel` on `pluginVerification` so
    `verifyPlugin` fails on deprecated, scheduled-for-removal and internal API usages as well as
-   compatibility problems. It stays out of CI and keeps the single 2023.2 target, because the
-   verifier is slow; `scripts/build-release.sh` already runs it and gets a `--skip-verify` option.
+   compatibility problems. It stays out of CI, because the verifier is slow, and checks the
+   2023.2 baseline plus a current PhpStorm; `scripts/build-release.sh` already runs it and gets a `--skip-verify` option.
 
 Separate, optional follow-ups, each its own change so they do not get mixed into the API fixes:
 
@@ -110,16 +110,16 @@ Separate, optional follow-ups, each its own change so they do not get mixed into
 ## Decisions
 
 - `verifyPlugin` fails on any deprecated usage, not only scheduled-for-removal ones.
-- No verifier job in CI and no additional IDE targets: it takes too long. It runs from the release
-  script, with `--skip-verify` to bypass it.
+- No verifier job in CI: it takes too long. It runs from the release script, with `--skip-verify`
+  to bypass it.
+- The verifier also targets PhpStorm 2026.2, so APIs deprecated after the 2023.2 baseline are
+  caught at release time.
 - The unused-parameter cleanup is on this branch. The Gradle plugin version is left alone.
 
 ## Known gap
 
-The verifier only checks against 2023.2, so an API deprecated after that (as `ReadAction.compute`
-was) is still invisible to both the compiler and `verifyPlugin`. Finding those needs a run against
-a current IDE, as in the investigation above: temporarily add `local("<PhpStorm install path>")`
-to `pluginVerification.ides` and run `./gradlew verifyPlugin`.
+The current-IDE verifier target is a pinned version (`PhpStorm 2026.2` in `build.gradle.kts`).
+It has to be bumped as new PhpStorm releases come out, or deprecations newer than it go unseen.
 
 ## Implementation Progress
 
@@ -140,4 +140,5 @@ to `pluginVerification.ides` and run `./gradlew verifyPlugin`.
 - Targeted tests run: contain completion, route targets, entity virtual/association fields,
   helpers, configured members, cell render, view variables, AST parsing, view file index. The
   full suite has not been run.
-- Not re-run against PhpStorm 2026.2 after the fixes.
+- PhpStorm 2026.2 added as a verifier target after PR review. `verifyPlugin` reports the plugin
+  compatible with no deprecated or internal usages against it.
