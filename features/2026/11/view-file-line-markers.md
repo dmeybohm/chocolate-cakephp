@@ -256,14 +256,66 @@ directory in a layout, the calling file's directory in a template (which is what
 view file is already keyed by), and the templates root for a leading `/`. A `Plugin.` prefix is
 kept as the reference's plugin, as for the other calls.
 
-`RenderingControllers` then needs no change of its own: a parent is reached from its child by an
-unprefixed name, so the child joins the walk's pending files like an including view does.
+A parent is reached from its child by an unprefixed name, so in `RenderingControllers` the child
+joins the walk's pending files like an including view does.
 
-This is visible outside the markers, since everything reading the index sees the new references:
-a parent template lists the views extending it under Related Symbol and the toggle action, and
-helper lookup in a parent finds the controllers of its children. Both are what the framework
-does. The tests are an app parent extended by a plugin controller's template getting that
-plugin's roots, and the parent's related items.
+#### The key is the calling file's directory, and the walk checks it
+
+An indexer sees one file at a time, so it cannot key a directory-relative name by the rendering
+controller's directory, which is where the framework looks
+(`testExtendFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`, and the same
+for `render()`). In those tests `Shared/extending` extends `parent`, `NestingController` renders
+it, and the parent reached is `Nesting/parent`; `Shared/parent` is never used. Keyed by the
+calling file's directory, the index entry points at `Shared/parent`. Left alone that is two
+errors: a link to a file the call does not reach, and no link to the one it does.
+
+The first is removed, the second is a stated limit:
+
+- **No wrong link.** `ViewReferenceData` records whether a name was directory-relative, meaning
+  a `render()` or `extend()` name in a template with no leading `/`. In `RenderingControllers` a
+  hop made by such a name carries only the controllers and cells whose own template directory is
+  the directory of the calling file, checked where the walk reaches the class, beside the
+  existing check on pending plugins. `NestingController`, whose directory is `Nesting`, is
+  therefore not a rendering controller of `Shared/parent`. Elements, layouts and leading-slash
+  names are not directory-relative and are unaffected.
+- **A missing link, on purpose.** `Nesting/parent` does not learn that `Shared/extending`
+  extends it. Finding that would need the index keyed by bare name and every candidate child's
+  controllers resolved in turn. The pattern it serves is a shared template with a different
+  parent per controller, which is rare enough to wait for a report.
+- **A controller that calls `setTemplatePath()`** renders from another directory than its own,
+  so its relative hops are dropped as well. Incomplete in the same direction.
+
+The outcome is that a link through a directory-relative name is either right or absent. This
+matches the forward direction, where the marker and goto declaration use the calling file's
+directory ("The controller's directory is not the file's directory"), so a file and the files
+it names still agree in both directions.
+
+The same check applies to `render()` in a view file, which is already indexed by the calling
+file's directory and has the same wrong link today. That is a change to existing behaviour,
+pinned by `testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`.
+
+#### What else reads the index
+
+Everything reading the index sees the new references, and the limit with them:
+
+| Reader | With `extend()` indexed | For a relative name rendered from another directory |
+|---|---|---|
+| `RenderingControllers`, so the roots in step 2 and helper lookup | A parent has the controllers of the children extending it | The same-directory decoy gets no controllers from that child. The real parent does not get them either, and falls back to its own plugin for roots |
+| Related Symbol and the toggle action on a parent (`directReferencesTo`) | Lists the views extending it | The decoy lists the child, since one hop has no controller to check against. The real parent does not |
+
+The Related Symbol row is left as it is: the entry is the call site in the child, which is where
+a reader would go to see why the two files are connected, and filtering it would mean running
+the controller walk for every listed reference.
+
+Tests, each on cake5 first:
+
+- an app parent extended by a plugin controller's template gets that plugin's roots;
+- a parent's related items list the views extending it;
+- `Shared/parent` has no rendering controllers when only `NestingController` renders
+  `Shared/extending`, for `extend()` and for `render()`;
+- `Nesting/parent` does not list `NestingController` through `Shared/extending`, with a comment
+  naming it as the limit, so a later fix has a test to turn around;
+- a template extended from its own controller's directory keeps its controllers.
 
 ### 3. `ViewFileLineMarker` (`view/ViewFileLineMarker.kt`)
 
@@ -400,3 +452,19 @@ Two more points from the second review, both confirmed.
    `render()` as it already was for `extend()`.
 
 All four pass on CakePHP 2, 3, 4 and 5, and the whole assumption suite passes on each.
+
+### Session #5
+
+One point from the third review, confirmed: keying an unslashed `extend()` by the calling file's
+directory connects `Shared/extending` to the decoy `Shared/parent` and misses `Nesting/parent`,
+which the existing assumption tests show is the file reached. The index cannot do better, since
+an indexer sees one file and the directory belongs to the request.
+
+Of the reviewer's two options the plan takes the second, limiting and testing the effects, with
+one addition that removes the wrong half: the controller walk drops a directory-relative hop
+unless the controller's directory is the calling file's. See "The key is the calling file's
+directory, and the walk checks it" under step 2a. No new assumption tests were needed; the two
+`...OutsideControllerDirectory...` tests already pin the framework's side.
+
+`render()` in a view file has had the same wrong link since it was first indexed, and gets the
+same check.
