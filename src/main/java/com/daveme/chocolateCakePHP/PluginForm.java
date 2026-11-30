@@ -9,10 +9,7 @@ import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.ToolbarDecorator;
 import com.intellij.ui.table.TableView;
-import com.intellij.util.indexing.FileBasedIndex;
 import com.intellij.util.ui.ElementProducer;
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexServiceKt;
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexServiceKt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
@@ -236,15 +233,9 @@ public class PluginForm implements SearchableConfigurable {
 
             if (!oldPluginConfigs.equals(newPluginConfigs) ||
                 !oldThemeConfigs.equals(newThemeConfigs)) {
-                requestIndexRebuild();
+                AllIndexesKt.requestAllIndexesRebuild();
             }
         }
-    }
-
-    private void requestIndexRebuild() {
-        FileBasedIndex fileIndex = FileBasedIndex.getInstance();
-        fileIndex.requestRebuild(ViewFileIndexServiceKt.getVIEW_FILE_INDEX_KEY());
-        fileIndex.requestRebuild(ViewVariableIndexServiceKt.getVIEW_VARIABLE_INDEX_KEY());
     }
 
 }
