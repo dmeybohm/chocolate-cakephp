@@ -127,6 +127,10 @@ Relied on by element navigation and element related usages.
 | An unprefixed element in a plugin template rendered by an app controller is the app's | `testElementInPrefixedTemplateResolvesInControllerPlugin` | Same |
 | An unprefixed element in another plugin's template is the controller plugin's | `testElementInOtherPluginTemplateResolvesInControllerPlugin` | Same |
 | A camelCase element name is not underscored: `camelElement` is `camelElement` | `testCamelCaseElementNameIsNotUnderscored` | Same |
+| The app's override directory wins over the plugin's own element | `testAppOverrideWinsOverPluginElement` | Same |
+| The app's override directory wins for a `Plugin.name` element | `testAppOverrideWinsForPrefixedElement` | Same |
+| A theme's element shadows the app's element of the same name | `testThemeElementShadowsAppElement` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name/Elements` |
+| An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
 
 ### `ViewToViewResolutionTest`
 
@@ -152,6 +156,16 @@ Relied on by view file line markers, and by navigation from `render()` and `exte
 | A camelCase name passed to `extend()` from an element is not underscored: `camelParent` is `camelParent` | `testCamelCaseExtendNameFromElementIsNotUnderscored` | Same |
 | An `extend()` from a layout finds a layout, not a template of the same name | `testExtendFromLayoutResolvesInLayoutDirectory` | Same |
 | A camelCase name passed to `extend()` from a layout is not underscored: `camelParent` is `camelParent` | `testCamelCaseExtendNameFromLayoutIsNotUnderscored` | Same |
+| A `render()` from a plugin controller's template finds the plugin's template | `testRenderFromPluginTemplateFindsPluginTemplate` | Same |
+| A `render()` from a plugin controller's template falls back to the app's template | `testRenderFromPluginTemplateFallsBackToAppTemplate` | Same |
+| An unprefixed `render()` in an app template rendered by a plugin controller finds the plugin's template | `testRenderFromFallbackTemplateResolvesInControllerPlugin` | Same |
+| An unprefixed `render()` in a plugin template rendered by an app controller finds the app's template, not the plugin's | `testRenderFromPrefixedPluginTemplateResolvesInApp` | Same |
+| An `extend()` from a plugin controller's template finds the plugin's template | `testExtendFromPluginTemplateFindsPluginTemplate` | Same |
+| An `extend()` from a plugin controller's template falls back to the app's template | `testExtendFromPluginTemplateFallsBackToAppTemplate` | Same |
+| An unprefixed `extend()` in an app template rendered by a plugin controller finds the plugin's template | `testExtendFromFallbackTemplateResolvesInControllerPlugin` | Same |
+| An unprefixed `extend()` in a plugin template rendered by an app controller finds the app's template, not the plugin's | `testExtendFromPrefixedPluginTemplateResolvesInApp` | Same |
+| Under a theme, a `render()` from a template finds the theme's template ahead of the app's | `testRenderFromTemplateFindsThemeTemplate` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| Under a theme, an `extend()` from a template finds the theme's template ahead of the app's | `testExtendFromTemplateFindsThemeTemplate` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name` |
 
 ### `AssetUrlTest`
 

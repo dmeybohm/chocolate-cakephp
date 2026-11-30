@@ -103,7 +103,15 @@ catalogue in `src/test/php/README.md`). The rules are the same on all four versi
   another plugin's template resolves it in the controller's plugin
   (`testElementInOtherPluginTemplateResolvesInControllerPlugin`), and an app template a plugin
   controller falls back to resolves it in that plugin
-  (`testElementInFallbackTemplateResolvesInControllerPlugin`).
+  (`testElementInFallbackTemplateResolvesInControllerPlugin`). `render()` and `extend()` from a
+  view file follow the same rule, pinned by the `...FromPluginTemplate...`,
+  `...FromFallbackTemplate...` and `...FromPrefixedPluginTemplate...` rows of
+  `ViewToViewResolutionTest`.
+- **The app's override directory** for a plugin wins over the plugin's own file, for elements as
+  for templates (`testAppOverrideWinsOverPluginElement`, `testAppOverrideWinsForPrefixedElement`).
+- **A theme's file** shadows the app's of the same name, for elements and for names passed to
+  `render()` and `extend()` (`testThemeElementShadowsAppElement`,
+  `testRenderFromTemplateFindsThemeTemplate`, `testExtendFromTemplateFindsThemeTemplate`).
 
 ### The controller's directory is not the file's directory
 
@@ -146,6 +154,9 @@ The roots a name searches are then built explicitly instead of taken from `allPa
 - The app's roots come from the app's own source directory, not from the directory above the
   calling file, so a plugin's view file reaches the app's fallback.
 - Themes stay in, because which theme is active is decided at runtime, as for assets.
+- Every row of the table is pinned by an assumption test, listed under "How CakePHP resolves the
+  names". The order within a row is the framework's, but navigation offers every existing file
+  as a target and does not pick the winner.
 - The `Plugin.name` fallback to the app is the framework's (`testPrefixedElementFallsBackToAppElement`),
   and the existing prefixed lookup, which stops at the plugin, gains it.
 
@@ -327,3 +338,19 @@ Three points from a review of the log, each checked before changing the plan.
    `testExtendNameWithLeadingSlashFromLayoutIsATemplate`, pass on all four versions with decoys at
    `element/Common/parent` and `layout/Common/parent`: the name is a template from the root. Step
    2 now lists its rules in order, with this one ahead of the kind of the calling file.
+
+### Session #3
+
+The corrections to existing element navigation go ahead, on the condition that every rule the new
+roots rely on is pinned by an assumption test. Fourteen more were needed, and all pass on CakePHP
+2, 3, 4 and 5 with no version differences beyond where a theme lives.
+
+- `ElementResolutionTest`: the app's override directory wins over a plugin's own element, also
+  for a `Plugin.name` element; a theme's element shadows the app's, and an element the theme
+  lacks is the app's.
+- `ViewToViewResolutionTest`: `render()` and `extend()` from a view file under a plugin
+  controller find the plugin's template and fall back to the app's; in an app template a plugin
+  controller falls back to, they resolve in the plugin; in a plugin's template an app controller
+  renders, they resolve in the app; and under a theme they find the theme's template.
+
+Nothing in the plan changed as a result. Step 2 is next.

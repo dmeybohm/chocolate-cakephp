@@ -1,0 +1,1 @@
+<?php $this->extend('themed_parent') ?>child

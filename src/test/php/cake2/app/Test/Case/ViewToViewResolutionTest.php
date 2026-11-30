@@ -84,4 +84,43 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:Common/parent[inner(body)]', $this->renderedBy('/nesting/extendlayoutroot'));
 	}
 
+	public function testRenderFromPluginTemplateFindsPluginTemplate() {
+		$this->assertSame('plugin:Things/nested_target', $this->renderedBy('/probe/things/nestedrender'));
+	}
+
+	public function testRenderFromPluginTemplateFallsBackToAppTemplate() {
+		$this->assertSame('app:Things/nested_app_only', $this->renderedBy('/probe/things/nestedrenderapp'));
+	}
+
+	public function testRenderFromFallbackTemplateResolvesInControllerPlugin() {
+		$this->assertSame('plugin:Things/nested_target', $this->renderedBy('/probe/things/nestedfallback'));
+	}
+
+	public function testRenderFromPrefixedPluginTemplateResolvesInApp() {
+		$this->assertSame('app:Nesting/nested_target', $this->renderedBy('/nesting/prefixedrender'));
+	}
+
+	public function testExtendFromPluginTemplateFindsPluginTemplate() {
+		$this->assertSame('plugin:Things/nested_parent[child]', $this->renderedBy('/probe/things/nestedextend'));
+	}
+
+	public function testExtendFromPluginTemplateFallsBackToAppTemplate() {
+		$this->assertSame('app:Things/nested_app_parent[child]', $this->renderedBy('/probe/things/nestedextendapp'));
+	}
+
+	public function testExtendFromFallbackTemplateResolvesInControllerPlugin() {
+		$this->assertSame('plugin:Things/nested_parent[child]', $this->renderedBy('/probe/things/nestedextendfallback'));
+	}
+
+	public function testExtendFromPrefixedPluginTemplateResolvesInApp() {
+		$this->assertSame('app:Nesting/nested_parent[child]', $this->renderedBy('/nesting/prefixedextend'));
+	}
+
+	public function testRenderFromTemplateFindsThemeTemplate() {
+		$this->assertSame('theme:Nesting/themed_target', $this->renderedBy('/nesting/themedrender'));
+	}
+
+	public function testExtendFromTemplateFindsThemeTemplate() {
+		$this->assertSame('theme:Nesting/themed_parent[child]', $this->renderedBy('/nesting/themedextend'));
+	}
 }

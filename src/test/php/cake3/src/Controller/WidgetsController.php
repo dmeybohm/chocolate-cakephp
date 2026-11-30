@@ -110,4 +110,18 @@ class WidgetsController extends AppController
     public function cellrendercamel()
     {
     }
+
+    public function prefixedoverrideelement()
+    {
+    }
+
+    public function themedelement()
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
+
+    public function themedappelement()
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
 }

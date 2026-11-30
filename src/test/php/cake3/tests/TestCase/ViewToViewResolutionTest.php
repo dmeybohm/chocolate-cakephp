@@ -127,4 +127,64 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/extendlayoutroot');
         $this->assertResponseEquals('app:Common/parent[inner(body)]');
     }
+
+    public function testRenderFromPluginTemplateFindsPluginTemplate()
+    {
+        $this->get('/probe/things/nestedrender');
+        $this->assertResponseEquals('plugin:Things/nested_target');
+    }
+
+    public function testRenderFromPluginTemplateFallsBackToAppTemplate()
+    {
+        $this->get('/probe/things/nestedrenderapp');
+        $this->assertResponseEquals('app:Things/nested_app_only');
+    }
+
+    public function testRenderFromFallbackTemplateResolvesInControllerPlugin()
+    {
+        $this->get('/probe/things/nestedfallback');
+        $this->assertResponseEquals('plugin:Things/nested_target');
+    }
+
+    public function testRenderFromPrefixedPluginTemplateResolvesInApp()
+    {
+        $this->get('/nesting/prefixedrender');
+        $this->assertResponseEquals('app:Nesting/nested_target');
+    }
+
+    public function testExtendFromPluginTemplateFindsPluginTemplate()
+    {
+        $this->get('/probe/things/nestedextend');
+        $this->assertResponseEquals('plugin:Things/nested_parent[child]');
+    }
+
+    public function testExtendFromPluginTemplateFallsBackToAppTemplate()
+    {
+        $this->get('/probe/things/nestedextendapp');
+        $this->assertResponseEquals('app:Things/nested_app_parent[child]');
+    }
+
+    public function testExtendFromFallbackTemplateResolvesInControllerPlugin()
+    {
+        $this->get('/probe/things/nestedextendfallback');
+        $this->assertResponseEquals('plugin:Things/nested_parent[child]');
+    }
+
+    public function testExtendFromPrefixedPluginTemplateResolvesInApp()
+    {
+        $this->get('/nesting/prefixedextend');
+        $this->assertResponseEquals('app:Nesting/nested_parent[child]');
+    }
+
+    public function testRenderFromTemplateFindsThemeTemplate()
+    {
+        $this->get('/nesting/themedrender');
+        $this->assertResponseEquals('plugin:Nesting/themed_target');
+    }
+
+    public function testExtendFromTemplateFindsThemeTemplate()
+    {
+        $this->get('/nesting/themedextend');
+        $this->assertResponseEquals('plugin:Nesting/themed_parent[child]');
+    }
 }

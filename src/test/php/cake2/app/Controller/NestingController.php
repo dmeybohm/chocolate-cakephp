@@ -71,4 +71,19 @@ class NestingController extends AppController {
 		$this->render('extendlayout');
 	}
 
+	public function prefixedrender() {
+		$this->render('Probe.prefixed_rendering');
+	}
+
+	public function prefixedextend() {
+		$this->render('Probe.prefixed_extending');
+	}
+
+	public function themedrender() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedextend() {
+		$this->theme = 'Skin';
+	}
 }

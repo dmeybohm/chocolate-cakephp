@@ -1,0 +1,1 @@
+plugin:Nesting/themed_parent[<?= $this->fetch('content') ?>]

@@ -62,4 +62,15 @@ class WidgetsController extends AppController {
 	public function viewproperty() {
 		$this->view = 'viewAll';
 	}
+
+	public function prefixedoverrideelement() {
+	}
+
+	public function themedelement() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedappelement() {
+		$this->theme = 'Skin';
+	}
 }
