@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.entity
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.keyChar
 import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
@@ -15,8 +16,8 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeSignatureKey
 object EntityVirtualFieldTypes {
 
     private val CLASS_RECEIVER_KEYS = setOf(
-        PhpTypeSignatureKey.CLASS.key,
-        PhpTypeSignatureKey.POLYMORPHIC_CLASS.key,
+        PhpTypeSignatureKey.CLASS.keyChar,
+        PhpTypeSignatureKey.POLYMORPHIC_CLASS.keyChar,
     )
 
     private val NON_ENTITY_SUFFIXES = listOf(
@@ -24,7 +25,7 @@ object EntityVirtualFieldTypes {
     )
 
     // An empty type would leave the field to native resolution, so this completes to nothing instead:
-    private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.key}"
+    private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.keyChar}"
 
     private val FIELD_NAME = Regex("[a-z_][A-Za-z0-9_]*")
 
