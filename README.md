@@ -22,7 +22,8 @@ The plugin understands CakePHP's conventions and provides navigation between MVC
 - Support for multiple view formats (PHP, JSON, XML) with configurable data view types
 - Navigate from controller actions to their corresponding views
 - Navigate back from views to controllers using `Ctrl+Alt+Shift+Home`
-(Windows/Linux) or `Ctrl+Cmd+Shift+Up` (Mac)
+(Windows/Linux) or `Ctrl+Cmd+Shift+Up` (Mac), or with the IDE's built-in
+Related Symbol shortcut, `Ctrl+Alt+Home` (Windows/Linux) or `Ctrl+Cmd+Up` (Mac)
 - Autocompletion for variables set in controllers when working in view files
 - View cells (CakePHP 3+): complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and their templates, and complete the cell's variables in its templates
 - Navigate between layouts and the controllers and templates that name them
