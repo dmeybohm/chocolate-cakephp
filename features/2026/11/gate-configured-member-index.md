@@ -75,3 +75,17 @@ Gated `AssetUsageIndex` too. With every index gated, the session 2 names changed
 "All": `AllIndexes.kt`, `requestAllIndexesRebuild()`, `AllIndexesStartupActivity` and
 `AllIndexesRebuildTest`. `ConfigForm`, `PluginForm` and `DataViewsForm` lost their own
 `requestIndexRebuild()` and call `requestAllIndexesRebuild()`.
+
+### Session #4
+
+CI failed 15 CakePHP 2 tests in `ConfiguredAssociationTest`, `ConfiguredControllerTest` and
+`ConfiguredMemberResolutionTest`. They read what the framework's own `Controller` declares
+(`$uses`, `$components`), and the framework source is a library `RealCakeVendorProjectDescriptor`
+attaches when the light project is created. That is before any test loads its settings, so the
+library was indexed with the plugin off and the guard left it without entries. The descriptor
+now force-enables the plugin for its CakePHP version before attaching the library. Requesting a
+rebuild from the test setup was tried first and dropped: the rebuild is asynchronous, so the first
+test of each project met `REQUIRES_REBUILD`, and it added over half a minute per project.
+
+A project that turns the plugin on after its files were indexed is the case the rebuild on
+becoming enabled is for; the tests just never went through it.
