@@ -42,6 +42,7 @@ Related Symbol shortcut, `Ctrl+Alt+Home` (Windows/Linux) or `Ctrl+Cmd+Up` (Mac)
 #### Additional Navigation
 - Navigate to element files from `$this->element()` calls
 - Jump to template files from render calls
+- Go to or create the element or template a view file names in `$this->element()` or `$this->render()`, using the gutter icon
 - Navigate to CSS/JS files from asset method calls
 - Navigate from a stylesheet, script or image under a webroot to the `css()`, `script()` and `image()` calls that include it, with the cake icon in the editor toolbar
 - Support for CakePHP plugins with configurable paths

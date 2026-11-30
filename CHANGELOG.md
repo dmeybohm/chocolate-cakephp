@@ -20,6 +20,7 @@
 - Add a cake icon to stylesheets, scripts and images under a webroot, and a "Go to related" entry, for going to the `css()`, `script()` and `image()` calls that include them
 - Complete the keys of route target arrays, including special keys such as `_name`, `_ext`, `?` and `#`
 - Complete and navigate route targets on CakePHP 2, with a routing prefixes setting that shows the prefixes detected from the app's configuration
+- Add gutter icons to `$this->element()` and `$this->render()` calls in templates, elements and layouts, for going to the file or creating it when it is missing, and Ctrl+B on `render()` in view files
 
 ### Changed
 - Keep the view variables and related items of app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app, and support templates in the app's plugin override directory
@@ -35,6 +36,7 @@
 - Navigate from the templates, layouts and elements of a configured CakePHP 2 plugin outside the app directory, such as one under `plugins/` or loaded from an explicit path, and complete its view variables and helpers
 - Stop CakePHP's own `__get()` return type from diluting the type and completions of components, tables, models and helpers
 - Fix element references and CakePHP 2 controllers being missed depending on which directories existed when a file was indexed
+- An element named without a plugin prefix now navigates to the element of the plugin rendering the view, or the app's, as CakePHP resolves it, instead of to every plugin's element of that name, and a plugin's views now reach the app's elements
 
 ## [1.1.0] - 2026-04-09
 
