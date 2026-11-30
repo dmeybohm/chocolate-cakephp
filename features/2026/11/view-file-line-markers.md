@@ -51,6 +51,9 @@ The pieces that can be reused as they are:
   in a controller.
 - When no file matches, the icon is the plus, and clicking it opens the create popup with the
   default path first and "Create Custom View File" after it.
+- An unprefixed name in a plugin's view file can be created in more than one place, and the
+  plugin does not pick one silently. The create popup asks, with one entry per place. See
+  "Creating an unprefixed name from a plugin's view file" below.
 - A name inside a ternary or `match` gives one marker for the call, listing every branch's files,
   as a controller's `render()` does.
 - A call whose name is not a literal gets no marker.
@@ -96,6 +99,31 @@ The alternative is asking `RenderingControllers` which controllers render the fi
 one's directory. That is exact for a shared template, but it is an index read per marker and makes
 the create path ambiguous, so it is left out unless the simple rule proves wrong in practice.
 
+### Creating an unprefixed name from a plugin's view file
+
+For an unprefixed name the framework looks in the rendering controller's plugin first and then in
+the app (`testPluginTemplatePrefersPluginElement`, `testPluginTemplateFallsBackToAppElement`), so a
+missing `element('sidebar')` in a plugin's template could rightly be created in either. Which one
+is meant is the user's decision: the plugin's own file, or a shared one in the app.
+
+The create popup therefore lists each place as its own entry, with the path spelled out so the
+entries can be told apart:
+
+- the plugin's own templates directory, listed first;
+- the app's templates directory;
+- "Create Custom View File", as now, with the plugin's path filled in.
+
+The app's override directory for the plugin (`templates/plugin/Name/...`) is not offered. It is
+for overriding a file the plugin already has, and remains reachable through the custom entry.
+
+The prompt appears only when there is a choice. A view file in the app has one place for an
+unprefixed name, since an app template does not reach a plugin unprefixed
+(`testAppTemplateDoesNotReachPluginElementUnprefixed`), and a `Plugin.name` prefix names its
+plugin, so both keep a single default entry.
+
+This applies to `element()`, `render()` and `extend()` alike. The existing controller markers are
+left as they are; a plugin controller's markers could adopt the same prompt later.
+
 ## Scope
 
 CakePHP 5 first, then 4, 3 and 2.
@@ -139,6 +167,11 @@ controller markers do, and builds the marker from the step 2 resolution with
 `ControllerMethodLineMarker.relatedItemLineMarkerInfo` (cake icon with targets, or plus with
 none) is extracted to a shared function rather than copied.
 
+`createViewActionPopupFromAllViewPaths` offers only `defaultViewPaths.first()` and collapses the
+rest by label. It gains a way to list every create location, which the step 2 resolution fills
+with the plugin's and the app's paths for an unprefixed name in a plugin's view file, and with
+one path otherwise.
+
 The create popup's labels come from `ViewPath.label`. For an element that is the bare name, so
 the entry would read "Create sidebar"; the element and layout paths get a label naming the file
 ("Create element/sidebar.php").
@@ -153,7 +186,8 @@ file is a view file and not a controller, and gains `extend()` through a new
 
 The issue's alternative. A `LocalInspectionTool`, "Missing view file", at weak warning level,
 reporting the string literal of a call whose resolution has candidates but no existing file, with
-a `LocalQuickFix` that creates the default path. It covers the view file calls above and the
+a `LocalQuickFix` that creates the default path, or shows the same popup of places when there is
+more than one. It covers the view file calls above and the
 controller forms the line marker already handles (`render()`, `setTemplate()`, `$this->view`),
 so Alt-Enter works in both.
 
@@ -166,7 +200,8 @@ template is not reported, because many actions redirect or return a response and
 `ViewFileLineMarkerTest` on cake5, modelled on `CellMethodLineMarkerTest` (`calculateLineMarkers`
 and `gotoRelatedItems`): an existing element, a missing element with the create path it offers, a
 plugin-prefixed element, `render()` and `extend()` in a template, `extend()` in an element and a
-layout, an unslashed `render()` in an element giving no marker, and a ternary. Goto declaration
+layout, an unslashed `render()` in an element giving no marker, a ternary, and a missing unprefixed
+element in a plugin's template offering both the plugin's path and the app's. Goto declaration
 cases for `render()` and `extend()` go in `TemplateGotoDeclarationTest`. Then the same for cake4,
 cake3 and cake2, and the inspection's own test with `myFixture.enableInspections`.
 
@@ -176,7 +211,3 @@ cake3 and cake2, and the inspection's own test with `myFixture.enableInspections
   own, so step 5 can be a follow-up branch if the false positives need more thought.
 - **`extend()`** is not in the issue. It is included because it is the more common way for one
   template to name another, and it shares the resolution with `render()`.
-- **Where a plugin's view file creates an unprefixed element.** The framework looks in the
-  rendering controller's plugin first and then the app. The default create path is the first
-  template path, which is what the controller markers do; a plugin's own file may want its
-  plugin's directory first.
