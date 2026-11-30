@@ -168,4 +168,37 @@ class TemplateGotoDeclarationTest : Cake3BaseTestCase() {
         // PhpStorm's own navigation to the variable's assignment must win
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
+
+    fun `test render in a template goes to the template in its directory`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
+        assertEquals(listOf("src/Template/Movie/film_director.ctp"), targetPaths())
+    }
+
+    fun `test render with a leading slash in an element goes to the template from the root`() {
+        template("Admin/edit")
+        configure(template("Element/box", "echo \$this->render('<caret>/Admin/edit');"))
+        assertEquals(listOf("src/Template/Admin/edit.ctp"), targetPaths())
+    }
+
+    fun `test unslashed render in an element goes nowhere`() {
+        configure(template("Element/box", "echo \$this->render('<caret>artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
+    fun `test render on a ternary branch in a template goes to that branch`() {
+        configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
+        assertEquals(listOf("src/Template/Movie/film_director.ctp"), targetPaths())
+    }
+
+    fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
+        template("Movie/artist", directory = "cake3/plugins/Blog/src/Template")
+        configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
+        assertEquals(
+            listOf("plugins/Blog/src/Template/Movie/artist.ctp", "src/Template/Movie/artist.ctp"),
+            targetPaths()
+        )
+    }
+
+    private fun targetPaths(): List<String> =
+        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake3/") }
 }

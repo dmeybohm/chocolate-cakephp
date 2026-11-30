@@ -63,6 +63,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     // A plugin has its own source directory, named like the app's, so the app's
     // templates are not above the plugin's view files:
     fun `test unprefixed element in a plugin template reaches the app's element`() {
+        template("element/breadcrumb")
         controller("Articles", members = "public function index() {}", namespace = "Blog\\Controller",
             directory = "cake5/plugins/Blog/src5/Controller")
         configure(template("Articles/index", "echo \$this->element('<caret>breadcrumb');",
@@ -71,6 +72,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test unprefixed element in a plugin template reaches the plugin's element and the app's`() {
+        template("element/breadcrumb")
         controller("Articles", members = "public function index() {}", namespace = "Blog\\Controller",
             directory = "cake5/plugins/Blog/src5/Controller")
         template("element/breadcrumb", directory = "cake5/plugins/Blog/templates")
@@ -91,6 +93,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test prefixed element reaches the plugin's and falls back to the app's`() {
+        template("element/breadcrumb")
         template("element/breadcrumb", directory = "cake5/vendor/test/test_plugin/templates")
         configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
         assertEquals(
@@ -100,6 +103,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test the app's override directory for a plugin is a target`() {
+        template("element/breadcrumb")
         template("element/breadcrumb", directory = "cake5/templates/plugin/TestPlugin")
         configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
         assertEquals(

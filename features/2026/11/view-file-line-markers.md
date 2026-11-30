@@ -579,3 +579,16 @@ branch's literal. The marker and Ctrl-B therefore use the same lookup. Five case
 `TemplateGotoDeclarationTest`: a render in a template, a leading slash from an element, an
 unslashed render in an element going nowhere, a ternary branch, and a prefixed render with its
 fallback to the app. The existing template goto tests pass on all four versions.
+
+### Session #13
+
+Step 6, the "Missing view file" inspection, is skipped for now and left for a follow-up branch,
+as the open question allowed. The markers stand on their own, and the inspection's false
+positives (a file only a theme or an unconfigured plugin provides) need more thought.
+
+Step 7: `ViewFileLineMarkerTest`, `ViewCallResolutionTest`, and the new `ElementGotoDeclarationTest`
+and `TemplateGotoDeclarationTest` cases are ported to cake4, cake3 and cake2. The cake5 goto cases
+were first made to create their own files, since the fixtures each version loads differ. The ports
+are mechanical path substitutions. On cake2, which has no configured plugin in its tests, the
+prefixed cases use the conventional `app/Plugin/Blog` plugin, and the cell template case is left
+out. All pass, and no plugin code changed for them.

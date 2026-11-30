@@ -280,6 +280,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test render with a leading slash in an element goes to the template from the root`() {
+        template("Admin/edit")
         configure(template("element/box", "echo \$this->render('<caret>/Admin/edit');"))
         assertEquals(listOf("templates/Admin/edit.php"), targetPaths())
     }

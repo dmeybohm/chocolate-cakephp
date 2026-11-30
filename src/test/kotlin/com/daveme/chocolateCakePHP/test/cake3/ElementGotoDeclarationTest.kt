@@ -28,4 +28,64 @@ class ElementGotoDeclarationTest : Cake3BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
+    fun `test unprefixed element in an app template does not reach an unrelated plugin's element`() {
+        writeFile("cake3/vendor/test/test_plugin/src/Template/Element/sidebar.ctp", "<?php\necho 1;\n")
+        configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+    }
+
+    // A plugin has its own source directory, named like the app's, so the app's
+    // templates are not above the plugin's view files:
+    fun `test unprefixed element in a plugin template reaches the app's element`() {
+        template("Element/breadcrumb")
+        controller("Articles", members = "public function index() {}", namespace = "Blog\\Controller",
+            directory = "cake3/plugins/Blog/src/Controller")
+        configure(template("Articles/index", "echo \$this->element('<caret>breadcrumb');",
+            directory = "cake3/plugins/Blog/src/Template"))
+        assertEquals(listOf("src/Template/Element/breadcrumb.ctp"), targetPaths())
+    }
+
+    fun `test unprefixed element in a plugin template reaches the plugin's element and the app's`() {
+        template("Element/breadcrumb")
+        controller("Articles", members = "public function index() {}", namespace = "Blog\\Controller",
+            directory = "cake3/plugins/Blog/src/Controller")
+        template("Element/breadcrumb", directory = "cake3/plugins/Blog/src/Template")
+        configure(template("Articles/index", "echo \$this->element('<caret>breadcrumb');",
+            directory = "cake3/plugins/Blog/src/Template"))
+        assertEquals(
+            listOf("plugins/Blog/src/Template/Element/breadcrumb.ctp", "src/Template/Element/breadcrumb.ctp"),
+            targetPaths()
+        )
+    }
+
+    fun `test unprefixed element in an app template a plugin controller falls back to reaches the plugin's`() {
+        controller("Movie", members = "public function artist() {}", namespace = "Blog\\Controller",
+            directory = "cake3/plugins/Blog/src/Controller")
+        template("Element/sidebar", directory = "cake3/plugins/Blog/src/Template")
+        configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
+        assertEquals(listOf("plugins/Blog/src/Template/Element/sidebar.ctp"), targetPaths())
+    }
+
+    fun `test prefixed element reaches the plugin's and falls back to the app's`() {
+        template("Element/breadcrumb")
+        template("Element/breadcrumb", directory = "cake3/vendor/test/test_plugin/src/Template")
+        configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
+        assertEquals(
+            listOf("vendor/test/test_plugin/src/Template/Element/breadcrumb.ctp", "src/Template/Element/breadcrumb.ctp"),
+            targetPaths()
+        )
+    }
+
+    fun `test the app's override directory for a plugin is a target`() {
+        template("Element/breadcrumb")
+        template("Element/breadcrumb", directory = "cake3/src/Template/Plugin/TestPlugin")
+        configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
+        assertEquals(
+            listOf("src/Template/Plugin/TestPlugin/Element/breadcrumb.ctp", "src/Template/Element/breadcrumb.ctp"),
+            targetPaths()
+        )
+    }
+
+    private fun targetPaths(): List<String> =
+        gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake3/") }
 }
