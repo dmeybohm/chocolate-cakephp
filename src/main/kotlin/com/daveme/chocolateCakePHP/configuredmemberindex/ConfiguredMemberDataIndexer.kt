@@ -23,6 +23,9 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
     )
 
     override fun map(inputData: FileContent): Map<String, ClassConfiguration> {
+        if (!Settings.getInstance(inputData.project).enabled) {
+            return emptyMap()
+        }
         val text = inputData.contentAsText
         if (textNeedles.none { text.contains(it, ignoreCase = true) }) {
             return emptyMap()
