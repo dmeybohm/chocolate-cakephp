@@ -20,9 +20,9 @@ The compiler only sees what was deprecated as of the build baseline (IU 2023.2, 
 232.8660.205). Anything deprecated since then is invisible to it, which is the long-term
 maintainability gap: the verifier found one such usage (`ReadAction.compute`).
 
-`verifyPlugin` is not usable as checked in: the `pluginVerifier()` dependency is missing from
-`build.gradle.kts`, the only configured IDE is IU 2023.2, and CI does not run it (the header comment
-in `.github/workflows/build.yml` mentions it, but no step does).
+`verifyPlugin` is configured for IU 2023.2 only and is run by `scripts/build-release.sh`, not by
+CI. With its default failure level it only fails on compatibility problems, so it reported
+deprecated usages without failing.
 
 ### Deprecated API usages
 
@@ -97,19 +97,47 @@ that is always there.
    plugin, derived from the public API (`sign("")`) if a test confirms it yields `"#F"`-style
    prefixes, otherwise as literal constants. Either way the internal call disappears from the eight
    sites. Confirm `sign`'s output before choosing.
-5. **Make new deprecations visible**: add `pluginVerifier()` to the dependencies, verify against a
-   recent IDE as well as the 232 baseline (`recommended()` or an explicit current PhpStorm), and
-   add a `verifyPlugin` step to CI. Decide whether CI should fail on deprecated usages
-   (`failureLevel`) or only on compatibility problems and scheduled-for-removal usages; the latter
-   is the safer start since JetBrains can deprecate something in any release.
+5. **Make new deprecations fail the release build**: set `failureLevel` on `pluginVerification` so
+   `verifyPlugin` fails on deprecated, scheduled-for-removal and internal API usages as well as
+   compatibility problems. It stays out of CI and keeps the single 2023.2 target, because the
+   verifier is slow; `scripts/build-release.sh` already runs it and gets a `--skip-verify` option.
 
 Separate, optional follow-ups, each its own change so they do not get mixed into the API fixes:
 
 - Clean up the unused-parameter / unused-variable warnings.
 - Upgrade the IntelliJ Platform Gradle Plugin, then re-check the Gradle deprecation.
 
-## Open questions
+## Decisions
 
-- Should CI fail on any deprecated usage, or only on scheduled-for-removal and incompatibilities?
-- Which IDEs should the verifier cover: baseline + latest release, or also the current EAP?
-- Are the non-API warnings and the Gradle plugin upgrade wanted on this branch or separately?
+- `verifyPlugin` fails on any deprecated usage, not only scheduled-for-removal ones.
+- No verifier job in CI and no additional IDE targets: it takes too long. It runs from the release
+  script, with `--skip-verify` to bypass it.
+- The unused-parameter cleanup is on this branch. The Gradle plugin version is left alone.
+
+## Known gap
+
+The verifier only checks against 2023.2, so an API deprecated after that (as `ReadAction.compute`
+was) is still invisible to both the compiler and `verifyPlugin`. Finding those needs a run against
+a current IDE, as in the investigation above: temporarily add `local("<PhpStorm install path>")`
+to `pluginVerification.ides` and run `./gradlew verifyPlugin`.
+
+## Implementation Progress
+
+### Session #1
+
+- `PhpTypeSignatureKey.getKey()`: replaced by a `keyChar` extension in `SignatureKeys.kt` that
+  reads the character from the public `sign("")`, which returns `#` followed by the key in both
+  232 and 262.
+- `getAllSubclasses`: the five call sites use `getAllSubclassesRecursively`, now non-private.
+- `getReturnType()` replaced by `typeDeclaration`; `ReadAction.compute` replaced by
+  `Application.runReadAction(Computable)`.
+- Unused parameters and variables removed; the Kotlin compiler reports no warnings for main or
+  test sources.
+- `build-release.sh --skip-verify` added.
+- `verifyPlugin` failure level raised. Against IU 2023.2 it reports no deprecated or internal
+  usages (2 experimental usages of `VFilePropertyChangeEvent.isRename()` remain, which do not
+  fail it), and it was checked to fail when a deprecated call is put back.
+- Targeted tests run: contain completion, route targets, entity virtual/association fields,
+  helpers, configured members, cell render, view variables, AST parsing, view file index. The
+  full suite has not been run.
+- Not re-run against PhpStorm 2026.2 after the fixes.
