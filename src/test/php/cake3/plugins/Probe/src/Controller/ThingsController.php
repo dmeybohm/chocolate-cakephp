@@ -118,4 +118,8 @@ class ThingsController extends AppController
     public function nestedextendfallback()
     {
     }
+
+    public function extendsappparent()
+    {
+    }
 }

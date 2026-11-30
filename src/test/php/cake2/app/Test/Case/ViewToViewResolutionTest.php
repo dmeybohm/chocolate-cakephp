@@ -123,4 +123,16 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testExtendFromTemplateFindsThemeTemplate() {
 		$this->assertSame('theme:Nesting/themed_parent[child]', $this->renderedBy('/nesting/themedextend'));
 	}
+
+	public function testPrefixedRenderFromAppTemplateFindsPluginTemplate() {
+		$this->assertSame('plugin:Nesting/nested_target', $this->renderedBy('/nesting/prefixedrenderplugin'));
+	}
+
+	public function testPrefixedRenderFromTemplateFallsBackToAppTemplate() {
+		$this->assertSame('app:Nesting/other', $this->renderedBy('/nesting/prefixedrenderfallback'));
+	}
+
+	public function testPrefixedExtendFromTemplateFallsBackToAppTemplate() {
+		$this->assertSame('app:Nesting/parent[child]', $this->renderedBy('/nesting/prefixedextendfallback'));
+	}
 }

@@ -78,4 +78,7 @@ class ThingsController extends ProbeAppController {
 
 	public function nestedextendfallback() {
 	}
+
+	public function extendsappparent() {
+	}
 }

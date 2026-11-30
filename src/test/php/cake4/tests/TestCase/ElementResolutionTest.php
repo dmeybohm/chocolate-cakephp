@@ -124,4 +124,10 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/themedappelement');
         $this->assertResponseEquals('app:element/app_only');
     }
+
+    public function testElementInExtendedParentResolvesInControllerPlugin(): void
+    {
+        $this->get('/probe/things/extendsappparent');
+        $this->assertResponseEquals('plugin:element/shared[child]');
+    }
 }

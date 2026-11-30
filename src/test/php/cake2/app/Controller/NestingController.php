@@ -86,4 +86,13 @@ class NestingController extends AppController {
 	public function themedextend() {
 		$this->theme = 'Skin';
 	}
+
+	public function prefixedrenderfallback() {
+	}
+
+	public function prefixedrenderplugin() {
+	}
+
+	public function prefixedextendfallback() {
+	}
 }

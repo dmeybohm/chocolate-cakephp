@@ -108,4 +108,16 @@ class NestingController extends AppController
     {
         $this->viewBuilder()->setTheme('Probe');
     }
+
+    public function prefixedrenderfallback()
+    {
+    }
+
+    public function prefixedrenderplugin()
+    {
+    }
+
+    public function prefixedextendfallback()
+    {
+    }
 }

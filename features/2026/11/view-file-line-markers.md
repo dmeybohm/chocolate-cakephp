@@ -142,6 +142,14 @@ The **rendering plugins** of a view file are the plugins of those controllers an
 nothing renders the file yet, which is the usual state of a file just created, they are the plugin
 the file is in, the one-hop rule `ViewFileResolution.directlyReaches` already uses.
 
+`RenderingControllers` walks back from a file through the references the view file index holds,
+and the index records `render()`, `element()` and `cell()` calls in view files but not
+`extend()`. A parent reached only through `extend()` therefore looks as if nothing renders it, and
+would fall back to its own plugin. That is wrong for an app parent a plugin controller's template
+extends, whose unprefixed element is the plugin's
+(`testElementInExtendedParentResolvesInControllerPlugin`). The index gains `extend()` in step 2
+so the walk passes through it.
+
 The roots a name searches are then built explicitly instead of taken from `allPaths`:
 
 | Name | Roots |
@@ -157,8 +165,11 @@ The roots a name searches are then built explicitly instead of taken from `allPa
 - Every row of the table is pinned by an assumption test, listed under "How CakePHP resolves the
   names". The order within a row is the framework's, but navigation offers every existing file
   as a target and does not pick the winner.
-- The `Plugin.name` fallback to the app is the framework's (`testPrefixedElementFallsBackToAppElement`),
-  and the existing prefixed lookup, which stops at the plugin, gains it.
+- The `Plugin.name` fallback to the app is the framework's, for all three calls
+  (`testPrefixedElementFallsBackToAppElement`,
+  `testPrefixedRenderFromTemplateFallsBackToAppTemplate`,
+  `testPrefixedExtendFromTemplateFallsBackToAppTemplate`), and the existing prefixed lookup,
+  which stops at the plugin, gains it.
 
 `ElementGotoDeclarationHandler` moves onto the same roots, which changes navigation that exists
 today: an unprefixed element stops navigating into unrelated plugins, and a plugin's view file
@@ -235,6 +246,24 @@ It starts with two failing goto declaration tests for today's roots: an unprefix
 app template must not reach an unrelated plugin's element, and one in a plugin's template must
 reach the app's. `ElementGotoDeclarationHandler` then moves onto the function, so the two cannot
 drift apart.
+
+### 2a. `extend()` in the view file index
+
+`ViewFileDataIndexer` records `$this->extend('name')` in a view file as a reference to the parent,
+beside the `render()` and `element()` calls it already records there, and the index version goes
+up. The key follows the step 2 path rules: the element directory in an element, the layout
+directory in a layout, the calling file's directory in a template (which is what `render()` in a
+view file is already keyed by), and the templates root for a leading `/`. A `Plugin.` prefix is
+kept as the reference's plugin, as for the other calls.
+
+`RenderingControllers` then needs no change of its own: a parent is reached from its child by an
+unprefixed name, so the child joins the walk's pending files like an including view does.
+
+This is visible outside the markers, since everything reading the index sees the new references:
+a parent template lists the views extending it under Related Symbol and the toggle action, and
+helper lookup in a parent finds the controllers of its children. Both are what the framework
+does. The tests are an app parent extended by a plugin controller's template getting that
+plugin's roots, and the parent's related items.
 
 ### 3. `ViewFileLineMarker` (`view/ViewFileLineMarker.kt`)
 
@@ -354,3 +383,20 @@ roots rely on is pinned by an assumption test. Fourteen more were needed, and al
   renders, they resolve in the app; and under a theme they find the theme's template.
 
 Nothing in the plan changed as a result. Step 2 is next.
+
+### Session #4
+
+Two more points from the second review, both confirmed.
+
+1. **`RenderingControllers` cannot see through `extend()`.** `ViewFileDataIndexer` looks for
+   `render`, `element` and `cell` calls only, so a parent reached by `extend()` alone has no
+   references. Rather than document the limit, the plan adds `extend()` to the index (step 2a),
+   since the roots of exactly these files depend on it. One assumption pins the case the reviewer
+   described: `testElementInExtendedParentResolvesInControllerPlugin`.
+2. **The `Plugin.name` fallback to the app was pinned for `element()` only.** Added
+   `testPrefixedRenderFromTemplateFallsBackToAppTemplate` and
+   `testPrefixedExtendFromTemplateFallsBackToAppTemplate`, with
+   `testPrefixedRenderFromAppTemplateFindsPluginTemplate` so a found prefixed target is pinned for
+   `render()` as it already was for `extend()`.
+
+All four pass on CakePHP 2, 3, 4 and 5, and the whole assumption suite passes on each.

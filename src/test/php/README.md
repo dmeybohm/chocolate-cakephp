@@ -131,6 +131,7 @@ Relied on by element navigation and element related usages.
 | The app's override directory wins for a `Plugin.name` element | `testAppOverrideWinsForPrefixedElement` | Same |
 | A theme's element shadows the app's element of the same name | `testThemeElementShadowsAppElement` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name/Elements` |
 | An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
+| An unprefixed element in an app template that a plugin controller's template extends is the plugin's | `testElementInExtendedParentResolvesInControllerPlugin` | Same |
 
 ### `ViewToViewResolutionTest`
 
@@ -166,6 +167,9 @@ Relied on by view file line markers, and by navigation from `render()` and `exte
 | An unprefixed `extend()` in a plugin template rendered by an app controller finds the app's template, not the plugin's | `testExtendFromPrefixedPluginTemplateResolvesInApp` | Same |
 | Under a theme, a `render()` from a template finds the theme's template ahead of the app's | `testRenderFromTemplateFindsThemeTemplate` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name` |
 | Under a theme, an `extend()` from a template finds the theme's template ahead of the app's | `testExtendFromTemplateFindsThemeTemplate` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
+| A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
+| A `Plugin.name` `extend()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedExtendFromTemplateFallsBackToAppTemplate` | Same |
 
 ### `AssetUrlTest`
 

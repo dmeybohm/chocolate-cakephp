@@ -187,4 +187,22 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/themedextend');
         $this->assertResponseEquals('plugin:Nesting/themed_parent[child]');
     }
+
+    public function testPrefixedRenderFromAppTemplateFindsPluginTemplate(): void
+    {
+        $this->get('/nesting/prefixedrenderplugin');
+        $this->assertResponseEquals('plugin:Nesting/nested_target');
+    }
+
+    public function testPrefixedRenderFromTemplateFallsBackToAppTemplate(): void
+    {
+        $this->get('/nesting/prefixedrenderfallback');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testPrefixedExtendFromTemplateFallsBackToAppTemplate(): void
+    {
+        $this->get('/nesting/prefixedextendfallback');
+        $this->assertResponseEquals('app:Nesting/parent[child]');
+    }
 }
