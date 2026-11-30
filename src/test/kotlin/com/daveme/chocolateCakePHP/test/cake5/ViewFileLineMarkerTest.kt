@@ -142,4 +142,15 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
         assertEmpty(markers(myFixture.file, "render"))
         assertEquals(1, calculateLineMarkers(thisOf(myFixture.file, "render"), ControllerMethodLineMarker::class).size)
     }
+
+    fun `test an unknown plugin prefix gets no marker`() {
+        template("element/sidebar")
+        val file = template("Movie/index", "echo \$this->element('UnknownPlugin.sidebar');")
+        assertEmpty(markers(file, "element"))
+    }
+
+    fun `test a ternary with an unknown plugin branch marks the other branch`() {
+        val file = template("Movie/index", "echo \$this->element(\$a ? 'UnknownPlugin.sidebar' : 'box');")
+        assertEquals(listOf("element/box.php" to "templates/element/box.php"), creates(marker(file, "element")))
+    }
 }

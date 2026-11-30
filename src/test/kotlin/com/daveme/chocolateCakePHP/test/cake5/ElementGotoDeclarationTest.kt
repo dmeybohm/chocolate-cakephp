@@ -112,6 +112,12 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         )
     }
 
+    fun `test element with an unknown plugin prefix does not reach the app's element`() {
+        template("element/sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+    }
+
     private fun targetPaths(): List<String> =
         gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 

@@ -48,7 +48,8 @@ data class ViewCallResolution(
 
 /**
  * Where [name], passed to the view method [method] (`element` or `render`) in [callingFile], is
- * looked for, or null when the call names no file there.
+ * looked for, or null when the call names no file there or its plugin prefix names no plugin
+ * the project has.
  *
  * A name with no plugin prefix is looked for in the plugins of the controllers rendering the
  * calling file, then in the app and its themes. A prefixed name is looked for in its plugin and
@@ -97,6 +98,11 @@ fun viewCallResolution(
         roots.mapNotNull { root -> root.templatesDir()?.let { ViewCandidate(it, viewPath(root, prefix)) } }
 
     val roots = TemplateRoots(settings, templatesDir)
+    // Whether a plugin we cannot find is loaded is unknown, and CakePHP reads an unloaded one's
+    // prefix as part of the file name, so a name with such a prefix is left alone:
+    if (prefixPlugin != null && !isKnownPlugin(settings, roots, structure.overridePrefix(prefixPlugin), prefixPlugin)) {
+        return null
+    }
     val plugins = if (prefixPlugin != null)
         listOf(prefixPlugin)
     else
@@ -108,6 +114,12 @@ fun viewCallResolution(
         (if (prefixPlugin == null) roots.app.take(1) else emptyList())
     return ViewCallResolution(candidates.distinct(), createRoots.map { viewPath(it) }.distinct())
 }
+
+// Configured, found where plugins conventionally are, or overridden in the app:
+private fun isKnownPlugin(settings: Settings, roots: TemplateRoots, overridePrefix: String, plugin: String): Boolean =
+    settings.findPluginConfigByName(plugin) != null ||
+        roots.plugin(plugin).isNotEmpty() ||
+        roots.app.any { root -> findRelativeFile(root.templatesDir()?.directory, overridePrefix.trimEnd('/')) != null }
 
 /**
  * A templates directory, named by the directory it is in and its path under that directory,

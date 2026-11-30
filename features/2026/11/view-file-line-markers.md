@@ -592,3 +592,22 @@ were first made to create their own files, since the fixtures each version loads
 are mechanical path substitutions. On cake2, which has no configured plugin in its tests, the
 prefixed cases use the conventional `app/Plugin/Blog` plugin, and the cell template case is left
 out. All pass, and no plugin code changed for them.
+
+### Session #14
+
+From a review of the PR: a name with a prefix naming no plugin the project has, such as
+`UnknownPlugin.sidebar`, was split anyway. It reached the app's `sidebar` as the fallback, and on
+CakePHP 3 to 5 it offered a create path under `plugins/UnknownPlugin`. CakePHP keeps an unloaded
+plugin's prefix as part of the file name (`testPrefixOfUnloadedPluginIsPartOfFileName`), but only
+the runtime knows whether a plugin is loaded. A composer-installed plugin the settings don't name
+would then get a create entry for `element/Vendor.sidebar.php` in the app.
+
+Such a name is now left alone: no targets, no create path, no marker. This matches the existing
+"unknown plugin returns no results" tests in `PluginSupportTest`. A plugin is known when it is
+configured, when its directory is where plugins conventionally are, or when the app has an
+override directory for it, since nobody overrides a plugin they do not use. In a view file,
+`ElementGotoDeclarationHandler` no longer falls back to the old lookup when the resolution is
+null, which would have found a file literally named `UnknownPlugin.sidebar.php`.
+
+The index still splits any capitalized prefix, so Related Symbol can still link such a name to
+the app's file. That is unchanged by this branch.

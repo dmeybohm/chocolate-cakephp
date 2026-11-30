@@ -113,4 +113,15 @@ class ViewCallResolutionTest : Cake5BaseTestCase() {
             candidates(file, "render", "Blog.other")
         )
     }
+
+    fun `test an unknown plugin prefix names no file`() {
+        val file = template("Movie/index")
+        assertNull(resolve(file, "element", "UnknownPlugin.sidebar"))
+    }
+
+    fun `test a conventional plugin no configuration names is known`() {
+        val file = template("Movie/index")
+        template("element/other", directory = blog)
+        assertEquals(listOf("cake5/plugins/Blog/templates/element/box.php"), creates(file, "element", "Blog.box"))
+    }
 }

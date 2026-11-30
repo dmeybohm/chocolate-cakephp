@@ -304,6 +304,11 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         )
     }
 
+    fun `test render with an unknown plugin prefix in a template goes nowhere`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>UnknownPlugin.artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
     private fun targetPaths(): List<String> =
         gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 }
