@@ -13,8 +13,13 @@ A view file has none of this. A template, element or layout that names another v
 goto declaration when the file exists, and nothing when it does not, so creating
 `element/sidebar.php` from `$this->element('sidebar')` means working out the path by hand.
 
-This feature gives view files the same gutter icons for the calls that name another view file, and
-then a keyboard route to the same create action, in view files and controllers both.
+This feature gives view files the same gutter icons for `element()` and `render()`, and then a
+keyboard route to the same create action, in view files and controllers both.
+
+`$this->extend()` is not part of it. Nothing in the plugin reads `extend()` today, and supporting
+it means new index entries and a design for the reverse direction, which is its own feature:
+[view-extend-support](view-extend-support.md). The assumption tests for `extend()` were written
+here and stay, so that branch starts with the framework's side pinned.
 
 ## What exists today
 
@@ -22,7 +27,6 @@ then a keyboard route to the same create action, in view files and controllers b
 |---|---|---|---|
 | `$this->element('name')` | Yes, `ElementGotoDeclarationHandler` | No | No |
 | `$this->render('name')` | No. `TemplateGotoDeclarationHandler.navigateToViews` needs `controllerPathFromControllerFile`, which a view file fails | No | No |
-| `$this->extend('name')` | No. Nothing in the plugin reads `extend()` | No | No |
 | `$this->cell('Name')` | Yes, `CellGotoDeclarationHandler` | No | No |
 
 `ControllerMethodLineMarker.collectNavigationMarkers` returns early unless `viewOwnerPathFromFile`
@@ -33,8 +37,8 @@ The pieces that can be reused as they are:
 
 - `ElementMethodPattern`, `RenderMethodPattern` and `templateArgumentFromLiteral` /
   `templateNamesFromExpression` for recognizing the calls, ternaries and `match` included.
-- `parseAndLookupPlugin` for splitting a `Plugin.name` prefix, and `AllTemplatePaths.pluginTemplatePaths`
-  for one plugin's template roots.
+- `parseAndLookupPlugin` for splitting a `Plugin.name` prefix, and
+  `AllTemplatePaths.pluginTemplatePaths` for one plugin's template roots.
 - `viewFileOf`, which gives a view file's `TemplateDirStructure`, template key and plugin, and so
   says whether the file is a template, an element, a layout or a cell template, and which
   directory it is in.
@@ -54,15 +58,15 @@ an unprefixed name searches" below.
   `topSourceDirectoryFromSourceFile` walks up to the first directory holding the app directory
   name, and on CakePHP 3 to 5 a plugin has its own `src`, so for a plugin's view file the main
   root is the plugin's `templates` and the app's root is not in the set at all. This is from
-  reading the code; step 2 starts with a failing test for it.
+  reading the code; step 3 starts with a failing test for it.
 
 ## Behaviour
 
-- In a template, element, layout or cell template, each `$this->element()`, `$this->render()` and
-  `$this->extend()` call with a literal name gets a gutter icon on its line.
+- In a template, element, layout or cell template, each `$this->element()` and `$this->render()`
+  call with a literal name gets a gutter icon on its line.
 - When the named file exists, the icon is the cake icon. Clicking it opens the file, or a chooser
-  when several files match (the app's and the rendering plugin's, say). Ctrl-click opens the create popup, as
-  in a controller.
+  when several files match (the app's and the rendering plugin's, say). Ctrl-click opens the
+  create popup, as in a controller.
 - When no file matches, the icon is the plus, and clicking it opens the create popup with the
   default path first and "Create Custom View File" after it.
 - An unprefixed name in a view file a plugin's controller renders can be created in more than one
@@ -71,31 +75,26 @@ an unprefixed name searches" below.
 - A name inside a ternary or `match` gives one marker for the call, listing every branch's files,
   as a controller's `render()` does.
 - A call whose name is not a literal gets no marker.
-- `$this->render()` and `$this->extend()` in a view file also gain goto declaration, so the
-  marker and Ctrl-B agree.
+- `$this->render()` in a view file also gains goto declaration, so the marker and Ctrl-B agree.
 
 `$this->cell()` is left out. Its target is a class and a template together, and creating one is a
 different action from creating a view file.
 
 ## How CakePHP resolves the names
 
-The element rules were already pinned by `ElementResolutionTest`. `render()` and `extend()` called
-from a view file are pinned by `ViewToViewResolutionTest` on 2.10, 3.10, 4.6 and 5.4 (see the
-catalogue in `src/test/php/README.md`). The rules are the same on all four versions.
+The element rules are pinned by `ElementResolutionTest`, and `render()` called from a view file by
+`ViewToViewResolutionTest`, on 2.10, 3.10, 4.6 and 5.4 (see the catalogue in
+`src/test/php/README.md`). The rules are the same on all four versions.
 
-- **`element('name')`** is `<templates>/element/name`, not underscored, with the plugin rules
-  already pinned and already implemented by the goto handler.
+- **`element('name')`** is `<templates>/element/name`, not underscored.
 - **`render('name')` from a view file** goes through the same `_getTemplateFileName` (3:
   `_getViewFileName`) as a controller's render. A name with no slash is underscored and looked up
   in the view's `templatePath`, which is the rendering controller's template directory and not
   the directory of the file making the call. A name with a slash is relative to `templatePath`
   and not underscored, and a leading `/` makes it relative to the templates root.
-- **`extend('name')`** depends on what kind of file calls it: a template extends a template (same
-  rules as `render()`), an element extends an element, and a layout extends a layout. A leading
-  `/` means a template from the templates root whatever kind of file calls it:
-  `extend('/Common/parent')` in an element or a layout reaches `Common/parent`, not
-  `element/Common/parent` or `layout/Common/parent`.
-- **`Plugin.name`** selects the plugin's paths in all three.
+- **`Plugin.name`** selects the plugin's paths in both, and falls back to the app's when the
+  plugin lacks the file (`testPrefixedElementFallsBackToAppElement`,
+  `testPrefixedRenderFromTemplateFallsBackToAppTemplate`).
 - **An unprefixed name** resolves in the plugin of the rendering controller and then in the app.
   The plugin the calling file is in plays no part: an app controller rendering `Probe.inner`
   resolves that template's unprefixed element in the app
@@ -103,28 +102,27 @@ catalogue in `src/test/php/README.md`). The rules are the same on all four versi
   another plugin's template resolves it in the controller's plugin
   (`testElementInOtherPluginTemplateResolvesInControllerPlugin`), and an app template a plugin
   controller falls back to resolves it in that plugin
-  (`testElementInFallbackTemplateResolvesInControllerPlugin`). `render()` and `extend()` from a
-  view file follow the same rule, pinned by the `...FromPluginTemplate...`,
-  `...FromFallbackTemplate...` and `...FromPrefixedPluginTemplate...` rows of
-  `ViewToViewResolutionTest`.
+  (`testElementInFallbackTemplateResolvesInControllerPlugin`). `render()` from a view file follows
+  the same rule, pinned by the `testRenderFromPluginTemplate...`,
+  `testRenderFromFallbackTemplate...` and `testRenderFromPrefixedPluginTemplate...` rows.
 - **The app's override directory** for a plugin wins over the plugin's own file, for elements as
   for templates (`testAppOverrideWinsOverPluginElement`, `testAppOverrideWinsForPrefixedElement`).
 - **A theme's file** shadows the app's of the same name, for elements and for names passed to
-  `render()` and `extend()` (`testThemeElementShadowsAppElement`,
-  `testRenderFromTemplateFindsThemeTemplate`, `testExtendFromTemplateFindsThemeTemplate`).
+  `render()` (`testThemeElementShadowsAppElement`, `testRenderFromTemplateFindsThemeTemplate`).
+- **A controller that overrides its template path** moves relative names with it
+  (`testRelativeRenderFromTemplateFollowsOverriddenTemplatePath`).
 
 ### The controller's directory is not the file's directory
 
 `templatePath` belongs to the request, not the file, so a view file does not say where its own
-unprefixed `render('other')` lands. The plan is to use the calling file's own directory:
+unprefixed `render('other')` lands. The marker and goto declaration use the calling file's own
+directory:
 
-- For a template at `templates/Movie/index.php`, `render('other')` and `extend('other')` are
-  `templates/Movie/other.php`. This is right whenever the template is rendered by its own
-  controller, which is nearly always.
+- For a template at `templates/Movie/index.php`, `render('other')` is `templates/Movie/other.php`.
+  This is right whenever the template is rendered by its own controller, which is nearly always.
 - For a cell template, the directory is `cell/<Name>`, which is the cell's `templatePath`.
 - For an element or a layout, `render('other')` has no directory to assume, so an unslashed name
-  gets no marker there. A `/Dir/name` form still does. `extend()` is unaffected, since an element
-  or layout extends its own kind.
+  gets no marker there. A `/Dir/name` form still does.
 
 The alternative is using the directory of each controller `RenderingControllers` finds. That is
 exact for a shared template, but it makes the create path ambiguous for the common case to serve a
@@ -142,14 +140,6 @@ The **rendering plugins** of a view file are the plugins of those controllers an
 nothing renders the file yet, which is the usual state of a file just created, they are the plugin
 the file is in, the one-hop rule `ViewFileResolution.directlyReaches` already uses.
 
-`RenderingControllers` walks back from a file through the references the view file index holds,
-and the index records `render()`, `element()` and `cell()` calls in view files but not
-`extend()`. A parent reached only through `extend()` therefore looks as if nothing renders it, and
-would fall back to its own plugin. That is wrong for an app parent a plugin controller's template
-extends, whose unprefixed element is the plugin's
-(`testElementInExtendedParentResolvesInControllerPlugin`). The index gains `extend()` in step 2
-so the walk passes through it.
-
 The roots a name searches are then built explicitly instead of taken from `allPaths`:
 
 | Name | Roots |
@@ -165,15 +155,18 @@ The roots a name searches are then built explicitly instead of taken from `allPa
 - Every row of the table is pinned by an assumption test, listed under "How CakePHP resolves the
   names". The order within a row is the framework's, but navigation offers every existing file
   as a target and does not pick the winner.
-- The `Plugin.name` fallback to the app is the framework's, for all three calls
-  (`testPrefixedElementFallsBackToAppElement`,
-  `testPrefixedRenderFromTemplateFallsBackToAppTemplate`,
-  `testPrefixedExtendFromTemplateFallsBackToAppTemplate`), and the existing prefixed lookup,
-  which stops at the plugin, gains it.
+- The existing prefixed lookup stops at the plugin, and gains the framework's fallback to the app.
 
 `ElementGotoDeclarationHandler` moves onto the same roots, which changes navigation that exists
 today: an unprefixed element stops navigating into unrelated plugins, and a plugin's view file
 starts reaching the app's element. Both are corrections, and each gets a goto declaration test.
+
+**Known limit until `extend()` is supported.** `RenderingControllers` walks back through the
+references the view file index holds, and the index does not record `extend()`. A parent reached
+only through `extend()` looks as if nothing renders it, and falls back to its own plugin. That is
+wrong for an app parent a plugin controller's template extends, whose unprefixed element is the
+plugin's (`testElementInExtendedParentResolvesInControllerPlugin`): its marker searches the app's
+roots alone. [view-extend-support](view-extend-support.md) removes the limit.
 
 ### Creating an unprefixed name
 
@@ -198,8 +191,60 @@ place for an unprefixed name. A `Plugin.name` prefix offers its plugin's directo
 the app's fallback is where the name lands when the plugin lacks the file, but the prefix says
 where the author means it to be.
 
-This applies to `element()`, `render()` and `extend()` alike. The existing controller markers are
-left as they are; a plugin controller's markers could adopt the same prompt later.
+This applies to `element()` and `render()` alike. The existing controller markers are left as they
+are; a plugin controller's markers could adopt the same prompt later.
+
+### A relative `render()` in a view file and the controllers behind it
+
+`render()` in a view file is already in the view file index, keyed by the calling file's
+directory (`viewPathPrefixFromSourceFile`). An indexer sees one file at a time, so it cannot key
+the name by the rendering controller's directory, which is where the framework looks
+(`testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`). In that test
+`Shared/outer` renders `other`, `NestingController` renders `Shared/outer`, and the template
+reached is `Nesting/other`; `Shared/other` is never used. The index entry points at
+`Shared/other`, so today `RenderingControllers` reports `NestingController` as rendering a file
+it never renders, and Related Symbol lists `Shared/outer` on it.
+
+The roots in this feature come from `RenderingControllers`, so the wrong link is fixed here. The
+missing one is a stated limit.
+
+- **No wrong link.** A name is directory-relative when it is a `render()` name in a view file
+  with no leading `/`. The walk reads that from the call it already resolves for each reference,
+  so the index does not change. A hop made by such a name carries only the controllers and cells
+  whose own template directory is the directory of the calling file, checked where the walk
+  reaches the class, beside the existing check on pending plugins. `NestingController`, whose
+  directory is `Nesting`, is then not a rendering controller of `Shared/other`. Elements and
+  leading-slash names are not directory-relative and are unaffected. A relative `render()` in an
+  element or layout is keyed under the element or layout directory, which no controller's
+  directory equals, so it carries nothing, which is right.
+- **Overridden template paths.** A controller that overrides its template path renders relative
+  names from the override, so comparing its own directory is wrong both ways. The check also
+  requires that the class does not override its template path: no `setTemplatePath()` call, and
+  on CakePHP 2 no `viewPath` assignment or declaration, anywhere in the class. A class that does
+  carries no directory-relative hops at all. This is per class and not per action on purpose,
+  since the override may sit in `beforeFilter()` or `initialize()` and apply to every action.
+- **A missing link, on purpose.** `Nesting/other` does not learn that `Shared/outer` renders it.
+  Finding that would need the index keyed by bare name and every candidate caller's controllers
+  resolved in turn, which is part of the reverse-direction design left to
+  [view-extend-support](view-extend-support.md).
+
+The outcome is that a link through a directory-relative name is right or absent, as far as the
+class says. What stays out of sight is a template path set somewhere the walk does not read: a
+parent class, a component or an event listener. Such a controller can still give a wrong link,
+and no test claims otherwise. This matches the forward direction, which uses the calling file's
+directory, so a file and the files it names still agree in both directions.
+
+Related Symbol and the toggle action present an entry as a real relationship, so the wrong link
+is filtered there too. `ViewFileResolution.directlyReaches` accepts a directory-relative
+reference from a calling file only when one of that file's rendering controllers passes the check
+above, or when nothing renders the calling file at all. The second case is a file with no known
+request, where the calling file's directory is the only reading there is, and it is the same
+fallback the forward direction uses. `RenderingControllers` is cached per view file and these are
+commands the user invokes.
+
+Everything that reads `RenderingControllers` sees the change: helper lookup in view files
+(`ViewHelperReceivers`) and the route rules (`CakeRoutes`, `CakeTwoRouteRules`) stop counting a
+controller for a file it does not render.
 
 ## Scope
 
@@ -207,37 +252,48 @@ CakePHP 5 first, then 4, 3 and 2.
 
 ### 1. Assumption tests
 
-Done in Session #1. A `ViewToViewResolutionTest` on all four versions, with a row each in the
-catalogue:
+Done in Sessions #1 to #6. `ViewToViewResolutionTest` on all four versions, and more rows in
+`ElementResolutionTest`, each in the catalogue.
 
-- `render('other')` from a template renders the controller directory's `other`.
-- `render('other')` from a template outside the controller's directory (reached with
-  `render('/Shared/outer')`) still resolves in the controller's directory. This pins the limit of
-  the approximation above.
-- `render('otherView')` from a template is underscored, and `render('Sub/otherView')` is not.
-- `extend('parent')` from a template is the controller directory's `parent`, underscored the same
-  way, and `extend('/Common/parent')` is from the templates root.
-- `extend('parent')` from an element is `element/parent`, and from a layout is `layout/parent`,
-  neither underscored.
-- `extend('Plugin.parent')` reaches the plugin's file from an app template.
-- On CakePHP 2, the same set against `View::extend` and `View::render`. None differ.
+### 2. The relative-link check (`view/RenderingControllers.kt`, `view/ViewFile.kt`)
 
-### 2. Candidate paths for a call in a view file (`cake/CakeView.kt`)
+As described under "A relative `render()` in a view file and the controllers behind it". It comes
+first because step 3 reads the rendering plugins from the same walk.
+
+- `RenderingControllers.Search`: a `Step` carries the directories its relative hops require,
+  beside `pending`. Where the walk reaches a class it requires the class's template directory
+  (`ControllerPath.viewPath`, or the cell's) to equal each of them, and the class not to override
+  its template path.
+- `ViewFileResolution.directlyReaches`: the filter for Related Symbol and the toggle action.
+
+Tests in a `RelativeRenderLinkTest`:
+
+- `Shared/other` has no rendering controllers when only `NestingController` renders
+  `Shared/outer`;
+- `Shared/other` does not list `Shared/outer` under Related Symbol or the toggle action in that
+  case, and does list it when nothing renders `Shared/outer`;
+- a template rendered by a relative name from its own controller's directory keeps its
+  controllers;
+- a controller that calls `setTemplatePath()` in the action, and one that calls it in
+  `initialize()`, carries no relative hop to a template in its own directory; on cake2 the same
+  for a `viewPath` assignment and a declared `$viewPath`;
+- `Nesting/other` does not list `NestingController` through `Shared/outer`, with a comment naming
+  it as the limit, so a later fix has a test to turn around.
+
+### 3. Candidate paths for a call in a view file (`cake/CakeView.kt`)
 
 One function both the marker and goto declaration use, taking the calling file's `ViewFile`, the
-method (`element`, `render`, `extend`) and the literal, and returning a `TemplatePathResolution`
-or null when the call resolves nowhere (an unslashed `render()` in an element). It answers two
-separate questions.
+method (`element` or `render`) and the literal, and returning a `TemplatePathResolution` or null
+when the call resolves nowhere (an unslashed `render()` in an element). It answers two separate
+questions.
 
 The path under a templates root, with the rules applied in this order:
 
 1. A `Plugin.` prefix is split off first.
-2. A name with a leading `/` passed to `render()` or `extend()` is a template from the templates
-   root, in every kind of file.
-3. `element`, and `extend` in an element: under the element directory, not underscored.
-4. `extend` in a layout: under the layout directory, not underscored.
-5. `render`, and `extend` in a template or cell template: the template key's directory joined
-   with `renderedTemplateName(name)`.
+2. A `render()` name with a leading `/` is a template from the templates root, in every kind of
+   file.
+3. `element`: under the element directory, not underscored.
+4. `render`: the template key's directory joined with `renderedTemplateName(name)`.
 
 The roots that path is looked for in, from the table under "Which template roots an unprefixed
 name searches", with the subset the create popup offers.
@@ -247,147 +303,52 @@ app template must not reach an unrelated plugin's element, and one in a plugin's
 reach the app's. `ElementGotoDeclarationHandler` then moves onto the function, so the two cannot
 drift apart.
 
-### 2a. `extend()` in the view file index
-
-`ViewFileDataIndexer` records `$this->extend('name')` in a view file as a reference to the parent,
-beside the `render()` and `element()` calls it already records there, and the index version goes
-up. The key follows the step 2 path rules: the element directory in an element, the layout
-directory in a layout, the calling file's directory in a template (which is what `render()` in a
-view file is already keyed by), and the templates root for a leading `/`. A `Plugin.` prefix is
-kept as the reference's plugin, as for the other calls.
-
-A parent is reached from its child by an unprefixed name, so in `RenderingControllers` the child
-joins the walk's pending files like an including view does.
-
-#### The key is the calling file's directory, and the walk checks it
-
-An indexer sees one file at a time, so it cannot key a directory-relative name by the rendering
-controller's directory, which is where the framework looks
-(`testExtendFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`, and the same
-for `render()`). In those tests `Shared/extending` extends `parent`, `NestingController` renders
-it, and the parent reached is `Nesting/parent`; `Shared/parent` is never used. Keyed by the
-calling file's directory, the index entry points at `Shared/parent`. Left alone that is two
-errors: a link to a file the call does not reach, and no link to the one it does.
-
-The first is removed, the second is a stated limit:
-
-- **No wrong link.** `ViewReferenceData` records whether a name was directory-relative, meaning
-  a `render()` or `extend()` name in a template with no leading `/`. In `RenderingControllers` a
-  hop made by such a name carries only the controllers and cells whose own template directory is
-  the directory of the calling file, checked where the walk reaches the class, beside the
-  existing check on pending plugins. `NestingController`, whose directory is `Nesting`, is
-  therefore not a rendering controller of `Shared/parent`. Elements, layouts and leading-slash
-  names are not directory-relative and are unaffected.
-- **A missing link, on purpose.** `Nesting/parent` does not learn that `Shared/extending`
-  extends it. Finding that would need the index keyed by bare name and every candidate child's
-  controllers resolved in turn. The pattern it serves is a shared template with a different
-  parent per controller, which is rare enough to wait for a report.
-- **A controller that overrides its template path** renders from another directory than its
-  own, and a relative name follows the override
-  (`testRelativeRenderFromTemplateFollowsOverriddenTemplatePath`,
-  `testRelativeExtendFromTemplateFollowsOverriddenTemplatePath`). Comparing the controller's own
-  directory is then wrong both ways: `NestingController` setting the path to `Shared` and
-  rendering `/Nesting/pathed_extending` passes the check, while the parent reached is
-  `Shared/parent`. So the check also requires that the class does not override its template
-  path: no `setTemplatePath()` call, and on CakePHP 2 no `viewPath` assignment or declaration,
-  anywhere in the class. A class that does carries no directory-relative hops at all. This is
-  per class and not per action on purpose, since the override may sit in `beforeFilter()` or
-  `initialize()` and apply to every action.
-
-The outcome is that a link through a directory-relative name is right or absent, as far as the
-class says. What stays out of sight is a template path set somewhere the walk does not read: a
-parent class, a component or an event listener. Such a controller can still give a wrong link,
-and no test claims otherwise. This
-matches the forward direction, where the marker and goto declaration use the calling file's
-directory ("The controller's directory is not the file's directory"), so a file and the files
-it names still agree in both directions.
-
-The same check applies to `render()` in a view file, which is already indexed by the calling
-file's directory and has the same wrong link today. That is a change to existing behaviour,
-pinned by `testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`.
-
-#### What else reads the index
-
-Everything reading the index sees the new references, and the limit with them:
-
-| Reader | With `extend()` indexed | For a relative name rendered from another directory |
-|---|---|---|
-| `RenderingControllers`, so the roots in step 2 and helper lookup | A parent has the controllers of the children extending it | The same-directory decoy gets no controllers from that child. The real parent does not get them either, and falls back to its own plugin for roots |
-| Related Symbol and the toggle action on a parent (`directReferencesTo`) | Lists the views extending it | Neither the decoy nor the real parent lists the child |
-
-Related Symbol and the toggle action present an entry as a real relationship, so the decoy is
-filtered there too. `ViewFileResolution.directlyReaches` accepts a directory-relative reference
-from a calling file only when one of that file's rendering controllers passes the check above,
-or when nothing renders the calling file at all. The second case is a file with no known
-request, where the calling file's directory is the only reading there is, and it is the same
-fallback the forward direction uses. `RenderingControllers` is cached per view file and these
-are commands the user invokes, so the cost that argued against this earlier does not apply.
-
-Tests, each on cake5 first:
-
-- an app parent extended by a plugin controller's template gets that plugin's roots;
-- a parent's related items list the views extending it;
-- `Shared/parent` has no rendering controllers when only `NestingController` renders
-  `Shared/extending`, for `extend()` and for `render()`;
-- `Shared/parent` does not list `Shared/extending` under Related Symbol or the toggle action in
-  that case, and does list it when nothing renders `Shared/extending`;
-- a controller that calls `setTemplatePath()` in the action, and one that calls it in
-  `initialize()`, carries no relative hop to a parent in its own directory; on cake2 the same
-  for a `viewPath` assignment and a declared `$viewPath`;
-- `Nesting/parent` does not list `NestingController` through `Shared/extending`, with a comment
-  naming it as the limit, so a later fix has a test to turn around;
-- a template extended from its own controller's directory keeps its controllers.
-
-### 3. `ViewFileLineMarker` (`view/ViewFileLineMarker.kt`)
+### 4. `ViewFileLineMarker` (`view/ViewFileLineMarker.kt`)
 
 A `RelatedItemLineMarkerProvider` registered beside `ControllerMethodLineMarker`. It returns
 early unless `viewFileOf` recognizes the file, anchors on the `$this` leaf of the call as the
-controller markers do, and builds the marker from the step 2 resolution with
+controller markers do, and builds the marker from the step 3 resolution with
 `NavigateToViewPopupHandler`. The gutter builder code in
 `ControllerMethodLineMarker.relatedItemLineMarkerInfo` (cake icon with targets, or plus with
 none) is extracted to a shared function rather than copied.
 
 `createViewActionPopupFromAllViewPaths` offers only `defaultViewPaths.first()` and collapses the
-rest by label. It gains a way to list every create location, which the step 2 resolution fills
+rest by label. It gains a way to list every create location, which the step 3 resolution fills
 with the rendering plugins' paths and the app's for an unprefixed name, and with one path
 otherwise.
 
 The create popup's labels come from `ViewPath.label`. For an element that is the bare name, so
-the entry would read "Create sidebar"; the element and layout paths get a label naming the file
+the entry would read "Create sidebar"; the element paths get a label naming the file
 ("Create element/sidebar.php").
 
-### 4. Goto declaration for `render()` and `extend()` in view files
+### 5. Goto declaration for `render()` in view files
 
-`TemplateGotoDeclarationHandler.handleRenderCall` falls back to the step 2 resolution when the
-file is a view file and not a controller, and gains `extend()` through a new
-`ExtendMethodPattern`.
+`TemplateGotoDeclarationHandler.handleRenderCall` falls back to the step 3 resolution when the
+file is a view file and not a controller.
 
-### 5. Keyboard route: a quick fix for a missing view file
+### 6. Keyboard route: a quick fix for a missing view file
 
 The issue's alternative. A `LocalInspectionTool`, "Missing view file", at weak warning level,
 reporting the string literal of a call whose resolution has candidates but no existing file, with
 a `LocalQuickFix` that creates the default path, or shows the same popup of places when there is
-more than one. It covers the view file calls above and the
-controller forms the line marker already handles (`render()`, `setTemplate()`, `$this->view`),
-so Alt-Enter works in both.
+more than one. It covers the view file calls above and the controller forms the line marker
+already handles (`render()`, `setTemplate()`, `$this->view`), so Alt-Enter works in both.
 
 It is its own commit after the markers, since it is the part most likely to produce noise: a file
 only a theme or an unconfigured plugin provides would be reported as missing. An action's implicit
 template is not reported, because many actions redirect or return a response and never render.
 
-### 6. Tests
+### 7. Tests
 
 `ViewFileLineMarkerTest` on cake5, modelled on `CellMethodLineMarkerTest` (`calculateLineMarkers`
 and `gotoRelatedItems`): an existing element, a missing element with the create path it offers, a
-plugin-prefixed element, `render()` and `extend()` in a template, `extend()` in an element and a
-layout, an unslashed `render()` in an element giving no marker, a leading-slash `extend()` in an element
-and a layout reaching a template, and a ternary. For the roots: an unrelated plugin's same-named
-element is not a target; a missing unprefixed element in a plugin's template rendered by its own
-controller offers the plugin's path and the app's; the same template rendered only by an app
-controller offers the app's alone; and an app template a plugin's controller falls back to offers
-that plugin's path too. Goto declaration
-cases for `render()` and `extend()` go in `TemplateGotoDeclarationTest`. Then the same for cake4,
-cake3 and cake2, and the inspection's own test with `myFixture.enableInspections`.
+plugin-prefixed element, `render()` in a template, an unslashed `render()` in an element giving no
+marker, and a ternary. For the roots: an unrelated plugin's same-named element is not a target; a
+missing unprefixed element in a plugin's template rendered by its own controller offers the
+plugin's path and the app's; the same template rendered only by an app controller offers the
+app's alone; and an app template a plugin's controller falls back to offers that plugin's path
+too. Goto declaration cases for `render()` go in `TemplateGotoDeclarationTest`. Then the same for
+cake4, cake3 and cake2, and the inspection's own test with `myFixture.enableInspections`.
 
 ## Open questions
 
@@ -395,11 +356,8 @@ cake3 and cake2, and the inspection's own test with `myFixture.enableInspections
   drops on any PHP change, so editing a view recomputes it for that file on the next pass. The
   helper type provider already pays the same cost in view files. If it shows up in profiling, the
   marker can fall back to the one-hop rule for the icon and keep the exact answer for the click.
-
 - **Is the inspection wanted in this branch?** The issue says "maybe". The markers stand on their
-  own, so step 5 can be a follow-up branch if the false positives need more thought.
-- **`extend()`** is not in the issue. It is included because it is the more common way for one
-  template to name another, and it shares the resolution with `render()`.
+  own, so step 6 can be a follow-up branch if the false positives need more thought.
 
 ## Implementation Progress
 
@@ -503,3 +461,21 @@ Two points from the fourth review, both taken.
 2. **The decoy in Related Symbol and the toggle action.** Now filtered, by running the same
    check from `directlyReaches`. The cost objection was wrong: the lookup is cached and the
    commands are user-invoked.
+
+### Session #7
+
+`extend()` is taken out of this branch and given its own log,
+[view-extend-support](view-extend-support.md). Nothing in the plugin reads `extend()` today, and
+Sessions #4 to #6 were almost all about what indexing it would mean for the reverse direction,
+which is a design of its own and was being settled as a side effect of a line marker.
+
+What changed in the plan above:
+
+- The markers, goto declaration and the candidate-path function cover `element()` and `render()`
+  only. The earlier sessions describe `extend()` steps that are no longer in this branch.
+- The relative-link check stays, for `render()` in a view file, which is already indexed and has
+  the wrong link today. It is step 2, ahead of the roots that read the same walk. It needs no
+  index change, since the walk can read whether a name is relative from the call itself.
+- A parent reached only through `extend()` falling back to its own plugin's roots is a stated
+  limit of this branch.
+- The `extend()` assumption tests stay where they are.
