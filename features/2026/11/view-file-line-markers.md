@@ -282,10 +282,22 @@ The first is removed, the second is a stated limit:
   extends it. Finding that would need the index keyed by bare name and every candidate child's
   controllers resolved in turn. The pattern it serves is a shared template with a different
   parent per controller, which is rare enough to wait for a report.
-- **A controller that calls `setTemplatePath()`** renders from another directory than its own,
-  so its relative hops are dropped as well. Incomplete in the same direction.
+- **A controller that overrides its template path** renders from another directory than its
+  own, and a relative name follows the override
+  (`testRelativeRenderFromTemplateFollowsOverriddenTemplatePath`,
+  `testRelativeExtendFromTemplateFollowsOverriddenTemplatePath`). Comparing the controller's own
+  directory is then wrong both ways: `NestingController` setting the path to `Shared` and
+  rendering `/Nesting/pathed_extending` passes the check, while the parent reached is
+  `Shared/parent`. So the check also requires that the class does not override its template
+  path: no `setTemplatePath()` call, and on CakePHP 2 no `viewPath` assignment or declaration,
+  anywhere in the class. A class that does carries no directory-relative hops at all. This is
+  per class and not per action on purpose, since the override may sit in `beforeFilter()` or
+  `initialize()` and apply to every action.
 
-The outcome is that a link through a directory-relative name is either right or absent. This
+The outcome is that a link through a directory-relative name is right or absent, as far as the
+class says. What stays out of sight is a template path set somewhere the walk does not read: a
+parent class, a component or an event listener. Such a controller can still give a wrong link,
+and no test claims otherwise. This
 matches the forward direction, where the marker and goto declaration use the calling file's
 directory ("The controller's directory is not the file's directory"), so a file and the files
 it names still agree in both directions.
@@ -301,11 +313,15 @@ Everything reading the index sees the new references, and the limit with them:
 | Reader | With `extend()` indexed | For a relative name rendered from another directory |
 |---|---|---|
 | `RenderingControllers`, so the roots in step 2 and helper lookup | A parent has the controllers of the children extending it | The same-directory decoy gets no controllers from that child. The real parent does not get them either, and falls back to its own plugin for roots |
-| Related Symbol and the toggle action on a parent (`directReferencesTo`) | Lists the views extending it | The decoy lists the child, since one hop has no controller to check against. The real parent does not |
+| Related Symbol and the toggle action on a parent (`directReferencesTo`) | Lists the views extending it | Neither the decoy nor the real parent lists the child |
 
-The Related Symbol row is left as it is: the entry is the call site in the child, which is where
-a reader would go to see why the two files are connected, and filtering it would mean running
-the controller walk for every listed reference.
+Related Symbol and the toggle action present an entry as a real relationship, so the decoy is
+filtered there too. `ViewFileResolution.directlyReaches` accepts a directory-relative reference
+from a calling file only when one of that file's rendering controllers passes the check above,
+or when nothing renders the calling file at all. The second case is a file with no known
+request, where the calling file's directory is the only reading there is, and it is the same
+fallback the forward direction uses. `RenderingControllers` is cached per view file and these
+are commands the user invokes, so the cost that argued against this earlier does not apply.
 
 Tests, each on cake5 first:
 
@@ -313,6 +329,11 @@ Tests, each on cake5 first:
 - a parent's related items list the views extending it;
 - `Shared/parent` has no rendering controllers when only `NestingController` renders
   `Shared/extending`, for `extend()` and for `render()`;
+- `Shared/parent` does not list `Shared/extending` under Related Symbol or the toggle action in
+  that case, and does list it when nothing renders `Shared/extending`;
+- a controller that calls `setTemplatePath()` in the action, and one that calls it in
+  `initialize()`, carries no relative hop to a parent in its own directory; on cake2 the same
+  for a `viewPath` assignment and a declared `$viewPath`;
 - `Nesting/parent` does not list `NestingController` through `Shared/extending`, with a comment
   naming it as the limit, so a later fix has a test to turn around;
 - a template extended from its own controller's directory keeps its controllers.
@@ -468,3 +489,17 @@ directory, and the walk checks it" under step 2a. No new assumption tests were n
 
 `render()` in a view file has had the same wrong link since it was first indexed, and gets the
 same check.
+
+### Session #6
+
+Two points from the fourth review, both taken.
+
+1. **`setTemplatePath()` could still give a wrong link.** The plan had filed these controllers
+   under missing links only. Two assumptions confirm the reviewer's case on all four versions: a
+   relative `render()` or `extend()` follows the overridden path, so a controller in the calling
+   file's directory that overrides its path reaches a parent somewhere else. The check now
+   excludes a class that overrides its template path, and the guarantee is narrowed to what the
+   class itself says.
+2. **The decoy in Related Symbol and the toggle action.** Now filtered, by running the same
+   check from `directlyReaches`. The cost objection was wrong: the lookup is cached and the
+   commands are user-invoked.

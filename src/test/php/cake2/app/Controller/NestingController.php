@@ -95,4 +95,14 @@ class NestingController extends AppController {
 
 	public function prefixedextendfallback() {
 	}
+
+	public function pathedrender() {
+		$this->viewPath = 'Shared';
+		$this->render('/Nesting/pathed_rendering');
+	}
+
+	public function pathedextend() {
+		$this->viewPath = 'Shared';
+		$this->render('/Nesting/pathed_extending');
+	}
 }

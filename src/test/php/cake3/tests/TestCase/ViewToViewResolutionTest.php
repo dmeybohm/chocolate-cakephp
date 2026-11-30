@@ -205,4 +205,16 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/prefixedextendfallback');
         $this->assertResponseEquals('app:Nesting/parent[child]');
     }
+
+    public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath()
+    {
+        $this->get('/nesting/pathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeExtendFromTemplateFollowsOverriddenTemplatePath()
+    {
+        $this->get('/nesting/pathedextend');
+        $this->assertResponseEquals('app:Shared/parent[child]');
+    }
 }

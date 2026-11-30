@@ -170,6 +170,8 @@ Relied on by view file line markers, and by navigation from `render()` and `exte
 | A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
 | A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
 | A `Plugin.name` `extend()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedExtendFromTemplateFallsBackToAppTemplate` | Same |
+| When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5: `setTemplatePath()`. 2: `$this->viewPath` |
+| When the controller overrides the template path, a relative `extend()` from a template resolves in the overridden path | `testRelativeExtendFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5: `setTemplatePath()`. 2: `$this->viewPath` |
 
 ### `AssetUrlTest`
 

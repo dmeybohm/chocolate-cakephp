@@ -135,4 +135,12 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testPrefixedExtendFromTemplateFallsBackToAppTemplate() {
 		$this->assertSame('app:Nesting/parent[child]', $this->renderedBy('/nesting/prefixedextendfallback'));
 	}
+
+	public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/nesting/pathedrender'));
+	}
+
+	public function testRelativeExtendFromTemplateFollowsOverriddenTemplatePath() {
+		$this->assertSame('app:Shared/parent[child]', $this->renderedBy('/nesting/pathedextend'));
+	}
 }
