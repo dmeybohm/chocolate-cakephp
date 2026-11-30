@@ -484,3 +484,31 @@ catalogue rows: 19 from `ViewToViewResolutionTest` and one from `ElementResoluti
 version. Sessions #1 to #6 name tests that no longer exist. What remains is 14 `render()`
 assumptions in `ViewToViewResolutionTest` and the four override and theme rows added to
 `ElementResolutionTest`, and the whole suite passes on CakePHP 2, 3, 4 and 5.
+
+### Session #9
+
+Step 2, the relative-link check, on all four versions.
+
+- `relativeRenderDirectory` (`view/ViewFile.kt`) says whether a reference is directory-relative
+  by reading the `render()` call's first argument again, since the index key no longer shows a
+  leading slash. A call with a leading-slash branch reaching the same file, in a ternary say, is
+  not relative. A `render()` call's second argument, a layout, uses the same element and is not
+  mistaken for one, because a relative name must also produce the key being looked up.
+- The walk's `Step` carries the required directories. `RenderingControllers.rendersRelativeNamesIn`
+  compares them with `viewOwnerPathFromFile(...).viewPath` and looks in the class for an own
+  `viewPath` field, a `$this->viewPath =` assignment or any `setTemplatePath()` call, on every
+  version alike.
+- A `cell()` hop resets the directories as it resets the pending plugins, but only when each of
+  them is the cell template's own directory, since past that hop the controller reached does not
+  decide the cell template's directory.
+- `ViewFileResolution.directlyReaches` applies the filter for Related Symbol and the toggle
+  action.
+
+`RelativeRenderLinkTest` on cake2, 3, 4 and 5 covers the cases listed under step 2, plus a
+leading-slash `render()`, an element, and the ternary. On cake5, five of its tests fail without
+the change.
+
+Not handled, from reading the code: a calling file in the app's override directory or under a
+data view subdirectory such as `json/` is indexed under a different directory from its template
+key, so its relative names are not recognized and keep the old behaviour. CakePHP 3's older
+`viewBuilder()->templatePath('X')` setter is not counted as an override.
