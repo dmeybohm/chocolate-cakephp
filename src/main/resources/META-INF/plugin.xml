@@ -67,6 +67,7 @@
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.assetusageindex.AssetUsageIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberIndex" />
+        <postStartupActivity implementation="com.daveme.chocolateCakePHP.GatedIndexStartupActivity" />
 
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.UndefinedViewVariableInspectionSuppressor" />
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldInspectionSuppressor" />

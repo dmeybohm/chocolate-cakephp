@@ -256,6 +256,7 @@ class ConfigForm implements SearchableConfigurable {
         if (needsReindex) {
             requestIndexRebuild();
         }
+        GatedIndexesKt.rememberEnabledWhenIndexed(project);
     }
 
     private void requestIndexRebuild() {

@@ -24,12 +24,32 @@ the index are all gated on the settings, so in a project without CakePHP the wor
 - The index version is not bumped. Entries a project without CakePHP already has are never read,
   and go as their files change.
 
-## Known gap
+## Becoming enabled without the settings form
 
 Auto-detection can turn the plugin on without the settings form, for example when
-`composer install` adds CakePHP after the project was first indexed. Nothing requests a rebuild
-then, so files indexed before stay empty until they change. The two view indexes have the same
-gap today.
+`composer install` adds CakePHP after the project was first indexed. Files indexed before then
+have no entries, in this index and in the two view indexes, which are gated the same way.
+
+The project remembers, in its workspace `PropertiesComponent`, whether the plugin was enabled
+when its indexes were last looked at. `rebuildIndexesIfNewlyEnabled()` in `GatedIndexes.kt`
+compares that with `Settings.enabled`, records the new state, and requests a rebuild of the
+three gated indexes when it went from off to on. It runs:
+
+- from `CakePhpFilesModificationTracker`, when the configured `composer.json` or the
+  `config/app.php` beside it changes, on a pooled thread so the file is not read in the VFS event;
+- from `GatedIndexStartupActivity` on project open, for a change made while the project was
+  closed.
+
+A project with no state recorded, which is every project opened before this change and every new
+one, only has its state recorded: its indexes are not rebuilt. Becoming disabled records the
+state and rebuilds nothing, since the entries are never read. `ConfigForm.apply()` records the
+state after its own rebuild so that the next check does not repeat it.
+
+Neither caller runs in unit test mode, where a rebuild would reindex the fixture project under a
+running test; `GatedIndexRebuildTest` calls the function directly with a counting rebuild.
+
+If the workspace file is deleted the state is lost and the next check only records it, so a
+project that became enabled just then is not rebuilt.
 
 ## Implementation Progress
 
@@ -38,3 +58,10 @@ gap today.
 Guard and rebuild added. `ConfiguredMemberIndexerTest` calls the indexer directly on a bare
 project, so it now force-enables CakePHP 3+ in `setUp()` and restores the defaults in
 `tearDown()`, and gains a case for the plugin being off.
+
+### Session #2
+
+Review of #332 asked for the auto-detection transition to be handled. Added `GatedIndexes.kt`
+(the remembered state, the check, the startup activity), the call from
+`CakePhpFilesModificationTracker`, the `postStartupActivity` registration and
+`GatedIndexRebuildTest` (5 cases, passing).
