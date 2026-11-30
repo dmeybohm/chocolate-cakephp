@@ -17,9 +17,8 @@ This feature gives view files the same gutter icons for `element()` and `render(
 keyboard route to the same create action, in view files and controllers both.
 
 `$this->extend()` is not part of it. Nothing in the plugin reads `extend()` today, and supporting
-it means new index entries and a design for the reverse direction, which is its own feature:
-[view-extend-support](view-extend-support.md). The assumption tests for `extend()` were written
-here and stay, so that branch starts with the framework's side pinned.
+it means new index entries and a design for the reverse direction, which is its own feature and
+is not planned here. The assumption tests for `extend()` were written here and stay.
 
 ## What exists today
 
@@ -166,7 +165,7 @@ references the view file index holds, and the index does not record `extend()`. 
 only through `extend()` looks as if nothing renders it, and falls back to its own plugin. That is
 wrong for an app parent a plugin controller's template extends, whose unprefixed element is the
 plugin's (`testElementInExtendedParentResolvesInControllerPlugin`): its marker searches the app's
-roots alone. [view-extend-support](view-extend-support.md) removes the limit.
+roots alone.
 
 ### Creating an unprefixed name
 
@@ -225,8 +224,7 @@ missing one is a stated limit.
   since the override may sit in `beforeFilter()` or `initialize()` and apply to every action.
 - **A missing link, on purpose.** `Nesting/other` does not learn that `Shared/outer` renders it.
   Finding that would need the index keyed by bare name and every candidate caller's controllers
-  resolved in turn, which is part of the reverse-direction design left to
-  [view-extend-support](view-extend-support.md).
+  resolved in turn, which is a design for the reverse direction and not part of this feature.
 
 The outcome is that a link through a directory-relative name is right or absent, as far as the
 class says. What stays out of sight is a template path set somewhere the walk does not read: a
@@ -464,8 +462,8 @@ Two points from the fourth review, both taken.
 
 ### Session #7
 
-`extend()` is taken out of this branch and given its own log,
-[view-extend-support](view-extend-support.md). Nothing in the plugin reads `extend()` today, and
+`extend()` is taken out of this branch, with no log of its own until the plugin has more
+fundamental support for it to build on. Nothing in the plugin reads `extend()` today, and
 Sessions #4 to #6 were almost all about what indexing it would mean for the reverse direction,
 which is a design of its own and was being settled as a side effect of a line marker.
 
