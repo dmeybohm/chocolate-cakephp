@@ -13,7 +13,7 @@ The plugin understands CakePHP's conventions and provides navigation between MVC
 - **MVC Navigation**: Navigate between controllers, views, models, components, and helpers using keyboard shortcuts or gutter icons
 - **Code Completion**: Context-aware completion for CakePHP-specific methods, properties, and conventions
 - **View Variable Type Resolution**: Resolves and provides type hints for variables passed from controllers to views
-- **Framework Version Support**: Supports CakePHP 5, 4, 3, and 2 (CakePHP 2 disabled by default)
+- **Framework Version Support**: Supports CakePHP 5, 4, 3, and 2, detected from the `cakephp/cakephp` version in `composer.json`
 
 ### Supported Features
 
@@ -113,7 +113,7 @@ Marketplace](https://plugins.jetbrains.com/plugin/10006-chocolate-cakephp)
 | 1.0.0          | 5.x, 4.x, 3.x, 2.x* | 2024.2.6+        | 2024.2.6+ (Ultimate) |
 | 0.9.x          | 5.x, 4.x, 3.x, 2.x* | 2022.1+          | 2022.1+ (Ultimate)   |
 
-*CakePHP 2 support is disabled by default but can be enabled in settings
+*CakePHP 2 is detected from the `cakephp/cakephp` version in `composer.json` as of the next release. In earlier releases, and for CakePHP 2 apps that do not install CakePHP through composer, enable it in settings
 
 ## Contributing
 
