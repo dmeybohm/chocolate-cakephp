@@ -1,0 +1,1 @@
+<?php $this->extend('Probe.plugin_parent') ?>child

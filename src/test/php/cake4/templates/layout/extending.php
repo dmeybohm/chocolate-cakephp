@@ -1,0 +1,1 @@
+<?php $this->extend('layout_parent') ?>inner(<?= $this->fetch('content') ?>)

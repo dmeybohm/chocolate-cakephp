@@ -128,6 +128,29 @@ Relied on by element navigation and element related usages.
 | An unprefixed element in another plugin's template is the controller plugin's | `testElementInOtherPluginTemplateResolvesInControllerPlugin` | Same |
 | A camelCase element name is not underscored: `camelElement` is `camelElement` | `testCamelCaseElementNameIsNotUnderscored` | Same |
 
+### `ViewToViewResolutionTest`
+
+Relied on by view file line markers, and by navigation from `render()` and `extend()` in a view file.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| A `render()` from a template finds a template in the controller's directory | `testRenderFromTemplateResolvesInControllerDirectory` | Same |
+| A `render()` from a template outside the controller's directory still resolves in the controller's directory, not the calling file's | `testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory` | Same |
+| A camelCase name passed to `render()` from a template is underscored: `render('otherView')` renders `other_view` | `testCamelCaseRenderNameFromTemplateIsUnderscored` | Same |
+| A name with a slash passed to `render()` from a template is not underscored, and is relative to the controller's directory | `testRenderNameWithSlashFromTemplateIsNotUnderscored` | Same |
+| A name with a leading slash passed to `render()` from a template is relative to the templates root | `testRenderNameWithLeadingSlashFromTemplateIsFromTemplatesRoot` | Same |
+| A `render()` from an element finds a template in the controller's directory | `testRenderFromElementResolvesInControllerDirectory` | Same |
+| An `extend()` from a template finds a template in the controller's directory | `testExtendFromTemplateResolvesInControllerDirectory` | Same |
+| An `extend()` from a template outside the controller's directory still resolves in the controller's directory, not the calling file's | `testExtendFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory` | Same |
+| A camelCase name passed to `extend()` from a template is underscored: `extend('parentView')` extends `parent_view` | `testCamelCaseExtendNameFromTemplateIsUnderscored` | Same |
+| A name with a slash passed to `extend()` from a template is not underscored, and is relative to the controller's directory | `testExtendNameWithSlashFromTemplateIsNotUnderscored` | Same |
+| A name with a leading slash passed to `extend()` is a template relative to the templates root | `testExtendNameWithLeadingSlashIsFromTemplatesRoot` | Same |
+| A `Plugin.name` `extend()` from an app template finds the plugin's template | `testPrefixedExtendFromAppTemplateFindsPluginTemplate` | Same |
+| An `extend()` from an element finds an element, not a template of the same name | `testExtendFromElementResolvesInElementDirectory` | Same |
+| A camelCase name passed to `extend()` from an element is not underscored: `camelParent` is `camelParent` | `testCamelCaseExtendNameFromElementIsNotUnderscored` | Same |
+| An `extend()` from a layout finds a layout, not a template of the same name | `testExtendFromLayoutResolvesInLayoutDirectory` | Same |
+| A camelCase name passed to `extend()` from a layout is not underscored: `camelParent` is `camelParent` | `testCamelCaseExtendNameFromLayoutIsNotUnderscored` | Same |
+
 ### `AssetUrlTest`
 
 Relied on by asset navigation and asset related usages. Each asserts the URL a helper produces,

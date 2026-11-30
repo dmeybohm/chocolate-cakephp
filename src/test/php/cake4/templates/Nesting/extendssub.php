@@ -1,0 +1,1 @@
+<?php $this->extend('Sub/parentView') ?>child

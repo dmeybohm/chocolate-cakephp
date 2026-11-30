@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Test\TestCase;
+
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+
+/**
+ * How a template, element or layout resolves the view files it names with render() and extend(),
+ * which view file line markers and navigation depend on.
+ */
+class ViewToViewResolutionTest extends TestCase
+{
+    use IntegrationTestTrait;
+
+    public function setUp()
+    {
+        parent::setUp();
+        $this->useHttpServer(true);
+        $this->disableErrorHandlerMiddleware();
+    }
+
+    public function testRenderFromTemplateResolvesInControllerDirectory()
+    {
+        $this->get('/nesting/renders');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory()
+    {
+        $this->get('/nesting/outside');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testCamelCaseRenderNameFromTemplateIsUnderscored()
+    {
+        $this->get('/nesting/rendercamel');
+        $this->assertResponseEquals('app:Nesting/other_view');
+    }
+
+    public function testRenderNameWithSlashFromTemplateIsNotUnderscored()
+    {
+        $this->get('/nesting/rendersub');
+        $this->assertResponseEquals('app:Nesting/Sub/otherView');
+    }
+
+    public function testRenderNameWithLeadingSlashFromTemplateIsFromTemplatesRoot()
+    {
+        $this->get('/nesting/renderroot');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRenderFromElementResolvesInControllerDirectory()
+    {
+        $this->get('/nesting/renderelement');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
+    public function testExtendFromTemplateResolvesInControllerDirectory()
+    {
+        $this->get('/nesting/extends');
+        $this->assertResponseEquals('app:Nesting/parent[child]');
+    }
+
+    public function testExtendFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory()
+    {
+        $this->get('/nesting/extendsoutside');
+        $this->assertResponseEquals('app:Nesting/parent[child]');
+    }
+
+    public function testCamelCaseExtendNameFromTemplateIsUnderscored()
+    {
+        $this->get('/nesting/extendscamel');
+        $this->assertResponseEquals('app:Nesting/parent_view[child]');
+    }
+
+    public function testExtendNameWithSlashFromTemplateIsNotUnderscored()
+    {
+        $this->get('/nesting/extendssub');
+        $this->assertResponseEquals('app:Nesting/Sub/parentView[child]');
+    }
+
+    public function testExtendNameWithLeadingSlashIsFromTemplatesRoot()
+    {
+        $this->get('/nesting/extendsroot');
+        $this->assertResponseEquals('app:Common/parent[child]');
+    }
+
+    public function testPrefixedExtendFromAppTemplateFindsPluginTemplate()
+    {
+        $this->get('/nesting/extendsplugin');
+        $this->assertResponseEquals('plugin:Nesting/plugin_parent[child]');
+    }
+
+    public function testExtendFromElementResolvesInElementDirectory()
+    {
+        $this->get('/nesting/extendelement');
+        $this->assertResponseEquals('app:element/element_parent[child]');
+    }
+
+    public function testCamelCaseExtendNameFromElementIsNotUnderscored()
+    {
+        $this->get('/nesting/extendelementcamel');
+        $this->assertResponseEquals('app:element/camelParent[child]');
+    }
+
+    public function testExtendFromLayoutResolvesInLayoutDirectory()
+    {
+        $this->get('/nesting/extendlayout');
+        $this->assertResponseEquals('app:layout/layout_parent[inner(body)]');
+    }
+
+    public function testCamelCaseExtendNameFromLayoutIsNotUnderscored()
+    {
+        $this->get('/nesting/extendlayoutcamel');
+        $this->assertResponseEquals('app:layout/camelParent[inner(body)]');
+    }
+}

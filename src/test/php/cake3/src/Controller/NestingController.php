@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Controller;
+
+/**
+ * An application controller whose templates, elements and layouts name other view files.
+ */
+class NestingController extends AppController
+{
+    public function renders()
+    {
+    }
+
+    public function outside()
+    {
+        $this->render('/Shared/outer');
+    }
+
+    public function rendercamel()
+    {
+    }
+
+    public function rendersub()
+    {
+    }
+
+    public function renderroot()
+    {
+    }
+
+    public function renderelement()
+    {
+    }
+
+    public function extends()
+    {
+    }
+
+    public function extendsoutside()
+    {
+        $this->render('/Shared/extending');
+    }
+
+    public function extendscamel()
+    {
+    }
+
+    public function extendssub()
+    {
+    }
+
+    public function extendsroot()
+    {
+    }
+
+    public function extendsplugin()
+    {
+    }
+
+    public function extendelement()
+    {
+    }
+
+    public function extendelementcamel()
+    {
+    }
+
+    public function extendlayout()
+    {
+        $this->viewBuilder()->enableAutoLayout(true);
+        $this->viewBuilder()->setLayout('extending');
+    }
+
+    public function extendlayoutcamel()
+    {
+        $this->viewBuilder()->enableAutoLayout(true);
+        $this->viewBuilder()->setLayout('extending_camel');
+        $this->render('extendlayout');
+    }
+}

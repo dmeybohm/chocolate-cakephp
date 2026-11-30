@@ -1,0 +1,1 @@
+app:element/camelParent[<?= $this->fetch('content') ?>]

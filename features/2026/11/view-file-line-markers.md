@@ -65,10 +65,9 @@ different action from creating a view file.
 
 ## How CakePHP resolves the names
 
-Read from `View.php` in the pinned 3.10 and 4.6 sources. The existing catalogue pins the element
-rules (`ElementResolutionTest`) and `render()` from a controller (`TemplateResolutionTest`), but
-nothing pins `render()` or `extend()` called from a view file, so step 1 writes those tests before
-the plan below is relied on.
+The element rules were already pinned by `ElementResolutionTest`. `render()` and `extend()` called
+from a view file are pinned by `ViewToViewResolutionTest` on 2.10, 3.10, 4.6 and 5.4 (see the
+catalogue in `src/test/php/README.md`). The rules are the same on all four versions.
 
 - **`element('name')`** is `<templates>/element/name`, not underscored, with the plugin rules
   already pinned and already implemented by the goto handler.
@@ -130,7 +129,8 @@ CakePHP 5 first, then 4, 3 and 2.
 
 ### 1. Assumption tests
 
-A `ViewToViewResolutionTest` on all four versions, with a row each in the catalogue:
+Done in Session #1. A `ViewToViewResolutionTest` on all four versions, with a row each in the
+catalogue:
 
 - `render('other')` from a template renders the controller directory's `other`.
 - `render('other')` from a template outside the controller's directory (reached with
@@ -142,7 +142,7 @@ A `ViewToViewResolutionTest` on all four versions, with a row each in the catalo
 - `extend('parent')` from an element is `element/parent`, and from a layout is `layout/parent`,
   neither underscored.
 - `extend('Plugin.parent')` reaches the plugin's file from an app template.
-- On CakePHP 2, the same set against `View::extend` and `View::render`, noting any that differ.
+- On CakePHP 2, the same set against `View::extend` and `View::render`. None differ.
 
 ### 2. Candidate paths for a call in a view file (`cake/CakeView.kt`)
 
@@ -211,3 +211,24 @@ cake3 and cake2, and the inspection's own test with `myFixture.enableInspections
   own, so step 5 can be a follow-up branch if the false positives need more thought.
 - **`extend()`** is not in the issue. It is included because it is the more common way for one
   template to name another, and it shares the resolution with `render()`.
+
+## Implementation Progress
+
+### Session #1
+
+Step 1. `ViewToViewResolutionTest` has 16 assumptions, each passing on CakePHP 2, 3, 4 and 5 with
+no version differences. A `NestingController` on each version renders templates under `Nesting`,
+with decoys in `Shared` and same-named templates beside the element and layout parents, so each
+assertion says which file was reached and not only that one was.
+
+Every rule the plan read from the sources held:
+
+- `render()` and `extend()` from a template resolve in the rendering controller's directory, also
+  when the calling file is somewhere else (`Shared/outer` rendered by `NestingController` reaches
+  `Nesting/other`, not `Shared/other`). This is the limit of using the calling file's directory.
+- `render()` from an element resolves in the controller's directory as well, which confirms there
+  is no directory to assume for an unslashed name in an element.
+- Unslashed names are underscored for templates, and not for elements or layouts. Names with a
+  slash are never underscored.
+- `extend()` in an element reaches an element and in a layout a layout, ahead of a template of
+  the same name.

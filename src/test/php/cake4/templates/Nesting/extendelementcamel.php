@@ -1,0 +1,1 @@
+<?= $this->element('extending_camel') ?>

@@ -1,0 +1,1 @@
+<?php $this->extend('camelParent') ?>inner(<?php echo $this->fetch('content'); ?>)

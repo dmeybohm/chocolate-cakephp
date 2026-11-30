@@ -1,0 +1,1 @@
+app:Shared/parent[<?php echo $this->fetch('content'); ?>]

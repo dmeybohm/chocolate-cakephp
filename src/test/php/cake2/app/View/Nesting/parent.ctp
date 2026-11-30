@@ -1,0 +1,1 @@
+app:Nesting/parent[<?php echo $this->fetch('content'); ?>]
