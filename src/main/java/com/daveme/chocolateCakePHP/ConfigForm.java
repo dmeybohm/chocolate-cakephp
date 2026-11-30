@@ -2,9 +2,10 @@ package com.daveme.chocolateCakePHP;
 
 import com.daveme.chocolateCakePHP.cake.CakeTwoRoutingPrefixesKt;
 import com.intellij.icons.AllIcons;
-import com.intellij.openapi.application.ReadAction;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.ui.components.fields.ExpandableTextField;
 import com.intellij.util.indexing.FileBasedIndex;
@@ -71,8 +72,9 @@ class ConfigForm implements SearchableConfigurable {
         cake2TemplateExtensionTextField.setText(settings.getCake2TemplateExtension());
         cake2AppDirectoryTextField.setText(settings.getCake2AppDirectory());
         cake2RoutingPrefixesTextField.setText(settings.getState().getCake2RoutingPrefixes());
-        Set<String> detectedPrefixes = ReadAction.compute(() ->
-                CakeTwoRoutingPrefixesKt.detectedCakeTwoRoutingPrefixes(project, settings));
+        Set<String> detectedPrefixes = ApplicationManager.getApplication().runReadAction(
+                (Computable<Set<String>>) () ->
+                        CakeTwoRoutingPrefixesKt.detectedCakeTwoRoutingPrefixes(project, settings));
         cake2RoutingPrefixesDetectedLabel.setText(
                 "Detected: " + (detectedPrefixes.isEmpty() ? "none" : String.join(", ", detectedPrefixes)));
     }

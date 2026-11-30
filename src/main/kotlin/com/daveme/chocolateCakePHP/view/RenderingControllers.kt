@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.isAnyCellClass
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectRootManager
@@ -127,9 +128,9 @@ object RenderingControllers {
             phpClass.containingFile?.virtualFile?.let { resolution.isProjectFile(it) } == true
 
         private fun allControllers(structure: TemplateDirStructure): List<PhpClass> {
-            val framework = structure.frameworkControllerClass?.let { phpIndex.getAllSubclasses(it) }.orEmpty()
+            val framework = structure.frameworkControllerClass?.let { phpIndex.getAllSubclassesRecursively(it) }.orEmpty()
             val app = structure.appControllerClass?.let {
-                phpIndex.getClassesByFQN(it) + phpIndex.getAllSubclasses(it)
+                phpIndex.getClassesByFQN(it) + phpIndex.getAllSubclassesRecursively(it)
             }.orEmpty()
             return (framework + app).filter { isProjectController(it) }.distinctBy { it.fqn }
         }
