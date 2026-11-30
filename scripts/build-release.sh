@@ -3,8 +3,10 @@
 # Release build script for Chocolate CakePHP plugin
 # Creates a release with signed artifacts using git worktrees
 #
-# Usage: ./build-release.sh <branch-name> <version>
+# Usage: ./build-release.sh [--skip-verify] <branch-name> <version>
 # Example: ./build-release.sh feature-xyz 1.2.3
+#
+# --skip-verify skips the IntelliJ Plugin Verifier run
 
 set -euo pipefail
 
@@ -156,8 +158,12 @@ run_tests() {
     info "Running tests in worktree"
     cd "$WORKTREE_PATH"
 
-    info "Running verifyPlugin..."
-    ./gradlew verifyPlugin
+    if [ "$SKIP_VERIFY" -eq 1 ]; then
+        warn "Skipping verifyPlugin (--skip-verify)"
+    else
+        info "Running verifyPlugin..."
+        ./gradlew verifyPlugin
+    fi
 
     info "Running script tests..."
     scripts/run-all-tests.sh
@@ -420,8 +426,14 @@ print_report() {
 
 # Main script
 main() {
+    SKIP_VERIFY=0
+    if [ "${1:-}" = "--skip-verify" ]; then
+        SKIP_VERIFY=1
+        shift
+    fi
+
     if [ $# -ne 2 ]; then
-        error "Usage: $0 <branch-name> <version>"
+        error "Usage: $0 [--skip-verify] <branch-name> <version>"
     fi
 
     local branch_name="$1"

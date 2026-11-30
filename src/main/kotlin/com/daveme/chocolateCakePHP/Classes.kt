@@ -76,7 +76,7 @@ fun Method.isCustomizableViewMethod(): Boolean {
                 !cakeSkipRenderingMethods.contains(this.name.lowercase())
 }
 
-private fun PhpIndex.getAllSubclassesRecursively(
+fun PhpIndex.getAllSubclassesRecursively(
     fqn: String
 ): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()

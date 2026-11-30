@@ -205,7 +205,6 @@ class ASTParsingTest : BasePlatformTestCase() {
         // AST-based results (new implementation)
         val astMethods = findMethodDeclarations(psiFile.node)
         val astRenderCalls = findMethodCallsByName(psiFile.node, "render")
-        val astElementCalls = findMethodCallsByName(psiFile.node, "element")
         
         // Compare method declarations
         assertEquals("Method count should match", psiMethods.size, astMethods.size)
@@ -244,8 +243,6 @@ class ASTParsingTest : BasePlatformTestCase() {
     }
     
     private fun parseMethodCall(node: ASTNode, targetMethodName: String): MethodCallInfo? {
-        val text = node.text.trim()
-        
         // More precise parsing: find child nodes
         val children = node.getChildren(null).toList()
         
@@ -255,7 +252,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         var parameterValue: String? = null
         
         // Parse structure based on AST: VARIABLE -> arrow -> identifier -> (...)
-        for ((index, child) in children.withIndex()) {
+        for (child in children) {
             when {
                 child.isVariable() -> {
                     receiverName = child.text.removePrefix("$")

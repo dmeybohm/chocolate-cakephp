@@ -91,15 +91,7 @@ class ViewVariableTest : Cake3BaseTestCase() {
 
     fun `test compact with method parameter makes variable available`() {
         val result = completionsInView("Movie/param_test", "echo \$<caret>")
-        // When there's only one completion option, IntelliJ auto-completes it and returns null
-        // So we check if either: (a) it was auto-completed, or (b) movieId is in the list
-        if (result == null) {
-            // Auto-completed - verify the text was inserted
-            val text = myFixture.editor.document.text
-            assertTrue("\$movieId should have been auto-completed", text.contains("\$movieId"))
-        } else {
-            assertTrue("\$movieId should be in completion list, but got: $result", result.contains("\$movieId"))
-        }
+        assertTrue("\$movieId should be in completion list, but got: $result", result.contains("\$movieId"))
     }
 
     fun `test set with string literal makes variable available`() {
@@ -119,7 +111,7 @@ class ViewVariableTest : Cake3BaseTestCase() {
     }
 
     fun `test set with string literal resolves to string type`() {
-        val result = completionsInView("Movie/literal_test", "echo \$title-><caret>")
+        completionsInView("Movie/literal_test", "echo \$title-><caret>")
         // If the type is properly resolved as string, PHP's string methods will be available
         // Note: In PHP, strings are primitives, not objects, so -> operator won't actually
         // work at runtime. But we still test that our plugin correctly identified it as string type.
