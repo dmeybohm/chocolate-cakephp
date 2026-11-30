@@ -115,4 +115,16 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/extendlayoutcamel');
         $this->assertResponseEquals('app:layout/camelParent[inner(body)]');
     }
+
+    public function testExtendNameWithLeadingSlashFromElementIsATemplate()
+    {
+        $this->get('/nesting/extendelementroot');
+        $this->assertResponseEquals('app:Common/parent[child]');
+    }
+
+    public function testExtendNameWithLeadingSlashFromLayoutIsATemplate()
+    {
+        $this->get('/nesting/extendlayoutroot');
+        $this->assertResponseEquals('app:Common/parent[inner(body)]');
+    }
 }

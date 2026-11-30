@@ -1,0 +1,1 @@
+app:layout/Common/parent[<?= $this->fetch('content') ?>]

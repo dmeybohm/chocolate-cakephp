@@ -33,8 +33,8 @@ The pieces that can be reused as they are:
 
 - `ElementMethodPattern`, `RenderMethodPattern` and `templateArgumentFromLiteral` /
   `templateNamesFromExpression` for recognizing the calls, ternaries and `match` included.
-- `parseAndLookupPlugin`, `allViewPathsFromElementPath` and `allViewPathsFromPluginElementPath`
-  for an element's candidate paths, and `TemplatePathResolution.toFiles` for the files among them.
+- `parseAndLookupPlugin` for splitting a `Plugin.name` prefix, and `AllTemplatePaths.pluginTemplatePaths`
+  for one plugin's template roots.
 - `viewFileOf`, which gives a view file's `TemplateDirStructure`, template key and plugin, and so
   says whether the file is a template, an element, a layout or a cell template, and which
   directory it is in.
@@ -42,18 +42,32 @@ The pieces that can be reused as they are:
   `CreateViewFileAction` for the creation. `AllViewPaths.defaultViewPath` is the file created by
   default, which already has the right extension for the version (`.ctp` or `.php`).
 
+Two pieces cannot be reused as they are, because of where they look. See "Which template roots
+an unprefixed name searches" below.
+
+- `allViewPathsFromElementPath`, which the element goto handler uses for an unprefixed name,
+  searches `AllTemplatePaths.allPaths`: the main roots and those of every configured plugin and
+  theme. An unprefixed `element('sidebar')` in an app template therefore navigates to an unrelated
+  plugin's `sidebar`, which the framework never reaches
+  (`testAppTemplateDoesNotReachPluginElementUnprefixed`).
+- `allTemplatePathsFromTopSourceDirectory` takes its main roots from the calling file.
+  `topSourceDirectoryFromSourceFile` walks up to the first directory holding the app directory
+  name, and on CakePHP 3 to 5 a plugin has its own `src`, so for a plugin's view file the main
+  root is the plugin's `templates` and the app's root is not in the set at all. This is from
+  reading the code; step 2 starts with a failing test for it.
+
 ## Behaviour
 
 - In a template, element, layout or cell template, each `$this->element()`, `$this->render()` and
   `$this->extend()` call with a literal name gets a gutter icon on its line.
 - When the named file exists, the icon is the cake icon. Clicking it opens the file, or a chooser
-  when several files match (the app's and a plugin's, say). Ctrl-click opens the create popup, as
+  when several files match (the app's and the rendering plugin's, say). Ctrl-click opens the create popup, as
   in a controller.
 - When no file matches, the icon is the plus, and clicking it opens the create popup with the
   default path first and "Create Custom View File" after it.
-- An unprefixed name in a plugin's view file can be created in more than one place, and the
-  plugin does not pick one silently. The create popup asks, with one entry per place. See
-  "Creating an unprefixed name from a plugin's view file" below.
+- An unprefixed name in a view file a plugin's controller renders can be created in more than one
+  place, and nothing is picked silently. The create popup asks, with one entry per place. See
+  "Creating an unprefixed name" below.
 - A name inside a ternary or `match` gives one marker for the call, listing every branch's files,
   as a controller's `render()` does.
 - A call whose name is not a literal gets no marker.
@@ -78,8 +92,18 @@ catalogue in `src/test/php/README.md`). The rules are the same on all four versi
   and not underscored, and a leading `/` makes it relative to the templates root.
 - **`extend('name')`** depends on what kind of file calls it: a template extends a template (same
   rules as `render()`), an element extends an element, and a layout extends a layout. A leading
-  `/` always means a template from the templates root.
+  `/` means a template from the templates root whatever kind of file calls it:
+  `extend('/Common/parent')` in an element or a layout reaches `Common/parent`, not
+  `element/Common/parent` or `layout/Common/parent`.
 - **`Plugin.name`** selects the plugin's paths in all three.
+- **An unprefixed name** resolves in the plugin of the rendering controller and then in the app.
+  The plugin the calling file is in plays no part: an app controller rendering `Probe.inner`
+  resolves that template's unprefixed element in the app
+  (`testElementInPrefixedTemplateResolvesInControllerPlugin`), a plugin controller rendering
+  another plugin's template resolves it in the controller's plugin
+  (`testElementInOtherPluginTemplateResolvesInControllerPlugin`), and an app template a plugin
+  controller falls back to resolves it in that plugin
+  (`testElementInFallbackTemplateResolvesInControllerPlugin`).
 
 ### The controller's directory is not the file's directory
 
@@ -94,31 +118,63 @@ unprefixed `render('other')` lands. The plan is to use the calling file's own di
   gets no marker there. A `/Dir/name` form still does. `extend()` is unaffected, since an element
   or layout extends its own kind.
 
-The alternative is asking `RenderingControllers` which controllers render the file and using each
-one's directory. That is exact for a shared template, but it is an index read per marker and makes
-the create path ambiguous, so it is left out unless the simple rule proves wrong in practice.
+The alternative is using the directory of each controller `RenderingControllers` finds. That is
+exact for a shared template, but it makes the create path ambiguous for the common case to serve a
+rare one, so it is left out unless the simple rule proves wrong in practice.
 
-### Creating an unprefixed name from a plugin's view file
+### Which template roots an unprefixed name searches
 
-For an unprefixed name the framework looks in the rendering controller's plugin first and then in
-the app (`testPluginTemplatePrefersPluginElement`, `testPluginTemplateFallsBackToAppElement`), so a
-missing `element('sidebar')` in a plugin's template could rightly be created in either. Which one
-is meant is the user's decision: the plugin's own file, or a shared one in the app.
+Both the directory question above and this one come from the same fact: the request decides, not
+the file. For the directory the file's own is a good stand-in. For the plugin it is not, since the
+three tests above are all ordinary uses of a plugin, and the plugin already knows the answer:
+`RenderingControllers.of(viewFile)` gives the controllers and cells that render a view file,
+through the files that include it, and is cached.
 
-The create popup therefore lists each place as its own entry, with the path spelled out so the
+The **rendering plugins** of a view file are the plugins of those controllers and cells. When
+nothing renders the file yet, which is the usual state of a file just created, they are the plugin
+the file is in, the one-hop rule `ViewFileResolution.directlyReaches` already uses.
+
+The roots a name searches are then built explicitly instead of taken from `allPaths`:
+
+| Name | Roots |
+|---|---|
+| Unprefixed | Each rendering plugin's roots, with the app's override directory for it, then the app's roots, then each configured theme's |
+| `Plugin.name` | That plugin's roots, with the app's override directory for it, then the app's roots |
+
+- No other configured plugin is searched, so an unrelated plugin's file is neither a gutter
+  target nor a reason to show the cake icon over the plus.
+- The app's roots come from the app's own source directory, not from the directory above the
+  calling file, so a plugin's view file reaches the app's fallback.
+- Themes stay in, because which theme is active is decided at runtime, as for assets.
+- The `Plugin.name` fallback to the app is the framework's (`testPrefixedElementFallsBackToAppElement`),
+  and the existing prefixed lookup, which stops at the plugin, gains it.
+
+`ElementGotoDeclarationHandler` moves onto the same roots, which changes navigation that exists
+today: an unprefixed element stops navigating into unrelated plugins, and a plugin's view file
+starts reaching the app's element. Both are corrections, and each gets a goto declaration test.
+
+### Creating an unprefixed name
+
+A missing unprefixed name can rightly be created wherever the lookup would find it, so the create
+popup offers the same roots the lookup searches, one entry each, with the path spelled out so the
 entries can be told apart:
 
-- the plugin's own templates directory, listed first;
+- each rendering plugin's own templates directory;
 - the app's templates directory;
-- "Create Custom View File", as now, with the plugin's path filled in.
+- "Create Custom View File", as now, with the first entry's path filled in.
 
-The app's override directory for the plugin (`templates/plugin/Name/...`) is not offered. It is
-for overriding a file the plugin already has, and remains reachable through the custom entry.
+Every entry is a file the call will use for at least one controller that renders it. A plugin's
+view file that only an app controller renders is offered the app's directory alone, and an app
+template a plugin's controller falls back to is offered that plugin's directory as well.
 
-The prompt appears only when there is a choice. A view file in the app has one place for an
-unprefixed name, since an app template does not reach a plugin unprefixed
-(`testAppTemplateDoesNotReachPluginElementUnprefixed`), and a `Plugin.name` prefix names its
-plugin, so both keep a single default entry.
+The app's override directory for a plugin (`templates/plugin/Name/...`) is not offered. It is for
+overriding a file the plugin already has, and remains reachable through the custom entry. Theme
+directories are not offered either.
+
+The prompt appears only when there is a choice. A view file only app controllers render has one
+place for an unprefixed name. A `Plugin.name` prefix offers its plugin's directory and no prompt:
+the app's fallback is where the name lands when the plugin lacks the file, but the prefix says
+where the author means it to be.
 
 This applies to `element()`, `render()` and `extend()` alike. The existing controller markers are
 left as they are; a plugin controller's markers could adopt the same prompt later.
@@ -148,15 +204,26 @@ catalogue:
 
 One function both the marker and goto declaration use, taking the calling file's `ViewFile`, the
 method (`element`, `render`, `extend`) and the literal, and returning a `TemplatePathResolution`
-or null when the call resolves nowhere (an unslashed `render()` in an element):
+or null when the call resolves nowhere (an unslashed `render()` in an element). It answers two
+separate questions.
 
-- `element`, and `extend` in an element: the existing element paths.
-- `extend` in a layout: the same shape under the layout directory.
-- `render`, and `extend` in a template or cell template: the template key's directory joined
-  with `renderedTemplateName(name)`, or the root for a leading `/`.
-- A `Plugin.` prefix narrows to that plugin's template paths, as the element handler does now.
+The path under a templates root, with the rules applied in this order:
 
-`ElementGotoDeclarationHandler` moves onto it, so the two cannot drift apart.
+1. A `Plugin.` prefix is split off first.
+2. A name with a leading `/` passed to `render()` or `extend()` is a template from the templates
+   root, in every kind of file.
+3. `element`, and `extend` in an element: under the element directory, not underscored.
+4. `extend` in a layout: under the layout directory, not underscored.
+5. `render`, and `extend` in a template or cell template: the template key's directory joined
+   with `renderedTemplateName(name)`.
+
+The roots that path is looked for in, from the table under "Which template roots an unprefixed
+name searches", with the subset the create popup offers.
+
+It starts with two failing goto declaration tests for today's roots: an unprefixed element in an
+app template must not reach an unrelated plugin's element, and one in a plugin's template must
+reach the app's. `ElementGotoDeclarationHandler` then moves onto the function, so the two cannot
+drift apart.
 
 ### 3. `ViewFileLineMarker` (`view/ViewFileLineMarker.kt`)
 
@@ -169,8 +236,8 @@ none) is extracted to a shared function rather than copied.
 
 `createViewActionPopupFromAllViewPaths` offers only `defaultViewPaths.first()` and collapses the
 rest by label. It gains a way to list every create location, which the step 2 resolution fills
-with the plugin's and the app's paths for an unprefixed name in a plugin's view file, and with
-one path otherwise.
+with the rendering plugins' paths and the app's for an unprefixed name, and with one path
+otherwise.
 
 The create popup's labels come from `ViewPath.label`. For an element that is the bare name, so
 the entry would read "Create sidebar"; the element and layout paths get a label naming the file
@@ -200,12 +267,21 @@ template is not reported, because many actions redirect or return a response and
 `ViewFileLineMarkerTest` on cake5, modelled on `CellMethodLineMarkerTest` (`calculateLineMarkers`
 and `gotoRelatedItems`): an existing element, a missing element with the create path it offers, a
 plugin-prefixed element, `render()` and `extend()` in a template, `extend()` in an element and a
-layout, an unslashed `render()` in an element giving no marker, a ternary, and a missing unprefixed
-element in a plugin's template offering both the plugin's path and the app's. Goto declaration
+layout, an unslashed `render()` in an element giving no marker, a leading-slash `extend()` in an element
+and a layout reaching a template, and a ternary. For the roots: an unrelated plugin's same-named
+element is not a target; a missing unprefixed element in a plugin's template rendered by its own
+controller offers the plugin's path and the app's; the same template rendered only by an app
+controller offers the app's alone; and an app template a plugin's controller falls back to offers
+that plugin's path too. Goto declaration
 cases for `render()` and `extend()` go in `TemplateGotoDeclarationTest`. Then the same for cake4,
 cake3 and cake2, and the inspection's own test with `myFixture.enableInspections`.
 
 ## Open questions
+
+- **`RenderingControllers` in the line marker pass.** It is cached per view file, but the cache
+  drops on any PHP change, so editing a view recomputes it for that file on the next pass. The
+  helper type provider already pays the same cost in view files. If it shows up in profiling, the
+  marker can fall back to the one-hop rule for the icon and keep the exact answer for the click.
 
 - **Is the inspection wanted in this branch?** The issue says "maybe". The markers stand on their
   own, so step 5 can be a follow-up branch if the false positives need more thought.
@@ -232,3 +308,22 @@ Every rule the plan read from the sources held:
   slash are never underscored.
 - `extend()` in an element reaches an element and in a layout a layout, ahead of a template of
   the same name.
+
+### Session #2
+
+Three points from a review of the log, each checked before changing the plan.
+
+1. **Unprefixed lookups searched every configured plugin, and a plugin's view file lost the app
+   root.** Both confirmed by reading `allViewPathsFromElementPath`, `AllTemplatePaths.allPaths`
+   and `topSourceDirectoryFromSourceFile`. The plan no longer reuses those for the roots; see
+   "Which template roots an unprefixed name searches". Not yet shown by a plugin test, which
+   step 2 begins with.
+2. **The file's plugin stood in for the rendering controller's.** Confirmed against the existing
+   `ElementResolutionTest` rows, and the earlier claim that a view file in the app never has a
+   choice was wrong for the same reason. The create popup and the targets now go by the rendering
+   plugins from `RenderingControllers`, with the file's own plugin only when nothing renders it.
+3. **Leading-slash `extend()` in an element or layout.** The behaviour section and step 2
+   disagreed. Two more assumptions, `testExtendNameWithLeadingSlashFromElementIsATemplate` and
+   `testExtendNameWithLeadingSlashFromLayoutIsATemplate`, pass on all four versions with decoys at
+   `element/Common/parent` and `layout/Common/parent`: the name is a template from the root. Step
+   2 now lists its rules in order, with this one ahead of the kind of the calling file.

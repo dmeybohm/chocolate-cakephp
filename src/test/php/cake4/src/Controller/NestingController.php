@@ -78,4 +78,15 @@ class NestingController extends AppController
         $this->viewBuilder()->setLayout('extending_camel');
         $this->render('extendlayout');
     }
+
+    public function extendelementroot(): void
+    {
+    }
+
+    public function extendlayoutroot(): void
+    {
+        $this->viewBuilder()->enableAutoLayout(true);
+        $this->viewBuilder()->setLayout('extending_root');
+        $this->render('extendlayout');
+    }
 }
