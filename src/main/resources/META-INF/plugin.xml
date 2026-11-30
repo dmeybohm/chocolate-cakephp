@@ -59,6 +59,7 @@
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler" />
 
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
+        <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider" />
