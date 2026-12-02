@@ -1,15 +1,15 @@
 # chocolate-cakephp
 
 This project is a PhpStorm plugin called Chocolate CakePHP. It is a
-framework integration plugin for PhpStorm adding supporting for
+framework integration plugin for PhpStorm adding support for
 CakePHP APIs. It supports CakePHP versions 5, 4, 3, and 2.
 
 ## Git
 
-Unless otherwise asked, we should do the work on a feature branch. 
+Unless otherwise asked, we should do the work on a feature branch.
 Often the branch will already be checked out, but we should check
 out a new feature branch before starting to work. If the main
-branch is currently checked out, ask which feature branch to switch 
+branch is currently checked out, ask which feature branch to switch
 to prior to beginning work.
 
 We should commit after each significant step. You should add a
@@ -26,22 +26,22 @@ in markdown format in the feature logs.
 
 This is to keep track of development and design rationales. The
 feature log is located in the `features/` directory, and it is
-organized by year and then month.  All plan documents for each
+organized by year and then month. All plan documents for each
 feature should go in the `features/$year/$month/{$git_branch_name}.md`.
 Each document there should have the plan for implementing the
 feature.
 
-If you need to document the implementation status, prefer to add a
+If you need to document the implementation status, prefer to add an
 "Implementation Progress" section in the feature's corresponding
 markdown file, as opposed to adding markdown files in other
 locations, to keep the feature development documentation organized.
-You can increment include a "Session #1" subsection for the first
+You can include a "Session #1" subsection for the first
 implementation progress part, and then subsequently increment the
-number for additioanl sections.  Indexes of the feature documents
+number for additional sections. Indexes of the feature documents
 will be generated automatically for keeping them browsable, so you
 only need to update the individual feature documents.
 
-You can also consult the `feature/` directory if you're confused
+You can also consult the `features/` directory if you're confused
 about how something was implemented in order to try to clarify, if
 the code is not clear.
 
@@ -53,13 +53,33 @@ running on in the typical locations for those.
 
 ### Test layout
 
-The framework-independent tests live in the `core` directory, and then there is a
-breakdown by CakePHP version in `cake2`, `cake3`, etc directories.
+The Kotlin tests live under
+`src/test/kotlin/com/daveme/chocolateCakePHP/test`. The
+framework-independent tests are in `core`, and the rest are split by
+CakePHP version into `cake2`, `cake3`, `cake4` and `cake5`. Each
+CakePHP version keeps its own copy of a test file, while the helpers
+they share live in `BaseTestCase`.
+
+Tests for a version extend that version's base class, such as
+`Cake5BaseTestCase`. The base class loads the settings for that
+version and gives the app's controller and template directories that
+the helpers write into. Each test class adds the fixture files it
+needs in `setUpTestFiles()`.
+
+The fixture files are in `src/test/fixtures`, with an app for each
+version (`cake5`, ...) and one for each version whose app directory is
+nested in a subdirectory (`cake5_nested`, ...).
+
+The tests run against the real source of a pinned CakePHP release for
+each version, which is attached to the test project as a library. The
+releases are pinned in `build.gradle.kts`. Gradle downloads them
+into `build/cakephp-vendor/` through the `fetchCake{N}Vendor` tasks
+before the tests run.
 
 ### Targeted Tests
 
 When testing features, try to avoid running the whole test suite
-until the end, since it is time consuming. Try to run targetted
+until the end, since it is time consuming. Try to run targeted
 tests as soon as possible after development to find any problems
 sooner. For moving faster, try to focus on making tests for cake5
 first, and getting those to work, before writing tests for other
@@ -71,72 +91,69 @@ on the PR.
 
 ### Completion tests
 
-Here's an example of a completion test that checks a variable is
-completed in a view. This test checks the completion is generated
-by looking at `myFixture.lookupElementStrings` and then checks the
-type of the completion result by looking at
-`myFixture.lookupElements` and using the
-`LookupElementPresentation`:
+`BaseTestCase` has shared helpers for completion tests. Use them
+rather than calling `myFixture.completeBasic()` and reading
+`myFixture.lookupElementStrings` directly:
+
+- `completions()` runs completion at the caret and returns the
+  lookup strings.
+- `completionsInView(path, code)` and `completionsInController(body)`
+  write a template or a controller action containing `<caret>`, open
+  it, and return its completions. The version base classes
+  (`Cake5BaseTestCase`, ...) supply the directories and namespace.
+- `assertNoCompletions()` and `insertedCompletion()`, and their
+  `...InController` forms, check that nothing was offered, or that
+  the IDE inserted the only candidate.
+- `typeTextOf(lookupString)` returns the type text a completion shows.
 
 ```kotlin
-    fun `test array access in set resolves type correctly`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/expression_variety_test.php", """
-        <?php
-        echo ${'$'}<caret>
-        """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("${'$'}item"))
-
-        val elements = myFixture.lookupElements!!
-        val itemElement = elements.find { it.lookupString == "${'$'}item" }
-        assertNotNull(itemElement)
-
-        val presentation = LookupElementPresentation()
-        itemElement!!.renderElement(presentation)
-
-        assertNotNull(presentation.typeText)
-        assertTrue("Type should be string or mixed, but got: ${presentation.typeText}",
-                   presentation.typeText == "string" || presentation.typeText == "mixed")
+    fun `test property access in set resolves type correctly`() {
+        val result = completionsInView("Movie/expression_variety_test", "echo \$<caret>")
+        assertTrue(result.contains("\$message"))
+        assertEquals("string", typeTextOf("\$message"))
     }
-
 ```
 
-One thing to note, is that PhpStorm will automatically add a single
-completion to the file, without poppping up a window, if there is
-only a single completion.  This isn't good for our tests. In that
-case, `lookupElementStrings` will be `null`, so those assertions
-looking at it will fail, and there will be no way to get the type
-information from the CompletionContributor.
+When there is only one candidate, PhpStorm inserts it without
+showing a popup, and `lookupElementStrings` is `null`. `completions()`
+fails with a message saying so. To test a case that offers several
+candidates, make sure the fixture has more than one (for example,
+more than one view variable). To test the single-candidate case, use
+`insertedCompletion()`.
 
-To workaround that, we can make sure there are multiple variables
-in the variable completion tests (for example, by making sure the
-fixture includes multiple variables) to ensure the popup window
-appears and we can check the presentation results with
-`LookupElementPresentation`.
+Many older tests still spell out the fixture calls in full. Prefer
+the helpers when writing new tests, and see
+`features/2026/11/test-helpers.md` for the rest of them and the
+reasoning behind them.
 
-Also, if you see a case where `lookupElementStrings` is null, it
-might be because of this edge case. So that is something important
-to keep in mind when dealing with the tests.
+### Assumption tests
 
-## Assumption tests
+The plugin's behaviour is built on what CakePHP does at runtime, so
+verify that rather than inferring it. When designing a feature or a
+fix, write assumption tests for the framework behaviour it depends on
+first, before the plan settles and before the plugin code. A failing
+assumption test is cheap to learn from and says what the framework
+does instead. The feature's plan should name the assumption tests it
+relies on.
 
-The plugin's behaviour is built on what CakePHP does at runtime, so verify that rather than
-inferring it. When designing a feature or a fix, write assumption tests for the framework behaviour
-it depends on first, before the plan settles and before the plugin code. A failing assumption test
-is cheap to learn from and says what the framework does instead.
-
-They live in `src/test/php`, run against real, pinned CakePHP releases in containers, and need Podman
-or Docker. Gradle does not run them.
+They live in `src/test/php`, run against real, pinned CakePHP
+releases in containers, and need Podman or Docker. Gradle does not
+run them.
 
 ```bash
 scripts/run-cakephp-assumption-tests.sh test                # every version
+scripts/run-cakephp-assumption-tests.sh test 5              # one version
 scripts/run-cakephp-assumption-tests.sh test 4 5 -- --filter Element
 ```
 
-See `src/test/php/README.md` for how to add one, and for the catalogue each new test needs a row in.
+They should test the same CakePHP releases as the Kotlin tests, which
+are pinned in `build.gradle.kts`. Their own pins are in
+`src/test/php/cakeN/composer.json`, so a version bump goes in both
+places. `scripts/run-cakephp-assumption-tests.sh check-pins` compares
+the two.
+
+See `src/test/php/README.md` for how to add one, and for the
+catalogue each new test needs a row in.
 
 ## Debugging
 
