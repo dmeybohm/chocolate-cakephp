@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Added
 - Complete and type-infer variables passed to elements through the `$this->element($name, $data)` data array (array literal, `compact()`, or a variable holding either) from templates, layouts and nested elements, and variables set with `$this->set()` inside view files
 - Support ternary and `match` expressions, and local variables assigned a template name, in `render()`, `setTemplate()`, `setTemplatePath()` and `$this->view` so every possible template is navigable and indexed
@@ -37,6 +39,8 @@
 - Stop CakePHP's own `__get()` return type from diluting the type and completions of components, tables, models and helpers
 - Fix element references and CakePHP 2 controllers being missed depending on which directories existed when a file was indexed
 - An element named without a plugin prefix now navigates to the element of the plugin rendering the view, or the app's, as CakePHP resolves it, instead of to every plugin's element of that name, and a plugin's views now reach the app's elements
+- Stop indexing the PHP files of projects where the plugin is not enabled
+- Keep the detected CakePHP settings while composer.json is mid-edit or has a syntax error, instead of losing what follows the error
 
 ## [1.1.0] - 2026-04-09
 
