@@ -53,8 +53,28 @@ running on in the typical locations for those.
 
 ### Test layout
 
-The framework-independent tests live in the `core` directory, and then there is a
-breakdown by CakePHP version in `cake2`, `cake3`, etc. directories.
+The Kotlin tests live under
+`src/test/kotlin/com/daveme/chocolateCakePHP/test`. The
+framework-independent tests are in `core`, and the rest are split by
+CakePHP version into `cake2`, `cake3`, `cake4` and `cake5`. Each
+CakePHP version keeps its own copy of a test file, while the helpers
+they share live in `BaseTestCase`.
+
+Tests for a version extend that version's base class, such as
+`Cake5BaseTestCase`. The base class loads the settings for that
+version and gives the app's controller and template directories that
+the helpers write into. Each test class adds the fixture files it
+needs in `setUpTestFiles()`.
+
+The fixture files are in `src/test/fixtures`, with an app for each
+version (`cake5`, ...) and one for each version whose app directory is
+nested in a subdirectory (`cake5_nested`, ...).
+
+The tests run against the real source of a pinned CakePHP release for
+each version, which is attached to the test project as a library. The
+releases are pinned in `build.gradle.kts`. Gradle downloads them
+into `build/cakephp-vendor/` through the `fetchCake{N}Vendor` tasks
+before the tests run.
 
 ### Targeted Tests
 
