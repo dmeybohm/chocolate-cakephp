@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.view.viewfileindex.VIEW_FILE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.viewvariableindex.VIEW_VARIABLE_INDEX_KEY
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.util.indexing.FileBasedIndex
@@ -57,7 +56,7 @@ fun scheduleRebuildIfNewlyEnabled(project: Project) {
         return
     }
     application.executeOnPooledThread {
-        ReadAction.run<RuntimeException> { rebuildIndexesIfNewlyEnabled(project) }
+        application.runReadAction(Runnable { rebuildIndexesIfNewlyEnabled(project) })
     }
 }
 
