@@ -193,7 +193,7 @@ private data class TemplateRoot(val base: VirtualFile, val subPath: String, val 
 
     fun path(projectDir: VirtualFile): String {
         val basePath = pathRelativeToProjectRoot(projectDir, base)
-        return if (subPath.isEmpty()) basePath else "$basePath/$subPath"
+        return listOf(basePath, subPath).filter { it.isNotEmpty() }.joinToString("/")
     }
 }
 
