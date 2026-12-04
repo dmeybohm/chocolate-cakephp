@@ -16,7 +16,7 @@ import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
@@ -128,7 +128,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             }
             1 -> {
                 val first = files.first().virtualFile
-                FileEditorManager.getInstance(project).openFile(first, true)
+                OpenFileDescriptor(project, first).navigate(true)
             }
             else -> {
                 showPsiFilePopupFromEditor(files.toList(), project, editor)
