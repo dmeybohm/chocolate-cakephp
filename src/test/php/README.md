@@ -206,6 +206,8 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
+| A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
+| Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
 
 ### `ViewHelperTest`
 

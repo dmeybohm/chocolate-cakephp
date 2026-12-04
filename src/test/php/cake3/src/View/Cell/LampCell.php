@@ -14,6 +14,15 @@ class LampCell extends Cell
         $this->viewBuilder()->setTemplate('chosen');
     }
 
+    public function moved()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('moved_cell');
+    }
+
+    public function themed()
+    {
+    }
+
     public function display()
     {
     }

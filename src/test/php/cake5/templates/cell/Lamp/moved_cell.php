@@ -1,0 +1,1 @@
+app:cell/Lamp/moved_cell

@@ -82,7 +82,7 @@ found. For an app cell it looks in every templates directory, plugins and themes
 2. Add a `cellCallResolution` next to `viewCallResolution`, giving a `ViewCallResolution` for a
    cell name and the template keys it renders. A key is a path under a templates directory,
    such as `cell/Inventory/compact`. The candidates, in order:
-   - An unprefixed cell: the app's templates directory.
+   - An unprefixed cell: the app's templates directory, then the themes'.
    - A plugin cell: the plugin's override directory in the app, the plugin's templates
      directories, then the app's.
    - An unknown plugin prefix: no resolution, as `viewCallResolution` does.
@@ -105,11 +105,11 @@ found. For an app cell it looks in every templates directory, plugins and themes
 
 ### Themes
 
-`viewCallResolution` also looks in the themes for an unprefixed name. `CellTrait` copies the
-calling view's theme to the cell, which suggests a cell template can come from a theme, but no
-assumption test pins it. Write `testThemedCellTemplateWinsOverAppCellTemplate` before step 2.
-If it passes, the themes go in the candidates where `viewCallResolution` has them. Until then
-they are left out.
+A cell template can come from a theme: `testThemedCellTemplateWinsOverAppCellTemplate` renders
+the theme's `cell/Lamp/themed` rather than the app's. So the themes are among an unprefixed
+cell's candidates, as they are in `viewCallResolution`, which does not know which theme is
+active either. A theme under a plugin cell is not pinned, and is left out, as
+`viewCallResolution` leaves it out for a prefixed name.
 
 ## Templates a cell action chooses
 
@@ -148,10 +148,11 @@ condition, and the index does not say whether this one is. The marker therefore:
 
 ### `setTemplatePath()` in an action
 
-`Cell::render()` sets the template path only when the view builder has none, on CakePHP 3, 4
-and 5, so a `setTemplatePath()` in the action moves the template out of `cell/Name/`. This is
-from reading the source and needs an assumption test:
-`testSetTemplatePathInCellActionMovesCellTemplate`.
+`Cell::render()` sets the template path only when the view builder has none, so a
+`setTemplatePath()` in the action moves the template out of `cell/Name/`.
+`testSetTemplatePathInCellActionMovesCellTemplate`: `setTemplatePath('Gadgets')` with
+`setTemplate('moved_cell')` in `Lamp::moved` renders `Gadgets/moved_cell`, not
+`cell/Lamp/moved_cell`.
 
 The indexer already combines `setTemplatePath()` with the `setTemplate()` after it into a key
 from the templates root. This is why the lookup returns keys rather than template names, and
@@ -165,7 +166,7 @@ same order, as one under `cell/Name/`.
 - A `setTemplatePath()` with no `setTemplate()` after it is not indexed, so the marker shows
   the default template under `cell/Name/`.
 
-Assumption tests for this (CakePHP 3, 4, 5), the first three written and the last to write:
+Assumption tests for this (CakePHP 3, 4, 5):
 
 - `testSetTemplateInCellActionReplacesActionTemplate`: `setTemplate('chosen')` in
   `Lamp::chooses` renders `chosen`, not `chooses`.
@@ -204,3 +205,15 @@ Plan review. The plan changed in these ways:
 - Two assumption tests are still to write before the Kotlin work:
   `testSetTemplatePathInCellActionMovesCellTemplate` and
   `testThemedCellTemplateWinsOverAppCellTemplate`.
+
+### Session #3
+
+Wrote the two assumption tests, on CakePHP 3, 4 and 5, with their catalogue rows. Both passed as
+first written, and all of `CellTest` passes on the three versions (27 tests each):
+
+| Test | Result |
+|---|---|
+| `testSetTemplatePathInCellActionMovesCellTemplate` | `Gadgets/moved_cell`, with a `cell/Lamp/moved_cell` present |
+| `testThemedCellTemplateWinsOverAppCellTemplate` | The theme's `cell/Lamp/themed`, with the app's present |
+
+The themes are now among an unprefixed cell's candidates in step 2.

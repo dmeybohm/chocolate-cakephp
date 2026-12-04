@@ -120,6 +120,11 @@ class WidgetsController extends AppController
     {
     }
 
+    public function themedcell(): void
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
+
     public function themedelement(): void
     {
         $this->viewBuilder()->setTheme('Probe');

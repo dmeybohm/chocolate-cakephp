@@ -176,4 +176,16 @@ class CellTest extends TestCase
         $this->get('/widgets/cellrenderoverride');
         $this->assertResponseEquals('app:cell/Lamp/explicit');
     }
+
+    public function testSetTemplatePathInCellActionMovesCellTemplate()
+    {
+        $this->get('/widgets/showcell?name=Lamp::moved');
+        $this->assertResponseEquals('app:Gadgets/moved_cell');
+    }
+
+    public function testThemedCellTemplateWinsOverAppCellTemplate()
+    {
+        $this->get('/widgets/themedcell');
+        $this->assertResponseEquals('plugin:cell/Lamp/themed');
+    }
 }
