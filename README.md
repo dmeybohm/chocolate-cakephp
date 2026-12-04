@@ -164,7 +164,7 @@ This plugin enables proper compilation of the configuration UI forms located in 
 
 #### Requirements
 
-- **JDK 21 or higher** - Required to build the plugin
+- **JDK 17 or higher** - Required to build the plugin
   - OpenJDK, Oracle JDK, Azul Zulu, Eclipse Temurin, Amazon Corretto, or other JDK distributions are supported
   - Set `JAVA_HOME` environment variable to your JDK installation path
   - The Gradle wrapper handles Gradle itself - you only need to provide the JDK
