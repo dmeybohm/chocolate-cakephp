@@ -13,6 +13,7 @@ import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileBasedIndex
 import com.intellij.util.indexing.ID
+import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Field
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
@@ -35,7 +36,8 @@ data class ViewReferenceData(
     val methodName: String,
     val elementType: ElementType,
     val offset: Int,
-    val pluginPrefix: String? = null
+    val pluginPrefix: String? = null,
+    val containingMethod: String? = null
 )
 
 data class PsiElementAndPath(
@@ -206,6 +208,26 @@ object ViewFileIndexService {
             scope
         )
         return result
+    }
+
+    /**
+     * The template keys the view file index gives the action [action] of the class [classFqn]:
+     * the templates its `setTemplate()` calls name, then its default template. Empty when the
+     * class or the action is not found.
+     */
+    fun actionTemplateKeys(project: Project, classFqn: String, action: String): List<String> {
+        val fileIndex = FileBasedIndex.getInstance()
+        val entries = PhpIndex.getInstance(project).getClassesByFQN(classFqn)
+            .mapNotNull { it.containingFile?.virtualFile }
+            .distinct()
+            .flatMap { fileIndex.getFileData(VIEW_FILE_INDEX_KEY, it, project).entries }
+        fun keysWhere(matches: (ViewReferenceData) -> Boolean): List<String> =
+            entries.filter { (_, data) -> data.any(matches) }.map { it.key }
+        val chosen = keysWhere {
+            it.elementType == ElementType.VIEW_BUILDER && it.containingMethod.equals(action, ignoreCase = true)
+        }
+        val default = keysWhere { it.elementType == ElementType.METHOD && it.methodName.equals(action, ignoreCase = true) }
+        return (chosen + default).distinct()
     }
 
 }

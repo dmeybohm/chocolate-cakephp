@@ -159,6 +159,86 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertEmpty(markers(movieTemplate("echo \$this->cell(\$name);")))
     }
 
+    private fun lampCell(members: String) {
+        writeFile("cake5/src5/View/Cell/LampCell.php", """
+            <?php
+            namespace App\View\Cell;
+
+            use Cake\View\Cell;
+
+            class LampCell extends Cell
+            {
+            $members
+            }
+        """.trimIndent())
+    }
+
+    private val choosesAction = """
+        public function chooses(): void
+        {
+            ${'$'}this->viewBuilder()->setTemplate('chosen');
+        }
+    """
+
+    fun `test an action's setTemplate template comes ahead of its default template`() {
+        lampCell(choosesAction)
+        template("cell/Lamp/chosen")
+        template("cell/Lamp/chooses")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        assertEquals(listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"), targets(marker))
+    }
+
+    fun `test a missing setTemplate template is offered ahead of the default template`() {
+        lampCell(choosesAction)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        assertEquals(
+            listOf(
+                "cell/Lamp/chosen.php" to "templates/cell/Lamp/chosen.php",
+                "cell/Lamp/chooses.php" to "templates/cell/Lamp/chooses.php",
+            ),
+            creates(marker)
+        )
+    }
+
+    fun `test a chained render wins over the action's setTemplate`() {
+        lampCell(choosesAction)
+        template("cell/Lamp/chosen")
+        template("cell/Lamp/explicit")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses')->render('explicit');"))
+        assertEquals(listOf("templates/cell/Lamp/explicit.php"), targets(marker))
+    }
+
+    fun `test setTemplatePath in an action moves the template out of the cell's directory`() {
+        lampCell("""
+            public function moved(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
+    }
+
+    fun `test setTemplate in another method is not attributed to the action`() {
+        lampCell("""
+            public function initialize(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplate('chosen');
+            }
+
+            public function display(): void
+            {
+            }
+        """)
+        template("cell/Lamp/chosen")
+        template("cell/Lamp/display")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp');"))
+        assertEquals(listOf("templates/cell/Lamp/display.php"), targets(marker))
+    }
+
     fun `test a cell call outside a view file gets no marker`() {
         val file = writeFile("cake5/src5/View/OtherView.php", """
             <?php

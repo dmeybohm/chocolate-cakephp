@@ -16,16 +16,17 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
 
     /**
      * The template keys this call renders for [cellName], with its cell templates in
-     * [cellDirectory], the rendered names first.
+     * [cellDirectory], the rendered names first. [actionTemplateKeys] gives the keys of the
+     * action's templates, or nothing when it does not know them.
      */
-    fun templateKeys(cellDirectory: String, cellName: CellName): List<String> {
+    fun templateKeys(cellDirectory: String, cellName: CellName, actionTemplateKeys: () -> List<String>): List<String> {
         val prefix = "$cellDirectory/${cellName.name}/"
         val rendered = renderedNames
             .map { renderedTemplateName(it) }
             .filter { it.isNotEmpty() && !it.startsWith("/") }
             .map { prefix + it }
         val action = if (rendersActionTemplate)
-            listOf(prefix + cellName.actionOrDefault.camelCaseToUnderscore())
+            actionTemplateKeys().ifEmpty { listOf(prefix + cellName.actionOrDefault.camelCaseToUnderscore()) }
         else
             emptyList()
         return (rendered + action).distinct()

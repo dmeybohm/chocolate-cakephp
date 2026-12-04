@@ -2,9 +2,11 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.viewFileGutterMarker
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
@@ -72,7 +74,10 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
-            templates.templateKeys(cellDirectory, cellName)
+            val actionTemplateKeys = {
+                ViewFileIndexService.actionTemplateKeys(project, cellClassFqn(settings, cellName), cellName.actionOrDefault)
+            }
+            templates.templateKeys(cellDirectory, cellName, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
         }
     }
