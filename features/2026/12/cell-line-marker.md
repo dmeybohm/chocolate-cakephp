@@ -121,8 +121,8 @@ pinned, and is left out, as `viewCallResolution` leaves it out for a prefixed na
 The themes are listed after the app, which is not the order the framework looks in: the active
 theme's template wins over the app's. The plugin does not know which theme is active, if any,
 so the app's template is the one that certainly can render and a theme's is one that may. The
-marker lists every candidate that exists and opens none of them on its own, so the order only
-decides how the list reads. `viewCallResolution` lists the themes after the app for the same
+marker opens a lone existing candidate directly and lists them when there are several, never
+picking one from the list itself, so the order only decides how the list reads. `viewCallResolution` lists the themes after the app for the same
 reason, and the two should change together if the themes are ever to come first.
 
 ## Templates a cell action chooses
