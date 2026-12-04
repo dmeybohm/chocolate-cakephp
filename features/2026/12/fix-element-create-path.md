@@ -13,7 +13,8 @@ root. The view-file marker should do the same:
 | --- | --- |
 | Unprefixed, in an app view only app controllers render | `templates/element/box.php` |
 | Unprefixed, in a view a plugin's controller renders | `plugins/Blog/templates/element/box.php`, `templates/element/box.php` |
-| Prefixed (`Blog.box`) | `plugins/Blog/templates/element/box.php` |
+| Prefixed (`Blog.box`), and the plugin has a directory | `plugins/Blog/templates/element/box.php` |
+| Prefixed (`Blog.box`), and the plugin is configured but has no directory | `templates/element/box.php` |
 
 Which paths are offered, and their order, is what `viewCallResolution` already decides and is not
 changed here: a plugin's view that only an app controller renders offers the app path alone, as
