@@ -99,3 +99,28 @@ CakePHP does at runtime.
 - Whether the labels of the non-custom actions (`ViewFileLineMarker.allViewPathsOf` uses
   `fullPath` as the label when a name has several create paths) show the same absolute path.
   They come from the same `ViewPath`, so the fix should cover them.
+
+## Implementation Progress
+
+### Session #1
+
+- `RootLevelViewCallResolutionTest` (cake5) reproduced the bug: the app path came out as the
+  fixture's absolute path (`//src/templates/element/box.php`) while plugin paths were already
+  relative.
+- `pathRelativeToProjectRoot` returns an empty path when the target is the project root, and
+  `TemplateRoot.path` joins only the non-empty parts. The cake5 tests cover all four rows of the
+  table and `render()`, and pass; the existing `ViewCallResolutionTest` and
+  `AnchoredPluginPathTest` still pass.
+- Ported to cake4. Cake 3 and 2 get no test: their `base` is `src` or `app`, which is below the
+  project root unless the app directory is configured as blank, so they cannot reach this branch.
+- Targets outside the project root are left as they were (an absolute path). The action cannot
+  create a file there either way, and no caller offers one in a supported layout.
+- Step 5 is not done. `CreateViewFileAction` builds `"${baseDir.path}/${parentDir}"` and creates
+  it with `VfsUtil.createDirectoryIfMissing(String)`, which goes through the local filesystem.
+  The light test fixture's project is in the `temp://` filesystem, so the action finds no
+  directory and returns without creating anything or showing an error. Asserting that the file
+  is created needs the action to create the directory relative to `baseDir`
+  (`VfsUtil.createDirectoryIfMissing(baseDir, parentDir)`), which is a change to propose
+  separately. Loading the view file template in tests also logs a "Duplicate bundled template"
+  error, because the PHP plugin is on the test classpath twice. Now that the offered paths are
+  relative, the action's `baseDir`-relative handling matches them.
