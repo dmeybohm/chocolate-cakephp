@@ -82,7 +82,8 @@ found. For an app cell it looks in every templates directory, plugins and themes
 2. Add a `cellCallResolution` next to `viewCallResolution`, giving a `ViewCallResolution` for a
    cell name and the template keys it renders. A key is a path under a templates directory,
    such as `cell/Inventory/compact`. The candidates, in order:
-   - An unprefixed cell: the app's templates directory, then the themes'.
+   - An unprefixed cell: the app's templates directory, then the themes'. See Themes below
+     for why the themes come last.
    - A plugin cell: the plugin's override directory in the app, the plugin's templates
      directories, then the app's.
    - An unknown plugin prefix: no resolution. The check is `isKnownPlugin`, which
@@ -114,9 +115,15 @@ found. For an app cell it looks in every templates directory, plugins and themes
 
 A cell template can come from a theme: `testThemedCellTemplateWinsOverAppCellTemplate` renders
 the theme's `cell/Lamp/themed` rather than the app's. So the themes are among an unprefixed
-cell's candidates, as they are in `viewCallResolution`, which does not know which theme is
-active either. A theme under a plugin cell is not pinned, and is left out, as
-`viewCallResolution` leaves it out for a prefixed name.
+cell's candidates, as they are in `viewCallResolution`. A theme under a plugin cell is not
+pinned, and is left out, as `viewCallResolution` leaves it out for a prefixed name.
+
+The themes are listed after the app, which is not the order the framework looks in: the active
+theme's template wins over the app's. The plugin does not know which theme is active, if any,
+so the app's template is the one that certainly can render and a theme's is one that may. The
+marker lists every candidate that exists and opens none of them on its own, so the order only
+decides how the list reads. `viewCallResolution` lists the themes after the app for the same
+reason, and the two should change together if the themes are ever to come first.
 
 ## Templates a cell action chooses
 
