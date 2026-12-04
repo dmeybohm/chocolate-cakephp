@@ -81,9 +81,13 @@ projects, not only the text in the custom dialog. To confirm with a test before 
    project opened below the app root). The helper returns the absolute path there today.
    Decide whether to leave that as is; `CreateViewFileAction` cannot create such a file either
    way.
-4. Add root-level tests for the other two rows of the table (a view a plugin's controller
-   renders, and a prefixed name) and for `render()`, then port to cake4. Cake 3 and 2 get a test only if the root-level layout can
-   reach the same branch.
+4. Add root-level tests for the remaining rows of the table, and for `render()`:
+   - an unprefixed name in a view a plugin's controller renders,
+   - a prefixed name whose plugin has a directory,
+   - a prefixed name whose plugin is configured but has no directory.
+
+   Then port to cake4. Cake 3 and 2 get a test only if the root-level layout can reach the same
+   branch.
 5. Test that `CreateViewFileAction` creates the file at the offered path in the root-level
    layout.
 
