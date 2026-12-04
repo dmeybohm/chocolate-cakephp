@@ -55,3 +55,27 @@ way; `CLASS` was the only one still referenced directly in `src/main`. The other
 - `./gradlew test --tests "com.daveme.chocolateCakePHP.test.cake5.Configured*"` passes.
 - `./gradlew verifyPlugin` reports the plugin compatible with IU-232.8660.185, IU-243.28141.18
   and PS-262.8665.265.
+
+## Deprecated FileEditorManager.openFile
+
+The Marketplace verifier also reported, against 2026.3.1 RC (263.8311.100), two usages of the
+deprecated `FileEditorManager.openFile(VirtualFile, boolean)`: in `NavigateToViewPopupHandler` and
+`ToggleBetweenControllerAndViewAction`, where a single target file is opened directly.
+
+The method is deprecated as of 263 in favour of `requestOpenFile(file, FileEditorOpenRequest)`.
+That replacement is new in 263 and marked experimental, so it cannot be used while the plugin
+supports 232. The other `openFile`, `openTextEditor`, `openEditor` and `openFileEditor` overloads
+are deprecated in 263 as well.
+
+`OpenFileDescriptor(project, file).navigate(true)` exists in 232, is not deprecated in the 263
+branch of intellij-community, and is already what `CreateViewFileAction` uses. With no offset it
+opens and focuses the file without moving the caret, the same as `openFile(file, true)`.
+
+`verifyPlugin` cannot confirm this locally, since its newest target is PhpStorm 2026.2, where
+`openFile` is not yet deprecated.
+
+### Session #2
+
+- Both call sites changed to `OpenFileDescriptor(project, file).navigate(true)`.
+- `./gradlew test --tests "com.daveme.chocolateCakePHP.test.cake5.*Toggle*" --tests
+  "com.daveme.chocolateCakePHP.test.cake5.*LineMarkerTest"` passes.

@@ -8,7 +8,7 @@ import com.intellij.codeInsight.hints.presentation.MouseButton
 import com.intellij.codeInsight.hints.presentation.mouseButton
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.psi.PsiElement
@@ -62,7 +62,7 @@ class NavigateToViewPopupHandler(
         when (files.size) {
             1 -> {
                 val first = files.first().virtualFile
-                FileEditorManager.getInstance(project).openFile(first, true)
+                OpenFileDescriptor(project, first).navigate(true)
             }
             else -> {
                 showPsiFilePopup(files, project, point)
