@@ -85,11 +85,18 @@ found. For an app cell it looks in every templates directory, plugins and themes
    - An unprefixed cell: the app's templates directory, then the themes'.
    - A plugin cell: the plugin's override directory in the app, the plugin's templates
      directories, then the app's.
-   - An unknown plugin prefix: no resolution, as `viewCallResolution` does.
+   - An unknown plugin prefix: no resolution. The check is `isKnownPlugin`, which
+     `viewCallResolution` uses: the plugin is configured, has a directory where plugins
+     conventionally are, or has an override directory in the app. It runs before the action
+     lookup, since `cellClassFqn` still names a class for a plugin it does not know.
 
    The create paths are the app's directory for an unprefixed cell, and the plugin's and then
-   the app's for a plugin cell. The override directory is not offered. The kind of templates
-   directory comes from the calling view file.
+   the app's for a plugin cell. The override directory is not offered.
+
+   The kind of templates directory comes from the calling file, through
+   `templatesDirectoryOfViewFile`. When the calling file is not a view file there is no
+   resolution, which is what keeps the marker to view files: `CellMethodPattern` also accepts
+   a `cell()` call in a `View` subclass, and the marker provider runs on every PHP file.
 3. Add the `cell` branch to `ViewFileLineMarker`. The template keys come from, in order:
    - A `render()` chained on the call, when there is one.
    - `render()` calls on the variable the call is assigned to, by the rule the indexer already
