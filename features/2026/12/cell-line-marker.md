@@ -92,13 +92,13 @@ So:
 - A chained `->render('name')` on the call still wins over the action's choice, and needs no
   lookup.
 
-More assumption tests are needed first (CakePHP 3, 4, 5):
+Assumption tests for this (CakePHP 3, 4, 5):
 
-- `setTemplate()` in a cell action replaces the underscored action template.
-- A chained `->render('name')` wins over a `setTemplate()` in the action. In `Cell::render()`
-  the action runs before the explicit template is set, so this is expected, but it should be
-  pinned.
-- A cell action with no template of its own, and no `setTemplate()`, still renders its
-  underscored name. This is already covered by `testCellActionTemplateIsTheUnderscoredActionName`.
+- `testSetTemplateInCellActionReplacesActionTemplate`: `setTemplate('chosen')` in
+  `Lamp::chooses` renders `chosen`, not `chooses`.
+- `testCellRenderNameWinsOverSetTemplateInAction`: `cell('Lamp::chooses')->render('explicit')`
+  renders `explicit`. `Cell::render()` runs the action before it sets the explicit template.
+- An action with no `setTemplate()` renders its underscored name:
+  `testCellActionTemplateIsTheUnderscoredActionName`.
 
 If the cell class cannot be found, the marker falls back to the default template.

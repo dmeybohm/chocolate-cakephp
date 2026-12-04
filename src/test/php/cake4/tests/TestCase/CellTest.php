@@ -164,4 +164,16 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Admin/Shelf');
         $this->assertResponseEquals('app:cell/Admin/Shelf/display');
     }
+
+    public function testSetTemplateInCellActionReplacesActionTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::chooses');
+        $this->assertResponseEquals('app:cell/Lamp/chosen');
+    }
+
+    public function testCellRenderNameWinsOverSetTemplateInAction(): void
+    {
+        $this->get('/widgets/cellrenderoverride');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
 }

@@ -111,6 +111,10 @@ class WidgetsController extends AppController
     {
     }
 
+    public function cellrenderoverride()
+    {
+    }
+
     public function prefixedoverrideelement()
     {
     }

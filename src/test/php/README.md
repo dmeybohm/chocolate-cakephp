@@ -204,6 +204,8 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
 | A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
+| A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
+| A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 
 ### `ViewHelperTest`
 

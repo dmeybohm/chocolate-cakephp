@@ -10,6 +10,11 @@ use Cake\View\Cell;
  */
 class LampCell extends Cell
 {
+    public function chooses(): void
+    {
+        $this->viewBuilder()->setTemplate('chosen');
+    }
+
     public function display(): void
     {
     }
