@@ -6,6 +6,9 @@ A view file's `$this->element()` and `$this->render()` calls get a gutter marker
 to the view file they name, or offers to create it. `$this->cell()` calls get none. Add the same
 marker to them: navigate to the cell's template, or offer to create it when it is missing.
 
+The marker is added in view files only, where the `element()` and `render()` markers are. A
+`$this->cell()` call in a `View` subclass such as `AppView` gets none.
+
 Out of scope: creating a missing cell class. Go to declaration on the cell string already
 reaches the class and its action method, so the marker targets templates only.
 
@@ -27,6 +30,8 @@ cells do not exist in 2):
   - `testPluginCellRendersTemplateFromPlugin`, `testPluginCellFallsBackToAppTemplate`,
     `testAppOverrideWinsOverPluginCellTemplate`: a plugin cell's template is looked for in the
     app's override directory, then the plugin, then the app.
+  - `testAppCellDoesNotReachPluginTemplate`: an app cell's template is looked for in the app
+    only, never in a plugin.
   - `testAppTemplateDoesNotReachPluginCellUnprefixed`,
     `testPluginTemplateDoesNotReachOwnPluginCellUnprefixed`,
     `testPluginTemplateRendersAppCellUnprefixed`: an unprefixed name is always the app's cell,
@@ -37,12 +42,21 @@ cells do not exist in 2):
 - `CellMethodPattern` recognises a `cell()` call. `ViewFileLineMarker` already puts markers on
   the `$this` of `element()` and `render()` calls, so the cell marker can be one more branch
   there.
-- `parseCellName`, `cellPluginLookupResult` and `allViewPathsFromCellTemplate`
-  (`cake/CakeCell.kt`) with `TemplatePathResolution.toFiles` find a cell's template files.
-  `CellGotoDeclarationHandler.cellTemplateTargets` already does this for a chained `render()`.
+- `parseCellName` and `cellClassFqn` (`cake/CakeCell.kt`) read the cell string and name its
+  class.
+- `TemplateRoots` and `ViewCandidate` (`view/ViewCallResolution.kt`) list the app's, a plugin's
+  and the override templates directories in the order the framework looks in them, and give the
+  create paths. The `element()` and `render()` markers resolve through them.
 - `ViewFileDataIndexer.indexCellReferences` already names the default template as the
   underscored action, or the chained `render()` names.
 - `viewFileGutterMarker` and `AllViewPaths` give the marker and its create actions.
+
+Not reused: `TemplatePathResolution` with `allViewPathsFromCellTemplate`, which
+`CellGotoDeclarationHandler.cellTemplateTargets` resolves a chained `render()` through. It does
+not follow the lookup order above. For a plugin cell it looks only in the plugin's own
+directories, so a template in the app's override directory or in the app by fallback is not
+found. For an app cell it looks in every templates directory, plugins and themes included, which
+`testAppCellDoesNotReachPluginTemplate` says never render.
 
 ## Plan
 
@@ -51,21 +65,51 @@ cells do not exist in 2):
    - `cell('Inventory::compact')` targets `compact.php`, and a camelCase action targets the
      underscored file.
    - `cell('Inventory')->render('compact')` targets `compact.php`.
+   - `$cell = $this->cell('Inventory')` followed by `$cell->render('compact')` targets
+     `compact.php`.
    - A nested cell (`Admin/Report`) targets `cell/Admin/Report/display.php`.
-   - A plugin cell (`TestPlugin.Widget`) targets the plugin's template. When the template is
-     missing, it offers the plugin path first and then the app path.
+   - A plugin cell (`TestPlugin.Widget`) targets the plugin's template, the app's override of
+     it, and the app's own template when the plugin has none. When the template is missing, it
+     offers the plugin path first and then the app path.
+   - An app cell does not target a plugin's template of the same path.
    - A missing app template offers `templates/cell/Inventory/display.php`, project-relative.
    - An unknown plugin prefix, and a name that is not a literal, get no marker.
-2. Add the `cell` branch to `ViewFileLineMarker`. Take the template names from a chained
-   `render()` when there is one. Otherwise use the underscored action, or `display`. Resolve
-   the files through `TemplatePathResolution`, as `CellGotoDeclarationHandler` does.
-3. Create paths: for an unprefixed cell, the app's templates directory. For a plugin cell, the
-   plugin's templates directory first and then the app's, matching the lookup order above
-   without the override directory. `allViewPathsFromCellTemplate` gives a path for every
-   templates directory, so the create list must be narrowed to these.
+
+   New fixtures these need: a camelCase action on `InventoryCell` with its underscored
+   template, a `WidgetCell` action with no template in the plugin, one with a template only in
+   the app, one overridden in the app's override directory, and a plugin template at an app
+   cell's path. The `setTemplate()` cases below need an action that calls it.
+2. Add a `cellCallResolution` next to `viewCallResolution`, giving a `ViewCallResolution` for a
+   cell name and the template keys it renders. A key is a path under a templates directory,
+   such as `cell/Inventory/compact`. The candidates, in order:
+   - An unprefixed cell: the app's templates directory.
+   - A plugin cell: the plugin's override directory in the app, the plugin's templates
+     directories, then the app's.
+   - An unknown plugin prefix: no resolution, as `viewCallResolution` does.
+
+   The create paths are the app's directory for an unprefixed cell, and the plugin's and then
+   the app's for a plugin cell. The override directory is not offered. The kind of templates
+   directory comes from the calling view file.
+3. Add the `cell` branch to `ViewFileLineMarker`. The template keys come from, in order:
+   - A `render()` chained on the call, when there is one.
+   - `render()` calls on the variable the call is assigned to, by the rule the indexer already
+     uses for `isOnlyRenderedThroughVariable`. When the variable is also used any other way,
+     the action's templates are added.
+   - Otherwise the action's templates, from the lookup in the next section.
 4. Put the shared template-name logic in one place, so the marker, the index and go to
-   declaration agree.
+   declaration agree. Move `CellGotoDeclarationHandler.cellTemplateTargets` onto
+   `cellCallResolution`, which fixes its lookup order for a chained `render()`. This changes
+   existing go to declaration behaviour, so it is its own commit, with its own tests in
+   `CellRenderGotoDeclarationTest`.
 5. Port the tests to cake4 and cake3. Cake 3 uses `Cell/` and `.ctp`.
+
+### Themes
+
+`viewCallResolution` also looks in the themes for an unprefixed name. `CellTrait` copies the
+calling view's theme to the cell, which suggests a cell template can come from a theme, but no
+assumption test pins it. Write `testThemedCellTemplateWinsOverAppCellTemplate` before step 2.
+If it passes, the themes go in the candidates where `viewCallResolution` has them. Until then
+they are left out.
 
 ## Templates a cell action chooses
 
@@ -83,7 +127,7 @@ action.
 So:
 
 - Record the containing action on `VIEW_BUILDER` entries: a new field on `ViewReferenceData`,
-  written by `ViewFileDataExternalizer`, with the index version bumped. `ViewBuilderCallInfo`
+  written by `ViewReferenceDataExternalizer`, with the index version bumped. `ViewBuilderCallInfo`
   already knows the containing method's offset, so the indexer only needs its name too.
 - Add a lookup to `ViewFileIndexService`: the templates a cell action renders. Find the cell
   class file through `PhpIndex` and `cellClassFqn`, read that file's entries with
@@ -92,7 +136,36 @@ So:
 - A chained `->render('name')` on the call still wins over the action's choice, and needs no
   lookup.
 
-Assumption tests for this (CakePHP 3, 4, 5):
+### An action with both templates
+
+The index writes the implicit-render entry for every public action, whether or not the action
+calls `setTemplate()`. So for `Lamp::chooses` the lookup gives both `cell/Lamp/chosen` and
+`cell/Lamp/chooses`. At runtime only `chosen` renders, but a `setTemplate()` is often inside a
+condition, and the index does not say whether this one is. The marker therefore:
+
+- navigates to every one of these that exists, the `setTemplate()` templates first;
+- offers to create the `setTemplate()` templates first and the default template last.
+
+### `setTemplatePath()` in an action
+
+`Cell::render()` sets the template path only when the view builder has none, on CakePHP 3, 4
+and 5, so a `setTemplatePath()` in the action moves the template out of `cell/Name/`. This is
+from reading the source and needs an assumption test:
+`testSetTemplatePathInCellActionMovesCellTemplate`.
+
+The indexer already combines `setTemplatePath()` with the `setTemplate()` after it into a key
+from the templates root. This is why the lookup returns keys rather than template names, and
+why `cellCallResolution` takes keys: such a key is looked for in the same directories, in the
+same order, as one under `cell/Name/`.
+
+### Known limits
+
+- A `setTemplate()` outside the action, such as in `initialize()` or a private method the
+  action calls, is not attributed to the action, so the marker shows the default template.
+- A `setTemplatePath()` with no `setTemplate()` after it is not indexed, so the marker shows
+  the default template under `cell/Name/`.
+
+Assumption tests for this (CakePHP 3, 4, 5), the first three written and the last to write:
 
 - `testSetTemplateInCellActionReplacesActionTemplate`: `setTemplate('chosen')` in
   `Lamp::chooses` renders `chosen`, not `chooses`.
@@ -100,5 +173,34 @@ Assumption tests for this (CakePHP 3, 4, 5):
   renders `explicit`. `Cell::render()` runs the action before it sets the explicit template.
 - An action with no `setTemplate()` renders its underscored name:
   `testCellActionTemplateIsTheUnderscoredActionName`.
+- `testSetTemplatePathInCellActionMovesCellTemplate`: see above.
 
 If the cell class cannot be found, the marker falls back to the default template.
+
+## Implementation Progress
+
+### Session #1
+
+Assumption tests only, no plugin code yet. Added to `CellTest` on CakePHP 3, 4 and 5, with their
+catalogue rows:
+
+- `testCellWithoutActionRendersDisplayTemplate`
+- `testCellActionTemplateIsTheUnderscoredActionName`
+- `testNestedCellTemplateIsUnderItsPath`
+- `testSetTemplateInCellActionReplacesActionTemplate`
+- `testCellRenderNameWinsOverSetTemplateInAction`
+
+All of `CellTest` passes on the three versions (25 tests each).
+
+### Session #2
+
+Plan review. The plan changed in these ways:
+
+- Files resolve through `TemplateRoots` rather than `TemplatePathResolution`, which did not
+  follow the pinned lookup order. The chained-`render()` go to declaration moves with it.
+- The lookup returns template keys rather than names, to carry `setTemplatePath()`.
+- Decided what the marker shows for an action with both a default and a `setTemplate()`
+  template, and for a cell rendered through a variable.
+- Two assumption tests are still to write before the Kotlin work:
+  `testSetTemplatePathInCellActionMovesCellTemplate` and
+  `testThemedCellTemplateWinsOverAppCellTemplate`.
