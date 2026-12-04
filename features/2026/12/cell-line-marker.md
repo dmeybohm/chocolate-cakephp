@@ -67,8 +67,38 @@ cells do not exist in 2):
    declaration agree.
 5. Port the tests to cake4 and cake3. Cake 3 uses `Cell/` and `.ctp`.
 
-## Open questions
+## Templates a cell action chooses
 
-- A cell action can choose its template with `$this->viewBuilder()->setTemplate()`, which the
-  cell action marker already follows. Should the call marker follow it too? The first version
-  will use the default template, and record whether following it is worth doing.
+A cell action can choose its template with `$this->viewBuilder()->setTemplate()`, which the cell
+action marker already follows. The call marker should follow it too, and should get it from the
+index rather than parse the cell class.
+
+The view-file index already has most of this. A cell class is indexed like a controller: each
+public action gets an implicit-render entry under its default template
+(`cell/Inventory/compact`, with `methodName` set to the action). Each `setTemplate()` call gets a
+`VIEW_BUILDER` entry under the template it names. The `VIEW_BUILDER` entry does not say which
+action it is in, though: its `methodName` is `setTemplate`, and only its offset ties it to the
+action.
+
+So:
+
+- Record the containing action on `VIEW_BUILDER` entries: a new field on `ViewReferenceData`,
+  written by `ViewFileDataExternalizer`, with the index version bumped. `ViewBuilderCallInfo`
+  already knows the containing method's offset, so the indexer only needs its name too.
+- Add a lookup to `ViewFileIndexService`: the templates a cell action renders. Find the cell
+  class file through `PhpIndex` and `cellClassFqn`, read that file's entries with
+  `FileBasedIndex.getFileData`, and keep the keys whose implicit-render entry or `VIEW_BUILDER`
+  entry belongs to the action. The marker calls this and never reads the cell class itself.
+- A chained `->render('name')` on the call still wins over the action's choice, and needs no
+  lookup.
+
+More assumption tests are needed first (CakePHP 3, 4, 5):
+
+- `setTemplate()` in a cell action replaces the underscored action template.
+- A chained `->render('name')` wins over a `setTemplate()` in the action. In `Cell::render()`
+  the action runs before the explicit template is set, so this is expected, but it should be
+  pinned.
+- A cell action with no template of its own, and no `setTemplate()`, still renders its
+  underscored name. This is already covered by `testCellActionTemplateIsTheUnderscoredActionName`.
+
+If the cell class cannot be found, the marker falls back to the default template.
