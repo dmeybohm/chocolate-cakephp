@@ -1,0 +1,70 @@
+package com.daveme.chocolateCakePHP.test.cake5
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.view.viewCallResolution
+import com.intellij.psi.PsiFile
+
+/**
+ * View calls in an app whose root is the project directory.
+ */
+class RootLevelViewCallResolutionTest : Cake5BaseTestCase() {
+
+    override val controllerDirectory = "src5/Controller"
+    override val templatesDirectory = "templates"
+
+    private val blog = "plugins/Blog/templates"
+
+    override fun setUpTestFiles() {
+        updateSettings {
+            composerJsonPath = "composer.json"
+            pluginConfigs = listOf(CakeThreePluginConfig(
+                pluginName = "Shop",
+                namespace = "\\Acme\\Shop",
+                pluginPath = "vendor/acme/shop"
+            ))
+        }
+        myFixture.copyFileToProject("cake5/composer.json", "composer.json")
+        myFixture.copyFileToProject("cake5/src5/Controller/AppController.php", "src5/Controller/AppController.php")
+    }
+
+    private fun creates(file: PsiFile, method: String, name: String): List<String> =
+        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)!!
+            .createPaths.map { it.fullPath }
+
+    private fun blogController(name: String = "Articles") =
+        controller(name, members = "public function index() {}", namespace = "Blog\\Controller",
+            directory = "plugins/Blog/src5/Controller")
+
+    fun `test an element in an app template only app controllers render creates in the app`() {
+        controller("Movie", members = "public function index() {}")
+        val file = template("Movie/index")
+        assertEquals(listOf("templates/element/box.php"), creates(file, "element", "box"))
+    }
+
+    fun `test a render in an app template only app controllers render creates in the app`() {
+        controller("Movie", members = "public function index() {}")
+        val file = template("Movie/index")
+        assertEquals(listOf("templates/Movie/other.php"), creates(file, "render", "other"))
+    }
+
+    fun `test an element in a template a plugin controller renders creates in the plugin or the app`() {
+        blogController()
+        val file = template("Articles/index", directory = blog)
+        assertEquals(
+            listOf("plugins/Blog/templates/element/box.php", "templates/element/box.php"),
+            creates(file, "element", "box")
+        )
+    }
+
+    fun `test a prefixed element whose plugin has a directory creates in the plugin`() {
+        template("element/other", directory = blog)
+        val file = template("Movie/index")
+        assertEquals(listOf("plugins/Blog/templates/element/box.php"), creates(file, "element", "Blog.box"))
+    }
+
+    fun `test a prefixed element whose plugin has no directory creates in the app`() {
+        val file = template("Movie/index")
+        assertEquals(listOf("templates/element/box.php"), creates(file, "element", "Shop.box"))
+    }
+}
