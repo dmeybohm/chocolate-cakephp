@@ -146,4 +146,22 @@ class CellTest extends TestCase
         $this->get('/widgets/cellrendercamel');
         $this->assertResponseEquals('app:cell/Lamp/view_all');
     }
+
+    public function testCellWithoutActionRendersDisplayTemplate()
+    {
+        $this->get('/widgets/showcell?name=Lamp');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellActionTemplateIsTheUnderscoredActionName()
+    {
+        $this->get('/widgets/showcell?name=Lamp::showAll');
+        $this->assertResponseEquals('app:cell/Lamp/show_all');
+    }
+
+    public function testNestedCellTemplateIsUnderItsPath()
+    {
+        $this->get('/widgets/showcell?name=Admin/Shelf');
+        $this->assertResponseEquals('app:cell/Admin/Shelf/display');
+    }
 }

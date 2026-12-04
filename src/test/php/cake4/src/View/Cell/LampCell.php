@@ -10,6 +10,14 @@ use Cake\View\Cell;
  */
 class LampCell extends Cell
 {
+    public function display(): void
+    {
+    }
+
+    public function showAll(): void
+    {
+    }
+
     public function own(): void
     {
     }

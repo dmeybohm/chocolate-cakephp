@@ -201,6 +201,9 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A controller's helper reaches an element in that cell's template | `testControllerHelperReachesElementInCellTemplate` | Same |
 | A cell template lacks a helper its caller's controller did not add | `testCellTemplateHasNoHelperItsCallerLacks` | Same |
 | A cell's `render('viewAll')` renders `view_all` | `testCellRenderNameIsUnderscored` | Same |
+| A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
+| A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
+| A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
 
 ### `ViewHelperTest`
 
