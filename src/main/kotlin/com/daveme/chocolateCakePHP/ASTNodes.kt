@@ -18,6 +18,7 @@ import com.jetbrains.php.lang.parser.PhpElementTypes
 
 // Element type name constants
 private const val VARIABLE = "VARIABLE"
+private const val CLASS = "CLASS"
 private const val CLASS_METHOD = "CLASS_METHOD"
 private const val IDENTIFIER = "IDENTIFIER"
 private const val FUNCTION = "FUNCTION"
@@ -66,6 +67,7 @@ private fun Char.lowerAscii(): Char =
 
 // Extension functions for type checking
 fun ASTNode.isVariable() = equalsAlphaIgnoreCase(this.elementType.toString(), VARIABLE)
+fun ASTNode.isClass() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS)
 fun ASTNode.isClassMethod() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS_METHOD)
 fun ASTNode.isIdentifier() = equalsAlphaIgnoreCase(this.elementType.toString(), IDENTIFIER)
 fun ASTNode.isMethodReference() = this.elementType == PhpElementTypes.METHOD_REFERENCE

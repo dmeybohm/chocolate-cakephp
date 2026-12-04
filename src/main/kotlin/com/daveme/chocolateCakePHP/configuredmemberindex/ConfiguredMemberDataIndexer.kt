@@ -101,7 +101,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
         while (child != null) {
             when {
                 // Nested classes get their own key:
-                child.elementType == PhpElementTypes.CLASS -> {}
+                child.isClass() -> {}
                 child.isClassMethod() -> collectMethodCallLoads(child, declaredMethodName(child), out)
                 else -> {
                     val call = child.readMethodCall()

@@ -91,6 +91,7 @@ intellijPlatform {
     pluginVerification {
         ides {
             create(IntelliJPlatformType.IntellijIdeaUltimate, "2023.2")
+            create(IntelliJPlatformType.IntellijIdeaUltimate, "2024.3.7")
             create(IntelliJPlatformType.PhpStorm, "2026.2")
         }
         freeArgs = listOf(
