@@ -9,10 +9,16 @@ View File" opens its dialog on `/home/me/project/templates/element/box.php`.
 The same action from a controller offers `templates/Movie/custom.php`, relative to the project
 root. The view-file marker should do the same:
 
-| Call is in | Offered path |
+| Call | Offered paths, in order |
 | --- | --- |
-| An app view | `templates/element/box.php` |
-| A plugin view, or names a plugin | `plugins/Blog/templates/element/box.php` |
+| Unprefixed, in an app view only app controllers render | `templates/element/box.php` |
+| Unprefixed, in a view a plugin's controller renders | `plugins/Blog/templates/element/box.php`, `templates/element/box.php` |
+| Prefixed (`Blog.box`) | `plugins/Blog/templates/element/box.php` |
+
+Which paths are offered, and their order, is what `viewCallResolution` already decides and is not
+changed here: a plugin's view that only an app controller renders offers the app path alone, as
+in the first row. Only the spelling of each path changes. "Create Custom View File" opens on the
+first path.
 
 Plugin paths stay relative to the project root, not to the plugin, so that the plugin the file
 lands in is visible in the path.
@@ -56,10 +62,16 @@ projects, not only the text in the custom dialog. To confirm with a test before 
 ## Plan
 
 1. Reproduce in a test: a CakePHP 5 app whose root is the project directory, asserting
-   `createPaths` for an element call is `templates/element/box.php`. This needs a fixture layout
-   where the app is not nested under `cake5/`; work out the least invasive way to get one
-   (copying the fixture to the project root in `setUpTestFiles()`, or pointing the project
-   directory at `cake5`).
+   `createPaths` for an element call is `templates/element/box.php`. `Cake5BaseTestCase` nests
+   the app under `cake5/` in two ways, and both have to change for the test to leave the nested
+   layout:
+   - `composerJsonPath` is `cake5/composer.json`, and `Settings.rootDirectory` is that file's
+     directory. The test sets `composerJsonPath = "composer.json"`, so the root is the project
+     directory (with the file copied there, or absent, which falls back to the project
+     directory as `AnchoredPluginPathTest` relies on).
+   - `controllerDirectory` and `templatesDirectory` are `cake5/src5/Controller` and
+     `cake5/templates`. The test overrides them to `src5/Controller` and `templates`, and
+     writes its plugin files under `plugins/Blog`.
 2. Fix `pathRelativeToProjectRoot` so a target that is the project root gives an empty path, and
    have `TemplateRoot.path` join `basePath` and `subPath` without a leading slash when `basePath`
    is empty. Alternatively, compute the path in `TemplateRoot.path` without calling the helper
@@ -68,8 +80,8 @@ projects, not only the text in the custom dialog. To confirm with a test before 
    project opened below the app root). The helper returns the absolute path there today.
    Decide whether to leave that as is; `CreateViewFileAction` cannot create such a file either
    way.
-4. Add the same test for a plugin view (`plugins/Blog/templates/element/box.php`) and for
-   `render()`, then port to cake4. Cake 3 and 2 get a test only if the root-level layout can
+4. Add root-level tests for the other two rows of the table (a view a plugin's controller
+   renders, and a prefixed name) and for `render()`, then port to cake4. Cake 3 and 2 get a test only if the root-level layout can
    reach the same branch.
 5. Test that `CreateViewFileAction` creates the file at the offered path in the root-level
    layout.
