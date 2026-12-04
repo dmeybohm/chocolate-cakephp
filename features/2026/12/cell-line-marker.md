@@ -231,3 +231,28 @@ first written, and all of `CellTest` passes on the three versions (27 tests each
 | `testThemedCellTemplateWinsOverAppCellTemplate` | The theme's `cell/Lamp/themed`, with the app's present |
 
 The themes are now among an unprefixed cell's candidates in step 2.
+
+### Session #4
+
+Plan steps 1 to 3 in cake5, with the `setTemplate()` lookup:
+
+- `cellCallResolution` in `view/ViewCallResolution.kt`, sharing the view path and candidate
+  building with `viewCallResolution` through `TemplateRootPaths`.
+- `CellCallTemplates` (`view/CellCallTemplates.kt`) works out the template keys of a call: a
+  chained `render()`, `render()` on the variable the call is assigned to, and the action's
+  templates when a use or a nameless `render()` needs them.
+- `ViewReferenceData.containingMethod` records the action a `setTemplate()` is in (index
+  version 31). `ViewFileIndexService.actionTemplateKeys` reads them from the cell class's index
+  entries, and the marker falls back to the default template when it finds none.
+- The tests write their cell classes and templates through the test helpers rather than new
+  fixture files, so the shared fixtures are unchanged.
+
+Merged `main` for the project-relative create paths (`fix-element-create-path`). The cell
+marker builds its paths through the same `TemplateRoot.path()`, so it gets the fix with no
+further change. Two cell cases are added to the cake5 `RootLevelViewCallResolutionTest`.
+
+`CellCallLineMarkerTest` passes (21 tests), and so do the cake5 cell, view builder, index and
+layout tests (123 tests).
+
+Still to do: step 4 (go to declaration on a chained `render()` through `cellCallResolution`)
+and step 5 (cake4 and cake3 ports).
