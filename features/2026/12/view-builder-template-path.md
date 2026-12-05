@@ -165,9 +165,24 @@ Review comments on the plan, before any plugin code:
   written (`CellTest` and `TemplateResolutionTest`: 57 tests each). The default name under each
   path is now always listed.
 
-The cake5 Kotlin tests for step 2 are written but not committed: they predate these comments
-and need the default name under the path added to what they expect.
-
 A further comment: the plan paired `render()` names with paths per method without saying how
 the indexer knows a render call's method. Step 4 now says, and step 2 adds a cross-action test
 for `render()` beside the one for `setTemplate()`.
+
+### Where this stands
+
+The plan is reviewed and the assumption tests are in. No plugin code has changed. Step 2 is
+started and is the place to pick up:
+
+- `cake5/ViewBuilderTemplatePathTest.kt` (new) and two cases in
+  `cake5/CellCallLineMarkerTest.kt` are committed. Six of them fail, as they should until
+  steps 4 and 5 are done: four in the first file, and the two new cell cases.
+- They were written before the review comments, so they still need:
+  - the action's default name under the path wherever a path is set. The tests that expect
+    exactly one template stay right only because that default template does not exist in
+    them, so add cases where it does;
+  - a case for a `setTemplate()` in a branch after a path;
+  - a case for a chained path applying to the method's other templates;
+  - the cross-action test for `render()`. The one for `setTemplate()` is there.
+- Run them with
+  `./gradlew test --tests '*cake5.ViewBuilderTemplatePathTest' --tests '*cake5.CellCallLineMarkerTest'`.
