@@ -153,6 +153,12 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/display');
     }
 
+    public function testCellInvokesAFrameworkMethodNamedAsItsAction(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::initialize');
+        $this->assertResponseEquals('app:cell/Lamp/initialize');
+    }
+
     public function testCellActionTemplateIsTheUnderscoredActionName(): void
     {
         $this->get('/widgets/showcell?name=Lamp::showAll');

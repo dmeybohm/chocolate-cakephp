@@ -84,5 +84,7 @@ Router::plugin('Pathed', ['path' => '/pathed'], function ($routes) {
     $routes->fallbacks();
 });
 Router::scope('/', function ($routes) {
+    // For ControllerActionTest: a plain route, since a dashed route would camelize the action
+    $routes->connect('/actions-hidden', ['controller' => 'Actions', 'action' => '_hidden'], ['routeClass' => Route::class]);
     $routes->fallbacks();
 });
