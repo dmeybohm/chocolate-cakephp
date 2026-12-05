@@ -1,0 +1,1 @@
+plugin:Widgets/view_all

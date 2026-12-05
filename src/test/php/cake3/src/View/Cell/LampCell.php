@@ -19,6 +19,25 @@ class LampCell extends Cell
         $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('moved_cell');
     }
 
+    public function pathOnly()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function pathAfter()
+    {
+        $this->viewBuilder()->setTemplate('moved_cell');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function pathConditional()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->request->getQuery('pick')) {
+            $this->viewBuilder()->setTemplate('moved_cell');
+        }
+    }
+
     public function themed()
     {
     }

@@ -102,7 +102,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         )
     }
 
-    fun `test setTemplatePath chain in a cell action marks the chained template`() {
+    fun `test setTemplatePath chain in a cell action marks the chained template both places`() {
         myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
@@ -117,8 +117,29 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         }
         """.trimIndent())
         assertEquals(
-            setOf("templates/cell/Admin/Report/display.php"),
+            setOf("templates/cell/Admin/Report/display.php", "templates/cell/Inventory/display.php"),
             targetPaths(thisOfCall("setTemplate").firstChild)
+        )
+    }
+
+    fun `test setTemplatePath alone in a cell action marks the action's template under it`() {
+        template("Gadgets/compact")
+        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        <?php
+        namespace App\View\Cell;
+
+        use Cake\View\Cell;
+
+        class InventoryCell extends Cell
+        {
+            public function compact(): void {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        }
+        """.trimIndent())
+        assertEquals(
+            setOf("templates/cell/Inventory/compact.php", "templates/Gadgets/compact.php"),
+            targetPaths(method("compact").nameIdentifier!!)
         )
     }
 

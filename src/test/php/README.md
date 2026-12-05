@@ -70,7 +70,16 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A camelCase name passed to `render()` is underscored: `render('viewAll')` renders `view_all` | `testCamelCaseRenderNameRendersUnderscoredTemplate` | Same |
 | A name with a slash is not underscored, and is relative to the controller's template directory: `render('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithSlashIsNotUnderscored` | Same |
 | The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5 |
+| The builder's `setTemplate()` name with a slash is relative to the controller's template directory, as for `render()`: `setTemplate('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory` | 3, 4, 5 |
 | `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5 |
+| `setTemplatePath('Gadgets')` alone in an action renders the underscored action name under it: `builderPathOnly` renders `Gadgets/builder_path_only` | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | 3, 4, 5 |
+| `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt` | 3, 4, 5 |
+| `setTemplatePath('Gadgets')` after `setTemplate('viewAll')` still applies: it renders `Gadgets/view_all` | `testBuilderSetTemplatePathAfterSetTemplateStillApplies` | 3, 4, 5 |
+| `render('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all`, not the controller's own template | `testRenderNameAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
+| A `setTemplatePath('Gadgets')` after `render('viewAll')` does not apply to it: it renders `Widgets/view_all` | `testSetTemplatePathAfterRenderDoesNotApplyToIt` | 3, 4, 5 |
+| A `Plugin.name` `setTemplate()` after `setTemplatePath('Gadgets')` is under that path in the plugin: `setTemplate('Probe.viewAll')` renders the plugin's `Gadgets/view_all`, not its `Widgets/view_all` or the app's `Gadgets/view_all` | `testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin` | 3, 4, 5 |
+| `setTemplate('viewAll')` after a `setTemplatePath('Gadgets')` in a branch that is not taken renders `Widgets/view_all`, under the controller's directory | `testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory` | 3, 4, 5 |
+| A `render()` name with a slash after `setTemplatePath('Gadgets')` is under that path too: `render('Sub/viewAll')` renders `Gadgets/Sub/viewAll`, not `Widgets/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
@@ -207,6 +216,9 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 | A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
+| A cell action's `setTemplatePath('Gadgets')` alone renders the underscored action name under it: `Lamp::pathOnly` renders `Gadgets/path_only` | `testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt` | 3, 4, 5 |
+| A cell action's `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt` | 3, 4, 5 |
+| A cell action's `setTemplatePath('Gadgets')` after `setTemplate('moved_cell')` still applies: it renders `Gadgets/moved_cell` | `testSetTemplatePathAfterSetTemplateInCellActionStillApplies` | 3, 4, 5 |
 | Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
 
 ### `ViewHelperTest`

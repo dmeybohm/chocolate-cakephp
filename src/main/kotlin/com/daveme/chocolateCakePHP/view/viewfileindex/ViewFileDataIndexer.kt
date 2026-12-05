@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
+import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
@@ -53,7 +54,8 @@ data class MethodCallInfo(
     val receiverText: String?,
     val firstParameterValues: List<String>,  // All literal values the first parameter can take
     val offset: Int,
-    val secondParameterValues: List<String> = emptyList()
+    val secondParameterValues: List<String> = emptyList(),
+    val containingMethodStartOffset: Int = -1  // Offset of containing CLASS_METHOD node, or -1 outside one
 )
 
 data class MethodInfo(
@@ -111,7 +113,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
     // AST-based parsing implementation (tested and proven)
     private fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: TemplateNameContext): List<MethodCallInfo> {
         val result = mutableListOf<MethodCallInfo>()
-        findMethodCallsRecursive(node, methodName, result, ctx)
+        findMethodCallsRecursive(node, methodName, result, ctx, -1)
         return result
     }
     
@@ -119,20 +121,23 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         node: ASTNode,
         targetMethodName: String,
         result: MutableList<MethodCallInfo>,
-        ctx: TemplateNameContext
+        ctx: TemplateNameContext,
+        containingMethodOffset: Int
     ) {
+        val currentMethodOffset = if (node.isClassMethod()) node.startOffset else containingMethodOffset
+
         // Check if this node represents a method reference
         if (isMethodReference(node)) {
             val methodCall = parseMethodCall(node, targetMethodName, ctx)
             if (methodCall != null) {
-                result.add(methodCall)
+                result.add(methodCall.copy(containingMethodStartOffset = currentMethodOffset))
             }
         }
         
         // Recursively check child nodes - avoid toList() allocation
         var child = node.firstChildNode
         while (child != null) {
-            findMethodCallsRecursive(child, targetMethodName, result, ctx)
+            findMethodCallsRecursive(child, targetMethodName, result, ctx, currentMethodOffset)
             child = child.treeNext
         }
     }
@@ -709,17 +714,18 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     astViewBuilderCalls, isController, structure)
             }
         }
-        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, pluginContext)
+        // Use AST traversal instead of PSI for method declarations
+        val astMethods = if (!isController) emptyList() else findMethodDeclarations(rootNode)
+            .filter { it.isPublic && !cakeSkipRenderingMethods.contains(it.name.lowercase()) }
+        val templatePathCalls = templatePathCallsByMethod(astViewBuilderCalls)
+
+        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, pluginContext, templatePathCalls)
         indexElementCalls(result, astElementCalls, templatesDirectoryOfViewFile(project, settings, virtualFile), pluginContext)
         indexViewFieldAssignments(result, projectDir, astViewFieldAssignments, virtualFile, pluginContext)
-        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile)
+        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, templatePathCalls, astMethods)
         indexCellReferences(result, projectDir, astCellReferences, virtualFile)
 
         if (isController) {
-            // Use AST traversal instead of PSI for method declarations
-            val astMethods = findMethodDeclarations(rootNode)
-                .filter { it.isPublic && !cakeSkipRenderingMethods.contains(it.name.lowercase()) }
-            
             indexImplicitRender(result, projectDir, astMethods, virtualFile)
         }
 
@@ -731,7 +737,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         projectDir: VirtualFile,
         renderCalls: List<MethodCallInfo>,
         virtualFile: VirtualFile,
-        pluginContext: ReferencePluginContext?
+        pluginContext: ReferencePluginContext?,
+        templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>
     ) {
         if (renderCalls.isEmpty()) {
             return
@@ -740,8 +747,20 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
             ?: return
 
-        setViewPath(renderCalls, viewPathPrefix, result, pluginContext, ::renderedTemplateName)
+        setViewPath(renderCalls, viewPathPrefix, result, pluginContext, ::renderedTemplateName) {
+            // render() renders at once, so a path set after it does not apply to it:
+            pathsOf(templatePathCalls[it.containingMethodStartOffset].orEmpty().filter { call -> call.offset < it.offset })
+        }
     }
+
+    // The setTemplatePath() calls in each method, by the method's start offset:
+    private fun templatePathCallsByMethod(builderCalls: List<ViewBuilderCallInfo>): Map<Int, List<ViewBuilderCallInfo>> =
+        builderCalls
+            .filter { it.methodName == "setTemplatePath" && it.containingMethodStartOffset >= 0 }
+            .groupBy { it.containingMethodStartOffset }
+
+    private fun pathsOf(templatePathCalls: List<ViewBuilderCallInfo>): List<String> =
+        templatePathCalls.flatMap { it.parameterValues }.distinct()
 
     private fun indexElementCalls(
         result: MutableMap<String, List<ViewReferenceData>>,
@@ -753,7 +772,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        setViewPath(elementCalls, elementPathPrefix(templatesDir), result, pluginContext) { it }
+        setViewPath(elementCalls, elementPathPrefix(templatesDir), result, pluginContext, fileName = { it })
     }
 
     private fun indexViewFieldAssignments(
@@ -794,7 +813,9 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         result: MutableMap<String, List<ViewReferenceData>>,
         projectDir: VirtualFile,
         builderCalls: List<ViewBuilderCallInfo>,
-        virtualFile: VirtualFile
+        virtualFile: VirtualFile,
+        templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>,
+        renderingMethods: List<MethodInfo>
     ) {
         if (builderCalls.isEmpty()) {
             return
@@ -803,56 +824,35 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
             ?: return
 
-        // Group by containing method
-        val callsByMethod = builderCalls.groupBy { it.containingMethodStartOffset }
-
-        for ((_, calls) in callsByMethod) {
-            // Sort by offset to maintain order
-            val sortedCalls = calls.sortedBy { it.offset }
-
-            // Track the most recent setTemplatePath. It is a list because the path itself
-            // may be a ternary or match expression with several possible values.
-            var currentTemplatePaths: List<String>? = null
-
-            for (call in sortedCalls) {
-                if (call.parameterValues.isEmpty()) continue
-
-                when (call.methodName) {
-                    "setTemplatePath" -> {
-                        // Update the current template path for subsequent setTemplate calls
-                        currentTemplatePaths = call.parameterValues
-                        // Note: We don't index setTemplatePath calls directly
-                    }
-                    "setTemplate" -> {
-                        val templateNames = call.parameterValues.map { renderedTemplateName(it) }
-                        // Build the final paths combining setTemplatePath (if any) with setTemplate
-                        val finalPaths = if (currentTemplatePaths != null) {
-                            // setTemplatePath provides an absolute path from templates root
-                            // Prefix with "/" to make it absolute so it's not combined with controller path
-                            currentTemplatePaths.flatMap { templatePath ->
-                                templateNames.map { "/$templatePath/$it" }
-                            }
-                        } else {
-                            templateNames
-                        }
-
-                        for (finalPath in finalPaths) {
-                            val renderPath = RenderPath(finalPath)
-                            if (renderPath.path.isEmpty()) {
-                                continue
-                            }
-
-                            val fullViewPath = fullExplicitViewPath(viewPathPrefix, renderPath)
-                            addViewReference(result, fullViewPath, ViewReferenceData(
-                                methodName = call.methodName,
-                                elementType = ElementType.VIEW_BUILDER,
-                                offset = call.offset,
-                                containingMethod = call.containingMethodName
-                            ))
-                        }
-                    }
-                }
+        fun add(call: ViewBuilderCallInfo, path: String) {
+            if (path.isEmpty() || path == "/") {
+                return
             }
+            addViewReference(result, fullExplicitViewPath(viewPathPrefix, RenderPath(path)), ViewReferenceData(
+                methodName = call.methodName,
+                elementType = ElementType.VIEW_BUILDER,
+                offset = call.offset,
+                containingMethod = call.containingMethodName
+            ))
+        }
+
+        // The builder renders the last path and the last template it was given, whichever
+        // came first, so every path in the method applies to every template in it:
+        for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
+            val paths = pathsOf(templatePathCalls[call.containingMethodStartOffset].orEmpty())
+            for (name in call.parameterValues) {
+                templateNamesUnderPaths(renderedTemplateName(name), paths).forEach { add(call, it) }
+            }
+        }
+
+        // An action that renders by default may end up with its own name under the path:
+        val renderingMethodOffsets = renderingMethods.map { it.offset }.toSet()
+        for (call in builderCalls.filter { it.methodName == "setTemplatePath" }) {
+            val methodName = call.containingMethodName ?: continue
+            if (call.containingMethodStartOffset !in renderingMethodOffsets) {
+                continue
+            }
+            call.parameterValues.forEach { add(call, "/" + joinViewPath(it, methodName.camelCaseToUnderscore())) }
         }
     }
 
@@ -925,26 +925,30 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         viewPathPrefix: ViewPathPrefix,
         result: MutableMap<String, List<ViewReferenceData>>,
         pluginContext: ReferencePluginContext?,
-        fileName: (String) -> String
+        fileName: (String) -> String,
+        templatePaths: (MethodCallInfo) -> List<String> = { emptyList() }
     ) {
         for (methodCall in methodCalls) {
+            val paths = templatePaths(methodCall)
             for (parameterText in methodCall.firstParameterValues) {
                 val (path, plugin) = pluginContext?.split(parameterText) ?: (parameterText to null)
-                val content = RenderPath(fileName(path))
+                val name = fileName(path)
 
-                if (content.path.isEmpty()) {
+                if (name.isEmpty()) {
                     continue
                 }
-                val fullViewPath = fullExplicitViewPath(
-                    viewPathPrefix,
-                    content
-                )
-                addViewReference(result, fullViewPath, ViewReferenceData(
-                    methodName = methodCall.methodName,
-                    elementType = ElementType.METHOD_REFERENCE,
-                    offset = methodCall.offset,
-                    pluginPrefix = plugin
-                ))
+                val contents = if (plugin != null)
+                    listOf(RenderPath(name))
+                else
+                    templateNamesUnderPaths(name, paths).map { RenderPath(it) }
+                for (content in contents) {
+                    addViewReference(result, fullExplicitViewPath(viewPathPrefix, content), ViewReferenceData(
+                        methodName = methodCall.methodName,
+                        elementType = ElementType.METHOD_REFERENCE,
+                        offset = methodCall.offset,
+                        pluginPrefix = plugin
+                    ))
+                }
             }
         }
     }

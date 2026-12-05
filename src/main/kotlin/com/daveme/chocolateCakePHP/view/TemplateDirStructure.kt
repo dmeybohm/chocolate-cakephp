@@ -16,6 +16,11 @@ import com.intellij.openapi.vfs.VirtualFile
 private val pluginPrefix = Regex("^([A-Z][A-Za-z0-9_/]*)\\.(.+)$")
 
 /**
+ * Whether a view name starts with something that reads as a plugin prefix, such as `Plugin.name`.
+ */
+fun hasPluginPrefix(name: String): Boolean = pluginPrefix.matches(name)
+
+/**
  * The conventions one CakePHP version uses for view files: which plugin a file belongs to, how
  * view names resolve to plugins, and which classes supply a view's helpers.
  */

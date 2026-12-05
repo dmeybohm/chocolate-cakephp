@@ -134,10 +134,64 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory()
+    {
+        $this->get('/widgets/buildersub');
+        $this->assertResponseEquals('app:Widgets/Sub/viewAll');
+    }
+
     public function testBuilderSetTemplateAfterSetTemplatePathIsUnderscored()
     {
         $this->get('/widgets/builderpathcamel');
         $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/builder-path-only');
+        $this->assertResponseEquals('app:Gadgets/builder_path_only');
+    }
+
+    public function testBuilderSetTemplatePathAfterSetTemplateStillApplies()
+    {
+        $this->get('/widgets/builderpathafter');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->get('/widgets/renderafterpath');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->get('/widgets/rendersubafterpath');
+        $this->assertResponseEquals('app:Gadgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/builderpluginpath');
+        $this->assertResponseEquals('plugin:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory()
+    {
+        $this->get('/widgets/builderuntakenpath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testSetTemplatePathAfterRenderDoesNotApplyToIt()
+    {
+        $this->get('/widgets/renderbeforepath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/builder-path-conditional');
+        $this->assertResponseEquals('app:Gadgets/builder_path_conditional');
     }
 
     public function testPluginLoadedWithExplicitPathRendersItsTemplate()

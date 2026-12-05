@@ -185,7 +185,10 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("cell/Lamp/chosen")
         template("cell/Lamp/chooses")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
-        assertEquals(listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"), targets(marker))
+        assertEquals(
+            listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"),
+            targets(marker)
+        )
     }
 
     fun `test a missing setTemplate template is offered ahead of the default template`() {
@@ -208,7 +211,7 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(listOf("templates/cell/Lamp/explicit.php"), targets(marker))
     }
 
-    fun `test setTemplatePath in an action moves the template out of the cell's directory`() {
+    fun `test setTemplatePath in an action adds the template under it to the cell's own`() {
         lampCell("""
             public function moved(): void
             {
@@ -219,7 +222,67 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("Gadgets/moved_cell")
         template("cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
-        assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
+        assertEquals(
+            listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
+            targets(marker)
+        )
+    }
+
+    fun `test setTemplatePath alone in an action moves the action's template`() {
+        lampCell("""
+            public function pathOnly(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/path_only")
+        template("cell/Lamp/path_only")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathOnly');"))
+        assertEquals(
+            listOf("templates/Gadgets/path_only.php", "templates/cell/Lamp/path_only.php"),
+            targets(marker)
+        )
+    }
+
+    fun `test setTemplatePath after setTemplate in an action applies to it`() {
+        lampCell("""
+            public function moved(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        assertEquals(
+            listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
+            targets(marker)
+        )
+    }
+
+    fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
+        lampCell("""
+            public function pathConditional(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                if (${'$'}this->request->getQuery('moved')) {
+                    ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                }
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("Gadgets/path_conditional")
+        template("cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
+        assertEquals(
+            listOf(
+                "templates/Gadgets/moved_cell.php",
+                "templates/cell/Lamp/moved_cell.php",
+                "templates/Gadgets/path_conditional.php",
+            ),
+            targets(marker)
+        )
     }
 
     fun `test setTemplate in another method is not attributed to the action`() {
