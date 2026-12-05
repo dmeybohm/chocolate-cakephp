@@ -102,7 +102,9 @@ Two related gaps, found in #345:
    paths convert before they look the plugin up, so each needs the settings passed in.
 5. `ViewFile.resolvesTo` compares plugin names in exact case.
 6. Bump the view file index version. The view variable index was not found to read a prefix, in
-   the review in session #1. Confirm that before leaving its version alone.
+   the review in session #1. Confirm that before leaving its version alone. It does read one, for
+   the key of an element's data (`ViewVariableASTDataIndexer.indexElementCall`), so both versions
+   are bumped. See session #3.
 7. Kotlin tests, cake5 first, then cake4, cake3 and cake2:
    - an unconfigured prefix resolves as a plain name in the index, the markers and go to
      declaration, for templates, elements and layouts, and the template's file name is
@@ -170,3 +172,31 @@ The two related gaps are separate fixes and stay out of this change.
 - A third review found no blocker. Moved the `ConfiguredMemberService` row out of the Problem
   table, which is about view names, and narrowed the note under step 3 to what the table test
   pins.
+
+### Session #3
+
+- Implemented steps 2 to 7.
+- `Settings.pluginPrefixOf` is the one function. It matches the part before the first dot,
+  in exact case, against a configured plugin's name or its namespace written with slashes, and
+  returns the config and the rest of the name. `resolveName`, `templateNamesUnderPaths`,
+  `parseAndLookupPlugin` and `resolveAssetFiles` call it. The regex, `hasPluginPrefix` and
+  `findAssetPlugin` are gone.
+- `viewCallResolution` no longer calls `isKnownPlugin`, since a prefix it is given is configured.
+  `cellCallResolution` still does: a cell name is a class name, which step 3 leaves alone.
+- `renderedTemplateName` takes the settings. Where the prefix is already split off, the rest
+  goes through the new `inflectedTemplateName`, so a name is never split twice. The PSI-based
+  callers in `CakeController.kt` read the settings from their element's project.
+- Step 6 was wrong about the view variable index: it splits the prefix off an element name for
+  the key of the element's data. It now gets the settings, and its version is bumped with the
+  view file index's (34 and 26).
+- Tests that read the prefix of `Blog`, `Other` or `Foo` from a directory only now configure the
+  plugin, through a new `configurePlugin` helper in `BaseTestCase`. The tests that expected an
+  unknown prefix to name nothing now expect the name in full.
+- New tests on every version: an unconfigured prefix in `viewCallResolution` (elements, and
+  templates underscored whole), a plugin with a directory and no setting, a prefix in another
+  case, a lower-case plugin, and go to declaration for an unknown prefix. CakePHP 3 to 5 also
+  test a vendor-namespaced prefix and the reverse lookup from a controller's render. CakePHP 5
+  adds layouts, element data, controller go to declaration with and without `setTemplatePath`,
+  and the reverse lookup for a prefix in another case.
+- The full suite passes. `cake3.EntityVirtualFieldTest` failed once in a run of cake2 to cake4
+  and passed alone and in the full run. It has nothing to do with this change.
