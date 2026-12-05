@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
@@ -10,6 +11,7 @@ class ViewCallResolutionTest : Cake2BaseTestCase() {
     private val blog = "cake2/app/Plugin/Blog/View"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
 
@@ -108,5 +110,34 @@ class ViewCallResolutionTest : Cake2BaseTestCase() {
             ),
             candidates(file, "render", "Blog.other")
         )
+    }
+
+    fun `test an unknown plugin prefix is part of the element name`() {
+        val file = template("Movie/index")
+        assertEquals(listOf("cake2/app/View/Elements/UnknownPlugin.sidebar.ctp"), candidates(file, "element", "UnknownPlugin.sidebar"))
+    }
+
+    fun `test an unknown plugin prefix is part of the template name and underscored with it`() {
+        val file = template("Movie/index")
+        assertEquals(listOf("cake2/app/View/Movie/unknown_plugin.view_all.ctp"), candidates(file, "render", "UnknownPlugin.viewAll"))
+    }
+
+    fun `test a plugin with a directory and no setting is not a prefix`() {
+        val file = template("Movie/index")
+        template("Elements/box", directory = "cake2/app/Plugin/Unconfigured/View")
+        assertEquals(listOf("cake2/app/View/Elements/Unconfigured.box.ctp"), creates(file, "element", "Unconfigured.box"))
+    }
+
+    fun `test a prefix in another case than the configured plugin's is part of the name`() {
+        val file = template("Movie/index")
+        template("Elements/box", directory = blog)
+        assertEquals(listOf("cake2/app/View/Elements/blog.box.ctp"), creates(file, "element", "blog.box"))
+    }
+
+    fun `test a lower-case configured plugin is a prefix`() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "lower", pluginPath = "app/Plugin/lower"))
+        template("Elements/other", directory = "cake2/app/Plugin/lower/View")
+        val file = template("Movie/index")
+        assertEquals(listOf("cake2/app/Plugin/lower/View/Elements/box.ctp"), creates(file, "element", "lower.box"))
     }
 }

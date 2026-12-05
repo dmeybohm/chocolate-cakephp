@@ -18,11 +18,10 @@ class RootLevelViewCallResolutionTest : Cake4BaseTestCase() {
     override fun setUpTestFiles() {
         updateSettings {
             composerJsonPath = "composer.json"
-            pluginConfigs = listOf(CakeThreePluginConfig(
-                pluginName = "Shop",
-                namespace = "\\Acme\\Shop",
-                pluginPath = "vendor/acme/shop"
-            ))
+            pluginConfigs = listOf(
+                CakeThreePluginConfig(pluginName = "Shop", namespace = "\\Acme\\Shop", pluginPath = "vendor/acme/shop"),
+                CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"),
+            )
         }
         myFixture.copyFileToProject("cake4/composer.json", "composer.json")
         myFixture.copyFileToProject("cake4/src4/Controller/AppController.php", "src4/Controller/AppController.php")
