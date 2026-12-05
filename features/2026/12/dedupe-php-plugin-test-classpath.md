@@ -114,10 +114,11 @@ runs after the Gradle plugin has set the classpath, so a filter there works.
 4. ~~Remove `ignoringDuplicateBundledTemplates` from `RootLevelViewFileLineMarkerTest`. Its test of
    the create actions has to pass without it.~~ Done. This comes before the runs below, so that the
    workaround can't hide the error they are meant to catch.
-5. Run the full test suite with two forks (`-PtestForks=2`), since a classpath change can break any
+5. ~~Run the full test suite with two forks (`-PtestForks=2`), since a classpath change can break any
    test. `ForkSandboxListener` leaves `idea.plugins.path` shared and doesn't touch the classpath, so
-   no change from the forks is expected.
-6. Run `verifyPlugin`. It doesn't use the `Test` task's classpath, so no change is expected.
+   no change from the forks is expected.~~ Done.
+6. ~~Run `verifyPlugin`. It doesn't use the `Test` task's classpath, so no change is expected.~~
+   Done.
 7. Smoke-test `runIde` by hand. It opens an IDE that a developer has to look at and close, so it is
    not part of the automated checks. `runIde` doesn't use the `Test` task's classpath either, so this
    only confirms the build file change didn't disturb it:
@@ -141,7 +142,6 @@ None. This is about the test IDE's classpath, not about what CakePHP does at run
 - `com.jetbrains.plugins` is the group the Gradle plugin gives Marketplace plugins from JetBrains'
   repository. If a later Gradle plugin version changes the group, the filter matches nothing and the
   task fails with a message that points at this document.
-- Only two test classes were run in the experiments. Step 5's full run is still needed.
 - If the full run shows a problem, the fallback is the `LoggedErrorProcessor` workaround, moved
   into `BaseTestCase` so other tests can use it, with the reason recorded here.
 
@@ -161,4 +161,11 @@ Steps 3 and 4 are done:
 - `RootLevelViewFileLineMarkerTest` no longer has `ignoringDuplicateBundledTemplates`, and its
   three tests pass.
 
-Steps 5 to 7 are open.
+### Session #2
+
+- Step 5: the full suite passed with `-PtestForks=2`: 2518 tests, no failures, errors or skips, and
+  no "Duplicate bundled template" line in the output.
+- Step 6: `verifyPlugin` passed against IU-2023.2, IU-2024.3.7 and PS-2026.2, all "Compatible". The
+  two experimental API usages it lists on the first two are below the configured failure level.
+
+Step 7, the manual `runIde` smoke test, is open.
