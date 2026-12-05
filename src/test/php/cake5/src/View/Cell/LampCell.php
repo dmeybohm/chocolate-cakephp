@@ -10,6 +10,28 @@ use Cake\View\Cell;
  */
 class LampCell extends Cell
 {
+    public function chooses(): void
+    {
+        $this->viewBuilder()->setTemplate('chosen');
+    }
+
+    public function moved(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('moved_cell');
+    }
+
+    public function themed(): void
+    {
+    }
+
+    public function display(): void
+    {
+    }
+
+    public function showAll(): void
+    {
+    }
+
     public function own(): void
     {
     }

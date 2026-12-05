@@ -146,4 +146,46 @@ class CellTest extends TestCase
         $this->get('/widgets/cellrendercamel');
         $this->assertResponseEquals('app:cell/Lamp/view_all');
     }
+
+    public function testCellWithoutActionRendersDisplayTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellActionTemplateIsTheUnderscoredActionName(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::showAll');
+        $this->assertResponseEquals('app:cell/Lamp/show_all');
+    }
+
+    public function testNestedCellTemplateIsUnderItsPath(): void
+    {
+        $this->get('/widgets/showcell?name=Admin/Shelf');
+        $this->assertResponseEquals('app:cell/Admin/Shelf/display');
+    }
+
+    public function testSetTemplateInCellActionReplacesActionTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::chooses');
+        $this->assertResponseEquals('app:cell/Lamp/chosen');
+    }
+
+    public function testCellRenderNameWinsOverSetTemplateInAction(): void
+    {
+        $this->get('/widgets/cellrenderoverride');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
+
+    public function testSetTemplatePathInCellActionMovesCellTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::moved');
+        $this->assertResponseEquals('app:Gadgets/moved_cell');
+    }
+
+    public function testThemedCellTemplateWinsOverAppCellTemplate(): void
+    {
+        $this->get('/widgets/themedcell');
+        $this->assertResponseEquals('plugin:cell/Lamp/themed');
+    }
 }

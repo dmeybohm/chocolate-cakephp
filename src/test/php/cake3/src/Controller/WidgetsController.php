@@ -111,8 +111,17 @@ class WidgetsController extends AppController
     {
     }
 
+    public function cellrenderoverride()
+    {
+    }
+
     public function prefixedoverrideelement()
     {
+    }
+
+    public function themedcell()
+    {
+        $this->viewBuilder()->setTheme('Probe');
     }
 
     public function themedelement()

@@ -74,6 +74,7 @@ data class ViewBuilderCallInfo(
     val parameterValues: List<String>, // All literal names or paths the parameter can take
     val offset: Int,
     val containingMethodStartOffset: Int,  // Offset of containing CLASS_METHOD node
+    val containingMethodName: String?,     // Name of the containing method, if any
     val methodNameOffset: Int             // Offset of the method name, so a reference resolves to this call
 )
 
@@ -328,7 +329,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
     private fun findViewBuilderCalls(node: ASTNode, ctx: TemplateNameContext): List<ViewBuilderCallInfo> {
         val result = mutableListOf<ViewBuilderCallInfo>()
-        findViewBuilderCallsRecursive(node, result, ctx, -1)
+        findViewBuilderCallsRecursive(node, result, ctx, -1, null)
         return result
     }
 
@@ -336,25 +337,24 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         node: ASTNode,
         result: MutableList<ViewBuilderCallInfo>,
         ctx: TemplateNameContext,
-        containingMethodOffset: Int = -1
+        containingMethodOffset: Int,
+        containingMethodName: String?
     ) {
         // Track when we enter a CLASS_METHOD
-        val currentMethodOffset = if (node.isClassMethod()) {
-            node.startOffset
-        } else {
-            containingMethodOffset
-        }
+        val isMethod = node.isClassMethod()
+        val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
+        val currentMethodName = if (isMethod) parseMethodDeclaration(node)?.name else containingMethodName
 
         // Recursively check child nodes
         var child = node.firstChildNode
         while (child != null) {
-            findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset)
+            findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset, currentMethodName)
             child = child.treeNext
         }
 
         // Calls in a chain share a start offset, so the receivers go first to keep source order
         if (node.isMethodReference()) {
-            val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, ctx)
+            val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, currentMethodName, ctx)
             if (viewBuilderCall != null) {
                 result.add(viewBuilderCall)
             }
@@ -364,6 +364,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
     private fun parseViewBuilderCall(
         node: ASTNode,
         containingMethodOffset: Int,
+        containingMethodName: String?,
         ctx: TemplateNameContext
     ): ViewBuilderCallInfo? {
         // Look for a view builder method whose receiver chain ends at $this->viewBuilder(),
@@ -424,6 +425,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             parameterValues = parameterValues,
             offset = node.startOffset,
             containingMethodStartOffset = containingMethodOffset,
+            containingMethodName = containingMethodName,
             methodNameOffset = methodNameOffset
         )
     }
@@ -844,7 +846,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                             addViewReference(result, fullViewPath, ViewReferenceData(
                                 methodName = call.methodName,
                                 elementType = ElementType.VIEW_BUILDER,
-                                offset = call.offset
+                                offset = call.offset,
+                                containingMethod = call.containingMethodName
                             ))
                         }
                     }

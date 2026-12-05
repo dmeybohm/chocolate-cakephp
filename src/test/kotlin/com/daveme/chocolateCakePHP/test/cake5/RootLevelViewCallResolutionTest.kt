@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.psi.PsiFile
 
@@ -30,6 +32,10 @@ class RootLevelViewCallResolutionTest : Cake5BaseTestCase() {
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
         viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)!!
+            .createPaths.map { it.fullPath }
+
+    private fun cellCreates(file: PsiFile, cell: String, templateKey: String): List<String> =
+        cellCallResolution(project, Settings.getInstance(project), file.virtualFile, parseCellName(cell)!!, templateKey)!!
             .createPaths.map { it.fullPath }
 
     private fun blogController(name: String = "Articles") =
@@ -66,5 +72,22 @@ class RootLevelViewCallResolutionTest : Cake5BaseTestCase() {
     fun `test a prefixed element whose plugin has no directory creates in the app`() {
         val file = template("Movie/index")
         assertEquals(listOf("templates/element/box.php"), creates(file, "element", "Shop.box"))
+    }
+
+    fun `test an app cell creates its template in the app`() {
+        val file = template("Movie/index")
+        assertEquals(
+            listOf("templates/cell/Inventory/display.php"),
+            cellCreates(file, "Inventory", "cell/Inventory/display")
+        )
+    }
+
+    fun `test a plugin cell whose plugin has a directory creates in the plugin or the app`() {
+        template("element/other", directory = blog)
+        val file = template("Movie/index")
+        assertEquals(
+            listOf("plugins/Blog/templates/cell/Widget/display.php", "templates/cell/Widget/display.php"),
+            cellCreates(file, "Blog.Widget", "cell/Widget/display")
+        )
     }
 }

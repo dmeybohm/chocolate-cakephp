@@ -77,4 +77,37 @@ class CellRenderGotoDeclarationTest : Cake5BaseTestCase() {
         assertEquals(listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"), targetPaths())
     }
 
+    fun `test render on a plugin cell goes to the app's override ahead of the plugin's template`() {
+        template("plugin/TestPlugin/cell/Widget/display")
+        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
+        <?php
+        echo ${'$'}this->cell('TestPlugin.Widget')->render('<caret>display');
+        """.trimIndent())
+        assertEquals(
+            listOf(
+                "templates/plugin/TestPlugin/cell/Widget/display.php",
+                "vendor/test/test_plugin/templates/cell/Widget/display.php",
+            ),
+            targetPaths()
+        )
+    }
+
+    fun `test render on a plugin cell falls back to the app's template`() {
+        template("cell/Widget/summary")
+        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
+        <?php
+        echo ${'$'}this->cell('TestPlugin.Widget')->render('<caret>summary');
+        """.trimIndent())
+        assertEquals(listOf("templates/cell/Widget/summary.php"), targetPaths())
+    }
+
+    fun `test render on an app cell does not go to a plugin's template at its path`() {
+        template("cell/Inventory/summary", directory = "cake5/vendor/test/test_plugin/templates")
+        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
+        <?php
+        echo ${'$'}this->cell('Inventory')->render('<caret>summary');
+        """.trimIndent())
+        assertEmpty(targetPaths())
+    }
+
 }

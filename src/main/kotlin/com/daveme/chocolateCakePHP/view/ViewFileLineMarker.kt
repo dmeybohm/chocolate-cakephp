@@ -2,18 +2,24 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.cellClassFqn
+import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.viewFileGutterMarker
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
- * Gutter icons in view files for the `element()` and `render()` calls that name other view files.
+ * Gutter icons in view files for the `element()`, `render()` and `cell()` calls that name other
+ * view files.
  */
 class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
 
@@ -34,6 +40,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val method = when {
             ElementMethodPattern.accepts(call, context) -> "element"
             RenderMethodPattern.accepts(call, context) -> "render"
+            CellMethodPattern.accepts(call, context) -> "cell"
             else -> return
         }
 
@@ -47,11 +54,32 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         }
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
-        val resolutions = templateNamesFromExpression(call.parameters.firstOrNull())
-            .mapNotNull { viewCallResolution(project, settings, file, method, it) }
+        val names = templateNamesFromExpression(call.parameters.firstOrNull())
+        val resolutions = if (method == "cell")
+            cellResolutions(project, settings, file, call, names)
+        else
+            names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
         result.add(viewFileGutterMarker(element, files, allViewPaths))
+    }
+
+    private fun cellResolutions(
+        project: Project,
+        settings: Settings,
+        file: VirtualFile,
+        call: MethodReference,
+        names: List<String>,
+    ): List<ViewCallResolution> {
+        val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return emptyList()
+        val templates = CellCallTemplates.of(call)
+        return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
+            val actionTemplateKeys = {
+                ViewFileIndexService.actionTemplateKeys(project, cellClassFqn(settings, cellName), cellName.actionOrDefault)
+            }
+            templates.templateKeys(cellDirectory, cellName, actionTemplateKeys)
+                .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
+        }
     }
 
     // Every place each name can be created at, spelled out in full when one name has several:
