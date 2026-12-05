@@ -93,28 +93,41 @@ runs after the Gradle plugin has set the classpath, so a filter there works.
    above.
 2. ~~Find out whether the Gradle plugin can keep a plugin dependency off one of the two places.~~
    Done: it can't, and upgrading doesn't help.
-3. In the `test { }` block of `build.gradle.kts`, drop the Gradle cache copy and keep the sandbox
-   copy:
+3. ~~In the `test { }` block of `build.gradle.kts`, drop the Gradle cache copy and keep the sandbox
+   copy.~~ Done:
 
    ```kotlin
-   classpath -= configurations["intellijPlatformTestClasspath"].incoming.artifactView {
+   val cachedPluginJars = configurations["intellijPlatformTestClasspath"].incoming.artifactView {
        componentFilter { it is ModuleComponentIdentifier && it.group == "com.jetbrains.plugins" }
    }.files
+   classpath -= cachedPluginJars
    ```
 
    This selects by dependency coordinates, so it doesn't depend on the layout of the Gradle cache or
    on the PHP plugin's directory name, and it covers any Marketplace plugin added to
    `platformPlugins` later. The sandbox copy is the one to keep because the plugin's descriptor is
    loaded from the sandbox, so the classes then come from the plugin directory the IDE thinks they
-   come from. The build stored a configuration cache entry with this in place.
-4. Check that the tests pass with more than one fork (`-PtestForks=2`). `ForkSandboxListener`
-   leaves `idea.plugins.path` shared and doesn't touch the classpath, so no change is expected
-   there.
-5. Remove `ignoringDuplicateBundledTemplates` from `RootLevelViewFileLineMarkerTest`. Its test of the
-   create actions has to pass without it.
-6. Run the full test suite, since a classpath change can break any test. Also run `verifyPlugin` and
-   `runIde` to check that the shipped plugin is unaffected. Neither uses the `Test` task's
-   classpath, so no change is expected.
+   come from.
+
+   The task fails before running any test if `cachedPluginJars` is empty. Otherwise a filter that
+   stopped matching would let the duplicate come back without the build saying why.
+4. ~~Remove `ignoringDuplicateBundledTemplates` from `RootLevelViewFileLineMarkerTest`. Its test of
+   the create actions has to pass without it.~~ Done. This comes before the runs below, so that the
+   workaround can't hide the error they are meant to catch.
+5. Run the full test suite with two forks (`-PtestForks=2`), since a classpath change can break any
+   test. `ForkSandboxListener` leaves `idea.plugins.path` shared and doesn't touch the classpath, so
+   no change from the forks is expected.
+6. Run `verifyPlugin`. It doesn't use the `Test` task's classpath, so no change is expected.
+7. Smoke-test `runIde` by hand. It opens an IDE that a developer has to look at and close, so it is
+   not part of the automated checks. `runIde` doesn't use the `Test` task's classpath either, so this
+   only confirms the build file change didn't disturb it:
+   - the IDE starts, and Settings | Plugins lists PHP and Chocolate CakePHP as enabled;
+   - in a CakePHP 5 project, the gutter icon of an action without a template offers to create the
+     view file, and choosing it creates the file, which loads a file template;
+   - after closing the IDE, `build/idea-sandbox/IU-2023.2/log/idea.log` has no
+     "Duplicate bundled template" line.
+
+   Record the date, who ran it and the result of each check under Implementation Progress.
 
 ## Assumption tests
 
@@ -127,8 +140,8 @@ None. This is about the test IDE's classpath, not about what CakePHP does at run
   the `test` task depends on it.
 - `com.jetbrains.plugins` is the group the Gradle plugin gives Marketplace plugins from JetBrains'
   repository. If a later Gradle plugin version changes the group, the filter matches nothing and the
-  duplicate error comes back, which the create-actions test would catch once step 5 is done.
-- Only two test classes were run in the experiments. Step 6's full run is still needed.
+  task fails with a message that points at this document.
+- Only two test classes were run in the experiments. Step 5's full run is still needed.
 - If the full run shows a problem, the fallback is the `LoggedErrorProcessor` workaround, moved
   into `BaseTestCase` so other tests can use it, with the reason recorded here.
 
@@ -136,6 +149,16 @@ None. This is about the test IDE's classpath, not about what CakePHP does at run
 
 ### Session #1
 
-Investigation only. Answered both open questions, tried the three classpath changes in the table
-above, and chose the one in step 3. The experiments were reverted, so nothing but this document has
-changed. Steps 3 to 6 are open.
+Answered both open questions, tried the three classpath changes in the table above, and chose the
+one in step 3.
+
+Steps 3 and 4 are done:
+
+- `build.gradle.kts` removes the cached Marketplace plugin jars from the `test` task's classpath and
+  fails the task when there are none to remove.
+- With the group in the filter changed to one that matches nothing, the task failed with the new
+  message before running a test.
+- `RootLevelViewFileLineMarkerTest` no longer has `ignoringDuplicateBundledTemplates`, and its
+  three tests pass.
+
+Steps 5 to 7 are open.
