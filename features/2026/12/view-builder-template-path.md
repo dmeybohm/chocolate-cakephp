@@ -98,10 +98,12 @@ They settle two things the first draft left open:
   it is for templates now?
 - A path set in `initialize()` or `beforeRender()` applies to every action. That stays out of
   scope, as for `setTemplate()`.
-- The default template in the default directory is still listed for an action that sets a path
-  (the `METHOD` entry, and the default `actionTemplateKeys` appends). It only renders when the
-  `setTemplatePath()` is conditional, which the index cannot tell. Keep it, or drop it when the
-  action has a path?
+
+## Decisions
+
+- The default template in the default directory stays listed for an action that sets a path
+  (the `METHOD` entry, and the default `actionTemplateKeys` appends). It renders when the
+  `setTemplatePath()` is conditional, which the index cannot tell.
 
 ## Implementation Progress
 
