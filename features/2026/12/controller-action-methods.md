@@ -147,36 +147,33 @@ controller's 17 it has only `initialize` and `render`.
    default template in the view file index, its variables in the view variable index, a
    marker, a toggle target and a completion, and a cell's `initialize()` has none of them.
 
-## Open questions
+## Decisions
 
-Each has a recommendation, none decided yet.
-
-- **Whether the marker should disappear from a hook, or stay with only the templates the hook
-  names explicitly.** Recommended: stay, with only the explicit ones, and no marker when the
-  hook names none. CakePHP does render a template named in a hook, and the index already
-  records a `render()` or `setTemplate()` wherever it is written, so this is the choice where
-  the marker, the toggle and the index agree. It needs no new type: `defaultActionName` and
+- A hook keeps its marker, with only the templates it names explicitly, and has no marker when
+  it names none. CakePHP does render a template named in a hook, and the index already
+  records a `render()` or `setTemplate()` wherever it is written, so the marker, the toggle
+  and the index agree. It needs no new type: `defaultActionName` and
   `AllViewPaths.defaultViewPath` already hold a named template rather than the method's own
   for the marker on a single `render()` call, so they mean "the first one", which is what the
   create-view action and the JSON and XML paths are worked out from. A hook that names
   `early` then offers to create `early`, as the marker on that `render('early')` does now.
-- **Whether the list depends on the CakePHP version enough to need one per version.**
-  Recommended: two lists, one for 2 and one for 3, 4 and 5 together. A single list for all
-  four would deny a CakePHP 3 to 5 app plausible action names that only 2's `Controller` has,
-  `flash`, `header` and `validate` among them. A list each for 3, 4 and 5 buys little: the
-  names they do not share are dropped framework API, and the plugin's settings do not tell
-  those versions apart. The source file's top directory already says whether it is a CakePHP 2
-  file.
-- **Whether a `_`-prefixed public method on CakePHP 2 should stop getting a default view.**
-  Recommended: yes, in the same function, since the dispatcher refuses it. An `admin_`
-  method stays an action: it is refused only without its prefix.
-- **What the rule for a cell method is, now that the framework has none.** Recommended: a
-  public method is a cell action unless its name is one of `Cell`'s own public names, in all
-  five places: both indexes, the marker, the toggle and completion. The controller list must
-  not reach a cell, where `redirect` is an ordinary action name. A cell method that is not an
-  action is treated as a controller hook is: no default template, and only the templates it
-  names. Completion walks inherited methods, so it could instead drop any method declared in
-  the `Cake\` namespace, but the indexes cannot, and one list serves all five.
-- **Whether a path set in a hook should give every action a default template under it.** Still
-  out of scope, as decided for #345. The plan only stops the PSI side offering
-  `<path>/before_filter`.
+- Two lists of controller names, one for CakePHP 2 and one for 3, 4 and 5 together. A single
+  list for all four would deny a CakePHP 3 to 5 app plausible action names that only 2's
+  `Controller` has, `flash`, `header` and `validate` among them. A list each for 3, 4 and 5
+  buys little: the names they do not share are dropped framework API, and the plugin's
+  settings do not tell those versions apart. The source file's top directory already says
+  whether it is a CakePHP 2 file.
+- A `_`-prefixed public method on CakePHP 2 is not an action, in the same function, since the
+  dispatcher refuses it. An `admin_` method stays an action: it is refused only without its
+  prefix.
+- A public cell method is an action unless its name is one of `Cell`'s own public names, with
+  one list for 3, 4 and 5, in all five places: both indexes, the marker, the toggle and
+  completion. The framework would invoke those methods too, but only because it has no check.
+  A cell commonly overrides `initialize()` as a hook, and completion walks inherited methods,
+  so treating them as actions would give every such cell an `initialize` template to create
+  and offer `set`, `viewBuilder` and `render` after `cell('Lamp::`. None of the names is a
+  plausible action name, and `display` is not among them. The controller list does not reach
+  a cell, where `redirect` is an ordinary action name. A cell method that is not an action is
+  treated as a controller hook is: no default template, and only the templates it names.
+- A path set in a hook giving every action a default template under it stays out of scope, as
+  decided for #345. The plan only stops the PSI side offering `<path>/before_filter`.
