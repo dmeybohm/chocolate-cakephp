@@ -177,3 +177,27 @@ controller's 17 it has only `initialize` and `render`.
   treated as a controller hook is: no default template, and only the templates it names.
 - A path set in a hook giving every action a default template under it stays out of scope, as
   decided for #345. The plan only stops the PSI side offering `<path>/before_filter`.
+
+## Implementation Progress
+
+### Session #1
+
+All eight steps of the plan are done.
+
+- `cake/CakeActions.kt` holds the shared check. `isActionName(name, kind)` takes an
+  `ActionOwnerKind` (`CakeTwoController`, `Controller` or `Cell`) and compares the name, without
+  case, against the names copied from the assumption tests. `isActionMethod(method, kind)` adds
+  the public check, and `actionOwnerKindOf(settings, file)` gives the kind of a file.
+  `isCakeTwoControllerFile()` is the check `TemplateDirStructure.ofSourceFile()` already made,
+  moved there so both use it.
+- Both indexes, the marker, the toggle and cell completion use it. The two old lists and
+  `Method.isCustomizableViewMethod()` are gone.
+- `actionNamesFromControllerMethod(method, isAction)` returns `ActionNames?` as planned.
+- The toggle now checks that the method is public, which the marker already did. So the toggle
+  in a protected method offers only the templates it names, where before it also offered the
+  method's own template, which the index never has.
+- The view file index goes to version 33, and the view variable index to version 25.
+- Tests: `ControllerActionMethodTest` for cake2 to cake5, and `CellActionMethodTest` for cake3
+  to cake5. Against the code before the change, 6 of the 7 cake5 controller tests fail, and 5
+  of the 7 cake5 cell tests fail. The ones that pass were already right and guard against
+  regressions.
