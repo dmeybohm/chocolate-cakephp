@@ -937,8 +937,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 if (name.isEmpty()) {
                     continue
                 }
-                // A name with a slash or a plugin prefix is left as it is:
-                val contents = if (paths.isEmpty() || plugin != null || name.contains('/'))
+                // An absolute name or one with a plugin prefix is left as it is:
+                val contents = if (paths.isEmpty() || plugin != null || name.startsWith('/'))
                     listOf(RenderPath(name))
                 else
                     paths.map { RenderPath("/" + joinViewPath(it, name)) }

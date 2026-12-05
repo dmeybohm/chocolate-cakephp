@@ -318,11 +318,11 @@ fun templatePathsOfContainingMethod(element: PsiElement): List<String> {
 }
 
 /**
- * The templates a render() name can name when the view builder can have any of [paths]. A name
- * with a slash or a plugin prefix is kept as it is.
+ * The templates a render() name can name when the view builder can have any of [paths]. An
+ * absolute name or one with a plugin prefix is kept as it is.
  */
 fun renderNamesUnderPaths(name: String, paths: List<String>): List<String> =
-    if (paths.isEmpty() || name.contains('/') || name.contains('.'))
+    if (paths.isEmpty() || name.startsWith('/') || name.contains('.'))
         listOf(name)
     else
         paths.map { "/" + joinViewPath(it, name) }

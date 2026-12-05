@@ -95,17 +95,20 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Gadgets/view_all.php"), declarations(controller, "viewAll"))
     }
 
-    fun `test setTemplatePath leaves a render name with a slash alone`() {
+    fun `test setTemplatePath applies to a render name with a slash`() {
         val controller = controller("Widgets", members = """
             public function index() {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
                 ${'$'}this->render('Sub/view_all');
             }
         """.trimIndent())
-        val nested = template("Widgets/Sub/view_all")
+        val moved = template("Gadgets/Sub/view_all")
+        val unmoved = template("Widgets/Sub/view_all")
 
-        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(nested))
-        assertEquals(setOf("Widgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
+        assertEmpty(navigation.related(unmoved))
+        assertEquals(setOf("Gadgets/Sub/view_all.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Gadgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
     }
 
     fun `test every setTemplatePath in an action is combined with every template`() {
