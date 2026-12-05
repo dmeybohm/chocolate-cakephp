@@ -1,0 +1,95 @@
+package com.daveme.chocolateCakePHP.cake
+
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.view.viewfileindex.lookupControllerFileInfo
+import com.intellij.openapi.vfs.VirtualFile
+import com.jetbrains.php.lang.psi.elements.Method
+
+/**
+ * A kind of class whose public methods can be actions that render a template.
+ */
+enum class ActionOwnerKind {
+    CakeTwoController,
+    Controller,
+    Cell,
+}
+
+// The method names of CakePHP 3, 4 and 5's Controller, public or not, pinned by the
+// testFrameworkControllerPublicMethodNames and testFrameworkControllerNonPublicMethodNames
+// assumption tests:
+private val controllerMethodNames: Set<String> = listOf(
+    "__construct", "__get", "__set", "_loadComponents", "_mergeControllerVars", "_mergeProperty",
+    "_mergePropertyData", "_mergeVars", "_setModelClass", "_templatePath", "_viewPath",
+    "addViewClasses", "afterFilter", "beforeFilter", "beforeRedirect", "beforeRender",
+    "chooseViewClass", "components", "createView", "disableAutoRender", "dispatchEvent",
+    "enableAutoRender", "eventManager", "fetchModel", "fetchTable", "getAction",
+    "getEventManager", "getMiddleware", "getModelType", "getName", "getPlugin", "getRequest",
+    "getResponse", "getTableLocator", "implementedEvents", "initialize", "invokeAction",
+    "isAction", "isAutoRenderEnabled", "loadComponent", "loadModel", "log", "middleware",
+    "modelFactory", "modelType", "paginate", "redirect", "referer", "render", "requestAction",
+    "set", "setAction", "setEventManager", "setModelType", "setName", "setPlugin", "setRequest",
+    "setResponse", "setTableLocator", "shutdownProcess", "startupProcess", "tableLocator",
+    "viewBuilder", "viewClasses", "viewOptions",
+).map { it.lowercase() }.toHashSet()
+
+// The public method names of CakePHP 2's Controller, pinned by testFrameworkControllerPublicMethodNames.
+// Those that are not public all start with an underscore:
+private val cakeTwoControllerMethodNames: Set<String> = listOf(
+    "__construct", "__get", "__isset", "__set", "afterFilter", "afterScaffoldSave",
+    "afterScaffoldSaveError", "beforeFilter", "beforeRedirect", "beforeRender",
+    "beforeScaffold", "constructClasses", "disableCache", "dispatchMethod", "flash",
+    "getEventManager", "header", "httpCodes", "implementedEvents", "invokeAction",
+    "loadModel", "log", "paginate", "postConditions", "redirect", "referer", "render",
+    "requestAction", "scaffoldError", "set", "setAction", "setRequest", "shutdownProcess",
+    "startupProcess", "toString", "validate", "validateErrors",
+).map { it.lowercase() }.toHashSet()
+
+// The public method names of CakePHP 3, 4 and 5's Cell, pinned by testFrameworkCellPublicMethodNames:
+private val cellMethodNames: Set<String> = listOf(
+    "__construct", "__debugInfo", "__get", "__set", "__toString", "createView",
+    "dispatchEvent", "eventManager", "fetchModel", "fetchTable", "getEventManager",
+    "getModelType", "getTableLocator", "initialize", "loadModel", "modelFactory", "modelType",
+    "render", "set", "setEventManager", "setModelType", "setTableLocator", "tableLocator",
+    "viewBuilder", "viewOptions",
+).map { it.lowercase() }.toHashSet()
+
+/**
+ * Whether a public method with this name, in a class of this kind, is an action.
+ */
+fun isActionName(name: String, kind: ActionOwnerKind): Boolean {
+    val lowerName = name.lowercase()
+    return when (kind) {
+        ActionOwnerKind.CakeTwoController ->
+            !lowerName.startsWith("_") && lowerName !in cakeTwoControllerMethodNames
+        ActionOwnerKind.Controller ->
+            lowerName !in controllerMethodNames
+        ActionOwnerKind.Cell ->
+            lowerName !in cellMethodNames
+    }
+}
+
+/**
+ * Whether a method is an action of its controller or cell.
+ */
+fun isActionMethod(method: Method, kind: ActionOwnerKind): Boolean =
+    method.access.isPublic && isActionName(method.name, kind)
+
+/**
+ * Whether a controller file belongs to a CakePHP 2 app or plugin.
+ */
+fun isCakeTwoControllerFile(settings: Settings, file: VirtualFile): Boolean =
+    // A plugin controller is not under the app directory, so with only CakePHP 2
+    // enabled every controller is a CakePHP 2 one:
+    settings.cake2Enabled && (!settings.cake3Enabled || lookupControllerFileInfo(file, settings).isCakeTwo)
+
+/**
+ * The kind of action owner a file holds, or null when it is neither a controller nor a cell.
+ */
+fun actionOwnerKindOf(settings: Settings, file: VirtualFile): ActionOwnerKind? =
+    when {
+        isCakeControllerFile(file) ->
+            if (isCakeTwoControllerFile(settings, file)) ActionOwnerKind.CakeTwoController
+            else ActionOwnerKind.Controller
+        settings.cake3Enabled && isCakeCellFile(file) -> ActionOwnerKind.Cell
+        else -> null
+    }

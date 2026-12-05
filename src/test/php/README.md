@@ -211,6 +211,9 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A cell template lacks a helper its caller's controller did not add | `testCellTemplateHasNoHelperItsCallerLacks` | Same |
 | A cell's `render('viewAll')` renders `view_all` | `testCellRenderNameIsUnderscored` | Same |
 | A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
+| A cell has no check like `Controller::isAction()`: `cell('Lamp::initialize')` invokes the framework's own `initialize()` and renders `initialize` | `testCellInvokesAFrameworkMethodNamedAsItsAction` | Same |
+| A cell method named like a `Controller` method is an ordinary action: `cell('Lamp::redirect')` renders `redirect` | `testCellMethodNamedLikeAControllerMethodIsAnAction` | Same |
+| The public methods of the framework's `Cell`, traits included | `testFrameworkCellPublicMethodNames` | Same, with a list for each version |
 | A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
@@ -407,6 +410,28 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | `Router::url()` with `'full_base' => true` builds a full URL | `testUrlFullBaseKeyBuildsAFullUrl` |
 | `Router::url()` with `'base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` |
 | A `Router::redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRouterRedirectTargetTakesTheUrlKeys` |
+
+### `ControllerActionTest`
+
+Relied on by the default template of a controller method, in the view file index, the view
+variable index, the controller action line marker and the controller/view toggle. The dispatch
+checks already in `RouteTargetTest` apply here too: a method of the framework's `Controller` is
+not an action, and a public method of the app's own base controller is.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| A hook the controller overrides, `beforeRender`, is not an action: a request for it is refused rather than rendering `before_render` | `testOverriddenHookIsNotAnAction` | Same. 3, 4, 5: `MissingActionException`. 2: `PrivateActionException` |
+| An overridden method that `Controller` takes from a trait, `viewBuilder`, is not an action either | `testOverriddenTraitMethodIsNotAnAction` | 3, 4, 5 |
+| A protected method is not an action | `testProtectedMethodIsNotAnAction` | 3, 4, 5. 2 has it in `RouteTargetTest` |
+| A protected method of `Controller` that the subclass overrides as public is not an action: `chooseViewClass` on 4 and 5, `_viewPath` on 3 | `testPublicOverrideOfProtectedFrameworkMethodIsNotAnAction` | 3, 4, 5 |
+| A public method starting with `_` is an action, and renders the template of its name: `_hidden` renders `_hidden` | `testUnderscorePrefixedPublicMethodIsAnAction` | 3, 4, 5. 2 refuses it, see `RouteTargetTest` |
+| The public methods of the framework's `Controller`, traits included, which are the names a public controller method cannot be an action under | `testFrameworkControllerPublicMethodNames` | Same, with a list for each version |
+| The methods of the framework's `Controller` that are not public, which a public override cannot be an action under either | `testFrameworkControllerNonPublicMethodNames` | 3, 4, 5, with a list for each version |
+| Every method of `Controller` that is not public starts with `_`, so the `_` rule already refuses a public override | `testFrameworkControllerNonPublicMethodNamesStartWithAnUnderscore` | 2 |
+| A `setTemplate()` in `beforeRender()` replaces the action's template | `testSetTemplateInBeforeRenderReplacesActionTemplate` | 3, 4, 5 |
+| A `$this->view` assignment in `beforeRender()` replaces the action's view | `testViewAssignmentInBeforeRenderReplacesActionView` | 2 |
+| A `setTemplatePath('Gadgets')` in `beforeFilter()` moves the action's template: `index` renders `Gadgets/index`, never `Gadgets/before_filter` | `testSetTemplatePathInBeforeFilterMovesActionTemplate` | 3, 4, 5 |
+| A `render('early')` in `beforeFilter()` renders `early` in place of the action's template | `testRenderInBeforeFilterRendersInsteadOfTheAction`, `testRenderInBeforeFilterRendersInsteadOfTheActionView` | Same. 3 returns the response, 4 and 5 set it as the event's result, 2 only calls `render()` |
 
 ### `TableLocatorTest`
 

@@ -1,10 +1,13 @@
 package com.daveme.chocolateCakePHP.view.viewvariableindex
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
+import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
+import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.viewfileindex.ReferencePluginContext
@@ -49,11 +52,13 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         if (isCakeControllerFile(psiFile)) {
             val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
             val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
-            indexActions(result, psiFile) { controllerMethodKey(controllerPath, it, plugin) }
+            val kind = if (isCakeTwoControllerFile(settings, virtualFile)) ActionOwnerKind.CakeTwoController
+                else ActionOwnerKind.Controller
+            indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cake3Enabled && isCakeCellFile(virtualFile)) {
             val cellName = cellNameFromCellFile(virtualFile) ?: return result
             val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
-            indexActions(result, psiFile) { cellActionKey(cellName, it, plugin) }
+            indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
             indexViewFile(result, inputData, psiFile, virtualFile, project, settings)
         }
@@ -145,13 +150,14 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
     private fun indexActions(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         psiFile: PsiFile,
+        kind: ActionOwnerKind,
         actionKey: (String) -> ViewVariablesKey
     ) {
         val rootNode = psiFile.node ?: return
         
         // Find all public methods that can render views using AST
         val publicMethods = findMethodDeclarations(rootNode)
-            .filter { it.isPublic && isCustomizableViewMethodAST(it.name) }
+            .filter { it.isPublic && isActionName(it.name, kind) }
         
         if (publicMethods.isEmpty()) {
             return
@@ -168,19 +174,6 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             
             result[actionKey(method.name)] = variables
         }
-    }
-
-    // AST-based method to check if method is customizable (equivalent to isCustomizableViewMethod())
-    private fun isCustomizableViewMethodAST(methodName: String): Boolean {
-        // Replicate the logic from isCustomizableViewMethod() extension function
-        val lowerMethodName = methodName.lowercase()
-        return !setOf(
-            "beforefilter", "beforerender", "afterfilter", "initialize",
-            "implementedevents", "constructclasses", "invokeaction",
-            "startupprocess", "shutdownprocess", "redirect", "setaction",
-            "render", "viewclasses", "paginate", "isaction", "loadcomponent",
-            "setrequest"
-        ).contains(lowerMethodName)
     }
 
     private fun findMethodDeclarations(node: ASTNode): List<MethodDeclarationInfo> {
