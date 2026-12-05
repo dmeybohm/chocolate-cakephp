@@ -20,6 +20,17 @@ class LampCell extends Cell
         $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('moved_cell');
     }
 
+    public function pathOnly(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function pathAfter(): void
+    {
+        $this->viewBuilder()->setTemplate('moved_cell');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
     public function themed(): void
     {
     }

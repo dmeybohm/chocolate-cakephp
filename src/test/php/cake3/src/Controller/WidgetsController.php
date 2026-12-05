@@ -107,6 +107,23 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('viewAll');
     }
 
+    public function builderPathOnly()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function builderpathafter()
+    {
+        $this->viewBuilder()->setTemplate('viewAll');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function renderafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('viewAll');
+    }
+
     public function cellrendercamel()
     {
     }

@@ -183,6 +183,18 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/moved_cell');
     }
 
+    public function testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathOnly');
+        $this->assertResponseEquals('app:Gadgets/path_only');
+    }
+
+    public function testSetTemplatePathAfterSetTemplateInCellActionStillApplies()
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathAfter');
+        $this->assertResponseEquals('app:Gadgets/moved_cell');
+    }
+
     public function testThemedCellTemplateWinsOverAppCellTemplate()
     {
         $this->get('/widgets/themedcell');

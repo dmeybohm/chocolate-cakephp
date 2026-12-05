@@ -71,6 +71,9 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A name with a slash is not underscored, and is relative to the controller's template directory: `render('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithSlashIsNotUnderscored` | Same |
 | The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5 |
 | `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5 |
+| `setTemplatePath('Gadgets')` alone in an action renders the underscored action name under it: `builderPathOnly` renders `Gadgets/builder_path_only` | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | 3, 4, 5 |
+| `setTemplatePath('Gadgets')` after `setTemplate('viewAll')` still applies: it renders `Gadgets/view_all` | `testBuilderSetTemplatePathAfterSetTemplateStillApplies` | 3, 4, 5 |
+| `render('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all`, not the controller's own template | `testRenderNameAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
@@ -207,6 +210,8 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 | A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
+| A cell action's `setTemplatePath('Gadgets')` alone renders the underscored action name under it: `Lamp::pathOnly` renders `Gadgets/path_only` | `testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt` | 3, 4, 5 |
+| A cell action's `setTemplatePath('Gadgets')` after `setTemplate('moved_cell')` still applies: it renders `Gadgets/moved_cell` | `testSetTemplatePathAfterSetTemplateInCellActionStillApplies` | 3, 4, 5 |
 | Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
 
 ### `ViewHelperTest`
