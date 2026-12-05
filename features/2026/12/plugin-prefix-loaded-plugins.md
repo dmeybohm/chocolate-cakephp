@@ -13,7 +13,7 @@ The plugin decides in five ways whether `Name.rest` in a view name is a plugin p
 | `viewCallResolution`, after `resolveName` | The regex, and then `isKnownPlugin`: the plugin is configured, has a `plugins/Name` directory (CakePHP 2: is a unit found by `cakeTwoUnits`), or has an override directory in the app. Otherwise the call is not resolved at all |
 | `parseAndLookupPlugin` in `CakeView.kt`, used by `TemplateGotoDeclarationHandler` and `ElementGotoDeclarationHandler` | The part before the first dot, with no slash in it, names a configured plugin (`settings.findPluginConfigByName`) |
 | `findAssetPlugin` in `CakeAssets.kt` | The part before the first dot names a configured plugin, or is the namespace of one written with slashes |
-| `ConfiguredMemberService` | The part before the first dot names a configured plugin |
+| `ConfiguredMemberService`, for class names and not view names | The part before the first dot is always a plugin. A configured one gives its namespace, and any other is looked up by convention |
 
 CakePHP uses none of them. In the pinned CakePHP 5 source, `View::pluginSplit()` splits the name
 with `pluginSplit()` and takes the first part as the plugin only when `Plugin::isLoaded()` is
@@ -86,9 +86,14 @@ Two related gaps, found in #345:
    written with slashes, as `findAssetPlugin` matches it today.
 3. Use it everywhere a prefix is read, in place of the regex and of `isKnownPlugin`:
    `TemplateDirStructure.resolveName`, `hasPluginPrefix` and `templateNamesUnderPaths`,
-   `viewCallResolution`, `parseAndLookupPlugin`, `ViewFile.relativeRenderDirectory`,
-   `findAssetPlugin` and `ConfiguredMemberService`. The indexer calls it too, since it already
-   reads the plugin settings and they rebuild the indexes when they change.
+   `viewCallResolution`, `parseAndLookupPlugin`, `ViewFile.relativeRenderDirectory` and
+   `findAssetPlugin`. The indexer calls it too, since it already reads the plugin settings and
+   they rebuild the indexes when they change.
+
+   `ConfiguredMemberService` is not one of them and does not change. It reads class names, such
+   as a table's or a helper's, and CakePHP splits those at the dot whether or not the plugin is
+   loaded (`TableLocatorTest::testUnloadedPluginTableResolvesByNamespace`). The rule here is
+   only for the names a view looks up as files: templates, elements, layouts and assets.
 4. `renderedTemplateName` asks the function before it converts the case. With a configured
    prefix it underscores the part after the dot, as now. Without one it underscores the whole
    name, so `Mobile.viewAll` is `mobile.view_all`. Its callers in the controller and navigation
@@ -157,3 +162,6 @@ The two related gaps are separate fixes and stay out of this change.
 - Changed the decision to configured plugins only, which removes the second and third gaps
   along with the two-readings index design. Renamed the document's title to match.
 - Implementation has not started.
+- A second review pointed out that `ConfiguredMemberService` follows the rule for class names,
+  which is a different one. Took it out of step 3. Session #1 was wrong to list it with the
+  view names.
