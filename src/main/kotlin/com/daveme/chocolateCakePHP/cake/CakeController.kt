@@ -319,6 +319,18 @@ fun templatePathsOfContainingMethod(element: PsiElement): List<String> {
 }
 
 /**
+ * The paths the view builder can have been given before [element], in the method that
+ * contains it.
+ */
+fun templatePathsBefore(element: PsiElement): List<String> {
+    val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return emptyList()
+    return templatePathsBefore(findViewBuilderCalls(method), element.textRange.startOffset)
+}
+
+private fun templatePathsBefore(viewBuilderCalls: List<ViewBuilderCall>, offset: Int): List<String> =
+    templatePathsOf(viewBuilderCalls.filter { it.offset < offset })
+
+/**
  * The templates a template name can name when the view builder can have any of [paths], or
  * none of them: the name under each path, then the name itself. An absolute name or one with a
  * plugin prefix is kept as it is.
@@ -376,13 +388,14 @@ fun actionNamesFromControllerMethod(method: Method): ActionNames {
     val viewBuilderCalls = findViewBuilderCalls(method)
     val templatePaths = templatePathsOf(viewBuilderCalls)
 
-    // Collect render() action names
+    // Collect render() action names. A render() renders at once, so only the paths before it apply:
     val renderActionNames: List<ActionName> = renderCalls.flatMap {
         if (it.name != "render") {
             return@flatMap emptyList()
         }
+        val pathsBefore = templatePathsBefore(viewBuilderCalls, it.textRange.startOffset)
         templateNamesFromExpression(it.parameterList?.getParameter(0))
-            .flatMap { name -> templateNamesUnderPaths(renderedTemplateName(name), templatePaths) }
+            .flatMap { name -> templateNamesUnderPaths(renderedTemplateName(name), pathsBefore) }
             .map { name -> actionNameFromPath(name) }
     }
 
@@ -431,7 +444,7 @@ fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
         return null
     }
     val templateNames = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
-    val templatePaths = templatePathsOfContainingMethod(methodReference)
+    val templatePaths = templatePathsBefore(methodReference)
     return actionNamesFromTemplateNames(
         templateNames.flatMap { templateNamesUnderPaths(renderedTemplateName(it), templatePaths) }
     )

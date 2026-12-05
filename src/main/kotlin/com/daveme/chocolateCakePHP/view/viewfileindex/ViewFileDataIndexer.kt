@@ -717,12 +717,12 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         // Use AST traversal instead of PSI for method declarations
         val astMethods = if (!isController) emptyList() else findMethodDeclarations(rootNode)
             .filter { it.isPublic && !cakeSkipRenderingMethods.contains(it.name.lowercase()) }
-        val templatePaths = templatePathsByMethod(astViewBuilderCalls)
+        val templatePathCalls = templatePathCallsByMethod(astViewBuilderCalls)
 
-        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, pluginContext, templatePaths)
+        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, pluginContext, templatePathCalls)
         indexElementCalls(result, astElementCalls, templatesDirectoryOfViewFile(project, settings, virtualFile), pluginContext)
         indexViewFieldAssignments(result, projectDir, astViewFieldAssignments, virtualFile, pluginContext)
-        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, templatePaths, astMethods)
+        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, templatePathCalls, astMethods)
         indexCellReferences(result, projectDir, astCellReferences, virtualFile)
 
         if (isController) {
@@ -738,7 +738,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         renderCalls: List<MethodCallInfo>,
         virtualFile: VirtualFile,
         pluginContext: ReferencePluginContext?,
-        templatePaths: Map<Int, List<String>>
+        templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>
     ) {
         if (renderCalls.isEmpty()) {
             return
@@ -748,16 +748,19 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             ?: return
 
         setViewPath(renderCalls, viewPathPrefix, result, pluginContext, ::renderedTemplateName) {
-            templatePaths[it.containingMethodStartOffset].orEmpty()
+            // render() renders at once, so a path set after it does not apply to it:
+            pathsOf(templatePathCalls[it.containingMethodStartOffset].orEmpty().filter { call -> call.offset < it.offset })
         }
     }
 
-    // The paths every setTemplatePath() call in a method can set, by the method's start offset:
-    private fun templatePathsByMethod(builderCalls: List<ViewBuilderCallInfo>): Map<Int, List<String>> =
+    // The setTemplatePath() calls in each method, by the method's start offset:
+    private fun templatePathCallsByMethod(builderCalls: List<ViewBuilderCallInfo>): Map<Int, List<ViewBuilderCallInfo>> =
         builderCalls
             .filter { it.methodName == "setTemplatePath" && it.containingMethodStartOffset >= 0 }
-            .groupBy({ it.containingMethodStartOffset }, { it.parameterValues })
-            .mapValues { (_, values) -> values.flatten().distinct() }
+            .groupBy { it.containingMethodStartOffset }
+
+    private fun pathsOf(templatePathCalls: List<ViewBuilderCallInfo>): List<String> =
+        templatePathCalls.flatMap { it.parameterValues }.distinct()
 
     private fun indexElementCalls(
         result: MutableMap<String, List<ViewReferenceData>>,
@@ -811,7 +814,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         projectDir: VirtualFile,
         builderCalls: List<ViewBuilderCallInfo>,
         virtualFile: VirtualFile,
-        templatePaths: Map<Int, List<String>>,
+        templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>,
         renderingMethods: List<MethodInfo>
     ) {
         if (builderCalls.isEmpty()) {
@@ -836,7 +839,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         // The builder renders the last path and the last template it was given, whichever
         // came first, so every path in the method applies to every template in it:
         for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
-            val paths = templatePaths[call.containingMethodStartOffset].orEmpty()
+            val paths = pathsOf(templatePathCalls[call.containingMethodStartOffset].orEmpty())
             for (name in call.parameterValues) {
                 templateNamesUnderPaths(renderedTemplateName(name), paths).forEach { add(call, it) }
             }

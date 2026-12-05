@@ -121,6 +121,23 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         )
     }
 
+    fun `test setTemplatePath after a render call does not apply to it`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->render('viewAll');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """.trimIndent())
+        val moved = template("Gadgets/view_all")
+        val unmoved = template("Widgets/view_all")
+
+        assertEmpty(navigation.related(moved))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(methodName(controller, "index")))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
+    }
+
     fun `test setTemplatePath applies to a render name with a slash`() {
         val controller = controller("Widgets", members = """
             public function index() {

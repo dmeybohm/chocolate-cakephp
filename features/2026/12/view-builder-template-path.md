@@ -258,3 +258,22 @@ go alphabetically.
 Tests: the expectations that said the default-directory template was not related now say it
 is, in cake5, cake4 and cake3. Two new tests per version cover a path in a branch and a plugin
 name under a path.
+
+### Session #6
+
+A further review comment on #345: a path set after a `render()` was offered for it.
+`Controller::render()` renders at once, so a later `setTemplatePath()` cannot apply to it.
+`testSetTemplatePathAfterRenderDoesNotApplyToIt` pins this on CakePHP 3, 4 and 5: `render('viewAll')`
+followed by `setTemplatePath('Gadgets')` renders `Widgets/view_all`.
+
+- The indexer keeps each method's `setTemplatePath()` calls (`templatePathCallsByMethod`), and a
+  render call takes only those before it in the source. `setTemplate()` still takes every path in
+  the method, since the builder is read when the action has finished.
+- On the PSI side `templatePathsBefore` does the same for the `render()` marker, go to
+  declaration on a `render()` name, and the render names of `actionNamesFromControllerMethod`.
+- A Kotlin test per version covers the index, the action marker, the `render()` marker and go
+  to declaration.
+
+Left approximate: a path set earlier in a branch the `render()` is not in still applies, and in
+a loop a path set later in the source could apply on the next pass. The action's default name
+under a later path stays listed, since the `render()` may be in a branch.

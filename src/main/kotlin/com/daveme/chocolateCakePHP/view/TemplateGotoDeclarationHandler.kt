@@ -108,7 +108,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // Navigate to the branch that was clicked, not every branch
         val viewNames = templateNamesUnderPaths(
             renderedTemplateName(stringLiteral.contents),
-            templatePathsOfContainingMethod(method)
+            templatePathsBefore(method)
         )
         navigateToViews(psiElement, settings, viewNames)
             ?.let { return it }
