@@ -1,4 +1,7 @@
-# Read a view name's plugin prefix only for a plugin that is loaded
+# Read a view name's plugin prefix only for a configured plugin
+
+The plugin cannot tell which plugins an app loads, so the plugin settings stand in for that
+list: a prefix is a plugin prefix only when it names a configured plugin.
 
 ## Problem
 
@@ -78,51 +81,56 @@ Two related gaps, found in #345:
 
 1. Write the assumption tests above. Done, see session #1.
 2. One function decides whether a name has a plugin prefix: the part before the first dot,
-   in exact case and with any slashes, names a known plugin. A known plugin is a configured one
-   or one found where plugins conventionally are, which is what `isKnownPlugin` checks today.
-   See the first decision.
-3. Use it in `viewCallResolution`, `parseAndLookupPlugin`, `templateNamesUnderPaths`,
-   `ViewFile.relativeRenderDirectory`, `findAssetPlugin` and `ConfiguredMemberService`, so the
-   markers, go to declaration and assets agree.
-4. The view file index does not call it. It records a name with a dot under both readings: the
-   rest of the name with the prefix beside it, as now, and the whole name, marked as the reading
-   for when the prefix is not a plugin. The whole name of a template is underscored whole. What
-   reads the index keeps the reading that matches the function's answer. Bump the index version.
-   See the second decision. The indexer also calls `templateNamesUnderPaths`, which needs
-   the same two readings there. The view variable index was not found to read a prefix, in the
-   review in session #1. Confirm that before leaving its version alone.
-5. Kotlin tests, cake5 first, then cake4, cake3 and cake2: an unknown prefix resolves as a
-   plain name in the index, the markers and go to declaration, for templates, elements and
-   layouts; a vendor-namespaced prefix and a lower-case one resolve as plugins. Existing plugin
-   tests that use a name like `Plugin.x` for a plugin that is neither configured nor in the
-   fixture's `plugins` directory need one or a new expectation.
+   in exact case and with any slashes, names a configured plugin. It returns the plugin's
+   config and the rest of the name. For a vendor-namespaced plugin the prefix is its namespace
+   written with slashes, as `findAssetPlugin` matches it today.
+3. Use it everywhere a prefix is read, in place of the regex and of `isKnownPlugin`:
+   `TemplateDirStructure.resolveName`, `hasPluginPrefix` and `templateNamesUnderPaths`,
+   `viewCallResolution`, `parseAndLookupPlugin`, `ViewFile.relativeRenderDirectory`,
+   `findAssetPlugin` and `ConfiguredMemberService`. The indexer calls it too, since it already
+   reads the plugin settings and they rebuild the indexes when they change.
+4. `renderedTemplateName` asks the function before it converts the case. With a configured
+   prefix it underscores the part after the dot, as now. Without one it underscores the whole
+   name, so `Mobile.viewAll` is `mobile.view_all`. Its callers in the controller and navigation
+   paths convert before they look the plugin up, so each needs the settings passed in.
+5. `ViewFile.resolvesTo` compares plugin names in exact case.
+6. Bump the view file index version. The view variable index was not found to read a prefix, in
+   the review in session #1. Confirm that before leaving its version alone.
+7. Kotlin tests, cake5 first, then cake4, cake3 and cake2:
+   - an unconfigured prefix resolves as a plain name in the index, the markers and go to
+     declaration, for templates, elements and layouts, and the template's file name is
+     underscored whole;
+   - a vendor-namespaced prefix and a lower-case one resolve as plugins when configured;
+   - a prefix in another case than the configured plugin's is a plain name, including in a
+     reverse lookup from the plugin's file to the references that reach it;
+   - a plugin with a `plugins/Name` directory and no setting is not a prefix.
+
+   Existing tests that use a name like `Plugin.x` for a plugin that is not configured need the
+   plugin configured or a new expectation.
 
 The two related gaps are separate fixes and stay out of this change.
 
 ## Decisions
 
-These were the open questions. Both recommendations were accepted on 2026-12-05.
-Implementation waits for a review of this document.
+- Only configured plugins count. Decided on 2026-12-05, reversing the recommendation of
+  session #1 to count a plugin with a directory where plugins conventionally are.
 
-- Whether discovered plugins count, or only configured ones.
+  Counting those made a half-supported case: go to declaration needs a `PluginConfig` to find
+  a plugin's files, so it would have needed a second way to find them, and the index could not
+  depend on directories, so it would have recorded every dotted name under both readings for
+  each reader to filter. With the settings alone, the indexer calls the one function. If plugin
+  discovery is added later, it fills the same list and nothing here changes.
 
-  Decided: they count. With only configured plugins, `Plugin.name` stops working in a
-  project that has not filled in the plugin settings, where the regex reads it as a plugin
-  today. Counting a plugin that has a directory but is not loaded is the smaller error: the
-  app would have to use that plugin's name as a dotted file name prefix. Reading the loaded
-  list from `Application::bootstrap()`, `config/plugins.php` or `CakePlugin::load()` would be
-  exact, but it is a feature of its own.
+  Nothing released reads an unconfigured prefix as a plugin. In v1.1.0 the only reading was
+  `parseAndLookupPlugin`, with configured plugins. The regex and `isKnownPlugin` came after it
+  and have not been released.
 
-  Discovery is not safe inside the indexer, though. It reads directories, and a file is not
-  indexed again when a `plugins/Name` directory appears. That is why step 4 keeps the decision
-  out of the index.
+- No new rebuild is needed. `PluginForm.apply()` already rebuilds all four indexes on any change
+  to the plugin or theme settings.
 
-- Whether a rebuild on every plugin settings change is acceptable on large projects.
-
-  Decided: the question goes away with step 4, since the index no longer depends on the
-  plugin list for this. `PluginForm.apply()` already rebuilds all four indexes on any change to
-  the plugin or theme settings, because the indexer reads them to find a file's own plugin, so
-  this change adds no rebuild either way. It needs one version bump of the view file index.
+- A file's own plugin is still found from its directory (`cakeThreePluginName`,
+  `cakeTwoUnits`), so an unprefixed name in an unconfigured plugin's view resolves in that
+  plugin while `Name.rest` from the app does not. That is left as it is here.
 
 ## Implementation Progress
 
@@ -139,3 +147,13 @@ Implementation waits for a review of this document.
 - Reviewed the plan against the code: found the three other rules now in the Problem table,
   and that the plugin settings form already rebuilds the indexes.
 - Both recommendations were accepted. Steps 2 to 5 wait for a review of this document.
+
+### Session #2
+
+- A review of this document found four gaps, each checked against the code and now in the plan:
+  `renderedTemplateName` converts only the part after the dot (step 4), go to declaration
+  cannot find a plugin without a `PluginConfig`, `actionTemplateKeys` reads index keys without
+  the prefix, and `ViewFile.resolvesTo` ignores case (step 5).
+- Changed the decision to configured plugins only, which removes the second and third gaps
+  along with the two-readings index design. Renamed the document's title to match.
+- Implementation has not started.
