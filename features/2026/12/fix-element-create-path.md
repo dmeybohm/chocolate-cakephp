@@ -216,3 +216,6 @@ After the branch merged (#342), reviewed this log against `main`.
   take steps 2 and 3 off the branch, the test runs the actions under a `LoggedErrorProcessor`
   that ignores only that message. It is test-only, so it needed neither of the plan's fallbacks
   (fixing the classpath, or passing the template text to the action).
+- The error happens because the test IDE loads `php.jar` twice: once from the test classpath and
+  once from the sandbox's `plugins-test`. Fixing the build so it loads once, and then removing the
+  workaround, is planned as a follow-up in `dedupe-php-plugin-test-classpath.md`.
