@@ -130,6 +130,20 @@ class WidgetsController extends AppController
         $this->render('viewAll');
     }
 
+    public function builderpluginpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->viewBuilder()->setTemplate('Probe.viewAll');
+    }
+
+    public function builderuntakenpath(): void
+    {
+        if ($this->getRequest()->getQuery('move')) {
+            $this->viewBuilder()->setTemplatePath('Gadgets');
+        }
+        $this->viewBuilder()->setTemplate('viewAll');
+    }
+
     public function rendersubafterpath(): void
     {
         $this->viewBuilder()->setTemplatePath('Gadgets');

@@ -170,6 +170,18 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/Sub/viewAll');
     }
 
+    public function testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/builderpluginpath');
+        $this->assertResponseEquals('plugin:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory()
+    {
+        $this->get('/widgets/builderuntakenpath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
     public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt()
     {
         $this->get('/widgets/builder-path-conditional');
