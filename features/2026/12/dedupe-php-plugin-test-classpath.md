@@ -119,7 +119,7 @@ runs after the Gradle plugin has set the classpath, so a filter there works.
    no change from the forks is expected.~~ Done.
 6. ~~Run `verifyPlugin`. It doesn't use the `Test` task's classpath, so no change is expected.~~
    Done.
-7. Smoke-test `runIde` by hand. It opens an IDE that a developer has to look at and close, so it is
+7. ~~Smoke-test `runIde` by hand. It opens an IDE that a developer has to look at and close, so it is
    not part of the automated checks. `runIde` doesn't use the `Test` task's classpath either, so this
    only confirms the build file change didn't disturb it:
    - the IDE starts, and Settings | Plugins lists PHP and Chocolate CakePHP as enabled;
@@ -128,7 +128,7 @@ runs after the Gradle plugin has set the classpath, so a filter there works.
    - after closing the IDE, `build/idea-sandbox/IU-2023.2/log/idea.log` has no
      "Duplicate bundled template" line.
 
-   Record the date, who ran it and the result of each check under Implementation Progress.
+   Record the date, who ran it and the result of each check under Implementation Progress.~~ Done.
 
 ## Assumption tests
 
@@ -168,4 +168,9 @@ Steps 3 and 4 are done:
 - Step 6: `verifyPlugin` passed against IU-2023.2, IU-2024.3.7 and PS-2026.2, all "Compatible". The
   two experimental API usages it lists on the first two are below the configured failure level.
 
-Step 7, the manual `runIde` smoke test, is open.
+- Step 7: David Meybohm ran the `runIde` smoke test on 2026-12-05. All three checks passed:
+  - PHP and Chocolate CakePHP were listed as enabled.
+  - The gutter icon offered to create the missing view file, and creating it succeeded.
+  - `idea.log` had no "Duplicate bundled template" line.
+
+All steps are done.
