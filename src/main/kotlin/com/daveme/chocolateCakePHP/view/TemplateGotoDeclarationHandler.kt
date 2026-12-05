@@ -19,21 +19,31 @@ import com.jetbrains.php.lang.psi.elements.Variable
 class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
     /**
+     * The template names CakePHP looks up for [name] given in code, when the view builder can have
+     * any of [paths], each with the plugin it is looked up in. Whether the name has a plugin
+     * prefix is decided from the name as given, before its case is converted.
+     */
+    private fun templateLookups(name: String, paths: List<String>, settings: Settings): List<PluginLookupResult> {
+        val prefix = settings.pluginPrefixOf(name)
+            ?: return templateNamesUnderPaths(inflectedTemplateName(name), paths).map { PluginLookupResult.NoPlugin(it) }
+        return listOf(PluginLookupResult.PluginFound(inflectedTemplateName(prefix.rest), prefix.config))
+    }
+
+    /**
      * Resolves template view paths, handling plugin-prefixed paths.
      *
-     * @param path The template path, possibly with plugin prefix
+     * @param result The template path, and the plugin it is looked up in
      * @param settings Plugin settings
      * @param controllerPath The controller path for non-plugin lookups
      * @param allTemplatesPaths All available template paths
      * @return The resolution, or null if the path names a plugin with no template paths
      */
     private fun resolveTemplateViewPaths(
-        path: String,
+        result: PluginLookupResult,
         settings: Settings,
         controllerPath: ControllerPath,
         allTemplatesPaths: AllTemplatePaths
     ): TemplatePathResolution? {
-        val result = parseAndLookupPlugin(path, settings)
         val allViewPaths = when (result) {
             is PluginLookupResult.PluginFound -> {
                 val pluginActionName = actionNameFromPath(result.resourcePath)
@@ -106,11 +116,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        val viewNames = templateNamesUnderPaths(
-            renderedTemplateName(stringLiteral.contents),
-            templatePathsBefore(method)
-        )
-        navigateToViews(psiElement, settings, viewNames)
+        val lookups = templateLookups(stringLiteral.contents, templatePathsBefore(method), settings)
+        navigateToViews(psiElement, settings, lookups)
             ?.let { return it }
 
         // A view file rendering another view file:
@@ -144,8 +151,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val controllerPath = controllerPathFromControllerFile(virtualFile)
             ?: return null
 
-        // Get the assigned view name
-        val viewName = renderedTemplateName(stringLiteral.contents)
 
         val topSourceDirectory = topSourceDirectoryFromSourceFile(
             settings,
@@ -158,7 +163,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         ) ?: return null
 
         val resolution = resolveTemplateViewPaths(
-            viewName,
+            templateLookups(stringLiteral.contents, emptyList(), settings).single(),
             settings,
             controllerPath,
             allTemplatesPaths
@@ -203,9 +208,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
                 if (templateValues.isEmpty()) return null
                 val viewContents = stringLiteral.contents
-                val viewNames = templateValues.map { "/" + joinViewPath(viewContents, renderedTemplateName(it)) }
+                val lookups = templateValues.map {
+                    PluginLookupResult.NoPlugin("/" + joinViewPath(viewContents, renderedTemplateName(it, settings)))
+                }
 
-                return navigateToViews(psiElement, settings, viewNames)
+                return navigateToViews(psiElement, settings, lookups)
             }
 
             // Standalone setTemplatePath - not supported for goto-declaration
@@ -216,12 +223,9 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        val viewNames = templateNamesUnderPaths(
-            renderedTemplateName(stringLiteral.contents),
-            templatePathsOfContainingMethod(methodRef)
-        )
+        val lookups = templateLookups(stringLiteral.contents, templatePathsOfContainingMethod(methodRef), settings)
 
-        return navigateToViews(psiElement, settings, viewNames)
+        return navigateToViews(psiElement, settings, lookups)
     }
 
     /**
@@ -253,7 +257,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     private fun navigateToViews(
         psiElement: PsiElement,
         settings: Settings,
-        viewNames: List<String>
+        lookups: List<PluginLookupResult>
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
         val virtualFile = containingFile.virtualFile
@@ -270,9 +274,9 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             topSourceDirectory
         ) ?: return null
 
-        return viewNames.flatMap { viewName ->
+        return lookups.flatMap { lookup ->
             val resolution = resolveTemplateViewPaths(
-                viewName,
+                lookup,
                 settings,
                 controllerPath,
                 allTemplatesPaths

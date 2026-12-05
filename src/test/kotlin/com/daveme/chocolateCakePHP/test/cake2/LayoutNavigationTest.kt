@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.viewFileOf
@@ -12,6 +13,7 @@ class LayoutNavigationTest : Cake2BaseTestCase() {
     private val navigation by lazy { ViewNavigation(myFixture) }
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
 

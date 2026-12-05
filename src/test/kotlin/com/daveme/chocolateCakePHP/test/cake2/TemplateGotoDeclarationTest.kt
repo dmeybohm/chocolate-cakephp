@@ -1,9 +1,11 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         myFixture.configureByFiles(
             "cake2/app/Controller/AppController.php",
             "cake2/app/Controller/MovieController.php",
@@ -125,6 +127,19 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
             listOf("app/Plugin/Blog/View/Movie/artist.ctp", "app/View/Movie/artist.ctp"),
             targetPaths()
         )
+    }
+
+    fun `test view field assignment with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "lower", pluginPath = "app/Plugin/lower"))
+        template("Movie/film_director", directory = "cake2/app/Plugin/lower/View")
+        template("Movie/lower.film_director")
+        configure(controller(
+            action = "viewFieldTest",
+            body = "\$this->view = '<caret>Lower.filmDirector';",
+            parent = "\\Cake\\Controller\\Controller",
+            namespace = "App\\Controller",
+        ))
+        assertEquals(listOf("app/View/Movie/lower.film_director.ctp"), targetPaths())
     }
 
     private fun targetPaths(): List<String> =

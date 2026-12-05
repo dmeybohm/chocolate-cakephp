@@ -102,7 +102,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(result, call, elementPrefix, ctx, structure)
+                indexElementCall(result, call, elementPrefix, ctx, structure, settings)
             }
         }
     }
@@ -112,7 +112,8 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         call: MethodCallParts,
         elementPrefix: ViewPathPrefix,
         ctx: TemplateNameContext,
-        structure: TemplateDirStructure
+        structure: TemplateDirStructure,
+        settings: Settings
     ) {
         if (call.parameters.size < 2) {
             return
@@ -126,7 +127,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             return
         }
         for (name in names) {
-            val renderPath = RenderPath(ReferencePluginContext(structure).split(name).first)
+            val renderPath = RenderPath(ReferencePluginContext(structure, settings).split(name).first)
             if (renderPath.path.isEmpty()) {
                 continue
             }

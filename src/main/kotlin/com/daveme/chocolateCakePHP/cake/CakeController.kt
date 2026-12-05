@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.view.hasPluginPrefix
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -62,16 +61,21 @@ fun addViewFilenameExtension(
 }
 
 /**
- * The template name CakePHP looks up for a name given in code. A name with no slash has its
- * template part underscored, after any plugin prefix, and a name with a slash is used as written.
+ * The template name CakePHP looks up for a name given in code. The part after a plugin prefix
+ * is underscored when it has no slash and used as written otherwise. A dotted prefix that names
+ * no configured plugin is part of the name.
  */
-fun renderedTemplateName(name: String): String {
-    if (name.contains('/')) {
-        return name
-    }
-    val pluginEnd = name.indexOf('.') + 1
-    return name.substring(0, pluginEnd) + name.substring(pluginEnd).camelCaseToUnderscore()
+fun renderedTemplateName(name: String, settings: Settings): String {
+    val prefix = settings.pluginPrefixOf(name) ?: return inflectedTemplateName(name)
+    return name.substring(0, name.length - prefix.rest.length) + inflectedTemplateName(prefix.rest)
 }
+
+/**
+ * The template name CakePHP looks up for a name without a plugin prefix: underscored when it
+ * has no slash, and as written otherwise.
+ */
+fun inflectedTemplateName(name: String): String =
+    if (name.contains('/')) name else name.camelCaseToUnderscore()
 
 fun actionNameFromPath(path: String): ActionName {
     val filename = path.substringAfterLast('/', path)
@@ -279,8 +283,7 @@ fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
 
 /**
  * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element, in source order.
- * Each call of a chain is returned separately. The names a setTemplate() call gives are the
- * template names CakePHP looks up for them.
+ * Each call of a chain is returned separately.
  */
 fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
     return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java).mapNotNull { methodRef ->
@@ -292,7 +295,6 @@ fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
             return@mapNotNull null
         }
         val parameterValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
-            .map { if (methodName == "setTemplate") renderedTemplateName(it) else it }
         if (parameterValues.isEmpty()) {
             return@mapNotNull null
         }
@@ -331,15 +333,25 @@ private fun templatePathsBefore(viewBuilderCalls: List<ViewBuilderCall>, offset:
     templatePathsOf(viewBuilderCalls.filter { it.offset < offset })
 
 /**
- * The templates a template name can name when the view builder can have any of [paths], or
- * none of them: the name under each path, then the name itself. An absolute name or one with a
- * plugin prefix is kept as it is.
+ * The templates a template name with no plugin prefix can name when the view builder can have
+ * any of [paths], or none of them: the name under each path, then the name itself. An absolute
+ * name is kept as it is.
  */
 fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
-    if (paths.isEmpty() || name.startsWith('/') || hasPluginPrefix(name))
+    if (paths.isEmpty() || name.startsWith('/'))
         listOf(name)
     else
         paths.map { "/" + joinViewPath(it, name) } + name
+
+/**
+ * The template names CakePHP looks up for a name given in code, when the view builder can have
+ * any of [paths], or none of them. A name with a plugin prefix is not under the paths. Whether
+ * it has one is decided from the name as given, before its case is converted.
+ */
+fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings: Settings): List<String> {
+    val rendered = renderedTemplateName(name, settings)
+    return if (settings.pluginPrefixOf(name) != null) listOf(rendered) else templateNamesUnderPaths(rendered, paths)
+}
 
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
@@ -347,8 +359,8 @@ fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
  * @param viewBuilderCalls List of ViewBuilder calls sorted by offset
  * @return List of ActionName objects
  */
-fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>): List<ActionName> {
-    return actionNamesBySetTemplateCall(viewBuilderCalls).flatMap { it.actionNames }
+fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ActionName> {
+    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).flatMap { it.actionNames }
 }
 
 /**
@@ -358,10 +370,10 @@ fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>): Li
  * The builder renders the last path and template it was given, whichever came first, so every
  * path in the calls is combined with every template name (see templateNamesUnderPaths).
  */
-fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>): List<ViewBuilderCallActionNames> {
+fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ViewBuilderCallActionNames> {
     val paths = templatePathsOf(viewBuilderCalls)
     return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
-        val viewNames = call.parameterValues.flatMap { templateNamesUnderPaths(it, paths) }
+        val viewNames = call.parameterValues.flatMap { renderedTemplateNamesUnderPaths(it, paths, settings) }
         ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
     }
 }
@@ -387,6 +399,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNa
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
             as Collection<MethodReference>
 
+    val settings = Settings.getInstance(method.project)
     val viewBuilderCalls = findViewBuilderCalls(method)
     val templatePaths = templatePathsOf(viewBuilderCalls)
 
@@ -397,12 +410,12 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNa
         }
         val pathsBefore = templatePathsBefore(viewBuilderCalls, it.textRange.startOffset)
         templateNamesFromExpression(it.parameterList?.getParameter(0))
-            .flatMap { name -> templateNamesUnderPaths(renderedTemplateName(name), pathsBefore) }
+            .flatMap { name -> renderedTemplateNamesUnderPaths(name, pathsBefore, settings) }
             .map { name -> actionNameFromPath(name) }
     }
 
     // Collect ViewBuilder action names (setTemplate/setTemplatePath)
-    val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls)
+    val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls, settings)
 
     // The action's own template under each path:
     val defaultUnderPathActionNames = if (!isAction) emptyList() else templatePaths.map {
@@ -421,7 +434,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNa
         }
 
         // Get the assigned value(s)
-        templateNamesFromExpression(assignment.value).map { name -> actionNameFromPath(renderedTemplateName(name)) }
+        templateNamesFromExpression(assignment.value).map { name -> actionNameFromPath(renderedTemplateName(name, settings)) }
     }
 
     // Combine all action names
@@ -450,8 +463,9 @@ fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
     }
     val templateNames = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
     val templatePaths = templatePathsBefore(methodReference)
+    val settings = Settings.getInstance(methodReference.project)
     return actionNamesFromTemplateNames(
-        templateNames.flatMap { templateNamesUnderPaths(renderedTemplateName(it), templatePaths) }
+        templateNames.flatMap { renderedTemplateNamesUnderPaths(it, templatePaths, settings) }
     )
 }
 
@@ -476,7 +490,7 @@ fun actionNamesFromViewBuilderCall(methodReference: MethodReference): ActionName
     val allViewBuilderCalls = findViewBuilderCalls(containingMethod)
 
     val currentOffset = methodReference.textRange.startOffset
-    val matching = actionNamesBySetTemplateCall(allViewBuilderCalls).find {
+    val matching = actionNamesBySetTemplateCall(allViewBuilderCalls, Settings.getInstance(methodReference.project)).find {
         it.call.methodName == "setTemplate" && it.call.offset == currentOffset
     } ?: return null
 
@@ -510,7 +524,8 @@ fun actionNamesFromViewAssignment(assignmentExpression: AssignmentExpression): A
 
     // Get the assigned value(s)
     val templateNames = templateNamesFromExpression(assignmentExpression.value)
-    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it) })
+    val settings = Settings.getInstance(assignmentExpression.project)
+    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it, settings) })
 }
 
 fun viewFilenameToActionName(

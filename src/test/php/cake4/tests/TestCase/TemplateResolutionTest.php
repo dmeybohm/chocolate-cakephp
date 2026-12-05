@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace App\Test\TestCase;
 
 use App\Application;
+use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Exception\MissingPluginException;
+use Cake\Core\Plugin;
 use Cake\Core\PluginCollection;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -226,5 +228,43 @@ class TemplateResolutionTest extends TestCase
             ROOT . DS . 'plugins' . DS . 'Probe' . DS,
             (new PluginCollection())->findPath('Probe')
         );
+    }
+
+    public function testPrefixOfUnloadedPluginIsPartOfTemplateName(): void
+    {
+        $this->get('/widgets/unloadedprefix');
+        $this->assertResponseEquals('app:Widgets/unloaded.view_all');
+    }
+
+    public function testPluginPrefixInAnotherCaseIsPartOfTemplateName(): void
+    {
+        $this->get('/widgets/othercaseprefix');
+        $this->assertResponseEquals('app:Widgets/probe.only_in_plugin');
+    }
+
+    public function testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath(): void
+    {
+        $this->get('/widgets/unloadedprefixafterpath');
+        $this->assertResponseEquals('app:Gadgets/unloaded.view_all');
+    }
+
+    public function testLowerCasePluginNameIsAPrefix(): void
+    {
+        Plugin::getCollection()->add(new BasePlugin([
+            'name' => 'lower',
+            'path' => ROOT . DS . 'packages' . DS . 'lower' . DS,
+        ]));
+        try {
+            $this->get('/widgets/lowerprefix');
+        } finally {
+            Plugin::getCollection()->remove('lower');
+        }
+        $this->assertResponseEquals('lower:Widgets/only_in_lower');
     }
 }

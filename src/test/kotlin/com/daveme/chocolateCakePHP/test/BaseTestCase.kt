@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.lookupCompleteType
@@ -281,6 +282,14 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         state.block()
         settings.loadState(state)
     }
+
+    /**
+     * Adds [config] to the configured plugins.
+     */
+    protected fun configurePlugin(config: PluginConfig) {
+        updateSettings { pluginConfigs = pluginConfigs + config }
+    }
+
     /**
      * Adds a controller class to the project.
      *

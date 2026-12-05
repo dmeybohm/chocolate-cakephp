@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake5BaseTestCase() {
@@ -116,6 +117,30 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         template("element/sidebar")
         configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
+    }
+
+    fun `test element with an unknown plugin prefix reaches the app's element named in full`() {
+        template("element/sidebar", directory = "cake5/plugins/UnknownPlugin/templates")
+        template("element/UnknownPlugin.sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
+        assertEquals(listOf("templates/element/UnknownPlugin.sidebar.php"), targetPaths())
+    }
+
+    fun `test element with a vendor-namespaced prefix reaches the configured plugin's element`() {
+        configurePlugin(CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        template("element/breadcrumb", directory = "cake5/plugins/Vendored/templates")
+        configure(template("Movie/artist", "echo \$this->element('<caret>Acme/Vendored.breadcrumb');"))
+        assertEquals(
+            listOf("plugins/Vendored/templates/element/breadcrumb.php", "templates/element/breadcrumb.php"),
+            targetPaths()
+        )
+    }
+
+    fun `test element with a prefix in another case than the configured plugin's is named in full`() {
+        template("element/breadcrumb", directory = "cake5/vendor/test/test_plugin/templates")
+        template("element/testPlugin.breadcrumb")
+        configure(template("Movie/artist", "echo \$this->element('<caret>testPlugin.breadcrumb');"))
+        assertEquals(listOf("templates/element/testPlugin.breadcrumb.php"), targetPaths())
     }
 
     private fun targetPaths(): List<String> =

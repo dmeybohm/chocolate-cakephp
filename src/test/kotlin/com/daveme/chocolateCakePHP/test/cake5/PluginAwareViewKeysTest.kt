@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
@@ -27,6 +28,8 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     private val settings get() = Settings.getInstance(project)
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreePluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
     }
 
     private fun sourceController(source: String, namespace: String, members: String, name: String = "Articles") =
@@ -141,6 +144,51 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
         val blogTemplate = template("Pages/other", directory = blog)
         assertEquals(emptySet<String>(), referringPaths(appTemplate))
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(blogTemplate))
+    }
+
+    fun `test render with an unconfigured prefix links to the app template named in full`() {
+        sourceController(appSource, "App", "public function show() { \$this->render('Unknown.viewAll'); }", "Pages")
+        val appTemplate = template("Pages/unknown.view_all")
+        val pluginTemplate = template("Pages/view_all", directory = "cake5/plugins/Unknown/templates")
+
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(appTemplate))
+        assertEquals(emptySet<String>(), referringPaths(pluginTemplate))
+    }
+
+    fun `test render with a prefix in another case than the configured plugin's does not reach the plugin`() {
+        sourceController(appSource, "App", "public function show() { \$this->render('blog.other'); }", "Pages")
+        val blogTemplate = template("Pages/other", directory = blog)
+        val appTemplate = template("Pages/blog.other")
+
+        assertEquals(emptySet<String>(), referringPaths(blogTemplate))
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(appTemplate))
+    }
+
+    fun `test element with an unconfigured prefix is used by the app element named in full`() {
+        template("Pages/home", "\$this->element('Unknown.box', ['passed' => 1]);")
+        val appElement = template("$element/Unknown.box")
+        val pluginElement = template("$element/box", directory = "cake5/plugins/Unknown/templates")
+
+        assertEquals(setOf("templates/Pages/home.php"), elementUsages(appElement))
+        assertEquals(emptySet<String>(), elementUsages(pluginElement))
+        assertEquals(setOf("passed"), variables(appElement))
+    }
+
+    fun `test a wrong-case prefix that inflects to a plugin's name is under the template path in the index`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        sourceController(appSource, "App", """
+            public function show() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Nested');
+                ${'$'}this->viewBuilder()->setTemplate('Lower.custom');
+            }
+            public function other() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Nested');
+                ${'$'}this->render('Lower.viewAll');
+            }
+        """.trimIndent(), "Pages")
+
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Nested/lower.custom")))
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Nested/lower.view_all")))
     }
 
     fun `test render of another plugin never reaches the calling plugin`() {

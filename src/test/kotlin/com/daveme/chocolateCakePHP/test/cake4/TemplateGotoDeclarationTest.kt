@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake4BaseTestCase() {
@@ -7,6 +8,7 @@ class TemplateGotoDeclarationTest : Cake4BaseTestCase() {
     override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles(
             "cake4/src4/Controller/AppController.php",
             "cake4/src4/Controller/MovieController.php",

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
@@ -17,6 +18,7 @@ class ViewFileLineMarkerTest : Cake2BaseTestCase() {
     private val blog = "cake2/app/Plugin/Blog/View"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
 

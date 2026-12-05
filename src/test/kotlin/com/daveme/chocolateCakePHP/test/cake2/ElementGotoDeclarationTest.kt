@@ -1,10 +1,12 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         myFixture.configureByFiles(
             "cake2/app/Controller/AppController.php",
             "cake2/app/Controller/MovieController.php",
@@ -98,6 +100,13 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
             listOf("app/View/Plugin/Blog/Elements/breadcrumb.ctp", "app/View/Elements/breadcrumb.ctp"),
             targetPaths()
         )
+    }
+
+    fun `test element with an unknown plugin prefix reaches the app's element named in full`() {
+        template("Elements/sidebar", directory = "cake2/app/Plugin/UnknownPlugin/View")
+        template("Elements/UnknownPlugin.sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
+        assertEquals(listOf("app/View/Elements/UnknownPlugin.sidebar.ctp"), targetPaths())
     }
 
     private fun targetPaths(): List<String> =

@@ -1,8 +1,11 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+
 class PluginTemplateHelperTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Foo", pluginPath = "app/Plugin/Foo"))
         myFixture.addFileToProject("cake2/app/View/Helper/Helpers.php", """
             <?php
             class AppHelper extends Helper {}

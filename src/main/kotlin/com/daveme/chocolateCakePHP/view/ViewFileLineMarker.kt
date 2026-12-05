@@ -77,7 +77,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             val actionTemplateKeys = {
                 ViewFileIndexService.actionTemplateKeys(project, cellClassFqn(settings, cellName), cellName.actionOrDefault)
             }
-            templates.templateKeys(cellDirectory, cellName, actionTemplateKeys)
+            templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
         }
     }

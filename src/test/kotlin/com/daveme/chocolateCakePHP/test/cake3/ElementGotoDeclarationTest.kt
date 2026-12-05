@@ -86,6 +86,13 @@ class ElementGotoDeclarationTest : Cake3BaseTestCase() {
         )
     }
 
+    fun `test element with an unknown plugin prefix reaches the app's element named in full`() {
+        template("Element/sidebar", directory = "cake3/plugins/UnknownPlugin/src/Template")
+        template("Element/UnknownPlugin.sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
+        assertEquals(listOf("src/Template/Element/UnknownPlugin.sidebar.ctp"), targetPaths())
+    }
+
     private fun targetPaths(): List<String> =
         gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake3/") }
 }

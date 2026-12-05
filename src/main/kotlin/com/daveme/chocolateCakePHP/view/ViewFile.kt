@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.renderedTemplateName
+import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
@@ -92,7 +92,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
      */
     fun resolvesTo(referencePlugin: String?, viewFile: ViewFile): Boolean =
         when {
-            viewFile.plugin != null -> referencePlugin.equals(viewFile.plugin, ignoreCase = true)
+            viewFile.plugin != null -> referencePlugin == viewFile.plugin
             referencePlugin == null -> true
             else -> !exists(viewFile.copy(plugin = referencePlugin))
         }
@@ -111,7 +111,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
 
     private fun reachesRelatively(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
         val calling = viewFileOf(project, settings, reference.file) ?: return true
-        val directory = relativeRenderDirectory(reference, calling, viewFile) ?: return true
+        val directory = relativeRenderDirectory(reference, calling, viewFile, settings) ?: return true
         val controllers = RenderingControllers.of(project, calling)
         val phpIndex = PhpIndex.getInstance(project)
         return controllers.isEmpty() || controllers.any { fqn ->
@@ -136,7 +136,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
  * such a name up in the rendering controller's template directory, which the index takes to be
  * the calling file's.
  */
-fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, viewFile: ViewFile): String? {
+fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, viewFile: ViewFile, settings: Settings): String? {
     if (reference.elementType != ElementType.METHOD_REFERENCE) {
         return null
     }
@@ -145,7 +145,7 @@ fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, vie
         return null
     }
     val names = templateNamesFromExpression(call.parameters.firstOrNull())
-        .map { renderedTemplateName(calling.structure.resolveName(it).first) }
+        .map { inflectedTemplateName(calling.structure.resolveName(it, settings).first) }
     if (names.any { it.startsWith("/") && it.substring(1) == viewFile.templateKey }) {
         return null
     }

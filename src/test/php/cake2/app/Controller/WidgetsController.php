@@ -76,4 +76,23 @@ class WidgetsController extends AppController {
 	public function themedappelement() {
 		$this->theme = 'Skin';
 	}
+
+	public function unloadedprefix() {
+		$this->render('Unloaded.viewAll');
+	}
+
+	public function othercaseprefix() {
+		$this->render('probe.only_in_plugin');
+	}
+
+	public function lowerprefix() {
+		$this->render('lower.only_in_lower');
+	}
+
+	public function pluginsub() {
+		$this->render('Probe.Sub/viewAll');
+	}
+
+	public function unloadedprefixelement() {
+	}
 }

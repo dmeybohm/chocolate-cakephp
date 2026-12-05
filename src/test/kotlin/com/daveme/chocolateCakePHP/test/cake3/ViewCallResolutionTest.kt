@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
@@ -10,6 +11,7 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
     private val blog = "cake3/plugins/Blog/src/Template"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 
@@ -112,5 +114,41 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
             ),
             candidates(file, "render", "Blog.other")
         )
+    }
+
+    fun `test an unknown plugin prefix is part of the element name`() {
+        val file = template("Movie/index")
+        assertEquals(listOf("cake3/src/Template/Element/UnknownPlugin.sidebar.ctp"), candidates(file, "element", "UnknownPlugin.sidebar"))
+    }
+
+    fun `test an unknown plugin prefix is part of the template name and underscored with it`() {
+        val file = template("Movie/index")
+        assertEquals(listOf("cake3/src/Template/Movie/unknown_plugin.view_all.ctp"), candidates(file, "render", "UnknownPlugin.viewAll"))
+    }
+
+    fun `test a plugin with a directory and no setting is not a prefix`() {
+        val file = template("Movie/index")
+        template("Element/box", directory = "cake3/plugins/Unconfigured/src/Template")
+        assertEquals(listOf("cake3/src/Template/Element/Unconfigured.box.ctp"), creates(file, "element", "Unconfigured.box"))
+    }
+
+    fun `test a prefix in another case than the configured plugin's is part of the name`() {
+        val file = template("Movie/index")
+        template("Element/box", directory = blog)
+        assertEquals(listOf("cake3/src/Template/Element/blog.box.ctp"), creates(file, "element", "blog.box"))
+    }
+
+    fun `test a lower-case configured plugin is a prefix`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        template("Element/other", directory = "cake3/plugins/lower/src/Template")
+        val file = template("Movie/index")
+        assertEquals(listOf("cake3/plugins/lower/src/Template/Element/box.ctp"), creates(file, "element", "lower.box"))
+    }
+
+    fun `test a vendor-namespaced prefix names its configured plugin`() {
+        configurePlugin(CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        template("Element/other", directory = "cake3/plugins/Vendored/src/Template")
+        val file = template("Movie/index")
+        assertEquals(listOf("cake3/plugins/Vendored/src/Template/Element/box.ctp"), creates(file, "element", "Acme/Vendored.box"))
     }
 }
