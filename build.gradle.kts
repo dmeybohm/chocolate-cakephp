@@ -176,6 +176,23 @@ tasks {
     test {
         useJUnitPlatform()
 
+        // The Gradle plugin puts each Marketplace plugin on the test classpath twice: from the
+        // sandbox and from the Gradle cache. Keep the sandbox copy only
+        // (see features/2026/12/dedupe-php-plugin-test-classpath.md).
+        val cachedPluginJars = configurations["intellijPlatformTestClasspath"].incoming.artifactView {
+            componentFilter { it is ModuleComponentIdentifier && it.group == "com.jetbrains.plugins" }
+        }.files
+        classpath -= cachedPluginJars
+        doFirst {
+            if (cachedPluginJars.isEmpty) {
+                throw GradleException(
+                    "No Marketplace plugin jars were found to remove from the test classpath, " +
+                        "so plugins may be on it twice. " +
+                        "See features/2026/12/dedupe-php-plugin-test-classpath.md."
+                )
+            }
+        }
+
         // Run test classes across several JVMs. Each fork gets its own IDE
         // sandbox (system/config/log dirs) via ForkSandboxListener, otherwise
         // the forks contend on the shared index and cache storage and there is
