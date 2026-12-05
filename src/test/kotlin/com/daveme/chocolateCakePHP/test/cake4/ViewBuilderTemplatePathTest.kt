@@ -111,6 +111,22 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Gadgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
     }
 
+    fun `test a setTemplate name with a slash and no path is under the controller's directory`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplate('Sub/view_all');
+            }
+        """.trimIndent())
+        val nested = template("Widgets/Sub/view_all")
+        val fromRoot = template("Sub/view_all")
+
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(nested))
+        assertEmpty(navigation.related(fromRoot))
+        assertEquals(setOf("Widgets/Sub/view_all.php"), markedTemplates(methodName(controller, "index")))
+        assertEquals(setOf("Widgets/Sub/view_all.php"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(setOf("Widgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
+    }
+
     fun `test every setTemplatePath in an action is combined with every template`() {
         val controller = controller("Widgets", members = """
             public function index() {

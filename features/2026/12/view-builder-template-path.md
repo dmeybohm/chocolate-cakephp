@@ -198,8 +198,7 @@ Finished steps 2 to 7.
 How the names are handled, as before or as decided here:
 
 - A `setTemplate()` name with a slash takes the paths, as the indexer already did. With no
-  path, the PSI side still makes it absolute and the indexer still leaves it relative, as
-  before.
+  path, the PSI side made it absolute and the indexer left it relative, until session #4.
 - A `render()` name with a plugin prefix takes no path. The PSI side treats any name with a `.`
   as having a plugin prefix. A name with a slash was left alone here too, until session #4.
 - On the PSI side the action's default name under a path is added for any method the marker
@@ -217,3 +216,8 @@ The cake5, core, cake4, cake3 and cake2 tests pass.
   to a `render()` name with a slash. An absolute name (a leading `/`) and a name with a plugin
   prefix still take none. The Kotlin test is now "setTemplatePath applies to a render name with
   a slash", in cake5, cake4 and cake3.
+- `testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory` on CakePHP 3, 4 and 5 (29
+  tests each) pins that `setTemplate('Sub/viewAll')` with no path renders `Widgets/Sub/viewAll`,
+  as for `render()`. `actionNamesBySetTemplateCall` no longer makes such a name absolute, a
+  leftover from folding a chained path into its template, so the markers agree with the index
+  and go to declaration. The Kotlin test is in cake5, cake4 and cake3.

@@ -349,11 +349,7 @@ fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>): List<
     val paths = templatePathsOf(viewBuilderCalls)
     return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
         val viewNames = call.parameterValues.flatMap { name ->
-            when {
-                paths.isNotEmpty() -> paths.map { "/" + joinViewPath(it, name) }
-                name.contains('/') -> listOf("/$name")
-                else -> listOf(name)
-            }
+            if (paths.isEmpty()) listOf(name) else paths.map { "/" + joinViewPath(it, name) }
         }
         ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
     }
