@@ -169,20 +169,42 @@ A further comment: the plan paired `render()` names with paths per method withou
 the indexer knows a render call's method. Step 4 now says, and step 2 adds a cross-action test
 for `render()` beside the one for `setTemplate()`.
 
-### Where this stands
+### Session #3
 
-The plan is reviewed and the assumption tests are in. No plugin code has changed. Step 2 is
-started and is the place to pick up:
+Finished steps 2 to 7.
 
-- `cake5/ViewBuilderTemplatePathTest.kt` (new) and two cases in
-  `cake5/CellCallLineMarkerTest.kt` are committed. Six of them fail, as they should until
-  steps 4 and 5 are done: four in the first file, and the two new cell cases.
-- They were written before the review comments, so they still need:
-  - the action's default name under the path wherever a path is set. The tests that expect
-    exactly one template stay right only because that default template does not exist in
-    them, so add cases where it does;
-  - a case for a `setTemplate()` in a branch after a path;
-  - a case for a chained path applying to the method's other templates;
-  - the cross-action test for `render()`. The one for `setTemplate()` is there.
-- Run them with
-  `./gradlew test --tests '*cake5.ViewBuilderTemplatePathTest' --tests '*cake5.CellCallLineMarkerTest'`.
+- Step 2: added the missing cake5 tests. They cover the action's default name under the path
+  beside a `setTemplate()` in a branch, in a controller and in a cell, and a chained path
+  applying to the method's other templates. They also cover a path in another action leaving a
+  `render()` call alone, and the cell action marker for a path alone (`CellMethodLineMarkerTest`).
+- Step 4: `ViewFileDataIndexer` combines every path in a method with every `setTemplate()` and
+  `render()` name in it. `MethodCallInfo` has a `containingMethodStartOffset`, and the paths
+  are grouped by it. The action's default name under each path is a `VIEW_BUILDER` entry at
+  the `setTemplatePath()` call, with `methodName` `setTemplatePath`.
+- `actionTemplateKeys` lists the `setTemplate()` keys, then the default name under each
+  path, then the default template. Before this, both kinds of `VIEW_BUILDER` key came back in
+  whatever order the index's map gave them, and a cell test failed only in a full run.
+- Step 5: `findViewBuilderCalls` returns each call of a chain, through any setters, by
+  `isCalledOnViewBuilder`. `actionNamesBySetTemplateCall`, `actionNamesFromControllerMethod`,
+  `actionNamesFromRenderCall` and `TemplateGotoDeclarationHandler` use every path of the
+  method (`templatePathsOf`, `templatePathsOfContainingMethod`, `renderNamesUnderPaths`).
+  `getTemplatePathsPreceding` and the chained `setTemplate()` branch of go to declaration are
+  gone. Go to declaration on a chained `setTemplatePath()` literal still resolves against the
+  template chained to it.
+- Step 6: index version 32.
+- Step 7: ported `ViewBuilderTemplatePathTest` and the three new `CellCallLineMarkerTest`
+  cases to cake4 and cake3.
+
+How the names are handled, as before or as decided here:
+
+- A `setTemplate()` name with a slash takes the paths, as the indexer already did. With no
+  path, the PSI side still makes it absolute and the indexer still leaves it relative, as
+  before.
+- A `render()` name with a slash or a plugin prefix takes no path. The PSI side treats any
+  name with a `.` as having a plugin prefix. CakePHP's `View::_getTemplateFileName()` appears
+  to put a slash name under the template path too, so an assumption test would settle whether
+  that test is right.
+- On the PSI side the action's default name under a path is added for any method the marker
+  runs on. The indexer adds it only for methods that render by default.
+
+The cake5, core, cake4, cake3 and cake2 tests pass.
