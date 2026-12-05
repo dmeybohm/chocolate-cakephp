@@ -102,6 +102,11 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplate('viewAll');
     }
 
+    public function buildersub()
+    {
+        $this->viewBuilder()->setTemplate('Sub/viewAll');
+    }
+
     public function builderpathcamel()
     {
         $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('viewAll');

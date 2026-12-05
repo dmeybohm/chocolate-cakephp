@@ -134,6 +134,12 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory(): void
+    {
+        $this->get('/widgets/buildersub');
+        $this->assertResponseEquals('app:Widgets/Sub/viewAll');
+    }
+
     public function testBuilderSetTemplateAfterSetTemplatePathIsUnderscored(): void
     {
         $this->get('/widgets/builderpathcamel');

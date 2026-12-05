@@ -70,6 +70,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A camelCase name passed to `render()` is underscored: `render('viewAll')` renders `view_all` | `testCamelCaseRenderNameRendersUnderscoredTemplate` | Same |
 | A name with a slash is not underscored, and is relative to the controller's template directory: `render('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithSlashIsNotUnderscored` | Same |
 | The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5 |
+| The builder's `setTemplate()` name with a slash is relative to the controller's template directory, as for `render()`: `setTemplate('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory` | 3, 4, 5 |
 | `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5 |
 | `setTemplatePath('Gadgets')` alone in an action renders the underscored action name under it: `builderPathOnly` renders `Gadgets/builder_path_only` | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | 3, 4, 5 |
 | `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt` | 3, 4, 5 |
