@@ -199,8 +199,8 @@ How the names are handled, as before or as decided here:
 
 - A `setTemplate()` name with a slash takes the paths, as the indexer already did. With no
   path, the PSI side made it absolute and the indexer left it relative, until session #4.
-- A `render()` name with a plugin prefix takes no path. The PSI side treats any name with a `.`
-  as having a plugin prefix. A name with a slash was left alone here too, until session #4.
+- A `render()` name with a plugin prefix takes no path. A name with a slash was left alone
+  here too, until session #4.
 - On the PSI side the action's default name under a path is added for any method the marker
   runs on. The indexer adds it only for methods that render by default.
 
@@ -221,3 +221,8 @@ The cake5, core, cake4, cake3 and cake2 tests pass.
   as for `render()`. `actionNamesBySetTemplateCall` no longer makes such a name absolute, a
   leftover from folding a chained path into its template, so the markers agree with the index
   and go to declaration. The Kotlin test is in cake5, cake4 and cake3.
+- `renderNamesUnderPaths` used to treat any name with a `.` as plugin-prefixed. It now uses
+  `hasPluginPrefix`, the regex `TemplateDirStructure.resolveName` uses for the index, so
+  `render('page.mobile')` after a path is under the path on both sides. Neither matches CakePHP
+  exactly: `View::pluginSplit()` takes the prefix as a plugin only when `Plugin::isLoaded()`.
+  That is planned in `features/2026/12/plugin-prefix-loaded-plugins.md`.

@@ -111,6 +111,22 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
         assertEquals(setOf("Gadgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
     }
 
+    fun `test setTemplatePath applies to a render name with a dot that is not a plugin prefix`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->render('page.mobile');
+            }
+        """.trimIndent())
+        val moved = template("Gadgets/page.mobile")
+        val unmoved = template("Widgets/page.mobile")
+
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
+        assertEmpty(navigation.related(unmoved))
+        assertEquals(setOf("Gadgets/page.mobile.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Gadgets/page.mobile.php"), declarations(controller, "page.mobile"))
+    }
+
     fun `test a setTemplate name with a slash and no path is under the controller's directory`() {
         val controller = controller("Widgets", members = """
             public function index() {

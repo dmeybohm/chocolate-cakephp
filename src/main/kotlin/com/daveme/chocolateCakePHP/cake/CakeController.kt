@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.view.hasPluginPrefix
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -322,7 +323,7 @@ fun templatePathsOfContainingMethod(element: PsiElement): List<String> {
  * absolute name or one with a plugin prefix is kept as it is.
  */
 fun renderNamesUnderPaths(name: String, paths: List<String>): List<String> =
-    if (paths.isEmpty() || name.startsWith('/') || name.contains('.'))
+    if (paths.isEmpty() || name.startsWith('/') || hasPluginPrefix(name))
         listOf(name)
     else
         paths.map { "/" + joinViewPath(it, name) }
