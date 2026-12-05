@@ -106,7 +106,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        navigateToViews(psiElement, settings, listOf(renderedTemplateName(stringLiteral.contents)))
+        val viewNames = renderNamesUnderPaths(
+            renderedTemplateName(stringLiteral.contents),
+            templatePathsOfContainingMethod(method)
+        )
+        navigateToViews(psiElement, settings, viewNames)
             ?.let { return it }
 
         // A view file rendering another view file:
@@ -182,25 +186,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val receiverMethodRef = methodRef.classReference as? MethodReference ?: return null
         val receiverMethodName = receiverMethodRef.name
 
-        // Handle chained calls: ->setTemplatePath('path')->setTemplate('name')
-        if (methodName == "setTemplate" && receiverMethodName == "setTemplatePath") {
-            // User clicked on template in a chained call. The path may be a ternary / match.
-            val pathValues = templateNamesFromExpression(receiverMethodRef.parameterList?.parameters?.getOrNull(0))
-            if (pathValues.isEmpty()) return null
-
-            // Verify chain goes back to viewBuilder()
-            val viewBuilderRef = receiverMethodRef.classReference as? MethodReference ?: return null
-            if (viewBuilderRef.name != "viewBuilder") return null
-            val thisVar = viewBuilderRef.classReference as? Variable ?: return null
-            if (thisVar.name != "this") return null
-
-            // Navigate with combined paths
-            val viewContents = renderedTemplateName(stringLiteral.contents)
-            val viewNames = pathValues.map { "/" + joinViewPath(it, viewContents) }
-
-            return navigateToViews(psiElement, settings, viewNames)
-        }
-
         // Handle setTemplatePath in a chain (user clicked on the path)
         if (methodName == "setTemplatePath" && receiverMethodName == "viewBuilder") {
             val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
@@ -227,27 +212,15 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        // Normal (non-chained) setTemplate call
-        if (receiverMethodName != "viewBuilder") {
-            return null
-        }
-        val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
-        if (receiverVariable.name != "this") {
+        if (methodName != "setTemplate" || !isCalledOnViewBuilder(methodRef)) {
             return null
         }
 
-        // For now, only handle setTemplate calls (not setTemplatePath)
-        if (methodName != "setTemplate") {
-            return null
-        }
-
-        // Get the template name or path, as well as
-        // the previous `setTemplatePath call, if any (which may itself be a ternary / match):
+        // Every path the method's view builder can be given applies to the name:
         val viewContents = renderedTemplateName(stringLiteral.contents)
-        val templatePaths = getTemplatePathsPreceding(stringLiteral)
+        val templatePaths = templatePathsOfContainingMethod(methodRef)
         val viewNames = if (templatePaths.isNotEmpty()) {
             // Prepend "/" to make it absolute so the controller path is not prepended
-            // Use joinViewPath to normalize the path (handles whitespace, slashes, etc.)
             templatePaths.map { "/" + joinViewPath(it, viewContents) }
         } else {
             listOf(viewContents)
@@ -311,67 +284,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             )
             resolution?.toFiles(psiElement.project, allTemplatesPaths).orEmpty()
         }.distinct().toTypedArray()
-    }
-
-    /**
-     * Find the template path values set by the closest preceding
-     * `$this->viewBuilder()->setTemplatePath(...)` call in the same method.
-     * Returns an empty list when there is none.
-     */
-    private fun getTemplatePathsPreceding(
-        stringLiteral: StringLiteralExpression
-    ): List<String> {
-        // Find the containing method to limit our search scope
-        val containingMethod = PsiTreeUtil.getParentOfType(
-            stringLiteral,
-            com.jetbrains.php.lang.psi.elements.Method::class.java
-        ) ?: return emptyList()
-
-        // Get the text offset of the current setTemplate call
-        val currentOffset = stringLiteral.textRange.startOffset
-
-        // Find all method references in the containing method
-        val allMethodRefs = PsiTreeUtil.findChildrenOfType(
-            containingMethod,
-            MethodReference::class.java
-        )
-
-        // Filter for setTemplatePath calls on $this->viewBuilder()
-        val setTemplatePathCalls = allMethodRefs.filter { methodRef ->
-            // Check if this is a setTemplatePath call
-            if (methodRef.name != "setTemplatePath") {
-                return@filter false
-            }
-
-            // Check if the receiver is $this->viewBuilder()
-            val receiverMethodRef = methodRef.classReference as? MethodReference ?: return@filter false
-            if (receiverMethodRef.name != "viewBuilder") {
-                return@filter false
-            }
-            val receiverVariable = receiverMethodRef.classReference as? Variable ?: return@filter false
-            receiverVariable.name == "this"
-        }
-
-        // Find the closest preceding setTemplatePath call
-        // (the one with the highest offset that's still less than currentOffset)
-        var closestCall: MethodReference? = null
-        var closestOffset = -1
-
-        for (call in setTemplatePathCalls) {
-            val callOffset = call.textRange.startOffset
-            if (callOffset < currentOffset && callOffset > closestOffset) {
-                closestCall = call
-                closestOffset = callOffset
-            }
-        }
-
-        // Extract the path value(s) from the parameter list
-        if (closestCall != null) {
-            val parameterList = closestCall.parameterList
-            return templateNamesFromExpression(parameterList?.parameters?.getOrNull(0))
-        }
-
-        return emptyList()
     }
 
     override fun getActionText(dataContext: DataContext): String? = null
