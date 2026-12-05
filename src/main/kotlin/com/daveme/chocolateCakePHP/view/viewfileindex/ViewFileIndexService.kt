@@ -212,8 +212,9 @@ object ViewFileIndexService {
 
     /**
      * The template keys the view file index gives the action [action] of the class [classFqn]:
-     * the templates its `setTemplate()` calls name, then its default template. Empty when the
-     * class or the action is not found.
+     * the templates its `setTemplate()` calls name, then its default template under each path
+     * its `setTemplatePath()` calls set, then its default template. Empty when the class or the
+     * action is not found.
      */
     fun actionTemplateKeys(project: Project, classFqn: String, action: String): List<String> {
         val fileIndex = FileBasedIndex.getInstance()
@@ -223,11 +224,14 @@ object ViewFileIndexService {
             .flatMap { fileIndex.getFileData(VIEW_FILE_INDEX_KEY, it, project).entries }
         fun keysWhere(matches: (ViewReferenceData) -> Boolean): List<String> =
             entries.filter { (_, data) -> data.any(matches) }.map { it.key }
-        val chosen = keysWhere {
-            it.elementType == ElementType.VIEW_BUILDER && it.containingMethod.equals(action, ignoreCase = true)
+        fun builderKeys(methodName: String): List<String> = keysWhere {
+            it.elementType == ElementType.VIEW_BUILDER && it.methodName == methodName &&
+                it.containingMethod.equals(action, ignoreCase = true)
         }
+        val chosen = builderKeys("setTemplate")
+        val defaultUnderPath = builderKeys("setTemplatePath")
         val default = keysWhere { it.elementType == ElementType.METHOD && it.methodName.equals(action, ignoreCase = true) }
-        return (chosen + default).distinct()
+        return (chosen + defaultUnderPath + default).distinct()
     }
 
 }
