@@ -129,6 +129,7 @@ Relied on by element navigation and element related usages.
 | An element in a wrongly-cased directory is not found, on a case-sensitive filesystem | `testWronglyCasedElementDirectoryIsNotFound` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
 | An app template's `Plugin.name` element finds the plugin's element | `testAppTemplateRendersPrefixedPluginElement` | Same |
 | A `Plugin.name` element missing from the plugin falls back to the app's element | `testPrefixedElementFallsBackToAppElement` | Same |
+| A `Plugin.name` element of a loaded plugin that has no templates directory falls back to the app's element | `testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement` | Same |
 | A plugin template's element of another plugin finds that plugin's element | `testPluginTemplateRendersOtherPluginElement` | Same |
 | An element of another plugin falls back to the app's element | `testOtherPluginElementFallsBackToAppElement` | Same |
 | An element of another plugin does not fall back to the calling plugin | `testOtherPluginElementDoesNotFallBackToCallingPlugin` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
@@ -160,6 +161,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | Under a theme, a `render()` from a template finds the theme's template ahead of the app's | `testRenderFromTemplateFindsThemeTemplate` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name` |
 | A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
 | A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
+| A `Plugin.name` `render()` from a template, of a loaded plugin that has no templates directory, falls back to the app's template | `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` | Same |
 | When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5: `setTemplatePath()`. 2: `$this->viewPath` |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 

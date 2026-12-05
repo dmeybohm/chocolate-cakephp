@@ -37,6 +37,9 @@ class NestingController extends AppController {
 	public function prefixedrenderfallback() {
 	}
 
+	public function barepluginrender() {
+	}
+
 	public function prefixedrenderplugin() {
 	}
 

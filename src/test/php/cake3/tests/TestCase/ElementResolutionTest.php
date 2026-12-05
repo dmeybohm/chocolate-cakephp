@@ -58,6 +58,12 @@ class ElementResolutionTest extends TestCase
         $this->assertResponseEquals('app:element/app_only');
     }
 
+    public function testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement()
+    {
+        $this->get('/widgets/barepluginelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
     public function testPluginTemplateRendersOtherPluginElement()
     {
         $this->get('/probe/things/crosselement');

@@ -98,6 +98,12 @@ class ViewToViewResolutionTest extends TestCase
         $this->assertResponseEquals('app:Nesting/other');
     }
 
+    public function testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate(): void
+    {
+        $this->get('/nesting/barepluginrender');
+        $this->assertResponseEquals('app:Nesting/other');
+    }
+
     public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath(): void
     {
         $this->get('/nesting/pathedrender');
