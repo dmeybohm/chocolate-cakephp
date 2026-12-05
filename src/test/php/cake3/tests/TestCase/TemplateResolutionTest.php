@@ -182,6 +182,12 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testSetTemplatePathAfterRenderDoesNotApplyToIt()
+    {
+        $this->get('/widgets/renderbeforepath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
     public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt()
     {
         $this->get('/widgets/builder-path-conditional');
