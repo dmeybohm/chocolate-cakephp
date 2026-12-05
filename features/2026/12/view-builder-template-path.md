@@ -202,7 +202,9 @@ How the names are handled, as before or as decided here:
 - A `render()` name with a plugin prefix takes no path. A name with a slash was left alone
   here too, until session #4.
 - On the PSI side the action's default name under a path is added for any method the marker
-  runs on. The indexer adds it only for methods that render by default.
+  runs on. The indexer adds it only for methods that render by default. The marker already
+  gives every public method its plain default template too, so this is left for
+  `features/2026/12/controller-action-methods.md`.
 
 The cake5, core, cake4, cake3 and cake2 tests pass.
 
