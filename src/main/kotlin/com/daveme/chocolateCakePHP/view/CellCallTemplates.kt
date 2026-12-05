@@ -9,6 +9,18 @@ import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
+ * The template key a cell's `render()` reaches with [name], with the cell templates in
+ * [cellDirectory], or null when the name reaches none.
+ */
+fun cellRenderTemplateKey(cellDirectory: String, cellName: CellName, name: String): String? {
+    val template = renderedTemplateName(name)
+    if (template.isEmpty() || template.startsWith("/")) {
+        return null
+    }
+    return "$cellDirectory/${cellName.name}/$template"
+}
+
+/**
  * The templates a `cell()` call renders: the names given to `render()` on its result, and whether
  * the template of the cell's action is rendered too.
  */
@@ -20,13 +32,11 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
      * action's templates, or nothing when it does not know them.
      */
     fun templateKeys(cellDirectory: String, cellName: CellName, actionTemplateKeys: () -> List<String>): List<String> {
-        val prefix = "$cellDirectory/${cellName.name}/"
-        val rendered = renderedNames
-            .map { renderedTemplateName(it) }
-            .filter { it.isNotEmpty() && !it.startsWith("/") }
-            .map { prefix + it }
+        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDirectory, cellName, it) }
         val action = if (rendersActionTemplate)
-            actionTemplateKeys().ifEmpty { listOf(prefix + cellName.actionOrDefault.camelCaseToUnderscore()) }
+            actionTemplateKeys().ifEmpty {
+                listOf("$cellDirectory/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")
+            }
         else
             emptyList()
         return (rendered + action).distinct()
