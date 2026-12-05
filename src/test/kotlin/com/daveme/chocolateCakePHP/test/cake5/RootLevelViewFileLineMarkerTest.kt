@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.testFramework.LoggedErrorProcessor
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
@@ -35,17 +34,6 @@ class RootLevelViewFileLineMarkerTest : Cake5BaseTestCase() {
         return createViewActionPopupFromAllViewPaths(handler.allViewPaths, handler.useAltLabel)
             .childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
-    }
-
-    // The PHP plugin is on the test classpath twice, so loading a file template logs an error:
-    private fun ignoringDuplicateBundledTemplates(block: () -> Unit) {
-        val processor = object : LoggedErrorProcessor() {
-            override fun processError(category: String, message: String, details: Array<String>, t: Throwable?):
-                Set<Action> =
-                if (message.startsWith("Duplicate bundled template")) Action.NONE
-                else super.processError(category, message, details, t)
-        }
-        LoggedErrorProcessor.executeWith<Throwable>(processor) { block() }
     }
 
     // The create popup's entries, as title and path:
@@ -84,9 +72,7 @@ class RootLevelViewFileLineMarkerTest : Cake5BaseTestCase() {
         val file = template("Articles/index", "echo \$this->element('box');", directory = blog)
         myFixture.configureFromExistingVirtualFile(file.virtualFile)
         val actions = createActions(file, "element").filter { !it.allowEdit }
-        ignoringDuplicateBundledTemplates {
-            actions.forEach { myFixture.testAction(it) }
-        }
+        actions.forEach { myFixture.testAction(it) }
 
         assertNotNull(myFixture.findFileInTempDir("plugins/Blog/templates/element/box.php"))
         assertNotNull(myFixture.findFileInTempDir("templates/element/box.php"))
