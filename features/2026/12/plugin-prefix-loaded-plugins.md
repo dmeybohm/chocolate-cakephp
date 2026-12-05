@@ -80,7 +80,7 @@ Two related gaps, found in #345:
 2. One function decides whether a name has a plugin prefix: the part before the first dot,
    in exact case and with any slashes, names a known plugin. A known plugin is a configured one
    or one found where plugins conventionally are, which is what `isKnownPlugin` checks today.
-   See the first open question.
+   See the first decision.
 3. Use it in `viewCallResolution`, `parseAndLookupPlugin`, `templateNamesUnderPaths`,
    `ViewFile.relativeRenderDirectory`, `findAssetPlugin` and `ConfiguredMemberService`, so the
    markers, go to declaration and assets agree.
@@ -88,7 +88,7 @@ Two related gaps, found in #345:
    rest of the name with the prefix beside it, as now, and the whole name, marked as the reading
    for when the prefix is not a plugin. The whole name of a template is underscored whole. What
    reads the index keeps the reading that matches the function's answer. Bump the index version.
-   See the second open question. The indexer also calls `templateNamesUnderPaths`, which needs
+   See the second decision. The indexer also calls `templateNamesUnderPaths`, which needs
    the same two readings there. The view variable index was not found to read a prefix, in the
    review in session #1. Confirm that before leaving its version alone.
 5. Kotlin tests, cake5 first, then cake4, cake3 and cake2: an unknown prefix resolves as a
@@ -99,13 +99,14 @@ Two related gaps, found in #345:
 
 The two related gaps are separate fixes and stay out of this change.
 
-## Open questions
+## Decisions
 
-Both have a recommendation, to confirm before step 2.
+These were the open questions. Both recommendations were accepted on 2026-12-05.
+Implementation waits for a review of this document.
 
 - Whether discovered plugins count, or only configured ones.
 
-  Recommendation: they count. With only configured plugins, `Plugin.name` stops working in a
+  Decided: they count. With only configured plugins, `Plugin.name` stops working in a
   project that has not filled in the plugin settings, where the regex reads it as a plugin
   today. Counting a plugin that has a directory but is not loaded is the smaller error: the
   app would have to use that plugin's name as a dotted file name prefix. Reading the loaded
@@ -118,7 +119,7 @@ Both have a recommendation, to confirm before step 2.
 
 - Whether a rebuild on every plugin settings change is acceptable on large projects.
 
-  Recommendation: the question goes away with step 4, since the index no longer depends on the
+  Decided: the question goes away with step 4, since the index no longer depends on the
   plugin list for this. `PluginForm.apply()` already rebuilds all four indexes on any change to
   the plugin or theme settings, because the indexer reads them to find a file's own plugin, so
   this change adds no rebuild either way. It needs one version bump of the view file index.
@@ -137,3 +138,4 @@ Both have a recommendation, to confirm before step 2.
   through `Plugin::getCollection()` on 3 and 4.
 - Reviewed the plan against the code: found the three other rules now in the Problem table,
   and that the plugin settings form already rebuilds the indexes.
+- Both recommendations were accepted. Steps 2 to 5 wait for a review of this document.
