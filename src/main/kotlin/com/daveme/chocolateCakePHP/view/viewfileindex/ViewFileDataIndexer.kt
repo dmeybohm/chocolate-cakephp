@@ -1,7 +1,8 @@
 package com.daveme.chocolateCakePHP.view.viewfileindex
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
@@ -24,27 +25,6 @@ import com.intellij.psi.TokenType
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
-
-// Methods that should not trigger implicit view rendering
-private val cakeSkipRenderingMethods : HashSet<String> = listOf(
-    "beforefilter",
-    "beforerender",
-    "afterfilter",
-    "initialize",
-    "implementedEvents",
-    "constructclasses",
-    "invokeaction",
-    "startupprocess",
-    "shutdownprocess",
-    "redirect",
-    "setaction",
-    "render",
-    "viewclasses",
-    "paginate",
-    "isaction",
-    "loadcomponent",
-    "setrequest",
-).map { it.lowercase() }.toHashSet()
 
 private val viewBuilderMethods = setOf("setTemplate", "setTemplatePath", "setLayout", "layout")
 
@@ -692,8 +672,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             findCellReferences(rootNode, ctx)
         }
 
-        val isController = isCakeControllerFile(virtualFile) ||
-            (settings.cake3Enabled && isCakeCellFile(virtualFile))
+        val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
+        val isController = actionOwnerKind != null
         if (
             astRenderCalls.isEmpty() &&
             astElementCalls.isEmpty() &&
@@ -715,8 +695,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             }
         }
         // Use AST traversal instead of PSI for method declarations
-        val astMethods = if (!isController) emptyList() else findMethodDeclarations(rootNode)
-            .filter { it.isPublic && !cakeSkipRenderingMethods.contains(it.name.lowercase()) }
+        val astMethods = if (actionOwnerKind == null) emptyList() else findMethodDeclarations(rootNode)
+            .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
         val templatePathCalls = templatePathCallsByMethod(astViewBuilderCalls)
 
         indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, pluginContext, templatePathCalls)

@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.cakeThreePluginName
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.view.viewfileindex.lookupControllerFileInfo
+import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
@@ -193,10 +193,7 @@ sealed class TemplateDirStructure(val id: Char) {
             if (!isController) {
                 return null
             }
-            // A plugin controller is not under the app directory, so with only CakePHP 2
-            // enabled every controller is a CakePHP 2 one:
-            return if (settings.cake2Enabled &&
-                (!settings.cake3Enabled || lookupControllerFileInfo(file, settings).isCakeTwo))
+            return if (isCakeTwoControllerFile(settings, file))
                 CakeTwo
             else
                 cakeFour

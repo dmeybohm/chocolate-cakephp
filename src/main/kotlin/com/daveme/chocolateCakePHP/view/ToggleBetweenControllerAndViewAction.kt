@@ -93,7 +93,9 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return
         val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return
 
-        val actionNames = actionNamesFromControllerMethod(method)
+        val kind = actionOwnerKindOf(settings, virtualFile) ?: return
+        val isAction = isActionMethod(method, kind)
+        val actionNames = actionNamesFromControllerMethod(method, isAction) ?: return
         val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, psiFile)
             ?: return
         val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
@@ -103,7 +105,8 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             ownerPath,
             allTemplatesPaths,
             settings,
-            actionNames
+            actionNames,
+            convertDefaultCase = isAction
         )
         val files = viewFilesFromAllViewPaths(
             project = project,

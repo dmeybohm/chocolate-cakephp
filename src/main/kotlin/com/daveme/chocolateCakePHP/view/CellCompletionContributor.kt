@@ -6,7 +6,8 @@ import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNamespaces
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.getCellSubclasses
-import com.daveme.chocolateCakePHP.isCustomizableViewMethod
+import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
+import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.intellij.codeInsight.completion.*
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.DumbService
@@ -73,7 +74,7 @@ class CellCompletionContributor : CompletionContributor() {
                 val cellName = parseCellName(pluginAndName) ?: return
                 val classes = phpIndex.getClassesByFQN(cellClassFqn(settings, cellName))
                 classes.flatMap { it.methods }
-                    .filter { it.isCustomizableViewMethod() && !it.isStatic }
+                    .filter { isActionMethod(it, ActionOwnerKind.Cell) && !it.isStatic }
                     .distinctBy { it.name }
                     .forEach { method ->
                         resultSet.addElement(

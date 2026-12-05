@@ -370,21 +370,23 @@ fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>): List<
  * Get all the action names from a PHP method.
  *
  * Collects action names from:
- * - The method name itself (default action)
+ * - The method name itself (default action), for an action
  * - $this->render('template') calls
  * - $this->viewBuilder()->setTemplate('template') calls (with setTemplatePath() support)
  * - $this->view = 'template' field assignments
  *
  * Only literal string parameters are included (dynamic values like $this->render($var) are filtered out).
+ * For a method that is not an action, the first template it names is the default, and the result
+ * is null when it names none.
  *
  * @param method The method element to search for action names.
+ * @param isAction Whether the method is an action, which renders its own template by default.
  */
-fun actionNamesFromControllerMethod(method: Method): ActionNames {
+fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNames? {
     // Collect $this->render("some_file") calls:
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
             as Collection<MethodReference>
 
-    val defaultActionName = actionNameFromMethod(method)
     val viewBuilderCalls = findViewBuilderCalls(method)
     val templatePaths = templatePathsOf(viewBuilderCalls)
 
@@ -403,7 +405,7 @@ fun actionNamesFromControllerMethod(method: Method): ActionNames {
     val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls)
 
     // The action's own template under each path:
-    val defaultUnderPathActionNames = templatePaths.map {
+    val defaultUnderPathActionNames = if (!isAction) emptyList() else templatePaths.map {
         actionNameFromPath("/" + joinViewPath(it, method.name.camelCaseToUnderscore()))
     }
 
@@ -423,12 +425,15 @@ fun actionNamesFromControllerMethod(method: Method): ActionNames {
     }
 
     // Combine all action names
-    val allOtherActionNames = renderActionNames + viewBuilderActionNames + fieldAssignmentActionNames +
-        defaultUnderPathActionNames
+    val namedActionNames = renderActionNames + viewBuilderActionNames + fieldAssignmentActionNames
 
+    if (!isAction) {
+        val first = namedActionNames.firstOrNull() ?: return null
+        return ActionNames(defaultActionName = first, otherActionNames = namedActionNames.drop(1))
+    }
     return ActionNames(
-        defaultActionName = defaultActionName,
-        otherActionNames = allOtherActionNames
+        defaultActionName = actionNameFromMethod(method),
+        otherActionNames = namedActionNames + defaultUnderPathActionNames
     )
 }
 

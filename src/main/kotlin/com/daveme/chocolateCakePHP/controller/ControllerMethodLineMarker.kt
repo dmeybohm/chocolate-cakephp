@@ -39,8 +39,20 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        val actionNames = actionNamesFromControllerMethod(method)
-        return relatedItemLineMarkerInfo(project, actionNames, relatedLookupInfo, element)
+        val virtualFile = relatedLookupInfo.file.virtualFile ?: return null
+        val kind = actionOwnerKindOf(relatedLookupInfo.settings, virtualFile) ?: return null
+        val isAction = isActionMethod(method, kind)
+        val actionNames = actionNamesFromControllerMethod(method, isAction)
+            ?: return null
+        // A method that is not an action has only the templates it names, so its default is a template name:
+        return relatedItemLineMarkerInfo(
+            project,
+            actionNames,
+            relatedLookupInfo,
+            element,
+            useAltLabel = !isAction,
+            convertDefaultCase = isAction
+        )
     }
 
     //
