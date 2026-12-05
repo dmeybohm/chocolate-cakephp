@@ -146,7 +146,7 @@ object RenderingControllers {
                     if (prefix != null && !resolution.resolvesTo(prefix, current)) {
                         continue
                     }
-                    val nextDirectories = relativeRenderDirectory(reference, including, current)
+                    val nextDirectories = relativeRenderDirectory(reference, including, current, settings)
                         ?.let { directories + it } ?: directories
                     // A cell inherits the helpers of the view calling it, but renders in its own
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:

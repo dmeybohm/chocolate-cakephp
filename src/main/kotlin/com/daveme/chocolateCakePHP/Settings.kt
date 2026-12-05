@@ -205,6 +205,32 @@ fun Settings.findPluginConfigByName(pluginName: String): PluginConfig? {
     return pluginConfigs.find { it.effectivePluginName() == pluginName }
 }
 
+/**
+ * A name split at a prefix that names a configured plugin, such as `Plugin.rest`.
+ */
+data class PluginPrefix(val config: PluginConfig, val rest: String) {
+    val pluginName: String get() = config.effectivePluginName()
+}
+
+/**
+ * The plugin prefix of [name], when the part before its first dot names a configured plugin in
+ * exact case: by its plugin name or, for a vendor-namespaced plugin, by its namespace written
+ * with slashes. Any other dotted prefix is part of the name.
+ */
+fun Settings.pluginPrefixOf(name: String): PluginPrefix? {
+    val dotIndex = name.indexOf('.')
+    if (dotIndex <= 0) {
+        return null
+    }
+    val prefix = name.substring(0, dotIndex)
+    val config = findPluginConfigByName(prefix)
+        ?: cakeThreePluginConfigs.takeIf { prefix.contains('/') }?.firstOrNull { config ->
+            config.namespace.trim('\\').replace('\\', '/') == prefix
+        }
+        ?: return null
+    return PluginPrefix(config, name.substring(dotIndex + 1))
+}
+
 @Service(Service.Level.PROJECT)
 class CakePhpAutoDetector(val project: Project)
 {

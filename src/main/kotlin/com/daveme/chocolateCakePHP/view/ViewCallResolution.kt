@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
-import com.daveme.chocolateCakePHP.cake.renderedTemplateName
+import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
@@ -49,12 +49,11 @@ data class ViewCallResolution(
 
 /**
  * Where [name], passed to the view method [method] (`element` or `render`) in [callingFile], is
- * looked for, or null when the call names no file there or its plugin prefix names no plugin
- * the project has.
+ * looked for, or null when the call names no file there.
  *
- * A name with no plugin prefix is looked for in the plugins of the controllers rendering the
- * calling file, then in the app and its themes. A prefixed name is looked for in its plugin and
- * then the app. Each plugin's override directory in the app is looked in ahead of the plugin.
+ * A name with no prefix naming a configured plugin is looked for in the plugins of the
+ * controllers rendering the calling file, then in the app and its themes. A prefixed name is
+ * looked for in its plugin and then the app. Each plugin's override directory in the app is looked in ahead of the plugin.
  */
 fun viewCallResolution(
     project: Project,
@@ -67,7 +66,7 @@ fun viewCallResolution(
     val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
     val projectDir = project.guessProjectDir() ?: return null
     val structure = calling.structure
-    val (path, prefixPlugin) = structure.resolveName(name)
+    val (path, prefixPlugin) = structure.resolveName(name, settings)
     if (path.isEmpty()) {
         return null
     }
@@ -79,7 +78,7 @@ fun viewCallResolution(
         // A relative name resolves in the rendering controller's directory, which an element or
         // layout does not say:
         calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey) -> return null
-        else -> calling.directory + renderedTemplateName(path)
+        else -> calling.directory + inflectedTemplateName(path)
     }
     if (relativePath.isEmpty()) {
         return null
@@ -88,11 +87,6 @@ fun viewCallResolution(
     val paths = TemplateRootPaths(projectDir, filename)
 
     val roots = TemplateRoots(settings, templatesDir)
-    // Whether a plugin we cannot find is loaded is unknown, and CakePHP reads an unloaded one's
-    // prefix as part of the file name, so a name with such a prefix is left alone:
-    if (prefixPlugin != null && !isKnownPlugin(settings, roots, structure.overridePrefix(prefixPlugin), prefixPlugin)) {
-        return null
-    }
     val plugins = if (prefixPlugin != null)
         listOf(prefixPlugin)
     else

@@ -107,8 +107,9 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
         // Navigate to the branch that was clicked, not every branch
         val viewNames = templateNamesUnderPaths(
-            renderedTemplateName(stringLiteral.contents),
-            templatePathsBefore(method)
+            renderedTemplateName(stringLiteral.contents, settings),
+            templatePathsBefore(method),
+            settings
         )
         navigateToViews(psiElement, settings, viewNames)
             ?.let { return it }
@@ -145,7 +146,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             ?: return null
 
         // Get the assigned view name
-        val viewName = renderedTemplateName(stringLiteral.contents)
+        val viewName = renderedTemplateName(stringLiteral.contents, settings)
 
         val topSourceDirectory = topSourceDirectoryFromSourceFile(
             settings,
@@ -203,7 +204,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
                 if (templateValues.isEmpty()) return null
                 val viewContents = stringLiteral.contents
-                val viewNames = templateValues.map { "/" + joinViewPath(viewContents, renderedTemplateName(it)) }
+                val viewNames = templateValues.map { "/" + joinViewPath(viewContents, renderedTemplateName(it, settings)) }
 
                 return navigateToViews(psiElement, settings, viewNames)
             }
@@ -217,8 +218,9 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         val viewNames = templateNamesUnderPaths(
-            renderedTemplateName(stringLiteral.contents),
-            templatePathsOfContainingMethod(methodRef)
+            renderedTemplateName(stringLiteral.contents, settings),
+            templatePathsOfContainingMethod(methodRef),
+            settings
         )
 
         return navigateToViews(psiElement, settings, viewNames)

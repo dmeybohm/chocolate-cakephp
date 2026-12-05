@@ -46,6 +46,7 @@ sealed class PluginLookupResult {
  * Examples:
  * - "MyPlugin.stylesheet" (MyPlugin configured) -> PluginFound("stylesheet", config)
  * - "MyPlugin.subdir/file" (MyPlugin configured) -> PluginFound("subdir/file", config)
+ * - "Vendor/MyPlugin.file" (\Vendor\MyPlugin configured) -> PluginFound("file", config)
  * - "unknown.file" (unknown not configured) -> NoPlugin("unknown.file")
  * - "regular/path" -> NoPlugin("regular/path")
  * - ".something" -> NoPlugin(".something")
@@ -54,16 +55,8 @@ fun parseAndLookupPlugin(
     path: String,
     settings: Settings
 ): PluginLookupResult {
-    val dotIndex = path.indexOf('.')
-    if (dotIndex > 0 && !path.substring(0, dotIndex).contains('/')) {
-        val pluginName = path.substring(0, dotIndex)
-        val resourcePath = path.substring(dotIndex + 1)
-        val pluginConfig = settings.findPluginConfigByName(pluginName)
-        if (pluginConfig != null) {
-            return PluginLookupResult.PluginFound(resourcePath, pluginConfig)
-        }
-    }
-    return PluginLookupResult.NoPlugin(path)
+    val prefix = settings.pluginPrefixOf(path) ?: return PluginLookupResult.NoPlugin(path)
+    return PluginLookupResult.PluginFound(prefix.rest, prefix.config)
 }
 
 data class TemplatesDirWithPath(

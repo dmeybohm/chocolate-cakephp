@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
@@ -12,8 +13,8 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
  * The template key a cell's `render()` reaches with [name], with the cell templates in
  * [cellDirectory], or null when the name reaches none.
  */
-fun cellRenderTemplateKey(cellDirectory: String, cellName: CellName, name: String): String? {
-    val template = renderedTemplateName(name)
+fun cellRenderTemplateKey(cellDirectory: String, cellName: CellName, name: String, settings: Settings): String? {
+    val template = renderedTemplateName(name, settings)
     if (template.isEmpty() || template.startsWith("/")) {
         return null
     }
@@ -31,8 +32,13 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
      * [cellDirectory], the rendered names first. [actionTemplateKeys] gives the keys of the
      * action's templates, or nothing when it does not know them.
      */
-    fun templateKeys(cellDirectory: String, cellName: CellName, actionTemplateKeys: () -> List<String>): List<String> {
-        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDirectory, cellName, it) }
+    fun templateKeys(
+        cellDirectory: String,
+        cellName: CellName,
+        settings: Settings,
+        actionTemplateKeys: () -> List<String>,
+    ): List<String> {
+        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDirectory, cellName, it, settings) }
         val action = if (rendersActionTemplate)
             actionTemplateKeys().ifEmpty {
                 listOf("$cellDirectory/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")
