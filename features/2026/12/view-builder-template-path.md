@@ -88,6 +88,8 @@ They settle three things the first draft left open:
 2. Kotlin tests first, in cake5, for each case in a cell and a controller: the index keys, the
    cell action and controller action markers, the `setTemplate()` and `render()` call markers,
    go to declaration on both names, and the `cell()` call marker.
+   Each of `setTemplate()` and `render()` also gets a cross-action test: a path in one action
+   does not move a template named in another, in the index keys or on the PSI side.
 3. Work out per method the paths and templates the builder can end with, instead of applying
    each path only to the templates after it:
    - The paths are the values of every `setTemplatePath()` in the method, chained or not. With
@@ -103,6 +105,12 @@ They settle three things the first draft left open:
      applies. A path set in `initialize()` gets no entry of its own.
 4. Apply that in the indexer, `ViewFileDataIndexer`:
    - `indexViewBuilderCalls` and `indexRenderCalls`.
+   - A render call has to be matched with the paths of its own method, and `MethodCallInfo`
+     does not say which method it is in. It gets a `containingMethodStartOffset`, filled in by
+     `findMethodCallsRecursive` as it passes each `CLASS_METHOD` node, the way
+     `findViewBuilderCallsRecursive` fills in the same field of `ViewBuilderCallInfo`. The
+     paths are grouped by that offset, and a render call takes the group with its own offset.
+     A call outside any method, as in a view file, has no offset and takes no paths.
    - The action name under a path is a `VIEW_BUILDER` entry at the `setTemplatePath()` call,
      with its `containingMethod`, so `actionTemplateKeys` returns it for a cell action.
 5. Apply it on the PSI side:
@@ -159,3 +167,7 @@ Review comments on the plan, before any plugin code:
 
 The cake5 Kotlin tests for step 2 are written but not committed: they predate these comments
 and need the default name under the path added to what they expect.
+
+A further comment: the plan paired `render()` names with paths per method without saying how
+the indexer knows a render call's method. Step 4 now says, and step 2 adds a cross-action test
+for `render()` beside the one for `setTemplate()`.

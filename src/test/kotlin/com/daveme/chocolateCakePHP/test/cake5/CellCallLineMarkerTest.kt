@@ -222,6 +222,36 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
     }
 
+    fun `test setTemplatePath alone in an action moves the action's template`() {
+        lampCell("""
+            public function pathOnly(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/path_only")
+        template("cell/Lamp/path_only")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathOnly');"))
+        assertEquals(
+            listOf("templates/Gadgets/path_only.php", "templates/cell/Lamp/path_only.php"),
+            targets(marker)
+        )
+    }
+
+    fun `test setTemplatePath after setTemplate in an action applies to it`() {
+        lampCell("""
+            public function moved(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
+    }
+
     fun `test setTemplate in another method is not attributed to the action`() {
         lampCell("""
             public function initialize(): void
