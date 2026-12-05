@@ -91,14 +91,49 @@ projects, not only the text in the custom dialog. To confirm with a test before 
 5. Test that `CreateViewFileAction` creates the file at the offered path in the root-level
    layout.
 
-No assumption tests are needed: this is about how the plugin renders a path, not about what
-CakePHP does at runtime.
+## Assumption tests
+
+The fix itself, the spelling of a path, depends on nothing CakePHP does at runtime. The table of
+offered paths does: a file created at an offered path has to be the one CakePHP then renders for
+the call. Each row relies on:
+
+| Row | Assumption tests |
+| --- | --- |
+| Unprefixed, only app controllers render | `ElementResolutionTest::testAppTemplateDoesNotReachPluginElementUnprefixed`, `ViewToViewResolutionTest::testRenderFromTemplateResolvesInControllerDirectory` |
+| Unprefixed, a plugin's controller renders | `ElementResolutionTest::testPluginTemplatePrefersPluginElement`, `testPluginTemplateFallsBackToAppElement`, `testElementInFallbackTemplateResolvesInControllerPlugin`; `ViewToViewResolutionTest::testRenderFromPluginTemplateFindsPluginTemplate`, `testRenderFromPluginTemplateFallsBackToAppTemplate` |
+| Prefixed, the plugin has a directory | `ElementResolutionTest::testAppTemplateRendersPrefixedPluginElement`, `ViewToViewResolutionTest::testPrefixedRenderFromAppTemplateFindsPluginTemplate` |
+| Prefixed, the plugin has no directory | `ElementResolutionTest::testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement`, `ViewToViewResolutionTest::testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` |
+
+The last row's two tests were added in session #2. Before them, the fallback to the app was only
+tested for a plugin that has a templates directory but lacks the file
+(`testPrefixedElementFallsBackToAppElement`), which is not the case the row offers the app's path
+for.
 
 ## Open questions
 
-- Whether the labels of the non-custom actions (`ViewFileLineMarker.allViewPathsOf` uses
-  `fullPath` as the label when a name has several create paths) show the same absolute path.
-  They come from the same `ViewPath`, so the fix should cover them.
+None are open. Answered in session #2:
+
+- Whether the labels of the non-custom actions showed the same absolute path. They did, in one
+  case. A name with a single create path is labelled with its path under the templates
+  directory (`element/box.php`), which was never absolute. A name with several
+  (`ViewFileLineMarker.allViewPathsOf`) is labelled with `fullPath`, so the app's entry in the
+  second row of the table read as an absolute path. It comes from the same `ViewPath`, so the fix
+  covers it, and `RootLevelViewCallResolutionTest` asserts the `fullPath` of both entries.
+
+## Follow-ups
+
+Neither is part of this branch.
+
+- `CreateViewFileAction` creates the parent directory through the local filesystem
+  (`createDirectoriesIfMissing("${baseDir.path}/${parentDir}")`) and then looks it up under
+  `baseDir`, returning without an error when the lookup fails. Recommended as its own branch:
+  create the directory with `VfsUtil.createDirectoryIfMissing(baseDir, parentDir)`, show an
+  error where it returns silently, and add the test step 5 asked for, which that change makes
+  possible in the light fixture's `temp://` filesystem.
+- A target outside the project root still gives an absolute path. Recommended: leave it. The
+  only layouts that reach it are a plugin configured outside the project and a project opened
+  below the app root, and the action could not create the file in either. If it comes up, not
+  offering a create path at all for such a root is better than offering one that cannot work.
 
 ## Implementation Progress
 
@@ -124,3 +159,18 @@ CakePHP does at runtime.
   separately. Loading the view file template in tests also logs a "Duplicate bundled template"
   error, because the PHP plugin is on the test classpath twice. Now that the offered paths are
   relative, the action's `baseDir`-relative handling matches them.
+
+### Session #2
+
+After the branch merged (#342), reviewed this log against `main`.
+
+- The plan said no assumption tests were needed. The offered paths do rest on CakePHP's
+  fallback order, so the "Assumption tests" section now names the tests each row relies on.
+- The fourth row had no test of its own, so added
+  `testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement` and
+  `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` on all
+  four versions. They pass: a loaded plugin with no templates directory falls back to the app's
+  file, as the row assumes. Cake 3, 4 and 5 use the existing `Acme/Vendored` plugin, and Cake 2
+  gets a new `Bare` plugin with no `View` directory.
+- Answered the open question on action labels, and recorded the two remaining items as
+  follow-ups with recommendations.
