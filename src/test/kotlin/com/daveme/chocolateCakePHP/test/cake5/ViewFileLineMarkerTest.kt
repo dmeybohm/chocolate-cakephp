@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
@@ -18,6 +19,7 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun thisOf(file: PsiFile, methodName: String): PsiElement {
@@ -143,15 +145,22 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(1, calculateLineMarkers(thisOf(myFixture.file, "render"), ControllerMethodLineMarker::class).size)
     }
 
-    fun `test an unknown plugin prefix gets no marker`() {
+    fun `test an unknown plugin prefix is part of the element name`() {
         template("element/sidebar")
+        template("element/UnknownPlugin.sidebar")
         val file = template("Movie/index", "echo \$this->element('UnknownPlugin.sidebar');")
-        assertEmpty(markers(file, "element"))
+        assertEquals(setOf("templates/element/UnknownPlugin.sidebar.php"), targets(marker(file, "element")))
     }
 
-    fun `test a ternary with an unknown plugin branch marks the other branch`() {
+    fun `test a ternary with an unknown plugin branch marks both branches by name`() {
         val file = template("Movie/index", "echo \$this->element(\$a ? 'UnknownPlugin.sidebar' : 'box');")
-        assertEquals(listOf("element/box.php" to "templates/element/box.php"), creates(marker(file, "element")))
+        assertEquals(
+            listOf(
+                "element/UnknownPlugin.sidebar.php" to "templates/element/UnknownPlugin.sidebar.php",
+                "element/box.php" to "templates/element/box.php",
+            ),
+            creates(marker(file, "element"))
+        )
     }
 
     fun `test a configured plugin with no directory targets the app's element`() {

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
@@ -7,6 +8,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
             "cake5/src5/Controller/MovieController.php",
@@ -304,9 +306,26 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         )
     }
 
-    fun `test render with an unknown plugin prefix in a template goes nowhere`() {
+    fun `test render with an unknown plugin prefix in a template goes to the app's template named in full`() {
+        template("Movie/artist", directory = "cake5/plugins/UnknownPlugin/templates")
+        template("Movie/unknown_plugin.artist")
         configure(template("Movie/index", "echo \$this->render('<caret>UnknownPlugin.artist');"))
-        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+        assertEquals(listOf("templates/Movie/unknown_plugin.artist.php"), targetPaths())
+    }
+
+    fun `test render in a controller with an unknown plugin prefix goes to the template named in full`() {
+        template("Movie/unknown_plugin.film_director")
+        configure(controller(action = "artist", body = "\$this->render('<caret>UnknownPlugin.filmDirector');"))
+        assertEquals(listOf("templates/Movie/unknown_plugin.film_director.php"), targetPaths())
+    }
+
+    fun `test setTemplate with an unknown plugin prefix is under the template path`() {
+        template("Movie/Nested/unknown_plugin.custom")
+        configure(controller(action = "artist", body = """
+            ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
+            ${'$'}this->viewBuilder()->setTemplate('<caret>UnknownPlugin.custom');
+        """.trimIndent()))
+        assertEquals(listOf("templates/Movie/Nested/unknown_plugin.custom.php"), targetPaths())
     }
 
     private fun targetPaths(): List<String> =
