@@ -120,22 +120,49 @@ None are open. Answered in session #2:
   second row of the table read as an absolute path. It comes from the same `ViewPath`, so the fix
   covers it, and `RootLevelViewCallResolutionTest` asserts the `fullPath` of both entries.
 
-## Follow-ups
+## Decisions
 
-Neither is part of this branch.
+- A target outside the project root keeps its absolute path. Only a plugin configured outside
+  the project, or a project opened below the app root, reaches it, and that is an edge case to
+  leave as it is.
 
-- `CreateViewFileAction` creates the parent directory through the local filesystem
-  (`createDirectoriesIfMissing("${baseDir.path}/${parentDir}")`) and then looks it up under
-  `baseDir`, returning without an error when the lookup fails. Recommended as its own branch:
-  create the directory with `VfsUtil.createDirectoryIfMissing(baseDir, parentDir)`, show an
-  error where it returns silently, and add the test step 5 asked for, which that change makes
-  possible in the light fixture's `temp://` filesystem.
-- A target outside the project root still gives an absolute path. Recommended: leave it. The
-  only layouts that reach it are a plugin configured outside the project and a project opened
-  below the app root, and the action could not create the file in either. If it comes up, not
-  offering a create path at all for such a root is better than offering one that cannot work.
+## Plan for session #3
+
+Not implemented yet, apart from step 1's test.
+
+1. `RootLevelViewFileLineMarkerTest` (cake5): build the create popup from the marker of a missing
+   element in a root-level app, and assert each action's title and destination path.
+   - One create path: `Create element/box.php`, then `Create Custom View File`, both for
+     `templates/element/box.php`.
+   - Two create paths (a plugin's controller renders the view):
+     `Create plugins/Blog/templates/element/box.php`, `Create templates/element/box.php`, then
+     `Create Custom View File` on the plugin's path.
+2. Make `CreateViewFileAction` create the parent directory under the project directory, which is
+   step 5 of the first plan. `createDirectoriesIfMissing` in `Files.kt` takes the project
+   directory and the relative path, calls `VfsUtil.createDirectoryIfMissing(baseDir, parentDir)`
+   and returns the directory, or null when it cannot be created. The action is its only caller.
+   That replaces both the local-filesystem path string and the `findFileByRelativePath` lookup
+   that returned without an error, so a directory that cannot be created always shows
+   "Failed to create directories".
+3. Test in the same class that performing the non-editable actions of the two-path case creates
+   `plugins/Blog/templates/element/box.php` and `templates/element/box.php`.
+
+   Risk: loading the view file template in tests logged a "Duplicate bundled template" error in
+   session #1. If that fails the test, steps 2 and 3 leave this branch, and step 5 of the first
+   plan stays open, listed under "Open questions" with what blocked it. It is then verified in a
+   later session by one of:
+   - a test, once the PHP plugin is on the test classpath only once, or with the template text
+     passed to the action so the test does not load the bundled template;
+   - by hand, in a CakePHP 5 project opened at the app root: choose each create action on a
+     missing `$this->element()` in a view a plugin's controller renders, and check that the
+     file appears at the path the action names.
+
+No assumption tests: these steps are about the plugin's own labels and file creation.
 
 ## Implementation Progress
+
+The path fix is complete and merged (#342). What remains is testing that `CreateViewFileAction`
+creates the file, step 5 of the plan.
 
 ### Session #1
 
@@ -174,3 +201,10 @@ After the branch merged (#342), reviewed this log against `main`.
   gets a new `Bare` plugin with no `View` directory.
 - Answered the open question on action labels, and recorded the two remaining items as
   follow-ups with recommendations.
+
+### Session #3
+
+- Step 1 is done: `RootLevelViewFileLineMarkerTest` (cake5) asserts the title and path of each
+  create action for the one-path and two-path cases, and passes.
+- Steps 2 and 3 are not started. `CreateViewFileAction` and `createDirectoriesIfMissing` are
+  unchanged.
