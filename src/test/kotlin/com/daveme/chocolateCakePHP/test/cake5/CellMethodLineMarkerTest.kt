@@ -122,6 +122,27 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         )
     }
 
+    fun `test setTemplatePath alone in a cell action marks the action's template under it`() {
+        template("Gadgets/compact")
+        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        <?php
+        namespace App\View\Cell;
+
+        use Cake\View\Cell;
+
+        class InventoryCell extends Cell
+        {
+            public function compact(): void {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        }
+        """.trimIndent())
+        assertEquals(
+            setOf("templates/cell/Inventory/compact.php", "templates/Gadgets/compact.php"),
+            targetPaths(method("compact").nameIdentifier!!)
+        )
+    }
+
     fun `test missing cell template offers to create it under the cell directory`() {
         myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
         <?php

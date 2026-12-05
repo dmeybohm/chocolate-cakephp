@@ -252,6 +252,26 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
     }
 
+    fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
+        lampCell("""
+            public function pathConditional(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                if (${'$'}this->request->getQuery('moved')) {
+                    ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                }
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("Gadgets/path_conditional")
+        template("cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
+        assertEquals(
+            listOf("templates/Gadgets/moved_cell.php", "templates/Gadgets/path_conditional.php"),
+            targets(marker)
+        )
+    }
+
     fun `test setTemplate in another method is not attributed to the action`() {
         lampCell("""
             public function initialize(): void

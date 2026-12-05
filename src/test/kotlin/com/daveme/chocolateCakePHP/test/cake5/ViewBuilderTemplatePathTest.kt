@@ -27,10 +27,11 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     private fun methodName(file: PsiFile, name: String): PsiElement =
         PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
 
-    // The leaf of the `$this` that the call to [name] in [file] starts with
-    private fun thisOfCall(file: PsiFile, name: String): PsiElement {
+    // The leaf of the `$this` that the call to [name] in [file] starts with, or of the one whose
+    // argument is [literal]
+    private fun thisOfCall(file: PsiFile, name: String, literal: String? = null): PsiElement {
         var receiver: PsiElement? = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java)
-            .first { it.name == name }
+            .first { it.name == name && (literal == null || it.parameterList?.text == "'$literal'") }
         while (receiver is MethodReference) {
             receiver = receiver.classReference
         }
@@ -130,7 +131,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplatePath in another action does not apply`() {
-        controller("Widgets", members = """
+        val controller = controller("Widgets", members = """
             public function index() {
                 ${'$'}this->viewBuilder()->setTemplate('viewAll');
             }
@@ -143,5 +144,65 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
 
         assertEmpty(navigation.related(moved))
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
+    }
+
+    fun `test setTemplatePath in another action does not apply to a render call`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->render('viewAll');
+            }
+            public function other() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """.trimIndent())
+        val moved = template("Gadgets/view_all")
+        val unmoved = template("Widgets/view_all")
+
+        assertEmpty(navigation.related(moved))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
+    }
+
+    fun `test the action's default template under the path is kept beside a setTemplate in a branch`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                if (${'$'}this->request->is('ajax')) {
+                    ${'$'}this->viewBuilder()->setTemplate('viewAll');
+                }
+            }
+        """.trimIndent())
+        val chosen = template("Gadgets/view_all")
+        val default = template("Gadgets/index")
+
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(chosen))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(default))
+        assertEquals(
+            setOf("Gadgets/view_all.php", "Gadgets/index.php"),
+            markedTemplates(methodName(controller, "index"))
+        )
+        assertEquals(setOf("Gadgets/view_all.php"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(setOf("Gadgets/view_all.php"), declarations(controller, "viewAll"))
+    }
+
+    fun `test a chained setTemplatePath applies to the action's other templates`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('viewAll');
+                if (${'$'}this->request->is('ajax')) {
+                    ${'$'}this->viewBuilder()->setTemplate('edit');
+                }
+            }
+        """.trimIndent())
+        val moved = template("Gadgets/edit")
+        val unmoved = template("Widgets/edit")
+
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
+        assertEmpty(navigation.related(unmoved))
+        assertEquals(setOf("Gadgets/edit.php"), markedTemplates(thisOfCall(controller, "setTemplate", "edit")))
+        assertEquals(setOf("Gadgets/edit.php"), declarations(controller, "edit"))
     }
 }
