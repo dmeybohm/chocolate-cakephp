@@ -223,6 +223,56 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         assertEquals(listOf("src/Template/Gadgets/moved_cell.ctp"), targets(marker))
     }
 
+    fun `test setTemplatePath alone in an action moves the action's template`() {
+        lampCell("""
+            public function pathOnly(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/path_only")
+        template("Cell/Lamp/path_only")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathOnly');"))
+        assertEquals(
+            listOf("src/Template/Gadgets/path_only.ctp", "src/Template/Cell/Lamp/path_only.ctp"),
+            targets(marker)
+        )
+    }
+
+    fun `test setTemplatePath after setTemplate in an action applies to it`() {
+        lampCell("""
+            public function moved(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("Cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        assertEquals(listOf("src/Template/Gadgets/moved_cell.ctp"), targets(marker))
+    }
+
+    fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
+        lampCell("""
+            public function pathConditional(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                if (${'$'}this->request->getQuery('moved')) {
+                    ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+                }
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("Gadgets/path_conditional")
+        template("Cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
+        assertEquals(
+            listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Gadgets/path_conditional.ctp"),
+            targets(marker)
+        )
+    }
+
     fun `test setTemplate in another method is not attributed to the action`() {
         lampCell("""
             public function initialize(): void
