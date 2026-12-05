@@ -31,6 +31,11 @@ class ActionsController extends AppController
         return parent::viewBuilder();
     }
 
+    public function _viewPath()
+    {
+        return parent::_viewPath();
+    }
+
     public function index()
     {
     }

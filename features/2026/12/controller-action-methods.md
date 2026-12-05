@@ -51,20 +51,27 @@ not a method of the framework's `Controller`, whether or not the subclass overri
   them.
 - A protected method is not an action: `testProtectedMethodIsNotAnAction`, and
   `RouteTargetTest::testProtectedMethodIsNotAnAction` on 2.
+- The names are not only the public ones. A protected method of `Controller` that the subclass
+  overrides as public is still refused, `chooseViewClass` on 4 and 5 and `_viewPath` on 3:
+  `testPublicOverrideOfProtectedFrameworkMethodIsNotAnAction`. `Controller` has no private
+  methods on any version.
 - A public method of the app's own base controller is an action:
   `RouteTargetTest::testInheritedActionDispatches`. Only the framework's class counts, not
   `AppController`.
-- The names, for each version: `testFrameworkControllerPublicMethodNames`. A pin move that
-  changes a list fails it.
+- The names, for each version: `testFrameworkControllerPublicMethodNames` and
+  `testFrameworkControllerNonPublicMethodNames`. A pin move that changes a list fails one of
+  them.
 
-| Version | Public names | Only on this version |
-|---|---|---|
-| 5 | 44 | None |
-| 4 | 51 | `fetchModel` |
-| 3 | 49 | `eventManager`, `modelType`, `tableLocator`, `viewOptions` |
-| 2 | 37 | 15, among them `flash`, `header`, `validate`, `toString` and `constructClasses` |
+| Version | Public names | Only on this version | Names that are not public |
+|---|---|---|---|
+| 5 | 44 | None | `_templatePath`, `chooseViewClass` |
+| 4 | 51 | `fetchModel` | Those two and `_setModelClass` |
+| 3 | 49 | `eventManager`, `modelType`, `tableLocator`, `viewOptions` | 7, all starting with `_` |
+| 2 | 37 | 15, among them `flash`, `header`, `validate`, `toString` and `constructClasses` | 13, all starting with `_` |
 
-3, 4 and 5 together have 56 names. Where they differ it is old framework API that a later
+3, 4 and 5 together have 56 public names and 9 that are not public. On 2 the `_` rule below
+already refuses every one that is not public:
+`testFrameworkControllerNonPublicMethodNamesStartWithAnUnderscore`. Where they differ it is old framework API that a later
 version dropped: `setAction`, `loadModel`, `requestAction`, `__set` and the like.
 
 CakePHP 2 refuses two more kinds of public method, both already pinned in `RouteTargetTest`:
@@ -100,15 +107,26 @@ methods the plugin treats as actions is therefore the plugin's choice, not the f
 
 1. One function in one place that says whether a method name can be an action, used by both
    indexes and by the PSI side. It holds the names pinned by
-   `testFrameworkControllerPublicMethodNames`, compared without case as now.
-2. `ControllerMethodLineMarker` and `ToggleBetweenControllerAndViewAction` give a method that
-   is not an action no default template, as the index does.
-3. `actionNamesFromControllerMethod` adds the default name under a path only for an action.
-4. Cell completion keeps its own rule, see the open questions.
-5. Bump both index versions.
-6. Kotlin tests, cake5 first, then cake4, cake3 and cake2: a public framework hook gets no
+   `testFrameworkControllerPublicMethodNames` and
+   `testFrameworkControllerNonPublicMethodNames`, compared without case as now.
+2. `actionNamesFromControllerMethod` returns `ActionNames?`. For an action it is as now. For a
+   method that is not an action it is built from the templates the method names, the way the
+   marker on a single `render()` or `setTemplate()` call already builds one
+   (`actionNamesFromTemplateNames`): the first named template takes the `defaultActionName`
+   slot and the rest are the others. It is `null` when the method names none.
+   `ActionNames` and `AllViewPaths` do not change.
+3. `ControllerMethodLineMarker` and `ToggleBetweenControllerAndViewAction` do nothing on
+   `null`. For a method that is not an action they pass `convertDefaultCase = false`, and the
+   marker `useAltLabel = true`, as the per-call markers do, since the name in the default
+   slot is a template name rather than a method name.
+4. `actionNamesFromControllerMethod` adds the default name under a path only for an action.
+5. Cell completion keeps its own rule, see the open questions.
+6. Bump both index versions.
+7. Kotlin tests, cake5 first, then cake4, cake3 and cake2: a public framework hook gets no
    default template in the index, the action marker or the toggle action, with or without a
-   `setTemplatePath()`, and a template it names is still found.
+   `setTemplatePath()`; a template it names is still found, by the marker and by the toggle;
+   a hook that names none has no marker and the toggle does nothing in it; and a public
+   override of `chooseViewClass` is treated as a hook.
 
 ## Open questions
 
@@ -118,8 +136,11 @@ Each has a recommendation, none decided yet.
   names explicitly.** Recommended: stay, with only the explicit ones, and no marker when the
   hook names none. CakePHP does render a template named in a hook, and the index already
   records a `render()` or `setTemplate()` wherever it is written, so this is the choice where
-  the marker, the toggle and the index agree. It is also the smaller change: the hook gets an
-  `ActionNames` without a default name, rather than a second code path.
+  the marker, the toggle and the index agree. It needs no new type: `defaultActionName` and
+  `AllViewPaths.defaultViewPath` already hold a named template rather than the method's own
+  for the marker on a single `render()` call, so they mean "the first one", which is what the
+  create-view action and the JSON and XML paths are worked out from. A hook that names
+  `early` then offers to create `early`, as the marker on that `render('early')` does now.
 - **Whether the list depends on the CakePHP version enough to need one per version.**
   Recommended: two lists, one for 2 and one for 3, 4 and 5 together. A single list for all
   four would deny a CakePHP 3 to 5 app plausible action names that only 2's `Controller` has,

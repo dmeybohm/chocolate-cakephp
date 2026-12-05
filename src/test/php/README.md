@@ -421,8 +421,11 @@ not an action, and a public method of the app's own base controller is.
 | A hook the controller overrides, `beforeRender`, is not an action: a request for it is refused rather than rendering `before_render` | `testOverriddenHookIsNotAnAction` | Same. 3, 4, 5: `MissingActionException`. 2: `PrivateActionException` |
 | An overridden method that `Controller` takes from a trait, `viewBuilder`, is not an action either | `testOverriddenTraitMethodIsNotAnAction` | 3, 4, 5 |
 | A protected method is not an action | `testProtectedMethodIsNotAnAction` | 3, 4, 5. 2 has it in `RouteTargetTest` |
+| A protected method of `Controller` that the subclass overrides as public is not an action: `chooseViewClass` on 4 and 5, `_viewPath` on 3 | `testPublicOverrideOfProtectedFrameworkMethodIsNotAnAction` | 3, 4, 5 |
 | A public method starting with `_` is an action, and renders the template of its name: `_hidden` renders `_hidden` | `testUnderscorePrefixedPublicMethodIsAnAction` | 3, 4, 5. 2 refuses it, see `RouteTargetTest` |
 | The public methods of the framework's `Controller`, traits included, which are the names a public controller method cannot be an action under | `testFrameworkControllerPublicMethodNames` | Same, with a list for each version |
+| The methods of the framework's `Controller` that are not public, which a public override cannot be an action under either | `testFrameworkControllerNonPublicMethodNames` | 3, 4, 5, with a list for each version |
+| Every method of `Controller` that is not public starts with `_`, so the `_` rule already refuses a public override | `testFrameworkControllerNonPublicMethodNamesStartWithAnUnderscore` | 2 |
 | A `setTemplate()` in `beforeRender()` replaces the action's template | `testSetTemplateInBeforeRenderReplacesActionTemplate` | 3, 4, 5 |
 | A `$this->view` assignment in `beforeRender()` replaces the action's view | `testViewAssignmentInBeforeRenderReplacesActionView` | 2 |
 | A `setTemplatePath('Gadgets')` in `beforeFilter()` moves the action's template: `index` renders `Gadgets/index`, never `Gadgets/before_filter` | `testSetTemplatePathInBeforeFilterMovesActionTemplate` | 3, 4, 5 |

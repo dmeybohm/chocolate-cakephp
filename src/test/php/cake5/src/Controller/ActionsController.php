@@ -33,6 +33,11 @@ class ActionsController extends AppController
         return parent::viewBuilder();
     }
 
+    public function chooseViewClass(): ?string
+    {
+        return parent::chooseViewClass();
+    }
+
     public function index(): void
     {
     }

@@ -37,6 +37,18 @@ class ControllerActionTest extends ControllerTestCase {
 		), $names);
 	}
 
+	public function testFrameworkControllerNonPublicMethodNamesStartWithAnUnderscore() {
+		$class = new ReflectionClass('Controller');
+		$nonPublic = 0;
+		foreach ($class->getMethods() as $method) {
+			if (!$method->isPublic()) {
+				$nonPublic++;
+				$this->assertStringStartsWith('_', $method->getName());
+			}
+		}
+		$this->assertGreaterThan(0, $nonPublic);
+	}
+
 	public function testViewAssignmentInBeforeRenderReplacesActionView() {
 		$this->assertSame('app:Actions/swapped', $this->renderedBy('/actions/index?swap=1'));
 	}

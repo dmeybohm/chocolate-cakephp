@@ -42,6 +42,12 @@ class ControllerActionTest extends TestCase
         $this->get('/actions/guarded');
     }
 
+    public function testPublicOverrideOfProtectedFrameworkMethodIsNotAnAction(): void
+    {
+        $this->expectException(MissingActionException::class);
+        $this->get('/actions-widened');
+    }
+
     public function testUnderscorePrefixedPublicMethodIsAnAction(): void
     {
         $this->get('/actions-hidden');
@@ -67,6 +73,21 @@ class ControllerActionTest extends TestCase
             'setAction', 'setEventManager', 'setModelType', 'setName', 'setPlugin', 'setRequest',
             'setResponse', 'setTableLocator', 'shutdownProcess', 'startupProcess', 'viewBuilder',
             'viewClasses',
+        ], $names);
+    }
+
+    public function testFrameworkControllerNonPublicMethodNames(): void
+    {
+        $names = [];
+        foreach ((new ReflectionClass(Controller::class))->getMethods() as $method) {
+            if (!$method->isPublic()) {
+                $names[] = $method->getName();
+            }
+        }
+        sort($names);
+
+        $this->assertSame([
+            '_setModelClass', '_templatePath', 'chooseViewClass',
         ], $names);
     }
 
