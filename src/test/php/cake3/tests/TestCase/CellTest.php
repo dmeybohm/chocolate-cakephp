@@ -195,6 +195,12 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/moved_cell');
     }
 
+    public function testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathConditional');
+        $this->assertResponseEquals('app:Gadgets/path_conditional');
+    }
+
     public function testThemedCellTemplateWinsOverAppCellTemplate()
     {
         $this->get('/widgets/themedcell');

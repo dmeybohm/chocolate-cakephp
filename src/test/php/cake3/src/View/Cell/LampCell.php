@@ -30,6 +30,14 @@ class LampCell extends Cell
         $this->viewBuilder()->setTemplatePath('Gadgets');
     }
 
+    public function pathConditional()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->request->getQuery('pick')) {
+            $this->viewBuilder()->setTemplate('moved_cell');
+        }
+    }
+
     public function themed()
     {
     }

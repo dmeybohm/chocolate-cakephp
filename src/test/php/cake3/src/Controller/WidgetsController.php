@@ -124,6 +124,14 @@ class WidgetsController extends AppController
         $this->render('viewAll');
     }
 
+    public function builderPathConditional()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->request->getQuery('pick')) {
+            $this->viewBuilder()->setTemplate('viewAll');
+        }
+    }
+
     public function cellrendercamel()
     {
     }

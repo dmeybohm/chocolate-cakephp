@@ -8,24 +8,37 @@ after it, and it does not index a path at all unless a `setTemplate()` follows i
 not work that way: it uses the path and template the builder holds when the method has finished,
 whichever call came first.
 
-Three orders are indexed wrongly:
+Four cases are indexed wrongly:
 
 | Calls in the action | Renders | Indexed as |
 |---|---|---|
 | `setTemplatePath('Gadgets')` alone | `Gadgets/<action>` | `<default dir>/<action>` |
 | `setTemplate('x')`, then `setTemplatePath('Gadgets')` | `Gadgets/x` | `<default dir>/x` |
 | `setTemplatePath('Gadgets')`, then `render('x')` in a controller | `Gadgets/x` | `<default dir>/x` |
+| `setTemplatePath('Gadgets')`, then `setTemplate('x')` in a branch | `Gadgets/x` or `Gadgets/<action>` | `Gadgets/x` only |
 
 `<default dir>` is `cell/Name/` in a cell and the controller's template directory in a
 controller. The indexer handles both the same way, so the gutter markers of both have the gaps.
 It came up in the review of #344 (the `cell()` call marker), whose plan lists it under "Known
 limits" (`features/2026/12/cell-line-marker.md`).
 
-The index is not the only place. The controller action marker and the marker on a
-`setTemplate()` call do not read the index: they read the method's PSI through
-`actionNamesFromControllerMethod` and `actionNamesBySetTemplateCall` in `CakeController.kt`,
-which walk the calls in source order the same way. Both sides need the fix. The `cell()` call
-marker reads the index, through `ViewFileIndexService.actionTemplateKeys`.
+The index is not the only place. The PSI side walks the calls in source order the same way,
+in four places:
+
+| Where | Used by |
+|---|---|
+| `actionNamesFromControllerMethod` in `CakeController.kt` | The controller and cell action markers |
+| `actionNamesBySetTemplateCall` in `CakeController.kt` | The marker on a `setTemplate()` call |
+| `actionNamesFromRenderCall` in `CakeController.kt` | The marker on a `render()` call. It does not look at the builder's path at all |
+| `handleRenderCall` and `getTemplatePathsPreceding` in `TemplateGotoDeclarationHandler.kt` | Go to declaration on a `render()` or `setTemplate()` name. The first ignores the path, the second takes only the closest path before the name |
+
+The `cell()` call marker reads the index, through `ViewFileIndexService.actionTemplateKeys`.
+
+The PSI collector also loses paths. `findViewBuilderCalls` skips a `setTemplatePath()` that is
+chained with a `setTemplate()` and folds it into that call's name, so in
+`setTemplatePath('A')->setTemplate('x'); setTemplate('y');` the path `A` is not there to apply
+to `y`. The indexer's collector returns each call of a chain separately and does not have this
+problem.
 
 ## What CakePHP does
 
@@ -43,7 +56,7 @@ So the path is whatever the last `setTemplatePath()` set, and the template is wh
 Already pinned: `testSetTemplatePathInCellActionMovesCellTemplate` (path, then template, in a
 cell) and `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored`.
 
-Assumption tests for this, on CakePHP 3, 4 and 5. All five passed as first written:
+Assumption tests for this, on CakePHP 3, 4 and 5. All seven passed as first written:
 
 | Test | Class | Pins |
 |---|---|---|
@@ -52,44 +65,56 @@ Assumption tests for this, on CakePHP 3, 4 and 5. All five passed as first writt
 | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | `TemplateResolutionTest` | `setTemplatePath('Gadgets')` alone in `Widgets::builderPathOnly` renders `Gadgets/builder_path_only` |
 | `testBuilderSetTemplatePathAfterSetTemplateStillApplies` | `TemplateResolutionTest` | `setTemplate('viewAll')`, then `setTemplatePath('Gadgets')`, renders `Gadgets/view_all` |
 | `testRenderNameAfterSetTemplatePathIsUnderThatPath` | `TemplateResolutionTest` | `setTemplatePath('Gadgets')`, then `render('viewAll')`, renders `Gadgets/view_all` |
+| `testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt` | `CellTest` | `setTemplatePath('Gadgets')`, then a `setTemplate()` in a branch not taken, in `Lamp::pathConditional` renders `Gadgets/path_conditional` |
+| `testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt` | `TemplateResolutionTest` | The same in `Widgets::builderPathConditional` renders `Gadgets/builder_path_conditional` |
 
 Each has a decoy template of the same name in the default directory, so a failure would name
 what rendered instead.
 
-They settle two things the first draft left open:
+They settle three things the first draft left open:
 
 - The default template under a custom path is the underscored action name, in a cell and in a
   controller.
 - A controller's `render('name')` resolves under the builder's path, so `indexRenderCalls` and
   the PSI side's `render()` handling have the same gap. It has the same cause and the same fix,
   so it is fixed here.
+- A `setTemplate()` in the action does not rule out the action's default name under the path:
+  when its branch is not taken, the default name renders there. So the default name under each
+  path is always a candidate, not only when the action names no template.
 
 ## Plan
 
 1. Write the assumption tests above. Done.
-2. Kotlin tests first, in cake5, for each order in a cell and a controller: the index keys, the
+2. Kotlin tests first, in cake5, for each case in a cell and a controller: the index keys, the
    cell action and controller action markers, the `setTemplate()` and `render()` call markers,
-   and the `cell()` call marker.
+   go to declaration on both names, and the `cell()` call marker.
 3. Work out per method the paths and templates the builder can end with, instead of applying
    each path only to the templates after it:
-   - The paths are the values of every `setTemplatePath()` in the method. With none, keys stay
-     relative to the default directory, as now.
+   - The paths are the values of every `setTemplatePath()` in the method, chained or not. With
+     none, everything stays relative to the default directory, as now.
    - The templates are the values of every `setTemplate()` and, in a controller, every
-     `render('name')`. With none, and at least one path, the template is the underscored
-     action name, so a path alone gets an entry.
-   - A name with a `Plugin.` prefix or a leading `/` keeps its present handling. Whether the
+     `render('name')`, and the underscored action name. The action name is always one of them,
+     because the index cannot tell whether a call that names a template is in a branch.
+   - Combine every path with every template.
+   - A name with a slash or a `Plugin.` prefix keeps its present handling. Whether the
      builder's path applies to those is not pinned, so they are left alone.
-   - Combine every path with every template. Neither side knows which call is conditional, so
-     it lists every combination, as the cell marker already lists both the chosen and the
-     default template.
-4. Apply that in both places:
-   - `ViewFileDataIndexer`: `indexViewBuilderCalls` and `indexRenderCalls`. The path-alone
-     entry is a `VIEW_BUILDER` entry at the `setTemplatePath()` call, with its
-     `containingMethod`, so `actionTemplateKeys` returns it for a cell action.
-   - `CakeController.kt`: `actionNamesBySetTemplateCall` and `actionNamesFromControllerMethod`,
-     which the controller markers and go to declaration use.
-5. Bump the index version, now 31.
-6. Port the tests to cake4 and cake3.
+   - The action name under a path is added only for a method that renders by default: a public
+     method that is not one of the framework's own, the test `indexImplicitRender` already
+     applies. A path set in `initialize()` gets no entry of its own.
+4. Apply that in the indexer, `ViewFileDataIndexer`:
+   - `indexViewBuilderCalls` and `indexRenderCalls`.
+   - The action name under a path is a `VIEW_BUILDER` entry at the `setTemplatePath()` call,
+     with its `containingMethod`, so `actionTemplateKeys` returns it for a cell action.
+5. Apply it on the PSI side:
+   - `findViewBuilderCalls` returns the `setTemplatePath()` of a chain as a call of its own and
+     stops folding it into the `setTemplate()`, as the indexer's collector does.
+   - `actionNamesBySetTemplateCall` and `actionNamesFromControllerMethod` combine as in step 3.
+   - `actionNamesFromRenderCall` applies the paths of the method the call is in.
+   - `TemplateGotoDeclarationHandler`: `handleRenderCall` applies the method's paths, and
+     `getTemplatePathsPreceding` gives way to every path in the method. A name in a chain
+     resolves by the same rule as any other, so the chain-specific branches go.
+6. Bump the index version, now 31.
+7. Port the tests to cake4 and cake3.
 
 ## Open questions
 
@@ -117,3 +142,20 @@ They settle two things the first draft left open:
 - Wrote the five assumption tests on CakePHP 3, 4 and 5, with their catalogue rows. All passed
   as first written, and `CellTest` and `TemplateResolutionTest` pass on the three versions
   (55 tests each).
+
+### Session #2
+
+Review comments on the plan, before any plugin code:
+
+- The plan named two of the PSI functions. The `render()` call marker
+  (`actionNamesFromRenderCall`) and go to declaration (`TemplateGotoDeclarationHandler`) have
+  the same logic and are now listed.
+- `findViewBuilderCalls` folds a chained `setTemplatePath()` into its `setTemplate()`, which
+  loses the path for the method's other templates. The collector changes too.
+- A `setTemplate()` in a branch leaves the action's default name under the path as a possible
+  template. Two more assumption tests pin it, on CakePHP 3, 4 and 5, and both passed as first
+  written (`CellTest` and `TemplateResolutionTest`: 57 tests each). The default name under each
+  path is now always listed.
+
+The cake5 Kotlin tests for step 2 are written but not committed: they predate these comments
+and need the default name under the path added to what they expect.
