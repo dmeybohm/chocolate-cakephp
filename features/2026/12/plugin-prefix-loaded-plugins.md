@@ -36,6 +36,17 @@ To pin before the plan settles, on every version where it applies:
 
 Each needs a decoy template or element at the plugin reading, so a failure names what rendered.
 
+Two related gaps, found in #345:
+
+- A `Plugin.name` `setTemplate()` after `setTemplatePath('Gadgets')` renders the plugin's
+  `Gadgets/name` (pinned by `testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin`
+  on CakePHP 3, 4 and 5). The plugin leaves such a name alone and does not apply the path.
+  `View::_getTemplateFileName()` also skips the path for a plugin name with a slash when the
+  path equals the controller's name.
+- Go to declaration resolves a plugin name with no slash, such as `TestPlugin.viewAll`, from
+  the plugin's templates root (`allViewPathsFromPluginTemplate` uses an empty controller path).
+  CakePHP looks under the controller's directory in the plugin.
+
 ## Plan
 
 1. Write the assumption tests above.

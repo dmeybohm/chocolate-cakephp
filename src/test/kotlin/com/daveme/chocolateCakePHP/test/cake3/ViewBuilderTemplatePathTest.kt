@@ -46,6 +46,14 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
             .toSet()
     }
 
+    private fun pluginDeclarations(file: PsiFile, literal: String): Set<String> {
+        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
+        return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
+            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
+            .toSet()
+    }
+
     fun `test setTemplatePath alone moves the action's default template`() {
         val controller = controller(
             "Widgets",
@@ -72,10 +80,19 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         val unmoved = template("Widgets/view_all")
 
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
-        assertEmpty(navigation.related(unmoved))
-        assertEquals(setOf("Gadgets/view_all.ctp"), markedTemplates(methodName(controller, "index")))
-        assertEquals(setOf("Gadgets/view_all.ctp"), markedTemplates(thisOfCall(controller, "setTemplate")))
-        assertEquals(setOf("Gadgets/view_all.ctp"), declarations(controller, "viewAll"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            markedTemplates(methodName(controller, "index"))
+        )
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            markedTemplates(thisOfCall(controller, "setTemplate"))
+        )
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            declarations(controller, "viewAll")
+        )
     }
 
     fun `test setTemplatePath applies to a render call`() {
@@ -89,10 +106,19 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         val unmoved = template("Widgets/view_all")
 
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
-        assertEmpty(navigation.related(unmoved))
-        assertEquals(setOf("Gadgets/view_all.ctp"), markedTemplates(methodName(controller, "index")))
-        assertEquals(setOf("Gadgets/view_all.ctp"), markedTemplates(thisOfCall(controller, "render")))
-        assertEquals(setOf("Gadgets/view_all.ctp"), declarations(controller, "viewAll"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            markedTemplates(methodName(controller, "index"))
+        )
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            markedTemplates(thisOfCall(controller, "render"))
+        )
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            declarations(controller, "viewAll")
+        )
     }
 
     fun `test setTemplatePath applies to a render name with a slash`() {
@@ -106,9 +132,15 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         val unmoved = template("Widgets/Sub/view_all")
 
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
-        assertEmpty(navigation.related(unmoved))
-        assertEquals(setOf("Gadgets/Sub/view_all.ctp"), markedTemplates(thisOfCall(controller, "render")))
-        assertEquals(setOf("Gadgets/Sub/view_all.ctp"), declarations(controller, "Sub/view_all"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/Sub/view_all.ctp", "Widgets/Sub/view_all.ctp"),
+            markedTemplates(thisOfCall(controller, "render"))
+        )
+        assertEquals(
+            setOf("Gadgets/Sub/view_all.ctp", "Widgets/Sub/view_all.ctp"),
+            declarations(controller, "Sub/view_all")
+        )
     }
 
     fun `test setTemplatePath applies to a render name with a dot that is not a plugin prefix`() {
@@ -122,9 +154,15 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         val unmoved = template("Widgets/page.mobile")
 
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
-        assertEmpty(navigation.related(unmoved))
-        assertEquals(setOf("Gadgets/page.mobile.ctp"), markedTemplates(thisOfCall(controller, "render")))
-        assertEquals(setOf("Gadgets/page.mobile.ctp"), declarations(controller, "page.mobile"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/page.mobile.ctp", "Widgets/page.mobile.ctp"),
+            markedTemplates(thisOfCall(controller, "render"))
+        )
+        assertEquals(
+            setOf("Gadgets/page.mobile.ctp", "Widgets/page.mobile.ctp"),
+            declarations(controller, "page.mobile")
+        )
     }
 
     fun `test a setTemplate name with a slash and no path is under the controller's directory`() {
@@ -139,8 +177,52 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(nested))
         assertEmpty(navigation.related(fromRoot))
         assertEquals(setOf("Widgets/Sub/view_all.ctp"), markedTemplates(methodName(controller, "index")))
-        assertEquals(setOf("Widgets/Sub/view_all.ctp"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(
+            setOf("Widgets/Sub/view_all.ctp"),
+            markedTemplates(thisOfCall(controller, "setTemplate"))
+        )
         assertEquals(setOf("Widgets/Sub/view_all.ctp"), declarations(controller, "Sub/view_all"))
+    }
+
+    fun `test a setTemplatePath in a branch keeps the template in the controller's directory`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                if (${'$'}this->request->is('ajax')) {
+                    ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                }
+                ${'$'}this->viewBuilder()->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        val moved = template("Gadgets/view_all")
+        val unmoved = template("Widgets/view_all")
+
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            markedTemplates(thisOfCall(controller, "setTemplate"))
+        )
+        assertEquals(
+            setOf("Gadgets/view_all.ctp", "Widgets/view_all.ctp"),
+            declarations(controller, "viewAll")
+        )
+    }
+
+    fun `test setTemplatePath leaves a setTemplate name with a plugin prefix alone`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplate('TestPlugin.TestController/index');
+            }
+        """.trimIndent())
+        template("TestController/index", directory = "cake3/vendor/test/test_plugin/src/Template")
+        val underPath = template("Gadgets/TestPlugin.TestController/index")
+
+        assertEmpty(navigation.related(underPath))
+        assertEquals(
+            setOf("vendor/test/test_plugin/src/Template/TestController/index.ctp"),
+            pluginDeclarations(controller, "TestPlugin.TestController/index")
+        )
     }
 
     fun `test every setTemplatePath in an action is combined with every template`() {
@@ -236,8 +318,11 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         val unmoved = template("Widgets/edit")
 
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(moved))
-        assertEmpty(navigation.related(unmoved))
-        assertEquals(setOf("Gadgets/edit.ctp"), markedTemplates(thisOfCall(controller, "setTemplate", "edit")))
-        assertEquals(setOf("Gadgets/edit.ctp"), declarations(controller, "edit"))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(
+            setOf("Gadgets/edit.ctp", "Widgets/edit.ctp"),
+            markedTemplates(thisOfCall(controller, "setTemplate", "edit"))
+        )
+        assertEquals(setOf("Gadgets/edit.ctp", "Widgets/edit.ctp"), declarations(controller, "edit"))
     }
 }

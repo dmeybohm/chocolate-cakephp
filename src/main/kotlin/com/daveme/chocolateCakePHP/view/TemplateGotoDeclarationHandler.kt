@@ -106,7 +106,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        val viewNames = renderNamesUnderPaths(
+        val viewNames = templateNamesUnderPaths(
             renderedTemplateName(stringLiteral.contents),
             templatePathsOfContainingMethod(method)
         )
@@ -216,15 +216,10 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        // Every path the method's view builder can be given applies to the name:
-        val viewContents = renderedTemplateName(stringLiteral.contents)
-        val templatePaths = templatePathsOfContainingMethod(methodRef)
-        val viewNames = if (templatePaths.isNotEmpty()) {
-            // Prepend "/" to make it absolute so the controller path is not prepended
-            templatePaths.map { "/" + joinViewPath(it, viewContents) }
-        } else {
-            listOf(viewContents)
-        }
+        val viewNames = templateNamesUnderPaths(
+            renderedTemplateName(stringLiteral.contents),
+            templatePathsOfContainingMethod(methodRef)
+        )
 
         return navigateToViews(psiElement, settings, viewNames)
     }

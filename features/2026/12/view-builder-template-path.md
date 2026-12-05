@@ -137,6 +137,9 @@ They settle three things the first draft left open:
 - The default template in the default directory stays listed for an action that sets a path
   (the `METHOD` entry, and the default `actionTemplateKeys` appends). It renders when the
   `setTemplatePath()` is conditional, which the index cannot tell.
+- For the same reason, every template an action names stays listed in the default directory
+  beside its entries under each path (session #5). This lists a template that never renders
+  when the path is unconditional, which is preferred over missing one that does.
 
 ## Implementation Progress
 
@@ -228,3 +231,30 @@ The cake5, core, cake4, cake3 and cake2 tests pass.
   `render('page.mobile')` after a path is under the path on both sides. Neither matches CakePHP
   exactly: `View::pluginSplit()` takes the prefix as a plugin only when `Plugin::isLoaded()`.
   That is planned in `features/2026/12/plugin-prefix-loaded-plugins.md`.
+
+### Session #5
+
+Two review comments on #345, both addressed:
+
+- A `setTemplate()` name with a plugin prefix was combined with the paths, giving a key like
+  `Gadgets/TestPlugin.TestController/index` that names nothing. It now takes no path, as the
+  plan said and as `render()` already did. The assumption test
+  `testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin` shows CakePHP
+  renders it under the path inside the plugin, which is left for
+  `features/2026/12/plugin-prefix-loaded-plugins.md`.
+- A path set in a branch dropped the template in the default directory.
+  `testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory` pins that
+  it renders there. Every `setTemplate()` and `render()` name now stays listed in the default
+  directory too, after its entries under each path (see Decisions).
+
+Both rules are in `templateNamesUnderPaths` in `CakeController.kt`, which the indexer, the
+markers and go to declaration share. The assumption suite passes on CakePHP 3, 4 and 5.
+
+`actionTemplateKeys` used to rely on the index's map order within a group, which is not stable,
+and a `setTemplate()` now gives two keys in one group. Within each group a key under a path now
+comes ahead of one in the class's own directory, taken from the action's default key, and ties
+go alphabetically.
+
+Tests: the expectations that said the default-directory template was not related now say it
+is, in cake5, cake4 and cake3. Two new tests per version cover a path in a branch and a plugin
+name under a path.

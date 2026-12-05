@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
+import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
@@ -836,12 +837,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         // came first, so every path in the method applies to every template in it:
         for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
             val paths = templatePaths[call.containingMethodStartOffset].orEmpty()
-            for (name in call.parameterValues.map { renderedTemplateName(it) }) {
-                if (paths.isEmpty()) {
-                    add(call, name)
-                } else {
-                    paths.forEach { add(call, "/" + joinViewPath(it, name)) }
-                }
+            for (name in call.parameterValues) {
+                templateNamesUnderPaths(renderedTemplateName(name), paths).forEach { add(call, it) }
             }
         }
 
@@ -937,11 +934,10 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 if (name.isEmpty()) {
                     continue
                 }
-                // An absolute name or one with a plugin prefix is left as it is:
-                val contents = if (paths.isEmpty() || plugin != null || name.startsWith('/'))
+                val contents = if (plugin != null)
                     listOf(RenderPath(name))
                 else
-                    paths.map { RenderPath("/" + joinViewPath(it, name)) }
+                    templateNamesUnderPaths(name, paths).map { RenderPath(it) }
                 for (content in contents) {
                     addViewReference(result, fullExplicitViewPath(viewPathPrefix, content), ViewReferenceData(
                         methodName = methodCall.methodName,

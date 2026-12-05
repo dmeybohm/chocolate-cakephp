@@ -319,14 +319,15 @@ fun templatePathsOfContainingMethod(element: PsiElement): List<String> {
 }
 
 /**
- * The templates a render() name can name when the view builder can have any of [paths]. An
- * absolute name or one with a plugin prefix is kept as it is.
+ * The templates a template name can name when the view builder can have any of [paths], or
+ * none of them: the name under each path, then the name itself. An absolute name or one with a
+ * plugin prefix is kept as it is.
  */
-fun renderNamesUnderPaths(name: String, paths: List<String>): List<String> =
+fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
     if (paths.isEmpty() || name.startsWith('/') || hasPluginPrefix(name))
         listOf(name)
     else
-        paths.map { "/" + joinViewPath(it, name) }
+        paths.map { "/" + joinViewPath(it, name) } + name
 
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
@@ -343,15 +344,12 @@ fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>): Li
  * setTemplate() call that produced them, so a caller can look up one specific call.
  *
  * The builder renders the last path and template it was given, whichever came first, so every
- * path in the calls is combined with every template name. The "/" prefix makes the path
- * absolute (see ActionName.isAbsolute).
+ * path in the calls is combined with every template name (see templateNamesUnderPaths).
  */
 fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>): List<ViewBuilderCallActionNames> {
     val paths = templatePathsOf(viewBuilderCalls)
     return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
-        val viewNames = call.parameterValues.flatMap { name ->
-            if (paths.isEmpty()) listOf(name) else paths.map { "/" + joinViewPath(it, name) }
-        }
+        val viewNames = call.parameterValues.flatMap { templateNamesUnderPaths(it, paths) }
         ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
     }
 }
@@ -384,7 +382,7 @@ fun actionNamesFromControllerMethod(method: Method): ActionNames {
             return@flatMap emptyList()
         }
         templateNamesFromExpression(it.parameterList?.getParameter(0))
-            .flatMap { name -> renderNamesUnderPaths(renderedTemplateName(name), templatePaths) }
+            .flatMap { name -> templateNamesUnderPaths(renderedTemplateName(name), templatePaths) }
             .map { name -> actionNameFromPath(name) }
     }
 
@@ -435,7 +433,7 @@ fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
     val templateNames = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
     val templatePaths = templatePathsOfContainingMethod(methodReference)
     return actionNamesFromTemplateNames(
-        templateNames.flatMap { renderNamesUnderPaths(renderedTemplateName(it), templatePaths) }
+        templateNames.flatMap { templateNamesUnderPaths(renderedTemplateName(it), templatePaths) }
     )
 }
 

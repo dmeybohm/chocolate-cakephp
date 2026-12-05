@@ -185,7 +185,10 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("cell/Lamp/chosen")
         template("cell/Lamp/chooses")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
-        assertEquals(listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"), targets(marker))
+        assertEquals(
+            listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"),
+            targets(marker)
+        )
     }
 
     fun `test a missing setTemplate template is offered ahead of the default template`() {
@@ -208,7 +211,7 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(listOf("templates/cell/Lamp/explicit.php"), targets(marker))
     }
 
-    fun `test setTemplatePath in an action moves the template out of the cell's directory`() {
+    fun `test setTemplatePath in an action adds the template under it to the cell's own`() {
         lampCell("""
             public function moved(): void
             {
@@ -219,7 +222,10 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("Gadgets/moved_cell")
         template("cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
-        assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
+        assertEquals(
+            listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
+            targets(marker)
+        )
     }
 
     fun `test setTemplatePath alone in an action moves the action's template`() {
@@ -249,7 +255,10 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("Gadgets/moved_cell")
         template("cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
-        assertEquals(listOf("templates/Gadgets/moved_cell.php"), targets(marker))
+        assertEquals(
+            listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
+            targets(marker)
+        )
     }
 
     fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
@@ -267,7 +276,11 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         template("cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
         assertEquals(
-            listOf("templates/Gadgets/moved_cell.php", "templates/Gadgets/path_conditional.php"),
+            listOf(
+                "templates/Gadgets/moved_cell.php",
+                "templates/cell/Lamp/moved_cell.php",
+                "templates/Gadgets/path_conditional.php",
+            ),
             targets(marker)
         )
     }

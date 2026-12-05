@@ -186,7 +186,10 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Cell/Lamp/chosen")
         template("Cell/Lamp/chooses")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
-        assertEquals(listOf("src/Template/Cell/Lamp/chosen.ctp", "src/Template/Cell/Lamp/chooses.ctp"), targets(marker))
+        assertEquals(
+            listOf("src/Template/Cell/Lamp/chosen.ctp", "src/Template/Cell/Lamp/chooses.ctp"),
+            targets(marker)
+        )
     }
 
     fun `test a missing setTemplate template is offered ahead of the default template`() {
@@ -209,7 +212,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         assertEquals(listOf("src/Template/Cell/Lamp/explicit.ctp"), targets(marker))
     }
 
-    fun `test setTemplatePath in an action moves the template out of the cell's directory`() {
+    fun `test setTemplatePath in an action adds the template under it to the cell's own`() {
         lampCell("""
             public function moved(): void
             {
@@ -220,7 +223,10 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Gadgets/moved_cell")
         template("Cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
-        assertEquals(listOf("src/Template/Gadgets/moved_cell.ctp"), targets(marker))
+        assertEquals(
+            listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Cell/Lamp/moved_cell.ctp"),
+            targets(marker)
+        )
     }
 
     fun `test setTemplatePath alone in an action moves the action's template`() {
@@ -250,7 +256,10 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Gadgets/moved_cell")
         template("Cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
-        assertEquals(listOf("src/Template/Gadgets/moved_cell.ctp"), targets(marker))
+        assertEquals(
+            listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Cell/Lamp/moved_cell.ctp"),
+            targets(marker)
+        )
     }
 
     fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
@@ -268,7 +277,11 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Cell/Lamp/moved_cell")
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
         assertEquals(
-            listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Gadgets/path_conditional.ctp"),
+            listOf(
+                "src/Template/Gadgets/moved_cell.ctp",
+                "src/Template/Cell/Lamp/moved_cell.ctp",
+                "src/Template/Gadgets/path_conditional.ctp",
+            ),
             targets(marker)
         )
     }
