@@ -179,6 +179,14 @@ same order, as one under `cell/Name/`.
   action calls, is not attributed to the action, so the marker shows the default template.
 - A `setTemplatePath()` with no `setTemplate()` after it is not indexed, so the marker shows
   the default template under `cell/Name/`.
+- A `setTemplatePath()` after the `setTemplate()` is not applied to it, so the marker shows the
+  template under `cell/Name/`. `Cell::render()` uses the path the builder has when it renders,
+  whichever call came first.
+
+These two come from `indexViewBuilderCalls`, which applies a path only to the `setTemplate()`
+calls after it in the source, rather than working out what the builder holds at the end. The
+indexer does the same for controllers, so their markers have the same gaps. The fix is planned
+in `features/2026/12/view-builder-template-path.md`, on its own branch.
 
 Assumption tests for this (CakePHP 3, 4, 5):
 
