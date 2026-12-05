@@ -7,13 +7,18 @@ places, with two different lists of the framework's own methods:
 
 | Where | Used by | List |
 |---|---|---|
-| `cakeSkipRenderingMethods` in `ViewFileDataIndexer.kt` | The view file index: a method's default template (`indexImplicitRender`) and its default name under a `setTemplatePath()` | 17 names |
+| `cakeSkipRenderingMethods` in `ViewFileDataIndexer.kt` | The view file index, for controllers and cells: a method's default template (`indexImplicitRender`) and its default name under a `setTemplatePath()` | 17 names |
 | `isCustomizableViewMethodAST` in `ViewVariableASTDataIndexer.kt` | The view variable index | The same 17, copied |
-| `cakeSkipRenderingMethods` and `Method.isCustomizableViewMethod()` in `Classes.kt` | Cell completion | 22 names |
+| `cakeSkipRenderingMethods` and `Method.isCustomizableViewMethod()` in `Classes.kt` | Cell action completion, over the cell's own and inherited methods | 22 names |
 
 The 17 have `implementedEvents` and `constructClasses`, which `Classes.kt` lacks. `Classes.kt`
 has `beforeRedirect`, `afterRender`, `__construct`, `components`, `setPlugin`, `getPlugin` and
 `enableAutoRender`, which the 17 lack.
+
+Both lists are short of the framework's. Across the four versions `Controller` has 71 public
+method names, and the 17 cover none of the other 54: `set`, `log`, `referer`, `viewBuilder`,
+`getRequest` and so on. `afterRender` in `Classes.kt` is not a `Controller` method on any
+version.
 
 The PSI side checks neither list. `ControllerMethodLineMarker` marks every public method, and
 `actionNamesFromControllerMethod` gives each its default template, so a public `beforeRender()`
@@ -26,34 +31,110 @@ It came up in the review of #345 (`features/2026/12/view-builder-template-path.m
 
 ## What CakePHP does
 
-To pin before the plan settles, on every version where it applies:
+Pinned by assumption tests, in `ControllerActionTest` unless another class is named.
 
-- Which public methods of `Controller` (and `Cell`) the dispatcher refuses as actions. CakePHP
-  4 and 5 check `Controller::isAction()`, which rejects methods declared on the framework's
-  `Controller` class. CakePHP 3 and 2 have their own checks, to read.
-- That a public method a subclass adds, with a name not on `Controller`, is an action.
-- That a request for a hook such as `beforeRender` is refused, rather than rendering
-  `before_render`.
+### Controllers
 
-If the rule is "declared on the framework's `Controller` or `Cell`", the list can be read
-from the pinned framework source instead of kept by hand, or at least checked against it.
+The rule is the same on every version: a method is an action when it is public and its name is
+not a method of the framework's `Controller`, whether or not the subclass overrides it.
+
+- CakePHP 3, 4 and 5 ask `Controller::isAction()`, which refuses any name that
+  `Cake\Controller\Controller` has, and then any method that is not public. CakePHP 2 takes
+  the subclass's methods minus `Controller`'s in the constructor, and
+  `_isPrivateAction()` refuses the rest.
+- A method of the framework's `Controller` is not an action:
+  `RouteTargetTest::testBaseControllerMethodIsNotAnAction`, which requests `redirect`.
+- Overriding one does not make it an action. A request for an overridden `beforeRender` is
+  refused, with `before_render` there to render: `testOverriddenHookIsNotAnAction`.
+- The names include those `Controller` takes from its traits, such as `viewBuilder`, `set` and
+  `log`: `testOverriddenTraitMethodIsNotAnAction`. Reading only `Controller.php` would miss
+  them.
+- A protected method is not an action: `testProtectedMethodIsNotAnAction`, and
+  `RouteTargetTest::testProtectedMethodIsNotAnAction` on 2.
+- A public method of the app's own base controller is an action:
+  `RouteTargetTest::testInheritedActionDispatches`. Only the framework's class counts, not
+  `AppController`.
+- The names, for each version: `testFrameworkControllerPublicMethodNames`. A pin move that
+  changes a list fails it.
+
+| Version | Public names | Only on this version |
+|---|---|---|
+| 5 | 44 | None |
+| 4 | 51 | `fetchModel` |
+| 3 | 49 | `eventManager`, `modelType`, `tableLocator`, `viewOptions` |
+| 2 | 37 | 15, among them `flash`, `header`, `validate`, `toString` and `constructClasses` |
+
+3, 4 and 5 together have 56 names. Where they differ it is old framework API that a later
+version dropped: `setAction`, `loadModel`, `requestAction`, `__set` and the like.
+
+CakePHP 2 refuses two more kinds of public method, both already pinned in `RouteTargetTest`:
+
+- One whose name starts with `_`: `testUnderscorePrefixedMethodIsNotAnAction`. On 3, 4 and 5
+  such a method is an action and renders the template of its name:
+  `testUnderscorePrefixedPublicMethodIsAnAction`.
+- A method of `CakeObject`, such as `requestAction`: `testCakeObjectMethodIsNotAnAction`.
+  These are in the 37.
+
+### Templates named in a hook
+
+A hook is not an action, but what it sets applies to the action that runs:
+
+- A `setTemplate()` in `beforeRender()` replaces the action's template:
+  `testSetTemplateInBeforeRenderReplacesActionTemplate`. On 2 a `$this->view` assignment does:
+  `testViewAssignmentInBeforeRenderReplacesActionView`.
+- A `render('early')` in `beforeFilter()` renders `early` in place of the action's template,
+  on all four versions: `testRenderInBeforeFilterRendersInsteadOfTheAction`, and
+  `...OfTheActionView` on 2.
+- A `setTemplatePath('Gadgets')` in `beforeFilter()` moves the action's template, so `index`
+  renders `Gadgets/index`: `testSetTemplatePathInBeforeFilterMovesActionTemplate`. Nothing
+  renders `Gadgets/before_filter`.
+
+### Cells
+
+A cell has no such check. `Cell::render()` invokes whatever method the `cell()` call names, so
+`cell('Lamp::initialize')` runs the framework's `initialize()` and renders
+`cell/Lamp/initialize`: `CellTest::testCellInvokesAFrameworkMethodNamedAsItsAction`. Which cell
+methods the plugin treats as actions is therefore the plugin's choice, not the framework's.
 
 ## Plan
 
-1. Write the assumption tests above.
-2. One list of the framework's methods, or one function, in one place, used by both indexes
-   and by the PSI side. Pick the names from the assumption tests and the pinned sources, per
-   version if they differ.
-3. `ControllerMethodLineMarker` and `ToggleBetweenControllerAndViewAction` skip a method that
-   is not an action, or give it no default template, as the index does.
-4. `actionNamesFromControllerMethod` adds the default name under a path only for an action.
+1. One function in one place that says whether a method name can be an action, used by both
+   indexes and by the PSI side. It holds the names pinned by
+   `testFrameworkControllerPublicMethodNames`, compared without case as now.
+2. `ControllerMethodLineMarker` and `ToggleBetweenControllerAndViewAction` give a method that
+   is not an action no default template, as the index does.
+3. `actionNamesFromControllerMethod` adds the default name under a path only for an action.
+4. Cell completion keeps its own rule, see the open questions.
 5. Bump both index versions.
 6. Kotlin tests, cake5 first, then cake4, cake3 and cake2: a public framework hook gets no
    default template in the index, the action marker or the toggle action, with or without a
-   `setTemplatePath()`.
+   `setTemplatePath()`, and a template it names is still found.
 
 ## Open questions
 
-- Whether the marker should disappear from a hook, or stay with only the templates the hook
-  names explicitly (a `render()` in `beforeRender()`, for example).
-- Whether the list depends on the CakePHP version enough to need one per version.
+Each has a recommendation, none decided yet.
+
+- **Whether the marker should disappear from a hook, or stay with only the templates the hook
+  names explicitly.** Recommended: stay, with only the explicit ones, and no marker when the
+  hook names none. CakePHP does render a template named in a hook, and the index already
+  records a `render()` or `setTemplate()` wherever it is written, so this is the choice where
+  the marker, the toggle and the index agree. It is also the smaller change: the hook gets an
+  `ActionNames` without a default name, rather than a second code path.
+- **Whether the list depends on the CakePHP version enough to need one per version.**
+  Recommended: two lists, one for 2 and one for 3, 4 and 5 together. A single list for all
+  four would deny a CakePHP 3 to 5 app plausible action names that only 2's `Controller` has,
+  `flash`, `header` and `validate` among them. A list each for 3, 4 and 5 buys little: the
+  names they do not share are dropped framework API, and the plugin's settings do not tell
+  those versions apart. The source file's top directory already says whether it is a CakePHP 2
+  file.
+- **Whether a `_`-prefixed public method on CakePHP 2 should stop getting a default view.**
+  Recommended: yes, in the same function, since the dispatcher refuses it. An `admin_`
+  method stays an action: it is refused only without its prefix.
+- **What the rule for a cell method is, now that the framework has none.** Recommended: keep
+  hiding the framework's `Cell` methods from completion and from the default template, with a
+  short list of `Cell`'s own public names rather than the controller list, most of which
+  `Cell` does not have. Completion walks inherited methods, so it could instead drop any
+  method declared in the `Cake\` namespace, but the indexes cannot, and one list serves both.
+- **Whether a path set in a hook should give every action a default template under it.** Still
+  out of scope, as decided for #345. The plan only stops the PSI side offering
+  `<path>/before_filter`.
