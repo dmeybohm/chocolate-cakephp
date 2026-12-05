@@ -128,7 +128,7 @@ None are open. Answered in session #2:
 
 ## Plan for session #3
 
-Not implemented yet, apart from step 1's test.
+Implemented; see session #3 under "Implementation Progress".
 
 1. `RootLevelViewFileLineMarkerTest` (cake5): build the create popup from the marker of a missing
    element in a root-level app, and assert each action's title and destination path.
@@ -161,8 +161,8 @@ No assumption tests: these steps are about the plugin's own labels and file crea
 
 ## Implementation Progress
 
-The path fix is complete and merged (#342). What remains is testing that `CreateViewFileAction`
-creates the file, step 5 of the plan.
+The path fix is complete and merged (#342). Step 5, testing that `CreateViewFileAction` creates
+the file, was done in session #3.
 
 ### Session #1
 
@@ -206,5 +206,13 @@ After the branch merged (#342), reviewed this log against `main`.
 
 - Step 1 is done: `RootLevelViewFileLineMarkerTest` (cake5) asserts the title and path of each
   create action for the one-path and two-path cases, and passes.
-- Steps 2 and 3 are not started. `CreateViewFileAction` and `createDirectoriesIfMissing` are
-  unchanged.
+- Step 2 is done: `createDirectoriesIfMissing(baseDir, relativePath)` returns the directory
+  created with `VfsUtil.createDirectoryIfMissing(baseDir, parentDir)`, or null, and the action
+  shows "Failed to create directories" on null instead of returning silently.
+- Step 3 is done: performing the two non-editable actions of the two-path case creates
+  `plugins/Blog/templates/element/box.php` and `templates/element/box.php`. The test fails
+  against the old action, which created nothing in the `temp://` project.
+- The "Duplicate bundled template" error did fail the test, as the plan's risk said. Rather than
+  take steps 2 and 3 off the branch, the test runs the actions under a `LoggedErrorProcessor`
+  that ignores only that message. It is test-only, so it needed neither of the plan's fallbacks
+  (fixing the classpath, or passing the template text to the action).
