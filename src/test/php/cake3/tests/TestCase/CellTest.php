@@ -159,6 +159,29 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/initialize');
     }
 
+    public function testCellMethodNamedLikeAControllerMethodIsAnAction()
+    {
+        $this->get('/widgets/showcell?name=Lamp::redirect');
+        $this->assertResponseEquals('app:cell/Lamp/redirect');
+    }
+
+    public function testFrameworkCellPublicMethodNames()
+    {
+        $names = [];
+        foreach ((new \ReflectionClass(\Cake\View\Cell::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            $names[] = $method->getName();
+        }
+        sort($names);
+
+        $this->assertSame([
+            '__construct', '__debugInfo', '__get', '__set', '__toString', 'createView',
+            'dispatchEvent', 'eventManager', 'getEventManager', 'getModelType', 'getTableLocator',
+            'initialize', 'loadModel', 'modelFactory', 'modelType', 'render', 'set',
+            'setEventManager', 'setModelType', 'setTableLocator', 'tableLocator', 'viewBuilder',
+            'viewOptions',
+        ], $names);
+    }
+
     public function testCellActionTemplateIsTheUnderscoredActionName()
     {
         $this->get('/widgets/showcell?name=Lamp::showAll');

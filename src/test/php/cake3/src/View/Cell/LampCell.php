@@ -42,6 +42,10 @@ class LampCell extends Cell
     {
     }
 
+    public function redirect()
+    {
+    }
+
     public function display()
     {
     }

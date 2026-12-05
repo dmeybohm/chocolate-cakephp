@@ -103,12 +103,27 @@ A cell has no such check. `Cell::render()` invokes whatever method the `cell()` 
 `cell/Lamp/initialize`: `CellTest::testCellInvokesAFrameworkMethodNamedAsItsAction`. Which cell
 methods the plugin treats as actions is therefore the plugin's choice, not the framework's.
 
+The controller names do not apply to a cell. A cell's own `redirect()` is an ordinary action
+and renders `cell/Lamp/redirect`:
+`CellTest::testCellMethodNamedLikeAControllerMethodIsAnAction`. Both indexes get this wrong
+today, since they apply the controller's 17 names to cell files as well, so a cell method
+named `redirect`, `paginate` or `setAction` has no default template in them.
+
+`Cell` has 25 public method names across 3, 4 and 5, 14 of them on 5:
+`CellTest::testFrameworkCellPublicMethodNames`, with a list for each version. Of the
+controller's 17 it has only `initialize` and `render`.
+
 ## Plan
 
-1. One function in one place that says whether a method name can be an action, used by both
-   indexes and by the PSI side. It holds the names pinned by
-   `testFrameworkControllerPublicMethodNames` and
-   `testFrameworkControllerNonPublicMethodNames`, compared without case as now.
+1. One function in one place that says whether a method name can be an action, given the
+   kind of class it is in: a CakePHP 2 controller, a CakePHP 3 to 5 controller, or a cell. It
+   is used by both indexes, the method marker, the toggle and cell completion, all of which
+   handle controller and cell files and already know which they have. Names are compared
+   without case as now.
+   - For a controller it holds the names pinned by `testFrameworkControllerPublicMethodNames`
+     and `testFrameworkControllerNonPublicMethodNames`.
+   - For a cell it holds the names pinned by `CellTest::testFrameworkCellPublicMethodNames`,
+     and none of the controller's.
 2. `actionNamesFromControllerMethod` returns `ActionNames?`. For an action it is as now. For a
    method that is not an action it is built from the templates the method names, the way the
    marker on a single `render()` or `setTemplate()` call already builds one
@@ -120,13 +135,17 @@ methods the plugin treats as actions is therefore the plugin's choice, not the f
    marker `useAltLabel = true`, as the per-call markers do, since the name in the default
    slot is a template name rather than a method name.
 4. `actionNamesFromControllerMethod` adds the default name under a path only for an action.
-5. Cell completion keeps its own rule, see the open questions.
+5. Cell completion uses the same function with the cell names, in place of
+   `isCustomizableViewMethod()`.
 6. Bump both index versions.
 7. Kotlin tests, cake5 first, then cake4, cake3 and cake2: a public framework hook gets no
    default template in the index, the action marker or the toggle action, with or without a
    `setTemplatePath()`; a template it names is still found, by the marker and by the toggle;
    a hook that names none has no marker and the toggle does nothing in it; and a public
    override of `chooseViewClass` is treated as a hook.
+8. Cell regression tests, on cake5, cake4 and cake3: a cell method named `redirect` has its
+   default template in the view file index, its variables in the view variable index, a
+   marker, a toggle target and a completion, and a cell's `initialize()` has none of them.
 
 ## Open questions
 
@@ -151,11 +170,13 @@ Each has a recommendation, none decided yet.
 - **Whether a `_`-prefixed public method on CakePHP 2 should stop getting a default view.**
   Recommended: yes, in the same function, since the dispatcher refuses it. An `admin_`
   method stays an action: it is refused only without its prefix.
-- **What the rule for a cell method is, now that the framework has none.** Recommended: keep
-  hiding the framework's `Cell` methods from completion and from the default template, with a
-  short list of `Cell`'s own public names rather than the controller list, most of which
-  `Cell` does not have. Completion walks inherited methods, so it could instead drop any
-  method declared in the `Cake\` namespace, but the indexes cannot, and one list serves both.
+- **What the rule for a cell method is, now that the framework has none.** Recommended: a
+  public method is a cell action unless its name is one of `Cell`'s own public names, in all
+  five places: both indexes, the marker, the toggle and completion. The controller list must
+  not reach a cell, where `redirect` is an ordinary action name. A cell method that is not an
+  action is treated as a controller hook is: no default template, and only the templates it
+  names. Completion walks inherited methods, so it could instead drop any method declared in
+  the `Cake\` namespace, but the indexes cannot, and one list serves all five.
 - **Whether a path set in a hook should give every action a default template under it.** Still
   out of scope, as decided for #345. The plan only stops the PSI side offering
   `<path>/before_filter`.

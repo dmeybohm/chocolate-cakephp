@@ -212,6 +212,8 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A cell's `render('viewAll')` renders `view_all` | `testCellRenderNameIsUnderscored` | Same |
 | A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
 | A cell has no check like `Controller::isAction()`: `cell('Lamp::initialize')` invokes the framework's own `initialize()` and renders `initialize` | `testCellInvokesAFrameworkMethodNamedAsItsAction` | Same |
+| A cell method named like a `Controller` method is an ordinary action: `cell('Lamp::redirect')` renders `redirect` | `testCellMethodNamedLikeAControllerMethodIsAnAction` | Same |
+| The public methods of the framework's `Cell`, traits included | `testFrameworkCellPublicMethodNames` | Same, with a list for each version |
 | A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
