@@ -75,12 +75,11 @@ class CreateViewFileAction(
                     val viewFilePathInfo = viewFilePathInfoFromPath(filePath) ?: return
                     val parentDir = viewFilePathInfo.templateDirPath
                     val filename = viewFilePathInfo.viewFilename
-                    val baseDirPath = baseDir.path
-                    if (!createDirectoriesIfMissing("${baseDirPath}/${parentDir}")) {
+                    val parentDirVirtualFile = createDirectoriesIfMissing(baseDir, parentDir)
+                    if (parentDirVirtualFile == null) {
                         showError("Failed to create directories")
                         return
                     }
-                    val parentDirVirtualFile = baseDir.findFileByRelativePath(parentDir) ?: return
                     if (!parentDirVirtualFile.isDirectory) {
                         showError("Failed to find directory")
                         return
