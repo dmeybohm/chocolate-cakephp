@@ -254,5 +254,21 @@ further change. Two cell cases are added to the cake5 `RootLevelViewCallResoluti
 `CellCallLineMarkerTest` passes (21 tests), and so do the cake5 cell, view builder, index and
 layout tests (123 tests).
 
-Still to do: step 4 (go to declaration on a chained `render()` through `cellCallResolution`)
-and step 5 (cake4 and cake3 ports).
+### Session #5
+
+- Step 4: go to declaration on a cell's `render()` in a view file goes through
+  `cellCallResolution`, with the key from `cellRenderTemplateKey`, which the marker uses too.
+  Three new cake5 tests in `CellRenderGotoDeclarationTest` failed on the old lookup and pass now:
+  the override ahead of the plugin's template, the fallback to the app's, and an app cell not
+  reaching a plugin's template. Outside a view file, such as in a helper, the old
+  `TemplatePathResolution` lookup is kept, since `cellCallResolution` needs the calling view
+  file's templates directory.
+- Step 5: `CellCallLineMarkerTest` is ported to cake4 and cake3 (21 tests each).
+
+The cake3 port creates a template before loading the cell classes. `cellDirNameFromSourceFile`
+names the cell directory in a cell class's index keys from the templates directory it finds
+when the class is indexed, and falls back to `cell` when there is none, so a class indexed
+before `src/Template` exists gets `cell/...` keys and its action templates miss `Cell/...`.
+This predates the branch and is left as it is.
+
+The cake3 and cake4 cell, view builder, index and view marker tests pass (110 tests).
