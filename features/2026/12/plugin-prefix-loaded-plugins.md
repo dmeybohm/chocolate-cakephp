@@ -200,3 +200,19 @@ The two related gaps are separate fixes and stay out of this change.
   and the reverse lookup for a prefix in another case.
 - The full suite passes. `cake3.EntityVirtualFieldTest` failed once in a run of cake2 to cake4
   and passed alone and in the full run. It has nothing to do with this change.
+
+### Session #4
+
+- A review of #349 found that a prefix in the wrong case could become a plugin prefix after its
+  case was converted: with a plugin `lower` configured, `Lower.viewAll` became `lower.view_all`,
+  which navigation then read again as a prefix of `lower`, and `templateNamesUnderPaths` then
+  left out of the template paths. Session #3 had seen only the index's side of this.
+- The prefix is now decided once, from the name as given. `templateNamesUnderPaths` no longer
+  checks for a prefix. The new `renderedTemplateNamesUnderPaths` decides it and then converts
+  the name. `findViewBuilderCalls` keeps the names as written, so this happens in one place.
+  `TemplateGotoDeclarationHandler` builds a `PluginLookupResult` for each name from the name as
+  given and passes it to `navigateToViews` and `resolveTemplateViewPaths`, which no longer call
+  `parseAndLookupPlugin`.
+- Tests with a configured `lower` and a name `Lower.…`: controller go to declaration for
+  `render()`, and for `setTemplate()` after `setTemplatePath()`, and the index for both (cake5).
+  Also a `$this->view` assignment (cake2). All four failed before the fix.

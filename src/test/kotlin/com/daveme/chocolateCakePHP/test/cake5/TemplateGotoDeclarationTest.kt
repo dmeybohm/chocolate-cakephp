@@ -328,6 +328,24 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         assertEquals(listOf("templates/Movie/Nested/unknown_plugin.custom.php"), targetPaths())
     }
 
+    fun `test render in a controller with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        template("Movie/film_director", directory = "cake5/plugins/lower/templates")
+        template("Movie/lower.film_director")
+        configure(controller(action = "artist", body = "\$this->render('<caret>Lower.filmDirector');"))
+        assertEquals(listOf("templates/Movie/lower.film_director.php"), targetPaths())
+    }
+
+    fun `test setTemplate with a wrong-case prefix that inflects to a plugin's name is under the template path`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        template("Movie/Nested/lower.custom")
+        configure(controller(action = "artist", body = """
+            ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
+            ${'$'}this->viewBuilder()->setTemplate('<caret>Lower.custom');
+        """.trimIndent()))
+        assertEquals(listOf("templates/Movie/Nested/lower.custom.php"), targetPaths())
+    }
+
     private fun targetPaths(): List<String> =
         gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 }

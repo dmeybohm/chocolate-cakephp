@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
+import com.daveme.chocolateCakePHP.cake.renderedTemplateNamesUnderPaths
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
@@ -825,7 +826,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
             val paths = pathsOf(templatePathCalls[call.containingMethodStartOffset].orEmpty())
             for (name in call.parameterValues) {
-                templateNamesUnderPaths(renderedTemplateName(name, settings), paths, settings).forEach { add(call, it) }
+                renderedTemplateNamesUnderPaths(name, paths, settings).forEach { add(call, it) }
             }
         }
 
@@ -926,7 +927,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 val contents = if (plugin != null)
                     listOf(RenderPath(name))
                 else
-                    templateNamesUnderPaths(name, paths, settings).map { RenderPath(it) }
+                    templateNamesUnderPaths(name, paths).map { RenderPath(it) }
                 for (content in contents) {
                     addViewReference(result, fullExplicitViewPath(viewPathPrefix, content), ViewReferenceData(
                         methodName = methodCall.methodName,

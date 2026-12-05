@@ -283,11 +283,9 @@ fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
 
 /**
  * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element, in source order.
- * Each call of a chain is returned separately. The names a setTemplate() call gives are the
- * template names CakePHP looks up for them.
+ * Each call of a chain is returned separately.
  */
 fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
-    val settings = Settings.getInstance(element.project)
     return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java).mapNotNull { methodRef ->
         val methodName = methodRef.name
         if (methodName != "setTemplate" && methodName != "setTemplatePath") {
@@ -297,7 +295,6 @@ fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
             return@mapNotNull null
         }
         val parameterValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
-            .map { if (methodName == "setTemplate") renderedTemplateName(it, settings) else it }
         if (parameterValues.isEmpty()) {
             return@mapNotNull null
         }
@@ -336,15 +333,25 @@ private fun templatePathsBefore(viewBuilderCalls: List<ViewBuilderCall>, offset:
     templatePathsOf(viewBuilderCalls.filter { it.offset < offset })
 
 /**
- * The templates a template name can name when the view builder can have any of [paths], or
- * none of them: the name under each path, then the name itself. An absolute name or one with a
- * plugin prefix is kept as it is.
+ * The templates a template name with no plugin prefix can name when the view builder can have
+ * any of [paths], or none of them: the name under each path, then the name itself. An absolute
+ * name is kept as it is.
  */
-fun templateNamesUnderPaths(name: String, paths: List<String>, settings: Settings): List<String> =
-    if (paths.isEmpty() || name.startsWith('/') || settings.pluginPrefixOf(name) != null)
+fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
+    if (paths.isEmpty() || name.startsWith('/'))
         listOf(name)
     else
         paths.map { "/" + joinViewPath(it, name) } + name
+
+/**
+ * The template names CakePHP looks up for a name given in code, when the view builder can have
+ * any of [paths], or none of them. A name with a plugin prefix is not under the paths. Whether
+ * it has one is decided from the name as given, before its case is converted.
+ */
+fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings: Settings): List<String> {
+    val rendered = renderedTemplateName(name, settings)
+    return if (settings.pluginPrefixOf(name) != null) listOf(rendered) else templateNamesUnderPaths(rendered, paths)
+}
 
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
@@ -366,7 +373,7 @@ fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, set
 fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ViewBuilderCallActionNames> {
     val paths = templatePathsOf(viewBuilderCalls)
     return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
-        val viewNames = call.parameterValues.flatMap { templateNamesUnderPaths(it, paths, settings) }
+        val viewNames = call.parameterValues.flatMap { renderedTemplateNamesUnderPaths(it, paths, settings) }
         ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
     }
 }
@@ -403,7 +410,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNa
         }
         val pathsBefore = templatePathsBefore(viewBuilderCalls, it.textRange.startOffset)
         templateNamesFromExpression(it.parameterList?.getParameter(0))
-            .flatMap { name -> templateNamesUnderPaths(renderedTemplateName(name, settings), pathsBefore, settings) }
+            .flatMap { name -> renderedTemplateNamesUnderPaths(name, pathsBefore, settings) }
             .map { name -> actionNameFromPath(name) }
     }
 
@@ -458,7 +465,7 @@ fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
     val templatePaths = templatePathsBefore(methodReference)
     val settings = Settings.getInstance(methodReference.project)
     return actionNamesFromTemplateNames(
-        templateNames.flatMap { templateNamesUnderPaths(renderedTemplateName(it, settings), templatePaths, settings) }
+        templateNames.flatMap { renderedTemplateNamesUnderPaths(it, templatePaths, settings) }
     )
 }
 

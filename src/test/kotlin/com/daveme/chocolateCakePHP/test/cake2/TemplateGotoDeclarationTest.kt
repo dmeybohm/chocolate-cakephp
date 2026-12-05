@@ -129,6 +129,19 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
         )
     }
 
+    fun `test view field assignment with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "lower", pluginPath = "app/Plugin/lower"))
+        template("Movie/film_director", directory = "cake2/app/Plugin/lower/View")
+        template("Movie/lower.film_director")
+        configure(controller(
+            action = "viewFieldTest",
+            body = "\$this->view = '<caret>Lower.filmDirector';",
+            parent = "\\Cake\\Controller\\Controller",
+            namespace = "App\\Controller",
+        ))
+        assertEquals(listOf("app/View/Movie/lower.film_director.ctp"), targetPaths())
+    }
+
     private fun targetPaths(): List<String> =
         gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake2/") }
 }

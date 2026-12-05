@@ -174,6 +174,23 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
         assertEquals(setOf("passed"), variables(appElement))
     }
 
+    fun `test a wrong-case prefix that inflects to a plugin's name is under the template path in the index`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        sourceController(appSource, "App", """
+            public function show() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Nested');
+                ${'$'}this->viewBuilder()->setTemplate('Lower.custom');
+            }
+            public function other() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Nested');
+                ${'$'}this->render('Lower.viewAll');
+            }
+        """.trimIndent(), "Pages")
+
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Nested/lower.custom")))
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Nested/lower.view_all")))
+    }
+
     fun `test render of another plugin never reaches the calling plugin`() {
         sourceController(blogSource, "Blog", "public function show() { \$this->render('Other.x'); }", "Pages")
         val blogTemplate = template("Pages/x", directory = blog)
