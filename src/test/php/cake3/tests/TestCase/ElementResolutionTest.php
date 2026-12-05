@@ -130,4 +130,16 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/themedappelement');
         $this->assertResponseEquals('app:element/app_only');
     }
+
+    public function testPrefixOfUnloadedPluginIsPartOfElementName()
+    {
+        $this->get('/widgets/unloadedprefixelement');
+        $this->assertResponseEquals('app:element/Unloaded.box');
+    }
+
+    public function testVendorPrefixedElementFindsThePluginElement()
+    {
+        $this->get('/widgets/vendorprefixedelement');
+        $this->assertResponseEquals('vendored:element/vendored_only');
+    }
 }

@@ -65,6 +65,11 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The app's override directory wins for a `render()` of another plugin | `testAppOverrideWinsForRenderOfOtherPlugin` | Same |
 | An app controller's unprefixed `render()` does not reach a plugin's template | `testAppControllerDoesNotReachPluginTemplateUnprefixed` | Same |
 | An app controller's `Plugin.name` `render()` finds the plugin's template | `testAppControllerRendersPrefixedPluginTemplate` | Same |
+| A dotted prefix that is not a loaded plugin is part of the template name, which is underscored whole: `render('Unloaded.viewAll')` in `Widgets` renders the app's `Widgets/unloaded.view_all`, not `Widgets/Unloaded.viewAll` or the `Widgets/view_all` in the `Unloaded` plugin's directory | `testPrefixOfUnloadedPluginIsPartOfTemplateName` | Same |
+| After `setTemplatePath('Gadgets')`, such a name is under that path: `render('Unloaded.viewAll')` renders the app's `Gadgets/unloaded.view_all` | `testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
+| A loaded plugin's name in another case is not a plugin prefix: `render('probe.only_in_plugin')` renders the app's `Widgets/probe.only_in_plugin` | `testPluginPrefixInAnotherCaseIsPartOfTemplateName` | Same |
+| A plugin loaded under a lower-case name is a plugin prefix: `render('lower.only_in_lower')` renders the plugin's `Widgets/only_in_lower` | `testLowerCasePluginNameIsAPrefix` | Same |
+| A `Plugin.name` `render()` name with a slash, in a controller whose template path is its own name, is relative to the plugin's templates root: `render('Probe.Sub/viewAll')` in `Widgets` renders the plugin's `Sub/viewAll`, not its `Widgets/Sub/viewAll` | `testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot` | Same |
 | A layout named from a template wraps that template | `testLayoutNamedFromTemplateWraps` | Same |
 | A camelCase action's implicit template is the underscored action name: `viewAll` renders `view_all` | `testCamelCaseActionRendersImplicitTemplate` | Same |
 | A camelCase name passed to `render()` is underscored: `render('viewAll')` renders `view_all` | `testCamelCaseRenderNameRendersUnderscoredTemplate` | Same |
@@ -113,6 +118,7 @@ Relied on by layout navigation.
 | The app's override directory wins over the plugin's own layout | `testAppOverrideWinsOverPluginLayout` | Same |
 | An app controller's unprefixed layout does not reach a plugin's | `testAppControllerDoesNotReachPluginLayoutUnprefixed` | Same |
 | An app controller's `Plugin.name` layout finds the plugin's | `testAppControllerReachesPluginLayoutWithPrefix` | Same |
+| A dotted prefix that is not a loaded plugin is part of the layout name: `Unloaded.frame` is the app's layout `Unloaded.frame`, not `frame` | `testPrefixOfUnloadedPluginIsPartOfLayoutName` | Same |
 | A layout named in a cell class has no effect | `testLayoutNamedInCellClassHasNoEffect` | 3, 4, 5 |
 | A layout named in a cell template has no effect | `testLayoutNamedInCellTemplateHasNoEffect` | 4, 5 |
 | A layout named in a cell template wraps the cell | `testLayoutNamedInCellTemplateWraps` | 3 |
@@ -128,6 +134,8 @@ Relied on by element navigation and element related usages.
 | An app template's unprefixed element does not reach a plugin | `testAppTemplateDoesNotReachPluginElementUnprefixed` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
 | An element in a wrongly-cased directory is not found, on a case-sensitive filesystem | `testWronglyCasedElementDirectoryIsNotFound` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
 | An app template's `Plugin.name` element finds the plugin's element | `testAppTemplateRendersPrefixedPluginElement` | Same |
+| A `Vendor/Plugin.name` element finds the vendor-namespaced plugin's element | `testVendorPrefixedElementFindsThePluginElement` | 3, 4, 5 |
+| A dotted prefix that is not a loaded plugin is part of the element name: `element('Unloaded.box')` renders the app's element `Unloaded.box`, not `box` | `testPrefixOfUnloadedPluginIsPartOfElementName` | Same |
 | A `Plugin.name` element missing from the plugin falls back to the app's element | `testPrefixedElementFallsBackToAppElement` | Same |
 | A `Plugin.name` element of a loaded plugin that has no templates directory falls back to the app's element | `testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement` | Same |
 | A plugin template's element of another plugin finds that plugin's element | `testPluginTemplateRendersOtherPluginElement` | Same |

@@ -1,0 +1,1 @@
+<?= $this->element('Acme/Vendored.vendored_only') ?>

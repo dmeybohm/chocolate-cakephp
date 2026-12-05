@@ -194,4 +194,38 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setTheme('Probe');
     }
+
+    public function unloadedprefix(): void
+    {
+        $this->render('Unloaded.viewAll');
+    }
+
+    public function othercaseprefix(): void
+    {
+        $this->render('probe.only_in_plugin');
+    }
+
+    public function lowerprefix(): void
+    {
+        $this->render('lower.only_in_lower');
+    }
+
+    public function pluginsub(): void
+    {
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function unloadedprefixelement(): void
+    {
+    }
+
+    public function unloadedprefixafterpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Unloaded.viewAll');
+    }
+
+    public function vendorprefixedelement(): void
+    {
+    }
 }

@@ -88,4 +88,8 @@ class ElementResolutionTest extends ControllerTestCase {
 	public function testThemeFallsBackToAppElement() {
 		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/themedappelement'));
 	}
+
+	public function testPrefixOfUnloadedPluginIsPartOfElementName() {
+		$this->assertSame('app:element/Unloaded.box', $this->renderedBy('/widgets/unloadedprefixelement'));
+	}
 }

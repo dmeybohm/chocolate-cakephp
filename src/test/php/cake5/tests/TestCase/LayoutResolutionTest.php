@@ -136,4 +136,10 @@ class LayoutResolutionTest extends TestCase
         $this->get('/framed/camellayout');
         $this->assertResponseEquals('camel:body');
     }
+
+    public function testPrefixOfUnloadedPluginIsPartOfLayoutName(): void
+    {
+        $this->get('/framed/unloadedprefixlayout');
+        $this->assertResponseEquals('dotted-layout:body');
+    }
 }

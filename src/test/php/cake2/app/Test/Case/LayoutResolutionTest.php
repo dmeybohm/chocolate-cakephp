@@ -59,4 +59,8 @@ class LayoutResolutionTest extends ControllerTestCase {
 	public function testCamelCaseLayoutNameIsNotUnderscored() {
 		$this->assertSame('camel:body', $this->renderedBy('/framed/camellayout'));
 	}
+
+	public function testPrefixOfUnloadedPluginIsPartOfLayoutName() {
+		$this->assertSame('dotted-layout:body', $this->renderedBy('/framed/unloadedprefixlayout'));
+	}
 }
