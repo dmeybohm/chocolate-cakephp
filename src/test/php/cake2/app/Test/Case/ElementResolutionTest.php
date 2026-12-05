@@ -39,6 +39,10 @@ class ElementResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/prefixedappelement'));
 	}
 
+	public function testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement() {
+		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/barepluginelement'));
+	}
+
 	public function testPluginTemplateRendersOtherPluginElement() {
 		$this->assertSame('other:element/other_only', $this->renderedBy('/probe/things/crosselement'));
 	}

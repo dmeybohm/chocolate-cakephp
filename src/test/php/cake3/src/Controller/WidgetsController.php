@@ -53,6 +53,10 @@ class WidgetsController extends AppController
     {
     }
 
+    public function barepluginelement()
+    {
+    }
+
     public function prefixedinner()
     {
         $this->render('Probe.inner');

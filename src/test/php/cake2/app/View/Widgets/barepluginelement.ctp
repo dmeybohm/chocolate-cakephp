@@ -1,0 +1,1 @@
+<?php echo $this->element('Bare.app_only'); ?>

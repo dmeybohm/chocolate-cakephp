@@ -64,12 +64,10 @@ fun pathRelativeToProjectRoot(
     return pathNames.joinToString("/")
 }
 
-fun createDirectoriesIfMissing(relativePath: String): Boolean {
-    try {
-        VfsUtil.createDirectoryIfMissing(relativePath)
+fun createDirectoriesIfMissing(baseDir: VirtualFile, relativePath: String): VirtualFile? {
+    return try {
+        VfsUtil.createDirectoryIfMissing(baseDir, relativePath)
     } catch (e: IOException) {
-        return false
+        null
     }
-
-    return true
 }
