@@ -124,6 +124,12 @@ class WidgetsController extends AppController
         $this->render('viewAll');
     }
 
+    public function rendersubafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
+
     public function builderPathConditional()
     {
         $this->viewBuilder()->setTemplatePath('Gadgets');

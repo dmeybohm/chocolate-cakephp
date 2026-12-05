@@ -75,6 +75,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt` | 3, 4, 5 |
 | `setTemplatePath('Gadgets')` after `setTemplate('viewAll')` still applies: it renders `Gadgets/view_all` | `testBuilderSetTemplatePathAfterSetTemplateStillApplies` | 3, 4, 5 |
 | `render('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all`, not the controller's own template | `testRenderNameAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
+| A `render()` name with a slash after `setTemplatePath('Gadgets')` is under that path too: `render('Sub/viewAll')` renders `Gadgets/Sub/viewAll`, not `Widgets/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
