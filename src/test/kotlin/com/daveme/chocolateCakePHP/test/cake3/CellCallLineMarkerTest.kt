@@ -1,0 +1,259 @@
+package com.daveme.chocolateCakePHP.test.cake3
+
+import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
+import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
+import com.intellij.codeInsight.daemon.LineMarkerInfo
+import com.intellij.icons.AllIcons
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.psi.elements.MethodReference
+import com.jetbrains.php.lang.psi.elements.Variable
+
+class CellCallLineMarkerTest : Cake3BaseTestCase() {
+
+    private val pluginTemplates = "cake3/vendor/test/test_plugin/src/Template"
+
+    override fun setUpTestFiles() {
+        // The index names a cell class's template directory by what it finds when it runs:
+        template("Movie/index")
+        myFixture.configureByFiles(
+            "cake3/src/Controller/AppController.php",
+            "cake3/src/View/AppView.php",
+            "cake3/src/View/Cell/InventoryCell.php",
+            "cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php",
+            "cake3/vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp",
+        )
+    }
+
+    private fun thisOfCell(file: PsiFile): PsiElement {
+        val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "cell" }
+        return (call.classReference as Variable).firstChild
+    }
+
+    private fun markers(file: PsiFile): List<LineMarkerInfo<*>> =
+        calculateLineMarkers(thisOfCell(file), ViewFileLineMarker::class)
+
+    private fun marker(file: PsiFile): LineMarkerInfo<*> =
+        markers(file).single()
+
+    private fun targets(marker: LineMarkerInfo<*>): List<String> =
+        gotoRelatedItems(marker)
+            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/src/cake3/") }
+
+    // The create popup's entries, as label and path:
+    private fun creates(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
+        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
+        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to it.fullPath.substringAfter("cake3/") }
+    }
+
+    private fun movieTemplate(code: String): PsiFile =
+        template("Movie/index", code)
+
+    fun `test a cell without an action targets its display template`() {
+        template("Cell/Inventory/display")
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), targets(marker))
+    }
+
+    fun `test a cell action targets the action's template`() {
+        template("Cell/Inventory/compact")
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory::compact');"))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+    }
+
+    fun `test a camel case action targets the underscored template`() {
+        template("Cell/Inventory/show_all")
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory::showAll');"))
+        assertEquals(listOf("src/Template/Cell/Inventory/show_all.ctp"), targets(marker))
+    }
+
+    fun `test a chained render targets the rendered template`() {
+        template("Cell/Inventory/display")
+        template("Cell/Inventory/compact")
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory')->render('compact');"))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+    }
+
+    fun `test render on the variable a cell is assigned to targets the rendered template`() {
+        template("Cell/Inventory/display")
+        template("Cell/Inventory/compact")
+        val marker = marker(movieTemplate("\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');"))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+    }
+
+    fun `test a variable also used another way adds the action's template`() {
+        template("Cell/Inventory/display")
+        template("Cell/Inventory/compact")
+        val marker = marker(movieTemplate("\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');\necho \$cell;"))
+        assertEquals(
+            listOf("src/Template/Cell/Inventory/compact.ctp", "src/Template/Cell/Inventory/display.ctp"),
+            targets(marker)
+        )
+    }
+
+    fun `test a nested cell targets the template under its path`() {
+        template("Cell/Admin/Report/display")
+        val marker = marker(movieTemplate("echo \$this->cell('Admin/Report');"))
+        assertEquals(listOf("src/Template/Cell/Admin/Report/display.ctp"), targets(marker))
+    }
+
+    fun `test a plugin cell targets the plugin's template`() {
+        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget');"))
+        assertEquals(listOf("vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp"), targets(marker))
+    }
+
+    fun `test a plugin cell targets the app's override ahead of the plugin's template`() {
+        template("Plugin/TestPlugin/Cell/Widget/display")
+        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget');"))
+        assertEquals(
+            listOf(
+                "src/Template/Plugin/TestPlugin/Cell/Widget/display.ctp",
+                "vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp",
+            ),
+            targets(marker)
+        )
+    }
+
+    fun `test a plugin cell falls back to the app's template`() {
+        template("Cell/Widget/summary")
+        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        assertEquals(listOf("src/Template/Cell/Widget/summary.ctp"), targets(marker))
+    }
+
+    fun `test a missing plugin cell template offers the plugin's path and then the app's`() {
+        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        assertEquals(
+            listOf(
+                "cake3/vendor/test/test_plugin/src/Template/Cell/Widget/summary.ctp" to
+                    "vendor/test/test_plugin/src/Template/Cell/Widget/summary.ctp",
+                "cake3/src/Template/Cell/Widget/summary.ctp" to "src/Template/Cell/Widget/summary.ctp",
+            ),
+            creates(marker)
+        )
+    }
+
+    fun `test an app cell does not target a plugin's template at its path`() {
+        template("Cell/Inventory/display", directory = pluginTemplates)
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        assertEmpty(targets(marker))
+    }
+
+    fun `test a missing app cell template offers the app's path`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        assertEquals(
+            listOf("Cell/Inventory/display.ctp" to "src/Template/Cell/Inventory/display.ctp"),
+            creates(marker)
+        )
+    }
+
+    fun `test an unknown plugin prefix gets no marker`() {
+        assertEmpty(markers(movieTemplate("echo \$this->cell('UnknownPlugin.Widget');")))
+    }
+
+    fun `test a cell name that is not a literal gets no marker`() {
+        assertEmpty(markers(movieTemplate("echo \$this->cell(\$name);")))
+    }
+
+    private fun lampCell(members: String) {
+        writeFile("cake3/src/View/Cell/LampCell.php", """
+            <?php
+            namespace App\View\Cell;
+
+            use Cake\View\Cell;
+
+            class LampCell extends Cell
+            {
+            $members
+            }
+        """.trimIndent())
+    }
+
+    private val choosesAction = """
+        public function chooses(): void
+        {
+            ${'$'}this->viewBuilder()->setTemplate('chosen');
+        }
+    """
+
+    fun `test an action's setTemplate template comes ahead of its default template`() {
+        lampCell(choosesAction)
+        template("Cell/Lamp/chosen")
+        template("Cell/Lamp/chooses")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        assertEquals(listOf("src/Template/Cell/Lamp/chosen.ctp", "src/Template/Cell/Lamp/chooses.ctp"), targets(marker))
+    }
+
+    fun `test a missing setTemplate template is offered ahead of the default template`() {
+        lampCell(choosesAction)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        assertEquals(
+            listOf(
+                "Cell/Lamp/chosen.ctp" to "src/Template/Cell/Lamp/chosen.ctp",
+                "Cell/Lamp/chooses.ctp" to "src/Template/Cell/Lamp/chooses.ctp",
+            ),
+            creates(marker)
+        )
+    }
+
+    fun `test a chained render wins over the action's setTemplate`() {
+        lampCell(choosesAction)
+        template("Cell/Lamp/chosen")
+        template("Cell/Lamp/explicit")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses')->render('explicit');"))
+        assertEquals(listOf("src/Template/Cell/Lamp/explicit.ctp"), targets(marker))
+    }
+
+    fun `test setTemplatePath in an action moves the template out of the cell's directory`() {
+        lampCell("""
+            public function moved(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplate('moved_cell');
+            }
+        """)
+        template("Gadgets/moved_cell")
+        template("Cell/Lamp/moved_cell")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        assertEquals(listOf("src/Template/Gadgets/moved_cell.ctp"), targets(marker))
+    }
+
+    fun `test setTemplate in another method is not attributed to the action`() {
+        lampCell("""
+            public function initialize(): void
+            {
+                ${'$'}this->viewBuilder()->setTemplate('chosen');
+            }
+
+            public function display(): void
+            {
+            }
+        """)
+        template("Cell/Lamp/chosen")
+        template("Cell/Lamp/display")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp');"))
+        assertEquals(listOf("src/Template/Cell/Lamp/display.ctp"), targets(marker))
+    }
+
+    fun `test a cell call outside a view file gets no marker`() {
+        val file = writeFile("cake3/src/View/OtherView.php", """
+            <?php
+            namespace App\View;
+
+            class OtherView extends AppView
+            {
+                public function sidebar()
+                {
+                    return ${'$'}this->cell('Inventory');
+                }
+            }
+        """.trimIndent())
+        template("Cell/Inventory/display")
+        assertEmpty(markers(file))
+    }
+}
