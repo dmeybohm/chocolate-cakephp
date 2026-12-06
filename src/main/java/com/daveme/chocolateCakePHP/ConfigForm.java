@@ -57,7 +57,7 @@ class ConfigForm implements SearchableConfigurable {
         enableAutoDetectCheckBox.setSelected(settings.getAutoDetect());
         showDetected(cake3DetectedLabel, settings.getCake3Detected(), settings.getCake3DetectedMajorVersion());
         updateCake3SettingsVisibility();
-        cakeVersionComboBox.setModel(new DefaultComboBoxModel<>(new Integer[]{3, 4, 5}));
+        cakeVersionComboBox.setModel(new DefaultComboBoxModel<>(new Integer[]{3, 4, 5, 6}));
         cakeVersionComboBox.setSelectedItem(settings.getState().getCakeMajorVersion());
         appDirectoryTextField.setText(settings.getAppDirectory());
         appNamespaceTextField.setText(settings.getAppNamespace());

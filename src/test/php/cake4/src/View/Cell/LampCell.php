@@ -79,4 +79,14 @@ class LampCell extends Cell
     {
         $this->viewBuilder()->addHelper('OwnAliased', ['className' => 'Marker']);
     }
+
+    public function named($id): void
+    {
+        $this->set('id', $id);
+    }
+
+    public function variadic(...$args): void
+    {
+        $this->set('args', $args);
+    }
 }

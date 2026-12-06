@@ -1,1 +1,1 @@
-<?= $this->cell($name)->render() ?>
+<?= $this->cell($name, $data)->render() ?>

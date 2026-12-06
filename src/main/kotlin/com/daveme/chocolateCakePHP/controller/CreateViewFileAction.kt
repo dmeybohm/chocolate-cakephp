@@ -14,6 +14,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.fileTypes.FileTypeManager
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.InputValidator
 import com.intellij.openapi.ui.Messages
@@ -41,7 +42,6 @@ class CreateViewFileAction(
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.getData(CommonDataKeys.PROJECT) ?: return
-        val baseDir = project.guessProjectDir() ?: return
 
         val filePath = if (allowEdit) {
             val userInput = Messages.showInputDialog(
@@ -60,63 +60,10 @@ class CreateViewFileAction(
             destinationPath
         } ?: return
 
-        // Create file
-        WriteCommandAction.runWriteCommandAction(
-            project,
-            "Create View File",
-            null,
-            object : Runnable {
-                override fun run() {
-
-                    val template = FileTemplateManager.getInstance(project)
-                        .getInternalTemplate("CakePHP View File.php")
-                    val text = template.getText()
-
-                    val viewFilePathInfo = viewFilePathInfoFromPath(filePath) ?: return
-                    val parentDir = viewFilePathInfo.templateDirPath
-                    val filename = viewFilePathInfo.viewFilename
-                    val parentDirVirtualFile = createDirectoriesIfMissing(baseDir, parentDir)
-                    if (parentDirVirtualFile == null) {
-                        showError("Failed to create directories")
-                        return
-                    }
-                    if (!parentDirVirtualFile.isDirectory) {
-                        showError("Failed to find directory")
-                        return
-                    }
-                    val parentDirPsiFile = PsiManager.getInstance(project).findDirectory(parentDirVirtualFile)
-                    if (parentDirPsiFile == null) {
-                        showError("Failed to find directory")
-                        return
-                    }
-
-                    // Check if file exists already:
-                    val child = parentDirVirtualFile.findChild(filename)
-                    if (child != null && child.exists()) {
-                        showError("File already exists")
-                        return
-                    }
-
-                    val psiFile = PsiFileFactory.getInstance(project)
-                        .createFileFromText(
-                            filename,
-                            FileTypeManager.getInstance().getFileTypeByFileName(filename),
-                            text
-                        )
-                    CodeStyleManager.getInstance(project).reformat(psiFile)
-
-                    val result = parentDirPsiFile.add(psiFile)
-                    if (result is PsiFile) {
-                        OpenFileDescriptor(project, result.virtualFile).navigate(true)
-                    }
-                }
-
-                fun showError(error: String) {
-                    showErrorDialog(error, "Create View File")
-                }
-            }
-
-        )
+        WriteCommandAction.runWriteCommandAction(project, "Create View File", null, Runnable {
+            val file = createViewFile(project, filePath) ?: return@Runnable
+            OpenFileDescriptor(project, file.virtualFile).navigate(true)
+        })
     }
 
     override fun update(event: AnActionEvent) {
@@ -129,4 +76,45 @@ class CreateViewFileAction(
         event.presentation.text = title.mneumonicEscape()
     }
 
+}
+
+/**
+ * Creates a view file at the project-relative [filePath] from the view file template, or reports
+ * why it could not. Must be called in a write action.
+ */
+fun createViewFile(project: Project, filePath: String): PsiFile? {
+    val text = FileTemplateManager.getInstance(project)
+        .getInternalTemplate("CakePHP View File.php")
+        .text
+    return createProjectFile(project, filePath, text, "Create View File")
+}
+
+/**
+ * Creates a file containing [text] at the project-relative [filePath], making its directories,
+ * or reports why it could not under [errorTitle]. An existing file is left alone. Must be
+ * called in a write action.
+ */
+fun createProjectFile(project: Project, filePath: String, text: String, errorTitle: String): PsiFile? {
+    val baseDir = project.guessProjectDir() ?: return null
+    val pathInfo = viewFilePathInfoFromPath(filePath) ?: return null
+    val filename = pathInfo.viewFilename
+    val parentDir = createDirectoriesIfMissing(baseDir, pathInfo.templateDirPath)
+    if (parentDir == null) {
+        showErrorDialog("Failed to create directories", errorTitle)
+        return null
+    }
+    val parentPsiDir = if (parentDir.isDirectory) PsiManager.getInstance(project).findDirectory(parentDir) else null
+    if (parentPsiDir == null) {
+        showErrorDialog("Failed to find directory", errorTitle)
+        return null
+    }
+    val child = parentDir.findChild(filename)
+    if (child != null && child.exists()) {
+        showErrorDialog("File already exists", errorTitle)
+        return null
+    }
+    val psiFile = PsiFileFactory.getInstance(project)
+        .createFileFromText(filename, FileTypeManager.getInstance().getFileTypeByFileName(filename), text)
+    CodeStyleManager.getInstance(project).reformat(psiFile)
+    return parentPsiDir.add(psiFile) as? PsiFile
 }
