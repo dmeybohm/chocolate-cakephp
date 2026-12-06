@@ -26,28 +26,28 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     }
 
     fun `test plugin controller keeps the CakePHP 2 conventions`() {
-        myFixture.addFileToProject("cake2/app/Plugin/Blog/Controller/PostsController.php", """
+        writeFile("cake2/app/Plugin/Blog/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }
             }
         """.trimIndent())
-        val layout = myFixture.addFileToProject("cake2/app/Plugin/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
-        val template = myFixture.addFileToProject("cake2/app/Plugin/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
+        val layout = writeFile("cake2/app/Plugin/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
+        val template = writeFile("cake2/app/Plugin/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(template))
     }
 
     fun `test app controller keeps the CakePHP 2 conventions beside a templates directory`() {
-        myFixture.addFileToProject("cake2/templates/Posts/index.php", "<?php echo 1;")
-        myFixture.addFileToProject("cake2/app/Controller/PostsController.php", """
+        writeFile("cake2/templates/Posts/index.php", "<?php echo 1;")
+        writeFile("cake2/app/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }
             }
         """.trimIndent())
-        val layout = myFixture.addFileToProject("cake2/app/View/Layouts/admin.ctp", "<?php echo 1;")
+        val layout = writeFile("cake2/app/View/Layouts/admin.ctp", "<?php echo 1;")
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
     }
@@ -56,8 +56,8 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
         updateSettings {
             pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
         }
-        myFixture.addFileToProject("cake2/templates/Posts/index.php", "<?php echo 1;")
-        val controller = myFixture.addFileToProject("cake2/plugins/Blog/Controller/PostsController.php", """
+        writeFile("cake2/templates/Posts/index.php", "<?php echo 1;")
+        val controller = writeFile("cake2/plugins/Blog/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }
@@ -73,14 +73,14 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
         updateSettings {
             pluginConfigs = listOf(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
         }
-        myFixture.addFileToProject("cake2/plugins/Blog/Controller/PostsController.php", """
+        writeFile("cake2/plugins/Blog/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }
             }
         """.trimIndent())
-        val layout = myFixture.addFileToProject("cake2/plugins/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
-        val template = myFixture.addFileToProject("cake2/plugins/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
+        val layout = writeFile("cake2/plugins/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
+        val template = writeFile("cake2/plugins/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(template))
@@ -103,7 +103,7 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
             this.cake2AppDirectory = cake2AppDirectory
             this.appDirectory = appDirectory
         }
-        val controller = myFixture.addFileToProject("cake2/$appPath/Controller/PostsController.php", """
+        val controller = writeFile("cake2/$appPath/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }

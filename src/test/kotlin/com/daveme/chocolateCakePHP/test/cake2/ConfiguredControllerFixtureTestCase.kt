@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 abstract class ConfiguredControllerFixtureTestCase : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("app/Classes.php", """
+        writeFile("app/Classes.php", """
             <?php
             class AppComponent extends Component {}
             class MovieMetadataComponent extends AppComponent {
@@ -19,11 +19,11 @@ abstract class ConfiguredControllerFixtureTestCase : Cake2BaseTestCase() {
     }
 
     protected fun appController(body: String = "") {
-        myFixture.addFileToProject("app/Controller/AppController.php", "<?php\nclass AppController extends Controller {\n$body\n}\n")
+        writeFile("app/Controller/AppController.php", "<?php\nclass AppController extends Controller {\n$body\n}\n")
     }
 
     protected fun configureController(body: String, action: String) {
-        myFixture.configureByText("MoviesController.php", """
+        configure(writeFile("MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 $body
@@ -31,6 +31,6 @@ abstract class ConfiguredControllerFixtureTestCase : Cake2BaseTestCase() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 }

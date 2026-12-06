@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredHelperTest : Cake3BaseTestCase() {
@@ -20,11 +18,11 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
     }
 
     private fun configureTemplate(body: String) {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", "<?php\n$body\n")
+        configure(writeFile("cake3/src/Template/Movie/artist.ctp", "<?php\n$body\n"))
     }
 
     private fun configureConfiguredHelper(body: String) {
-        myFixture.configureByFilePathAndText("cake3/src/View/Helper/ConfiguredHelper.php", """
+        configure(writeFile("cake3/src/View/Helper/ConfiguredHelper.php", """
         <?php
 
         namespace App\View\Helper;
@@ -37,7 +35,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test aliased helper in a template resolves through the view`() {
@@ -73,10 +71,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
         }
         assertEquals(1, result.count { it == "Shared" })
 
-        val element = myFixture.lookupElements!!.find { it.lookupString == "Fmt" }
-        val presentation = LookupElementPresentation()
-        element!!.renderElement(presentation)
-        assertEquals("App\\View\\Helper\\MovieFormatterHelper", presentation.typeText)
+        assertEquals("App\\View\\Helper\\MovieFormatterHelper", typeTextOf("Fmt"))
     }
 
     fun `test helper completion in a helper lists only the helpers array`() {
@@ -103,7 +98,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test union receiver resolves each helper against its own helpers array`() {
-        myFixture.configureByText("UnionHelper.php", """
+        configure(writeFile("UnionHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -116,7 +111,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
                 ${'$'}h->Ali<caret>as;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val types = fieldTypeAtCaret()
         assertTrue(types.contains("\\App\\View\\Helper\\ArtistFormatterHelper"))
         // MovieFormatterHelper does not load Alias, so it keeps the convention candidates:

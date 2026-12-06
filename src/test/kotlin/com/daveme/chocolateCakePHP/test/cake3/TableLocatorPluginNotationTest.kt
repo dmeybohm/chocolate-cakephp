@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.Lookup
 import com.intellij.codeInsight.lookup.LookupManager
 import com.intellij.codeInsight.lookup.impl.LookupImpl
@@ -26,7 +25,7 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
     }
 
     private fun completionsInController(body: String): List<String> {
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -39,9 +38,8 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings.orEmpty()
+        """.trimIndent()))
+        return completionsOrNull().orEmpty()
     }
 
     private fun tableCompletions(alias: String): List<String> =
@@ -194,7 +192,7 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
     }
 
     fun `test plugin alias in a plugin cell has the plugin table type`() {
-        myFixture.configureByFilePathAndText("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
+        configure(writeFile("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
         <?php
         namespace TestPlugin\View\Cell;
 
@@ -206,13 +204,12 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
                 ${'$'}this->getTableLocator()->get('TestPlugin.Ratings')-><caret>
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        assertContainsElements(myFixture.lookupElementStrings.orEmpty(), "pluginRatingsMethod")
+        """.trimIndent()))
+        assertContainsElements(completionsOrNull().orEmpty(), "pluginRatingsMethod")
     }
 
     fun `test bare alias in a plugin cell means the app table`() {
-        myFixture.configureByFilePathAndText("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
+        configure(writeFile("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
         <?php
         namespace TestPlugin\View\Cell;
 
@@ -224,9 +221,8 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
                 ${'$'}this->getTableLocator()->get('Ratings')-><caret>
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        """.trimIndent()))
+        val result = completionsOrNull().orEmpty()
         assertContainsElements(result, "appRatingsMethod")
         assertDoesntContain(result, "pluginRatingsMethod")
     }
@@ -293,7 +289,7 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
     }
 
     fun `test goto declaration from a plugin cell reaches the plugin table`() {
-        myFixture.configureByFilePathAndText("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
+        configure(writeFile("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
         <?php
         namespace TestPlugin\View\Cell;
 
@@ -305,7 +301,7 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
                 ${'$'}this->getTableLocator()->get('<caret>TestPlugin.Ratings');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(TableLocatorGotoDeclarationHandler())
         assertEquals(setOf("\\TestPlugin\\Model\\Table\\RatingsTable"), targets!!.map { (it as PhpClass).fqn }.toSet())
     }
@@ -382,7 +378,7 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
     }
 
     fun `test completion in a plugin cell offers plugin aliases`() {
-        myFixture.configureByFilePathAndText("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
+        configure(writeFile("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
         <?php
         namespace TestPlugin\View\Cell;
 
@@ -394,9 +390,8 @@ class TableLocatorPluginNotationTest : Cake3BaseTestCase() {
                 ${'$'}this->getTableLocator()->get('<caret>');
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        assertContainsElements(myFixture.lookupElementStrings.orEmpty(), "Ratings", "TestPlugin.PluginItems")
+        """.trimIndent()))
+        assertContainsElements(completionsOrNull().orEmpty(), "Ratings", "TestPlugin.PluginItems")
     }
 
     fun `test static registry get with a plugin alias has the plugin table type`() {

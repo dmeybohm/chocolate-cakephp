@@ -32,9 +32,6 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         myFixture.launchAction(myFixture.findSingleIntention(name))
     }
 
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { String(it.contentsToByteArray()).trim() }
-
     private val gadgetClass = """
         <?php
 
@@ -58,20 +55,17 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
             .map { it.text to it.description }
     }
 
-    private fun movieTemplate(code: String): PsiFile =
-        template("Movie/index", code)
-
     fun `test a missing app cell is highlighted`() {
         assertEquals(
             listOf("'Gadget'" to "Cell class 'App\\View\\Cell\\GadgetCell' not found"),
-            warnings(movieTemplate("echo \$this->cell('Gadget');"))
+            warnings(template("Movie/index", "echo \$this->cell('Gadget');"))
         )
     }
 
     fun `test a missing plugin cell is highlighted`() {
         assertEquals(
             listOf("'TestPlugin.Gadget::summary'" to "Cell class 'TestPlugin\\View\\Cell\\GadgetCell' not found"),
-            warnings(movieTemplate("echo \$this->cell('TestPlugin.Gadget::summary');"))
+            warnings(template("Movie/index", "echo \$this->cell('TestPlugin.Gadget::summary');"))
         )
     }
 
@@ -80,11 +74,11 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
             autoDetect = false
             cake3ForceEnabled = false
         }
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Gadget');")))
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Gadget');")))
     }
 
     fun `test an existing cell is not highlighted`() {
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Inventory');\necho \$this->cell('TestPlugin.Widget');")))
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Inventory');\necho \$this->cell('TestPlugin.Widget');")))
     }
 
     fun `test a missing cell in a helper is highlighted`() {
@@ -150,7 +144,7 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
     }
 
     fun `test the fix creates the class and its template`() {
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
         assertEquals(gadgetClass, textOf("cake3/src/View/Cell/GadgetCell.php"))
         assertEquals("<?php", textOf("cake3/src/Template/Cell/Gadget/display.ctp"))
         val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
@@ -160,7 +154,7 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
     }
 
     fun `test the fix creates the action the call names`() {
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get::showAll');"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get::showAll');"), "Create cell 'Gadget'...")
         assertTrue(textOf("cake3/src/View/Cell/GadgetCell.php")!!.contains("public function showAll()"))
         assertNotNull(textOf("cake3/src/Template/Cell/Gadget/show_all.ctp"))
     }
@@ -169,27 +163,27 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         createCellChoicesInTests = { cell ->
             CreateCellChoices.defaultsOf(cell).let { it.copy(templates = it.templates.map { t -> t.copy(create = false) }) }
         }
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
         assertEquals(gadgetClass, textOf("cake3/src/View/Cell/GadgetCell.php"))
         assertNull(textOf("cake3/src/Template/Cell/Gadget/display.ctp"))
     }
 
     fun `test the fix uses an edited class path`() {
         createCellChoicesInTests = { cell -> CreateCellChoices.defaultsOf(cell).copy(classPath = "cake3/lib/GadgetCell.php") }
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
         assertEquals(gadgetClass, textOf("cake3/lib/GadgetCell.php"))
         assertNull(textOf("cake3/src/View/Cell/GadgetCell.php"))
     }
 
     fun `test the fix leaves an existing template alone`() {
         template("Cell/Gadget/display", "echo 'kept';")
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
         assertEquals(gadgetClass, textOf("cake3/src/View/Cell/GadgetCell.php"))
         assertEquals("<?php\necho 'kept';", textOf("cake3/src/Template/Cell/Gadget/display.ctp"))
     }
 
     fun `test the fix creates a plugin cell in its plugin`() {
-        applyFix(movieTemplate("echo \$this->cell('TestPlugin.Gad<caret>get');"), "Create cell 'TestPlugin.Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('TestPlugin.Gad<caret>get');"), "Create cell 'TestPlugin.Gadget'...")
         val text = textOf("cake3/vendor/test/test_plugin/src/View/Cell/GadgetCell.php")!!
         assertTrue(text.contains("namespace TestPlugin\\View\\Cell;"))
         assertNotNull(textOf("cake3/vendor/test/test_plugin/src/Template/Cell/Gadget/display.ctp"))
@@ -204,7 +198,7 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
     }
 
     fun `test the fix creates a nested cell under its path`() {
-        applyFix(movieTemplate("echo \$this->cell('Admin/Sh<caret>elf');"), "Create cell 'Admin/Shelf'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Admin/Sh<caret>elf');"), "Create cell 'Admin/Shelf'...")
         val text = textOf("cake3/src/View/Cell/Admin/ShelfCell.php")!!
         assertTrue(text.contains("namespace App\\View\\Cell\\Admin;"))
         assertTrue(text.contains("class ShelfCell extends Cell"))
@@ -212,18 +206,18 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
     }
 
     fun `test the fix gives the action a parameter for each data key`() {
-        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get', ['id' => 42]);"), "Create cell 'Gadget'...")
+        applyFix(template("Movie/index", "echo \$this->cell('Gad<caret>get', ['id' => 42]);"), "Create cell 'Gadget'...")
         assertTrue(textOf("cake3/src/View/Cell/GadgetCell.php")!!.contains("public function display(\$id)\n"))
     }
 
     fun `test a cell whose action is not an identifier is highlighted without a fix`() {
-        val file = movieTemplate("echo \$this->cell('Gad<caret>get::show-all');")
+        val file = template("Movie/index", "echo \$this->cell('Gad<caret>get::show-all');")
         assertEquals(1, warnings(file).size)
         assertEmpty(myFixture.filterAvailableIntentions("Create cell"))
     }
 
     fun `test a cell whose action is a framework cell method is highlighted without a fix`() {
-        val file = movieTemplate("echo \$this->cell('Gad<caret>get::render');")
+        val file = template("Movie/index", "echo \$this->cell('Gad<caret>get::render');")
         assertEquals(1, warnings(file).size)
         assertEmpty(myFixture.filterAvailableIntentions("Create cell"))
     }

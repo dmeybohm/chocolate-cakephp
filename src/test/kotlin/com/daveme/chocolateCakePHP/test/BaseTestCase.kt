@@ -8,9 +8,12 @@ import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
+import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementPresentation
+import com.intellij.codeInsight.lookup.LookupElementRenderer
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.psi.PsiElement
@@ -21,10 +24,12 @@ import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jetbrains.php.lang.psi.elements.FieldReference
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import kotlin.collections.any
 import kotlin.reflect.KClass
 import org.junit.runner.RunWith
+import java.io.File
 
 @RunWith(AssumptionAwareJUnit38Runner::class)
 abstract class BaseTestCase : BasePlatformTestCase() {
@@ -68,6 +73,23 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The extension of a template file, without the dot.
      */
     protected open val templateExtension: String = "php"
+
+    /**
+     * The directory of the app's classes, from the fixture root.
+     */
+    protected open val sourceDirectory: String
+        get() = error("No source directory for this test case")
+
+    /**
+     * The root namespace of the app's classes, or null if they have none.
+     */
+    protected open val appNamespace: String? = null
+
+    /**
+     * The path of the app's routes file, from the fixture root.
+     */
+    protected open val routesPath: String
+        get() = error("No routes file for this test case")
 
     private val realVendorDescriptor: RealCakeVendorProjectDescriptor?
         get() = cakeMajorVersion?.takeIf { attachesFramework }
@@ -181,6 +203,15 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
+     * Runs basic completion at the caret and returns the lookup strings, or null if no popup was
+     * shown.
+     */
+    protected fun completionsOrNull(): List<String>? {
+        myFixture.completeBasic()
+        return myFixture.lookupElementStrings
+    }
+
+    /**
      * Runs basic completion at the caret and asserts nothing was offered: no popup appeared and
      * the file is unchanged.
      */
@@ -206,13 +237,18 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
-     * The type text of the completion [lookupString] in the current lookup.
+     * The type text of the completion [lookupString] in the current lookup, once fully rendered.
      */
     protected fun typeTextOf(lookupString: String): String? {
         val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
         assertEquals("Expected one completion named $lookupString", 1, matches.size)
+        val element = matches.single()
         val presentation = LookupElementPresentation()
-        matches.single().renderElement(presentation)
+        element.renderElement(presentation)
+        // The lookup runs the expensive renderer in the background, and PHP elements may only
+        // have their type once it has run.
+        @Suppress("UNCHECKED_CAST")
+        (element.expensiveRenderer as LookupElementRenderer<LookupElement>?)?.renderElement(element, presentation)
         return presentation.typeText
     }
 
@@ -265,6 +301,19 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
+     * The name identifier of the method [name] in [file].
+     */
+    protected fun methodName(file: PsiFile, name: String): PsiElement =
+        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
+
+    /**
+     * The trimmed text of the project file at [path], or null if there is none. It includes edits
+     * that are not saved yet.
+     */
+    protected fun textOf(path: String): String? =
+        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
+
+    /**
      * Loads the default settings, changed by [block].
      */
     protected fun resetSettings(block: SettingsState.() -> Unit) {
@@ -294,7 +343,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * Adds a controller class to the project.
      *
      * [body] becomes the body of a single [action] method, and [members] is written into the class
-     * as is. The file is not opened in the editor.
+     * as is. Each of [uses] is imported above the class. The file is not opened in the editor.
      */
     protected fun controller(
         name: String = "Movie",
@@ -304,16 +353,98 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         parent: String = controllerParent,
         namespace: String? = controllerNamespace,
         directory: String = controllerDirectory,
+        uses: List<String> = emptyList(),
     ): PsiFile {
         val text = buildString {
             append("<?php\n")
             namespace?.let { append("namespace $it;\n\n") }
+            appendUses(uses)
             append("class ${name}Controller extends $parent\n{\n")
             if (members.isNotEmpty()) append("    $members\n")
             body?.let { append("    public function $action()\n    {\n        $it\n    }\n") }
             append("}\n")
         }
         return writeFile("$directory/${name}Controller.php", text)
+    }
+
+    /**
+     * Adds a class to the project at [path] under [source], without its extension. The last part
+     * of [path] is the class name, and the parts before it extend [namespace].
+     *
+     * [members] is written into the class indented one level, whatever its own indentation. Each
+     * of [uses] is imported above the class. The file is not opened in the editor.
+     */
+    protected fun sourceClass(
+        path: String,
+        members: String = "",
+        parent: String? = null,
+        uses: List<String> = emptyList(),
+        source: String = sourceDirectory,
+        namespace: String? = appNamespace,
+    ): PsiFile {
+        val className = path.substringAfterLast('/')
+        val subNamespace = path.substringBeforeLast('/', "").replace('/', '\\')
+        val classNamespace = namespace?.let { listOf(it, subNamespace).filter(String::isNotEmpty).joinToString("\\") }
+        val text = buildString {
+            append("<?php\n")
+            classNamespace?.let { append("namespace $it;\n\n") }
+            appendUses(uses)
+            append("class $className")
+            parent?.let { append(" extends $it") }
+            append("\n{\n")
+            if (members.isNotBlank()) {
+                append(members.trimIndent().lines().joinToString("\n") { if (it.isBlank()) "" else "    $it" })
+                append("\n")
+            }
+            append("}\n")
+        }
+        return writeFile("$source/$path.php", text)
+    }
+
+    /**
+     * Adds the cell class [name]Cell to the project, as [sourceClass] writes it.
+     */
+    protected fun cell(
+        name: String,
+        members: String = "",
+        parent: String = "\\Cake\\View\\Cell",
+        uses: List<String> = emptyList(),
+    ): PsiFile =
+        sourceClass("View/Cell/${name}Cell", members, parent, uses)
+
+    /**
+     * Writes the app's routes file with [body] as its routes: inside the `RouteBuilder` closure on
+     * CakePHP 3 and later, and at the top level on CakePHP 2. Each of [uses] is imported. The file
+     * is not opened in the editor.
+     */
+    protected fun routes(body: String, uses: List<String> = emptyList()): PsiFile {
+        val text = buildString {
+            append("<?php\n")
+            if (cakeMajorVersion == 2) {
+                uses.forEach { append("use $it;\n") }
+                append(body)
+            } else {
+                append("use Cake\\Routing\\RouteBuilder;\n")
+                uses.forEach { append("use $it;\n") }
+                append("return static function (RouteBuilder \$routes): void {\n${body.trimIndent()}\n};\n")
+            }
+        }
+        return writeFile(routesPath, text)
+    }
+
+    /**
+     * Writes the fixture at [path] to the project with [members] added to the end of its class.
+     * The file is not opened in the editor.
+     */
+    protected fun fixtureWith(path: String, members: String): PsiFile {
+        val original = File("$testDataPath/$path").readText().trimEnd()
+        return writeFile(path, original.removeSuffix("}") + "\n$members\n}\n")
+    }
+
+    private fun StringBuilder.appendUses(uses: List<String>) {
+        if (uses.isEmpty()) return
+        uses.forEach { append("use $it;\n") }
+        append("\n")
     }
 
     /**

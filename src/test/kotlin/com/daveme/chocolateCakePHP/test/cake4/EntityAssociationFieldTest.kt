@@ -4,9 +4,7 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.entity.EntityAssociations
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import java.io.File
 
 class EntityAssociationFieldTest : Cake4BaseTestCase() {
 
@@ -36,12 +34,7 @@ class EntityAssociationFieldTest : Cake4BaseTestCase() {
     }
 
     private fun configureAction(signature: String, body: String) {
-        val path = "cake4/src4/Controller/MovieController.php"
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        myFixture.configureByFilePathAndText(
-            path,
-            original.removeSuffix("}") + "\n    public function $signature\n    {\n        $body\n    }\n}\n"
-        )
+        configure(fixtureWith("cake4/src4/Controller/MovieController.php", "    public function $signature\n    {\n        $body\n    }"))
     }
 
     private fun configureEntityParameter(entity: String, body: String) =
@@ -123,17 +116,17 @@ class EntityAssociationFieldTest : Cake4BaseTestCase() {
     }
 
     private fun configureNotesTables() {
-        myFixture.addFileToProject(
+        writeFile(
             "cake4/src4/Model/Entity/Note.php",
             "<?php\nnamespace App\\Model\\Entity;\nuse Cake\\ORM\\Entity;\nclass Note extends Entity {}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake4/src4/Model/Table/BaseNotesTable.php",
             "<?php\nnamespace App\\Model\\Table;\nuse Cake\\ORM\\Table;\nclass BaseNotesTable extends Table {\n" +
                 "    public function initialize(array \$config) { \$this->hasMany('Labels'); }\n" +
                 "    public function configureComments() { \$this->hasMany('Comments'); }\n}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake4/src4/Model/Table/NotesTable.php",
             "<?php\nnamespace App\\Model\\Table;\nclass NotesTable extends BaseNotesTable {\n" +
                 "    public function initialize(array \$config) {\n" +

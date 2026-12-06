@@ -89,6 +89,34 @@ Once a branch has an open PR, don't run the full test suite locally.
 Run the targeted tests for the change and let CI run the full suite
 on the PR.
 
+### Test files
+
+`BaseTestCase` also writes the files a test needs, under the
+directories and namespace the version base class gives. Prefer these
+to `myFixture.addFileToProject` and `myFixture.configureByText`;
+`configureByText` writes the file at the project root, not where the
+app keeps it.
+
+- `template(path, code)`, `controller(...)`, `cell(name, members)` and
+  `sourceClass(path, members)` write a template, a controller, a cell
+  or any other class. `routes(body)` writes the routes file.
+- `fixtureWith(path, members)` writes a fixture with `members` added
+  to the end of its class.
+- `writeFile(path, text)` writes a file whose whole text the test
+  spells out, for when the shape of the file matters to the test.
+- `textOf(path)` reads a project file back, including unsaved edits.
+
+None of them open the file. `configure(file)` opens it, placing the
+caret at its `<caret>` marker:
+
+```kotlin
+        configure(controller(body = "\$this-><caret>"))
+```
+
+Name the fixture at the call, as `cell("Lamp", members)` does, rather
+than in a private wrapper such as `lampCell(members)`, so it sits next
+to the names the test asserts on.
+
 ### Completion tests
 
 `BaseTestCase` has shared helpers for completion tests. Use them
@@ -97,6 +125,8 @@ rather than calling `myFixture.completeBasic()` and reading
 
 - `completions()` runs completion at the caret and returns the
   lookup strings.
+- `completionsOrNull()` does the same, returning null rather than
+  failing when no popup appears.
 - `completionsInView(path, code)` and `completionsInController(body)`
   write a template or a controller action containing `<caret>`, open
   it, and return its completions. The version base classes
@@ -121,10 +151,11 @@ candidates, make sure the fixture has more than one (for example,
 more than one view variable). To test the single-candidate case, use
 `insertedCompletion()`.
 
-Many older tests still spell out the fixture calls in full. Prefer
-the helpers when writing new tests, and see
-`features/2026/11/test-helpers.md` for the rest of them and the
-reasoning behind them.
+Tests still use `myFixture` for what the helpers don't cover, such as
+copying fixtures in `setUpTestFiles`, highlighting and intentions. See
+`features/2026/11/test-helpers.md` and
+`features/2026/12/test-helpers-2.md` for the rest of the helpers and
+the reasoning behind them.
 
 ### Assumption tests
 

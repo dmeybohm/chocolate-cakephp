@@ -16,7 +16,7 @@ import com.intellij.testFramework.TestActionEvent
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 
 /**
- * The navigation a view file offers back to whatever refers to it.
+ * The navigation between view files and whatever refers to them.
  */
 class ViewNavigation(private val fixture: CodeInsightTestFixture) {
 
@@ -38,6 +38,24 @@ class ViewNavigation(private val fixture: CodeInsightTestFixture) {
      */
     fun relatedElements(file: PsiFile): List<PsiElement> =
         ViewToControllerGotoRelatedProvider().getItems(file.firstChild).mapNotNull { it.element }
+
+    /**
+     * Opens [file], performs the toggle action at its caret, and returns the open files under
+     * [templatesRoot], as paths from it.
+     */
+    fun toggledTemplates(file: PsiFile, templatesRoot: String): List<String> {
+        fixture.configureFromExistingVirtualFile(file.virtualFile)
+        val action = ToggleBetweenControllerAndViewAction()
+        val context = SimpleDataContext.builder()
+            .add(CommonDataKeys.PROJECT, fixture.project)
+            .add(CommonDataKeys.EDITOR, fixture.editor)
+            .add(CommonDataKeys.VIRTUAL_FILE, file.virtualFile)
+            .build()
+        action.actionPerformed(TestActionEvent.createTestEvent(action, context))
+        return FileEditorManager.getInstance(fixture.project).openFiles
+            .filter { it.path.contains(templatesRoot) }
+            .map { it.path.substringAfter(templatesRoot) }
+    }
 
     /**
      * Performs the toggle action from [file] and waits for it to finish.

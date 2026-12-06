@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
@@ -22,15 +20,13 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     private fun completeRoutes(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake2/app/Config/routes.php", "<?php\n$body")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(routes(body))
+        return completionsOrNull()
     }
 
     private fun completeIn(path: String, body: String): List<String>? {
-        myFixture.configureByFilePathAndText(path, "<?php\n$body")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(writeFile(path, "<?php\n$body"))
+        return completionsOrNull()
     }
 
     private fun completeInArticlesController(body: String): List<String>? =
@@ -57,10 +53,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
     fun `test controller completion shows the class and plugin as type text`() {
         completeRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
-        val element = myFixture.lookupElements!!.first { it.lookupString == "articles" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        assertEquals("Probe.ArticlesController", presentation.typeText)
+        assertEquals("Probe.ArticlesController", typeTextOf("articles"))
     }
 
     fun `test plugin key offers only the plugin's controllers`() {
@@ -116,7 +109,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     private fun prefixesWith(bootstrap: String): List<String>? {
-        myFixture.addFileToProject("cake2/app/Config/bootstrap.php", "<?php\n$bootstrap")
+        writeFile("cake2/app/Config/bootstrap.php", "<?php\n$bootstrap")
         return completeRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
     }
 
@@ -178,7 +171,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test the methods of a replaced prefix are unprefixed actions`() {
-        myFixture.addFileToProject("cake2/app/Config/bootstrap.php", "<?php\nConfigure::write('Routing.prefixes', array('manager'));")
+        writeFile("cake2/app/Config/bootstrap.php", "<?php\nConfigure::write('Routing.prefixes', array('manager'));")
         val result = completeInArticlesController("""
             public function add() { ${'$'}this->redirect(array('action' => '<caret>')); }
         """)
@@ -218,7 +211,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test plugin key offers the plugins underscored`() {
-        myFixture.addFileToProject("cake2/app/Plugin/DebugKit/Controller/ToolbarController.php", """
+        writeFile("cake2/app/Plugin/DebugKit/Controller/ToolbarController.php", """
             <?php
             class ToolbarController extends AppController {
                 public function index() {}
@@ -326,7 +319,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test Form create with no model offers the actions of the controller of the first uses model`() {
-        myFixture.addFileToProject("cake2/app/View/BlogPosts/index.ctp", "<?php echo 1;")
+        writeFile("cake2/app/View/BlogPosts/index.ctp", "<?php echo 1;")
         val result = completeIn("cake2/app/View/BlogPosts/index.ctp", """echo ${'$'}this->Form->create(array('url' => array('action' => '<caret>')));""")
         assertNotNull(result)
         assertContainsElements(result!!, "index", "view", "view_all")
@@ -345,7 +338,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
     // The default model of WidgetController is Widget, whose controller would be the missing WidgetsController:
     fun `test Form create with null in a controller that uses no models offers the rendering controller's actions`() {
-        myFixture.addFileToProject("cake2/app/Controller/WidgetController.php", """
+        writeFile("cake2/app/Controller/WidgetController.php", """
             <?php
             class WidgetController extends AppController {
                 public ${'$'}uses = false;
@@ -353,20 +346,20 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
                 public function tally() {}
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
+        writeFile("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
         val result = completeIn("cake2/app/View/Widget/index.ctp", """echo ${'$'}this->Form->create(null, array('url' => array('action' => '<caret>')));""")
         assertSameElements(result!!, "index", "tally")
     }
 
     fun `test Form create with null in a controller with the default model offers the actions of that model's controller`() {
-        myFixture.addFileToProject("cake2/app/Controller/WidgetController.php", """
+        writeFile("cake2/app/Controller/WidgetController.php", """
             <?php
             class WidgetController extends AppController {
                 public function index() {}
                 public function tally() {}
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
+        writeFile("cake2/app/View/Widget/index.ctp", "<?php echo 1;")
         val result = completeIn("cake2/app/View/Widget/index.ctp", """echo ${'$'}this->Form->create(null, array('url' => array('action' => '<caret>')));""")
         assertNoCompletions(result)
     }
@@ -396,11 +389,11 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test controllers outside the app's controller directories are not offered`() {
-        myFixture.addFileToProject("cake2/lib/Cake/Test/test_app/Controller/TestsAppsController.php", """
+        writeFile("cake2/lib/Cake/Test/test_app/Controller/TestsAppsController.php", """
             <?php
             class TestsAppsController extends Controller { public function index() {} }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/examples/app/Controller/ExamplesController.php", """
+        writeFile("cake2/examples/app/Controller/ExamplesController.php", """
             <?php
             class ExamplesController extends Controller { public function index() {} }
         """.trimIndent())

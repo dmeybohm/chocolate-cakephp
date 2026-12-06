@@ -2,12 +2,11 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import java.io.File
 
 class ConfiguredComponentTest : Cake5BaseTestCase() {
+
+    override val controllerParent = "ChildConfiguredController"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
@@ -28,20 +27,15 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     private fun configureControllerWithBody(path: String, body: String) {
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        val text = original.removeSuffix("}") +
-                "\n    public function probe()\n    {\n        $body\n    }\n}\n"
-        myFixture.configureByFilePathAndText(path, text)
+        configure(fixtureWith(path, "    public function probe()\n    {\n        $body\n    }"))
     }
 
     private fun configureConfiguredController(body: String) =
         configureControllerWithBody("cake5/src5/Controller/ConfiguredController.php", body)
 
     private fun completionsOnThis(): List<String> {
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        return result!!
+        val result = completions()
+        return result
     }
 
     fun `test aliased load with class constant resolves to the class and not by convention`() {
@@ -78,22 +72,15 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test loads resolve through parent classes`() {
-        myFixture.configureByText("UsageController.php", """
-        <?php
-        namespace App\Controller;
-
-        class UsageController extends ChildConfiguredController
-        {
-            public function index() {
-                ${'$'}this->Leg<caret>acy;
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            name = "Usage",
+            body = """${'$'}this->Leg<caret>acy;""",
+        ))
         assertEquals(setOf("\\App\\Controller\\Component\\MovieMetadataComponent"), fieldTypeAtCaret())
     }
 
     fun `test field declared in a parent class keeps its declared type`() {
-        myFixture.configureByText("FieldInheritingController.php", """
+        configure(writeFile("FieldInheritingController.php", """
         <?php
         namespace App\Controller;
 
@@ -113,7 +100,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->Leg<caret>acy;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         // ControllerFieldTypeProvider still unions in the configured component:
         assertTrue(fieldTypeAtCaret().contains("\\App\\Model\\Table\\MoviesTable"))
     }
@@ -184,12 +171,8 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
 
     fun `test loaded alias shows the resolved class as type text`() {
         configureConfiguredController("\$this-><caret>")
-        myFixture.completeBasic()
-        val element = myFixture.lookupElements!!.find { it.lookupString == "Legacy" }
-        assertNotNull(element)
-        val presentation = LookupElementPresentation()
-        element!!.renderElement(presentation)
-        assertEquals("App\\Controller\\Component\\MovieMetadataComponent", presentation.typeText)
+        completions()
+        assertEquals("App\\Controller\\Component\\MovieMetadataComponent", typeTextOf("Legacy"))
     }
 
     fun `test component completion without loads lists all components`() {
@@ -223,7 +206,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test goto declaration on the loadComponent string`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -233,14 +216,14 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('MovieMeta<caret>data');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("MovieMetadataComponent"), targets!!.map { (it as PhpClass).name })
     }
 
     fun `test goto declaration on a plugin prefixed loadComponent string`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -250,7 +233,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('TestPlugin.Inside<caret>Plugin');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"),
@@ -258,7 +241,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test goto declaration on the alias and className strings`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -268,7 +251,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('Al<caret>ias', ['className' => 'TestPlugin.Conditional']);
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val aliasTargets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\ConditionalComponent"),
             aliasTargets!!.map { (it as PhpClass).fqn })
@@ -281,7 +264,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     private fun configureUnionReceiver(body: String) {
-        myFixture.configureByText("UnionController.php", """
+        configure(writeFile("UnionController.php", """
         <?php
         namespace App\Controller;
 
@@ -294,7 +277,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test union receiver resolves each controller against its own loads`() {

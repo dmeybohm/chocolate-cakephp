@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.intellij.psi.PsiFile
@@ -41,7 +40,7 @@ class CellTest : Cake4BaseTestCase() {
     }
 
     fun `test marker on a cell action targets its template`() {
-        myFixture.configureByFilePathAndText("cake4/src4/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake4/src4/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -51,7 +50,7 @@ class CellTest : Cake4BaseTestCase() {
         {
             public function display() {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)!!
         val markers = calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(1, markers.size)
@@ -113,7 +112,7 @@ class CellTest : Cake4BaseTestCase() {
 
     fun `test fetchTable in a cell returns the table class`() {
         myFixture.copyFileToProject("cake4/src4/Model/Table/ArticlesTable.php")
-        myFixture.configureByFilePathAndText("cake4/src4/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake4/src4/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -125,7 +124,7 @@ class CellTest : Cake4BaseTestCase() {
                 ${'$'}this->fetchTable('Articles')-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val result = completions()
         assertContainsElements(result, "myCustomArticleMethod")
     }

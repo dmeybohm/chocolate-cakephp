@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class AssetCompletionTest : Cake3BaseTestCase() {
     override fun setUpTestFiles() {
@@ -15,109 +14,91 @@ class AssetCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test completing css assets`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css('<caret>');
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing js assets`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->script('<caret>');
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing image assets`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->image('<caret>');
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("pluginIcon.svg"))
+        assertTrue(result.contains("pluginIcon.svg"))
     }
 
     fun `test other methods are not affected`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->notCss('<caret>');
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("movie"))
+        val result = completions()
+        assertFalse(result.contains("movie"))
     }
 
     fun `test completing css assets in array`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css(['<caret>']);
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing multiple css assets in array`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css(['movie', '<caret>']);
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing js assets in array`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->script(['<caret>']);
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing image assets in array`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->image(['<caret>']);
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("pluginIcon.svg"))
+        assertTrue(result.contains("pluginIcon.svg"))
     }
 
     fun `test no completion in second parameter options array`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css(['movie'], ['block' => '<caret>']);
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         // Should NOT contain asset files
-        assertFalse(result!!.contains("movie"))
+        assertFalse(result.contains("movie"))
     }
 }

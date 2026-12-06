@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
 
@@ -16,24 +14,14 @@ class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
         )
     }
 
-    private fun routes(body: String): String = """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent()
-
     private fun completeRoutes(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake4/config/routes.php", routes(body))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(routes(body))
+        return completionsOrNull()
     }
 
     private fun completeTemplate(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", "<?php\n$body")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(writeFile("cake4/templates/Movie/artist.php", "<?php\n$body"))
+        return completionsOrNull()
     }
 
     private fun assertNoCompletions(result: List<String>?) {
@@ -59,10 +47,7 @@ class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
 
     fun `test special keys show what they are`() {
         completeTemplate("""echo ${'$'}this->Html->link('x', ['<caret>']);""")
-        val element = myFixture.lookupElements!!.first { it.lookupString == "_name" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        assertEquals("named route", presentation.typeText)
+        assertEquals("named route", typeTextOf("_name"))
     }
 
     fun `test keys already in the array are not offered again`() {
@@ -101,10 +86,7 @@ class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
 
     fun `test _ssl is marked deprecated`() {
         completeTemplate("""echo ${'$'}this->Url->build(['_<caret>']);""")
-        val element = myFixture.lookupElements!!.first { it.lookupString == "_ssl" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        assertEquals("https (deprecated in 4.5)", presentation.typeText)
+        assertEquals("https (deprecated in 4.5)", typeTextOf("_ssl"))
     }
 
     fun `test the lone value shape after hash elements is accepted`() {

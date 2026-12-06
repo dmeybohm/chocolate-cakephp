@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -43,7 +42,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test marker on a cell action targets its template`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -53,7 +52,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         {
             public function display(): void {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("templates/cell/Inventory/display.php"),
             targetPaths(method("display").nameIdentifier!!)
@@ -61,7 +60,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test marker on a sub-namespace cell action targets its template`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/Admin/ReportCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/Admin/ReportCell.php", """
         <?php
         namespace App\View\Cell\Admin;
 
@@ -71,7 +70,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         {
             public function display(): void {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("templates/cell/Admin/Report/display.php"),
             targetPaths(method("display").nameIdentifier!!)
@@ -79,7 +78,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplate in a cell action gets its own marker`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -91,7 +90,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('compact');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("templates/cell/Inventory/compact.php"),
             targetPaths(thisOfCall("setTemplate").firstChild)
@@ -103,7 +102,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplatePath chain in a cell action marks the chained template both places`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -115,7 +114,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplatePath('cell/Admin/Report')->setTemplate('display');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("templates/cell/Admin/Report/display.php", "templates/cell/Inventory/display.php"),
             targetPaths(thisOfCall("setTemplate").firstChild)
@@ -124,7 +123,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
 
     fun `test setTemplatePath alone in a cell action marks the action's template under it`() {
         template("Gadgets/compact")
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -136,7 +135,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("templates/cell/Inventory/compact.php", "templates/Gadgets/compact.php"),
             targetPaths(method("compact").nameIdentifier!!)
@@ -144,7 +143,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test missing cell template offers to create it under the cell directory`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -154,7 +153,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         {
             public function bigList(): void {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         val markers = calculateLineMarkers(method("bigList").nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(1, markers.size)
         assertEmpty(gotoRelatedItems(markers.first()))
@@ -165,7 +164,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
     }
 
     fun `test marker on a plugin cell action targets the plugin's template`() {
-        myFixture.configureByFilePathAndText("cake5/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
+        configure(writeFile("cake5/vendor/test/test_plugin/src/View/Cell/WidgetCell.php", """
         <?php
         namespace TestPlugin\View\Cell;
 
@@ -175,7 +174,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         {
             public function display(): void {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             setOf("vendor/test/test_plugin/templates/cell/Widget/display.php"),
             targetPaths(method("display").nameIdentifier!!)

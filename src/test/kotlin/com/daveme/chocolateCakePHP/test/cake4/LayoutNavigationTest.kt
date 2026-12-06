@@ -153,7 +153,7 @@ class LayoutNavigationTest : Cake4BaseTestCase() {
     }
 
     fun `test cells name no layout`() {
-        myFixture.addFileToProject("cake4/src4/View/Cell/InventoryCell.php", """
+        writeFile("cake4/src4/View/Cell/InventoryCell.php", """
             <?php
             namespace App\View\Cell;
 

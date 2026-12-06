@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -58,10 +57,9 @@ class PluginSupportTest : Cake5BaseTestCase() {
             )
         }
 
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->element('<caret>NoTemplates.sidebar');
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ElementGotoDeclarationHandler())
         assertNotNull(targets)
         assertEmpty(targets!!)
@@ -74,7 +72,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
             )
         }
 
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -84,7 +82,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
                 ${'$'}this->render('<caret>NoTemplates.TestController/index');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler())
         assertNotNull(targets)
         assertEmpty(targets!!)
@@ -93,55 +91,49 @@ class PluginSupportTest : Cake5BaseTestCase() {
     // ========== Asset Navigation Tests ==========
 
     fun `test can go to plugin css assets`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css('<caret>TestPlugin.plugin_style');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "plugin_style.css")
     }
 
     fun `test can go to plugin js assets`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->script('<caret>TestPlugin.plugin_script');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "plugin_script.js")
     }
 
     fun `test can go to plugin image assets`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->image('<caret>TestPlugin.plugin_logo.png');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "plugin_logo.png")
     }
 
     fun `test can go to plugin css assets in array`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css(['<caret>TestPlugin.plugin_style']);
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "plugin_style.css")
     }
 
     fun `test plugin prefix does not affect non-prefixed assets`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css('<caret>movie');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "movie.css")
     }
 
     fun `test unknown plugin returns no results`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css('<caret>UnknownPlugin.some_style');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = AssetGotoDeclarationHandler()
         val targets = gotoDeclarationHandlerTargets(handler)
         assertNotNull(targets)
@@ -151,19 +143,17 @@ class PluginSupportTest : Cake5BaseTestCase() {
     // ========== Element Navigation Tests ==========
 
     fun `test can go to plugin element`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->element('<caret>TestPlugin.sidebar');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = ElementGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "sidebar.php")
     }
 
     fun `test plugin element with unknown plugin returns no results`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->element('<caret>UnknownPlugin.sidebar');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = ElementGotoDeclarationHandler()
         val targets = gotoDeclarationHandlerTargets(handler)
         assertNotNull(targets)
@@ -173,7 +163,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
     // ========== Template Navigation Tests ==========
 
     fun `test can go to plugin template from render`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -182,13 +172,13 @@ class PluginSupportTest : Cake5BaseTestCase() {
                 ${'$'}this->render('<caret>TestPlugin.TestController/index');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val handler = TemplateGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "index.php")
     }
 
     fun `test can go to plugin template from setTemplate`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -197,13 +187,13 @@ class PluginSupportTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('<caret>TestPlugin.TestController/index');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val handler = TemplateGotoDeclarationHandler()
         assertGotoDeclarationHandlerGoesToFilename(handler, "index.php")
     }
 
     fun `test plugin template with unknown plugin returns no results`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -212,7 +202,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
                 ${'$'}this->render('<caret>UnknownPlugin.TestController/index');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val handler = TemplateGotoDeclarationHandler()
         val targets = gotoDeclarationHandlerTargets(handler)
         assertNotNull(targets)
@@ -222,7 +212,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
     // ========== Plugin Prefix Collision Tests ==========
 
     fun `test plugin template does not match prefix-colliding plugin`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -231,7 +221,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
                 ${'$'}this->render('<caret>TestPlugin.TestController/index');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val handler = TemplateGotoDeclarationHandler()
         val targets = gotoDeclarationHandlerTargets(handler)
         assertNotNull(targets)
@@ -244,10 +234,9 @@ class PluginSupportTest : Cake5BaseTestCase() {
     }
 
     fun `test plugin element does not match prefix-colliding plugin`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->element('<caret>TestPlugin.sidebar');
-        """.trimIndent())
+        """.trimIndent()))
         val handler = ElementGotoDeclarationHandler()
         val targets = gotoDeclarationHandlerTargets(handler)
         assertNotNull(targets)

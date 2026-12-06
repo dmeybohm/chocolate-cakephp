@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.intellij.psi.PsiFile
@@ -41,7 +40,7 @@ class CellTest : Cake3BaseTestCase() {
     }
 
     fun `test marker on a cell action targets its template`() {
-        myFixture.configureByFilePathAndText("cake3/src/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake3/src/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -51,7 +50,7 @@ class CellTest : Cake3BaseTestCase() {
         {
             public function display() {}
         }
-        """.trimIndent())
+        """.trimIndent()))
         val method = PsiTreeUtil.findChildOfType(myFixture.file, Method::class.java)!!
         val markers = calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(1, markers.size)

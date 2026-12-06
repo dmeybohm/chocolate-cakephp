@@ -21,7 +21,7 @@ class ViewVariableResolutionTest : Cake2BaseTestCase() {
         """.trimIndent()
 
         // Create controller file
-        val controllerFile = myFixture.addFileToProject("cake2/app/Controller/TestController.php", controllerCode)
+        val controllerFile = writeFile("cake2/app/Controller/TestController.php", controllerCode)
 
         // Index it
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)

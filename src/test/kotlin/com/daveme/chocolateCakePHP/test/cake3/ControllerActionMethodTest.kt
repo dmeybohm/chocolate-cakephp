@@ -2,15 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
-import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.actionSystem.impl.SimpleDataContext
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.testFramework.TestActionEvent
-import com.jetbrains.php.lang.psi.elements.Method
 
 class ControllerActionMethodTest : Cake3BaseTestCase() {
 
@@ -20,9 +13,6 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 
-    private fun methodName(file: PsiFile, name: String): PsiElement =
-        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
-
     private fun markers(element: PsiElement) =
         calculateLineMarkers(element, ControllerMethodLineMarker::class)
 
@@ -30,21 +20,6 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
         gotoRelatedItems(markers(element).single())
             .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/src/Template/") }
             .toSet()
-
-    // Performs the toggle action at the caret of [file], and returns the templates it opened
-    private fun toggledTemplates(file: PsiFile): List<String> {
-        configure(file)
-        val action = ToggleBetweenControllerAndViewAction()
-        val context = SimpleDataContext.builder()
-            .add(CommonDataKeys.PROJECT, project)
-            .add(CommonDataKeys.EDITOR, myFixture.editor)
-            .add(CommonDataKeys.VIRTUAL_FILE, file.virtualFile)
-            .build()
-        action.actionPerformed(TestActionEvent.createTestEvent(action, context))
-        return FileEditorManager.getInstance(project).openFiles
-            .filter { it.path.contains("/cake3/src/Template/") }
-            .map { it.path.substringAfter("/cake3/src/Template/") }
-    }
 
     fun `test a public framework hook has no default template`() {
         val controller = controller("Widgets", members = """
@@ -57,7 +32,7 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
         assertEmpty(navigation.related(hookTemplate))
         assertEmpty(markers(methodName(controller, "beforeRender")))
         assertEquals(setOf("Widgets/index.ctp"), markedTemplates(methodName(controller, "index")))
-        assertEmpty(toggledTemplates(controller))
+        assertEmpty(navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
 
     fun `test a hook that sets a template path has no default template under it`() {
@@ -72,7 +47,7 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
         assertEmpty(navigation.related(underPath))
         assertEmpty(navigation.related(unmoved))
         assertEmpty(markers(methodName(controller, "beforeFilter")))
-        assertEmpty(toggledTemplates(controller))
+        assertEmpty(navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
 
     fun `test a template rendered in a hook is still found`() {
@@ -86,7 +61,7 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
 
         assertEquals(setOf("Controllers: WidgetsController::beforeFilter()"), navigation.related(early))
         assertEquals(setOf("Widgets/early.ctp"), markedTemplates(methodName(controller, "beforeFilter")))
-        assertEquals(listOf("Widgets/early.ctp"), toggledTemplates(controller))
+        assertEquals(listOf("Widgets/early.ctp"), navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
 
     fun `test a template set in a hook under a template path is found under it`() {

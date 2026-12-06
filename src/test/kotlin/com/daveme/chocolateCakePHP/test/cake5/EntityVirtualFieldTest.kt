@@ -1,10 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.jetbrains.php.lang.inspections.PhpUndefinedFieldInspection
 import com.jetbrains.php.lang.psi.elements.Method
-import java.io.File
 
 class EntityVirtualFieldTest : Cake5BaseTestCase() {
 
@@ -20,9 +18,7 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
     }
 
     private fun configureController(members: String) {
-        val path = "cake5/src5/Controller/MovieController.php"
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        myFixture.configureByFilePathAndText(path, original.removeSuffix("}") + "\n$members\n}\n")
+        configure(fixtureWith("cake5/src5/Controller/MovieController.php", members))
     }
 
     private fun configureAction(signature: String, body: String) =
@@ -48,8 +44,8 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
 
     fun `test getter type on a view variable`() {
         configureAction("probe()", "\$this->set('movie', \$this->fetchTable('Movies')->get(1));")
-        val template = myFixture.addFileToProject("cake5/templates/Movie/probe.php", "<?php\n\$movie->full<caret>_title;\n")
-        myFixture.configureFromExistingVirtualFile(template.virtualFile)
+        val template = writeFile("cake5/templates/Movie/probe.php", "<?php\n\$movie->full<caret>_title;\n")
+        configure(template)
         assertEquals(setOf("\\string"), fieldTypeAtCaret())
     }
 
@@ -89,12 +85,12 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
     }
 
     fun `test inside the entity`() {
-        val entity = myFixture.addFileToProject(
+        val entity = writeFile(
             "cake5/src5/Model/Entity/ChildMovie.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this->full<caret>_title; }\n}\n"
         )
-        myFixture.configureFromExistingVirtualFile(entity.virtualFile)
+        configure(entity)
         assertEquals(setOf("\\string"), fieldTypeAtCaret())
     }
 
@@ -150,12 +146,12 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
     }
 
     fun `test completion inside the entity`() {
-        val entity = myFixture.addFileToProject(
+        val entity = writeFile(
             "cake5/src5/Model/Entity/ChildMovie.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this-><caret>; }\n}\n"
         )
-        myFixture.configureFromExistingVirtualFile(entity.virtualFile)
+        configure(entity)
         assertContainsElements(completions(), "full_title")
     }
 
@@ -194,13 +190,13 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
     }
 
     private fun configureInheritedFieldEntities() {
-        myFixture.addFileToProject(
+        writeFile(
             "cake5/src5/Model/Entity/ParentEntity.php",
             "<?php\nnamespace App\\Model\\Entity;\nuse Cake\\ORM\\Entity;\nclass ParentEntity extends Entity {\n" +
                 "    /** @var int */\n    public \$shared = 1;\n" +
                 "    protected function _getOther(): string { return ''; }\n}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake5/src5/Model/Entity/ChildEntity.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildEntity extends ParentEntity {\n" +
                 "    protected function _getShared(): string { return ''; }\n}\n"

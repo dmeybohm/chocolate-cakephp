@@ -12,7 +12,7 @@ class LocatorAwareTraitTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -26,16 +26,15 @@ class LocatorAwareTraitTest : Cake4BaseTestCase() {
                 ${'$'}movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someMovieMethod"))
+        assertTrue(result.contains("someMovieMethod"))
     }
 
     fun `test get returns entity from associated table`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -49,11 +48,10 @@ class LocatorAwareTraitTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 }

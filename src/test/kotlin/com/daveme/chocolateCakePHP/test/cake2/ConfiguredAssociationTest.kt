@@ -5,12 +5,14 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredAssociationTest : Cake2BaseTestCase() {
 
+    override val controllerParent = "FilmsBaseController"
+
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("app/Controller/AppController.php", """
+        writeFile("app/Controller/AppController.php", """
             <?php
             class AppController extends Controller {}
         """.trimIndent())
-        myFixture.addFileToProject("app/Model/Classes.php", """
+        writeFile("app/Model/Classes.php", """
             <?php
             class AppModel extends Model {}
             class Movie extends AppModel {
@@ -47,7 +49,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
     }
 
     private fun configureController(body: String, action: String) {
-        myFixture.configureByText("MoviesController.php", """
+        configure(writeFile("MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 $body
@@ -55,18 +57,18 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     private fun configureModel(parent: String, action: String) {
-        myFixture.configureByText("Sequel.php", """
+        configure(writeFile("Sequel.php", """
             <?php
             class Sequel extends $parent {
                 public function probe() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test an aliased association resolves inside the model`() {
@@ -139,21 +141,17 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
 
     // In a parent class, the method's return type only reaches the field as a chained signature:
     private fun configureControllerWithFilmMethod(returnType: String) {
-        myFixture.addFileToProject("app/Controller/FilmsBaseController.php", """
+        writeFile("app/Controller/FilmsBaseController.php", """
             <?php
             class FilmsBaseController extends AppController {
                 /** @return $returnType */
                 public function film() {}
             }
         """.trimIndent())
-        myFixture.configureByText("MoviesController.php", """
-            <?php
-            class MoviesController extends FilmsBaseController {
-                public function index() {
-                    ${'$'}this->film()->Direc<caret>tor;
-                }
-            }
-        """.trimIndent())
+        configure(controller(
+            name = "Movies",
+            body = """${'$'}this->film()->Direc<caret>tor;""",
+        ))
     }
 
     fun `test receivers that are all models union their types`() {
@@ -162,7 +160,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
     }
 
     fun `test a receiver that is also another class keeps that class's field type`() {
-        myFixture.addFileToProject("app/Lib/Plain.php", """
+        writeFile("app/Lib/Plain.php", """
             <?php
             class Plain {
                 /** @var Review */
@@ -179,8 +177,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
         assertEquals(emptySet<String>(), fieldTypeAtCaret())
 
         configureController("public \$uses = array('Artist');", "\$this->Movie-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        val result = completionsOrNull().orEmpty()
         assertFalse(result.contains("Director"))
     }
 

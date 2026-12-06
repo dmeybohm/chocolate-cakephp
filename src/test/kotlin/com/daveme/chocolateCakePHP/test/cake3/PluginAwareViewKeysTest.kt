@@ -41,13 +41,13 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         )
 
     private fun widgetCell(source: String, namespace: String, variable: String) {
-        myFixture.addFileToProject("$source/View/Cell/WidgetCell.php", """
-            <?php
-            namespace $namespace\View\Cell;
-            class WidgetCell extends \Cake\View\Cell {
-                public function display() { ${'$'}this->set('$variable', 1); }
-            }
-        """.trimIndent())
+        sourceClass(
+            "View/Cell/WidgetCell",
+            "public function display() { \$this->set('$variable', 1); }",
+            parent = "\\Cake\\View\\Cell",
+            source = source,
+            namespace = namespace,
+        )
     }
 
     private fun appAction(variable: String = "appVar") =

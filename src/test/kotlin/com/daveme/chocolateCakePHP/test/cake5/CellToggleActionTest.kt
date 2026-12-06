@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.Presentation
@@ -38,7 +37,7 @@ class CellToggleActionTest : Cake5BaseTestCase() {
     }
 
     fun `test toggle action goes from a cell action to its template`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -50,7 +49,7 @@ class CellToggleActionTest : Cake5BaseTestCase() {
                 ${'$'}items = [<caret>];
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val presentation = performToggleAction()
         assertTrue(presentation.isEnabled)
 
@@ -62,7 +61,7 @@ class CellToggleActionTest : Cake5BaseTestCase() {
     }
 
     fun `test toggle action is disabled in a plain class file`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/AppView.php", """
+        configure(writeFile("cake5/src5/View/AppView.php", """
         <?php
         namespace App\View;
 
@@ -70,7 +69,7 @@ class CellToggleActionTest : Cake5BaseTestCase() {
         {
             public function initialize(): void {<caret>}
         }
-        """.trimIndent())
+        """.trimIndent()))
         val presentation = performToggleAction()
         assertFalse(presentation.isEnabled)
     }

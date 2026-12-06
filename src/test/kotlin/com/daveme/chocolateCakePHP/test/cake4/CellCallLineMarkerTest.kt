@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.command.undo.UndoManager
-import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.ui.TestInputDialog
@@ -56,46 +55,43 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
         return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to it.fullPath.substringAfter("cake4/") }
     }
 
-    private fun movieTemplate(code: String): PsiFile =
-        template("Movie/index", code)
-
     fun `test a cell without an action targets its display template`() {
         template("cell/Inventory/display")
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
         assertEquals(listOf("templates/cell/Inventory/display.php"), targets(marker))
     }
 
     fun `test a cell action targets the action's template`() {
         template("cell/Inventory/compact")
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory::compact');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory::compact');"))
         assertEquals(listOf("templates/cell/Inventory/compact.php"), targets(marker))
     }
 
     fun `test a camel case action targets the underscored template`() {
         template("cell/Inventory/show_all")
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory::showAll');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory::showAll');"))
         assertEquals(listOf("templates/cell/Inventory/show_all.php"), targets(marker))
     }
 
     fun `test a chained render targets the rendered template`() {
         template("cell/Inventory/display")
         template("cell/Inventory/compact")
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory')->render('compact');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory')->render('compact');"))
         assertEquals(listOf("templates/cell/Inventory/compact.php"), targets(marker))
     }
 
     fun `test render on the variable a cell is assigned to targets the rendered template`() {
         template("cell/Inventory/display")
         template("cell/Inventory/compact")
-        val marker = marker(movieTemplate("\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');"))
+        val marker = marker(template("Movie/index", "\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');"))
         assertEquals(listOf("templates/cell/Inventory/compact.php"), targets(marker))
     }
 
     fun `test a variable also used another way adds the action's template`() {
         template("cell/Inventory/display")
         template("cell/Inventory/compact")
-        val marker = marker(movieTemplate("\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');\necho \$cell;"))
+        val marker = marker(template("Movie/index", "\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');\necho \$cell;"))
         assertEquals(
             listOf("templates/cell/Inventory/compact.php", "templates/cell/Inventory/display.php"),
             targets(marker)
@@ -104,18 +100,18 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
 
     fun `test a nested cell targets the template under its path`() {
         template("cell/Admin/Report/display")
-        val marker = marker(movieTemplate("echo \$this->cell('Admin/Report');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Admin/Report');"))
         assertEquals(listOf("templates/cell/Admin/Report/display.php"), targets(marker))
     }
 
     fun `test a plugin cell targets the plugin's template`() {
-        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget');"))
         assertEquals(listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"), targets(marker))
     }
 
     fun `test a plugin cell targets the app's override ahead of the plugin's template`() {
         template("plugin/TestPlugin/cell/Widget/display")
-        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget');"))
         assertEquals(
             listOf(
                 "templates/plugin/TestPlugin/cell/Widget/display.php",
@@ -127,12 +123,12 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
 
     fun `test a plugin cell falls back to the app's template`() {
         template("cell/Widget/summary")
-        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget::summary');"))
         assertEquals(listOf("templates/cell/Widget/summary.php"), targets(marker))
     }
 
     fun `test a missing plugin cell template offers the plugin's path and then the app's`() {
-        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget::summary');"))
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
         assertEquals(
             listOf(
@@ -146,13 +142,13 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
 
     fun `test an app cell does not target a plugin's template at its path`() {
         template("cell/Inventory/display", directory = pluginTemplates)
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
         assertEmpty(targets(marker))
     }
 
     fun `test a missing app cell template offers the app's path`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
         assertEquals(
             listOf("cell/Inventory/display.php" to "templates/cell/Inventory/display.php"),
@@ -161,25 +157,11 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test an unknown plugin prefix gets no marker`() {
-        assertEmpty(markers(movieTemplate("echo \$this->cell('UnknownPlugin.Widget');")))
+        assertEmpty(markers(template("Movie/index", "echo \$this->cell('UnknownPlugin.Widget');")))
     }
 
     fun `test a cell name that is not a literal gets no marker`() {
-        assertEmpty(markers(movieTemplate("echo \$this->cell(\$name);")))
-    }
-
-    private fun lampCell(members: String) {
-        writeFile("cake4/src4/View/Cell/LampCell.php", """
-            <?php
-            namespace App\View\Cell;
-
-            use Cake\View\Cell;
-
-            class LampCell extends Cell
-            {
-            $members
-            }
-        """.trimIndent())
+        assertEmpty(markers(template("Movie/index", "echo \$this->cell(\$name);")))
     }
 
     private val choosesAction = """
@@ -190,10 +172,10 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     """
 
     fun `test an action's setTemplate template comes ahead of its default template`() {
-        lampCell(choosesAction)
+        cell("Lamp", choosesAction, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("cell/Lamp/chosen")
         template("cell/Lamp/chooses")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::chooses');"))
         assertEquals(
             listOf("templates/cell/Lamp/chosen.php", "templates/cell/Lamp/chooses.php"),
             targets(marker)
@@ -201,8 +183,8 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test a missing setTemplate template is offered ahead of the default template`() {
-        lampCell(choosesAction)
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses');"))
+        cell("Lamp", choosesAction, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::chooses');"))
         assertEquals(
             listOf(
                 "cell/Lamp/chosen.php" to "templates/cell/Lamp/chosen.php",
@@ -213,24 +195,24 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test a chained render wins over the action's setTemplate`() {
-        lampCell(choosesAction)
+        cell("Lamp", choosesAction, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("cell/Lamp/chosen")
         template("cell/Lamp/explicit")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::chooses')->render('explicit');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::chooses')->render('explicit');"))
         assertEquals(listOf("templates/cell/Lamp/explicit.php"), targets(marker))
     }
 
     fun `test setTemplatePath in an action adds the template under it to the cell's own`() {
-        lampCell("""
+        cell("Lamp", """
             public function moved(): void
             {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
                 ${'$'}this->viewBuilder()->setTemplate('moved_cell');
             }
-        """)
+        """, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("Gadgets/moved_cell")
         template("cell/Lamp/moved_cell")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::moved');"))
         assertEquals(
             listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
             targets(marker)
@@ -238,15 +220,15 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test setTemplatePath alone in an action moves the action's template`() {
-        lampCell("""
+        cell("Lamp", """
             public function pathOnly(): void
             {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
             }
-        """)
+        """, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("Gadgets/path_only")
         template("cell/Lamp/path_only")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathOnly');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::pathOnly');"))
         assertEquals(
             listOf("templates/Gadgets/path_only.php", "templates/cell/Lamp/path_only.php"),
             targets(marker)
@@ -254,16 +236,16 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test setTemplatePath after setTemplate in an action applies to it`() {
-        lampCell("""
+        cell("Lamp", """
             public function moved(): void
             {
                 ${'$'}this->viewBuilder()->setTemplate('moved_cell');
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
             }
-        """)
+        """, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("Gadgets/moved_cell")
         template("cell/Lamp/moved_cell")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::moved');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::moved');"))
         assertEquals(
             listOf("templates/Gadgets/moved_cell.php", "templates/cell/Lamp/moved_cell.php"),
             targets(marker)
@@ -271,7 +253,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test setTemplatePath with a setTemplate in a branch keeps the action's template under it`() {
-        lampCell("""
+        cell("Lamp", """
             public function pathConditional(): void
             {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
@@ -279,11 +261,11 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
                     ${'$'}this->viewBuilder()->setTemplate('moved_cell');
                 }
             }
-        """)
+        """, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("Gadgets/moved_cell")
         template("Gadgets/path_conditional")
         template("cell/Lamp/moved_cell")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::pathConditional');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::pathConditional');"))
         assertEquals(
             listOf(
                 "templates/Gadgets/moved_cell.php",
@@ -295,7 +277,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test setTemplate in another method is not attributed to the action`() {
-        lampCell("""
+        cell("Lamp", """
             public function initialize(): void
             {
                 ${'$'}this->viewBuilder()->setTemplate('chosen');
@@ -304,10 +286,10 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
             public function display(): void
             {
             }
-        """)
+        """, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("cell/Lamp/chosen")
         template("cell/Lamp/display")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp');"))
         assertEquals(listOf("templates/cell/Lamp/display.php"), targets(marker))
     }
 
@@ -332,17 +314,17 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
         (marker.navigationHandler as NavigateToViewPopupHandler).createActions
 
     fun `test a missing cell class offers to create the cell`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Gadget');"))
         assertEquals(listOf("Create Cell..."), createActions(marker).map { it.templatePresentation.text })
     }
 
     fun `test an existing cell class does not offer to create the cell`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
         assertEmpty(createActions(marker))
     }
 
     fun `test the create cell action creates the class`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Gadget');"))
         val action = createActions(marker).single()
         action.actionPerformed(TestActionEvent.createTestEvent(action))
         assertNotNull(myFixture.findFileInTempDir("cake4/src4/View/Cell/GadgetCell.php"))
@@ -350,7 +332,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test a cell whose action is not an identifier does not offer to create the cell`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Gadget::show-all');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Gadget::show-all');"))
         assertEmpty(createActions(marker))
     }
 
@@ -372,9 +354,6 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
             .filterIsInstance<CreateViewFileAction>()
     }
 
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
-
     private val lampPath = "cake4/src4/View/Cell/LampCell.php"
 
     private val lampDisplay = """
@@ -391,7 +370,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test create cell is not offered once the class exists for a marker built before it did`() {
-        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Gadget');"))
         val action = createActions(marker).single()
         assertTrue(isShown(action))
         writeFile("cake4/src4/View/Cell/GadgetCell.php", """
@@ -419,7 +398,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
                 }
             }
         """.trimIndent())
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
         perform(createViewFileActions(marker).first())
         assertEquals("<?php", textOf("cake4/templates/cell/Lamp/summary.php"))
         assertEquals(
@@ -446,15 +425,15 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test the added method has a parameter for each data key`() {
-        lampCell(lampDisplay)
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary', ['id' => 42, 'title' => 'x']);"))
+        cell("Lamp", lampDisplay, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary', ['id' => 42, 'title' => 'x']);"))
         perform(createViewFileActions(marker).first())
         assertTrue(textOf(lampPath)!!.contains("public function summary(\$id, \$title): void"))
     }
 
     fun `test one undo removes both the template and the method`() {
-        lampCell(lampDisplay)
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        cell("Lamp", lampDisplay, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
         perform(createViewFileActions(marker).first())
         val fileEditor = FileEditorManager.getInstance(project).selectedEditor!!
         UndoManager.getInstance(project).undo(fileEditor)
@@ -463,15 +442,15 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test a bare name without display adds display`() {
-        lampCell("")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp');"))
+        cell("Lamp", "", parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp');"))
         perform(createViewFileActions(marker).first())
         assertEquals("LampCell.php" to "public function display(): void", openedAt())
     }
 
     fun `test an existing action adds no method and opens the template`() {
         val before = textOf("cake4/src4/View/Cell/InventoryCell.php")
-        val marker = marker(movieTemplate("echo \$this->cell('Inventory::compact');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory::compact');"))
         perform(createViewFileActions(marker).first())
         assertEquals(before, textOf("cake4/src4/View/Cell/InventoryCell.php"))
         assertEquals("compact.php", FileEditorManager.getInstance(project).selectedTextEditor!!.virtualFile.name)
@@ -497,7 +476,7 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
             {
             }
         """.trimIndent())
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
         perform(createViewFileActions(marker).first())
         assertFalse(textOf(lampPath)!!.contains("summary"))
         assertNotNull(textOf("cake4/templates/cell/Lamp/summary.php"))
@@ -505,8 +484,8 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
 
     fun `test a protected, private or static method of the action's name adds no method`() {
         for (method in listOf("protected function summary()", "private function summary()", "public static function summary()")) {
-            lampCell("$method\n{\n}")
-            val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+            cell("Lamp", "$method\n{\n}", parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+            val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
             assertEmpty(createActions(marker))
             perform(createViewFileActions(marker).first())
             assertEquals(1, Regex("function summary").findAll(textOf(lampPath)!!).count())
@@ -517,24 +496,24 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test an empty action neither offers nor adds a method`() {
-        lampCell("")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::');"))
+        cell("Lamp", "", parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::');"))
         assertEmpty(createActions(marker))
         perform(createViewFileActions(marker).first())
         assertFalse(textOf(lampPath)!!.contains("function"))
     }
 
     fun `test an action that is not an identifier adds no method`() {
-        lampCell(lampDisplay)
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::show-all');"))
+        cell("Lamp", lampDisplay, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::show-all');"))
         assertEmpty(createActions(marker))
         perform(createViewFileActions(marker).first())
         assertFalse(textOf(lampPath)!!.contains("show"))
     }
 
     fun `test the custom path entry adds the method`() {
-        lampCell(lampDisplay)
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        cell("Lamp", lampDisplay, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
         val custom = createViewFileActions(marker).single { it.allowEdit }
         val previous = TestDialogManager.setTestInputDialog(TestInputDialog { "cake4/templates/cell/Lamp/other.php" })
         try {
@@ -547,16 +526,16 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     }
 
     fun `test creating the template of a plugin cell's missing action adds the method`() {
-        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget::summary');"))
         perform(createViewFileActions(marker).first())
         assertTrue(textOf("cake4/vendor/test/test_plugin/src/View/Cell/WidgetCell.php")!!.contains("public function summary(): void"))
         assertEquals("WidgetCell.php" to "public function summary(): void", openedAt())
     }
 
     fun `test a missing action whose template exists offers to create the action`() {
-        lampCell(lampDisplay)
+        cell("Lamp", lampDisplay, parent = "Cell", uses = listOf("Cake\\View\\Cell"))
         template("cell/Lamp/summary", "echo 'kept';")
-        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::summary');"))
         val action = createActions(marker).single()
         assertEquals("Create Action 'summary'...", action.templatePresentation.text)
         assertTrue(isShown(action))
@@ -570,11 +549,11 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
     fun `test create action is not offered for a missing class`() {
         assertEquals(
             listOf("Create Cell..."),
-            createActions(marker(movieTemplate("echo \$this->cell('Gadget::summary');"))).map { it.templatePresentation.text }
+            createActions(marker(template("Movie/index", "echo \$this->cell('Gadget::summary');"))).map { it.templatePresentation.text }
         )
     }
 
     fun `test create action is not offered for an existing action`() {
-        assertEmpty(createActions(marker(movieTemplate("echo \$this->cell('Inventory::compact');"))))
+        assertEmpty(createActions(marker(template("Movie/index", "echo \$this->cell('Inventory::compact');"))))
     }
 }

@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
@@ -24,9 +23,6 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
             .toSet()
     }
 
-    private fun methodName(file: PsiFile, name: String): PsiElement =
-        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
-
     // The leaf of the `$this` that the call to [name] in [file] starts with, or of the one whose
     // argument is [literal]
     private fun thisOfCall(file: PsiFile, name: String, literal: String? = null): PsiElement {
@@ -39,7 +35,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
     }
 
     private fun declarations(file: PsiFile, literal: String): Set<String> {
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
         return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
             .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/templates/") }
@@ -47,7 +43,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
     }
 
     private fun pluginDeclarations(file: PsiFile, literal: String): Set<String> {
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
         return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
             .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/") }
