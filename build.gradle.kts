@@ -225,6 +225,21 @@ tasks {
                 fetch.get().outputDir.get().asFile.absolutePath
             )
         }
+        // -PtestCake=N runs one CakePHP version's tests, so that CI can run each version as its
+        // own job. The tests outside the version packages run with CakePHP 2, which has the
+        // fewest tests of its own (see features/2026/12/ci-per-cake-version-jobs.md).
+        providers.gradleProperty("testCake").orNull?.let { selected ->
+            val major = selected.toIntOrNull()?.takeIf { it in cakeReleases.keys }
+                ?: throw GradleException("-PtestCake must be one of ${cakeReleases.keys.sorted()}, not '$selected'")
+            val testPackage = "com.daveme.chocolateCakePHP.test"
+            filter {
+                if (major == 2) {
+                    cakeReleases.keys.filter { it != major }.forEach { excludeTestsMatching("$testPackage.cake$it.*") }
+                } else {
+                    includeTestsMatching("$testPackage.cake$major.*")
+                }
+            }
+        }
         // Support 'setUp' like 'BasePlatformTestCase::setUp' as valid test structure
         testLogging {
             events("passed", "skipped", "failed")
