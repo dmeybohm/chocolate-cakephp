@@ -99,13 +99,6 @@ jobs:
           name: tests-result-cake${{ matrix.cake }}
           path: ${{ github.workspace }}/build/reports/tests
 
-      # Upload Kover report to CodeCov
-      - name: Upload Code Coverage Report
-        uses: codecov/codecov-action@v3
-        with:
-          files: ${{ github.workspace }}/build/reports/kover/report.xml
-          flags: cake${{ matrix.cake }}
-
   # Run every CakePHP version's assumption tests, when the change touches them
   assumptions:
     name: CakePHP assumptions
