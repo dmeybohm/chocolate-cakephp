@@ -10,4 +10,9 @@ class ReportCell extends Cell
     {
         $this->set('total', 10);
     }
+
+    public function monthly(int $month): void
+    {
+        $this->set('month', $month);
+    }
 }
