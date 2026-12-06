@@ -68,13 +68,17 @@ not read. That is a feature of its own and is not part of this work.
   `RealCakeVendorProjectDescriptor` already takes any major.
 - Move `cake5/CakeSixForwardCompatTest` to the `cake6` package, on the cake6 fixture, so it no
   longer rewrites the cake5 `composer.json`.
-- Port the cake5 tests in two steps. First the ones that resolve types through the framework
-  source, since those are what a CakePHP 6 change can break: `FetchTableTest`,
-  `GetTableLocatorTest`, `LocatorAwareTraitTest`, `StaticTableRegistryGetTableLocatorTest`,
-  `AssociatedTableTest`, `CustomFinderTest`, `ConfiguredHelperTest`,
-  `ConfiguredComponentTest`, `CellCompletionTest`, `ViewVariableTest`,
-  `FrameworkNotIndexedControllerHelperTest`. Then the rest, so that cake6 has its own copy of
-  each test file as the other versions do.
+- Copy every cake5 test file to the `cake6` package, so that cake6 has its own copy of each as
+  the other versions do. Each copy extends `Cake6BaseTestCase` and names the `cake6` fixtures
+  and `src6`. A fixture file a test needs is duplicated under `cake6`, never shared with cake5.
+- Edit a copy where CakePHP 6 differs, such as a test that names a class 6.x removed, and
+  record each such edit in the implementation progress below, since it is a difference the
+  plugin may need to follow.
+- Port in two groups, to find framework breakage early. First the tests that resolve types
+  through the framework source: `FetchTableTest`, `GetTableLocatorTest`,
+  `LocatorAwareTraitTest`, `StaticTableRegistryGetTableLocatorTest`, `AssociatedTableTest`,
+  `CustomFinderTest`, `ConfiguredHelperTest`, `ConfiguredComponentTest`, `CellCompletionTest`,
+  `ViewVariableTest`, `FrameworkNotIndexedControllerHelperTest`. Then the rest.
 
 ### 3. Assumption tests
 
@@ -104,9 +108,11 @@ Step 1 with `Cake6BaseTestCase` and one ported test first, to prove the library 
 indexes. Then step 3, since the assumption tests say what changed in the framework before the
 Kotlin tests are ported against it. Then the rest of step 2, then step 4.
 
+## Decisions
+
+- cake6 gets a full copy of the cake5 tests and fixtures now, while CakePHP 6 is unreleased,
+  rather than a subset until a release is tagged (decided 2026-12-06).
+
 ## Open decisions
 
-- Whether cake6 gets a full copy of the cake5 tests (about 70 files) while CakePHP 6 is
-  unreleased, or only the first group until a release is tagged. The plan above ports all of
-  them, in two steps.
 - How often to move the pin before 6.0.0 is tagged.
