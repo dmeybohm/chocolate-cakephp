@@ -96,7 +96,9 @@ CakePHP 3 uses `src/Template/Cell/...` and `.ctp`.
   class. Any other plugin prefix gets neither, since without a known namespace the plugin
   cannot tell that the class is missing. That includes a `CakeTwoPluginConfig`, which has no
   namespace, and a `CakeThreePluginConfig` whose namespace is blank. `cellClassFqn` still
-  names a class for these, from the plugin's name, so the check comes before it.
+  names a class for both, so the check comes before it: for a `CakeTwoPluginConfig` it
+  guesses the namespace from the plugin's name, and for a blank namespace it uses the blank
+  value, giving `\View\Cell\NameCell`.
 
 ### A call in a plugin's templates
 
