@@ -24,6 +24,7 @@ class MissingCellInspection : PhpInspection() {
                 holder.registerProblem(
                     literal,
                     "Cell class '${missingCell.classFqn.removePrefix("\\")}' not found",
+                    CreateCellQuickFix(missingCell.label),
                 )
             }
         }

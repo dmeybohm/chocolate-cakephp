@@ -42,6 +42,11 @@ data class MissingCell(
 ) {
     val action: String get() = cellName.actionOrDefault
 
+    /**
+     * The cell as the call names it, without its action, such as `Plugin.Name`.
+     */
+    val label: String get() = listOfNotNull(cellName.plugin, cellName.name).joinToString(".")
+
     val className: String get() = classFqn.substringAfterLast('\\')
 
     val classNamespace: String get() = classFqn.substringBeforeLast('\\').removePrefix("\\")

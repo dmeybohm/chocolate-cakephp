@@ -1,0 +1,15 @@
+<?php
+#if (${STRICT_TYPES} == "true")
+declare(strict_types=1);
+
+#end
+namespace ${CELL_NAMESPACE};
+
+use Cake\View\Cell;
+
+class ${CELL_CLASS} extends Cell
+{
+    public function ${CELL_ACTION}()$!{RETURN_TYPE}
+    {
+    }
+}

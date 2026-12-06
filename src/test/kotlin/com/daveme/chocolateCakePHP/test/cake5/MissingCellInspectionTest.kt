@@ -1,7 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.view.CreateCellChoices
 import com.daveme.chocolateCakePHP.view.MissingCellInspection
+import com.daveme.chocolateCakePHP.view.createCellChoicesInTests
 import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile
 
 class MissingCellInspectionTest : Cake5BaseTestCase() {
@@ -15,6 +18,38 @@ class MissingCellInspectionTest : Cake5BaseTestCase() {
         )
         myFixture.enableInspections(MissingCellInspection())
     }
+
+    override fun tearDown() {
+        try {
+            createCellChoicesInTests = null
+        } finally {
+            super.tearDown()
+        }
+    }
+
+    private fun applyFix(file: PsiFile, name: String) {
+        configure(file)
+        myFixture.launchAction(myFixture.findSingleIntention(name))
+    }
+
+    private fun textOf(path: String): String? =
+        myFixture.findFileInTempDir(path)?.let { String(it.contentsToByteArray()).trim() }
+
+    private val gadgetClass = """
+        <?php
+        declare(strict_types=1);
+
+        namespace App\View\Cell;
+
+        use Cake\View\Cell;
+
+        class GadgetCell extends Cell
+        {
+            public function display(): void
+            {
+            }
+        }
+    """.trimIndent()
 
     // The highlighted text and the message of each missing cell warning:
     private fun warnings(file: PsiFile): List<Pair<String, String>> {
@@ -105,5 +140,67 @@ class MissingCellInspectionTest : Cake5BaseTestCase() {
             """.trimIndent()
         )
         assertEmpty(warnings(other))
+    }
+
+    fun `test the fix creates the class and its template`() {
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        assertEquals(gadgetClass, textOf("cake5/src5/View/Cell/GadgetCell.php"))
+        assertEquals("<?php", textOf("cake5/templates/cell/Gadget/display.php"))
+        val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
+        assertEquals("GadgetCell.php", editor.virtualFile.name)
+        val caretLine = editor.document.getLineNumber(editor.caretModel.offset)
+        assertEquals("    public function display(): void", editor.document.text.lines()[caretLine - 1])
+    }
+
+    fun `test the fix creates the action the call names`() {
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get::showAll');"), "Create cell 'Gadget'...")
+        assertTrue(textOf("cake5/src5/View/Cell/GadgetCell.php")!!.contains("public function showAll(): void"))
+        assertNotNull(textOf("cake5/templates/cell/Gadget/show_all.php"))
+    }
+
+    fun `test the fix with the template unchecked creates only the class`() {
+        createCellChoicesInTests = { cell ->
+            CreateCellChoices.defaultsOf(cell).let { it.copy(templates = it.templates.map { t -> t.copy(create = false) }) }
+        }
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        assertEquals(gadgetClass, textOf("cake5/src5/View/Cell/GadgetCell.php"))
+        assertNull(textOf("cake5/templates/cell/Gadget/display.php"))
+    }
+
+    fun `test the fix uses an edited class path`() {
+        createCellChoicesInTests = { cell -> CreateCellChoices.defaultsOf(cell).copy(classPath = "cake5/lib/GadgetCell.php") }
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        assertEquals(gadgetClass, textOf("cake5/lib/GadgetCell.php"))
+        assertNull(textOf("cake5/src5/View/Cell/GadgetCell.php"))
+    }
+
+    fun `test the fix leaves an existing template alone`() {
+        template("cell/Gadget/display", "echo 'kept';")
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get');"), "Create cell 'Gadget'...")
+        assertEquals(gadgetClass, textOf("cake5/src5/View/Cell/GadgetCell.php"))
+        assertEquals("<?php\necho 'kept';", textOf("cake5/templates/cell/Gadget/display.php"))
+    }
+
+    fun `test the fix creates a plugin cell in its plugin`() {
+        applyFix(movieTemplate("echo \$this->cell('TestPlugin.Gad<caret>get');"), "Create cell 'TestPlugin.Gadget'...")
+        val text = textOf("cake5/vendor/test/test_plugin/src/View/Cell/GadgetCell.php")!!
+        assertTrue(text.contains("namespace TestPlugin\\View\\Cell;"))
+        assertNotNull(textOf("cake5/vendor/test/test_plugin/templates/cell/Gadget/display.php"))
+    }
+
+    fun `test the fix creates an unprefixed cell called in a plugin's template in the app`() {
+        val file = template("Movie/index", "echo \$this->cell('Gad<caret>get');", "cake5/vendor/test/test_plugin/templates")
+        applyFix(file, "Create cell 'Gadget'...")
+        assertEquals(gadgetClass, textOf("cake5/src5/View/Cell/GadgetCell.php"))
+        assertNotNull(textOf("cake5/templates/cell/Gadget/display.php"))
+        assertNull(textOf("cake5/vendor/test/test_plugin/src/View/Cell/GadgetCell.php"))
+    }
+
+    fun `test the fix creates a nested cell under its path`() {
+        applyFix(movieTemplate("echo \$this->cell('Admin/Sh<caret>elf');"), "Create cell 'Admin/Shelf'...")
+        val text = textOf("cake5/src5/View/Cell/Admin/ShelfCell.php")!!
+        assertTrue(text.contains("namespace App\\View\\Cell\\Admin;"))
+        assertTrue(text.contains("class ShelfCell extends Cell"))
+        assertNotNull(textOf("cake5/templates/cell/Admin/Shelf/display.php"))
     }
 }
