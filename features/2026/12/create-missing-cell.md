@@ -20,6 +20,7 @@ The dialog is pre-filled so that pressing Enter does the right thing:
 - A "Create template" checkbox, on by default, with the path of the template. This is the
   template the call renders: the action's default template, or the custom one when the call
   already names it, as in `$this->cell('Inventory')->render('compact')`.
+  Unchecking it disables the template path field, and no template is created.
 
 Both paths can be edited. They are project-relative, like the paths the view file create
 actions show.
@@ -164,8 +165,10 @@ are the settings forms.
      out awkward, the first version warns in view files only.
    - Nothing in dumb mode, or when `settings.cake3Enabled` is off.
 4. `CreateCellDialog`, a `DialogWrapper`: the class path, and the template checkbox and path for
-   each template. OK is disabled while the class
-   path is empty or the class file already exists.
+   each template. A template's path field is enabled only while its checkbox is checked, and
+   keeps its text while disabled, so checking the box again brings the path back. OK is
+   disabled while the class path is empty or the class file already exists, or while a
+   checked template's path is empty.
 5. `CreateCellQuickFix`, a `LocalQuickFix` that does not start in a write action: shows the
    dialog, then in one write command creates the class file and the checked templates, and
    opens the class. In unit test mode it
