@@ -48,7 +48,6 @@ dependencies {
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.8.2")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.8.2")
     // For ForkSandboxListener (LauncherSessionListener), which gives each Gradle
     // test fork its own IDE sandbox so forks can run in parallel.
