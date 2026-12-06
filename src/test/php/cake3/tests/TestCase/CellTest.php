@@ -209,6 +209,26 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Framed');
     }
 
+    public function testCellProtectedMethodIsNotAnAction()
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('does not have a "shaded" method');
+        $this->get('/widgets/showcell?name=Hooded::shaded');
+    }
+
+    public function testCellPrivateMethodIsNotAnAction()
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('does not have a "sealed" method');
+        $this->get('/widgets/showcell?name=Hooded::sealed');
+    }
+
+    public function testCellStaticMethodIsAnAction()
+    {
+        $this->get('/widgets/showcell?name=Hooded::fixed');
+        $this->assertResponseEquals('app:cell/Hooded/fixed');
+    }
+
     public function testCellActionInheritedFromParentCellIsReachable()
     {
         $this->get('/widgets/showcell?name=Sconce::own');

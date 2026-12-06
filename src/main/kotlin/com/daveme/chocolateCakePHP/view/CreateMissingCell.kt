@@ -9,6 +9,7 @@ import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import org.jetbrains.annotations.TestOnly
 
@@ -65,6 +66,13 @@ private fun actionBodyOffset(classFile: PsiFile, action: String): Int {
     val method = PsiTreeUtil.findChildrenOfType(classFile, PhpClass::class.java)
         .firstNotNullOfOrNull { it.findOwnMethodByName(action) }
         ?: return 0
+    return methodBodyOffset(method)
+}
+
+/**
+ * The offset just inside [method]'s braces, or of the method when it has no body.
+ */
+fun methodBodyOffset(method: Method): Int {
     val body = method.lastChild
     return if (body.text.startsWith("{")) body.textRange.startOffset + 1 else method.textRange.startOffset
 }

@@ -1,6 +1,15 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
+import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.command.undo.UndoManager
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.ui.TestDialogManager
+import com.intellij.openapi.ui.TestInputDialog
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.intellij.codeInsight.daemon.LineMarkerInfo
@@ -345,5 +354,229 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
     fun `test a cell whose action is not an identifier does not offer to create the cell`() {
         val marker = marker(movieTemplate("echo \$this->cell('Gadget::show-all');"))
         assertEmpty(createActions(marker))
+    }
+
+    private fun perform(action: AnAction) {
+        action.actionPerformed(TestActionEvent.createTestEvent(action, SimpleDataContext.getProjectContext(project)))
+    }
+
+    private fun isShown(action: AnAction): Boolean {
+        val event = TestActionEvent.createTestEvent(action, SimpleDataContext.getProjectContext(project))
+        action.update(event)
+        return event.presentation.isEnabledAndVisible
+    }
+
+    // The create view file entries of the marker's popup:
+    private fun createViewFileActions(marker: LineMarkerInfo<*>): List<CreateViewFileAction> {
+        val handler = marker.navigationHandler as NavigateToViewPopupHandler
+        return createViewActionPopupFromAllViewPaths(handler.allViewPaths, handler.useAltLabel, handler.onViewFileCreated)
+            .childActionsOrStubs
+            .filterIsInstance<CreateViewFileAction>()
+    }
+
+    private fun textOf(path: String): String? =
+        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
+
+    private val lampPath = "cake3/src/View/Cell/LampCell.php"
+
+    private val lampDisplay = """
+        public function display()
+        {
+        }
+    """
+
+    // The open file's name, and the line above the caret:
+    private fun openedAt(): Pair<String, String> {
+        val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
+        val caretLine = editor.document.getLineNumber(editor.caretModel.offset)
+        return editor.virtualFile.name to editor.document.text.lines()[caretLine - 1].trim()
+    }
+
+    fun `test create cell is not offered once the class exists for a marker built before it did`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        val action = createActions(marker).single()
+        assertTrue(isShown(action))
+        writeFile("cake3/src/View/Cell/GadgetCell.php", """
+            <?php
+            namespace App\View\Cell;
+
+            class GadgetCell extends \Cake\View\Cell
+            {
+            }
+        """.trimIndent())
+        assertFalse(isShown(action))
+    }
+
+    fun `test creating the template of a missing action adds the method and opens it`() {
+        writeFile(lampPath, """
+            <?php
+            namespace App\View\Cell;
+
+            use Cake\View\Cell;
+
+            class LampCell extends Cell
+            {
+                public function display()
+                {
+                }
+            }
+        """.trimIndent())
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        perform(createViewFileActions(marker).first())
+        assertEquals("<?php", textOf("cake3/src/Template/Cell/Lamp/summary.ctp"))
+        assertEquals(
+            """
+            <?php
+            namespace App\View\Cell;
+
+            use Cake\View\Cell;
+
+            class LampCell extends Cell
+            {
+                public function display()
+                {
+                }
+
+                public function summary()
+                {
+                }
+            }
+            """.trimIndent(),
+            textOf(lampPath)
+        )
+        assertEquals("LampCell.php" to "public function summary()", openedAt())
+    }
+
+    fun `test the added method has a parameter for each data key`() {
+        lampCell(lampDisplay)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary', ['id' => 42, 'title' => 'x']);"))
+        perform(createViewFileActions(marker).first())
+        assertTrue(textOf(lampPath)!!.contains("public function summary(\$id, \$title)"))
+    }
+
+    fun `test one undo removes both the template and the method`() {
+        lampCell(lampDisplay)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        perform(createViewFileActions(marker).first())
+        val fileEditor = FileEditorManager.getInstance(project).selectedEditor!!
+        UndoManager.getInstance(project).undo(fileEditor)
+        assertFalse(textOf(lampPath)!!.contains("summary"))
+        assertNull(myFixture.findFileInTempDir("cake3/src/Template/Cell/Lamp/summary.ctp"))
+    }
+
+    fun `test a bare name without display adds display`() {
+        lampCell("")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp');"))
+        perform(createViewFileActions(marker).first())
+        assertEquals("LampCell.php" to "public function display()", openedAt())
+    }
+
+    fun `test an existing action adds no method and opens the template`() {
+        val before = textOf("cake3/src/View/Cell/InventoryCell.php")
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory::compact');"))
+        perform(createViewFileActions(marker).first())
+        assertEquals(before, textOf("cake3/src/View/Cell/InventoryCell.php"))
+        assertEquals("compact.ctp", FileEditorManager.getInstance(project).selectedTextEditor!!.virtualFile.name)
+    }
+
+    fun `test an inherited action adds no method`() {
+        writeFile("cake3/src/View/Cell/BaseLampCell.php", """
+            <?php
+            namespace App\View\Cell;
+
+            class BaseLampCell extends \Cake\View\Cell
+            {
+                public function summary()
+                {
+                }
+            }
+        """.trimIndent())
+        writeFile(lampPath, """
+            <?php
+            namespace App\View\Cell;
+
+            class LampCell extends BaseLampCell
+            {
+            }
+        """.trimIndent())
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        perform(createViewFileActions(marker).first())
+        assertFalse(textOf(lampPath)!!.contains("summary"))
+        assertNotNull(textOf("cake3/src/Template/Cell/Lamp/summary.ctp"))
+    }
+
+    fun `test a protected, private or static method of the action's name adds no method`() {
+        for (method in listOf("protected function summary()", "private function summary()", "public static function summary()")) {
+            lampCell("$method\n{\n}")
+            val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+            assertEmpty(createActions(marker))
+            perform(createViewFileActions(marker).first())
+            assertEquals(1, Regex("function summary").findAll(textOf(lampPath)!!).count())
+            myFixture.findFileInTempDir("cake3/src/Template/Cell/Lamp/summary.ctp")!!.let { file ->
+                com.intellij.openapi.application.WriteAction.run<Exception> { file.delete(this) }
+            }
+        }
+    }
+
+    fun `test an empty action neither offers nor adds a method`() {
+        lampCell("")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::');"))
+        assertEmpty(createActions(marker))
+        perform(createViewFileActions(marker).first())
+        assertFalse(textOf(lampPath)!!.contains("function"))
+    }
+
+    fun `test an action that is not an identifier adds no method`() {
+        lampCell(lampDisplay)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::show-all');"))
+        assertEmpty(createActions(marker))
+        perform(createViewFileActions(marker).first())
+        assertFalse(textOf(lampPath)!!.contains("show"))
+    }
+
+    fun `test the custom path entry adds the method`() {
+        lampCell(lampDisplay)
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        val custom = createViewFileActions(marker).single { it.allowEdit }
+        val previous = TestDialogManager.setTestInputDialog(TestInputDialog { "cake3/src/Template/Cell/Lamp/other.ctp" })
+        try {
+            perform(custom)
+        } finally {
+            TestDialogManager.setTestInputDialog(previous)
+        }
+        assertNotNull(textOf("cake3/src/Template/Cell/Lamp/other.ctp"))
+        assertTrue(textOf(lampPath)!!.contains("public function summary()"))
+    }
+
+    fun `test creating the template of a plugin cell's missing action adds the method`() {
+        val marker = marker(movieTemplate("echo \$this->cell('TestPlugin.Widget::summary');"))
+        perform(createViewFileActions(marker).first())
+        assertTrue(textOf("cake3/vendor/test/test_plugin/src/View/Cell/WidgetCell.php")!!.contains("public function summary()"))
+        assertEquals("WidgetCell.php" to "public function summary()", openedAt())
+    }
+
+    fun `test a missing action whose template exists offers to create the action`() {
+        lampCell(lampDisplay)
+        template("Cell/Lamp/summary", "echo 'kept';")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::summary');"))
+        val action = createActions(marker).single()
+        assertEquals("Create Action 'summary'...", action.templatePresentation.text)
+        assertTrue(isShown(action))
+        perform(action)
+        assertTrue(textOf(lampPath)!!.contains("public function summary()"))
+        assertEquals("<?php\necho 'kept';", textOf("cake3/src/Template/Cell/Lamp/summary.ctp"))
+        assertEquals("LampCell.php" to "public function summary()", openedAt())
+        assertFalse(isShown(action))
+    }
+
+    fun `test create action is not offered for a missing class`() {
+        assertEquals(
+            listOf("Create Cell..."),
+            createActions(marker(movieTemplate("echo \$this->cell('Gadget::summary');"))).map { it.templatePresentation.text }
+        )
+    }
+
+    fun `test create action is not offered for an existing action`() {
+        assertEmpty(createActions(marker(movieTemplate("echo \$this->cell('Inventory::compact');"))))
     }
 }
