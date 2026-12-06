@@ -5,6 +5,8 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.intellij.openapi.vfs.VirtualFile
+import com.jetbrains.php.lang.psi.elements.Method
+import com.jetbrains.php.lang.psi.elements.PhpClass
 
 const val CELL_PARENT_CLASS = "\\Cake\\View\\Cell"
 const val CELL_TRAIT = "\\Cake\\View\\CellTrait"
@@ -40,6 +42,15 @@ fun parseCellName(cell: String): CellName? {
 fun cellNamespaces(settings: Settings): List<Pair<String?, String>> =
     listOf(null to settings.appNamespace) +
         settings.cakeThreePluginConfigs.map { it.effectivePluginName() to it.namespace }
+
+/**
+ * The actions of a cell class: its public, non-static methods, inherited ones included,
+ * that are not framework methods.
+ */
+fun cellActions(cellClass: PhpClass): List<Method> =
+    cellClass.methods
+        .filter { isActionMethod(it, ActionOwnerKind.Cell) && !it.isStatic }
+        .distinctBy { it.name.lowercase() }
 
 fun cellClassFqn(settings: Settings, cellName: CellName): String {
     val namespace = when (val plugin = cellName.plugin) {

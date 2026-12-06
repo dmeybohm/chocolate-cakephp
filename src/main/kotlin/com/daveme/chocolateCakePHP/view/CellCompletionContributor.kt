@@ -6,8 +6,7 @@ import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNamespaces
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.getCellSubclasses
-import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
-import com.daveme.chocolateCakePHP.cake.isActionMethod
+import com.daveme.chocolateCakePHP.cake.cellActions
 import com.intellij.codeInsight.completion.*
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.DumbService
@@ -16,6 +15,7 @@ import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -72,18 +72,10 @@ class CellCompletionContributor : CompletionContributor() {
             if (prefix.contains("::")) {
                 val pluginAndName = prefix.substringBefore("::")
                 val cellName = parseCellName(pluginAndName) ?: return
-                val classes = phpIndex.getClassesByFQN(cellClassFqn(settings, cellName))
-                classes.flatMap { it.methods }
-                    .filter { isActionMethod(it, ActionOwnerKind.Cell) && !it.isStatic }
-                    .distinctBy { it.name }
-                    .forEach { method ->
-                        resultSet.addElement(
-                            LookupElementBuilder.create("${pluginAndName}::${method.name}")
-                                .withPresentableText(method.name)
-                                .withIcon(PhpIcons.METHOD)
-                                .withTypeText(method.containingClass?.name)
-                        )
-                    }
+                phpIndex.getClassesByFQN(cellClassFqn(settings, cellName))
+                    .flatMap { cellActions(it) }
+                    .distinctBy { it.name.lowercase() }
+                    .forEach { resultSet.addElement(actionLookupElement(pluginAndName, it).withPresentableText(it.name)) }
                 return
             }
 
@@ -92,14 +84,25 @@ class CellCompletionContributor : CompletionContributor() {
                 for ((plugin, namespace) in namespaces) {
                     val name = cellNameFromClassFqn(namespace, cellClass.fqn) ?: continue
                     val lookupString = if (plugin == null) name else "${plugin}.${name}"
-                    resultSet.addElement(
-                        LookupElementBuilder.create(lookupString)
-                            .withIcon(PhpIcons.CLASS)
-                            .withTypeText(cellClass.fqn.removePrefix("\\"))
-                    )
+                    for (action in cellActions(cellClass)) {
+                        if (action.name.equals("display", ignoreCase = true)) {
+                            resultSet.addElement(
+                                LookupElementBuilder.create(lookupString)
+                                    .withIcon(PhpIcons.CLASS)
+                                    .withTypeText(cellClass.fqn.removePrefix("\\"))
+                            )
+                        } else {
+                            resultSet.addElement(actionLookupElement(lookupString, action))
+                        }
+                    }
                 }
             }
         }
+
+        private fun actionLookupElement(pluginAndName: String, method: Method) =
+            LookupElementBuilder.create("${pluginAndName}::${method.name}")
+                .withIcon(PhpIcons.METHOD)
+                .withTypeText(method.containingClass?.name)
     }
 
 }

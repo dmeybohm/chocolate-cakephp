@@ -10,4 +10,9 @@ class WidgetCell extends Cell
     {
         $this->set('title', 'Widget');
     }
+
+    public function featured(string $title, int $count = 3, bool $framed = false): void
+    {
+        $this->set(compact('title', 'count', 'framed'));
+    }
 }
