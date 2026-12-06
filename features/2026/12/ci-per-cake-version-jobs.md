@@ -137,3 +137,18 @@ runs all four versions, and the path filter comes back for that job. This replac
 - `CakePHP assumptions` waits for `Validate`, as the old `test` job waited for `check-pins`.
 - The version jobs no longer need the PHP image or the Composer packages.
 - `-PtestCake=N` is unchanged: `core` still runs with CakePHP 2.
+
+The run with the revised jobs (c40b1f71), all passing:
+
+| Job | Whole job | Tests step |
+|-----|-----------|------------|
+| `CakePHP 2` (with `core`) | 290s | 275s |
+| `CakePHP 3` | 303s | 289s |
+| `CakePHP 4` | 299s | 288s |
+| `CakePHP 5` | 422s | 408s |
+| `CakePHP assumptions` | 114s | 107s |
+
+The workflow took 430s from the first job starting to `Build` finishing. The path filter ran
+the assumptions job, as this change touches `build.yml`; the skipped case has not been seen
+on GitHub yet. The 107s for all four versions was without a Composer cache, since the cache
+key changed with the job.
