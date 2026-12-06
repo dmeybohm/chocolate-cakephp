@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ViewTest : Cake4BaseTestCase() {
 
@@ -15,11 +14,11 @@ class ViewTest : Cake4BaseTestCase() {
     }
 
     fun `test completing view helper inside a view for cake4`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
+        configure(writeFile("cake4/templates/Movie/artist.php", """
             
         <?php
         ${'$'}this-><caret>
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -27,7 +26,7 @@ class ViewTest : Cake4BaseTestCase() {
     }
 
     fun `test completing view helper inside a view helper for cake4`() {
-        myFixture.configureByFilePathAndText("cake4/src4/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake4/src4/View/Helper/MovieFormatterHelper.php", """
  
         <?php
         namespace App\View\Helper;
@@ -38,7 +37,7 @@ class ViewTest : Cake4BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings

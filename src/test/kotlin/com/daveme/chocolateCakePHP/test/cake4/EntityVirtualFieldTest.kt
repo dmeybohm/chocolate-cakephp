@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.jetbrains.php.lang.inspections.PhpUndefinedFieldInspection
 import com.jetbrains.php.lang.psi.elements.Method
 import java.io.File
@@ -22,7 +21,7 @@ class EntityVirtualFieldTest : Cake4BaseTestCase() {
     private fun configureController(members: String) {
         val path = "cake4/src4/Controller/MovieController.php"
         val original = File("src/test/fixtures/$path").readText().trimEnd()
-        myFixture.configureByFilePathAndText(path, original.removeSuffix("}") + "\n$members\n}\n")
+        configure(writeFile(path, original.removeSuffix("}") + "\n$members\n}\n"))
     }
 
     private fun configureAction(signature: String, body: String) =
