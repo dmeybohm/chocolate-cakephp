@@ -54,13 +54,16 @@ The version base classes gain `sourceDirectory` (`cake5/src5`, `cake2/app`), `ap
   namespace = appNamespace): PsiFile` writes a class under the source directory. `path` is the
   class's path from there without the extension (`View/Cell/LampCell`), and gives both the class
   name and the namespace under `namespace`. It covers cells, helpers, components, tables and
-  entities, including a plugin's, by passing its `source` and `namespace`.
+  entities, including a plugin's, by passing its `source` and `namespace`. `members` is re-indented
+  to one level (`trimIndent()` then `prependIndent`), so a call can pass a one-line member, an
+  indented one, or a raw string and get the same layout.
 - `controller(...)` gains `uses: List<String> = emptyList()`, the same parameter `sourceClass` has,
   written as `use` lines above the class. With the `parent` parameter it already has, a controller
   written as `use Cake\Controller\Controller;` and `extends Controller` converts to
   `controller(uses = listOf("Cake\\Controller\\Controller"), parent = "Controller", …)` and keeps
   both.
-- `cell(name, members, parent = "\\Cake\\View\\Cell")` is `sourceClass("View/Cell/${name}Cell", …)`.
+- `cell(name, members = "", parent = "\\Cake\\View\\Cell", uses = emptyList())` is
+  `sourceClass("View/Cell/${name}Cell", …)`.
 - `routes(body): PsiFile` writes the routes file for the version: the `RouteBuilder` closure on
   CakePHP 3 to 5, a bare file on CakePHP 2.
 - `fixtureWith(path, members): PsiFile` writes the fixture at `path` with `members` added to the
@@ -125,11 +128,20 @@ Then `Fixture.kt` is deleted.
 By hand, cake5 first, then the same classes in the other versions:
 
 - Route helpers in the `RouteTarget*Test` classes use `routes(body)`.
-- Cell helpers use `cell(...)` / `sourceClass(...)`. The `lampCell` helpers in
-  `MissingCellActionInspectionTest` and `CellCallLineMarkerTest` feed tests that add a method to
-  the cell and compare the whole file with `textOf`. Those expected texts depend on how the helper
-  lays the class out, and `cell()` indents `members` where `lampCell` does not. They convert only
-  if the expected text is unchanged; otherwise the class keeps `lampCell`, written with
+- Cell helpers use `cell(...)` / `sourceClass(...)`.
+- A wrapper named after a fixture noun goes, and its calls name the fixture as an argument:
+  `lampCell(members)` becomes `cell("Lamp", members)` and `movieTemplate(code)` becomes
+  `template("Movie/index", code)`. The name then sits next to the `'Lamp::summary'` or
+  `Movie/index` the same test asserts on. A wrapper stays only where it fixes more than a name,
+  and is named for what it sets up: `blogController` keeps a plugin's directory and namespace, and
+  `CellActionMethodTest.lampCell(caretIn)`, which writes one fixed cell with a movable caret,
+  becomes `cellWithHook(caretIn)`.
+- The `lampCell` helpers in `MissingCellActionInspectionTest` and `CellCallLineMarkerTest` feed
+  tests that add a method to the cell and compare the whole file with `textOf`, so the text
+  `cell()` writes has to equal what `lampCell` wrote. Their callers pass `members` already
+  indented, which is why `sourceClass` normalises the indentation instead of adding to it, and
+  `CellCallLineMarkerTest` passes `uses = listOf("Cake\\View\\Cell")` and `parent = "Cell"` to
+  keep its import. A test whose expected text would still change keeps its file written out with
   `writeFile`.
 - The twelve `File("src/test/fixtures/…")` splices use `fixtureWith`.
 - Private `methodName`, `toggledTemplates` and `textOf` copies are deleted.
