@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class RouteTargetKeyCompletionTest : Cake3BaseTestCase() {
@@ -22,7 +21,7 @@ class RouteTargetKeyCompletionTest : Cake3BaseTestCase() {
     }
 
     private fun completeTemplate(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", "<?php\n$body")
+        configure(writeFile("cake3/src/Template/Movie/artist.ctp", "<?php\n$body"))
         myFixture.completeBasic()
         return myFixture.lookupElementStrings
     }

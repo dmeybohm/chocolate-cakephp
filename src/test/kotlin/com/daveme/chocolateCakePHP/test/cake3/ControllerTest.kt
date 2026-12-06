@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ControllerTest : Cake3BaseTestCase() {
 
@@ -82,7 +81,7 @@ class ControllerTest : Cake3BaseTestCase() {
 
     fun `test methods on a component are not magically auto-completed for ViewBuilder`() {
 
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -93,7 +92,7 @@ class ControllerTest : Cake3BaseTestCase() {
                 ${'$'}this->viewBuilder()-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -101,7 +100,7 @@ class ControllerTest : Cake3BaseTestCase() {
     }
 
     fun `test nested model completion contributor in cake3 only if parent is a model`() {
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
         
@@ -112,7 +111,7 @@ class ControllerTest : Cake3BaseTestCase() {
                 ${'$'}this->MovieMetadata-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings

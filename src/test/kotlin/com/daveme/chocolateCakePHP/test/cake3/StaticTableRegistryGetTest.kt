@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class StaticTableRegistryGetTest : Cake3BaseTestCase() {
 
@@ -183,7 +182,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     //
 
     fun `test goto declaration from static TableRegistry get method`() {
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -196,7 +195,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}moviesTable = TableRegistry::get('<caret>Movies');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
 }

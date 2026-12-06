@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class ContainCompletionTest : Cake3BaseTestCase() {
@@ -75,7 +74,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test contain completion in custom finder method`() {
-        myFixture.configureByFilePathAndText("cake3/src/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake3/src/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -89,7 +88,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
                 return ${'$'}query->contain('<caret>');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertTrue(result.contains("Articles"))
@@ -207,7 +206,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test query typed only as Query keeps the all tables list`() {
-        myFixture.configureByFilePathAndText("cake3/src/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake3/src/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -221,7 +220,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
                 return ${'$'}query->matching('<caret>');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings.orEmpty()
         assertTrue(result.contains("Users"))

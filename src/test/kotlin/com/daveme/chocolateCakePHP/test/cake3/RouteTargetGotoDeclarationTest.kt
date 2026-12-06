@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.psi.PsiDirectory
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -76,18 +75,16 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     fun `test action key in a template resolves against the rendering controller`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->Html->link('x', ['action' => 'me<caret>ta']);
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToMethod("\\App\\Controller\\MovieController", "meta")
     }
 
     fun `test controller key in a template without a plugin key stays in the app`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->Url->build(['controller' => 'Wid<caret>gets']);
-        """.trimIndent())
+        """.trimIndent()))
         assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
@@ -103,10 +100,9 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     fun `test an unrelated method's array has no targets`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->Form->button('x', ['action' => 'me<caret>ta']);
-        """.trimIndent())
+        """.trimIndent()))
         assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 }

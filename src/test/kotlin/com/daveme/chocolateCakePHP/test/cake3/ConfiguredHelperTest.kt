@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -20,11 +19,11 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
     }
 
     private fun configureTemplate(body: String) {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", "<?php\n$body\n")
+        configure(writeFile("cake3/src/Template/Movie/artist.ctp", "<?php\n$body\n"))
     }
 
     private fun configureConfiguredHelper(body: String) {
-        myFixture.configureByFilePathAndText("cake3/src/View/Helper/ConfiguredHelper.php", """
+        configure(writeFile("cake3/src/View/Helper/ConfiguredHelper.php", """
         <?php
 
         namespace App\View\Helper;
@@ -37,7 +36,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test aliased helper in a template resolves through the view`() {

@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.entity.EntityAssociations
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import java.io.File
 
@@ -38,10 +37,10 @@ class EntityAssociationFieldTest : Cake3BaseTestCase() {
     private fun configureAction(signature: String, body: String) {
         val path = "cake3/src/Controller/MovieController.php"
         val original = File("src/test/fixtures/$path").readText().trimEnd()
-        myFixture.configureByFilePathAndText(
+        configure(writeFile(
             path,
             original.removeSuffix("}") + "\n    public function $signature\n    {\n        $body\n    }\n}\n"
-        )
+        ))
     }
 
     private fun configureEntityParameter(entity: String, body: String) =

@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import java.io.File
@@ -31,7 +30,7 @@ class ConfiguredComponentTest : Cake3BaseTestCase() {
         val original = File("src/test/fixtures/$path").readText().trimEnd()
         val text = original.removeSuffix("}") +
                 "\n    public function probe()\n    {\n        $body\n    }\n}\n"
-        myFixture.configureByFilePathAndText(path, text)
+        configure(writeFile(path, text))
     }
 
     private fun configureConfiguredController(body: String) =
