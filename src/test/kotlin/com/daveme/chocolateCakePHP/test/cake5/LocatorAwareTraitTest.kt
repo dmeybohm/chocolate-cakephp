@@ -12,7 +12,7 @@ class LocatorAwareTraitTest : Cake5BaseTestCase() {
     }
 
     fun `test get returns entity`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -26,7 +26,7 @@ class LocatorAwareTraitTest : Cake5BaseTestCase() {
                 ${'$'}movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -35,7 +35,7 @@ class LocatorAwareTraitTest : Cake5BaseTestCase() {
     }
 
     fun `test get returns entity from associated table`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -49,7 +49,7 @@ class LocatorAwareTraitTest : Cake5BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings

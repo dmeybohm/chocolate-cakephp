@@ -8,6 +8,8 @@ import java.io.File
 
 class ConfiguredComponentTest : Cake5BaseTestCase() {
 
+    override val controllerParent = "ChildConfiguredController"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
@@ -75,22 +77,15 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test loads resolve through parent classes`() {
-        myFixture.configureByText("UsageController.php", """
-        <?php
-        namespace App\Controller;
-
-        class UsageController extends ChildConfiguredController
-        {
-            public function index() {
-                ${'$'}this->Leg<caret>acy;
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            name = "Usage",
+            body = """${'$'}this->Leg<caret>acy;""",
+        ))
         assertEquals(setOf("\\App\\Controller\\Component\\MovieMetadataComponent"), fieldTypeAtCaret())
     }
 
     fun `test field declared in a parent class keeps its declared type`() {
-        myFixture.configureByText("FieldInheritingController.php", """
+        configure(writeFile("FieldInheritingController.php", """
         <?php
         namespace App\Controller;
 
@@ -110,7 +105,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->Leg<caret>acy;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         // ControllerFieldTypeProvider still unions in the configured component:
         assertTrue(fieldTypeAtCaret().contains("\\App\\Model\\Table\\MoviesTable"))
     }
@@ -220,7 +215,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test goto declaration on the loadComponent string`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -230,14 +225,14 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('MovieMeta<caret>data');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("MovieMetadataComponent"), targets!!.map { (it as PhpClass).name })
     }
 
     fun `test goto declaration on a plugin prefixed loadComponent string`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -247,7 +242,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('TestPlugin.Inside<caret>Plugin');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"),
@@ -255,7 +250,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     fun `test goto declaration on the alias and className strings`() {
-        myFixture.configureByText("StringController.php", """
+        configure(writeFile("StringController.php", """
         <?php
         namespace App\Controller;
 
@@ -265,7 +260,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 ${'$'}this->loadComponent('Al<caret>ias', ['className' => 'TestPlugin.Conditional']);
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val aliasTargets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\ConditionalComponent"),
             aliasTargets!!.map { (it as PhpClass).fqn })
@@ -278,7 +273,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
     }
 
     private fun configureUnionReceiver(body: String) {
-        myFixture.configureByText("UnionController.php", """
+        configure(writeFile("UnionController.php", """
         <?php
         namespace App\Controller;
 
@@ -291,7 +286,7 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test union receiver resolves each controller against its own loads`() {

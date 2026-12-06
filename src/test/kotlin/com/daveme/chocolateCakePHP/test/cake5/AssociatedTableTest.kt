@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 class AssociatedTableTest : Cake5BaseTestCase() {
 
+    override val controllerParent = "Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
@@ -11,21 +13,13 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test associated table methods are completed`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->Articles-><caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -34,20 +28,10 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test associated table methods are completed 2`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
-                ${'$'}this->Movies->Articles-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}this->Movies->Articles-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -56,20 +40,10 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test associated tables themselves are completed`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
-                ${'$'}this-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}this-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -78,20 +52,10 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test nested associated tables themselves are completed`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
-                ${'$'}this->Movies-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}this->Movies-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -100,20 +64,10 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test custom finders on associated tables are completed`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
-                ${'$'}this->Movies->Articles->Movies->find('<caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}this->Movies->Articles->Movies->find('<caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -122,21 +76,13 @@ class AssociatedTableTest : Cake5BaseTestCase() {
     }
 
     fun `test custom finders on associated tables are completed with table locators`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function ownedBy() {
+        configure(controller(
+            action = "ownedBy", uses = listOf("Cake\\Controller\\Controller"),
+            body = """
                 ${'$'}articles = ${'$'}this->fetchTable('Articles');
                 ${'$'}articles->Movies->find('<caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings

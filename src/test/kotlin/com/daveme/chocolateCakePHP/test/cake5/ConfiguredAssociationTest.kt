@@ -33,17 +33,10 @@ class ConfiguredAssociationTest : Cake5BaseTestCase() {
     }
 
     private fun configureController(body: String) {
-        myFixture.configureByText("ReviewController.php", """
-        <?php
-        namespace App\Controller;
-
-        class ReviewController extends AppController
-        {
-            public function index() {
-                $body
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            name = "Review",
+            body = """$body""",
+        ))
     }
 
     private fun tableTypesAtCaret(): Set<String> {

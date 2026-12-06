@@ -41,7 +41,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        myFixture.configureByText("MoviesController.php", controllerCode)
+        configure(writeFile("MoviesController.php", controllerCode))
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
@@ -89,7 +89,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        myFixture.configureByText("TestController.php", controllerCode)
+        configure(writeFile("TestController.php", controllerCode))
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
