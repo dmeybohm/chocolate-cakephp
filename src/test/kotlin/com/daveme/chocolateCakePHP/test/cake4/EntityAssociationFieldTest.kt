@@ -5,7 +5,6 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.entity.EntityAssociations
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import java.io.File
 
 class EntityAssociationFieldTest : Cake4BaseTestCase() {
 
@@ -35,12 +34,7 @@ class EntityAssociationFieldTest : Cake4BaseTestCase() {
     }
 
     private fun configureAction(signature: String, body: String) {
-        val path = "cake4/src4/Controller/MovieController.php"
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        configure(writeFile(
-            path,
-            original.removeSuffix("}") + "\n    public function $signature\n    {\n        $body\n    }\n}\n"
-        ))
+        configure(fixtureWith("cake4/src4/Controller/MovieController.php", "    public function $signature\n    {\n        $body\n    }"))
     }
 
     private fun configureEntityParameter(entity: String, body: String) =

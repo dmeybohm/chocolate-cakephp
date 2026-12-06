@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.test.cake3
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.inspections.PhpUndefinedFieldInspection
 import com.jetbrains.php.lang.psi.elements.Method
-import java.io.File
 
 class EntityVirtualFieldTest : Cake3BaseTestCase() {
 
@@ -19,9 +18,7 @@ class EntityVirtualFieldTest : Cake3BaseTestCase() {
     }
 
     private fun configureController(members: String) {
-        val path = "cake3/src/Controller/MovieController.php"
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        configure(writeFile(path, original.removeSuffix("}") + "\n$members\n}\n"))
+        configure(fixtureWith("cake3/src/Controller/MovieController.php", members))
     }
 
     private fun configureAction(signature: String, body: String) =

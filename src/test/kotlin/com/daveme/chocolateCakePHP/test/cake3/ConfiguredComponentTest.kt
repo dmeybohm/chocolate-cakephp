@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclaratio
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import java.io.File
 
 class ConfiguredComponentTest : Cake3BaseTestCase() {
 
@@ -29,10 +28,7 @@ class ConfiguredComponentTest : Cake3BaseTestCase() {
     }
 
     private fun configureControllerWithBody(path: String, body: String) {
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        val text = original.removeSuffix("}") +
-                "\n    public function probe()\n    {\n        $body\n    }\n}\n"
-        configure(writeFile(path, text))
+        configure(fixtureWith(path, "    public function probe()\n    {\n        $body\n    }"))
     }
 
     private fun configureConfiguredController(body: String) =

@@ -6,7 +6,6 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import java.io.File
 
 class ConfiguredAssociationTest : Cake3BaseTestCase() {
 
@@ -25,11 +24,7 @@ class ConfiguredAssociationTest : Cake3BaseTestCase() {
     }
 
     private fun configureReviewsTable(body: String) {
-        val path = "cake3/src/Model/Table/ReviewsTable.php"
-        val original = File("src/test/fixtures/$path").readText().trimEnd()
-        val text = original.removeSuffix("}") +
-                "\n    public function probe()\n    {\n        $body\n    }\n}\n"
-        configure(writeFile(path, text))
+        configure(fixtureWith("cake3/src/Model/Table/ReviewsTable.php", "    public function probe()\n    {\n        $body\n    }"))
     }
 
     private fun configureController(body: String) {
