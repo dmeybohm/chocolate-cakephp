@@ -249,11 +249,33 @@ Plan review. The plan changed in these ways:
 
 ### Session #4
 
-Step 2: `MissingCell` in `view/MissingCell.kt`, with `MissingCellTest` on cake5.
+Implemented steps 2 to 8, with the tests on cake5, cake4 and cake3.
 
-- `MissingCell.of(call)` works in view files only for now, since the templates directory of
-  the calling file gives the kind of template paths. Whether to support `View` subclasses and
-  helpers is decided with the inspection in step 3.
+- `MissingCell` (`view/MissingCell.kt`). In a view file the template paths are of the calling
+  file's kind. Elsewhere, in a helper or a `View` subclass, they are of the kind of the app's
+  templates directory: `templates` beside the app directory, or `Template` inside it. For
+  this, `cellCallResolution` gained an overload taking a `TemplatesDir` in place of the
+  calling file. Since that was not awkward, the inspection runs everywhere
+  `CellMethodPattern` accepts, not in view files only.
 - A template the call already reaches is given at the path of the file it reaches, which may
   not be the create path: a plugin cell's template found in the app, for example.
-- `strictTypes` is off when the calling file is under a CakePHP 3 `Template` directory.
+- `strictTypes` is off when the templates are a CakePHP 3 `Template` directory.
+- `MissingCellInspection` (short name `CakePHPMissingCell`) visits the file's method
+  references directly. The view file index records cell calls by the template they render,
+  for going from a template to its callers. It says nothing about whether the class exists,
+  and an inspection should follow the editor, not wait for a reindex, so it is not used.
+- The dialog's validation is in `CreateCellChoices.problems`, which the tests call without
+  the UI. `CreateCellDialog` maps its problems to `ValidationInfo`, warnings with OK enabled.
+- `createMissingCell` (`view/CreateMissingCell.kt`) is shared by `CreateCellQuickFix` and the
+  marker's `CreateCellAction`. In unit test mode it takes `createCellChoicesInTests`, or the
+  defaults, in place of the dialog. The class comes from the new "CakePHP Cell.php" file
+  template, and the templates from `createViewFile`, which `CreateViewFileAction`'s body moved
+  into, along with `createProjectFile`.
+- `NavigateToViewPopupHandler` and `viewFileGutterMarker` take `createActions`, listed ahead
+  of the view files to create.
+
+Rendering a file template failed in the tests with Velocity unable to load: Kover 0.6.1
+instrumented every class the tests loaded, Velocity's own included, and Velocity reads its
+own fields by name. No test had rendered a file template before. Kover is now 0.9.11,
+instrumenting only `com.daveme.*`, and CI's coverage upload reads the report from its new
+path, `build/reports/kover/report.xml`.
