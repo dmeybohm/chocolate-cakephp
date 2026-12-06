@@ -200,6 +200,31 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Lamp::nope');
     }
 
+    public function testCellDataKeyWithoutParameterOfItsNameFails(): void
+    {
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Unknown named parameter $id');
+        $this->get('/widgets/showcell?name=Lamp&data[id]=42');
+    }
+
+    public function testCellPositionalDataNeedsNoParameter(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp&data[]=42');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellDataKeyReachesParameterOfItsName(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::named&data[id]=42');
+        $this->assertResponseEquals('id:42');
+    }
+
+    public function testCellDataKeyReachesVariadicParameterUnderItsKey(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::variadic&data[id]=42');
+        $this->assertResponseEquals('{"id":"42"}');
+    }
+
     public function testSetTemplateInCellActionReplacesActionTemplate(): void
     {
         $this->get('/widgets/showcell?name=Lamp::chooses');

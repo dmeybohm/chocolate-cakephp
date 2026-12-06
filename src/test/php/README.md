@@ -227,6 +227,10 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
 | A cell class with no method for the action fails when rendered: `cell('Lamp::nope')` throws `BadMethodCallException` | `testCellWithMissingActionFails` | Same |
+| A cell's data reaches its action positionally, so positional data needs no parameter: `cell('Lamp', [42])` renders a `display()` with none | `testCellPositionalDataNeedsNoParameter` | Same |
+| A string key in a cell's data is a named argument on 5, so `cell('Lamp', ['id' => 42])` fails on a `display()` with no `$id`. 3 and 4 drop the keys first, and it renders | `testCellDataKeyWithoutParameterOfItsNameFails` (5), `testCellDataKeyIsDroppedSoNeedsNoParameter` (3, 4) | 5 differs from 3 and 4 |
+| A keyed value reaches the parameter of its name on 5, and the first parameter by position on 3 and 4 | `testCellDataKeyReachesParameterOfItsName` (5), `testCellDataKeyReachesFirstParameterByPosition` (3, 4) | 5 differs from 3 and 4 |
+| A variadic action takes any data: keyed by name on 5, as a list on 3 and 4 | `testCellDataKeyReachesVariadicParameterUnderItsKey` (5), `testCellDataKeyReachesVariadicParameterWithoutItsKey` (3, 4) | 5 differs from 3 and 4 |
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 | A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
