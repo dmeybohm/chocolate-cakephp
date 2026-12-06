@@ -74,50 +74,37 @@ How the connector turns them into routes:
   narrowed by `only` and extended by `map`.
 - `methods` becomes `_method`, a string for one method and a list for several.
 
-## Candidate features
+## Features
 
-Ordered by how much each is worth against how much it costs. The first group is the proposal
-for this branch; the rest are recorded so they are not lost.
+Each of the first four has its own branch and feature log, named for the branch. They are
+independent and can land in any order.
 
-### Proposed
+### Planned
 
-1. **Route names from attributes.** `name:` on a route attribute declares a named route. The
-   plugin's `_name` key is a plain string today, with no completion or navigation anywhere.
-   - Complete and navigate `'_name' => '...'` in URL arrays, to the attribute that declares
-     it, with the `Scope` name prefixes applied.
-   - Include the names `connect()` declares in `routes.php` (`['_name' => ...]`), since a
-     name completion that only knows half the names is worse than none. That part works on
-     CakePHP 3 to 5 as well.
-   - Find usages / rename from the `name:` argument is a possible follow-up, not in scope.
+1. **[Route names](route-names.md)** (`route-names`). Complete and navigate
+   `'_name' => '...'` in URL arrays. In two stages: names declared by `connect()` in routes
+   files, on CakePHP 3 and later, then names declared by a route attribute's `name:` with the
+   `Scope` name prefixes applied.
 
-2. **Path placeholders against the action's parameters.** Inside a route attribute:
-   - Complete the keys of `patterns:` and the values of `pass:` and `persist:` from the
-     `{placeholder}` names in the path, including the ones a `Scope` path contributes.
-   - Navigate from a `{placeholder}` in the path to the method parameter of the same name.
-   - An inspection for a placeholder with no matching parameter and a required parameter
-     with no placeholder is tempting, but depends on how CakePHP 6 binds passed arguments
-     (`_argsByName` suggests by name as well as by position). Decide after the assumption
-     tests.
+2. **[Path placeholders](route-attribute-placeholders.md)** (`route-attribute-placeholders`).
+   Complete the keys of `patterns:` and the values of `pass:` and `persist:` from the
+   `{placeholder}` names in the path, and navigate from a placeholder to the method parameter
+   of the same name. An inspection for mismatches waits on the assumption tests.
 
-3. **Class references in strings.**
-   - `routeClass:` and `#[RouteClass]`: complete and navigate route classes. The names are
-     the same ones `connect()`'s `routeClass` option takes (`DashedRoute`, `Plugin.Class`,
-     or a class name).
-   - `#[Prefix(name:)]`: complete the routing prefix, reusing what the `prefix` key of a
-     route target offers.
+3. **[Class and prefix references](route-attribute-class-references.md)**
+   (`route-attribute-class-references`). Complete and navigate `routeClass:` and
+   `#[RouteClass]`, along with the `routeClass` option in routes files, and complete
+   `#[Prefix(name:)]`.
 
-4. **A line marker on routed actions.** A gutter icon on a method with a route attribute,
-   whose tooltip gives the resolved method and full path (`GET /api/articles/{id}`): the
-   prefix path, scope paths and attribute path are spread over the class, its parents and its
-   namespace, so the path a route really has is not visible at the method. The existing
-   `ControllerMethodLineMarker` already marks actions for their templates, so this should be
-   added to that marker's tooltip or sit beside it, not replace it.
+4. **[Line marker](route-attribute-line-marker.md)** (`route-attribute-line-marker`). A gutter
+   icon on a method with route attributes, whose tooltip gives each route's methods, full
+   path and name.
 
 ### Later, or not at all
 
 5. **`#[Resource]` awareness.** `only:` and the keys of `map:` and `actions:` name actions of
    the class: complete them, and navigate to the methods. Small, but `Resource` is likely the
-   least used of the attributes. A natural follow-up to 3.
+   least used of the attributes. A natural follow-up to 3 and 4.
 
 6. **Middleware names.** `#[Middleware('auth')]` names middleware registered with
    `$routes->registerMiddleware()` or a middleware group. Completing them means collecting
@@ -148,33 +135,27 @@ Everything above applies only when the project is on CakePHP 6 or later, and in 
 when `Cake\Routing\Attribute\Route` resolves. The `routes.php` half of item 1 applies from
 CakePHP 3.
 
-## Assumption tests to write first
+## Assumption tests
 
-A new `RouteAttributeTest` in `src/test/php/cake6`, each with a row in the README catalogue:
+Each feature log lists the ones it relies on. Those about attributes go in a new
+`RouteAttributeTest` in `src/test/php/cake6`, which the first branch to need it creates, and
+each gets a row in the README catalogue. Two apply to all four features, so that branch
+writes them as well:
 
 - An attribute route dispatches to the method it is on, with the controller, prefix and plugin
   taken from the class name.
-- The namespace-derived prefix is slash-joined and its path dasherized; `#[Prefix]` replaces
-  the name, and the path only when given.
-- `#[Scope]` on a parent class applies to the child's routes; `#[Prefix]` on a parent does not.
-- A route's `_name` is the scope name prefixes followed by `name`, and `Router::url(['_name'
-  => ...])` builds its URL.
-- `pass` defaults to the path's placeholders in order, scope and prefix placeholders included.
-- How a passed argument reaches the action: by position, by parameter name, or both. This
-  decides the inspection in item 2.
-- `defaults:` cannot override `controller`, `action` or `plugin`.
-- `routeClass:` accepts the short names `connect()` accepts.
-- A `Get` and a `Post` on one method connect two routes.
-- A route attribute on a private or protected method, or on a class outside `Controller\`,
-  connects nothing.
-- A class with attributes and no `connectAttributes()` call has no routes.
+- A route attribute on a class outside a `Controller` namespace connects nothing.
+
+## Decisions
+
+- All four planned features are done, each on its own branch.
+- Route names cover the names routes files declare on CakePHP 3 to 5, not only attributes.
+- Any controller with route attributes counts as routed. The attribute resolver's `paths`
+  configuration is not read.
 
 ## Open questions
 
-- Which of the proposed items go on this branch. They are independent, so each can be its own
-  session, in the order above.
-- Whether item 1 should cover `routes.php` names on CakePHP 3 to 5 here, or stay CakePHP 6
-  only and leave those for a branch of their own.
-- Whether to honour the resolver's `paths` configuration when deciding that a class's
-  attributes count, or to treat any controller with route attributes as routed. The second is
-  simpler and matches the default configuration.
+- Which release this goes in. CakePHP 6 is unreleased and the tests pin a commit on `6.x`, so
+  the attributes can still change before 6.0. The parts that work on CakePHP 3 to 5, stage 1
+  of route names and the routes file half of class references, do not have that risk and
+  could be released ahead of the rest.
