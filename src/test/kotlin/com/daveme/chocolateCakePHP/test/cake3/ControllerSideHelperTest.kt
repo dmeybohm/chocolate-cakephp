@@ -1,8 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 
 class ControllerSideHelperTest : Cake3BaseTestCase() {
 
@@ -22,16 +19,8 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     private fun fmtTypesIn(path: String): Set<String> {
-        val code = "<?php\n\$this->Fmt;\n"
-        writeFile(path, code)
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(code.indexOf("Fmt") + 1)
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
+        configure(writeFile(path, "<?php\n\$this->F<caret>mt;\n"))
+        return fieldTypeAtCaret()
     }
 
     fun `test the deprecated controller helpers property resolves in the template and a layout`() {

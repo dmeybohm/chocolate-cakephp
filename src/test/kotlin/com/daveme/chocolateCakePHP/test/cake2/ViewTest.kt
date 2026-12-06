@@ -35,10 +35,9 @@ class ViewTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 
@@ -53,10 +52,9 @@ class ViewTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertFalse(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 

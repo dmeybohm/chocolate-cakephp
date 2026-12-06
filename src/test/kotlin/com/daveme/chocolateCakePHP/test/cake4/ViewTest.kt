@@ -19,10 +19,9 @@ class ViewTest : Cake4BaseTestCase() {
         <?php
         ${'$'}this-><caret>
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("MovieFormatter"))
+        val result = completions()
+        assertTrue(result.contains("MovieFormatter"))
     }
 
     fun `test completing view helper inside a view helper for cake4`() {
@@ -38,10 +37,9 @@ class ViewTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 

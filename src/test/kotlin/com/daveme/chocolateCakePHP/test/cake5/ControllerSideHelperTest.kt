@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.testFramework.PsiTestUtil
@@ -57,10 +56,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         "public function initialize(): void { \$this->viewBuilder()->addHelper('Fmt', ['className' => '$helperClass']); }"
 
     private fun fmtTypesIn(path: String, templates: String = "cake5/templates", field: String = "Fmt"): Set<String> {
-        val code = "<?php\n\$this->$field;\n"
-        writeFile("$templates/$path.php", code)
-        myFixture.configureFromTempProjectFile("$templates/$path.php")
-        myFixture.editor.caretModel.moveToOffset(code.indexOf(field) + 1)
+        configure(writeFile("$templates/$path.php", "<?php\n\$this->${field.take(1)}<caret>${field.drop(1)};\n"))
         return fieldTypeAtCaret()
     }
 
@@ -343,8 +339,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     private fun completionsIn(path: String): List<String> {
         configure(writeFile("cake5/templates/$path.php", "<?php\n\$this-><caret>\n"))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings.orEmpty()
+        return completionsOrNull().orEmpty()
     }
 
     fun `test a helper a cell action adds resolves in the cell's template`() {
@@ -551,11 +546,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     private fun completedFmtTypeIn(path: String): String? {
         configure(writeFile("cake5/templates/$path.php", "<?php\n\$this-><caret>\n"))
-        myFixture.completeBasic()
-        val element = myFixture.lookupElements!!.first { it.lookupString == "Fmt" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        return presentation.typeText
+        completions()
+        return typeTextOf("Fmt")
     }
 
     fun `test completion in a cell template shows the caller's helper over the cell's initialize`() {

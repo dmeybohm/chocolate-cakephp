@@ -20,10 +20,9 @@ class ControllerTest : Cake3BaseTestCase() {
             body = """${'$'}metadata = ${'$'}this-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("MovieMetadata"))
+        assertTrue(result.contains("MovieMetadata"))
     }
 
     fun `test completing component methods inside a controller`() {
@@ -32,10 +31,9 @@ class ControllerTest : Cake3BaseTestCase() {
             body = """${'$'}metadata = ${'$'}this->MovieMetadata-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("generateMetadata"))
+        assertTrue(result.contains("generateMetadata"))
     }
 
     fun `test completing a component from a plugin`() {
@@ -44,10 +42,9 @@ class ControllerTest : Cake3BaseTestCase() {
             body = """${'$'}metadata = ${'$'}this->InsidePlugin-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("insidePluginComponentMethod"))
+        assertTrue(result.contains("insidePluginComponentMethod"))
     }
 
 
@@ -65,10 +62,9 @@ class ControllerTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("MovieMetadata"))
+        val result = completions()
+        assertFalse(result.contains("MovieMetadata"))
     }
 
     fun `test nested model completion contributor in cake3 only if parent is a model`() {
@@ -84,10 +80,9 @@ class ControllerTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.isEmpty())
+        val result = completions()
+        assertFalse(result.isEmpty())
         assertFalse(result.contains("Director"))
         assertFalse(result.contains("MovieMetadata"))
     }

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class ContainCompletionTest : Cake3BaseTestCase() {
 
@@ -105,10 +104,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
         val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('<caret>');", name = "Article")
         assertOffersOnlyReviewsAssociations(result)
 
-        val authors = myFixture.lookupElements!!.first { it.lookupString == "Authors" }
-        val presentation = LookupElementPresentation()
-        authors.renderElement(presentation)
-        assertEquals("UsersTable", presentation.typeText)
+        assertEquals("UsersTable", typeTextOf("Authors"))
     }
 
     fun `test contain on a controller table property offers its aliases`() {
@@ -221,8 +217,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        val result = completionsOrNull().orEmpty()
         assertTrue(result.contains("Users"))
         assertTrue(result.contains("Movies"))
     }

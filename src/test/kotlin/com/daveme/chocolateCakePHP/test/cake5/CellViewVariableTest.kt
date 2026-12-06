@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 
 class CellViewVariableTest : Cake5BaseTestCase() {
@@ -24,10 +23,7 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         assertContainsElements(result, "\$items")
         assertDoesntContain(result, "\$limit", "\$total")
 
-        val itemsElement = myFixture.lookupElements!!.first { it.lookupString == "\$items" }
-        val presentation = LookupElementPresentation()
-        itemsElement.renderElement(presentation)
-        assertEquals("string[]", presentation.typeText)
+        assertEquals("string[]", typeTextOf("\$items"))
     }
 
     fun `test variables of another action stay in that action's template`() {

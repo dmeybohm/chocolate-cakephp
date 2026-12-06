@@ -48,7 +48,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
     }
 
     fun `test a helper a helper does not list is null`() {
-        myFixture.configureByText("MovieHelper.php", """
+        configure(writeFile("MovieHelper.php", """
             <?php
             class MovieHelper extends AppHelper {
                 public ${'$'}helpers = array('Form');
@@ -56,7 +56,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
                     ${'$'}this->Ti<caret>me;
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(setOf("\\null"), fieldTypeAtCaret())
     }
 

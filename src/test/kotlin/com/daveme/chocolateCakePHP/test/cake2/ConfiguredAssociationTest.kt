@@ -61,14 +61,14 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
     }
 
     private fun configureModel(parent: String, action: String) {
-        myFixture.configureByText("Sequel.php", """
+        configure(writeFile("Sequel.php", """
             <?php
             class Sequel extends $parent {
                 public function probe() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test an aliased association resolves inside the model`() {
@@ -177,8 +177,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
         assertEquals(emptySet<String>(), fieldTypeAtCaret())
 
         configureController("public \$uses = array('Artist');", "\$this->Movie-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        val result = completionsOrNull().orEmpty()
         assertFalse(result.contains("Director"))
     }
 

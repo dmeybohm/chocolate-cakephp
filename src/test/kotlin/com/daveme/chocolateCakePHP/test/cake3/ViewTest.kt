@@ -19,10 +19,9 @@ class ViewTest() : Cake3BaseTestCase() {
         <?php            
         ${'$'}this-><caret>
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("MovieFormatter"))
+        val result = completions()
+        assertTrue(result.contains("MovieFormatter"))
     }
 
     fun `test completing view helper methods inside a view`() {
@@ -30,10 +29,9 @@ class ViewTest() : Cake3BaseTestCase() {
         <?php            
         ${'$'}this->MovieFormatter-><caret>
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("format"))
+        val result = completions()
+        assertTrue(result.contains("format"))
     }
 
     fun `test completing child view helper methods inside a view helper`() {
@@ -48,10 +46,9 @@ class ViewTest() : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("format"))
+        val result = completions()
+        assertTrue(result.contains("format"))
     }
 
     fun `test completing from plugin in view helper`() {
@@ -66,10 +63,9 @@ class ViewTest() : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("helpWithSomething"))
+        val result = completions()
+        assertTrue(result.contains("helpWithSomething"))
     }
 
     fun `test completing view helper inside a view helper for cake3`() {
@@ -84,10 +80,9 @@ class ViewTest() : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 
@@ -104,10 +99,9 @@ class ViewTest() : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertFalse(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 

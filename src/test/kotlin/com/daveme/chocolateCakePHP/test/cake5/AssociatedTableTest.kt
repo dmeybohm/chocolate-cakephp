@@ -21,10 +21,9 @@ class AssociatedTableTest : Cake5BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test associated table methods are completed 2`() {
@@ -33,10 +32,9 @@ class AssociatedTableTest : Cake5BaseTestCase() {
             body = """${'$'}this->Movies->Articles-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("myCustomArticleMethod"))
+        assertTrue(result.contains("myCustomArticleMethod"))
     }
 
     fun `test associated tables themselves are completed`() {
@@ -45,10 +43,9 @@ class AssociatedTableTest : Cake5BaseTestCase() {
             body = """${'$'}this-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test nested associated tables themselves are completed`() {
@@ -57,10 +54,9 @@ class AssociatedTableTest : Cake5BaseTestCase() {
             body = """${'$'}this->Movies-><caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("Articles"))
+        assertTrue(result.contains("Articles"))
     }
 
     fun `test custom finders on associated tables are completed`() {
@@ -69,10 +65,9 @@ class AssociatedTableTest : Cake5BaseTestCase() {
             body = """${'$'}this->Movies->Articles->Movies->find('<caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test custom finders on associated tables are completed with table locators`() {
@@ -84,9 +79,8 @@ class AssociatedTableTest : Cake5BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 }

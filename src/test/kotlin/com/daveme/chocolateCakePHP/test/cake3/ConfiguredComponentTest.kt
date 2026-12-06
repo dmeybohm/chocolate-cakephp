@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredComponentTest : Cake3BaseTestCase() {
@@ -115,12 +114,8 @@ class ConfiguredComponentTest : Cake3BaseTestCase() {
 
     fun `test loaded alias shows the resolved class as type text`() {
         configureConfiguredController("\$this-><caret>")
-        myFixture.completeBasic()
-        val element = myFixture.lookupElements!!.find { it.lookupString == "Legacy" }
-        assertNotNull(element)
-        val presentation = LookupElementPresentation()
-        element!!.renderElement(presentation)
-        assertEquals("App\\Controller\\Component\\MovieMetadataComponent", presentation.typeText)
+        completions()
+        assertEquals("App\\Controller\\Component\\MovieMetadataComponent", typeTextOf("Legacy"))
     }
 
     fun `test component completion without loads lists all components`() {

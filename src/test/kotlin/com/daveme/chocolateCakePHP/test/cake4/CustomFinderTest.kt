@@ -17,10 +17,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
             body = """${'$'}this->Movies->find('<caret>""",
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test custom finder does not generate an empty completion`() {
@@ -32,10 +31,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertFalse(result!!.contains(""))
+        assertFalse(result.contains(""))
     }
 
     fun `test custom finder does not generate two 'all' completions`() {
@@ -47,10 +45,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        val allInstances = result!!.count({ it.equals("all", ignoreCase=true) })
+        val allInstances = result.count({ it.equals("all", ignoreCase=true) })
         assertEquals(1, allInstances)
     }
 
@@ -63,10 +60,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test nested custom finder is generated when doing a find three levels deep`() {
@@ -78,10 +74,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test nested custom finder is generated when doing a find three levels deep with intermediate vars`() {
@@ -94,10 +89,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test nested custom finder is generated when doing a find three levels deep with other calls inbetween`() {
@@ -110,10 +104,9 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("ownedBy"))
+        assertTrue(result.contains("ownedBy"))
     }
 
     fun `test nested custom finder does not continue autocompleting for non-query methods`() {
@@ -126,8 +119,7 @@ class CustomFinderTest : Cake4BaseTestCase() {
                 """.trimIndent(),
         ))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("ownedBy"))
+        val result = completions()
+        assertFalse(result.contains("ownedBy"))
     }
 }

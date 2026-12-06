@@ -113,7 +113,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent())
-        myFixture.configureFromExistingVirtualFile(controller.virtualFile)
+        configure(controller)
         val targets = gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler())
             ?.mapNotNull { (it as? PsiFile)?.virtualFile }
         assertEquals(listOf(blogTemplate), targets)

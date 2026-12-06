@@ -39,8 +39,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings.orEmpty()
+        return completionsOrNull().orEmpty()
     }
 
     private fun tableCompletions(alias: String): List<String> =
@@ -206,8 +205,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        assertContainsElements(myFixture.lookupElementStrings.orEmpty(), "pluginRatingsMethod")
+        assertContainsElements(completionsOrNull().orEmpty(), "pluginRatingsMethod")
     }
 
     fun `test bare alias in a plugin cell means the app table`() {
@@ -224,8 +222,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        val result = completionsOrNull().orEmpty()
         assertContainsElements(result, "appRatingsMethod")
         assertDoesntContain(result, "pluginRatingsMethod")
     }
@@ -394,7 +391,6 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        assertContainsElements(myFixture.lookupElementStrings.orEmpty(), "Ratings", "TestPlugin.PluginItems")
+        assertContainsElements(completionsOrNull().orEmpty(), "Ratings", "TestPlugin.PluginItems")
     }
 }

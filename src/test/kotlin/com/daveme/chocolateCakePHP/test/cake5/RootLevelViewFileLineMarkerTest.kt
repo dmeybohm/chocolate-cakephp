@@ -70,7 +70,7 @@ class RootLevelViewFileLineMarkerTest : Cake5BaseTestCase() {
         controller("Articles", members = "public function index() {}", namespace = "Blog\\Controller",
             directory = "plugins/Blog/src5/Controller")
         val file = template("Articles/index", "echo \$this->element('box');", directory = blog)
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         val actions = createActions(file, "element").filter { !it.allowEdit }
         actions.forEach { myFixture.testAction(it) }
 

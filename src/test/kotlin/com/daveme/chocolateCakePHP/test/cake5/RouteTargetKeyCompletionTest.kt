@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class RouteTargetKeyCompletionTest : Cake5BaseTestCase() {
 
@@ -48,10 +47,7 @@ class RouteTargetKeyCompletionTest : Cake5BaseTestCase() {
 
     fun `test special keys show what they are`() {
         completeTemplate("""echo ${'$'}this->Html->link('x', ['<caret>']);""")
-        val element = myFixture.lookupElements!!.first { it.lookupString == "_name" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        assertEquals("named route", presentation.typeText)
+        assertEquals("named route", typeTextOf("_name"))
     }
 
     fun `test keys already in the array are not offered again`() {

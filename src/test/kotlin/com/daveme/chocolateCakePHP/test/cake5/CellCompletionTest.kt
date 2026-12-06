@@ -93,9 +93,8 @@ class CellCompletionTest : Cake5BaseTestCase() {
             ${'$'}obj = new SomeOtherObject();
             echo ${'$'}obj->cell('<caret>');
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
+        val result = completionsOrNull()
         if (result != null) {
             assertDoesntContain(result, "Inventory", "Admin/Report")
         }

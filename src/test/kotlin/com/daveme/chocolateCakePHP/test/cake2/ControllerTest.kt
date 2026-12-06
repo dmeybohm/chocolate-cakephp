@@ -31,10 +31,9 @@ class ControllerTest : Cake2BaseTestCase() {
         """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
-        myFixture.completeBasic()
 
-        val strings = myFixture.lookupElementStrings
-        assertTrue(strings!!.contains("Movie"))
+        val strings = completions()
+        assertTrue(strings.contains("Movie"))
     }
 
     fun `test completing cake2 model methods inside a controller`() {
@@ -50,10 +49,9 @@ class ControllerTest : Cake2BaseTestCase() {
         }
         """.trimIndent()))
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
-        myFixture.completeBasic()
 
-        val strings = myFixture.lookupElementStrings
-        assertTrue(strings!!.contains("find"))
+        val strings = completions()
+        assertTrue(strings.contains("find"))
     }
 
     fun `test nested model completion type provider in cake2`() {
@@ -69,10 +67,9 @@ class ControllerTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("releaseFilm"))
+        val result = completions()
+        assertTrue(result.contains("releaseFilm"))
     }
 
     fun `test nested model completion contributor in cake2`() {
@@ -88,10 +85,9 @@ class ControllerTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("Director"))
+        val result = completions()
+        assertTrue(result.contains("Director"))
     }
 
     fun `test nested model completion contributor in cake2 only if parent is a model`() {
@@ -109,10 +105,9 @@ class ControllerTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.isEmpty())
+        val result = completions()
+        assertFalse(result.isEmpty())
         assertFalse(result.contains("Director"))
         assertFalse(result.contains("MovieMetadata"))
     }

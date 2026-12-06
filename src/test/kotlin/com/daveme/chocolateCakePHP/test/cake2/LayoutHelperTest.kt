@@ -1,10 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.intellij.openapi.application.WriteAction
-import com.intellij.openapi.vfs.VfsUtil
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 
 class LayoutHelperTest : Cake2BaseTestCase() {
 
@@ -72,21 +67,8 @@ class LayoutHelperTest : Cake2BaseTestCase() {
     }
 
     private fun htmlTypeIn(path: String): Set<String> {
-        val code = "<?php\n\$this->Html;\n"
-        val existing = myFixture.findFileInTempDir(path)
-        if (existing != null) {
-            WriteAction.runAndWait<Throwable> { VfsUtil.saveText(existing, code) }
-        } else {
-            writeFile(path, code)
-        }
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(code.indexOf("Html") + 1)
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
+        configure(writeFile(path, "<?php\n\$this->H<caret>tml;\n"))
+        return fieldTypeAtCaret()
     }
 
     fun `test a named layout gets every controller`() {

@@ -18,10 +18,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->css('<caret>');
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing js assets`() {
@@ -29,10 +28,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->script('<caret>');
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing image assets`() {
@@ -40,10 +38,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->image('<caret>');
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("pluginIcon.svg"))
+        assertTrue(result.contains("pluginIcon.svg"))
     }
 
     fun `test other methods are not affected`() {
@@ -51,9 +48,8 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->notCss('<caret>');
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("movie"))
+        val result = completions()
+        assertFalse(result.contains("movie"))
     }
 
     fun `test completing css assets in array`() {
@@ -61,10 +57,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->css(['<caret>']);
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing multiple css assets in array`() {
@@ -72,10 +67,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->css(['movie', '<caret>']);
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing js assets in array`() {
@@ -83,10 +77,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->script(['<caret>']);
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("movie"))
+        assertTrue(result.contains("movie"))
     }
 
     fun `test completing image assets in array`() {
@@ -94,10 +87,9 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->image(['<caret>']);
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("pluginIcon.svg"))
+        assertTrue(result.contains("pluginIcon.svg"))
     }
 
     fun `test no completion in second parameter options array`() {
@@ -105,9 +97,8 @@ class AssetCompletionTest : Cake4BaseTestCase() {
         ${'$'}this->Html->css(['movie'], ['block' => '<caret>']);
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         // Should NOT contain asset files
-        assertFalse(result!!.contains("movie"))
+        assertFalse(result.contains("movie"))
     }
 }

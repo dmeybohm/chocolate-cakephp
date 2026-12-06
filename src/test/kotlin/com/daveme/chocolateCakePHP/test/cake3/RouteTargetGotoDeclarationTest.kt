@@ -89,13 +89,13 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     fun `test a controller key outside any context matches by name across plugins`() {
-        myFixture.configureByText("helpers.php", """
+        configure(writeFile("helpers.php", """
         <?php
         use Cake\Routing\Router;
         function widgetUrl() {
             return Router::url(['controller' => 'Wid<caret>gets']);
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClasses("\\TestPlugin\\Controller\\WidgetsController")
     }
 

@@ -28,10 +28,9 @@ class LocatorAwareTraitTest : Cake4BaseTestCase() {
         }
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someMovieMethod"))
+        assertTrue(result.contains("someMovieMethod"))
     }
 
     fun `test get returns entity from associated table`() {
@@ -51,9 +50,8 @@ class LocatorAwareTraitTest : Cake4BaseTestCase() {
         }
         """.trimIndent()))
 
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
+        val result = completions()
         assertNotEmpty(result)
-        assertTrue(result!!.contains("someArticleMethod"))
+        assertTrue(result.contains("someArticleMethod"))
     }
 }

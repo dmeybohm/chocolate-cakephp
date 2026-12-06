@@ -35,7 +35,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     }
 
     private fun declarations(file: PsiFile, literal: String): Set<String> {
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
         return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
             .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/templates/") }
@@ -43,7 +43,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     }
 
     private fun pluginDeclarations(file: PsiFile, literal: String): Set<String> {
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
         return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
             .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/") }

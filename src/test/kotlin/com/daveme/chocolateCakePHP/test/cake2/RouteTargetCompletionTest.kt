@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
@@ -54,10 +53,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
     fun `test controller completion shows the class and plugin as type text`() {
         completeRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
-        val element = myFixture.lookupElements!!.first { it.lookupString == "articles" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        assertEquals("Probe.ArticlesController", presentation.typeText)
+        assertEquals("Probe.ArticlesController", typeTextOf("articles"))
     }
 
     fun `test plugin key offers only the plugin's controllers`() {

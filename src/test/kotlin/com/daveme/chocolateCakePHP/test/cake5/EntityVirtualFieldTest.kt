@@ -45,7 +45,7 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
     fun `test getter type on a view variable`() {
         configureAction("probe()", "\$this->set('movie', \$this->fetchTable('Movies')->get(1));")
         val template = writeFile("cake5/templates/Movie/probe.php", "<?php\n\$movie->full<caret>_title;\n")
-        myFixture.configureFromExistingVirtualFile(template.virtualFile)
+        configure(template)
         assertEquals(setOf("\\string"), fieldTypeAtCaret())
     }
 
@@ -90,7 +90,7 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this->full<caret>_title; }\n}\n"
         )
-        myFixture.configureFromExistingVirtualFile(entity.virtualFile)
+        configure(entity)
         assertEquals(setOf("\\string"), fieldTypeAtCaret())
     }
 
@@ -151,7 +151,7 @@ class EntityVirtualFieldTest : Cake5BaseTestCase() {
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this-><caret>; }\n}\n"
         )
-        myFixture.configureFromExistingVirtualFile(entity.virtualFile)
+        configure(entity)
         assertContainsElements(completions(), "full_title")
     }
 
