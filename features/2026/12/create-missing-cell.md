@@ -81,7 +81,7 @@ The class file follows the cell name, by `cellClassFqn`:
 CakePHP 3 uses `src/Template/Cell/...` and `.ctp`.
 
 - The app's source directory is `settings.appDirectory`. A plugin's is its configured
-  `pluginPath` and `srcPath`, or `plugins/Name/src` for a plugin found by convention.
+  `pluginPath` and `srcPath`.
 - The template path is the first of `cellCallResolution(...).createPaths` for the template
   key. That is the app for an unprefixed cell and the plugin for a plugin cell, which is where
   the gutter marker's create action already puts it.
@@ -90,12 +90,10 @@ CakePHP 3 uses `src/Template/Cell/...` and `.ctp`.
   through-a-variable `render('name')` gives its name, and anything else the default template.
   When the call renders more than one template, the dialog has a row for each. A row is
   checked unless its template already exists.
-- A plugin cell gets a warning and a fix only when its plugin has a directory to create the
-  class in: its configured directory, when that exists, or `plugins/Name`. `isKnownPlugin` is
-  not that check. It also accepts a plugin that has only an override directory in the app,
-  and a configured plugin whose path is not on disk. Such a plugin gets no warning either,
-  not just no fix: when the plugin is not configured its namespace is a guess, so its cell
-  class may exist under another namespace, and the warning would be wrong.
+- A plugin cell gets a warning and a fix only when its plugin is configured in the settings
+  and its configured directory exists. The configuration gives the namespace, and the
+  directory gives the place to create the class. Any other plugin prefix gets neither, since
+  without a known namespace the plugin cannot tell that the class is missing.
 
 ### A call in a plugin's templates
 
@@ -166,8 +164,8 @@ are the settings forms.
 2. `CreateCellPlan` (`view/CreateCellPlan.kt`): what the fix would create for a call, with no
    UI. Given the call and its file, it gives the cell name, the class FQN, the action, the
    class file path and the template paths. It also says which of the template paths already exist.
-   It is null when the class exists, the name is not a literal, or the plugin has no directory
-   to create the class in. The inspection, the marker and the dialog all read this, and the tests assert
+   It is null when the class exists, the name is not a literal, or the plugin is not
+   configured or its directory does not exist. The inspection, the marker and the dialog all read this, and the tests assert
    on it directly.
 3. `MissingCellInspection`, a `PhpInspection` registered as a `localInspection` in
    `plugin.xml` (group "CakePHP", level warning, on by default). It visits method references,
@@ -205,8 +203,8 @@ are the settings forms.
    - The dialog's validation, tested on its model without the UI: an edited class path gives
      the warning, and a class or checked template path naming an existing file is an error.
    - An unknown plugin prefix and a non-literal name get no warning. Neither does a plugin
-     known only by its override directory in the app, or a configured plugin whose path does
-     not exist.
+     that is not configured, even with a `plugins/Name` directory, or a configured plugin
+     whose path does not exist.
    - The marker's create popup includes "Create Cell..." for a missing class, and not for an
      existing one.
 8. Port the tests to cake4 and cake3.
@@ -237,6 +235,7 @@ Plan review. The plan changed in these ways:
 - The dialog warns when the class path is edited away from the default, without blocking.
 - An existing template is left alone: its row is unchecked and disabled, and a path edited to
   an existing file disables OK.
-- A plugin cell is warned about only when the plugin has a directory to create the class in,
-  which is a narrower check than `isKnownPlugin`.
+- A plugin cell is warned about only when its plugin is configured and its directory exists,
+  which is a narrower check than `isKnownPlugin`. A plugin found only by a `plugins/Name`
+  directory is left out, since its namespace would be a guess.
 - The template path field is disabled while its checkbox is unchecked.
