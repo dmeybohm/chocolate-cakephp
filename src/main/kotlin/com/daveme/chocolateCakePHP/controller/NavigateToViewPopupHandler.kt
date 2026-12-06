@@ -62,7 +62,7 @@ class NavigateToViewPopupHandler(
         return DefaultActionGroup().apply {
             addAll(createActions)
             addSeparator()
-            addAll(viewActions)
+            addAll(*viewActions.childActionsOrStubs)
         }
     }
 
