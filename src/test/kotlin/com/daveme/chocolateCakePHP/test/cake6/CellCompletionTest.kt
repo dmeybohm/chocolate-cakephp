@@ -1,0 +1,103 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+class CellCompletionTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/View/AppView.php",
+            "cake6/src6/View/Cell/InventoryCell.php",
+            "cake6/src6/View/Cell/Admin/ReportCell.php",
+            "cake6/vendor/test/test_plugin/src/View/Cell/WidgetCell.php",
+            "cake6/templates/Movie/artist.php",
+        )
+    }
+
+    private fun cellCompletions(argument: String): List<String> =
+        completionsInView("Movie/artist", "echo \$this->cell('$argument');")
+
+    fun `test cell names and actions are completed`() {
+        val result = cellCompletions("<caret>")
+        assertContainsElements(result,
+            "Inventory", "Inventory::compact",
+            "Admin/Report", "Admin/Report::monthly",
+            "TestPlugin.Widget", "TestPlugin.Widget::featured",
+        )
+        assertDoesntContain(result, "Inventory::display")
+    }
+
+    fun `test a cell without display offers only its actions`() {
+        cell("Framed", """
+            public function top(): void {}
+            public function side(): void {}
+        """)
+        val result = cellCompletions("<caret>")
+        assertContainsElements(result, "Framed::top", "Framed::side")
+        assertDoesntContain(result, "Framed")
+    }
+
+    fun `test framework and static methods are not offered`() {
+        cell("Framed", """
+            public function display(): void {}
+            public static function helper(): void {}
+            protected function hidden(): void {}
+        """)
+        val result = cellCompletions("<caret>")
+        assertContainsElements(result, "Framed")
+        assertDoesntContain(result,
+            "Framed::helper", "Framed::hidden", "Framed::initialize", "Framed::render",
+            "Inventory::initialize", "Inventory::render", "Inventory::set",
+        )
+    }
+
+    fun `test names and actions show their class`() {
+        cellCompletions("<caret>")
+        assertEquals("App\\View\\Cell\\InventoryCell", typeTextOf("Inventory"))
+        assertEquals("InventoryCell", typeTextOf("Inventory::compact"))
+    }
+
+    fun `test plugin cell names and actions are completed after the plugin prefix`() {
+        val result = cellCompletions("TestPlugin.<caret>")
+        assertContainsElements(result, "TestPlugin.Widget", "TestPlugin.Widget::featured")
+    }
+
+    fun `test nested cell actions are completed`() {
+        val result = cellCompletions("Admin/<caret>")
+        assertContainsElements(result, "Admin/Report", "Admin/Report::monthly")
+    }
+
+    fun `test cell actions are completed after the separator`() {
+        val result = cellCompletions("Inventory::<caret>")
+        assertContainsElements(result, "Inventory::display", "Inventory::compact")
+        assertDoesntContain(result, "Inventory::initialize", "Inventory::render")
+    }
+
+    fun `test part of an action is completed`() {
+        configure(template("Movie/artist", "echo \$this->cell('Inventory::com<caret>');"))
+        insertedCompletion()
+        myFixture.checkResult("<?php\necho \$this->cell('Inventory::compact');\n")
+    }
+
+    fun `test an inherited action is offered`() {
+        cell("Lamp", """
+            public function display(): void {}
+            public function own(): void {}
+        """)
+        cell("Sconce", "", parent = "LampCell")
+        val result = cellCompletions("<caret>")
+        assertContainsElements(result, "Sconce", "Sconce::own")
+    }
+
+    fun `test cell names are not completed for other objects`() {
+        configure(template("Movie/artist", """
+            ${'$'}obj = new SomeOtherObject();
+            echo ${'$'}obj->cell('<caret>');
+        """.trimIndent()))
+
+        val result = completionsOrNull()
+        if (result != null) {
+            assertDoesntContain(result, "Inventory", "Admin/Report")
+        }
+    }
+
+}
