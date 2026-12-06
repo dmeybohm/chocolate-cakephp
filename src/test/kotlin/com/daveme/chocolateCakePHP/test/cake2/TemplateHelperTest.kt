@@ -101,11 +101,9 @@ class TemplateHelperTest : Cake2BaseTestCase() {
 
     fun `test template completion offers the aliases and the convention helpers`() {
         configureView("Movies/index.ctp", "\$this-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
+        val result = completions()
         for (helper in listOf("Html", "Form", "Time")) {
-            assertTrue("Expected $helper in $result", result!!.contains(helper))
+            assertTrue("Expected $helper in $result", result.contains(helper))
         }
     }
 

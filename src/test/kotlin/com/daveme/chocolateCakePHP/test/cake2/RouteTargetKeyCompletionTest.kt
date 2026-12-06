@@ -16,8 +16,7 @@ class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
 
     private fun completeIn(path: String, body: String): List<String>? {
         configure(writeFile(path, "<?php\n$body"))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        return completionsOrNull()
     }
 
     private fun completeRoutes(body: String): List<String>? {

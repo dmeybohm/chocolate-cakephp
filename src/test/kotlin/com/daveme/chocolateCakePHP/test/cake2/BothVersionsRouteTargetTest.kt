@@ -62,8 +62,7 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
 
     private fun complete(path: String, body: String): List<String>? {
         configure(writeFile(path, "<?php\n$body"))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        return completionsOrNull()
     }
 
     fun `test a routes file in the CakePHP 2 app offers only the CakePHP 2 controllers`() {

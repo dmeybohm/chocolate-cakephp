@@ -43,11 +43,8 @@ class NestedAppDirectoryTest : BaseTestCase() {
         """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
-        myFixture.completeBasic()
-
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain Movie model", strings!!.contains("Movie"))
+        val strings = completions()
+        assertTrue("Should contain Movie model", strings.contains("Movie"))
     }
 
     fun `test view variable completion with nested app directory`() {
@@ -68,10 +65,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
         echo ${'$'}<caret>
         """.trimIndent()))
 
-        myFixture.completeBasic()
-
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain movie variable", strings!!.contains("\$movie"))
+        val strings = completions()
+        assertTrue("Should contain movie variable", strings.contains("\$movie"))
     }
 }
