@@ -5,6 +5,8 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredAssociationTest : Cake2BaseTestCase() {
 
+    override val controllerParent = "FilmsBaseController"
+
     override fun setUpTestFiles() {
         writeFile("app/Controller/AppController.php", """
             <?php
@@ -47,7 +49,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
     }
 
     private fun configureController(body: String, action: String) {
-        myFixture.configureByText("MoviesController.php", """
+        configure(writeFile("MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 $body
@@ -55,7 +57,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     private fun configureModel(parent: String, action: String) {
@@ -146,14 +148,10 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
                 public function film() {}
             }
         """.trimIndent())
-        myFixture.configureByText("MoviesController.php", """
-            <?php
-            class MoviesController extends FilmsBaseController {
-                public function index() {
-                    ${'$'}this->film()->Direc<caret>tor;
-                }
-            }
-        """.trimIndent())
+        configure(controller(
+            name = "Movies",
+            body = """${'$'}this->film()->Direc<caret>tor;""",
+        ))
     }
 
     fun `test receivers that are all models union their types`() {

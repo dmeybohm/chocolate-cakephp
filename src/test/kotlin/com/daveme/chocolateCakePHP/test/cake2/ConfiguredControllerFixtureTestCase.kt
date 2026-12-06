@@ -23,7 +23,7 @@ abstract class ConfiguredControllerFixtureTestCase : Cake2BaseTestCase() {
     }
 
     protected fun configureController(body: String, action: String) {
-        myFixture.configureByText("MoviesController.php", """
+        configure(writeFile("MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 $body
@@ -31,6 +31,6 @@ abstract class ConfiguredControllerFixtureTestCase : Cake2BaseTestCase() {
                     $action
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 }
