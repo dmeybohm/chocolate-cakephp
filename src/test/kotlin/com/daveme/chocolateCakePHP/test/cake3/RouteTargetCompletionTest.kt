@@ -21,8 +21,7 @@ class RouteTargetCompletionTest : Cake3BaseTestCase() {
 
     private fun completeTemplate(body: String): List<String>? {
         configure(writeFile("cake3/src/Template/Movie/artist.ctp", "<?php\n$body"))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        return completionsOrNull()
     }
 
     fun `test controller key outside any scope offers the app's unprefixed controllers`() {
@@ -109,10 +108,8 @@ class RouteTargetCompletionTest : Cake3BaseTestCase() {
             }
         }
         """.trimIndent()))
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "artist", "meta", "go")
+        val result = completions()
+        assertContainsElements(result, "artist", "meta", "go")
         assertDoesntContain(result, "redirect")
     }
 
