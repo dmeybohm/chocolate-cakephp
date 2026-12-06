@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
+import com.intellij.testFramework.TestActionEvent
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -317,5 +318,26 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         """.trimIndent())
         template("cell/Inventory/display")
         assertEmpty(markers(file))
+    }
+
+    private fun createActions(marker: LineMarkerInfo<*>) =
+        (marker.navigationHandler as NavigateToViewPopupHandler).createActions
+
+    fun `test a missing cell class offers to create the cell`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        assertEquals(listOf("Create Cell..."), createActions(marker).map { it.templatePresentation.text })
+    }
+
+    fun `test an existing cell class does not offer to create the cell`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Inventory');"))
+        assertEmpty(createActions(marker))
+    }
+
+    fun `test the create cell action creates the class`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Gadget');"))
+        val action = createActions(marker).single()
+        action.actionPerformed(TestActionEvent.createTestEvent(action))
+        assertNotNull(myFixture.findFileInTempDir("cake5/src5/View/Cell/GadgetCell.php"))
+        assertNotNull(myFixture.findFileInTempDir("cake5/templates/cell/Gadget/display.php"))
     }
 }

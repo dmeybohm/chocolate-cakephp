@@ -61,7 +61,11 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
-        result.add(viewFileGutterMarker(element, files, allViewPaths))
+        val createActions = if (method == "cell" && MissingCell.of(call) != null)
+            listOf(CreateCellAction(call))
+        else
+            emptyList()
+        result.add(viewFileGutterMarker(element, files, allViewPaths, createActions = createActions))
     }
 
     private fun cellResolutions(
