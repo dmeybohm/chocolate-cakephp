@@ -5,6 +5,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.util.SimpleModificationTracker
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.openapi.vfs.newvfs.BulkFileListener
 import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
@@ -69,7 +70,7 @@ class CakePhpFilesModificationTracker(private val project: Project) : SimpleModi
         }
 
         // Also handle rename/move where the *new* path becomes the target
-        if (e is VFilePropertyChangeEvent && e.isRename) {
+        if (e is VFilePropertyChangeEvent && e.propertyName == VirtualFile.PROP_NAME) {
             val newName = e.newValue as? String ?: return false
             val parentPath = file.parent?.path ?: return false
             return isTargetOrAncestor("$parentPath/$newName")
