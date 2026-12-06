@@ -94,9 +94,9 @@ class RouteTargetModelTest : Cake6BaseTestCase() {
 
     fun `test scope params and the static Router form give the scope`() {
         configureRoutes("""
-            Router::scope('/manage', ['prefix' => 'Admin', 'plugin' => 'Probe'], function (${'$'}routes) {
+            Router::scope('/manage', function (${'$'}routes) {
                 ${'$'}routes->connect('/x', ['controller' => 'Re<caret>ports']);
-            });
+            }, ['prefix' => 'Admin', 'plugin' => 'Probe']);
         """)
         assertEquals(RouteScope("Probe", "Admin"), routeScopeOf(elementAtCaret()))
     }

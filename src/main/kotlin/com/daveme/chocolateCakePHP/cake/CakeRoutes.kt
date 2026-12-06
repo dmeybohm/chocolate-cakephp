@@ -155,7 +155,9 @@ fun routeScopeOf(element: PsiElement): RouteScope {
         if (call != null) {
             val name = call.name
             val firstArgument = (call.parameterList?.getParameter(0) as? StringLiteralExpression)?.contents
-            val params = call.parameterList?.parameters?.getOrNull(1) as? ArrayCreationExpression
+            // The params come before the callback up to CakePHP 5, and after it from 6:
+            val params = call.parameterList?.parameters?.drop(1)?.take(2)
+                ?.firstNotNullOfOrNull { it as? ArrayCreationExpression }
             when (name) {
                 "prefix" -> firstArgument?.let { prefixes.addFirst(it) }
                 "plugin" -> if (plugin == null) plugin = firstArgument
