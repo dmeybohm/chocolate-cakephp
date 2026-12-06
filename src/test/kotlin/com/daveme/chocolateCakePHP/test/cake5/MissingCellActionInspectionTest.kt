@@ -83,6 +83,15 @@ class MissingCellActionInspectionTest : Cake5BaseTestCase() {
         assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
     }
 
+    fun `test an empty action is not highlighted`() {
+        lampCell()
+        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::');")))
+    }
+
+    fun `test a name with a second action separator is not highlighted`() {
+        assertEmpty(warnings(movieTemplate("echo \$this->cell('Inventory::compact::extra');")))
+    }
+
     fun `test a missing class is not highlighted`() {
         assertEmpty(warnings(movieTemplate("echo \$this->cell('Gadget::summary');")))
     }

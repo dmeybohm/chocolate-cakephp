@@ -259,3 +259,13 @@ Implemented the plan, with tests on cake5, cake4 and cake3.
 The cake4 and cake3 marker tests leave out the nested cell, which only the cake5 class loads.
 The inspection test reads "a class outside the project" as a read-only class file, which the
 same `canCreate` check refuses.
+
+### Session #6
+
+From review: `CellTrait::cell()` takes an action only when the name splits on `::` into exactly
+two parts, on 3, 4 and 5, so `Inventory::` invokes an empty action and
+`Inventory::compact::extra` invokes `display`. `parseCellName` reads both differently. Rather
+than model these forms, the inspection skips a literal with an empty action or a second `::`.
+That removes the false warning, and leaves `Inventory::` unreported, which is accepted: it is a
+malformed name, not an action to add. Read from the pinned source, which the plugin no longer
+relies on, so no assumption test was added.

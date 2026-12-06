@@ -102,6 +102,12 @@ data class MissingCellAction(
             if (PsiTreeUtil.getChildOfType(literal, PhpPsiElement::class.java) != null) {
                 return null
             }
+            // CakePHP takes an action only from exactly one `::`, so an empty action or a second
+            // `::` does not name the action parseCellName reads:
+            val parts = literal.contents.split("::")
+            if (parts.size > 2 || parts.getOrNull(1)?.isEmpty() == true) {
+                return null
+            }
             val cellName = parseCellName(literal.contents) ?: return null
             return of(call, cellName)
         }
