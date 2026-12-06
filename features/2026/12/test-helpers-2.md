@@ -8,13 +8,13 @@ helpers and converted about a dozen test classes.
 ## The problem
 
 Most test classes still call `myFixture` directly to write and open files. Counts on `main` at
-f7cb24c5:
+51576b7d:
 
 | Raw call | Uses | What it is usually doing |
 |---|---|---|
 | `addFileToProject` | 243 | Writing controllers, templates, cells, helpers and elements by hand |
-| `configureByFilePathAndText` | 239 | Copying a fixture, then replacing all of its text |
-| `configureByFiles` | 187 | Mostly `setUpTestFiles` copying fixtures in |
+| `configureByFilePathAndText` | 240 | Copying a fixture, then replacing all of its text |
+| `configureByFiles` | 190 | Mostly `setUpTestFiles` copying fixtures in |
 | `completeBasic` + `lookupElementStrings` | 165 | What `completions()` already does |
 | `configureByText` | 149 | 100 of them write a whole `MovieController.php` at the project root |
 
@@ -25,7 +25,7 @@ f7cb24c5:
   app's controller directory.
 - Test classes keep private copies of the same helpers: `configureRoutes` / `routes` /
   `completeRoutes`, `configureController`, `configureTemplate`, `cell` / `lampCell` / `widgetCell`,
-  `methodName` (10 identical copies), `toggledTemplates` (7).
+  `lampCell` (9), `textOf` (9), `methodName` (10 identical copies), `toggledTemplates` (7).
 - Twelve test classes read a fixture off disk with `File("src/test/fixtures/…")` and splice a
   method into it.
 - `ControllerSideHelperTest.configureWithCaret` strips `<caret>` and moves the caret by hand, which
@@ -68,6 +68,9 @@ The version base classes gain `sourceDirectory` (`cake5/src5`, `cake2/app`), `ap
 - `methodName(file, name)` returns the name identifier of a method, for line marker tests.
 - `toggledTemplates(file, templatesRoot)` performs the toggle action and returns the templates it
   opened.
+- `textOf(path)` returns the trimmed text of the project file at `path`, or null if there is none.
+  It reads the document, so it sees an edit that is not saved yet. Six of the nine private copies
+  do this. The other three read the file's bytes, and convert only if their tests pass unchanged.
 - `completionsOrNull()` runs completion and returns the lookup strings without requiring a popup,
   for helpers that return `List<String>?`.
 
@@ -122,9 +125,14 @@ Then `Fixture.kt` is deleted.
 By hand, cake5 first, then the same classes in the other versions:
 
 - Route helpers in the `RouteTarget*Test` classes use `routes(body)`.
-- Cell helpers use `cell(...)` / `sourceClass(...)`.
+- Cell helpers use `cell(...)` / `sourceClass(...)`. The `lampCell` helpers in
+  `MissingCellActionInspectionTest` and `CellCallLineMarkerTest` feed tests that add a method to
+  the cell and compare the whole file with `textOf`. Those expected texts depend on how the helper
+  lays the class out, and `cell()` indents `members` where `lampCell` does not. They convert only
+  if the expected text is unchanged; otherwise the class keeps `lampCell`, written with
+  `writeFile`.
 - The twelve `File("src/test/fixtures/…")` splices use `fixtureWith`.
-- Private `methodName` and `toggledTemplates` copies are deleted.
+- Private `methodName`, `toggledTemplates` and `textOf` copies are deleted.
 - `configureWithCaret` and similar manual caret handling use `configure`.
 
 ## Verification
@@ -134,6 +142,19 @@ By hand, cake5 first, then the same classes in the other versions:
   ``grep -cE 'fun (`test|test[A-Z_])'`` before and after, which counts both the backtick names
   and the older `testSimpleMethodDeclarations()` style.
 - No full local run once the PR is open; CI runs it.
+
+## Implementation Progress
+
+### Session #1
+
+- Wrote the plan. Revised it after review to keep the parent class and imports of a converted
+  controller, to reject controller signatures the builder cannot reproduce, and to count tests
+  named in both styles.
+- Merged `main` at 51576b7d (cell action creation, #355). It adds
+  `MissingCellActionInspectionTest` and extends `CellCallLineMarkerTest` on CakePHP 3 to 5, which
+  bring nine `lampCell` and nine `textOf` copies. The suite has 2,852 test methods by the pattern
+  under Verification.
+- No test code is changed yet.
 
 ## Risks
 
