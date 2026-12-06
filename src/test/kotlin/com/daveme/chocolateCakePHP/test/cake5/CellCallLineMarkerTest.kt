@@ -518,6 +518,14 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         }
     }
 
+    fun `test an empty action neither offers nor adds a method`() {
+        lampCell("")
+        val marker = marker(movieTemplate("echo \$this->cell('Lamp::');"))
+        assertEmpty(createActions(marker))
+        perform(createViewFileActions(marker).first())
+        assertFalse(textOf(lampPath)!!.contains("function"))
+    }
+
     fun `test an action that is not an identifier adds no method`() {
         lampCell(lampDisplay)
         val marker = marker(movieTemplate("echo \$this->cell('Lamp::show-all');"))

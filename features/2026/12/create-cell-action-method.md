@@ -269,3 +269,10 @@ than model these forms, the inspection skips a literal with an empty action or a
 That removes the false warning, and leaves `Inventory::` unreported, which is accepted: it is a
 malformed name, not an action to add. Read from the pinned source, which the plugin no longer
 relies on, so no assumption test was added.
+
+The gutter icon read `cell('Lamp::')` as `display` too, offering "Create Action 'display'..."
+and adding `display()` with a created template, since it passes the parsed name to
+`MissingCellAction.of(call, cellName)`. The parsed name cannot tell an empty action from none,
+so the check is `namesItsAction`, on the name as written, used by the inspection and by the
+marker before it offers to add an action. The marker's navigation and create view file entries
+are unchanged.

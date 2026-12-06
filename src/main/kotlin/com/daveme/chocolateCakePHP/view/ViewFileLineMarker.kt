@@ -67,12 +67,15 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
+        // Only a name whose action CakePHP reads as parseCellName does can have its action added:
+        val actionCellNames = names.filter { namesItsAction(it) }.mapNotNull { parseCellName(it) }.toSet()
+        val actionResolutions = cellResolutions.filter { it.first in actionCellNames }
         val createActions = if (method == "cell")
-            cellCreateActions(call, cellResolutions.map { it.first }.distinct())
+            cellCreateActions(call, actionResolutions.map { it.first }.distinct())
         else
             emptyList()
         val onViewFileCreated = if (method == "cell")
-            CreateMissingCellActionHandler(call, cellNamesByCreatePath(cellResolutions))
+            CreateMissingCellActionHandler(call, cellNamesByCreatePath(actionResolutions))
         else
             null
         result.add(viewFileGutterMarker(
