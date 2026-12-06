@@ -1,0 +1,124 @@
+# Shared helpers for the Kotlin tests, second pass
+
+## Status
+
+Planned 2026-12-06, not yet implemented. Follows `features/2026/11/test-helpers.md`, which added the first shared
+helpers and converted about a dozen test classes.
+
+## The problem
+
+Most test classes still call `myFixture` directly to write and open files. Counts on `main` at
+f7cb24c5:
+
+| Raw call | Uses | What it is usually doing |
+|---|---|---|
+| `addFileToProject` | 243 | Writing controllers, templates, cells, helpers and elements by hand |
+| `configureByFilePathAndText` | 239 | Copying a fixture, then replacing all of its text |
+| `configureByFiles` | 187 | Mostly `setUpTestFiles` copying fixtures in |
+| `completeBasic` + `lookupElementStrings` | 165 | What `completions()` already does |
+| `configureByText` | 149 | 100 of them write a whole `MovieController.php` at the project root |
+
+- `configureByFilePathAndText` (`Fixture.kt`) copies a fixture and replaces its whole text, so the
+  fixture only supplies a path. The call fails if the fixture does not exist, which ties a test to
+  a file whose content it never uses.
+- `configureByText("MovieController.php", …)` writes the controller at the project root, not in the
+  app's controller directory.
+- Test classes keep private copies of the same helpers: `configureRoutes` / `routes` /
+  `completeRoutes`, `configureController`, `configureTemplate`, `cell` / `lampCell` / `widgetCell`,
+  `methodName` (10 identical copies), `toggledTemplates` (7).
+- Twelve test classes read a fixture off disk with `File("src/test/fixtures/…")` and splice a
+  method into it.
+- `ControllerSideHelperTest.configureWithCaret` strips `<caret>` and moves the caret by hand, which
+  is what `configure()` does.
+
+## Scope
+
+In scope: the Kotlin tests, all four versions and `core`.
+
+Out of scope:
+
+- Upgrading Kotlin for `$$"""` strings. Kotlin stays at 1.9.21.
+- Merging the per-version copies of a test file.
+- Any change to what a test asserts.
+- `setUpTestFiles` and its `configureByFiles` calls. They only copy fixtures in; a `fixtures(...)`
+  helper for them is a possible follow-up.
+
+## Plan
+
+### Step 1: shared helpers in `BaseTestCase`
+
+The version base classes gain `sourceDirectory` (`cake5/src5`, `cake2/app`), `appNamespace`
+(`App`, null on CakePHP 2) and `routesPath`.
+
+- `sourceClass(path, members = "", parent = null, uses = emptyList(), source = sourceDirectory,
+  namespace = appNamespace): PsiFile` writes a class under the source directory. `path` is the
+  class's path from there without the extension (`View/Cell/LampCell`), and gives both the class
+  name and the namespace under `namespace`. It covers cells, helpers, components, tables and
+  entities, including a plugin's, by passing its `source` and `namespace`.
+- `cell(name, members, parent = "\\Cake\\View\\Cell")` is `sourceClass("View/Cell/${name}Cell", …)`.
+- `routes(body): PsiFile` writes the routes file for the version: the `RouteBuilder` closure on
+  CakePHP 3 to 5, a bare file on CakePHP 2.
+- `fixtureWith(path, members): PsiFile` writes the fixture at `path` with `members` added to the
+  end of its class.
+- `methodName(file, name)` returns the name identifier of a method, for line marker tests.
+- `toggledTemplates(file, templatesRoot)` performs the toggle action and returns the templates it
+  opened.
+- `completionsOrNull()` runs completion and returns the lookup strings without requiring a popup,
+  for helpers that return `List<String>?`.
+
+A private helper with the same name and parameters as a shared one does not compile (`routes(body)`
+in the `RouteTarget*CompletionTest` classes, and any `cell(...)` that matches). Each shared helper
+is added in the same commit that removes the private helpers it collides with, in all four
+versions.
+
+`writeFile(path, text)` followed by `configure(...)` stays the way to write a whole file whose text
+a test spells out. Tests about the shape of a class (traits, unusual signatures, several methods)
+keep their PHP visible this way.
+
+### Step 2: mechanical conversions
+
+Done by a script, one version at a time, cake5 first, with the version's tests run after each
+shape. One commit per shape per version; a per-class commit is not practical for about 200 files.
+
+1. `myFixture.configureByFilePathAndText(path, text)` becomes `configure(writeFile(path, text))`.
+   The text written is the same; only the fixture copy goes. Where the path is a literal under the
+   templates directory and the text is a raw string starting with `<?php`, it becomes
+   `configure(template("Movie/artist", code))` instead, unless the test compares the file with
+   `checkResult` (the builder adds a trailing newline).
+2. `myFixture.completeBasic()` + `val x = myFixture.lookupElementStrings` + `assertNotNull(x)`
+   becomes `val x = completions()`. Only where the `assertNotNull` is there, so the helper asserts
+   nothing new.
+3. `myFixture.addFileToProject(path, text)` becomes `template(...)` for a literal template path
+   with `<?php` text, and `writeFile(path, text)` otherwise.
+4. `myFixture.configureByText("XController.php", text)` becomes `configure(controller(...))` where
+   the text is one class with one method. This moves the file from the project root into the
+   controller directory, so it is converted last and class by class. A class that fails after the
+   move keeps its root-level file, through `configure(writeFile(...))`, and is listed below.
+
+Then `Fixture.kt` is deleted.
+
+### Step 3: private helpers
+
+By hand, cake5 first, then the same classes in the other versions:
+
+- Route helpers in the `RouteTarget*Test` classes use `routes(body)`.
+- Cell helpers use `cell(...)` / `sourceClass(...)`.
+- The twelve `File("src/test/fixtures/…")` splices use `fixtureWith`.
+- Private `methodName` and `toggledTemplates` copies are deleted.
+- `configureWithCaret` and similar manual caret handling use `configure`.
+
+## Verification
+
+- The targeted Gradle tests for a version after each shape is converted in it.
+- The number of test methods per file must not change: compare `grep -c 'fun .test'` before and
+  after.
+- No full local run once the PR is open; CI runs it.
+
+## Risks
+
+- `writeFile` replaces a file that exists, where `addFileToProject` fails. A test that relied on
+  that failure would now pass silently; none is expected to.
+- Moving root-level controllers into the controller directory can replace a fixture controller that
+  `setUpTestFiles` copied in and that another assertion in the test depends on.
+- The script matches source text, so each shape is converted only where it matches exactly and the
+  rest is left for step 3 or left alone.
