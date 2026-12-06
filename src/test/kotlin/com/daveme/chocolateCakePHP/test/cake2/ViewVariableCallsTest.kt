@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.ViewFile
@@ -182,11 +181,11 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     fun `test inspection warns only for unpassed container`() {
         caller("${'$'}data = ['title' => 'Example']; ${'$'}this->element('review', ${'$'}data);")
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
-        myFixture.configureByFilePathAndText("$root/$elementKey.$extension", """
+        configure(writeFile("$root/$elementKey.$extension", """
             <?php
             echo ${'$'}title;
             echo <error descr="Undefined variable '${'$'}data'">${'$'}data</error>;
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.checkHighlighting(true, false, false)
     }
 
@@ -283,11 +282,11 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     fun `test inspection warns for variable set after element call`() {
         caller("${'$'}this->set('title', 1); ${'$'}this->element('review'); ${'$'}this->set('late', 2);")
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
-        myFixture.configureByFilePathAndText("$root/$elementKey.$extension", """
+        configure(writeFile("$root/$elementKey.$extension", """
             <?php
             echo ${'$'}title;
             echo <error descr="Undefined variable '${'$'}late'">${'$'}late</error>;
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.checkHighlighting(true, false, false)
     }
 

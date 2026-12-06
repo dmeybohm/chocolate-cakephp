@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ControllerTest : Cake2BaseTestCase() {
 
@@ -19,7 +18,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test completing a cake2 model inside a controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -29,7 +28,7 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
         myFixture.completeBasic()
@@ -39,7 +38,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test completing cake2 model methods inside a controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -49,7 +48,7 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
         myFixture.completeBasic()
 
@@ -58,7 +57,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test nested model completion type provider in cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -69,7 +68,7 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie->Director-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -77,7 +76,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test nested model completion contributor in cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
 
@@ -88,7 +87,7 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -96,7 +95,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test nested model completion contributor in cake2 only if parent is a model`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -109,7 +108,7 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->MovieMetadata-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings

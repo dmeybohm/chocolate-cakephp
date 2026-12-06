@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class NestedAppDirectoryTest : BaseTestCase() {
 
@@ -31,7 +30,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
     }
 
     fun `test completing a cake2 model with nested app directory`() {
-        myFixture.configureByFilePathAndText("cake2_nested/src/app/Controller/MovieController.php", """
+        configure(writeFile("cake2_nested/src/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
 
@@ -41,7 +40,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
         myFixture.completeBasic()
@@ -52,7 +51,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
     }
 
     fun `test view variable completion with nested app directory`() {
-        myFixture.configureByFilePathAndText("cake2_nested/src/app/Controller/MovieController.php", """
+        configure(writeFile("cake2_nested/src/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
 
@@ -62,12 +61,12 @@ class NestedAppDirectoryTest : BaseTestCase() {
                 ${'$'}this->set('otherVar', 'value');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.configureByFilePathAndText("cake2_nested/src/app/View/Movie/index.ctp", """
+        configure(writeFile("cake2_nested/src/app/View/Movie/index.ctp", """
         <?php
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
 
         myFixture.completeBasic()
 

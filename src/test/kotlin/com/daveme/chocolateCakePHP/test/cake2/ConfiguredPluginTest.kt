@@ -5,7 +5,6 @@ import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
@@ -31,26 +30,23 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
     }
 
     fun `test can go to element of a configured plugin`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->element('<caret>Shop.promo');
-        """.trimIndent())
+        """.trimIndent()))
         assertGotoDeclarationHandlerGoesToFilename(ElementGotoDeclarationHandler(), "promo.ctp")
     }
 
     fun `test can go to asset of a configured plugin`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->Html->css('<caret>Shop.shop_style');
-        """.trimIndent())
+        """.trimIndent()))
         assertGotoDeclarationHandlerGoesToFilename(AssetGotoDeclarationHandler(), "shop_style.css")
     }
 
     fun `test element of a plugin with no template directory goes nowhere`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Movie/artist.ctp", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->element('<caret>Blog.teaser');
-        """.trimIndent())
+        """.trimIndent()))
         val targets = gotoDeclarationHandlerTargets(ElementGotoDeclarationHandler())
         assertNotNull(targets)
         assertEmpty(targets!!)

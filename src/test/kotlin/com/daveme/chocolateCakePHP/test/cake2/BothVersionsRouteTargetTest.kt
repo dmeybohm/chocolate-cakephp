@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.routing.usesCakeTwoRouteRules
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class BothVersionsRouteTargetTest : BaseTestCase() {
 
@@ -62,7 +61,7 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     }
 
     private fun complete(path: String, body: String): List<String>? {
-        myFixture.configureByFilePathAndText(path, "<?php\n$body")
+        configure(writeFile(path, "<?php\n$body"))
         myFixture.completeBasic()
         return myFixture.lookupElementStrings
     }

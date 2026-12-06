@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -21,7 +20,7 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
     }
 
     private fun configureArticlesController(body: String) {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/ArticlesController.php", """
+        configure(writeFile("cake2/app/Controller/ArticlesController.php", """
             <?php
             class ArticlesController extends AppController {
                 public function index() {}
@@ -29,7 +28,7 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
                 public function admin_edit(${'$'}id) {}
                 $body
             }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     // Class name and directory, since an app and a plugin controller share a name:
@@ -104,16 +103,16 @@ class RouteTargetGotoDeclarationTest : Cake2BaseTestCase() {
     }
 
     fun `test controller key in a view file goes to the class of the rendering controller's plugin`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Articles/index.ctp", """
+        configure(writeFile("cake2/app/View/Articles/index.ctp", """
             <?php echo ${'$'}this->Html->link('x', array('controller' => 'arti<caret>cles', 'action' => 'index'));
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("ArticlesController" to "app"), classTargets())
     }
 
     fun `test Form create with a model goes to the action of the model's controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Articles/index.ctp", """
+        configure(writeFile("cake2/app/View/Articles/index.ctp", """
             <?php echo ${'$'}this->Form->create('BlogPost', array('url' => array('action' => 'a<caret>dd')));
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("app/BlogPostsController" to "add"), methodTargets())
     }
 

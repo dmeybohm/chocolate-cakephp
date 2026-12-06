@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ViewTest : Cake2BaseTestCase() {
 
@@ -24,7 +23,7 @@ class ViewTest : Cake2BaseTestCase() {
     }
 
     fun `test completing view helper inside a view helper for cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake2/app/View/Helper/MovieFormatterHelper.php", """
         <?php
 
         class MovieFormatterHelper extends AppHelper
@@ -35,7 +34,7 @@ class ViewTest : Cake2BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -44,7 +43,7 @@ class ViewTest : Cake2BaseTestCase() {
     }
 
     fun `test does not complete view helper does not apply in irrelevant contexts for cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
 
         class MovieController extends AppController
@@ -53,7 +52,7 @@ class ViewTest : Cake2BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
