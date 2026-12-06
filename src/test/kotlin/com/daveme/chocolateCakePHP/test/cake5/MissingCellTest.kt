@@ -2,6 +2,9 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.view.CreateCellChoices
+import com.daveme.chocolateCakePHP.view.CreateCellField
+import com.daveme.chocolateCakePHP.view.CreateCellProblem
 import com.daveme.chocolateCakePHP.view.MissingCell
 import com.daveme.chocolateCakePHP.view.MissingCellTemplate
 import com.intellij.psi.PsiFile
@@ -145,5 +148,58 @@ class MissingCellTest : Cake5BaseTestCase() {
         template("element/note", directory = "cake5/plugins/Old/templates")
         configurePlugin(CakeTwoPluginConfig(pluginName = "Old", pluginPath = "plugins/Old"))
         assertNull(missingCell("echo \$this->cell('Old.Gadget');"))
+    }
+
+    fun `test the default choices create the class and each template that does not exist`() {
+        template("cell/Gadget/display")
+        val cell = missingCell("\$cell = \$this->cell('Gadget');\necho \$cell->render('compact');\necho \$cell;")!!
+        val choices = CreateCellChoices.defaultsOf(cell)
+        assertEquals("cake5/src5/View/Cell/GadgetCell.php", choices.classPath)
+        assertEquals(listOf(true, false), choices.templates.map { it.create })
+        assertEmpty(choices.problems(cell) { false })
+    }
+
+    fun `test an edited class path gives a warning`() {
+        val cell = missingCell("echo \$this->cell('Gadget');")!!
+        val choices = CreateCellChoices.defaultsOf(cell).copy(classPath = "cake5/src5/Gadget.php")
+        assertEquals(
+            listOf(CreateCellProblem(
+                CreateCellField.Class,
+                "The class is in namespace App\\View\\Cell, so it may not be loaded from this path",
+                isError = false,
+            )),
+            choices.problems(cell) { false }
+        )
+    }
+
+    fun `test a class path naming an existing file is an error`() {
+        val cell = missingCell("echo \$this->cell('Gadget');")!!
+        val choices = CreateCellChoices.defaultsOf(cell)
+        val problems = choices.problems(cell) { it == cell.classPath }
+        assertEquals(listOf(CreateCellField.Class to true), problems.map { it.field to it.isError })
+    }
+
+    fun `test an empty class path is an error`() {
+        val cell = missingCell("echo \$this->cell('Gadget');")!!
+        val problems = CreateCellChoices.defaultsOf(cell).copy(classPath = " ").problems(cell) { false }
+        assertEquals(listOf(CreateCellField.Class to true), problems.map { it.field to it.isError })
+    }
+
+    fun `test a checked template path naming an existing file is an error`() {
+        val cell = missingCell("echo \$this->cell('Gadget');")!!
+        val choices = CreateCellChoices.defaultsOf(cell)
+        val existing = "cake5/templates/cell/Gadget/other.php"
+        val edited = choices.copy(templates = listOf(choices.templates[0].copy(path = existing)))
+        assertEquals(
+            listOf(CreateCellField.Template(0) to true),
+            edited.problems(cell) { it == existing }.map { it.field to it.isError }
+        )
+    }
+
+    fun `test an unchecked template path is not checked`() {
+        val cell = missingCell("echo \$this->cell('Gadget');")!!
+        val choices = CreateCellChoices.defaultsOf(cell)
+        val unchecked = choices.copy(templates = listOf(choices.templates[0].copy(path = "", create = false)))
+        assertEmpty(unchecked.problems(cell) { false })
     }
 }
