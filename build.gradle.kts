@@ -1,6 +1,7 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import java.net.URI
 import java.security.MessageDigest
 
@@ -12,7 +13,6 @@ plugins {
     alias(libs.plugins.kotlin) // Kotlin support
     alias(libs.plugins.intellijPlatform) // IntelliJ Platform Gradle Plugin 2.x
     alias(libs.plugins.changelog) // Gradle Changelog Plugin
-    alias(libs.plugins.kover) // Gradle Kover Plugin
 }
 
 group = properties("pluginGroup").get()
@@ -30,8 +30,6 @@ repositories {
 
 // Dependencies are managed with Gradle version catalog - read more: https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog
 dependencies {
-//    implementation(libs.annotations)
-
     intellijPlatform {
         create(IntelliJPlatformType.IntellijIdeaUltimate, properties("platformVersion"))
 
@@ -50,7 +48,6 @@ dependencies {
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.8.2")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.8.2")
     // For ForkSandboxListener (LauncherSessionListener), which gives each Gradle
     // test fork its own IDE sandbox so forks can run in parallel.
@@ -90,10 +87,18 @@ intellijPlatform {
     pluginVerification {
         ides {
             create(IntelliJPlatformType.IntellijIdeaUltimate, "2023.2")
+            create(IntelliJPlatformType.IntellijIdeaUltimate, "2024.3.7")
+            create(IntelliJPlatformType.PhpStorm, "2026.2")
         }
         freeArgs = listOf(
             "-mute",
             "TemplateWordInPluginId"
+        )
+        failureLevel = listOf(
+            VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+            VerifyPluginTask.FailureLevel.DEPRECATED_API_USAGES,
+            VerifyPluginTask.FailureLevel.SCHEDULED_FOR_REMOVAL_API_USAGES,
+            VerifyPluginTask.FailureLevel.INTERNAL_API_USAGES,
         )
     }
 }
@@ -102,11 +107,6 @@ intellijPlatform {
 changelog {
     groups.empty()
     repositoryUrl = properties("pluginRepositoryUrl")
-}
-
-// Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
-kover.xmlReport {
-    onCheck = true
 }
 
 // Configure UI tests plugin - read more: https://github.com/JetBrains/intellij-ui-test-robot
@@ -145,6 +145,10 @@ tasks {
 
     // The tests run against these pinned CakePHP releases, attached to the test project as a library
     val cakeReleases = mapOf(
+        6 to CakeRelease(
+            "6.0.0-dev", "ab4f3a9b04177f64b3c78d36406364294abe972b2a9909c9d2e9548ec2f265a4",
+            commit = "9328d551ab3848c554788be61ddcd1b6c52ff136",
+        ),
         5 to CakeRelease("5.4.3", "72618190ab60cd1d15ef3404cc4d4750bc01ccd070f9edf7868801b6b9f3b9f8"),
         4 to CakeRelease("4.6.5", "1d63f746514db6cabab084737a6d29f3853129e19a356ca525e21b9043240436"),
         3 to CakeRelease("3.10.5", "c3b54ac5e2ea9005f4cfc1711b3e8cf365d75db9c27084eff58986c4a9718d2d"),
@@ -156,6 +160,7 @@ tasks {
     val fetchCakeVendors = cakeReleases.map { (major, release) ->
         register<FetchCakePhpVendor>("fetchCake${major}Vendor") {
             cakeVersion = release.version
+            commit = release.commit ?: ""
             sha256 = release.sha256
             sourceDir = release.sourceDir
             excludedDirs = release.excludedDirs
@@ -166,6 +171,23 @@ tasks {
 
     test {
         useJUnitPlatform()
+
+        // The Gradle plugin puts each Marketplace plugin on the test classpath twice: from the
+        // sandbox and from the Gradle cache. Keep the sandbox copy only
+        // (see features/2026/12/dedupe-php-plugin-test-classpath.md).
+        val cachedPluginJars = configurations["intellijPlatformTestClasspath"].incoming.artifactView {
+            componentFilter { it is ModuleComponentIdentifier && it.group == "com.jetbrains.plugins" }
+        }.files
+        classpath -= cachedPluginJars
+        doFirst {
+            if (cachedPluginJars.isEmpty) {
+                throw GradleException(
+                    "No Marketplace plugin jars were found to remove from the test classpath, " +
+                        "so plugins may be on it twice. " +
+                        "See features/2026/12/dedupe-php-plugin-test-classpath.md."
+                )
+            }
+        }
 
         // Run test classes across several JVMs. Each fork gets its own IDE
         // sandbox (system/config/log dirs) via ForkSandboxListener, otherwise
@@ -186,6 +208,21 @@ tasks {
                 "chocolateCakePHP.vendor.cake$major",
                 fetch.get().outputDir.get().asFile.absolutePath
             )
+        }
+        // -PtestCake=N runs one CakePHP version's tests, so that CI can run each version as its
+        // own job. The tests outside the version packages run with CakePHP 2, which has the
+        // fewest tests of its own (see features/2026/12/ci-per-cake-version-jobs.md).
+        providers.gradleProperty("testCake").orNull?.let { selected ->
+            val major = selected.toIntOrNull()?.takeIf { it in cakeReleases.keys }
+                ?: throw GradleException("-PtestCake must be one of ${cakeReleases.keys.sorted()}, not '$selected'")
+            val testPackage = "com.daveme.chocolateCakePHP.test"
+            filter {
+                if (major == 2) {
+                    cakeReleases.keys.filter { it != major }.forEach { excludeTestsMatching("$testPackage.cake$it.*") }
+                } else {
+                    includeTestsMatching("$testPackage.cake$major.*")
+                }
+            }
         }
         // Support 'setUp' like 'BasePlatformTestCase::setUp' as valid test structure
         testLogging {
@@ -231,11 +268,12 @@ tasks {
 }
 
 /**
- * A CakePHP release tag and which part of its source tree is the framework.
+ * A CakePHP release, pinned by tag or by commit, and which part of its source tree is the framework.
  */
 data class CakeRelease(
     val version: String,
     val sha256: String,
+    val commit: String? = null,
     val sourceDir: String = "src",
     val excludedDirs: List<String> = emptyList(),
 )
@@ -248,6 +286,7 @@ abstract class FetchCakePhpVendor @Inject constructor(
     private val files: FileSystemOperations,
 ) : DefaultTask() {
     @get:Input abstract val cakeVersion: Property<String>
+    @get:Input abstract val commit: Property<String>
     @get:Input abstract val sha256: Property<String>
     @get:Input abstract val sourceDir: Property<String>
     @get:Input abstract val excludedDirs: ListProperty<String>
@@ -257,10 +296,12 @@ abstract class FetchCakePhpVendor @Inject constructor(
     @TaskAction
     fun fetch() {
         val version = cakeVersion.get()
-        val zip = downloadDir.get().resolve("cakephp-$version.zip")
+        val ref = commit.get().ifEmpty { version }
+        val zip = downloadDir.get().resolve("cakephp-$ref.zip")
         if (!zip.isFile || sha256Of(zip) != sha256.get()) {
             zip.parentFile.mkdirs()
-            val url = URI("https://codeload.github.com/cakephp/cakephp/zip/refs/tags/$version").toURL()
+            val path = if (commit.get().isEmpty()) "refs/tags/$version" else ref
+            val url = URI("https://codeload.github.com/cakephp/cakephp/zip/$path").toURL()
             url.openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
             val actual = sha256Of(zip)
             if (actual != sha256.get()) {
@@ -270,8 +311,8 @@ abstract class FetchCakePhpVendor @Inject constructor(
         }
         files.sync {
             from(archives.zipTree(zip)) {
-                include("cakephp-$version/${sourceDir.get()}/**")
-                excludedDirs.get().forEach { exclude("cakephp-$version/$it/**") }
+                include("cakephp-$ref/${sourceDir.get()}/**")
+                excludedDirs.get().forEach { exclude("cakephp-$ref/$it/**") }
                 eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
                 includeEmptyDirs = false
             }

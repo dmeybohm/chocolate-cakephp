@@ -26,11 +26,11 @@ class AssetUsagesTest : Cake4BaseTestCase() {
             "plugins/TestPlugin/webroot/css/shared.css",
             "plugins/MyTheme/webroot/css/themed.css",
             "plugins/Vendored/webroot/css/vendored.css",
-        ).forEach { myFixture.addFileToProject("cake4/$it", "") }
+        ).forEach { writeFile("cake4/$it", "") }
     }
 
     private fun addView(path: String, body: String) {
-        myFixture.addFileToProject("cake4/$path", "<?php\n$body\n")
+        writeFile("cake4/$path", "<?php\n$body\n")
     }
 
     private fun usagesOf(assetPath: String): List<String> {
@@ -83,7 +83,7 @@ class AssetUsagesTest : Cake4BaseTestCase() {
         assertNotNull(webroot)
         assertTrue(isRecognizedAsset(css, webroot!!))
         assertNotNull(webrootOfFile(settings, myFixture.findFileInTempDir("cake4/plugins/MyTheme/webroot/css/themed.css")!!))
-        val outside = myFixture.addFileToProject("cake4/assets/x.css", "").virtualFile
+        val outside = writeFile("cake4/assets/x.css", "").virtualFile
         assertNull(webrootOfFile(settings, outside))
     }
 }

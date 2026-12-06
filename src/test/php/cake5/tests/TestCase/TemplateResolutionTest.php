@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase;
 
 use App\Application;
+use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Exception\MissingPluginException;
 use Cake\Core\PluginCollection;
@@ -134,10 +135,64 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory(): void
+    {
+        $this->get('/widgets/buildersub');
+        $this->assertResponseEquals('app:Widgets/Sub/viewAll');
+    }
+
     public function testBuilderSetTemplateAfterSetTemplatePathIsUnderscored(): void
     {
         $this->get('/widgets/builderpathcamel');
         $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt(): void
+    {
+        $this->get('/widgets/builder-path-only');
+        $this->assertResponseEquals('app:Gadgets/builder_path_only');
+    }
+
+    public function testBuilderSetTemplatePathAfterSetTemplateStillApplies(): void
+    {
+        $this->get('/widgets/builderpathafter');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameAfterSetTemplatePathIsUnderThatPath(): void
+    {
+        $this->get('/widgets/renderafterpath');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath(): void
+    {
+        $this->get('/widgets/rendersubafterpath');
+        $this->assertResponseEquals('app:Gadgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/widgets/builderpluginpath');
+        $this->assertResponseEquals('plugin:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory(): void
+    {
+        $this->get('/widgets/builderuntakenpath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testSetTemplatePathAfterRenderDoesNotApplyToIt(): void
+    {
+        $this->get('/widgets/renderbeforepath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt(): void
+    {
+        $this->get('/widgets/builder-path-conditional');
+        $this->assertResponseEquals('app:Gadgets/builder_path_conditional');
     }
 
     public function testPluginLoadedWithExplicitPathRendersItsTemplate(): void
@@ -172,5 +227,39 @@ class TemplateResolutionTest extends TestCase
             ROOT . DS . 'plugins' . DS . 'Probe' . DS,
             (new PluginCollection())->findPath('Probe')
         );
+    }
+
+    public function testPrefixOfUnloadedPluginIsPartOfTemplateName(): void
+    {
+        $this->get('/widgets/unloadedprefix');
+        $this->assertResponseEquals('app:Widgets/unloaded.view_all');
+    }
+
+    public function testPluginPrefixInAnotherCaseIsPartOfTemplateName(): void
+    {
+        $this->get('/widgets/othercaseprefix');
+        $this->assertResponseEquals('app:Widgets/probe.only_in_plugin');
+    }
+
+    public function testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath(): void
+    {
+        $this->get('/widgets/unloadedprefixafterpath');
+        $this->assertResponseEquals('app:Gadgets/unloaded.view_all');
+    }
+
+    public function testLowerCasePluginNameIsAPrefix(): void
+    {
+        $this->appPluginsToLoad = [new BasePlugin([
+            'name' => 'lower',
+            'path' => ROOT . DS . 'packages' . DS . 'lower' . DS,
+        ])];
+        $this->get('/widgets/lowerprefix');
+        $this->assertResponseEquals('lower:Widgets/only_in_lower');
     }
 }

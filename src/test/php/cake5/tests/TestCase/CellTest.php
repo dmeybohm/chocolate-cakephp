@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase;
 
+use BadMethodCallException;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\View\Exception\MissingCellException;
@@ -145,5 +146,155 @@ class CellTest extends TestCase
     {
         $this->get('/widgets/cellrendercamel');
         $this->assertResponseEquals('app:cell/Lamp/view_all');
+    }
+
+    public function testCellWithoutActionRendersDisplayTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellInvokesAFrameworkMethodNamedAsItsAction(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::initialize');
+        $this->assertResponseEquals('app:cell/Lamp/initialize');
+    }
+
+    public function testCellMethodNamedLikeAControllerMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::redirect');
+        $this->assertResponseEquals('app:cell/Lamp/redirect');
+    }
+
+    public function testFrameworkCellPublicMethodNames(): void
+    {
+        $names = [];
+        foreach ((new \ReflectionClass(\Cake\View\Cell::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            $names[] = $method->getName();
+        }
+        sort($names);
+
+        $this->assertSame([
+            '__construct', '__debugInfo', '__toString', 'createView', 'dispatchEvent', 'fetchTable',
+            'getEventManager', 'getTableLocator', 'initialize', 'render', 'set', 'setEventManager',
+            'setTableLocator', 'viewBuilder',
+        ], $names);
+    }
+
+    public function testCellActionTemplateIsTheUnderscoredActionName(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::showAll');
+        $this->assertResponseEquals('app:cell/Lamp/show_all');
+    }
+
+    public function testNestedCellTemplateIsUnderItsPath(): void
+    {
+        $this->get('/widgets/showcell?name=Admin/Shelf');
+        $this->assertResponseEquals('app:cell/Admin/Shelf/display');
+    }
+
+    public function testCellWithMissingActionFails(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('nope');
+        $this->get('/widgets/showcell?name=Lamp::nope');
+    }
+
+    public function testCellWithoutDisplayFailsWhenCalledBare(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('display');
+        $this->get('/widgets/showcell?name=Framed');
+    }
+
+    public function testCellProtectedMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::shaded');
+        $this->assertResponseEquals('app:cell/Hooded/shaded');
+    }
+
+    public function testCellPrivateMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::sealed');
+        $this->assertResponseEquals('app:cell/Hooded/sealed');
+    }
+
+    public function testCellStaticMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::fixed');
+        $this->assertResponseEquals('app:cell/Hooded/fixed');
+    }
+
+    public function testCellActionInheritedFromParentCellIsReachable(): void
+    {
+        $this->get('/widgets/showcell?name=Sconce::own');
+        $this->assertResponseEquals('app:cell/Sconce/own');
+    }
+
+    public function testCellDataKeyWithoutParameterOfItsNameFails(): void
+    {
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Unknown named parameter $id');
+        $this->get('/widgets/showcell?name=Lamp&data[id]=42');
+    }
+
+    public function testCellPositionalDataNeedsNoParameter(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp&data[]=42');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellDataKeyReachesParameterOfItsName(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::named&data[id]=42');
+        $this->assertResponseEquals('id:42');
+    }
+
+    public function testCellDataKeyReachesVariadicParameterUnderItsKey(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::variadic&data[id]=42');
+        $this->assertResponseEquals('{"id":"42"}');
+    }
+
+    public function testSetTemplateInCellActionReplacesActionTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::chooses');
+        $this->assertResponseEquals('app:cell/Lamp/chosen');
+    }
+
+    public function testCellRenderNameWinsOverSetTemplateInAction(): void
+    {
+        $this->get('/widgets/cellrenderoverride');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
+
+    public function testSetTemplatePathInCellActionMovesCellTemplate(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::moved');
+        $this->assertResponseEquals('app:Gadgets/moved_cell');
+    }
+
+    public function testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathOnly');
+        $this->assertResponseEquals('app:Gadgets/path_only');
+    }
+
+    public function testSetTemplatePathAfterSetTemplateInCellActionStillApplies(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathAfter');
+        $this->assertResponseEquals('app:Gadgets/moved_cell');
+    }
+
+    public function testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::pathConditional');
+        $this->assertResponseEquals('app:Gadgets/path_conditional');
+    }
+
+    public function testThemedCellTemplateWinsOverAppCellTemplate(): void
+    {
+        $this->get('/widgets/themedcell');
+        $this->assertResponseEquals('plugin:cell/Lamp/themed');
     }
 }

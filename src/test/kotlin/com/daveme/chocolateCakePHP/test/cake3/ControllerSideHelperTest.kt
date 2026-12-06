@@ -1,8 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
 
 class ControllerSideHelperTest : Cake3BaseTestCase() {
 
@@ -13,7 +10,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     private val conventionHelper = "\\App\\View\\Helper\\FmtHelper"
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake3/src/View/Helper/MovieFormatterHelper.php", """
+        writeFile("cake3/src/View/Helper/MovieFormatterHelper.php", """
             <?php
             namespace App\View\Helper;
             class MovieFormatterHelper extends \Cake\View\Helper {}
@@ -22,16 +19,8 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     private fun fmtTypesIn(path: String): Set<String> {
-        val code = "<?php\n\$this->Fmt;\n"
-        myFixture.addFileToProject(path, code)
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(code.indexOf("Fmt") + 1)
-        val element = myFixture.file.findElementAt(myFixture.caretOffset)
-        val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
-        assertNotNull(fieldReference)
-        return fieldReference!!.type.lookupCompleteType(project, null).types
-            .filter { it.startsWith("\\") }
-            .toSet()
+        configure(writeFile(path, "<?php\n\$this->F<caret>mt;\n"))
+        return fieldTypeAtCaret()
     }
 
     fun `test the deprecated controller helpers property resolves in the template and a layout`() {
@@ -58,7 +47,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test a helpers property on the view class is ignored`() {
-        myFixture.addFileToProject("cake3/src/View/AppView.php", """
+        writeFile("cake3/src/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -70,7 +59,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test a helpers property on a cell resolves in its template`() {
-        myFixture.addFileToProject("cake3/src/View/Cell/WidgetCell.php", """
+        writeFile("cake3/src/View/Cell/WidgetCell.php", """
             <?php
             namespace App\View\Cell;
             class WidgetCell extends \Cake\View\Cell {

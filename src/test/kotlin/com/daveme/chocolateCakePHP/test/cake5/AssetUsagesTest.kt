@@ -28,11 +28,11 @@ class AssetUsagesTest : Cake5BaseTestCase() {
             "plugins/TestPlugin/webroot/css/plugin_style.css",
             "plugins/MyTheme/webroot/css/themed.css",
             "plugins/Vendored/webroot/css/vendored.css",
-        ).forEach { myFixture.addFileToProject("cake5/$it", "") }
+        ).forEach { writeFile("cake5/$it", "") }
     }
 
     private fun addView(path: String, body: String) {
-        myFixture.addFileToProject("cake5/$path", "<?php\n$body\n")
+        writeFile("cake5/$path", "<?php\n$body\n")
     }
 
     private fun usagesOf(assetPath: String): List<String> {
@@ -161,7 +161,7 @@ class AssetUsagesTest : Cake5BaseTestCase() {
     }
 
     fun `test file outside any webroot has no users`() {
-        myFixture.addFileToProject("cake5/assets/shared.css", "")
+        writeFile("cake5/assets/shared.css", "")
         addView("templates/Movie/index.php", "\$this->Html->css('shared');")
         assertEmpty(usagesOf("assets/shared.css"))
     }

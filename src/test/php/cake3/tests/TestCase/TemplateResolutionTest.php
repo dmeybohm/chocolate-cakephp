@@ -3,8 +3,10 @@
 namespace App\Test\TestCase;
 
 use App\Application;
+use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Exception\MissingPluginException;
+use Cake\Core\Plugin;
 use Cake\Core\PluginCollection;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -134,10 +136,64 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory()
+    {
+        $this->get('/widgets/buildersub');
+        $this->assertResponseEquals('app:Widgets/Sub/viewAll');
+    }
+
     public function testBuilderSetTemplateAfterSetTemplatePathIsUnderscored()
     {
         $this->get('/widgets/builderpathcamel');
         $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/builder-path-only');
+        $this->assertResponseEquals('app:Gadgets/builder_path_only');
+    }
+
+    public function testBuilderSetTemplatePathAfterSetTemplateStillApplies()
+    {
+        $this->get('/widgets/builderpathafter');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->get('/widgets/renderafterpath');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->get('/widgets/rendersubafterpath');
+        $this->assertResponseEquals('app:Gadgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/builderpluginpath');
+        $this->assertResponseEquals('plugin:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory()
+    {
+        $this->get('/widgets/builderuntakenpath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testSetTemplatePathAfterRenderDoesNotApplyToIt()
+    {
+        $this->get('/widgets/renderbeforepath');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt()
+    {
+        $this->get('/widgets/builder-path-conditional');
+        $this->assertResponseEquals('app:Gadgets/builder_path_conditional');
     }
 
     public function testPluginLoadedWithExplicitPathRendersItsTemplate()
@@ -172,5 +228,43 @@ class TemplateResolutionTest extends TestCase
             ROOT . DS . 'plugins' . DS . 'Probe' . DS,
             (new PluginCollection())->findPath('Probe')
         );
+    }
+
+    public function testPrefixOfUnloadedPluginIsPartOfTemplateName()
+    {
+        $this->get('/widgets/unloadedprefix');
+        $this->assertResponseEquals('app:Widgets/unloaded.view_all');
+    }
+
+    public function testPluginPrefixInAnotherCaseIsPartOfTemplateName()
+    {
+        $this->get('/widgets/othercaseprefix');
+        $this->assertResponseEquals('app:Widgets/probe.only_in_plugin');
+    }
+
+    public function testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->get('/widgets/unloadedprefixafterpath');
+        $this->assertResponseEquals('app:Gadgets/unloaded.view_all');
+    }
+
+    public function testLowerCasePluginNameIsAPrefix()
+    {
+        Plugin::getCollection()->add(new BasePlugin([
+            'name' => 'lower',
+            'path' => ROOT . DS . 'packages' . DS . 'lower' . DS,
+        ]));
+        try {
+            $this->get('/widgets/lowerprefix');
+        } finally {
+            Plugin::getCollection()->remove('lower');
+        }
+        $this->assertResponseEquals('lower:Widgets/only_in_lower');
     }
 }

@@ -1,0 +1,1 @@
+unloaded-layout:<?= $this->fetch('content') ?>

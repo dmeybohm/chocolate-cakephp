@@ -91,4 +91,26 @@ class TemplateResolutionTest extends ControllerTestCase {
 	public function testPluginLoadedWithExplicitPathRendersItsTemplate() {
 		$this->assertSame('pathed:Trinkets/index', $this->renderedBy('/pathed/trinkets/index'));
 	}
+
+	public function testPrefixOfUnloadedPluginIsPartOfTemplateName() {
+		$this->assertSame('app:Widgets/unloaded.view_all', $this->renderedBy('/widgets/unloadedprefix'));
+	}
+
+	public function testPluginPrefixInAnotherCaseIsPartOfTemplateName() {
+		$this->assertSame('app:Widgets/probe.only_in_plugin', $this->renderedBy('/widgets/othercaseprefix'));
+	}
+
+	public function testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginsub'));
+	}
+
+	public function testLowerCasePluginNameIsAPrefix() {
+		CakePlugin::load('lower', array('path' => ROOT . DS . 'packages' . DS . 'lower' . DS));
+		try {
+			$rendered = $this->renderedBy('/widgets/lowerprefix');
+		} finally {
+			CakePlugin::unload('lower');
+		}
+		$this->assertSame('lower:Widgets/only_in_lower', $rendered);
+	}
 }

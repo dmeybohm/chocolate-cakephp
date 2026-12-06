@@ -69,13 +69,22 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val project = psiElement.project
+        val file = psiElement.containingFile?.originalFile?.virtualFile ?: return PsiElement.EMPTY_ARRAY
+        val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory
+        if (cellDirectory != null) {
+            return cellNames.flatMap { cellName ->
+                val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings) ?: return@flatMap emptyList()
+                cellCallResolution(project, settings, file, cellName, key)?.files(project).orEmpty()
+            }.distinct().toTypedArray()
+        }
+        // Outside a view file, such as in a helper:
         val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, psiElement.containingFile)
             ?: return PsiElement.EMPTY_ARRAY
         val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
             ?: return PsiElement.EMPTY_ARRAY
         return cellNames.flatMap { cellName ->
             val allViewPaths = allViewPathsFromCellTemplate(
-                allTemplatesPaths, settings, cellName, renderedTemplateName(template), convertCase = false
+                allTemplatesPaths, settings, cellName, renderedTemplateName(template, settings), convertCase = false
             )
             TemplatePathResolution(allViewPaths, cellPluginLookupResult(settings, cellName))
                 .toFiles(project, allTemplatesPaths)

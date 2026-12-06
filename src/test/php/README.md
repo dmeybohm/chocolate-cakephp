@@ -37,6 +37,12 @@ offers only a dev version.
 Change the version in `build.gradle.kts` and in `cakeN/composer.json`, then run `composer update`
 in the image. A failing test after that is a behavior change to review.
 
+CakePHP 6 has no release yet, so it is pinned by commit on the `6.x` branch. To move it, change
+`commit` and `sha256` in its `CakeRelease` in `build.gradle.kts` (a wrong checksum fails the fetch
+with the actual one in the message), the `#<commit>` of `cake6/composer.json`, and the commit
+`FrameworkVersionTest` asserts, then run `composer update` in the `php85` image. `check-pins`
+compares the commit for a release pinned by one.
+
 ## Advisory exceptions
 
 The Cake 2 and 3 manifests allow specific security advisories, by ID, on their locked packages,
@@ -45,7 +51,7 @@ a test container and are never shipped. A new advisory stops the next resolve un
 
 ## Catalogue
 
-"Same" means the behavior holds on all four versions.
+"Same" means the behavior holds on all five versions.
 
 ### `TemplateResolutionTest`
 
@@ -65,19 +71,33 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The app's override directory wins for a `render()` of another plugin | `testAppOverrideWinsForRenderOfOtherPlugin` | Same |
 | An app controller's unprefixed `render()` does not reach a plugin's template | `testAppControllerDoesNotReachPluginTemplateUnprefixed` | Same |
 | An app controller's `Plugin.name` `render()` finds the plugin's template | `testAppControllerRendersPrefixedPluginTemplate` | Same |
+| A dotted prefix that is not a loaded plugin is part of the template name, which is underscored whole: `render('Unloaded.viewAll')` in `Widgets` renders the app's `Widgets/unloaded.view_all`, not `Widgets/Unloaded.viewAll` or the `Widgets/view_all` in the `Unloaded` plugin's directory | `testPrefixOfUnloadedPluginIsPartOfTemplateName` | Same |
+| After `setTemplatePath('Gadgets')`, such a name is under that path: `render('Unloaded.viewAll')` renders the app's `Gadgets/unloaded.view_all` | `testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
+| A loaded plugin's name in another case is not a plugin prefix: `render('probe.only_in_plugin')` renders the app's `Widgets/probe.only_in_plugin` | `testPluginPrefixInAnotherCaseIsPartOfTemplateName` | Same |
+| A plugin loaded under a lower-case name is a plugin prefix: `render('lower.only_in_lower')` renders the plugin's `Widgets/only_in_lower` | `testLowerCasePluginNameIsAPrefix` | Same |
+| A `Plugin.name` `render()` name with a slash, in a controller whose template path is its own name, is relative to the plugin's templates root: `render('Probe.Sub/viewAll')` in `Widgets` renders the plugin's `Sub/viewAll`, not its `Widgets/Sub/viewAll` | `testPluginRenderNameWithSlashIsUnderThePluginTemplatesRoot` | Same |
 | A layout named from a template wraps that template | `testLayoutNamedFromTemplateWraps` | Same |
 | A camelCase action's implicit template is the underscored action name: `viewAll` renders `view_all` | `testCamelCaseActionRendersImplicitTemplate` | Same |
 | A camelCase name passed to `render()` is underscored: `render('viewAll')` renders `view_all` | `testCamelCaseRenderNameRendersUnderscoredTemplate` | Same |
 | A name with a slash is not underscored, and is relative to the controller's template directory: `render('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithSlashIsNotUnderscored` | Same |
-| The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5 |
-| `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5 |
+| The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5, 6 |
+| The builder's `setTemplate()` name with a slash is relative to the controller's template directory, as for `render()`: `setTemplate('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory` | 3, 4, 5, 6 |
+| `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5, 6 |
+| `setTemplatePath('Gadgets')` alone in an action renders the underscored action name under it: `builderPathOnly` renders `Gadgets/builder_path_only` | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
+| `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
+| `setTemplatePath('Gadgets')` after `setTemplate('viewAll')` still applies: it renders `Gadgets/view_all` | `testBuilderSetTemplatePathAfterSetTemplateStillApplies` | 3, 4, 5, 6 |
+| `render('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all`, not the controller's own template | `testRenderNameAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
+| A `setTemplatePath('Gadgets')` after `render('viewAll')` does not apply to it: it renders `Widgets/view_all` | `testSetTemplatePathAfterRenderDoesNotApplyToIt` | 3, 4, 5, 6 |
+| A `Plugin.name` `setTemplate()` after `setTemplatePath('Gadgets')` is under that path in the plugin: `setTemplate('Probe.viewAll')` renders the plugin's `Gadgets/view_all`, not its `Widgets/view_all` or the app's `Gadgets/view_all` | `testBuilderPluginSetTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin` | 3, 4, 5, 6 |
+| `setTemplate('viewAll')` after a `setTemplatePath('Gadgets')` in a branch that is not taken renders `Widgets/view_all`, under the controller's directory | `testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory` | 3, 4, 5, 6 |
+| A `render()` name with a slash after `setTemplatePath('Gadgets')` is under that path too: `render('Sub/viewAll')` renders `Gadgets/Sub/viewAll`, not `Widgets/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
-| A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
+| A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
-| A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5: from `{path}/templates` |
-| A plugin whose only copy is in another plugin's `vendor` directory is not found by name, even when that directory has its own `cakephp-plugins.php` | `testPluginInsideAnotherPluginsVendorDirectoryIsNotFound` | 3, 4, 5 |
-| A plugin installed by Composer is found at `ROOT/vendor/{vendor}/{package}/` through `vendor/cakephp-plugins.php`, whose paths are built from the directory holding `composer.json` | `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory` | 3, 4, 5 |
-| A plugin directory under `ROOT/plugins/` is found by name when the Composer manifest has no entry for it, through `App.paths.plugins` | `testPluginsDirectoryPluginIsFoundByNameWithoutAManifestEntry` | 3, 4, 5 |
+| A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |
+| A plugin whose only copy is in another plugin's `vendor` directory is not found by name, even when that directory has its own `cakephp-plugins.php` | `testPluginInsideAnotherPluginsVendorDirectoryIsNotFound` | 3, 4, 5, 6 |
+| A plugin installed by Composer is found at `ROOT/vendor/{vendor}/{package}/` through `vendor/cakephp-plugins.php`, whose paths are built from the directory holding `composer.json` | `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory` | 3, 4, 5, 6 |
+| A plugin directory under `ROOT/plugins/` is found by name when the Composer manifest has no entry for it, through `App.paths.plugins` | `testPluginsDirectoryPluginIsFoundByNameWithoutAManifestEntry` | 3, 4, 5, 6 |
 
 ### `LayoutResolutionTest`
 
@@ -87,15 +107,15 @@ Relied on by layout navigation.
 |---|---|---|
 | `render()`'s second argument names the layout | `testRenderSecondArgumentNamesLayout` | Same |
 | A `render()` with a layout, called from a template, wraps its own output, and the outer layout wraps it again | `testRenderFromTemplateWrapsItsOutputAgainInTheOuterLayout` | Same |
-| The builder's `setLayout()` names the layout | `testBuilderSetLayoutNamesLayout` | 3, 4, 5 |
-| Builder setters chained after `setLayout()` all apply | `testChainedBuilderSettersAllApply` | 3, 4, 5 |
+| The builder's `setLayout()` names the layout | `testBuilderSetLayoutNamesLayout` | 3, 4, 5, 6 |
+| Builder setters chained after `setLayout()` all apply | `testChainedBuilderSettersAllApply` | 3, 4, 5, 6 |
 | The builder's `layout()` names the layout | `testBuilderLayoutNamesLayout` | 3, deprecated |
-| The builder has no `layout()` method | `testBuilderHasNoLayoutMethod` | 4, 5 |
+| The builder has no `layout()` method | `testBuilderHasNoLayoutMethod` | 4, 5, 6 |
 | A controller's `layout` property, declared or assigned, names the layout | `testControllerLayoutPropertyNamesLayout`, `testControllerLayoutAssignmentNamesLayout` | 2, 3 (deprecated) |
-| A controller's `layout` property, declared or assigned, has no effect | `testControllerLayoutPropertyHasNoEffect`, `testControllerLayoutAssignmentHasNoEffect` | 4, 5 |
-| `$this->layout = 'x'` in a template wraps it | `testLayoutAssignedInTemplateWraps` | 3, 4, 5. 2: `testLayoutNamedFromTemplateWraps` |
+| A controller's `layout` property, declared or assigned, has no effect | `testControllerLayoutPropertyHasNoEffect`, `testControllerLayoutAssignmentHasNoEffect` | 4, 5, 6 |
+| `$this->layout = 'x'` in a template wraps it | `testLayoutAssignedInTemplateWraps` | 3, 4, 5, 6. 2: `testLayoutNamedFromTemplateWraps` |
 | A view's `layout()` names the layout | `testViewLayoutMethodNamesLayout` | 3, deprecated |
-| A view has no `layout()` method | `testViewHasNoLayoutMethod` | 4, 5 |
+| A view has no `layout()` method | `testViewHasNoLayoutMethod` | 4, 5, 6 |
 | A data view renders without a layout, even when one is named | `testDataViewRendersWithoutLayout` | Same |
 | A camelCase layout name is not underscored: `camelLayout` is `camelLayout` | `testCamelCaseLayoutNameIsNotUnderscored` | Same |
 | A layout path selects a subdirectory of the layout directory | `testLayoutPathSelectsSubdirectory` | Same |
@@ -104,8 +124,9 @@ Relied on by layout navigation.
 | The app's override directory wins over the plugin's own layout | `testAppOverrideWinsOverPluginLayout` | Same |
 | An app controller's unprefixed layout does not reach a plugin's | `testAppControllerDoesNotReachPluginLayoutUnprefixed` | Same |
 | An app controller's `Plugin.name` layout finds the plugin's | `testAppControllerReachesPluginLayoutWithPrefix` | Same |
-| A layout named in a cell class has no effect | `testLayoutNamedInCellClassHasNoEffect` | 3, 4, 5 |
-| A layout named in a cell template has no effect | `testLayoutNamedInCellTemplateHasNoEffect` | 4, 5 |
+| A dotted prefix that is not a loaded plugin is part of the layout name: `Unloaded.frame` is the app's layout `Unloaded.frame`, not `frame` | `testPrefixOfUnloadedPluginIsPartOfLayoutName` | Same |
+| A layout named in a cell class has no effect | `testLayoutNamedInCellClassHasNoEffect` | 3, 4, 5, 6 |
+| A layout named in a cell template has no effect | `testLayoutNamedInCellTemplateHasNoEffect` | 4, 5, 6 |
 | A layout named in a cell template wraps the cell | `testLayoutNamedInCellTemplateWraps` | 3 |
 
 ### `ElementResolutionTest`
@@ -116,17 +137,47 @@ Relied on by element navigation and element related usages.
 |---|---|---|
 | A plugin template prefers the plugin's element | `testPluginTemplatePrefersPluginElement` | Same |
 | A plugin template falls back to the app's element | `testPluginTemplateFallsBackToAppElement` | Same |
-| An app template's unprefixed element does not reach a plugin | `testAppTemplateDoesNotReachPluginElementUnprefixed` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
-| An element in a wrongly-cased directory is not found, on a case-sensitive filesystem | `testWronglyCasedElementDirectoryIsNotFound` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
+| An app template's unprefixed element does not reach a plugin | `testAppTemplateDoesNotReachPluginElementUnprefixed` | 3, 4, 5, 6: `MissingElementException`. 2: a notice, with the page still rendered |
+| An element in a wrongly-cased directory is not found, on a case-sensitive filesystem | `testWronglyCasedElementDirectoryIsNotFound` | 3, 4, 5, 6: `MissingElementException`. 2: a notice, with the page still rendered |
 | An app template's `Plugin.name` element finds the plugin's element | `testAppTemplateRendersPrefixedPluginElement` | Same |
+| A `Vendor/Plugin.name` element finds the vendor-namespaced plugin's element | `testVendorPrefixedElementFindsThePluginElement` | 3, 4, 5, 6 |
+| A dotted prefix that is not a loaded plugin is part of the element name: `element('Unloaded.box')` renders the app's element `Unloaded.box`, not `box` | `testPrefixOfUnloadedPluginIsPartOfElementName` | Same |
 | A `Plugin.name` element missing from the plugin falls back to the app's element | `testPrefixedElementFallsBackToAppElement` | Same |
+| A `Plugin.name` element of a loaded plugin that has no templates directory falls back to the app's element | `testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement` | Same |
 | A plugin template's element of another plugin finds that plugin's element | `testPluginTemplateRendersOtherPluginElement` | Same |
 | An element of another plugin falls back to the app's element | `testOtherPluginElementFallsBackToAppElement` | Same |
-| An element of another plugin does not fall back to the calling plugin | `testOtherPluginElementDoesNotFallBackToCallingPlugin` | 3, 4, 5: `MissingElementException`. 2: a notice, with the page still rendered |
+| An element of another plugin does not fall back to the calling plugin | `testOtherPluginElementDoesNotFallBackToCallingPlugin` | 3, 4, 5, 6: `MissingElementException`. 2: a notice, with the page still rendered |
 | An unprefixed element in an app template rendered by a plugin controller is the plugin's | `testElementInFallbackTemplateResolvesInControllerPlugin` | Same |
 | An unprefixed element in a plugin template rendered by an app controller is the app's | `testElementInPrefixedTemplateResolvesInControllerPlugin` | Same |
 | An unprefixed element in another plugin's template is the controller plugin's | `testElementInOtherPluginTemplateResolvesInControllerPlugin` | Same |
 | A camelCase element name is not underscored: `camelElement` is `camelElement` | `testCamelCaseElementNameIsNotUnderscored` | Same |
+| The app's override directory wins over the plugin's own element | `testAppOverrideWinsOverPluginElement` | Same |
+| The app's override directory wins for a `Plugin.name` element | `testAppOverrideWinsForPrefixedElement` | Same |
+| A theme's element shadows the app's element of the same name | `testThemeElementShadowsAppElement` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/Elements` |
+| An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
+
+### `ViewToViewResolutionTest`
+
+Relied on by view file line markers, and by navigation from `render()` in a view file.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| A `render()` from a template finds a template in the controller's directory | `testRenderFromTemplateResolvesInControllerDirectory` | Same |
+| A `render()` from a template outside the controller's directory still resolves in the controller's directory, not the calling file's | `testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory` | Same |
+| A camelCase name passed to `render()` from a template is underscored: `render('otherView')` renders `other_view` | `testCamelCaseRenderNameFromTemplateIsUnderscored` | Same |
+| A name with a slash passed to `render()` from a template is not underscored, and is relative to the controller's directory | `testRenderNameWithSlashFromTemplateIsNotUnderscored` | Same |
+| A name with a leading slash passed to `render()` from a template is relative to the templates root | `testRenderNameWithLeadingSlashFromTemplateIsFromTemplatesRoot` | Same |
+| A `render()` from an element finds a template in the controller's directory | `testRenderFromElementResolvesInControllerDirectory` | Same |
+| A `render()` from a plugin controller's template finds the plugin's template | `testRenderFromPluginTemplateFindsPluginTemplate` | Same |
+| A `render()` from a plugin controller's template falls back to the app's template | `testRenderFromPluginTemplateFallsBackToAppTemplate` | Same |
+| An unprefixed `render()` in an app template rendered by a plugin controller finds the plugin's template | `testRenderFromFallbackTemplateResolvesInControllerPlugin` | Same |
+| An unprefixed `render()` in a plugin template rendered by an app controller finds the app's template, not the plugin's | `testRenderFromPrefixedPluginTemplateResolvesInApp` | Same |
+| Under a theme, a `render()` from a template finds the theme's template ahead of the app's | `testRenderFromTemplateFindsThemeTemplate` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
+| A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
+| A `Plugin.name` `render()` from a template, of a loaded plugin that has no templates directory, falls back to the app's template | `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` | Same |
+| When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5, 6: `setTemplatePath()`. 2: `$this->viewPath` |
+| CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`
 
@@ -141,17 +192,17 @@ which names the webroot file.
 | A name with a leading slash is relative to the webroot, not the kind's directory | `testLeadingSlashSkipsAssetDirectory` | Same |
 | An unprefixed name in a plugin's view is the app's asset, not the plugin's | `testUnprefixedNameInPluginViewIsAppAsset` | Same |
 | A `Plugin.name` name is the plugin's asset | `testPrefixedNameIsPluginAsset` | Same |
-| A `Vendor/Plugin.name` name is the vendor-namespaced plugin's asset | `testVendorPrefixedNameIsPluginAsset` | 3, 4, 5 |
+| A `Vendor/Plugin.name` name is the vendor-namespaced plugin's asset | `testVendorPrefixedNameIsPluginAsset` | 3, 4, 5, 6 |
 | A dotted prefix that is not a loaded plugin is part of the file name | `testPrefixOfUnloadedPluginIsPartOfFileName` | Same |
-| A theme's asset shadows the app's asset of the same name | `testThemeAssetShadowsAppAsset` | Same. 3, 4, 5: the theme is a plugin. 2: the theme's `View/Themed/Name/webroot` |
+| A theme's asset shadows the app's asset of the same name | `testThemeAssetShadowsAppAsset` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/webroot` |
 | A name the theme does not have is the app's asset | `testThemeFallsBackToAppAsset` | Same |
-| `Html->css()` produces the same URL as `Url->css()` | `testHtmlHelperUsesTheSameUrl` | 3, 4, 5 |
+| `Html->css()` produces the same URL as `Url->css()` | `testHtmlHelperUsesTheSameUrl` | 3, 4, 5, 6 |
 
 ### `CellTest`
 
 Relied on by cell navigation, the cell action line marker, cell view variables and view helper
 resolution. Cells do not
-exist on CakePHP 2, so "Same" here means 3, 4 and 5.
+exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 
 | Behavior | Test method | Versions |
 |---|---|---|
@@ -175,15 +226,37 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | A controller's helper reaches an element in that cell's template | `testControllerHelperReachesElementInCellTemplate` | Same |
 | A cell template lacks a helper its caller's controller did not add | `testCellTemplateHasNoHelperItsCallerLacks` | Same |
 | A cell's `render('viewAll')` renders `view_all` | `testCellRenderNameIsUnderscored` | Same |
+| A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
+| A cell has no check like `Controller::isAction()`: `cell('Lamp::initialize')` invokes the framework's own `initialize()` and renders `initialize` | `testCellInvokesAFrameworkMethodNamedAsItsAction` | Same |
+| A cell method named like a `Controller` method is an ordinary action: `cell('Lamp::redirect')` renders `redirect` | `testCellMethodNamedLikeAControllerMethodIsAnAction` | Same |
+| The public methods of the framework's `Cell`, traits included | `testFrameworkCellPublicMethodNames` | Same, with a list for each version |
+| A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
+| A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
+| A cell class with no method for the action fails when rendered: `cell('Lamp::nope')` throws `BadMethodCallException` | `testCellWithMissingActionFails` | Same |
+| A cell with actions but no `display()` fails when called by its bare name: `cell('Framed')` throws `BadMethodCallException` | `testCellWithoutDisplayFailsWhenCalledBare` | Same |
+| A protected or private cell method is an action where reflection invokes it, which is PHP 8.1 and later: `cell('Hooded::shaded')` renders `shaded` on the PHP 8.3 of 4 and 5 and the PHP 8.5 of 6. On the PHP 7.4 of 3 it throws the `BadMethodCallException` of a missing method | `testCellProtectedMethodIsAnAction`, `testCellPrivateMethodIsAnAction` (4, 5, 6), `testCellProtectedMethodIsNotAnAction`, `testCellPrivateMethodIsNotAnAction` (3) | 3 differs from 4, 5 and 6, by its PHP version |
+| A static cell method is an action: `cell('Hooded::fixed')` renders `fixed` | `testCellStaticMethodIsAnAction` | Same |
+| An action a cell inherits from a parent cell is reachable, and renders from the child's directory: `cell('Sconce::own')` renders `cell/Sconce/own` | `testCellActionInheritedFromParentCellIsReachable` | Same |
+| A cell's data reaches its action positionally, so positional data needs no parameter: `cell('Lamp', [42])` renders a `display()` with none | `testCellPositionalDataNeedsNoParameter` | Same |
+| A string key in a cell's data is a named argument on 5 and 6, so `cell('Lamp', ['id' => 42])` fails on a `display()` with no `$id`. 3 and 4 drop the keys first, and it renders | `testCellDataKeyWithoutParameterOfItsNameFails` (5, 6), `testCellDataKeyIsDroppedSoNeedsNoParameter` (3, 4) | 5 and 6 differ from 3 and 4 |
+| A keyed value reaches the parameter of its name on 5 and 6, and the first parameter by position on 3 and 4 | `testCellDataKeyReachesParameterOfItsName` (5, 6), `testCellDataKeyReachesFirstParameterByPosition` (3, 4) | 5 and 6 differ from 3 and 4 |
+| A variadic action takes any data: keyed by name on 5 and 6, as a list on 3 and 4 | `testCellDataKeyReachesVariadicParameterUnderItsKey` (5, 6), `testCellDataKeyReachesVariadicParameterWithoutItsKey` (3, 4) | 5 and 6 differ from 3 and 4 |
+| A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
+| A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
+| A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
+| A cell action's `setTemplatePath('Gadgets')` alone renders the underscored action name under it: `Lamp::pathOnly` renders `Gadgets/path_only` | `testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
+| A cell action's `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
+| A cell action's `setTemplatePath('Gadgets')` after `setTemplate('moved_cell')` still applies: it renders `Gadgets/moved_cell` | `testSetTemplatePathAfterSetTemplateInCellActionStillApplies` | 3, 4, 5, 6 |
+| Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
 
 ### `ViewHelperTest`
 
 Relied on by view helper resolution. Controller-side helpers on CakePHP 2 work differently, so
-"Same" here means 3, 4 and 5.
+"Same" here means 3, 4, 5 and 6.
 
 | Behavior | Test method | Versions |
 |---|---|---|
-| A view class's `addHelper()` in `initialize()` wins over a controller's helper of the same alias | `testViewAddHelperWinsOverControllerHelper` | 4, 5. 3 has no `View::addHelper()` |
+| A view class's `addHelper()` in `initialize()` wins over a controller's helper of the same alias | `testViewAddHelperWinsOverControllerHelper` | 4, 5, 6. 3 has no `View::addHelper()` |
 | A view class's `loadHelper()` wins over a controller's helper of the same alias without options | `testViewLoadHelperWinsOverControllerHelperWithoutOptions` | Same |
 | A view class's `loadHelper()` raises an error when a controller gives the same alias another `className` | `testViewLoadHelperConflictsWithControllerClassName` | Same |
 | The builder's helpers replace a `$helpers` property declared on the view class | `testControllerBuilderReplacesViewHelpersProperty` | Same |
@@ -196,21 +269,23 @@ Relied on by view helper resolution. Controller-side helpers on CakePHP 2 work d
 | A plugin controller's helper reaches an app cell's template | `testPluginControllerHelperReachesAppCellTemplate` | Same |
 | A controller's `$helpers` property reaches its template, merged with its parent's | `testControllerHelpersPropertyReachesTemplateMerged` | 3 |
 | A controller's `$helpers` property raises a warning | `testControllerHelpersPropertyRaisesWarning` | 4 |
-| A controller's `$helpers` property is ignored | `testControllerHelpersPropertyIsIgnored` | 5 |
+| A controller's `$helpers` property is ignored | `testControllerHelpersPropertyIsIgnored` | 5, 6 |
 | A controller's `$helpers` property is not loaded once its warning is past | `testControllerHelpersPropertyIsNotLoadedPastTheWarning` | 4 |
 | A cell's `initialize()` helper reaches its template | `testCellInitializeHelperReachesItsTemplate` | Same |
 | The caller's helper wins over a cell's `initialize()` helper of the same alias | `testCallerHelperWinsOverCellInitializeHelper` | Same |
 | A cell action's helper wins over the caller's of the same alias | `testCellActionHelperWinsOverCallerHelper` | Same |
 | A `$helpers` property on a cell reaches its template | `testCellHelpersPropertyReachesItsTemplate` | 3 |
 | A `$helpers` property on a cell wins over the caller's helper of the same alias | `testCellHelpersPropertyWinsOverCallerHelper` | 3 |
-| A `$helpers` property on a cell is ignored | `testCellHelpersPropertyIsIgnored` | 4, 5 |
+| A `$helpers` property on a cell is ignored | `testCellHelpersPropertyIsIgnored` | 4, 5, 6 |
 
 ### `RouteTargetTest`
 
 Relied on by route target completion and navigation: the `controller`, `action`, `prefix` and
 `plugin` keys of a route target array, in the route builder and in URL building. CakePHP 2 routes
-differently and has its own table below, so "Same" here means 3, 4 and 5. The app's routes use
+differently and has its own table below, so "Same" here means 3, 4, 5 and 6. The app's routes use
 `DashedRoute`, as the application skeleton does; "plain route" means the base `Route` class.
+CakePHP 6 takes the params array of `scope()`, `prefix()` and `plugin()` after the callback rather
+than before it, so its `routes.php` passes them in that order.
 
 | Behavior | Test method | Versions |
 |---|---|---|
@@ -220,20 +295,21 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | The `action` key is the method name as written | `testActionKeyIsTheMethodName` | Same |
 | A dashed route camelizes an underscored `action` key when it parses the request | `testDashedRouteCamelizesTheActionKey` | Same |
 | An underscored `action` key on a plain route is a missing action | `testUnderscoredActionKeyDoesNotDispatchOnAPlainRoute` | Same |
-| An `action` key in the wrong case | `testActionKeyIsCaseSensitive`, `testActionKeyIsCaseInsensitive` | 4, 5: a missing action. 3: dispatches to the method |
+| An `action` key in the wrong case | `testActionKeyIsCaseSensitive`, `testActionKeyIsCaseInsensitive` | 4, 5, 6: a missing action. 3: dispatches to the method |
 | The `prefix` key selects a sub-namespace under `Controller` | `testPrefixKeySelectsTheSubNamespace` | Same |
 | A nested `prefix` key, `Admin/Reports`, selects nested namespaces | `testNestedPrefixKeyJoinsNamespacesWithASlash` | Same |
-| A `prefix` key in another case than the namespace | `testLowercasePrefixKeyDoesNotDispatch`, `testLowercasePrefixKeyDispatchesWithADeprecation`, `testPrefixKeyIsCamelizedOnDispatch` | 5: a missing controller. 4: dispatches, with a deprecation. 3: dispatches, each segment is camelized |
+| A `prefix` key in another case than the namespace | `testLowercasePrefixKeyDoesNotDispatch`, `testLowercasePrefixKeyDispatchesWithADeprecation`, `testPrefixKeyIsCamelizedOnDispatch` | 5, 6: a missing controller. 4: dispatches, with a deprecation. 3: dispatches, each segment is camelized |
 | The `plugin` key selects the plugin's `Controller` namespace | `testPluginKeySelectsThePluginNamespace` | Same |
 | A vendor-namespaced `plugin` key, `Acme/Vendored`, selects the nested namespace | `testVendorPluginKeySelectsTheNestedNamespace` | Same |
 | A public method of the app's own base controller is an action | `testInheritedActionDispatches` | Same |
 | A method of `Cake\Controller\Controller` is not an action | `testBaseControllerMethodIsNotAnAction` | Same |
 | A `prefix()` scope sets the prefix of the routes connected inside it | `testPrefixScopeAppliesToItsRoutes` | Same |
-| The name given to `prefix()` becomes the `prefix` param | `testPrefixScopeNameIsKeptAsWritten`, `testPrefixScopeNameIsUnderscored` | 4, 5: as written, `Admin`. 3: underscored, `admin`, and the `plugin` param of an app request is `false` rather than `null` |
+| The name given to `prefix()` becomes the `prefix` param | `testPrefixScopeNameIsKeptAsWritten`, `testPrefixScopeNameIsUnderscored` | 4, 5, 6: as written, `Admin`. 3: underscored, `admin`, and the `plugin` param of an app request is `false` rather than `null` |
 | Nested `prefix()` scopes join their names with a slash | `testNestedPrefixScopesJoinWithASlash` | Same |
 | A `'prefix' => null` key inside a `prefix()` scope connects an unprefixed route | `testNullPrefixKeyEscapesThePrefixScope` | Same |
-| A `'prefix' => false` key inside a `prefix()` scope | `testFalsePrefixKeyEscapesThePrefixScope`, `testFalsePrefixKeyIsRejected` | 3, 4: connects an unprefixed route. 5: `CakeException`, a prefix must be a string or null |
+| A `'prefix' => false` key inside a `prefix()` scope | `testFalsePrefixKeyEscapesThePrefixScope`, `testFalsePrefixKeyIsRejected` | 3, 4: connects an unprefixed route. 5, 6: `CakeException`, a prefix must be a string or null |
 | A `scope()` with a `prefix` param sets the prefix of its routes | `testScopeParamsSetThePrefix` | Same |
+| A `scope()` params array before the callback is rejected with a `TypeError` | `testScopeParamsBeforeTheCallbackAreRejected` | 6 only. 3, 4 and 5 take it before the callback |
 | A `plugin()` scope sets the plugin of the routes connected inside it | `testPluginScopeAppliesToItsRoutes` | Same |
 | A `scope()` with a `plugin` param sets the plugin of its routes | `testScopeParamsSetThePlugin` | Same |
 | A `plugin()` scope with a vendor-namespaced name sets that plugin | `testVendorPluginScopeAppliesToItsRoutes` | Same |
@@ -256,7 +332,7 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | `Router::url()` keeps the request's plugin when the array has no `plugin` key | `testUrlKeepsTheRequestPlugin` | Same |
 | `Router::url()` with `'plugin' => false` leaves the request's plugin | `testUrlFalsePluginLeavesTheRequestPlugin` | Same |
 | `Router::url()` with a `plugin` key selects the plugin's routes | `testUrlPluginKeySelectsThePlugin` | Same |
-| `Router::url()` matches the `prefix` key case-sensitively against the route | `testUrlPrefixKeyMustMatchTheRouteSpelling` | Same: `MissingRouteException`. 4, 5 for `admin`, 3 for `Admin` |
+| `Router::url()` matches the `prefix` key case-sensitively against the route | `testUrlPrefixKeyMustMatchTheRouteSpelling` | Same: `MissingRouteException`. 4, 5, 6 for `admin`, 3 for `Admin` |
 | `Router::url()` on a dashed route matches `plugin` and `controller` keys in any case | `testUrlDashedRouteInflectsControllerAndPlugin` | Same |
 | `Html->link()`, `Form->postLink()`, `Url->build()` and `Form->create()`'s `url` option build a target array like `Router::url()`, request defaults included | `testHelpersBuildUrlsLikeRouterUrl` | Same |
 | `Controller::redirect()` builds a target array like `Router::url()` | `testControllerRedirectBuildsUrlsLikeRouterUrl` | Same |
@@ -269,10 +345,10 @@ differently and has its own table below, so "Same" here means 3, 4 and 5. The ap
 | `Router::url()` with `?` adds the query string | `testUrlQueryKeyAddsTheQueryString` | Same |
 | `Router::url()` with `#` adds the fragment | `testUrlFragmentKeyAddsTheFragment` | Same |
 | `Router::url()` with `_host`, `_scheme` or `_port` builds a full URL with it | `testUrlHostKeyBuildsAFullUrlOnTheHost`, `testUrlSchemeKeyBuildsAFullUrlWithTheScheme`, `testUrlPortKeyBuildsAFullUrlOnThePort` | Same |
-| `Router::url()` with `'_https' => true`, `'_ssl' => true` on 3, builds an https URL | `testUrlHttpsKeyBuildsAnHttpsUrl`, `testUrlSslKeyBuildsAnHttpsUrl` | 4, 5: `_https`. 3: `_ssl` |
+| `Router::url()` with `'_https' => true`, `'_ssl' => true` on 3, builds an https URL | `testUrlHttpsKeyBuildsAnHttpsUrl`, `testUrlSslKeyBuildsAnHttpsUrl` | 4, 5, 6: `_https`. 3: `_ssl` |
 | `Router::url()` with `'_ssl' => true` still builds an https URL, with a deprecation | `testUrlSslKeyBuildsAnHttpsUrlWithADeprecation` | 4 |
 | `Router::url()` with `'_base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` | Same |
-| `Router::url()` with `_path` names the controller and action like a string target | `testUrlPathKeyNamesTheControllerAndAction` | 4, 5 |
+| `Router::url()` with `_path` names the controller and action like a string target | `testUrlPathKeyNamesTheControllerAndAction` | 4, 5, 6 |
 | `Router::url()` with `_method` picks the route connected for that method, `GET` when left out | `testUrlMethodKeySelectsTheRouteConnectedForTheMethod` | Same |
 | A `_method` key in a `connect()` target limits the route to that method | `testMethodKeyInConnectLimitsTheRouteToTheMethod` | Same |
 | A route builder `redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRedirectTargetTakesTheUrlKeys` | Same |
@@ -337,7 +413,7 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | With `'admin' => false` as well, the action copied keeps the prefix: `/routed/admin_url` | `testUrlNoActionKeyWithFalsePrefixFlagCopiesThePrefixedAction` |
 | `Router::url()` keeps the request's plugin | `testUrlKeepsTheRequestPlugin` |
 | `'plugin' => null` drops the request's plugin | `testUrlNullPluginKeyDropsTheRequestPlugin` |
-| `'plugin' => false` drops the request's plugin, unlike 3, 4 and 5 | `testUrlFalsePluginKeyDropsTheRequestPlugin` |
+| `'plugin' => false` drops the request's plugin, unlike 3, 4, 5 and 6 | `testUrlFalsePluginKeyDropsTheRequestPlugin` |
 | A `plugin` key selects the plugin's routes | `testUrlPluginKeySelectsThePlugin` |
 | A CamelCase `plugin` key is written into the URL as given: `/Probe/probed/other` | `testUrlCamelCasePluginKeyIsWrittenIntoTheUrlAsGiven` |
 | That URL does not parse back to the plugin: the default routes match only the underscored plugin name | `testUrlWithACamelCasePluginDoesNotParseBackToThePlugin` |
@@ -363,24 +439,46 @@ controllers are global classes, and a prefix selects an `admin_` method rather t
 | `Router::url()` with `'base' => false` leaves out the app's base path | `testUrlFalseBaseKeyLeavesOutTheBase` |
 | A `Router::redirect()` target is built by `Router::url()`, so it takes the URL keys | `testRouterRedirectTargetTakesTheUrlKeys` |
 
+### `ControllerActionTest`
+
+Relied on by the default template of a controller method, in the view file index, the view
+variable index, the controller action line marker and the controller/view toggle. The dispatch
+checks already in `RouteTargetTest` apply here too: a method of the framework's `Controller` is
+not an action, and a public method of the app's own base controller is.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| A hook the controller overrides, `beforeRender`, is not an action: a request for it is refused rather than rendering `before_render` | `testOverriddenHookIsNotAnAction` | Same. 3, 4, 5, 6: `MissingActionException`. 2: `PrivateActionException` |
+| An overridden method that `Controller` takes from a trait, `viewBuilder`, is not an action either | `testOverriddenTraitMethodIsNotAnAction` | 3, 4, 5, 6 |
+| A protected method is not an action | `testProtectedMethodIsNotAnAction` | 3, 4, 5, 6. 2 has it in `RouteTargetTest` |
+| A protected method of `Controller` that the subclass overrides as public is not an action: `chooseViewClass` on 4, 5 and 6, `_viewPath` on 3 | `testPublicOverrideOfProtectedFrameworkMethodIsNotAnAction` | 3, 4, 5, 6 |
+| A public method starting with `_` is an action, and renders the template of its name: `_hidden` renders `_hidden` | `testUnderscorePrefixedPublicMethodIsAnAction` | 3, 4, 5, 6. 2 refuses it, see `RouteTargetTest` |
+| The public methods of the framework's `Controller`, traits included, which are the names a public controller method cannot be an action under | `testFrameworkControllerPublicMethodNames` | Same, with a list for each version |
+| The methods of the framework's `Controller` that are not public, which a public override cannot be an action under either | `testFrameworkControllerNonPublicMethodNames` | 3, 4, 5, 6, with a list for each version. 6 renames 5's `_templatePath` to `templatePath` |
+| Every method of `Controller` that is not public starts with `_`, so the `_` rule already refuses a public override | `testFrameworkControllerNonPublicMethodNamesStartWithAnUnderscore` | 2 |
+| A `setTemplate()` in `beforeRender()` replaces the action's template | `testSetTemplateInBeforeRenderReplacesActionTemplate` | 3, 4, 5, 6 |
+| A `$this->view` assignment in `beforeRender()` replaces the action's view | `testViewAssignmentInBeforeRenderReplacesActionView` | 2 |
+| A `setTemplatePath('Gadgets')` in `beforeFilter()` moves the action's template: `index` renders `Gadgets/index`, never `Gadgets/before_filter` | `testSetTemplatePathInBeforeFilterMovesActionTemplate` | 3, 4, 5, 6 |
+| A `render('early')` in `beforeFilter()` renders `early` in place of the action's template | `testRenderInBeforeFilterRendersInsteadOfTheAction`, `testRenderInBeforeFilterRendersInsteadOfTheActionView` | Same. 3 returns the response, 4, 5 and 6 set it as the event's result, 2 only calls `render()` |
+
 ### `TableLocatorTest`
 
 Relied on by table locator types, navigation and completion. CakePHP 2 has no table locator, so
-"Same" here means 3, 4 and 5. `fetchTable()` does not exist on Cake 3, so its controller and cell
-tests are 4 and 5 only.
+"Same" here means 3, 4, 5 and 6. `fetchTable()` does not exist on Cake 3, so its controller and cell
+tests are 4, 5 and 6 only.
 
 | Behavior | Test method | Versions |
 |---|---|---|
 | A `Plugin.Table` alias loads the plugin's table, with an app table of the same name present | `testPluginAliasLoadsPluginTable` | Same |
 | A bare alias loads the app's table, with a plugin table of the same name present | `testBareAliasLoadsAppTable` | Same |
 | A bare alias of a table only in a plugin is a generic `Table` | `testBareAliasDoesNotReachPluginTable` | Same |
-| A bare `fetchTable()` in a plugin controller loads the app's table | `testPluginControllerBareFetchTableLoadsAppTable` | 4, 5 |
+| A bare `fetchTable()` in a plugin controller loads the app's table | `testPluginControllerBareFetchTableLoadsAppTable` | 4, 5, 6 |
 | A `Plugin.Table` alias missing from the plugin is a generic `Table`, with no fallback to the app | `testPluginAliasDoesNotFallBackToAppTable` | Same |
 | A plugin controller's alias of another plugin loads that plugin's table | `testPluginControllerLoadsOtherPluginTable` | Same |
 | A `Vendor/Plugin.Table` alias maps the slash to a namespace separator | `testVendorPrefixedAliasMapsSlashesToNamespace` | Same |
 | The last namespace segment of a vendor-prefixed plugin is a generic `Table`, because the plugin part is read as a namespace | `testLastSegmentOfVendorPluginIsGenericTable` | Same |
 | A table in an autoloadable plugin that was never loaded still resolves | `testUnloadedPluginTableResolvesByNamespace` | Same |
-| A lowercase plugin part in an alias | `testLowercasePluginAliasResolution` | 3: resolves, because the alias is camelized first. 4, 5: a generic `Table` |
+| A lowercase plugin part in an alias | `testLowercasePluginAliasResolution` | 3: resolves, because the alias is camelized first. 4, 5, 6: a generic `Table` |
 | A slash in the table part selects a sub-namespace, with or without a plugin | `testSlashInTableNameSelectsSubNamespace` | Same |
 | An alias splits on its first dot only, so further dots give a generic `Table` | `testAliasSplitsOnFirstDotOnly` | Same |
 | A `Plugin.Table` table has the short alias and the full registry alias | `testPluginAliasSetsShortAlias` | Same |
@@ -393,14 +491,14 @@ tests are 4 and 5 only.
 | A plugin table with no entity uses `Cake\ORM\Entity`, not the app's entity of that name | `testPluginTableDoesNotFallBackToAppEntity` | Same |
 | `TableRegistry::get()` with a `Plugin.Table` alias loads the plugin's table | `testStaticRegistryGetLoadsPluginTable` | 3 |
 | An alias with an empty plugin part, `.Table`, loads the app's table | `testEmptyPluginSegmentLoadsAppTable` | Same |
-| A bare `fetchTable()` in a plugin cell loads the app's table | `testPluginCellBareFetchTableLoadsAppTable` | 4, 5 |
-| A plugin cell's `fetchTable()` of another plugin loads that plugin's table | `testPluginCellLoadsOtherPluginTable` | 4, 5 |
+| A bare `fetchTable()` in a plugin cell loads the app's table | `testPluginCellBareFetchTableLoadsAppTable` | 4, 5, 6 |
+| A plugin cell's `fetchTable()` of another plugin loads that plugin's table | `testPluginCellLoadsOtherPluginTable` | 4, 5, 6 |
 
 ### `EntityAccessorTest`
 
 Relied on by entity virtual field types, completion and navigation
 ([entity-virtual-fields](../../../features/2026/10/entity-virtual-fields.md)). CakePHP 2 has no
-entities, so "Same" here means 3, 4 and 5.
+entities, so "Same" here means 3, 4, 5 and 6.
 
 | Behavior | Test method | Versions |
 |---|---|---|
@@ -412,20 +510,20 @@ entities, so "Same" here means 3, 4 and 5.
 | A parent entity's protected getter is inherited | `testParentGetterIsInherited` | Same |
 | A trait's protected getter is an accessor | `testTraitGetterIsFound` | Same |
 | A child's getter overrides the parent's of the same name | `testChildGetterOverridesParent` | Same |
-| Accessors on a class that uses `EntityTrait` directly, instead of extending `Entity` | `testGettersOnClassUsingEntityTraitDirectly` | 3, 4: found, its private getter included, because the scope is the class itself. 5: none at all, because the trait's `static::class === self::class` guard resolves to the using class |
+| Accessors on a class that uses `EntityTrait` directly, instead of extending `Entity` | `testGettersOnClassUsingEntityTraitDirectly` | 3, 4: found, its private getter included, because the scope is the class itself. 5, 6: none at all, because the trait's `static::class === self::class` guard resolves to the using class |
 | On a child of that class, the parent's protected and private getters are found and the child's private getter is not | `testGettersOnChildOfClassUsingEntityTraitDirectly` | Same |
 | `_setNickname()` runs on `$entity->nickname = ...` | `testSetterRunsOnAssignment` | Same |
 | The field name is `Inflector::underscore()` of the method suffix: `_getURLSlug` is `u_r_l_slug`, `_getName2` is `name2` | `testGetterNameIsUnderscoredLikeInflector` | Same |
 | `getNotAField()` is not an accessor | `testMethodWithoutUnderscoreIsNotAccessor` | Same |
 | `$_virtual` is not needed for access; it only adds the field to `toArray()` | `testVirtualPropertyIsNotNeededForAccess` | Same |
 | `has()` and `isset()` are true for a getter returning a value | `testHasAndIssetOnAccessorReturningValue` | Same |
-| `has()` and `isset()` for a getter returning `null` | `testHasAndIssetOnAccessorReturningNull` | 3, 4: both false. 5: `has()` true because the accessor exists, `isset()` false |
+| `has()` and `isset()` for a getter returning `null` | `testHasAndIssetOnAccessorReturningNull` | 3, 4: both false. 5, 6: `has()` true because the accessor exists, `isset()` false |
 
 ### `EntityAssociationPropertyTest`
 
 Relied on by entity association property types, completion and navigation
 ([entity-virtual-fields](../../../features/2026/10/entity-virtual-fields.md), step 6). "Same"
-means 3, 4 and 5. The tests create `users` and `reviews` tables in the in-memory SQLite
+means 3, 4, 5 and 6. The tests create `users` and `reviews` tables in the in-memory SQLite
 connection, because `getProperty()` reads the source table's schema.
 
 | Behavior | Test method | Versions |
@@ -444,9 +542,9 @@ connection, because `getProperty()` reads the source table's schema.
 | An accessor named for an association property receives the association's value | `testAccessorReceivesAssociationValue` | Same |
 | A child's `initialize()` replaces its parent's association of the same alias, so only the child's property exists | `testChildInitializeReplacesParentAssociationOfSameAlias` | 3, 4 |
 | A query method's association replaces the one of the same alias only once it runs, so either property can exist | `testQueryMethodReplacesAssociationOfSameAliasWhenItRuns` | 3, 4 |
-| A child's `initialize()` that does not call its parent's has only its own association of the alias | `testChildInitializeWithoutParentCallSkipsParentAssociation` | 5 |
-| Configuring an alias a second time during `initialize()` throws | `testConfiguringAnAliasTwiceInInitializeThrows` | 5 |
-| A query method configuring an alias that already exists throws | `testQueryMethodConfiguringAnExistingAliasThrows` | 5 |
+| A child's `initialize()` that does not call its parent's has only its own association of the alias | `testChildInitializeWithoutParentCallSkipsParentAssociation` | 5, 6 |
+| Configuring an alias a second time during `initialize()` throws | `testConfiguringAnAliasTwiceInInitializeThrows` | 5, 6 |
+| A query method configuring an alias that already exists throws | `testQueryMethodConfiguringAnExistingAliasThrows` | 5, 6 |
 
 ### `InflectorTest`
 
@@ -454,7 +552,7 @@ Relied on by the plugin's `Inflector` port and the `camelCaseToUnderscore()`,
 `tableToEntityClass()` and `entityToTableClass()` helpers, which derive virtual field names,
 association property names and entity and table class names
 ([entity-virtual-fields](../../../features/2026/10/entity-virtual-fields.md)). "Same" means 3,
-4 and 5.
+4, 5 and 6.
 
 | Behavior | Test method | Versions |
 |---|---|---|

@@ -61,16 +61,21 @@ fun addViewFilenameExtension(
 }
 
 /**
- * The template name CakePHP looks up for a name given in code. A name with no slash has its
- * template part underscored, after any plugin prefix, and a name with a slash is used as written.
+ * The template name CakePHP looks up for a name given in code. The part after a plugin prefix
+ * is underscored when it has no slash and used as written otherwise. A dotted prefix that names
+ * no configured plugin is part of the name.
  */
-fun renderedTemplateName(name: String): String {
-    if (name.contains('/')) {
-        return name
-    }
-    val pluginEnd = name.indexOf('.') + 1
-    return name.substring(0, pluginEnd) + name.substring(pluginEnd).camelCaseToUnderscore()
+fun renderedTemplateName(name: String, settings: Settings): String {
+    val prefix = settings.pluginPrefixOf(name) ?: return inflectedTemplateName(name)
+    return name.substring(0, name.length - prefix.rest.length) + inflectedTemplateName(prefix.rest)
 }
+
+/**
+ * The template name CakePHP looks up for a name without a plugin prefix: underscored when it
+ * has no slash, and as written otherwise.
+ */
+fun inflectedTemplateName(name: String): String =
+    if (name.contains('/')) name else name.camelCaseToUnderscore()
 
 fun actionNameFromPath(path: String): ActionName {
     val filename = path.substringAfterLast('/', path)
@@ -258,234 +263,164 @@ data class ViewBuilderCallActionNames(
 )
 
 /**
- * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element.
- *
- * This function finds calls matching the patterns:
- *   $this->viewBuilder()->setTemplate('name')
- *   $this->viewBuilder()->setTemplatePath('path')
- *   $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')  (chained)
- *
- * For chained calls, the path is combined structurally at detection time. Only the
- * setTemplate call is returned with the combined path (e.g., "path/name"). This
- * eliminates the need for offset-based proximity detection in processing.
- *
- * The structural detection works regardless of whitespace, comments, or newlines
- * between chained methods, as the PSI tree preserves the structural relationships.
- *
- * @param element The PSI element to search (typically a Method)
- * @return List of ViewBuilderCall objects sorted by offset
+ * Whether [methodReference] is called on `$this->viewBuilder()`, directly or through other calls
+ * chained on it.
+ */
+fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
+    var receiver = methodReference.classReference as? MethodReference
+    while (receiver != null) {
+        if (receiver.name == "viewBuilder") {
+            return when (val classRef = receiver.classReference) {
+                is Variable -> classRef.name == "this"
+                is FieldReference -> (classRef.classReference as? Variable)?.name == "this"
+                else -> false
+            }
+        }
+        receiver = receiver.classReference as? MethodReference
+    }
+    return false
+}
+
+/**
+ * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element, in source order.
+ * Each call of a chain is returned separately.
  */
 fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
-    val methodRefs = PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java)
-
-    return methodRefs.mapNotNull { methodRef ->
-        // Check if this is a setTemplate or setTemplatePath call
+    return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java).mapNotNull { methodRef ->
         val methodName = methodRef.name
         if (methodName != "setTemplate" && methodName != "setTemplatePath") {
             return@mapNotNull null
         }
-
-        val receiverMethodRef = methodRef.classReference as? MethodReference ?: return@mapNotNull null
-        val receiverMethodName = receiverMethodRef.name
-
-        // Pattern 1: Normal calls - receiver is viewBuilder()
-        // Matches: $this->viewBuilder()->setTemplate('name')
-        // Matches: $this->viewBuilder()->setTemplatePath('path')
-        // Does NOT match setTemplatePath when it's part of a chain (handled by Pattern 2)
-        if (receiverMethodName == "viewBuilder") {
-            // The classReference of viewBuilder() could be either:
-            // - A Variable ($this) for simple cases
-            // - A FieldReference ($this->) which contains the Variable
-            val classRef = receiverMethodRef.classReference
-            val isThisVariable = when (classRef) {
-                is Variable -> classRef.name == "this"
-                is FieldReference -> (classRef.classReference as? Variable)?.name == "this"
-                else -> false
-            }
-
-            if (!isThisVariable) {
-                return@mapNotNull null
-            }
-
-            // Skip setTemplatePath if it's part of a chained call
-            // Check if this method is used as a receiver for another method
-            if (methodName == "setTemplatePath") {
-                // Check if methodRef appears as a classReference in any other MethodReference
-                val isPartOfChain = methodRefs.any { otherRef ->
-                    otherRef.classReference == methodRef
-                }
-                if (isPartOfChain) {
-                    // This setTemplatePath is part of a chain, skip it
-                    // Pattern 2 will handle the complete chain
-                    return@mapNotNull null
-                }
-            }
-
-            // Extract the string parameter (or every branch of a ternary / match)
-            val parameterList = methodRef.parameterList
-            val parameterValues = templateNamesFromExpression(parameterList?.parameters?.getOrNull(0))
-                .map { if (methodName == "setTemplate") renderedTemplateName(it) else it }
-            if (parameterValues.isEmpty()) {
-                return@mapNotNull null
-            }
-
-            return@mapNotNull ViewBuilderCall(
-                methodName = methodName,
-                parameterValues = parameterValues,
-                offset = methodRef.textRange.startOffset
-            )
+        if (!isCalledOnViewBuilder(methodRef)) {
+            return@mapNotNull null
         }
-
-        // Pattern 2: Chained calls - setTemplate's receiver is setTemplatePath
-        // For chains like: $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')
-        // We detect this structurally and combine the paths immediately
-        if (methodName == "setTemplate" && receiverMethodName == "setTemplatePath") {
-            // Verify the chain goes back to viewBuilder()
-            val viewBuilderRef = receiverMethodRef.classReference as? MethodReference ?: return@mapNotNull null
-            if (viewBuilderRef.name != "viewBuilder") return@mapNotNull null
-
-            // Check if the viewBuilder() is called on $this
-            val classRef = viewBuilderRef.classReference
-            val isThisVariable = when (classRef) {
-                is Variable -> classRef.name == "this"
-                is FieldReference -> (classRef.classReference as? Variable)?.name == "this"
-                else -> false
-            }
-            if (!isThisVariable) return@mapNotNull null
-
-            // Extract BOTH path and template parameters structurally.
-            // Either may be a ternary / match, so combine every path with every template.
-            val pathValues = templateNamesFromExpression(receiverMethodRef.parameterList?.parameters?.getOrNull(0))
-            val templateValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
-                .map { renderedTemplateName(it) }
-            if (pathValues.isEmpty() || templateValues.isEmpty()) {
-                return@mapNotNull null
-            }
-
-            // Combine the paths immediately using joinViewPath for normalization
-            // This handles whitespace, comments, newlines - all preserved in PSI structure
-            val combinedPaths = pathValues.flatMap { path ->
-                templateValues.map { template -> joinViewPath(path, template) }
-            }
-
-            // Return a setTemplate call with the COMBINED paths
-            // This eliminates the need for offset-based proximity detection later
-            return@mapNotNull ViewBuilderCall(
-                methodName = "setTemplate",
-                parameterValues = combinedPaths,
-                offset = methodRef.textRange.startOffset
-            )
+        val parameterValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
+        if (parameterValues.isEmpty()) {
+            return@mapNotNull null
         }
-
-        // Pattern 3: Chained setTemplatePath in a chain like:
-        // $this->viewBuilder()->setTemplatePath()->setTemplate()
-        // The setTemplatePath will be found by checking if any method has it as a receiver
-        // This is already handled by Pattern 1 above
-
-        return@mapNotNull null
+        ViewBuilderCall(
+            methodName = methodName,
+            parameterValues = parameterValues,
+            offset = methodRef.textRange.startOffset
+        )
     }.sortedBy { it.offset }
+}
+
+/**
+ * The paths the setTemplatePath() calls in [viewBuilderCalls] can set.
+ */
+fun templatePathsOf(viewBuilderCalls: List<ViewBuilderCall>): List<String> =
+    viewBuilderCalls.filter { it.methodName == "setTemplatePath" }.flatMap { it.parameterValues }.distinct()
+
+/**
+ * The paths the view builder can be given in the method that contains [element].
+ */
+fun templatePathsOfContainingMethod(element: PsiElement): List<String> {
+    val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return emptyList()
+    return templatePathsOf(findViewBuilderCalls(method))
+}
+
+/**
+ * The paths the view builder can have been given before [element], in the method that
+ * contains it.
+ */
+fun templatePathsBefore(element: PsiElement): List<String> {
+    val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return emptyList()
+    return templatePathsBefore(findViewBuilderCalls(method), element.textRange.startOffset)
+}
+
+private fun templatePathsBefore(viewBuilderCalls: List<ViewBuilderCall>, offset: Int): List<String> =
+    templatePathsOf(viewBuilderCalls.filter { it.offset < offset })
+
+/**
+ * The templates a template name with no plugin prefix can name when the view builder can have
+ * any of [paths], or none of them: the name under each path, then the name itself. An absolute
+ * name is kept as it is.
+ */
+fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
+    if (paths.isEmpty() || name.startsWith('/'))
+        listOf(name)
+    else
+        paths.map { "/" + joinViewPath(it, name) } + name
+
+/**
+ * The template names CakePHP looks up for a name given in code, when the view builder can have
+ * any of [paths], or none of them. A name with a plugin prefix is not under the paths. Whether
+ * it has one is decided from the name as given, before its case is converted.
+ */
+fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings: Settings): List<String> {
+    val rendered = renderedTemplateName(name, settings)
+    return if (settings.pluginPrefixOf(name) != null) listOf(rendered) else templateNamesUnderPaths(rendered, paths)
 }
 
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
  *
- * This function processes setTemplate and setTemplatePath calls in order,
- * tracking the "current" template path and applying it to subsequent setTemplate calls.
- *
- * Algorithm:
- * - Iterate through calls in order (by offset)
- * - When we see setTemplatePath('path'), store 'path' as the current prefix
- * - When we see setTemplate('name'):
- *   - If the call already has a path (from chained detection): use it as-is
- *   - Else if we have a current prefix: combine prefix + name
- *   - Otherwise: use name as-is
- *
- * The "/" prefix makes the path absolute (see ActionName.isAbsolute).
- *
- * Note: For chained calls like ->setTemplatePath('X')->setTemplate('Y'), the path
- * is already combined by findViewBuilderCalls() using structural detection, so no
- * offset-based proximity checks are needed.
- *
  * @param viewBuilderCalls List of ViewBuilder calls sorted by offset
  * @return List of ActionName objects
  */
-fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>): List<ActionName> {
-    return actionNamesBySetTemplateCall(viewBuilderCalls).flatMap { it.actionNames }
+fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ActionName> {
+    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).flatMap { it.actionNames }
 }
 
 /**
  * Like actionNamesFromViewBuilderCalls, but keeps the ActionNames grouped by the
  * setTemplate() call that produced them, so a caller can look up one specific call.
  *
- * setTemplatePath() state is a list because the path itself may be a ternary or
- * match expression; every current path is combined with every template name.
+ * The builder renders the last path and template it was given, whichever came first, so every
+ * path in the calls is combined with every template name (see templateNamesUnderPaths).
  */
-fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>): List<ViewBuilderCallActionNames> {
-    val result = mutableListOf<ViewBuilderCallActionNames>()
-    var currentTemplatePaths: List<String>? = null
-
-    for (call in viewBuilderCalls) {
-        when (call.methodName) {
-            "setTemplatePath" -> {
-                // Update the current template path for subsequent separate setTemplate calls
-                // Example: $this->viewBuilder()->setTemplatePath('path');
-                //          $this->viewBuilder()->setTemplate('name');
-                currentTemplatePaths = call.parameterValues
-            }
-            "setTemplate" -> {
-                val viewNames = call.parameterValues.flatMap { parameterValue ->
-                    if (parameterValue.contains('/')) {
-                        // Path already combined (from chained detection)
-                        // Prepend "/" to make it absolute
-                        listOf("/${parameterValue}")
-                    } else if (currentTemplatePaths != null) {
-                        // Separate calls - combine with current state
-                        // Prepend "/" to make it absolute so the controller path is not prepended
-                        currentTemplatePaths.map { "/$it/${parameterValue}" }
-                    } else {
-                        // No path, just the template name
-                        listOf(parameterValue)
-                    }
-                }
-                result.add(ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) }))
-            }
-        }
+fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ViewBuilderCallActionNames> {
+    val paths = templatePathsOf(viewBuilderCalls)
+    return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
+        val viewNames = call.parameterValues.flatMap { renderedTemplateNamesUnderPaths(it, paths, settings) }
+        ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
     }
-
-    return result
 }
 
 /**
  * Get all the action names from a PHP method.
  *
  * Collects action names from:
- * - The method name itself (default action)
+ * - The method name itself (default action), for an action
  * - $this->render('template') calls
  * - $this->viewBuilder()->setTemplate('template') calls (with setTemplatePath() support)
  * - $this->view = 'template' field assignments
  *
  * Only literal string parameters are included (dynamic values like $this->render($var) are filtered out).
+ * For a method that is not an action, the first template it names is the default, and the result
+ * is null when it names none.
  *
  * @param method The method element to search for action names.
+ * @param isAction Whether the method is an action, which renders its own template by default.
  */
-fun actionNamesFromControllerMethod(method: Method): ActionNames {
+fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNames? {
     // Collect $this->render("some_file") calls:
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
             as Collection<MethodReference>
 
-    val defaultActionName = actionNameFromMethod(method)
+    val settings = Settings.getInstance(method.project)
+    val viewBuilderCalls = findViewBuilderCalls(method)
+    val templatePaths = templatePathsOf(viewBuilderCalls)
 
-    // Collect render() action names
+    // Collect render() action names. A render() renders at once, so only the paths before it apply:
     val renderActionNames: List<ActionName> = renderCalls.flatMap {
         if (it.name != "render") {
             return@flatMap emptyList()
         }
-        templateNamesFromExpression(it.parameterList?.getParameter(0)).map { name -> actionNameFromPath(renderedTemplateName(name)) }
+        val pathsBefore = templatePathsBefore(viewBuilderCalls, it.textRange.startOffset)
+        templateNamesFromExpression(it.parameterList?.getParameter(0))
+            .flatMap { name -> renderedTemplateNamesUnderPaths(name, pathsBefore, settings) }
+            .map { name -> actionNameFromPath(name) }
     }
 
     // Collect ViewBuilder action names (setTemplate/setTemplatePath)
-    val viewBuilderCalls = findViewBuilderCalls(method)
-    val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls)
+    val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls, settings)
+
+    // The action's own template under each path:
+    val defaultUnderPathActionNames = if (!isAction) emptyList() else templatePaths.map {
+        actionNameFromPath("/" + joinViewPath(it, method.name.camelCaseToUnderscore()))
+    }
 
     // Collect $this->view = 'template' field assignments (CakePHP 2)
     val fieldAssignments = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java)
@@ -499,15 +434,19 @@ fun actionNamesFromControllerMethod(method: Method): ActionNames {
         }
 
         // Get the assigned value(s)
-        templateNamesFromExpression(assignment.value).map { name -> actionNameFromPath(renderedTemplateName(name)) }
+        templateNamesFromExpression(assignment.value).map { name -> actionNameFromPath(renderedTemplateName(name, settings)) }
     }
 
     // Combine all action names
-    val allOtherActionNames = renderActionNames + viewBuilderActionNames + fieldAssignmentActionNames
+    val namedActionNames = renderActionNames + viewBuilderActionNames + fieldAssignmentActionNames
 
+    if (!isAction) {
+        val first = namedActionNames.firstOrNull() ?: return null
+        return ActionNames(defaultActionName = first, otherActionNames = namedActionNames.drop(1))
+    }
     return ActionNames(
-        defaultActionName = defaultActionName,
-        otherActionNames = allOtherActionNames
+        defaultActionName = actionNameFromMethod(method),
+        otherActionNames = namedActionNames + defaultUnderPathActionNames
     )
 }
 
@@ -523,19 +462,17 @@ fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
         return null
     }
     val templateNames = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
-    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it) })
+    val templatePaths = templatePathsBefore(methodReference)
+    val settings = Settings.getInstance(methodReference.project)
+    return actionNamesFromTemplateNames(
+        templateNames.flatMap { renderedTemplateNamesUnderPaths(it, templatePaths, settings) }
+    )
 }
 
 /**
  * Get ActionNames from a single viewBuilder()->setTemplate() call.
  *
- * This function handles both normal and chained ViewBuilder calls:
- * - $this->viewBuilder()->setTemplate('name')
- * - $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')
- *
- * For state tracking (when there's a preceding setTemplatePath in the same method),
- * we use findViewBuilderCalls() and actionNamesFromViewBuilderCalls() to properly
- * combine the path with the template.
+ * The paths of every setTemplatePath() call in the containing method apply to it.
  *
  * @param methodReference The MethodReference to the setTemplate call
  * @return ActionNames or null if not a valid setTemplate call
@@ -545,18 +482,15 @@ fun actionNamesFromViewBuilderCall(methodReference: MethodReference): ActionName
         return null
     }
 
-    // Get the containing method to check for preceding setTemplatePath calls
     val containingMethod = PsiTreeUtil.getParentOfType(
         methodReference,
         Method::class.java
     ) ?: return null
 
-    // Find all ViewBuilder calls in the method (preserves state tracking)
     val allViewBuilderCalls = findViewBuilderCalls(containingMethod)
 
-    // Convert to ActionNames using state tracking, then pick out this specific setTemplate call
     val currentOffset = methodReference.textRange.startOffset
-    val matching = actionNamesBySetTemplateCall(allViewBuilderCalls).find {
+    val matching = actionNamesBySetTemplateCall(allViewBuilderCalls, Settings.getInstance(methodReference.project)).find {
         it.call.methodName == "setTemplate" && it.call.offset == currentOffset
     } ?: return null
 
@@ -590,7 +524,8 @@ fun actionNamesFromViewAssignment(assignmentExpression: AssignmentExpression): A
 
     // Get the assigned value(s)
     val templateNames = templateNamesFromExpression(assignmentExpression.value)
-    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it) })
+    val settings = Settings.getInstance(assignmentExpression.project)
+    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it, settings) })
 }
 
 fun viewFilenameToActionName(

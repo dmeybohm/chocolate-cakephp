@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class ContainCompletionTest : Cake3BaseTestCase() {
 
@@ -75,7 +73,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test contain completion in custom finder method`() {
-        myFixture.configureByFilePathAndText("cake3/src/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake3/src/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -89,7 +87,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
                 return ${'$'}query->contain('<caret>');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertTrue(result.contains("Articles"))
@@ -106,10 +104,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
         val result = completionsInController("\$this->getTableLocator()->get('Reviews')->find()->contain('<caret>');", name = "Article")
         assertOffersOnlyReviewsAssociations(result)
 
-        val authors = myFixture.lookupElements!!.first { it.lookupString == "Authors" }
-        val presentation = LookupElementPresentation()
-        authors.renderElement(presentation)
-        assertEquals("UsersTable", presentation.typeText)
+        assertEquals("UsersTable", typeTextOf("Authors"))
     }
 
     fun `test contain on a controller table property offers its aliases`() {
@@ -207,7 +202,7 @@ class ContainCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test query typed only as Query keeps the all tables list`() {
-        myFixture.configureByFilePathAndText("cake3/src/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake3/src/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -221,9 +216,8 @@ class ContainCompletionTest : Cake3BaseTestCase() {
                 return ${'$'}query->matching('<caret>');
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        """.trimIndent()))
+        val result = completionsOrNull().orEmpty()
         assertTrue(result.contains("Users"))
         assertTrue(result.contains("Movies"))
     }

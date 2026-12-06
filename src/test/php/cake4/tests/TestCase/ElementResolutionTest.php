@@ -58,6 +58,12 @@ class ElementResolutionTest extends TestCase
         $this->assertResponseEquals('app:element/app_only');
     }
 
+    public function testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement(): void
+    {
+        $this->get('/widgets/barepluginelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
     public function testPluginTemplateRendersOtherPluginElement(): void
     {
         $this->get('/probe/things/crosselement');
@@ -99,5 +105,41 @@ class ElementResolutionTest extends TestCase
     {
         $this->get('/widgets/camelelement');
         $this->assertResponseEquals('app:element/camelElement');
+    }
+
+    public function testAppOverrideWinsOverPluginElement(): void
+    {
+        $this->get('/probe/things/overriddenelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testAppOverrideWinsForPrefixedElement(): void
+    {
+        $this->get('/widgets/prefixedoverrideelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testThemeElementShadowsAppElement(): void
+    {
+        $this->get('/widgets/themedelement');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testThemeFallsBackToAppElement(): void
+    {
+        $this->get('/widgets/themedappelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testPrefixOfUnloadedPluginIsPartOfElementName(): void
+    {
+        $this->get('/widgets/unloadedprefixelement');
+        $this->assertResponseEquals('app:element/Unloaded.box');
+    }
+
+    public function testVendorPrefixedElementFindsThePluginElement(): void
+    {
+        $this->get('/widgets/vendorprefixedelement');
+        $this->assertResponseEquals('vendored:element/vendored_only');
     }
 }

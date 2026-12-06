@@ -1,0 +1,57 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+class LocatorAwareTraitTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/Model/Table/ArticlesTable.php",
+            "cake6/src6/Model/Entity/Article.php",
+            "cake6/src6/Model/Entity/Movie.php"
+        )
+    }
+
+    fun `test get returns entity`() {
+        configure(writeFile("MovieController.php", """
+        <?php
+
+        namespace App\Controller;
+
+        use Cake\Controller\Controller;
+
+        class MovieController extends Controller
+        {
+            public function view(${'$'}id) {
+                ${'$'}movie = ${'$'}this->Movies->get(${'$'}id);
+                ${'$'}movie-><caret>
+            }
+        }
+        """.trimIndent()))
+
+        val result = completions()
+        assertNotEmpty(result)
+        assertTrue(result.contains("someMovieMethod"))
+    }
+
+    fun `test get returns entity from associated table`() {
+        configure(writeFile("MovieController.php", """
+        <?php
+
+        namespace App\Controller;
+
+        use Cake\Controller\Controller;
+
+        class MovieController extends Controller
+        {
+            public function view(${'$'}id) {
+                ${'$'}article = ${'$'}this->Movies->Articles->get(${'$'}id);
+                ${'$'}article-><caret>
+            }
+        }
+        """.trimIndent()))
+
+        val result = completions()
+        assertNotEmpty(result)
+        assertTrue(result.contains("someArticleMethod"))
+    }
+}

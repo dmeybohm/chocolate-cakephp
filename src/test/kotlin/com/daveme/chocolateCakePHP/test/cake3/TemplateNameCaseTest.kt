@@ -26,7 +26,7 @@ class TemplateNameCaseTest : Cake3BaseTestCase() {
 
     // The files Go to Declaration opens from the string literal [literal] in [file]
     private fun declarations(handler: GotoDeclarationHandler, file: PsiFile, literal: String): Set<String> {
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        configure(file)
         myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
         return gotoDeclarationHandlerTargets(handler).orEmpty()
             .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
@@ -117,7 +117,7 @@ class TemplateNameCaseTest : Cake3BaseTestCase() {
     }
 
     fun `test a camelCase cell render name links its underscored template`() {
-        myFixture.addFileToProject("cake3/src/View/Cell/LampCell.php", """
+        writeFile("cake3/src/View/Cell/LampCell.php", """
             <?php
             namespace App\View\Cell;
 

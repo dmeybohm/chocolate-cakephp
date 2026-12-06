@@ -9,6 +9,51 @@ use Cake\View\Cell;
  */
 class LampCell extends Cell
 {
+    public function chooses()
+    {
+        $this->viewBuilder()->setTemplate('chosen');
+    }
+
+    public function moved()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('moved_cell');
+    }
+
+    public function pathOnly()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function pathAfter()
+    {
+        $this->viewBuilder()->setTemplate('moved_cell');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function pathConditional()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->request->getQuery('pick')) {
+            $this->viewBuilder()->setTemplate('moved_cell');
+        }
+    }
+
+    public function themed()
+    {
+    }
+
+    public function redirect()
+    {
+    }
+
+    public function display()
+    {
+    }
+
+    public function showAll()
+    {
+    }
+
     public function own()
     {
     }
@@ -32,5 +77,15 @@ class LampCell extends Cell
     public function ownhelper()
     {
         $this->viewBuilder()->setHelpers(['OwnAliased' => ['className' => 'Marker']]);
+    }
+
+    public function named($id)
+    {
+        $this->set('id', $id);
+    }
+
+    public function variadic(...$args)
+    {
+        $this->set('args', $args);
     }
 }

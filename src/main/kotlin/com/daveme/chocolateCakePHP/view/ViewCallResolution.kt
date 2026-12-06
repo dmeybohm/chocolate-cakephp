@@ -1,0 +1,260 @@
+package com.daveme.chocolateCakePHP.view
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CellName
+import com.daveme.chocolateCakePHP.cake.TemplatesDir
+import com.daveme.chocolateCakePHP.cake.ViewPath
+import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
+import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
+import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
+import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.findRelativeFile
+import com.daveme.chocolateCakePHP.pathRelativeToProjectRoot
+import com.daveme.chocolateCakePHP.virtualFilesToPsiFiles
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiFile
+
+/**
+ * A place a view name is looked for: a path under a templates directory.
+ */
+data class ViewCandidate(val templatesDir: TemplatesDir, val viewPath: ViewPath) {
+
+    /**
+     * The file at this place, when it exists.
+     */
+    fun toVirtualFile(): VirtualFile? = viewPath.toVirtualFile(templatesDir)
+}
+
+/**
+ * Where a view name given in a view file is looked for, and the paths it can be created at, the
+ * default first.
+ */
+data class ViewCallResolution(
+    val candidates: List<ViewCandidate>,
+    val createPaths: List<ViewPath>,
+) {
+    /**
+     * The files the name reaches, in the order the framework looks for them.
+     */
+    fun files(project: Project): List<PsiFile> =
+        virtualFilesToPsiFiles(project, candidates.mapNotNull { it.toVirtualFile() }).toList()
+}
+
+/**
+ * Where [name], passed to the view method [method] (`element` or `render`) in [callingFile], is
+ * looked for, or null when the call names no file there.
+ *
+ * A name with no prefix naming a configured plugin is looked for in the plugins of the
+ * controllers rendering the calling file, then in the app and its themes. A prefixed name is
+ * looked for in its plugin and then the app. Each plugin's override directory in the app is looked in ahead of the plugin.
+ */
+fun viewCallResolution(
+    project: Project,
+    settings: Settings,
+    callingFile: VirtualFile,
+    method: String,
+    name: String,
+): ViewCallResolution? {
+    val calling = viewFileOf(project, settings, callingFile) ?: return null
+    val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
+    val projectDir = project.guessProjectDir() ?: return null
+    val structure = calling.structure
+    val (path, prefixPlugin) = structure.resolveName(name, settings)
+    if (path.isEmpty()) {
+        return null
+    }
+    val elementPrefix = "${templatesDir.elementDirName}/"
+    val relativePath = when {
+        method.equals("element", ignoreCase = true) -> elementPrefix + path
+        !method.equals("render", ignoreCase = true) -> return null
+        path.startsWith("/") -> path.substring(1)
+        // A relative name resolves in the rendering controller's directory, which an element or
+        // layout does not say:
+        calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey) -> return null
+        else -> calling.directory + inflectedTemplateName(path)
+    }
+    if (relativePath.isEmpty()) {
+        return null
+    }
+    val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
+    val paths = TemplateRootPaths(projectDir, filename)
+
+    val roots = TemplateRoots(settings, templatesDir)
+    val plugins = if (prefixPlugin != null)
+        listOf(prefixPlugin)
+    else
+        RenderingControllers.pluginsOf(project, calling).ifEmpty { setOf(calling.plugin) }.filterNotNull()
+    val candidates = plugins.flatMap { plugin ->
+        paths.candidates(roots.app, structure.overridePrefix(plugin)) + paths.candidates(roots.plugin(plugin))
+    } + paths.candidates(roots.app) + (if (prefixPlugin == null) paths.candidates(roots.themes) else emptyList())
+    // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
+    // with no directory can do:
+    val pluginRoots = plugins.mapNotNull { roots.plugin(it).firstOrNull() }
+    val createRoots = pluginRoots +
+        (if (prefixPlugin == null || pluginRoots.isEmpty()) roots.app.take(1) else emptyList())
+    return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * Where the template [templateKey] of the cell [cellName], called in [callingFile], is looked
+ * for, or null when the calling file is not a view file or the cell's plugin prefix names no
+ * plugin the project has. [templateKey] is a path under a templates directory, without the
+ * extension.
+ *
+ * The template of a cell with no plugin prefix is looked for in the app and its themes. A
+ * plugin cell's is looked for in the plugin's override directory in the app, then the plugin,
+ * then the app.
+ */
+fun cellCallResolution(
+    project: Project,
+    settings: Settings,
+    callingFile: VirtualFile,
+    cellName: CellName,
+    templateKey: String,
+): ViewCallResolution? {
+    val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
+    return cellCallResolution(project, settings, templatesDir, cellName, templateKey)
+}
+
+/**
+ * Where the template [templateKey] of the cell [cellName] is looked for, with templates
+ * directories of the same kind as [templatesDir], or null when the cell's plugin prefix names no
+ * plugin the project has.
+ */
+fun cellCallResolution(
+    project: Project,
+    settings: Settings,
+    templatesDir: TemplatesDir,
+    cellName: CellName,
+    templateKey: String,
+): ViewCallResolution? {
+    val projectDir = project.guessProjectDir() ?: return null
+    if (templateKey.isEmpty()) {
+        return null
+    }
+    val structure = TemplateDirStructure.of(templatesDir)
+    val roots = TemplateRoots(settings, templatesDir)
+    val plugin = cellName.plugin
+    if (plugin != null && !isKnownPlugin(settings, roots, structure.overridePrefix(plugin), plugin)) {
+        return null
+    }
+    val filename = addViewFilenameExtension(templatesDir, templateKey, settings, convertCase = false)
+    val paths = TemplateRootPaths(projectDir, filename)
+    if (plugin == null) {
+        return ViewCallResolution(
+            (paths.candidates(roots.app) + paths.candidates(roots.themes)).distinct(),
+            roots.app.take(1).map { paths.viewPath(it) },
+        )
+    }
+    val pluginRoots = roots.plugin(plugin)
+    val candidates = paths.candidates(roots.app, structure.overridePrefix(plugin)) +
+        paths.candidates(pluginRoots) + paths.candidates(roots.app)
+    val createRoots = pluginRoots.take(1) + roots.app.take(1)
+    return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * The view paths and candidates of one file name, under templates directories.
+ */
+private class TemplateRootPaths(private val projectDir: VirtualFile, private val filename: String) {
+
+    fun viewPath(root: TemplateRoot, prefix: String = ""): ViewPath {
+        val viewPath = ViewPath(
+            label = prefix + filename,
+            templatePath = root.path(projectDir),
+            prefix = prefix,
+            relativePath = filename,
+        )
+        return viewPath.copy(altLabel = viewPath.fullPath)
+    }
+
+    fun candidates(roots: List<TemplateRoot>, prefix: String = ""): List<ViewCandidate> =
+        roots.mapNotNull { root -> root.templatesDir()?.let { ViewCandidate(it, viewPath(root, prefix)) } }
+}
+
+// Configured, found where plugins conventionally are, or overridden in the app:
+private fun isKnownPlugin(settings: Settings, roots: TemplateRoots, overridePrefix: String, plugin: String): Boolean =
+    settings.findPluginConfigByName(plugin) != null ||
+        roots.plugin(plugin).isNotEmpty() ||
+        roots.app.any { root -> findRelativeFile(root.templatesDir()?.directory, overridePrefix.trimEnd('/')) != null }
+
+/**
+ * A templates directory, named by the directory it is in and its path under that directory,
+ * whether or not it exists yet.
+ */
+private data class TemplateRoot(val base: VirtualFile, val subPath: String, val kind: TemplatesDir) {
+
+    fun templatesDir(): TemplatesDir? {
+        val directory = if (subPath.isEmpty()) base else findRelativeFile(base, subPath) ?: return null
+        return when (kind) {
+            is CakeFourTemplatesDir -> CakeFourTemplatesDir(directory)
+            is CakeThreeTemplatesDir -> CakeThreeTemplatesDir(directory)
+            is CakeTwoTemplatesDir -> CakeTwoTemplatesDir(directory)
+        }
+    }
+
+    fun path(projectDir: VirtualFile): String {
+        val basePath = pathRelativeToProjectRoot(projectDir, base)
+        return listOf(basePath, subPath).filter { it.isNotEmpty() }.joinToString("/")
+    }
+}
+
+/**
+ * The templates directories of the app, its plugins and its themes, of the same kind as a given
+ * templates directory.
+ */
+private class TemplateRoots(
+    private val settings: Settings,
+    private val kind: TemplatesDir,
+) {
+    private val root = settings.rootDirectory
+
+    private fun root(base: VirtualFile?, subPath: String): TemplateRoot? =
+        base?.let { TemplateRoot(it, subPath, kind) }
+
+    val app: List<TemplateRoot> by lazy {
+        listOfNotNull(
+            when (kind) {
+                is CakeFourTemplatesDir -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
+                is CakeThreeTemplatesDir -> root(findRelativeFile(root, settings.appDirectory), "Template")
+                is CakeTwoTemplatesDir -> root(findRelativeFile(root, settings.cake2AppDirectory), "View")
+            }
+        )
+    }
+
+    val themes: List<TemplateRoot> by lazy {
+        val configured = settings.themeConfigs.mapNotNull { settings.configuredDirectory(it.pluginPath) }
+        when (kind) {
+            is CakeFourTemplatesDir -> configured.mapNotNull { root(it, "templates") }
+            is CakeThreeTemplatesDir -> configured.mapNotNull { root(it, "src/Template") }
+            is CakeTwoTemplatesDir -> {
+                val themed = app.firstOrNull()?.templatesDir()?.directory?.findChild("Themed")
+                    ?.children?.filter { it.isDirectory }.orEmpty()
+                (configured + themed).distinct().mapNotNull { root(it, "") }
+            }
+        }
+    }
+
+    fun plugin(plugin: String): List<TemplateRoot> {
+        val config = settings.findPluginConfigByName(plugin)
+        val configured = config?.let { settings.configuredDirectory(it.pluginPath) }
+        val directories = listOfNotNull(configured, findRelativeFile(root, "plugins/$plugin"))
+        return when (kind) {
+            is CakeFourTemplatesDir -> directories.mapNotNull { root(it, "templates") }
+            is CakeThreeTemplatesDir -> {
+                val srcPath = (config as? CakeThreePluginConfig)?.srcPath ?: "src"
+                directories.mapNotNull { root(it, "$srcPath/Template") }
+            }
+            is CakeTwoTemplatesDir -> cakeTwoUnits(settings)
+                .filter { it.plugin == plugin }
+                .mapNotNull { root(it.directory, "View") }
+        }.distinct()
+    }
+}

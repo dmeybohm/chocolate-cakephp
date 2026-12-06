@@ -76,11 +76,11 @@ data class RawViewVar(
             VarKind.PAIR -> resolvePairType(project, sourceFile)
             VarKind.ARRAY -> resolveArrayType(project, sourceFile)
             VarKind.COMPACT -> resolveCompactType(project, sourceFile)
-            VarKind.TUPLE -> resolveTupleType(project, sourceFile)
-            VarKind.VARIABLE_PAIR -> resolveVariablePairType(project, sourceFile)
-            VarKind.VARIABLE_ARRAY -> resolveVariableArrayType(project, sourceFile)
-            VarKind.VARIABLE_COMPACT -> resolveVariableCompactType(project, sourceFile)
-            VarKind.MIXED_TUPLE -> resolveMixedTupleType(project, sourceFile)
+            VarKind.TUPLE -> resolveTupleType()
+            VarKind.VARIABLE_PAIR -> resolveVariablePairType()
+            VarKind.VARIABLE_ARRAY -> resolveVariableArrayType()
+            VarKind.VARIABLE_COMPACT -> resolveVariableCompactType()
+            VarKind.MIXED_TUPLE -> resolveMixedTupleType()
         }
     }
     
@@ -102,27 +102,27 @@ data class RawViewVar(
         return resolveByHandle(project, sourceFile, VarKind.COMPACT)
     }
     
-    private fun resolveTupleType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveTupleType(): PhpType {
         // TODO: Use PSI to resolve tuple assignment types
         return createFallbackType()
     }
     
-    private fun resolveVariablePairType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveVariablePairType(): PhpType {
         // TODO: Use PSI to resolve indirect variable assignment
         return createFallbackType()
     }
     
-    private fun resolveVariableArrayType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveVariableArrayType(): PhpType {
         // TODO: Use PSI to resolve indirect array assignment
         return createFallbackType()
     }
     
-    private fun resolveVariableCompactType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveVariableCompactType(): PhpType {
         // TODO: Use PSI to resolve indirect compact assignment
         return createFallbackType()
     }
     
-    private fun resolveMixedTupleType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveMixedTupleType(): PhpType {
         // TODO: Use PSI to resolve mixed tuple assignment like $this->set($keysVar, $valsVar)
         // This requires finding assignments to both variables and pairing them up
         return createFallbackType()
@@ -144,7 +144,7 @@ data class RawViewVar(
                 createFallbackType()
             }
             SourceKind.LITERAL -> {
-                resolveLiteralType(project, sourceFile)
+                resolveLiteralType(sourceFile)
             }
             SourceKind.EXPRESSION -> {
                 // Dispatch based on VarKind to handle different expression contexts
@@ -239,7 +239,7 @@ data class RawViewVar(
         )
     }
 
-    private fun resolveLiteralType(project: Project, sourceFile: PsiFile?): PhpType {
+    private fun resolveLiteralType(sourceFile: PsiFile?): PhpType {
         if (sourceFile == null) {
             return createFallbackType()
         }

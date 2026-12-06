@@ -6,9 +6,11 @@ import com.daveme.chocolateCakePHP.showPsiFilePopup
 import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.hints.presentation.MouseButton
 import com.intellij.codeInsight.hints.presentation.mouseButton
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.psi.PsiElement
@@ -21,6 +23,8 @@ class NavigateToViewPopupHandler(
     val allViewPaths: AllViewPaths,
     val targets: List<PsiFile>,
     val useAltLabel: Boolean = false,
+    val createActions: List<AnAction> = emptyList(),
+    val onViewFileCreated: ViewFileCreatedHandler? = null,
 ) : GutterIconNavigationHandler<PsiElement> {
 
     override fun navigate(e: MouseEvent, elt: PsiElement?) {
@@ -38,7 +42,7 @@ class NavigateToViewPopupHandler(
                 val popup = JBPopupFactory.getInstance()
                     .createActionGroupPopup(
                         "Create View File",
-                        createViewActionPopupFromAllViewPaths(allViewPaths, useAltLabel),
+                        createActionGroup(),
                         context,
                         JBPopupFactory.ActionSelectionAid.NUMBERING,
                         true,
@@ -47,6 +51,18 @@ class NavigateToViewPopupHandler(
             } else if (hasTargets) {
                 navigateToDestination(project, validTargets, point)
             }
+        }
+    }
+
+    private fun createActionGroup(): DefaultActionGroup {
+        val viewActions = createViewActionPopupFromAllViewPaths(allViewPaths, useAltLabel, onViewFileCreated)
+        if (createActions.isEmpty()) {
+            return viewActions
+        }
+        return DefaultActionGroup().apply {
+            addAll(createActions)
+            addSeparator()
+            addAll(viewActions)
         }
     }
 
@@ -62,7 +78,7 @@ class NavigateToViewPopupHandler(
         when (files.size) {
             1 -> {
                 val first = files.first().virtualFile
-                FileEditorManager.getInstance(project).openFile(first, true)
+                OpenFileDescriptor(project, first).navigate(true)
             }
             else -> {
                 showPsiFilePopup(files, project, point)

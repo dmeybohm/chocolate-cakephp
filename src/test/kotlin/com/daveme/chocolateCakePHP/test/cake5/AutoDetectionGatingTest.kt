@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.project.guessProjectDir
 
@@ -32,7 +31,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
     }
 
     private fun configureController() {
-        myFixture.configureByFilePathAndText("cake5_nested/app/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5_nested/app/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -41,11 +40,11 @@ class AutoDetectionGatingTest : BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test table completion is enabled by composer json`() {
-        val composerJson = myFixture.addFileToProject("composer.json", """
+        val composerJson = writeFile("composer.json", """
             {
                 "require": {
                     "cakephp/cakephp": "^5.0"
@@ -71,10 +70,8 @@ class AutoDetectionGatingTest : BaseTestCase() {
         assertTrue("CakePHP should be detected from composer.json", settings.cake3Enabled)
         assertEquals("app/src5", settings.appDirectory)
 
-        myFixture.completeBasic()
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain Movies table", strings!!.contains("Movies"))
+        val strings = completions()
+        assertTrue("Should contain Movies table", strings.contains("Movies"))
     }
 
     fun `test table completion is disabled without composer json`() {
@@ -83,13 +80,11 @@ class AutoDetectionGatingTest : BaseTestCase() {
         val settings = Settings.getInstance(myFixture.project)
         assertFalse("CakePHP should not be detected without composer.json", settings.cake3Enabled)
 
-        myFixture.completeBasic()
         // A null list means a single completion was auto-inserted without a
         // popup, which would hide a wrongly offered Movies table, so require
         // the popup. PHP's own member completions keep it non-empty.
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertFalse("Should not contain Movies table", strings!!.contains("Movies"))
+        val strings = completions()
+        assertFalse("Should not contain Movies table", strings.contains("Movies"))
     }
 
     fun `test fixture composer json without psr-4 falls back to default app directory`() {
@@ -114,8 +109,8 @@ class AutoDetectionGatingTest : BaseTestCase() {
     """.trimIndent()
 
     fun `test changing the composer json path changes the detected version`() {
-        myFixture.addFileToProject("cake4app/composer.json", composerJsonRequiring("^4.0"))
-        myFixture.addFileToProject("cake2app/composer.json", composerJsonRequiring("2.10.*"))
+        writeFile("cake4app/composer.json", composerJsonRequiring("^4.0"))
+        writeFile("cake2app/composer.json", composerJsonRequiring("2.10.*"))
         val settings = Settings.getInstance(myFixture.project)
 
         setComposerJsonPath("cake4app/composer.json")
@@ -134,7 +129,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
         assertFalse(settings.cake3Detected)
         assertEquals(projectDir, settings.rootDirectory)
 
-        val composerJson = myFixture.addFileToProject("cake5/composer.json", composerJsonRequiring("^5.0")).virtualFile
+        val composerJson = writeFile("cake5/composer.json", composerJsonRequiring("^5.0")).virtualFile
         assertTrue(settings.cake3Detected)
         assertEquals(composerJson.parent, settings.rootDirectory)
 

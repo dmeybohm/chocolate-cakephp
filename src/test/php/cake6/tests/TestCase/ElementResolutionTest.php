@@ -1,0 +1,145 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase;
+
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+use Cake\View\Exception\MissingElementException;
+
+/**
+ * Element resolution, which element navigation and related usages depend on.
+ */
+class ElementResolutionTest extends TestCase
+{
+    use IntegrationTestTrait;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->disableErrorHandlerMiddleware();
+    }
+
+    public function testPluginTemplatePrefersPluginElement(): void
+    {
+        $this->get('/probe/things/sharedelement');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testPluginTemplateFallsBackToAppElement(): void
+    {
+        $this->get('/probe/things/appelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testAppTemplateDoesNotReachPluginElementUnprefixed(): void
+    {
+        $this->expectException(MissingElementException::class);
+        $this->expectExceptionMessage('plugin_only');
+        $this->get('/widgets/pluginelement');
+    }
+
+    public function testWronglyCasedElementDirectoryIsNotFound(): void
+    {
+        $this->expectException(MissingElementException::class);
+        $this->expectExceptionMessage('wrong_case');
+        $this->get('/widgets/wrongcaseelement');
+    }
+
+    public function testAppTemplateRendersPrefixedPluginElement(): void
+    {
+        $this->get('/widgets/prefixedelement');
+        $this->assertResponseEquals('plugin:element/plugin_only');
+    }
+
+    public function testPrefixedElementFallsBackToAppElement(): void
+    {
+        $this->get('/widgets/prefixedappelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement(): void
+    {
+        $this->get('/widgets/barepluginelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testPluginTemplateRendersOtherPluginElement(): void
+    {
+        $this->get('/probe/things/crosselement');
+        $this->assertResponseEquals('other:element/other_only');
+    }
+
+    public function testOtherPluginElementFallsBackToAppElement(): void
+    {
+        $this->get('/probe/things/crosselementfallback');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testOtherPluginElementDoesNotFallBackToCallingPlugin(): void
+    {
+        $this->expectException(MissingElementException::class);
+        $this->expectExceptionMessage('plugin_only');
+        $this->get('/probe/things/crosselementnotcaller');
+    }
+
+    public function testElementInFallbackTemplateResolvesInControllerPlugin(): void
+    {
+        $this->get('/probe/things/fallbackinner');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testElementInPrefixedTemplateResolvesInControllerPlugin(): void
+    {
+        $this->get('/widgets/prefixedinner');
+        $this->assertResponseEquals('app:element/shared');
+    }
+
+    public function testElementInOtherPluginTemplateResolvesInControllerPlugin(): void
+    {
+        $this->get('/probe/things/crossinner');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testCamelCaseElementNameIsNotUnderscored(): void
+    {
+        $this->get('/widgets/camelelement');
+        $this->assertResponseEquals('app:element/camelElement');
+    }
+
+    public function testAppOverrideWinsOverPluginElement(): void
+    {
+        $this->get('/probe/things/overriddenelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testAppOverrideWinsForPrefixedElement(): void
+    {
+        $this->get('/widgets/prefixedoverrideelement');
+        $this->assertResponseEquals('override:element/overridden_element');
+    }
+
+    public function testThemeElementShadowsAppElement(): void
+    {
+        $this->get('/widgets/themedelement');
+        $this->assertResponseEquals('plugin:element/shared');
+    }
+
+    public function testThemeFallsBackToAppElement(): void
+    {
+        $this->get('/widgets/themedappelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testPrefixOfUnloadedPluginIsPartOfElementName(): void
+    {
+        $this->get('/widgets/unloadedprefixelement');
+        $this->assertResponseEquals('app:element/Unloaded.box');
+    }
+
+    public function testVendorPrefixedElementFindsThePluginElement(): void
+    {
+        $this->get('/widgets/vendorprefixedelement');
+        $this->assertResponseEquals('vendored:element/vendored_only');
+    }
+}

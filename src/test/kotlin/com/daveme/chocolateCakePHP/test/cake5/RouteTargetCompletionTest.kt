@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class RouteTargetCompletionTest : Cake5BaseTestCase() {
 
@@ -16,24 +15,14 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
         )
     }
 
-    private fun routes(body: String): String = """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent()
-
     private fun completeRoutes(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake5/config/routes.php", routes(body))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(routes(body))
+        return completionsOrNull()
     }
 
     private fun completeTemplate(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", "<?php\n$body")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(writeFile("cake5/templates/Movie/artist.php", "<?php\n$body"))
+        return completionsOrNull()
     }
 
     fun `test controller key outside any scope offers the app's unprefixed controllers`() {
@@ -106,7 +95,7 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test action key with no controller key in a controller offers its own actions`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
         use Cake\Controller\Controller;
@@ -119,11 +108,9 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
                 return ${'$'}this->redirect(['action' => '<caret>']);
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "artist", "meta", "go")
+        """.trimIndent()))
+        val result = completions()
+        assertContainsElements(result, "artist", "meta", "go")
         assertDoesntContain(result, "redirect")
     }
 

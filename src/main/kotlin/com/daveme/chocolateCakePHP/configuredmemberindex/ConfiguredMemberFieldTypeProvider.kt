@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.controllerConventionType
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldTypes
 import com.daveme.chocolateCakePHP.isAnyControllerClass
+import com.daveme.chocolateCakePHP.keyChar
 import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.view.ViewHelperReceivers
@@ -24,7 +25,7 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeSignatureKey
  */
 class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
 
-    override fun getKey(): Char = PhpTypeSignatureKey.FIELD.key
+    override fun getKey(): Char = PhpTypeSignatureKey.FIELD.keyChar
 
     // Only completes the native field signatures PhpStorm already gives field references.
     override fun getType(psiElement: PsiElement): PhpType? = null
@@ -144,14 +145,14 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
     companion object {
 
         private val CLASS_RECEIVER_KEYS = setOf(
-            PhpTypeSignatureKey.CLASS.key,
-            PhpTypeSignatureKey.POLYMORPHIC_CLASS.key,
+            PhpTypeSignatureKey.CLASS.keyChar,
+            PhpTypeSignatureKey.POLYMORPHIC_CLASS.keyChar,
         )
 
         private const val MAX_CHAIN_LENGTH = 10
 
         // An empty type would leave the field to native resolution, so this completes to nothing instead:
-        private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.key}"
+        private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.keyChar}"
 
         /**
          * The receiver signature and field name of a native field signature, such as
@@ -181,7 +182,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         }
 
         private fun isChainWithinBounds(expression: String): Boolean {
-            val prefix = "#${PhpTypeSignatureKey.FIELD.key}"
+            val prefix = "#${PhpTypeSignatureKey.FIELD.keyChar}"
             var depth = 0
             while (expression.startsWith(prefix, depth * prefix.length)) {
                 depth++

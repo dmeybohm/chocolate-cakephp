@@ -1,0 +1,71 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
+
+class CellViewVariableTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/Controller/MovieController.php",
+            "cake6/src6/View/AppView.php",
+            "cake6/src6/View/Cell/InventoryCell.php",
+            "cake6/src6/View/Cell/Admin/ReportCell.php",
+        )
+    }
+
+    fun `test cell action variable completes with its type in the cell template`() {
+        configure(template("cell/Inventory/display", """
+        ${'$'}local = 1;
+        echo ${'$'}<caret>
+        """.trimIndent()))
+        val result = completions()
+        assertContainsElements(result, "\$items")
+        assertDoesntContain(result, "\$limit", "\$total")
+
+        assertEquals("string[]", typeTextOf("\$items"))
+    }
+
+    fun `test variables of another action stay in that action's template`() {
+        configure(template("cell/Inventory/compact", """
+        ${'$'}local = 1;
+        echo ${'$'}<caret>
+        """.trimIndent()))
+        val result = completions()
+        assertContainsElements(result, "\$limit")
+        assertDoesntContain(result, "\$items")
+    }
+
+    fun `test sub-namespace cell variables reach its template`() {
+        configure(template("cell/Admin/Report/display", """
+        ${'$'}local = 1;
+        echo ${'$'}<caret>
+        """.trimIndent()))
+        val result = completions()
+        assertContainsElements(result, "\$total")
+    }
+
+    fun `test undefined variable inspection accepts cell variables`() {
+        myFixture.enableInspections(PhpUndefinedVariableInspection::class.java)
+        configure(template("cell/Inventory/display", """
+        echo count(${'$'}items);
+        echo <error descr="Undefined variable '${'$'}limit'">${'$'}limit</error>;
+        """.trimIndent()))
+        myFixture.checkHighlighting(true, false, false)
+    }
+
+    fun `test variables of a template calling the cell do not reach the cell template`() {
+        configure(template("Movie/artist", """
+        ${'$'}this->set('fromCaller', 1);
+        echo ${'$'}this->cell('Inventory');
+        """.trimIndent()))
+        configure(template("cell/Inventory/display", """
+        ${'$'}local = 1;
+        echo ${'$'}<caret>
+        """.trimIndent()))
+        val result = completions()
+        assertContainsElements(result, "\$items")
+        assertDoesntContain(result, "\$fromCaller", "\$metadata")
+    }
+
+}

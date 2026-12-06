@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class CellFetchTableTest : Cake5BaseTestCase() {
 
@@ -16,7 +15,7 @@ class CellFetchTableTest : Cake5BaseTestCase() {
     }
 
     private fun cellWithBody(body: String) {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -28,7 +27,7 @@ class CellFetchTableTest : Cake5BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test fetchTable in a cell returns the table class`() {

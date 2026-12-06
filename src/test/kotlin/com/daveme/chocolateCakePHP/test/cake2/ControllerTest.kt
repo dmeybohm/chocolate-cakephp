@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ControllerTest : Cake2BaseTestCase() {
 
@@ -19,7 +18,7 @@ class ControllerTest : Cake2BaseTestCase() {
     }
 
     fun `test completing a cake2 model inside a controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -29,17 +28,16 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
-        myFixture.completeBasic()
 
-        val strings = myFixture.lookupElementStrings
-        assertTrue(strings!!.contains("Movie"))
+        val strings = completions()
+        assertTrue(strings.contains("Movie"))
     }
 
     fun `test completing cake2 model methods inside a controller`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -49,16 +47,15 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
-        myFixture.completeBasic()
 
-        val strings = myFixture.lookupElementStrings
-        assertTrue(strings!!.contains("find"))
+        val strings = completions()
+        assertTrue(strings.contains("find"))
     }
 
     fun `test nested model completion type provider in cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -69,15 +66,14 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie->Director-><caret>
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("releaseFilm"))
+        val result = completions()
+        assertTrue(result.contains("releaseFilm"))
     }
 
     fun `test nested model completion contributor in cake2`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
 
@@ -88,15 +84,14 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->Movie-><caret>
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("Director"))
+        val result = completions()
+        assertTrue(result.contains("Director"))
     }
 
     fun `test nested model completion contributor in cake2 only if parent is a model`() {
-        myFixture.configureByFilePathAndText("cake2/app/Controller/MovieController.php", """
+        configure(writeFile("cake2/app/Controller/MovieController.php", """
         <?php
         App::uses('Controller', 'Controller');
         
@@ -109,11 +104,10 @@ class ControllerTest : Cake2BaseTestCase() {
                 ${'$'}this->MovieMetadata-><caret>
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.isEmpty())
+        val result = completions()
+        assertFalse(result.isEmpty())
         assertFalse(result.contains("Director"))
         assertFalse(result.contains("MovieMetadata"))
     }

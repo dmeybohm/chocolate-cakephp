@@ -22,8 +22,7 @@ class ViewVariablePerformanceTest : Cake5BaseTestCase() {
     fun `test static pattern suppression works`() {
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
 
-        myFixture.addFileToProject("cake5/templates/Movie/artist.php", """
-        <?php
+        template("Movie/artist", """
         echo ${'$'}metadata;
         """.trimIndent())
 
@@ -42,8 +41,7 @@ class ViewVariablePerformanceTest : Cake5BaseTestCase() {
     fun `test dynamic pattern suppression works`() {
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
 
-        myFixture.addFileToProject("cake5/templates/Movie/variable_array_test.php", """
-        <?php
+        template("Movie/variable_array_test", """
         echo ${'$'}movie;
         """.trimIndent())
 

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
@@ -7,6 +8,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
             "cake5/src5/Controller/MovieController.php",
@@ -273,4 +275,77 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         // PhpStorm's own navigation to the variable's assignment must win
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
+
+    fun `test render in a template goes to the template in its directory`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test render with a leading slash in an element goes to the template from the root`() {
+        template("Admin/edit")
+        configure(template("element/box", "echo \$this->render('<caret>/Admin/edit');"))
+        assertEquals(listOf("templates/Admin/edit.php"), targetPaths())
+    }
+
+    fun `test unslashed render in an element goes nowhere`() {
+        configure(template("element/box", "echo \$this->render('<caret>artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
+    fun `test render on a ternary branch in a template goes to that branch`() {
+        configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
+        template("Movie/artist", directory = "cake5/plugins/Blog/templates")
+        configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
+        assertEquals(
+            listOf("plugins/Blog/templates/Movie/artist.php", "templates/Movie/artist.php"),
+            targetPaths()
+        )
+    }
+
+    fun `test render with an unknown plugin prefix in a template goes to the app's template named in full`() {
+        template("Movie/artist", directory = "cake5/plugins/UnknownPlugin/templates")
+        template("Movie/unknown_plugin.artist")
+        configure(template("Movie/index", "echo \$this->render('<caret>UnknownPlugin.artist');"))
+        assertEquals(listOf("templates/Movie/unknown_plugin.artist.php"), targetPaths())
+    }
+
+    fun `test render in a controller with an unknown plugin prefix goes to the template named in full`() {
+        template("Movie/unknown_plugin.film_director")
+        configure(controller(action = "artist", body = "\$this->render('<caret>UnknownPlugin.filmDirector');"))
+        assertEquals(listOf("templates/Movie/unknown_plugin.film_director.php"), targetPaths())
+    }
+
+    fun `test setTemplate with an unknown plugin prefix is under the template path`() {
+        template("Movie/Nested/unknown_plugin.custom")
+        configure(controller(action = "artist", body = """
+            ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
+            ${'$'}this->viewBuilder()->setTemplate('<caret>UnknownPlugin.custom');
+        """.trimIndent()))
+        assertEquals(listOf("templates/Movie/Nested/unknown_plugin.custom.php"), targetPaths())
+    }
+
+    fun `test render in a controller with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        template("Movie/film_director", directory = "cake5/plugins/lower/templates")
+        template("Movie/lower.film_director")
+        configure(controller(action = "artist", body = "\$this->render('<caret>Lower.filmDirector');"))
+        assertEquals(listOf("templates/Movie/lower.film_director.php"), targetPaths())
+    }
+
+    fun `test setTemplate with a wrong-case prefix that inflects to a plugin's name is under the template path`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        template("Movie/Nested/lower.custom")
+        configure(controller(action = "artist", body = """
+            ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
+            ${'$'}this->viewBuilder()->setTemplate('<caret>Lower.custom');
+        """.trimIndent()))
+        assertEquals(listOf("templates/Movie/Nested/lower.custom.php"), targetPaths())
+    }
+
+    private fun targetPaths(): List<String> =
+        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 }

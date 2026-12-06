@@ -41,6 +41,7 @@
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.CustomFinderCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.ContainCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.CellCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.CellDataKeyCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetKeyCompletionContributor" />
@@ -59,6 +60,7 @@
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler" />
 
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
+        <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider" />
@@ -67,9 +69,26 @@
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.assetusageindex.AssetUsageIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberIndex" />
+        <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
 
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.UndefinedViewVariableInspectionSuppressor" />
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldInspectionSuppressor" />
+
+        <localInspection language="PHP"
+                         shortName="CakePHPMissingCell"
+                         displayName="Missing CakePHP cell class"
+                         groupName="CakePHP"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.daveme.chocolateCakePHP.view.MissingCellInspection" />
+
+        <localInspection language="PHP"
+                         shortName="CakePHPMissingCellAction"
+                         displayName="Missing CakePHP cell action"
+                         groupName="CakePHP"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.daveme.chocolateCakePHP.view.MissingCellActionInspection" />
 
     </extensions>
 

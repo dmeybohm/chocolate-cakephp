@@ -1,9 +1,8 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.PluginConfig
+import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeOrPluginConfig
-import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil
@@ -74,20 +73,6 @@ fun assetFileNameCandidates(kind: AssetKind, name: String): Set<String> {
     return result
 }
 
-/**
- * The loaded plugin a dotted prefix names, by its plugin name or, for a vendor-namespaced
- * plugin, by its namespace written with slashes.
- */
-private fun findAssetPlugin(prefix: String, settings: Settings): PluginConfig? {
-    settings.findPluginConfigByName(prefix)?.let { return it }
-    if (!prefix.contains('/')) {
-        return null
-    }
-    return settings.cakeThreePluginConfigs.firstOrNull { config ->
-        config.namespace.trim('\\').replace('\\', '/') == prefix
-    }
-}
-
 private fun configuredWebroot(settings: Settings, config: ThemeOrPluginConfig): VirtualFile? {
     val directory = settings.configuredDirectory(config.pluginPath) ?: return null
     return findRelativeFile(directory, config.assetPath)?.takeIf { it.isDirectory }
@@ -152,15 +137,9 @@ fun resolveAssetFiles(
     }
     templatesDirectoryOfViewFile(project, settings, viewFile) ?: return emptyList()
 
-    var path = name
-    var plugin: PluginConfig? = null
-    val dotIndex = name.indexOf('.')
-    if (dotIndex > 0) {
-        plugin = findAssetPlugin(name.substring(0, dotIndex), settings)
-        if (plugin != null) {
-            path = name.substring(dotIndex + 1)
-        }
-    }
+    val prefix = settings.pluginPrefixOf(name)
+    val path = prefix?.rest ?: name
+    val plugin = prefix?.config
 
     val pathWithExtension = assetPathWithExtension(kind, path)
     val relativePath = if (pathWithExtension.startsWith("/"))

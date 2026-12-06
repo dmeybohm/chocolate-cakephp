@@ -134,7 +134,7 @@ object ConfiguredMemberService {
         }.toMap()
         // A receiver without initialize loads of a kind still has that kind's members by convention:
         val initializeKinds = resolutions.map { it.initializeKinds }
-            .reduceOrNull { kinds, other -> kinds intersect other }
+            .reduceOrNull { common, other -> common intersect other }
             .orEmpty()
         return LoadedMembers(members, initializeKinds)
     }

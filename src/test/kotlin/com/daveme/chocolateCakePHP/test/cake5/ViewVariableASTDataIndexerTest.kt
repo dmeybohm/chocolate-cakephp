@@ -41,7 +41,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        myFixture.configureByText("MoviesController.php", controllerCode)
+        configure(writeFile("MoviesController.php", controllerCode))
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
@@ -89,7 +89,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        myFixture.configureByText("TestController.php", controllerCode)
+        configure(writeFile("TestController.php", controllerCode))
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
@@ -127,7 +127,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake5/src5/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake5/src5/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -176,7 +176,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake5/src5/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake5/src5/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -210,7 +210,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake5/src5/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake5/src5/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -240,7 +240,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
     private fun indexOfViewFile(path: String, code: String): Map<String, Map<String, RawViewVar>> {
         // The element directory must exist for the element path prefix to resolve
         myFixture.copyFileToProject("cake5/templates/element/breadcrumb.php")
-        val viewFile = myFixture.addFileToProject(path, code)
+        val viewFile = writeFile(path, code)
         val fileContent = FileContentImpl.createByFile(viewFile.virtualFile, project)
         return ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }

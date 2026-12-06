@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
 
@@ -16,12 +15,14 @@ class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
     }
 
     private fun completeIn(path: String, body: String): List<String>? {
-        myFixture.configureByFilePathAndText(path, "<?php\n$body")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(writeFile(path, "<?php\n$body"))
+        return completionsOrNull()
     }
 
-    private fun completeRoutes(body: String): List<String>? = completeIn("cake2/app/Config/routes.php", body)
+    private fun completeRoutes(body: String): List<String>? {
+        configure(routes(body))
+        return completionsOrNull()
+    }
 
     private fun completeView(body: String): List<String>? = completeIn("cake2/app/View/Articles/index.ctp", body)
 

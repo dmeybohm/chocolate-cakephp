@@ -25,7 +25,7 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
     }
 
     private fun postsController(pluginDir: String) {
-        myFixture.addFileToProject("$pluginDir/Controller/PostsController.php", """
+        writeFile("$pluginDir/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function viewAll() { ${'$'}this->layout = 'admin'; }
@@ -35,8 +35,8 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
     fun `test go to related from a configured plugin's template and layout lists the action`() {
         postsController("cake2/plugins/Blog")
-        val layout = myFixture.addFileToProject("cake2/plugins/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
-        val template = myFixture.addFileToProject("cake2/plugins/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
+        val layout = writeFile("cake2/plugins/Blog/View/Layouts/admin.ctp", "<?php echo 1;")
+        val template = writeFile("cake2/plugins/Blog/View/Posts/view_all.ctp", "<?php echo 1;")
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(template))
@@ -44,8 +44,8 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
     fun `test configured plugin at an explicit path is navigable and named`() {
         postsController("cake2/lib/Shop")
-        val layout = myFixture.addFileToProject("cake2/lib/Shop/View/Layouts/admin.ctp", "<?php echo 1;")
-        val template = myFixture.addFileToProject("cake2/lib/Shop/View/Posts/view_all.ctp", "<?php echo 1;")
+        val layout = writeFile("cake2/lib/Shop/View/Layouts/admin.ctp", "<?php echo 1;")
+        val template = writeFile("cake2/lib/Shop/View/Posts/view_all.ctp", "<?php echo 1;")
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(template))
@@ -54,7 +54,7 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
     }
 
     fun `test element call in a configured plugin's view is indexed`() {
-        val caller = myFixture.addFileToProject("cake2/plugins/Blog/View/Posts/caller.ctp", """
+        val caller = writeFile("cake2/plugins/Blog/View/Posts/caller.ctp", """
             <?php
             echo ${'$'}this->element('nav', ['x' => ${'$'}y]);
         """.trimIndent()).virtualFile
@@ -65,7 +65,7 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
     }
 
     fun `test view of an unconfigured root plugin has no templates directory`() {
-        val template = myFixture.addFileToProject("cake2/plugins/Forum/View/Posts/index.ctp", "<?php echo 1;")
+        val template = writeFile("cake2/plugins/Forum/View/Posts/index.ctp", "<?php echo 1;")
         assertNull(templatesDirectoryOfViewFile(project, Settings.getInstance(project), template.virtualFile))
     }
 }

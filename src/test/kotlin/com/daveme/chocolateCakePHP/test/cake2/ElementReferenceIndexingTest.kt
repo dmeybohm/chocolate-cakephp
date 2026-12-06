@@ -11,8 +11,7 @@ class ElementReferenceIndexingTest : Cake2BaseTestCase() {
     }
 
     fun `test element calls are indexed without an element directory`() {
-        val caller = myFixture.addFileToProject("cake2/app/View/Movie/caller.ctp", """
-            <?php
+        val caller = template("Movie/caller", """
             echo ${'$'}this->element('nav', ['x' => ${'$'}y]);
         """.trimIndent()).virtualFile
         assertNull(caller.parent.parent.findChild("Elements"))

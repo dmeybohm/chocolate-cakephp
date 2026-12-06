@@ -4,9 +4,9 @@
 # inside containers.
 #
 # Usage:
-#   ./run-cakephp-assumption-tests.sh build [2 3 4 5]
-#   ./run-cakephp-assumption-tests.sh install [2 3 4 5]
-#   ./run-cakephp-assumption-tests.sh test [2 3 4 5] [-- phpunit args]
+#   ./run-cakephp-assumption-tests.sh build [2 3 4 5 6]
+#   ./run-cakephp-assumption-tests.sh install [2 3 4 5 6]
+#   ./run-cakephp-assumption-tests.sh test [2 3 4 5 6] [-- phpunit args]
 #   ./run-cakephp-assumption-tests.sh check-pins
 #
 # Environment variables:
@@ -19,7 +19,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SUITE_DIR="$PROJECT_ROOT/src/test/php"
 IMAGE_PREFIX="chocolate-cake-assumptions"
-ALL_VERSIONS=(2 3 4 5)
+ALL_VERSIONS=(2 3 4 5 6)
 
 usage() {
     sed -n '3,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
@@ -30,6 +30,7 @@ image_name_for() {
     case "$1" in
         2|3) echo "php74" ;;
         4|5) echo "php83" ;;
+        6) echo "php85" ;;
     esac
 }
 
@@ -93,7 +94,7 @@ parse_versions() {
     local arg
     for arg in "$@"; do
         case "$arg" in
-            2|3|4|5) VERSIONS+=("$arg") ;;
+            2|3|4|5|6) VERSIONS+=("$arg") ;;
             *) echo "Unknown CakePHP version: $arg" >&2; usage ;;
         esac
     done
@@ -160,12 +161,19 @@ cmd_test() {
     echo "Assumption tests passed on CakePHP: ${VERSIONS[*]}"
 }
 
+# A release pinned by commit is compared by its commit, any other by its version.
 cmd_check_pins() {
-    local version composer_pin gradle_pin status=0
+    local version composer_pin gradle_entry gradle_pin status=0
     for version in "${ALL_VERSIONS[@]}"; do
         composer_pin="$(sed -n 's/.*"cakephp\/cakephp": *"\([^"]*\)".*/\1/p' "$SUITE_DIR/cake$version/composer.json")"
-        gradle_pin="$(grep -A1 -E "^\s*$version to CakeRelease\(" "$PROJECT_ROOT/build.gradle.kts" \
-            | grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' | head -n1 | tr -d '"')"
+        composer_pin="${composer_pin##*#}"
+        gradle_entry="$(awk -v start="^[[:space:]]*$version to CakeRelease[(]" \
+            '$0 ~ start { found = 1 } found { print } found && /\),[[:space:]]*$/ { exit }' \
+            "$PROJECT_ROOT/build.gradle.kts")"
+        gradle_pin="$(sed -n 's/.*commit = "\([0-9a-f]*\)".*/\1/p' <<< "$gradle_entry")"
+        if [ -z "$gradle_pin" ]; then
+            gradle_pin="$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' <<< "$gradle_entry" | head -n1 | tr -d '"')"
+        fi
         if [ -z "$composer_pin" ] || [ "$composer_pin" != "$gradle_pin" ]; then
             echo "CakePHP $version: composer.json has '$composer_pin', build.gradle.kts has '$gradle_pin'" >&2
             status=1

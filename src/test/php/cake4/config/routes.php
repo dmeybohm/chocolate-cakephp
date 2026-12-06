@@ -85,6 +85,9 @@ return static function (RouteBuilder $routes): void {
         $builder->fallbacks();
     });
     $routes->scope('/', static function (RouteBuilder $builder): void {
+        // For ControllerActionTest: a plain route, since a dashed route would camelize the action
+        $builder->connect('/actions-hidden', ['controller' => 'Actions', 'action' => '_hidden'], ['routeClass' => Route::class]);
+        $builder->connect('/actions-widened', ['controller' => 'Actions', 'action' => 'chooseViewClass'], ['routeClass' => Route::class]);
         $builder->fallbacks();
     });
 };

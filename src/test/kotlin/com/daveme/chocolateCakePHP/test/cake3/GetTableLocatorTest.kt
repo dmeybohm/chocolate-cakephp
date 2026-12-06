@@ -18,7 +18,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test TableLocator get returns methods from the users custom namespace`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -37,7 +37,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
                 ${'$'}locator->getTableLocator()->get('Articles')-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -45,7 +45,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test TableLocator get returns methods from the users custom namespace when stored in a variable`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -65,7 +65,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
                 ${'$'}locator->get('Articles')-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -73,22 +73,13 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test TableRegistry from getTableLocator method can be autocompleted with quotes and saved in a variable`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """
                 ${'$'}locator = ${'$'}this->getTableLocator();
                 ${'$'}result = ${'$'}locator->get('<caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -96,22 +87,13 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test types from TableRegistry from getTableLocator method can be determined when saved in a variable`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """
                 ${'$'}locator = ${'$'}this->getTableLocator();
                 ${'$'}result = ${'$'}locator->get('Articles')-><caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -119,21 +101,10 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test TableRegistry from getTableLocator method can be autocompleted with quotes inline`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}locator = ${'$'}this->getTableLocator()->get('<caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """${'$'}locator = ${'$'}this->getTableLocator()->get('<caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -141,21 +112,10 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test types from getTableLocator method can be autocompleted when inline`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}locator = ${'$'}this->getTableLocator()->get('Articles')-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """${'$'}locator = ${'$'}this->getTableLocator()->get('Articles')-><caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -163,7 +123,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through getTableLocator`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -177,7 +137,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -185,7 +145,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through getTableLocator with intermediate var`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -200,7 +160,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)

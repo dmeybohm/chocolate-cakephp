@@ -46,37 +46,7 @@ private val cake2HelperBlackList = hashSetOf(
     "TextHelperTestObject"
 )
 
-private val cakeSkipRenderingMethods : HashSet<String> = listOf(
-    "beforeFilter",
-    "beforeRender",
-    "beforeRedirect",
-    "afterFilter",
-    "afterRender",
-    "__construct",
-    "initialize",
-    "components",
-    "setPlugin",
-    "getPlugin",
-    "enableAutoRender",
-    "invokeAction",
-    "startupProcess",
-    "shutdownProcess",
-    "redirect",
-    "setAction",
-    "render",
-    "viewClasses",
-    "paginate",
-    "isAction",
-    "loadComponent",
-    "setRequest",
-).map { it.lowercase() }.toHashSet()
-
-fun Method.isCustomizableViewMethod(): Boolean {
-    return this.access.isPublic &&
-                !cakeSkipRenderingMethods.contains(this.name.lowercase())
-}
-
-private fun PhpIndex.getAllSubclassesRecursively(
+fun PhpIndex.getAllSubclassesRecursively(
     fqn: String
 ): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()

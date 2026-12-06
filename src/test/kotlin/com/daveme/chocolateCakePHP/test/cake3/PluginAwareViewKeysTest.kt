@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
@@ -27,6 +28,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
     private val settings get() = Settings.getInstance(project)
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreePluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
     }
 
     private fun sourceController(source: String, namespace: String, members: String, name: String = "Articles") =
@@ -38,13 +41,13 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         )
 
     private fun widgetCell(source: String, namespace: String, variable: String) {
-        myFixture.addFileToProject("$source/View/Cell/WidgetCell.php", """
-            <?php
-            namespace $namespace\View\Cell;
-            class WidgetCell extends \Cake\View\Cell {
-                public function display() { ${'$'}this->set('$variable', 1); }
-            }
-        """.trimIndent())
+        sourceClass(
+            "View/Cell/WidgetCell",
+            "public function display() { \$this->set('$variable', 1); }",
+            parent = "\\Cake\\View\\Cell",
+            source = source,
+            namespace = namespace,
+        )
     }
 
     private fun appAction(variable: String = "appVar") =
@@ -141,6 +144,15 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val blogTemplate = template("Pages/other", directory = blog)
         assertEquals(emptySet<String>(), referringPaths(appTemplate))
         assertEquals(setOf("src/Controller/PagesController.php"), referringPaths(blogTemplate))
+    }
+
+    fun `test render with an unconfigured prefix links to the app template named in full`() {
+        sourceController(appSource, "App", "public function show() { \$this->render('Unknown.viewAll'); }", "Pages")
+        val appTemplate = template("Pages/unknown.view_all")
+        val pluginTemplate = template("Pages/view_all", directory = "cake3/plugins/Unknown/src/Template")
+
+        assertEquals(setOf("src/Controller/PagesController.php"), referringPaths(appTemplate))
+        assertEquals(emptySet<String>(), referringPaths(pluginTemplate))
     }
 
     fun `test render of another plugin never reaches the calling plugin`() {

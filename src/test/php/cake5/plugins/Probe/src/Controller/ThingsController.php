@@ -91,4 +91,20 @@ class ThingsController extends AppController
         $this->viewBuilder()->addHelper('Aliased', ['className' => 'Marker']);
         $this->set('name', $this->getRequest()->getQuery('name'));
     }
+
+    public function overriddenelement(): void
+    {
+    }
+
+    public function nestedrender(): void
+    {
+    }
+
+    public function nestedrenderapp(): void
+    {
+    }
+
+    public function nestedfallback(): void
+    {
+    }
 }

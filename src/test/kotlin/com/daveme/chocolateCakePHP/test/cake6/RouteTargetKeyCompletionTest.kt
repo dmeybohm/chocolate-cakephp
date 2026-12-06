@@ -1,0 +1,122 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+
+class RouteTargetKeyCompletionTest : Cake6BaseTestCase() {
+
+    private val targetKeys = arrayOf("controller", "action", "plugin", "prefix")
+    private val urlKeys = arrayOf("_name", "_ext", "_full", "_base", "?", "#", "_host", "_port", "_scheme", "_https", "_path", "_method")
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/Controller/MovieController.php",
+            "cake6/templates/Movie/artist.php",
+        )
+    }
+
+    private fun completeRoutes(body: String): List<String>? {
+        configure(routes(body))
+        return completionsOrNull()
+    }
+
+    private fun completeTemplate(body: String): List<String>? {
+        configure(writeFile("cake6/templates/Movie/artist.php", "<?php\n$body"))
+        return completionsOrNull()
+    }
+
+    private fun assertNoCompletions(result: List<String>?) {
+        assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
+    }
+
+    fun `test postLink offers the target keys and the URL keys in the key shape`() {
+        val result = completeTemplate("""echo ${'$'}this->Form->postLink('Delete', ['<caret>' => '']);""")
+        assertNotNull(result)
+        assertSameElements(result!!, *targetKeys, *urlKeys)
+    }
+
+    fun `test Html link offers the target keys and the URL keys in the lone value shape`() {
+        val result = completeTemplate("""echo ${'$'}this->Html->link('x', ['<caret>']);""")
+        assertNotNull(result)
+        assertSameElements(result!!, *targetKeys, *urlKeys)
+    }
+
+    fun `test the target keys come first`() {
+        val result = completeTemplate("""echo ${'$'}this->Html->link('x', ['<caret>']);""")
+        assertSameElements(result!!.take(4), *targetKeys)
+    }
+
+    fun `test special keys show what they are`() {
+        completeTemplate("""echo ${'$'}this->Html->link('x', ['<caret>']);""")
+        assertEquals("named route", typeTextOf("_name"))
+    }
+
+    fun `test keys already in the array are not offered again`() {
+        val result = completeTemplate("""echo ${'$'}this->Html->link('x', ['controller' => 'Movie', '_' => '', '<caret>' => '']);""")
+        assertNotNull(result)
+        assertDoesntContain(result!!, "controller", "_")
+        assertContainsElements(result, "action", "_name")
+    }
+
+    fun `test the key being typed is still offered`() {
+        val result = completeTemplate("""echo ${'$'}this->Html->link('x', ['_<caret>' => 'Movie']);""")
+        assertNotNull(result)
+        assertContainsElements(result!!, "_name", "_ext")
+    }
+
+    fun `test connect offers the target keys and _method`() {
+        val result = completeRoutes("""${'$'}routes->connect('/x', ['<caret>' => '']);""")
+        assertSameElements(result!!, *targetKeys, "_method")
+    }
+
+    fun `test a verb method offers only the target keys`() {
+        val result = completeRoutes("""${'$'}routes->get('/x', ['<caret>' => '']);""")
+        assertSameElements(result!!, *targetKeys)
+    }
+
+    fun `test a route builder redirect offers the target keys and the URL keys`() {
+        val result = completeRoutes("""${'$'}routes->redirect('/x', ['<caret>' => '']);""")
+        assertSameElements(result!!, *targetKeys, *urlKeys)
+    }
+
+    fun `test version specific keys`() {
+        val result = completeTemplate("""echo ${'$'}this->Url->build(['_<caret>']);""")
+        assertNotNull(result)
+        assertContainsElements(result!!, "_https", "_path")
+        assertDoesntContain(result, "_ssl")
+    }
+
+    fun `test the lone value shape after hash elements is accepted`() {
+        val result = completeTemplate("""echo ${'$'}this->Html->link('x', ['controller' => 'Movie', '<caret>']);""")
+        assertNotNull(result)
+        assertContainsElements(result!!, "action", "_name")
+        assertDoesntContain(result, "controller")
+    }
+
+    fun `test the lone value shape after a passed argument is not accepted`() {
+        assertNoCompletions(completeTemplate("""echo ${'$'}this->Html->link('x', ['action' => 'view', 5, '<caret>']);"""))
+        assertNoCompletions(completeTemplate("""echo ${'$'}this->Html->link('x', ['action' => 'view', ${'$'}id, '<caret>']);"""))
+    }
+
+    fun `test inserting controller in the lone value shape writes an empty value`() {
+        completeTemplate("""echo ${'$'}this->Html->link('x', ['con<caret>']);""")
+        myFixture.checkResult("<?php\necho \$this->Html->link('x', ['controller' => '<caret>']);")
+    }
+
+    fun `test inserting the query key in the lone value shape writes an array`() {
+        completeTemplate("""echo ${'$'}this->Html->link('x', ['action' => 'view', '?<caret>']);""")
+        myFixture.checkResult("<?php\necho \$this->Html->link('x', ['action' => 'view', '?' => [<caret>]]);")
+    }
+
+    fun `test inserting in the key shape only replaces the key`() {
+        completeTemplate("""echo ${'$'}this->Html->link('x', ['con<caret>' => 'Movie']);""")
+        myFixture.checkResult("<?php\necho \$this->Html->link('x', ['controller<caret>' => 'Movie']);")
+    }
+
+    fun `test an unrelated method's array offers nothing`() {
+        assertNoCompletions(completeTemplate("""echo ${'$'}this->Html->image('x', ['<caret>' => '']);"""))
+    }
+
+    fun `test the options of postLink offer nothing`() {
+        assertNoCompletions(completeTemplate("""echo ${'$'}this->Form->postLink('x', ['action' => 'delete'], ['<caret>' => '']);"""))
+    }
+}

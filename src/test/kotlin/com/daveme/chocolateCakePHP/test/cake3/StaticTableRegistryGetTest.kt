@@ -1,9 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class StaticTableRegistryGetTest : Cake3BaseTestCase() {
+
+    override val controllerParent = "Controller"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
@@ -17,21 +18,10 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test TableRegistry get static method returns the correct type`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                TableRegistry::get('Articles')-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """TableRegistry::get('Articles')-><caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -39,22 +29,13 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test static TableRegistry get returns methods from the users custom table entity with intermediate var`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """
                 ${'$'}articles = TableRegistry::get('Articles');
                 ${'$'}articles-><caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -62,21 +43,10 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test TableRegistry static method argument can be autocompleted with quotes`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}result = TableRegistry::get('<caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """${'$'}result = TableRegistry::get('<caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -84,7 +54,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -99,7 +69,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}movie-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -107,7 +77,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity from associated table`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -122,7 +92,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -130,7 +100,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through TableRegistry`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -147,7 +117,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -155,7 +125,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -171,7 +141,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -183,7 +153,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
     //
 
     fun `test goto declaration from static TableRegistry get method`() {
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -196,7 +166,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
                 ${'$'}moviesTable = TableRegistry::get('<caret>Movies');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
 }

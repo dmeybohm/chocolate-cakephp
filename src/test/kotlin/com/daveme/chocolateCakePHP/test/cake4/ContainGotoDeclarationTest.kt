@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.model.ContainGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ContainGotoDeclarationTest : Cake4BaseTestCase() {
 
@@ -91,7 +90,7 @@ class ContainGotoDeclarationTest : Cake4BaseTestCase() {
     }
 
     fun `test navigation works in custom finder method`() {
-        myFixture.configureByFilePathAndText("cake4/src4/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake4/src4/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -105,7 +104,7 @@ class ContainGotoDeclarationTest : Cake4BaseTestCase() {
                 return ${'$'}query->contain('<caret>Authors');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertGoesToFilename<ContainGotoDeclarationHandler>("AuthorsTable.php")
     }
@@ -121,7 +120,7 @@ class ContainGotoDeclarationTest : Cake4BaseTestCase() {
     }
 
     fun `test navigation works in custom finder method with array`() {
-        myFixture.configureByFilePathAndText("cake4/src4/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake4/src4/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -135,7 +134,7 @@ class ContainGotoDeclarationTest : Cake4BaseTestCase() {
                 return ${'$'}query->contain(['<caret>Comments', 'Authors']);
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertGoesToFilename<ContainGotoDeclarationHandler>("CommentsTable.php")
     }

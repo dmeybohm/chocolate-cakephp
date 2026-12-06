@@ -1,0 +1,1 @@
+<?= $this->cell('Lamp::chooses')->render('explicit') ?>

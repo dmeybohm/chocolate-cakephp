@@ -26,7 +26,7 @@ class ViewFileDataIndexerVariableTest : Cake5BaseTestCase() {
                 }
             }
         """.trimIndent()
-        val controllerFile = myFixture.addFileToProject("cake5/src5/Controller/MovieController.php", controllerCode)
+        val controllerFile = writeFile("cake5/src5/Controller/MovieController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
         return ViewFileDataIndexer.map(fileContent).keys
     }
@@ -187,7 +187,7 @@ class ViewFileDataIndexerVariableTest : Cake5BaseTestCase() {
         """.trimIndent()
         // The element directory must exist for the element path prefix to resolve
         myFixture.copyFileToProject("cake5/templates/element/breadcrumb.php")
-        val viewFile = myFixture.addFileToProject("cake5/templates/Movie/index.php", viewCode)
+        val viewFile = writeFile("cake5/templates/Movie/index.php", viewCode)
         val fileContent = FileContentImpl.createByFile(viewFile.virtualFile, project)
         val keys = ViewFileDataIndexer.map(fileContent).keys
         assertKeys(keys, "element/sidebar")
@@ -206,7 +206,7 @@ class ViewFileDataIndexerVariableTest : Cake5BaseTestCase() {
                 }
             }
         """.trimIndent()
-        val controllerFile = myFixture.addFileToProject("cake5/src5/Controller/MovieController.php", controllerCode)
+        val controllerFile = writeFile("cake5/src5/Controller/MovieController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
         return ViewFileDataIndexer.map(fileContent)
     }

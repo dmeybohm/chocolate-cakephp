@@ -27,7 +27,7 @@ class EntityAssociationProperty(
     /**
      * The association calls that configure the property, and the entity classes it holds.
      */
-    fun targets(project: Project, phpIndex: PhpIndex): List<PsiElement> {
+    fun targets(phpIndex: PhpIndex): List<PsiElement> {
         val calls = loads.mapNotNull { (declaringClass, load) ->
             phpIndex.getClassesByFQN(declaringClass).firstOrNull()
                 ?.containingFile?.findElementAt(load.offset)?.parent

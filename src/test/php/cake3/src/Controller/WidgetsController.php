@@ -37,6 +37,7 @@ class WidgetsController extends AppController
     public function showcell()
     {
         $this->set('name', $this->getRequest()->getQuery('name'));
+        $this->set('data', $this->getRequest()->getQuery('data', []));
     }
 
     public function prefixedfallback()
@@ -50,6 +51,10 @@ class WidgetsController extends AppController
     }
 
     public function prefixedappelement()
+    {
+    }
+
+    public function barepluginelement()
     {
     }
 
@@ -102,12 +107,125 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplate('viewAll');
     }
 
+    public function buildersub()
+    {
+        $this->viewBuilder()->setTemplate('Sub/viewAll');
+    }
+
     public function builderpathcamel()
     {
         $this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('viewAll');
     }
 
+    public function builderPathOnly()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function builderpathafter()
+    {
+        $this->viewBuilder()->setTemplate('viewAll');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function renderafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('viewAll');
+    }
+
+    public function renderbeforepath()
+    {
+        $this->render('viewAll');
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+    }
+
+    public function builderpluginpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->viewBuilder()->setTemplate('Probe.viewAll');
+    }
+
+    public function builderuntakenpath()
+    {
+        if ($this->getRequest()->getQuery('move')) {
+            $this->viewBuilder()->setTemplatePath('Gadgets');
+        }
+        $this->viewBuilder()->setTemplate('viewAll');
+    }
+
+    public function rendersubafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
+
+    public function builderPathConditional()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->request->getQuery('pick')) {
+            $this->viewBuilder()->setTemplate('viewAll');
+        }
+    }
+
     public function cellrendercamel()
+    {
+    }
+
+    public function cellrenderoverride()
+    {
+    }
+
+    public function prefixedoverrideelement()
+    {
+    }
+
+    public function themedcell()
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
+
+    public function themedelement()
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
+
+    public function themedappelement()
+    {
+        $this->viewBuilder()->setTheme('Probe');
+    }
+
+    public function unloadedprefix()
+    {
+        $this->render('Unloaded.viewAll');
+    }
+
+    public function othercaseprefix()
+    {
+        $this->render('probe.only_in_plugin');
+    }
+
+    public function lowerprefix()
+    {
+        $this->render('lower.only_in_lower');
+    }
+
+    public function pluginsub()
+    {
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function unloadedprefixelement()
+    {
+    }
+
+    public function unloadedprefixafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Unloaded.viewAll');
+    }
+
+    public function vendorprefixedelement()
     {
     }
 }

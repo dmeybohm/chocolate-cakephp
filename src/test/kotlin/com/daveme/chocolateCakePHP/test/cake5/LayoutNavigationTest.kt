@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.viewFileOf
@@ -17,6 +18,7 @@ class LayoutNavigationTest : Cake5BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun blogController(name: String, members: String) =
@@ -137,6 +139,15 @@ class LayoutNavigationTest : Cake5BaseTestCase() {
         assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(blogLayout))
     }
 
+    fun `test an unconfigured prefix is part of the layout name`() {
+        controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('Unknown.admin'); }")
+        val appLayout = template("$layouts/Unknown.admin")
+        val pluginLayout = template("$layouts/admin", directory = "cake5/plugins/Unknown/templates")
+
+        assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(appLayout))
+        assertEquals(emptySet<String>(), navigation.related(pluginLayout))
+    }
+
     fun `test receivers other than this name no layout`() {
         controller("Articles", members = """
             public function index(${'$'}email, ${'$'}view) {
@@ -151,7 +162,7 @@ class LayoutNavigationTest : Cake5BaseTestCase() {
     }
 
     fun `test cells name no layout`() {
-        myFixture.addFileToProject("cake5/src5/View/Cell/InventoryCell.php", """
+        writeFile("cake5/src5/View/Cell/InventoryCell.php", """
             <?php
             namespace App\View\Cell;
 

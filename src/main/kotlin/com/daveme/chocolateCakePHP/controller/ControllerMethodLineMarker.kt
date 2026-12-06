@@ -4,13 +4,9 @@ import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
-import com.intellij.codeInsight.navigation.NavigationGutterIconBuilder
-import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
-import com.intellij.icons.AllIcons
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.FieldReference
@@ -43,8 +39,20 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        val actionNames = actionNamesFromControllerMethod(method)
-        return relatedItemLineMarkerInfo(project, actionNames, relatedLookupInfo, element)
+        val virtualFile = relatedLookupInfo.file.virtualFile ?: return null
+        val kind = actionOwnerKindOf(relatedLookupInfo.settings, virtualFile) ?: return null
+        val isAction = isActionMethod(method, kind)
+        val actionNames = actionNamesFromControllerMethod(method, isAction)
+            ?: return null
+        // A method that is not an action has only the templates it names, so its default is a template name:
+        return relatedItemLineMarkerInfo(
+            project,
+            actionNames,
+            relatedLookupInfo,
+            element,
+            useAltLabel = !isAction,
+            convertDefaultCase = isAction
+        )
     }
 
     //
@@ -241,24 +249,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             allViewPaths = allViewPaths,
         )
 
-        return if (files.isEmpty()) {
-            val emptyTargets = listOf<PsiFile>()
-
-            NavigationGutterIconBuilder
-                .create(AllIcons.Actions.AddFile)
-                .setTargets(emptyTargets)
-                .setTooltipText("Click to create view file")
-                .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-                .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, emptyTargets, useAltLabel))
-        } else {
-            val filesList = files.toList()
-            NavigationGutterIconBuilder
-                .create(CakeIcons.LOGO_PNG)
-                .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
-                .setTargets(filesList)
-                .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-                .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, filesList, useAltLabel))
-        }
+        return viewFileGutterMarker(element, files.toList(), allViewPaths, useAltLabel)
     }
 
     private fun addLineMarkerUnique(

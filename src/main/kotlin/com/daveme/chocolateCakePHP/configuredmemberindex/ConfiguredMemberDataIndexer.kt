@@ -23,6 +23,9 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
     )
 
     override fun map(inputData: FileContent): Map<String, ClassConfiguration> {
+        if (!Settings.getInstance(inputData.project).enabled) {
+            return emptyMap()
+        }
         val text = inputData.contentAsText
         if (textNeedles.none { text.contains(it, ignoreCase = true) }) {
             return emptyMap()
@@ -98,7 +101,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
         while (child != null) {
             when {
                 // Nested classes get their own key:
-                child.elementType == PhpElementTypes.CLASS -> {}
+                child.isClass() -> {}
                 child.isClassMethod() -> collectMethodCallLoads(child, declaredMethodName(child), out)
                 else -> {
                     val call = child.readMethodCall()

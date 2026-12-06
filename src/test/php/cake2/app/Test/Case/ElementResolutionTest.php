@@ -39,6 +39,10 @@ class ElementResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/prefixedappelement'));
 	}
 
+	public function testPrefixedElementOfPluginWithoutTemplatesDirectoryFallsBackToAppElement() {
+		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/barepluginelement'));
+	}
+
 	public function testPluginTemplateRendersOtherPluginElement() {
 		$this->assertSame('other:element/other_only', $this->renderedBy('/probe/things/crosselement'));
 	}
@@ -67,5 +71,25 @@ class ElementResolutionTest extends ControllerTestCase {
 
 	public function testCamelCaseElementNameIsNotUnderscored() {
 		$this->assertSame('app:element/camelElement', $this->renderedBy('/widgets/camelelement'));
+	}
+
+	public function testAppOverrideWinsOverPluginElement() {
+		$this->assertSame('override:element/overridden_element', $this->renderedBy('/probe/things/overriddenelement'));
+	}
+
+	public function testAppOverrideWinsForPrefixedElement() {
+		$this->assertSame('override:element/overridden_element', $this->renderedBy('/widgets/prefixedoverrideelement'));
+	}
+
+	public function testThemeElementShadowsAppElement() {
+		$this->assertSame('theme:element/shared', $this->renderedBy('/widgets/themedelement'));
+	}
+
+	public function testThemeFallsBackToAppElement() {
+		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/themedappelement'));
+	}
+
+	public function testPrefixOfUnloadedPluginIsPartOfElementName() {
+		$this->assertSame('app:element/Unloaded.box', $this->renderedBy('/widgets/unloadedprefixelement'));
 	}
 }

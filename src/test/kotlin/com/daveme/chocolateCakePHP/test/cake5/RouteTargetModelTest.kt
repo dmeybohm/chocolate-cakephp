@@ -19,7 +19,6 @@ import com.daveme.chocolateCakePHP.cake.routeTargetControllers
 import com.daveme.chocolateCakePHP.cake.routeTargetFromArray
 import com.daveme.chocolateCakePHP.cake.routeTargetFromString
 import com.daveme.chocolateCakePHP.getControllerSubclasses
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
@@ -47,14 +46,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
         PsiTreeUtil.getParentOfType(elementAtCaret(), ArrayCreationExpression::class.java)!!
 
     private fun configureRoutes(body: String) {
-        myFixture.configureByFilePathAndText("cake5/config/routes.php", """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        use Cake\Routing\Router;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent())
+        configure(routes(body, uses = listOf("Cake\\Routing\\Router")))
     }
 
     fun `test array keys are parsed and non-literals and unknown keys are left out`() {
@@ -147,7 +139,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
     }
 
     fun `test context inside a controller action is that controller and action`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/Admin/ReportsController.php", """
+        configure(writeFile("cake5/src5/Controller/Admin/ReportsController.php", """
         <?php
         namespace App\Controller\Admin;
         use App\Controller\AppController;
@@ -158,7 +150,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
                 return ${'$'}this->redirect(['action' => 'mon<caret>thly']);
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             listOf(RouteContextController(null, "Admin", "Reports", "index")),
             routeContextOf(settings, elementAtCaret())
@@ -166,7 +158,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
     }
 
     fun `test context inside a plugin controller carries the plugin`() {
-        myFixture.configureByFilePathAndText("cake5/vendor/test/test_plugin/src/Controller/WidgetsController.php", """
+        configure(writeFile("cake5/vendor/test/test_plugin/src/Controller/WidgetsController.php", """
         <?php
         namespace TestPlugin\Controller;
         use Cake\Controller\Controller;
@@ -177,7 +169,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
                 ${'$'}url = ['action' => 'con<caret>figure'];
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             listOf(RouteContextController("TestPlugin", null, "Widgets", "index")),
             routeContextOf(settings, elementAtCaret())
@@ -185,10 +177,9 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
     }
 
     fun `test context in a view file is its rendering controllers with an unknown action`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->Html->link('x', ['action' => 'me<caret>ta']);
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(
             listOf(RouteContextController(null, null, "Movie", null)),
             routeContextOf(settings, elementAtCaret())

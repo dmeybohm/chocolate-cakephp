@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class NestedAppDirectoryTest : BaseTestCase() {
 
@@ -32,7 +31,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
     }
 
     fun `test completing a cake5 table with nested app directory`() {
-        myFixture.configureByFilePathAndText("cake5_nested/app/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5_nested/app/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -41,18 +40,15 @@ class NestedAppDirectoryTest : BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         assertTrue(Settings.getInstance(myFixture.project).cake3Enabled)
-        myFixture.completeBasic()
-
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain Movies table", strings!!.contains("Movies"))
+        val strings = completions()
+        assertTrue("Should contain Movies table", strings.contains("Movies"))
     }
 
     fun `test view variable completion with nested app directory`() {
-        myFixture.configureByFilePathAndText("cake5_nested/app/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5_nested/app/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -62,17 +58,14 @@ class NestedAppDirectoryTest : BaseTestCase() {
                 ${'$'}this->set('otherVar', 'value');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.configureByFilePathAndText("cake5_nested/templates/Movie/index.php", """
+        configure(writeFile("cake5_nested/templates/Movie/index.php", """
         <?php
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
 
-        myFixture.completeBasic()
-
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain movie variable", strings!!.contains("\$movie"))
+        val strings = completions()
+        assertTrue("Should contain movie variable", strings.contains("\$movie"))
     }
 }

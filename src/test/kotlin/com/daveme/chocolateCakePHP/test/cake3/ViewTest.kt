@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ViewTest() : Cake3BaseTestCase() {
 
@@ -16,29 +15,27 @@ class ViewTest() : Cake3BaseTestCase() {
     }
 
     fun `test completing view helper inside a view`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
+        configure(writeFile("cake3/src/Template/Movie/artist.ctp", """
         <?php            
         ${'$'}this-><caret>
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("MovieFormatter"))
+        val result = completions()
+        assertTrue(result.contains("MovieFormatter"))
     }
 
     fun `test completing view helper methods inside a view`() {
-        myFixture.configureByFilePathAndText("cake3/src/Template/Movie/artist.ctp", """
+        configure(writeFile("cake3/src/Template/Movie/artist.ctp", """
         <?php            
         ${'$'}this->MovieFormatter-><caret>
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("format"))
+        val result = completions()
+        assertTrue(result.contains("format"))
     }
 
     fun `test completing child view helper methods inside a view helper`() {
-        myFixture.configureByFilePathAndText("cake3/src/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake3/src/View/Helper/MovieFormatterHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -48,15 +45,14 @@ class ViewTest() : Cake3BaseTestCase() {
                 return ${'$'}this->MovieFormatter-><caret>;
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("format"))
+        val result = completions()
+        assertTrue(result.contains("format"))
     }
 
     fun `test completing from plugin in view helper`() {
-        myFixture.configureByFilePathAndText("cake3/src/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake3/src/View/Helper/MovieFormatterHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -66,15 +62,14 @@ class ViewTest() : Cake3BaseTestCase() {
                 return ${'$'}this->TestPlugin-><caret>;
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("helpWithSomething"))
+        val result = completions()
+        assertTrue(result.contains("helpWithSomething"))
     }
 
     fun `test completing view helper inside a view helper for cake3`() {
-        myFixture.configureByFilePathAndText("cake3/src/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake3/src/View/Helper/MovieFormatterHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -84,16 +79,15 @@ class ViewTest() : Cake3BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 
     fun `test does not complete view helper does not apply in irrelevant contexts for cake3`() {
-        myFixture.configureByFilePathAndText("cake3/src/Controller/MovieController.php", """
+        configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -104,11 +98,10 @@ class ViewTest() : Cake3BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertFalse(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertFalse(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 

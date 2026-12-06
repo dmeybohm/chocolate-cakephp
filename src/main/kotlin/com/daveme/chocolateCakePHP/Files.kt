@@ -7,10 +7,9 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import java.io.IOException
-import java.util.HashSet
 
 fun virtualFilesToPsiFiles(project: Project, files: Collection<VirtualFile>): Collection<PsiFile> {
-    val psiFiles = HashSet<PsiFile>()
+    val psiFiles = LinkedHashSet<PsiFile>()
     val psiManager = PsiManager.getInstance(project)
 
     for (file in files) {
@@ -52,6 +51,9 @@ fun pathRelativeToProjectRoot(
     projectRoot: VirtualFile,
     target: VirtualFile
 ): String {
+    if (target == projectRoot) {
+        return ""
+    }
     var dir : VirtualFile? = target.parent
     val pathNames = mutableListOf(target.name)
     while (dir != null && dir != projectRoot) {
@@ -62,12 +64,10 @@ fun pathRelativeToProjectRoot(
     return pathNames.joinToString("/")
 }
 
-fun createDirectoriesIfMissing(relativePath: String): Boolean {
-    try {
-        VfsUtil.createDirectoryIfMissing(relativePath)
+fun createDirectoriesIfMissing(baseDir: VirtualFile, relativePath: String): VirtualFile? {
+    return try {
+        VfsUtil.createDirectoryIfMissing(baseDir, relativePath)
     } catch (e: IOException) {
-        return false
+        null
     }
-
-    return true
 }

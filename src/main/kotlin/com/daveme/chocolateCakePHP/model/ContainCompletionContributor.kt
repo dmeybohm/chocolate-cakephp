@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.model
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
+import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
 import com.intellij.codeInsight.completion.*
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.DumbService
@@ -65,7 +66,7 @@ class ContainCompletionContributor : CompletionContributor() {
             phpIndex: PhpIndex,
             excludedNames: Set<String>
         ) {
-            val tableClasses = phpIndex.getAllSubclasses("\\Cake\\ORM\\Table")
+            val tableClasses = phpIndex.getAllSubclassesRecursively("\\Cake\\ORM\\Table")
 
             // Collect allowed namespace prefixes: app + all plugins
             val allowedPrefixes = mutableListOf(settings.appNamespace)

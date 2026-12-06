@@ -32,17 +32,7 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
 
     fun `test themed view variable has correct type`() {
         completionsInView("Themed/MyTheme/Movie/themed_index", "echo \$<caret>")
-
-        val elements = myFixture.lookupElements
-        assertNotNull("Lookup elements should not be null", elements)
-
-        val titleElement = elements!!.find { it.lookupString == "\$title" }
-        assertNotNull("Should find \$title in lookup elements", titleElement)
-
-        val presentation = com.intellij.codeInsight.lookup.LookupElementPresentation()
-        titleElement!!.renderElement(presentation)
-
-        assertEquals("string", presentation.typeText)
+        assertEquals("string", typeTextOf("\$title"))
     }
 
     fun `test themed view navigates to controller via GotoRelated`() {

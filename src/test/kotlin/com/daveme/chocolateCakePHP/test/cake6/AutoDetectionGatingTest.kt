@@ -1,0 +1,140 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.test.BaseTestCase
+import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.project.guessProjectDir
+
+/**
+ * Proves that auto-detection from composer.json, rather than the forced
+ * setting every other cake6 test uses, is what turns a real feature on.
+ */
+class AutoDetectionGatingTest : BaseTestCase() {
+
+    override val cakeMajorVersion = 6
+
+    override fun setUp() {
+        super.setUp()
+
+        resetSettings {
+            autoDetect = true
+            cake3ForceEnabled = false  // Rely on detection
+            cake2ForceEnabled = false
+            // appDirectory left at its default; the nested path must come from composer.json.
+        }
+
+        myFixture.configureByFiles(
+            "cake6_nested/app/src6/Controller/AppController.php",
+            "cake6_nested/app/src6/Model/Table/MoviesTable.php",
+            "cake6_nested/templates/Movie/index.php"
+        )
+    }
+
+    private fun configureController() {
+        configure(writeFile("cake6_nested/app/src6/Controller/MovieController.php", """
+        <?php
+        namespace App\Controller;
+
+        class MovieController extends AppController {
+            public function index() {
+                ${'$'}this-><caret>
+            }
+        }
+        """.trimIndent()))
+    }
+
+    fun `test table completion is enabled by composer json`() {
+        val composerJson = writeFile("composer.json", """
+            {
+                "require": {
+                    "cakephp/cakephp": "^6.0"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "App\\": "app/src6/"
+                    }
+                }
+            }
+        """.trimIndent())
+
+        // Guard: the detector reads composer.json from guessProjectDir(), which
+        // must be the directory the light fixture writes into.
+        assertEquals(
+            myFixture.project.guessProjectDir()?.path,
+            composerJson.virtualFile.parent.path
+        )
+
+        configureController()
+
+        val settings = Settings.getInstance(myFixture.project)
+        assertTrue("CakePHP should be detected from composer.json", settings.cake3Enabled)
+        assertEquals("app/src6", settings.appDirectory)
+
+        val strings = completions()
+        assertTrue("Should contain Movies table", strings.contains("Movies"))
+    }
+
+    fun `test table completion is disabled without composer json`() {
+        configureController()
+
+        val settings = Settings.getInstance(myFixture.project)
+        assertFalse("CakePHP should not be detected without composer.json", settings.cake3Enabled)
+
+        // A null list means a single completion was auto-inserted without a
+        // popup, which would hide a wrongly offered Movies table, so require
+        // the popup. PHP's own member completions keep it non-empty.
+        val strings = completions()
+        assertFalse("Should not contain Movies table", strings.contains("Movies"))
+    }
+
+    fun `test fixture composer json without psr-4 falls back to default app directory`() {
+        myFixture.copyFileToProject("composer.json", "composer.json")
+
+        val settings = Settings.getInstance(myFixture.project)
+        assertTrue("CakePHP should be detected from the fixture composer.json", settings.cake3Enabled)
+        assertEquals("src", settings.appDirectory)
+        assertEquals("\\App", settings.appNamespace)
+    }
+
+    private fun setComposerJsonPath(path: String) {
+        updateSettings { composerJsonPath = path }
+    }
+
+    private fun composerJsonRequiring(constraint: String) = """
+        {
+            "require": {
+                "cakephp/cakephp": "$constraint"
+            }
+        }
+    """.trimIndent()
+
+    fun `test changing the composer json path changes the detected version`() {
+        writeFile("cake4app/composer.json", composerJsonRequiring("^4.0"))
+        writeFile("cake2app/composer.json", composerJsonRequiring("2.10.*"))
+        val settings = Settings.getInstance(myFixture.project)
+
+        setComposerJsonPath("cake4app/composer.json")
+        assertTrue(settings.cake3Detected)
+        assertFalse(settings.cake2Detected)
+
+        setComposerJsonPath("cake2app/composer.json")
+        assertFalse(settings.cake3Detected)
+        assertTrue(settings.cake2Detected)
+    }
+
+    fun `test creating and deleting the configured composer json moves the root`() {
+        val settings = Settings.getInstance(myFixture.project)
+        val projectDir = myFixture.project.guessProjectDir()
+        setComposerJsonPath("cake6/composer.json")
+        assertFalse(settings.cake3Detected)
+        assertEquals(projectDir, settings.rootDirectory)
+
+        val composerJson = writeFile("cake6/composer.json", composerJsonRequiring("^6.0")).virtualFile
+        assertTrue(settings.cake3Detected)
+        assertEquals(composerJson.parent, settings.rootDirectory)
+
+        WriteAction.runAndWait<RuntimeException> { composerJson.delete(this) }
+        assertFalse(settings.cake3Detected)
+        assertEquals(projectDir, settings.rootDirectory)
+    }
+}

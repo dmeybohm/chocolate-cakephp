@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.ViewFile
@@ -17,14 +16,14 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     private val settings get() = Settings.getInstance(project)
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("$root/$elementKey.$extension", "<?php echo \$title;")
+        writeFile("$root/$elementKey.$extension", "<?php echo \$title;")
     }
 
     // The PHP plugin namespaces primitives and can retain an unknown marker alongside inferred types.
     private fun PhpType.concreteTypeNames() = types.map { it.removePrefix("\\") }.filterNot { it == "?" }.toSet()
 
     private fun view(key: String) = ViewFile(TemplateDirStructure.ofId('3')!!, key, null)
-    private fun caller(code: String) = myFixture.addFileToProject("$root/Movie/review.$extension", "<?php " + code)
+    private fun caller(code: String) = writeFile("$root/Movie/review.$extension", "<?php " + code)
     private fun variables(key: String = elementKey) =
         ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, view(key))
     private fun exists(name: String) =
@@ -184,11 +183,11 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     fun `test inspection warns only for unpassed container`() {
         caller("${'$'}data = ['title' => 'Example']; ${'$'}this->element('review', ${'$'}data);")
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
-        myFixture.configureByFilePathAndText("$root/$elementKey.$extension", """
+        configure(writeFile("$root/$elementKey.$extension", """
             <?php
             echo ${'$'}title;
             echo <error descr="Undefined variable '${'$'}data'">${'$'}data</error>;
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.checkHighlighting(true, false, false)
     }
 
@@ -204,7 +203,7 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     }
 
     fun `test set after render call is not visible`() {
-        myFixture.addFileToProject("$root/Movie/other.$extension", "<?php echo 1;")
+        writeFile("$root/Movie/other.$extension", "<?php echo 1;")
         caller("${'$'}this->set('early', 1); ${'$'}this->render('other'); ${'$'}this->set('late', 2);")
         assertEquals(setOf("early"), variables("Movie/other").keys)
         assertFalse(ViewVariableIndexService.variableExistsInViewPath(project, settings, view("Movie/other"), "late"))
@@ -234,9 +233,9 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     }
 
     fun `test separate rendering files union their possible types`() {
-        myFixture.addFileToProject("$root/Movie/first.$extension",
+        writeFile("$root/Movie/first.$extension",
             "<?php ${'$'}this->set('x', 1); ${'$'}this->element('review');")
-        myFixture.addFileToProject("$root/Movie/second.$extension",
+        writeFile("$root/Movie/second.$extension",
             "<?php ${'$'}this->set('x', 'a'); ${'$'}this->element('review');")
 
         assertEquals(setOf("int", "string"), variables()["x"]!!.phpType.concreteTypeNames())
@@ -245,7 +244,7 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
 
     fun `test repeated render calls do not exhaust the lookup budget`() {
         controller(body = "${'$'}this->set('fromController', 1);", action = "review")
-        myFixture.addFileToProject("$root/Element/outer.$extension", "<?php " + "${'$'}this->element('review');".repeat(4))
+        writeFile("$root/Element/outer.$extension", "<?php " + "${'$'}this->element('review');".repeat(4))
         caller("${'$'}this->element('outer');".repeat(4))
         assertTrue(exists("fromController"))
         assertTrue(variables().containsKey("fromController"))
@@ -253,7 +252,7 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     }
 
     fun `test nearer and outer set on one render path union their types`() {
-        myFixture.addFileToProject("$root/Element/outer.$extension",
+        writeFile("$root/Element/outer.$extension",
             "<?php ${'$'}this->set('x', 1); ${'$'}this->element('review');")
         caller("${'$'}this->set('x', 'outer'); ${'$'}this->element('outer');")
 
@@ -268,7 +267,7 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     }
 
     fun `test nested elements apply the cutoff at each render`() {
-        myFixture.addFileToProject("$root/Element/outer.$extension", "<?php ${'$'}this->element('review');")
+        writeFile("$root/Element/outer.$extension", "<?php ${'$'}this->element('review');")
         caller("${'$'}this->set('a', 1); ${'$'}this->element('outer'); ${'$'}this->set('b', 2);")
         assertEquals(setOf("a"), variables().keys)
         assertFalse(exists("b"))
@@ -276,7 +275,7 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
 
     fun `test set from another file with the same view key is not visible`() {
         caller("${'$'}this->set('app', 1); ${'$'}this->element('review');")
-        myFixture.addFileToProject("$root/Movie/json/review.$extension", "<?php ${'$'}this->set('leak', 1);")
+        writeFile("$root/Movie/json/review.$extension", "<?php ${'$'}this->set('leak', 1);")
         assertEquals(setOf("app"), variables().keys)
         assertFalse(exists("leak"))
         assertEquals(emptySet<String>(), typeOf("leak"))
@@ -285,11 +284,11 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
     fun `test inspection warns for variable set after element call`() {
         caller("${'$'}this->set('title', 1); ${'$'}this->element('review'); ${'$'}this->set('late', 2);")
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
-        myFixture.configureByFilePathAndText("$root/$elementKey.$extension", """
+        configure(writeFile("$root/$elementKey.$extension", """
             <?php
             echo ${'$'}title;
             echo <error descr="Undefined variable '${'$'}late'">${'$'}late</error>;
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.checkHighlighting(true, false, false)
     }
 

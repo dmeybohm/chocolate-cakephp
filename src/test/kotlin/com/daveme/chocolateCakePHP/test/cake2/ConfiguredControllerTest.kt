@@ -39,8 +39,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
     fun `test completion on a ruled-out member offers no request methods`() {
         appController()
         configureController("public \$components = array('MovieMetadata');", "\$this->Unloaded-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings.orEmpty()
+        val result = completionsOrNull().orEmpty()
         assertFalse("Unexpected request methods in $result", result.contains("referer"))
     }
 

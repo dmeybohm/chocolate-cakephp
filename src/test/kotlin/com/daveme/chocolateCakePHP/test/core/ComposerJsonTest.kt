@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.ComposerInfo
 import com.daveme.chocolateCakePHP.constraintMajorVersions
+import com.daveme.chocolateCakePHP.constraintSpecificMajorVersion
 import com.daveme.chocolateCakePHP.hasUnversionedAlternative
 import com.daveme.chocolateCakePHP.parseComposerJson
 import junit.framework.TestCase
@@ -298,6 +299,13 @@ class ComposerJsonTest : TestCase() {
         assertEquals(setOf(4), constraintMajorVersions("<5.0"))
         assertEquals(setOf(5), constraintMajorVersions(">=2.0 <6.0"))
         assertEquals(setOf(4), constraintMajorVersions("3.0 - 4.0"))
+    }
+
+    fun `test a cakephp 6 constraint gives major version 6`() {
+        assertEquals(setOf(6), constraintMajorVersions("^6.0"))
+        assertEquals(6, constraintSpecificMajorVersion("^6.0"))
+        assertEquals(6, constraintSpecificMajorVersion("~6.1"))
+        assertEquals(6, constraintSpecificMajorVersion("^5.0 || ^6.0"))
     }
 
     fun `test constraint major versions for multiple alternatives`() {

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.viewFileOf
@@ -17,6 +18,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
     private val navigation by lazy { ViewNavigation(myFixture) }
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 
@@ -152,7 +154,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
     }
 
     fun `test a cell class names no layout but its template does`() {
-        myFixture.addFileToProject("cake3/src/View/Cell/InventoryCell.php", """
+        writeFile("cake3/src/View/Cell/InventoryCell.php", """
             <?php
             namespace App\View\Cell;
 

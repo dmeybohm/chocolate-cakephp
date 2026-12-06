@@ -19,21 +19,31 @@ import com.jetbrains.php.lang.psi.elements.Variable
 class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
     /**
+     * The template names CakePHP looks up for [name] given in code, when the view builder can have
+     * any of [paths], each with the plugin it is looked up in. Whether the name has a plugin
+     * prefix is decided from the name as given, before its case is converted.
+     */
+    private fun templateLookups(name: String, paths: List<String>, settings: Settings): List<PluginLookupResult> {
+        val prefix = settings.pluginPrefixOf(name)
+            ?: return templateNamesUnderPaths(inflectedTemplateName(name), paths).map { PluginLookupResult.NoPlugin(it) }
+        return listOf(PluginLookupResult.PluginFound(inflectedTemplateName(prefix.rest), prefix.config))
+    }
+
+    /**
      * Resolves template view paths, handling plugin-prefixed paths.
      *
-     * @param path The template path, possibly with plugin prefix
+     * @param result The template path, and the plugin it is looked up in
      * @param settings Plugin settings
      * @param controllerPath The controller path for non-plugin lookups
      * @param allTemplatesPaths All available template paths
      * @return The resolution, or null if the path names a plugin with no template paths
      */
     private fun resolveTemplateViewPaths(
-        path: String,
+        result: PluginLookupResult,
         settings: Settings,
         controllerPath: ControllerPath,
         allTemplatesPaths: AllTemplatePaths
     ): TemplatePathResolution? {
-        val result = parseAndLookupPlugin(path, settings)
         val allViewPaths = when (result) {
             is PluginLookupResult.PluginFound -> {
                 val pluginActionName = actionNameFromPath(result.resourcePath)
@@ -106,7 +116,16 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        return navigateToViews(psiElement, settings, listOf(renderedTemplateName(stringLiteral.contents)))
+        val lookups = templateLookups(stringLiteral.contents, templatePathsBefore(method), settings)
+        navigateToViews(psiElement, settings, lookups)
+            ?.let { return it }
+
+        // A view file rendering another view file:
+        val project = psiElement.project
+        val file = psiElement.containingFile.originalFile.virtualFile ?: return null
+        return viewCallResolution(project, settings, file, "render", stringLiteral.contents)
+            ?.files(project)
+            ?.toTypedArray<PsiElement>()
     }
 
     private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
@@ -132,8 +151,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val controllerPath = controllerPathFromControllerFile(virtualFile)
             ?: return null
 
-        // Get the assigned view name
-        val viewName = renderedTemplateName(stringLiteral.contents)
 
         val topSourceDirectory = topSourceDirectoryFromSourceFile(
             settings,
@@ -146,7 +163,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         ) ?: return null
 
         val resolution = resolveTemplateViewPaths(
-            viewName,
+            templateLookups(stringLiteral.contents, emptyList(), settings).single(),
             settings,
             controllerPath,
             allTemplatesPaths
@@ -174,25 +191,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val receiverMethodRef = methodRef.classReference as? MethodReference ?: return null
         val receiverMethodName = receiverMethodRef.name
 
-        // Handle chained calls: ->setTemplatePath('path')->setTemplate('name')
-        if (methodName == "setTemplate" && receiverMethodName == "setTemplatePath") {
-            // User clicked on template in a chained call. The path may be a ternary / match.
-            val pathValues = templateNamesFromExpression(receiverMethodRef.parameterList?.parameters?.getOrNull(0))
-            if (pathValues.isEmpty()) return null
-
-            // Verify chain goes back to viewBuilder()
-            val viewBuilderRef = receiverMethodRef.classReference as? MethodReference ?: return null
-            if (viewBuilderRef.name != "viewBuilder") return null
-            val thisVar = viewBuilderRef.classReference as? Variable ?: return null
-            if (thisVar.name != "this") return null
-
-            // Navigate with combined paths
-            val viewContents = renderedTemplateName(stringLiteral.contents)
-            val viewNames = pathValues.map { "/" + joinViewPath(it, viewContents) }
-
-            return navigateToViews(psiElement, settings, viewNames)
-        }
-
         // Handle setTemplatePath in a chain (user clicked on the path)
         if (methodName == "setTemplatePath" && receiverMethodName == "viewBuilder") {
             val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
@@ -210,42 +208,24 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
                 if (templateValues.isEmpty()) return null
                 val viewContents = stringLiteral.contents
-                val viewNames = templateValues.map { "/" + joinViewPath(viewContents, renderedTemplateName(it)) }
+                val lookups = templateValues.map {
+                    PluginLookupResult.NoPlugin("/" + joinViewPath(viewContents, renderedTemplateName(it, settings)))
+                }
 
-                return navigateToViews(psiElement, settings, viewNames)
+                return navigateToViews(psiElement, settings, lookups)
             }
 
             // Standalone setTemplatePath - not supported for goto-declaration
             return null
         }
 
-        // Normal (non-chained) setTemplate call
-        if (receiverMethodName != "viewBuilder") {
-            return null
-        }
-        val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
-        if (receiverVariable.name != "this") {
+        if (methodName != "setTemplate" || !isCalledOnViewBuilder(methodRef)) {
             return null
         }
 
-        // For now, only handle setTemplate calls (not setTemplatePath)
-        if (methodName != "setTemplate") {
-            return null
-        }
+        val lookups = templateLookups(stringLiteral.contents, templatePathsOfContainingMethod(methodRef), settings)
 
-        // Get the template name or path, as well as
-        // the previous `setTemplatePath call, if any (which may itself be a ternary / match):
-        val viewContents = renderedTemplateName(stringLiteral.contents)
-        val templatePaths = getTemplatePathsPreceding(stringLiteral)
-        val viewNames = if (templatePaths.isNotEmpty()) {
-            // Prepend "/" to make it absolute so the controller path is not prepended
-            // Use joinViewPath to normalize the path (handles whitespace, slashes, etc.)
-            templatePaths.map { "/" + joinViewPath(it, viewContents) }
-        } else {
-            listOf(viewContents)
-        }
-
-        return navigateToViews(psiElement, settings, viewNames)
+        return navigateToViews(psiElement, settings, lookups)
     }
 
     /**
@@ -277,7 +257,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     private fun navigateToViews(
         psiElement: PsiElement,
         settings: Settings,
-        viewNames: List<String>
+        lookups: List<PluginLookupResult>
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
         val virtualFile = containingFile.virtualFile
@@ -294,76 +274,15 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             topSourceDirectory
         ) ?: return null
 
-        return viewNames.flatMap { viewName ->
+        return lookups.flatMap { lookup ->
             val resolution = resolveTemplateViewPaths(
-                viewName,
+                lookup,
                 settings,
                 controllerPath,
                 allTemplatesPaths
             )
             resolution?.toFiles(psiElement.project, allTemplatesPaths).orEmpty()
         }.distinct().toTypedArray()
-    }
-
-    /**
-     * Find the template path values set by the closest preceding
-     * `$this->viewBuilder()->setTemplatePath(...)` call in the same method.
-     * Returns an empty list when there is none.
-     */
-    private fun getTemplatePathsPreceding(
-        stringLiteral: StringLiteralExpression
-    ): List<String> {
-        // Find the containing method to limit our search scope
-        val containingMethod = PsiTreeUtil.getParentOfType(
-            stringLiteral,
-            com.jetbrains.php.lang.psi.elements.Method::class.java
-        ) ?: return emptyList()
-
-        // Get the text offset of the current setTemplate call
-        val currentOffset = stringLiteral.textRange.startOffset
-
-        // Find all method references in the containing method
-        val allMethodRefs = PsiTreeUtil.findChildrenOfType(
-            containingMethod,
-            MethodReference::class.java
-        )
-
-        // Filter for setTemplatePath calls on $this->viewBuilder()
-        val setTemplatePathCalls = allMethodRefs.filter { methodRef ->
-            // Check if this is a setTemplatePath call
-            if (methodRef.name != "setTemplatePath") {
-                return@filter false
-            }
-
-            // Check if the receiver is $this->viewBuilder()
-            val receiverMethodRef = methodRef.classReference as? MethodReference ?: return@filter false
-            if (receiverMethodRef.name != "viewBuilder") {
-                return@filter false
-            }
-            val receiverVariable = receiverMethodRef.classReference as? Variable ?: return@filter false
-            receiverVariable.name == "this"
-        }
-
-        // Find the closest preceding setTemplatePath call
-        // (the one with the highest offset that's still less than currentOffset)
-        var closestCall: MethodReference? = null
-        var closestOffset = -1
-
-        for (call in setTemplatePathCalls) {
-            val callOffset = call.textRange.startOffset
-            if (callOffset < currentOffset && callOffset > closestOffset) {
-                closestCall = call
-                closestOffset = callOffset
-            }
-        }
-
-        // Extract the path value(s) from the parameter list
-        if (closestCall != null) {
-            val parameterList = closestCall.parameterList
-            return templateNamesFromExpression(parameterList?.parameters?.getOrNull(0))
-        }
-
-        return emptyList()
     }
 
     override fun getActionText(dataContext: DataContext): String? = null

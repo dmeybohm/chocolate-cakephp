@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake4BaseTestCase() {
@@ -7,6 +8,7 @@ class TemplateGotoDeclarationTest : Cake4BaseTestCase() {
     override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles(
             "cake4/src4/Controller/AppController.php",
             "cake4/src4/Controller/MovieController.php",
@@ -168,4 +170,37 @@ class TemplateGotoDeclarationTest : Cake4BaseTestCase() {
         // PhpStorm's own navigation to the variable's assignment must win
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
+
+    fun `test render in a template goes to the template in its directory`() {
+        configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test render with a leading slash in an element goes to the template from the root`() {
+        template("Admin/edit")
+        configure(template("element/box", "echo \$this->render('<caret>/Admin/edit');"))
+        assertEquals(listOf("templates/Admin/edit.php"), targetPaths())
+    }
+
+    fun `test unslashed render in an element goes nowhere`() {
+        configure(template("element/box", "echo \$this->render('<caret>artist');"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
+
+    fun `test render on a ternary branch in a template goes to that branch`() {
+        configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
+        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+    }
+
+    fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
+        template("Movie/artist", directory = "cake4/plugins/Blog/templates")
+        configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
+        assertEquals(
+            listOf("plugins/Blog/templates/Movie/artist.php", "templates/Movie/artist.php"),
+            targetPaths()
+        )
+    }
+
+    private fun targetPaths(): List<String> =
+        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake4/") }
 }

@@ -215,9 +215,7 @@ class ViewVariableTest: Cake5BaseTestCase() {
 
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
 
-        // Use addFileToProject to create the test file dynamically
-        myFixture.addFileToProject("cake5/templates/Movie/variable_array_test.php", """
-        <?php
+        template("Movie/variable_array_test", """
         // These variables come from MovieController::variableArrayTest()
         echo ${'$'}movie;
         echo ${'$'}director;
@@ -238,8 +236,7 @@ class ViewVariableTest: Cake5BaseTestCase() {
 
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
 
-        myFixture.addFileToProject("cake5/templates/Movie/variable_compact_test.php", """
-        <?php
+        template("Movie/variable_compact_test", """
         // These variables come from MovieController::variableCompactTest()
         echo ${'$'}genre;
         echo ${'$'}rating;
@@ -262,8 +259,7 @@ class ViewVariableTest: Cake5BaseTestCase() {
     fun `test MIXED_TUPLE pattern suppresses undefined variable warnings`() {
         myFixture.enableInspections(com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection::class.java)
 
-        myFixture.addFileToProject("cake5/templates/Movie/variable_pair_test.php", """
-        <?php
+        template("Movie/variable_pair_test", """
         echo ${'$'}studio;
         """.trimIndent())
 

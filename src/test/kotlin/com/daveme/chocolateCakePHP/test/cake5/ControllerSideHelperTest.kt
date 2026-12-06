@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
-import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.testFramework.PsiTestUtil
@@ -31,7 +30,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     private fun appView(initialize: String = "") {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -41,7 +40,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     private fun pluginController(name: String, body: String) {
-        myFixture.addFileToProject("cake5/plugins/Blog/src/Controller/${name}Controller.php", """
+        writeFile("cake5/plugins/Blog/src/Controller/${name}Controller.php", """
             <?php
             namespace Blog\Controller;
             class ${name}Controller extends \Cake\Controller\Controller {
@@ -56,17 +55,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     private fun fmtInInitialize(helperClass: String) =
         "public function initialize(): void { \$this->viewBuilder()->addHelper('Fmt', ['className' => '$helperClass']); }"
 
-    private fun configureWithCaret(path: String, text: String) {
-        myFixture.addFileToProject(path, text.replace("<caret>", ""))
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(text.indexOf("<caret>"))
-    }
-
     private fun fmtTypesIn(path: String, templates: String = "cake5/templates", field: String = "Fmt"): Set<String> {
-        val code = "<?php\n\$this->$field;\n"
-        myFixture.addFileToProject("$templates/$path.php", code)
-        myFixture.configureFromTempProjectFile("$templates/$path.php")
-        myFixture.editor.caretModel.moveToOffset(code.indexOf(field) + 1)
+        configure(writeFile("$templates/$path.php", "<?php\n\$this->${field.take(1)}<caret>${field.drop(1)};\n"))
         return fieldTypeAtCaret()
     }
 
@@ -157,7 +147,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
      * content, as a Composer package in an excluded `vendor` directory is.
      */
     private fun libraryController(libraryPath: String, namespace: String, name: String, body: String) {
-        myFixture.addFileToProject("cake5/$libraryPath/src/Controller/${name}Controller.php", """
+        writeFile("cake5/$libraryPath/src/Controller/${name}Controller.php", """
             <?php
             namespace $namespace\Controller;
             class ${name}Controller extends \Cake\Controller\Controller {
@@ -272,15 +262,13 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     fun `test a template completes the helper its controller adds`() {
         appView()
         controller("Movie", members = fmtIn("MovieFormatter"))
-        configureWithCaret("cake5/templates/Movie/index.php", "<?php\n\$this-><caret>\n")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue("$result", result!!.contains("Fmt"))
+        configure(writeFile("cake5/templates/Movie/index.php", "<?php\n\$this-><caret>\n"))
+        val result = completions()
+        assertTrue("$result", result.contains("Fmt"))
     }
 
     fun `test a non-literal class name resolves by convention without determining the type`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -298,7 +286,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test an incomplete helpers array keeps convention completion in a helper`() {
-        configureWithCaret("cake5/src5/View/Helper/IncompleteHelper.php", """
+        configure(writeFile("cake5/src5/View/Helper/IncompleteHelper.php", """
             <?php
             namespace App\View\Helper;
             class IncompleteHelper extends \Cake\View\Helper {
@@ -306,15 +294,13 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 protected array ${'$'}helpers = ['ArtistFormatter', self::X];
                 public function probe() { return ${'$'}this-><caret>; }
             }
-        """.trimIndent())
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue("$result", result!!.contains("MovieFormatter"))
+        """.trimIndent()))
+        val result = completions()
+        assertTrue("$result", result.contains("MovieFormatter"))
     }
 
     fun `test an incomplete helpers array does not determine its loads`() {
-        myFixture.addFileToProject("cake5/src5/View/Helper/IncompleteHelper.php", """
+        writeFile("cake5/src5/View/Helper/IncompleteHelper.php", """
             <?php
             namespace App\View\Helper;
             class IncompleteHelper extends \Cake\View\Helper {
@@ -347,29 +333,18 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtIn("MovieFormatter"))
         template("Movie/index", "echo \$this->cell('Blog.Widget');")
-        myFixture.addFileToProject("$blogTemplates/cell/Widget/display.php", "<?php echo \$this->element('in_cell');")
+        writeFile("$blogTemplates/cell/Widget/display.php", "<?php echo \$this->element('in_cell');")
         assertTrue(fmtTypesIn("element/in_cell", blogTemplates).contains(movieHelper))
     }
 
-    private fun cell(body: String) {
-        myFixture.addFileToProject("cake5/src5/View/Cell/WidgetCell.php", """
-            <?php
-            namespace App\View\Cell;
-            class WidgetCell extends \Cake\View\Cell {
-                $body
-            }
-        """.trimIndent())
-    }
-
     private fun completionsIn(path: String): List<String> {
-        configureWithCaret("cake5/templates/$path.php", "<?php\n\$this-><caret>\n")
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings.orEmpty()
+        configure(writeFile("cake5/templates/$path.php", "<?php\n\$this-><caret>\n"))
+        return completionsOrNull().orEmpty()
     }
 
     fun `test a helper a cell action adds resolves in the cell's template`() {
         appView()
-        cell("public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
+        cell("Widget", "public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
         val types = fmtTypesIn("cell/Widget/display")
         assertTrue("$types", types.containsAll(listOf(movieHelper, conventionHelper)))
     }
@@ -378,7 +353,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = "public function index() {}")
         template("Movie/index", "echo \$this->cell('Widget');")
-        cell("""
+        cell("Widget", """
             public function initialize(): void { ${'$'}this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }
             public function display() {}
         """)
@@ -390,7 +365,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         controller("Movie", members = "public function index() {}")
         template("Movie/index", "echo \$this->element('shared');")
         template("cell/Widget/display", "echo \$this->element('shared');")
-        cell("""
+        cell("Widget", """
             public function initialize(): void { ${'$'}this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }
             public function display() {}
         """)
@@ -401,12 +376,12 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     fun `test a cell's helper stays out of other templates`() {
         appView()
         controller("Movie", members = "public function index() {}")
-        cell("public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
+        cell("Widget", "public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'MovieFormatter']); }")
         assertFalse(fmtTypesIn("Movie/index").contains(movieHelper))
     }
 
     fun `test a helpers property on the view class is ignored`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -419,7 +394,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test the service leaves out a helpers property on a view class`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -444,14 +419,14 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     // A view built by hand keeps its property at runtime, but a receiver's type does not say how
     // it was built, so a view class always resolves as the framework renders it.
     fun `test a view built by hand also leaves out its helpers property`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
                 protected array ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             }
         """.trimIndent())
-        configureWithCaret("cake5/src5/Shell/ProbeShell.php", """
+        configure(writeFile("cake5/src5/Shell/ProbeShell.php", """
             <?php
             namespace App\Shell;
             class ProbeShell {
@@ -460,7 +435,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                     ${'$'}view->F<caret>mt;
                 }
             }
-        """.trimIndent())
+        """.trimIndent()))
         val element = myFixture.file.findElementAt(myFixture.caretOffset)
         val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java)
         assertNotNull(fieldReference)
@@ -481,7 +456,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     fun `test a helpers property on a cell is ignored`() {
         appView()
-        cell("""
+        cell("Widget", """
             public ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             public function display() {}
         """)
@@ -522,7 +497,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
-        cell(addFmtToArtistInInitialize + "\npublic function display() {}")
+        cell("Widget", addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("cell/Widget/display"))
     }
 
@@ -532,7 +507,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         controller("Other", members = "public function index() {}")
         calledFromMovieIndex()
         template("Other/index", "echo \$this->cell('Widget');")
-        cell(addFmtToArtistInInitialize + "\npublic function display() {}")
+        cell("Widget", addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cell/Widget/display"))
     }
 
@@ -540,7 +515,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtIn("MovieFormatter"))
         calledFromMovieIndex()
-        cell(addFmtToArtistInInitialize + "\npublic function display() {}")
+        cell("Widget", addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cell/Widget/display"))
     }
 
@@ -548,7 +523,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
-        cell("public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'ArtistFormatter']); }")
+        cell("Widget", "public function display() { \$this->viewBuilder()->addHelper('Fmt', ['className' => 'ArtistFormatter']); }")
         assertEquals(setOf(movieHelper, artistHelper), fmtTypesIn("cell/Widget/display"))
     }
 
@@ -556,7 +531,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
-        cell("public function display() {}")
+        cell("Widget", "public function display() {}")
         assertEquals(setOf(movieHelper), fmtTypesIn("cell/Widget/display"))
     }
 
@@ -565,24 +540,21 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
         template("cell/Widget/display", "echo \$this->element('in_cell');")
-        cell(addFmtToArtistInInitialize + "\npublic function display() {}")
+        cell("Widget", addFmtToArtistInInitialize + "\npublic function display() {}")
         assertTrue(fmtTypesIn("element/in_cell").containsAll(listOf(movieHelper, artistHelper)))
     }
 
     private fun completedFmtTypeIn(path: String): String? {
-        configureWithCaret("cake5/templates/$path.php", "<?php\n\$this-><caret>\n")
-        myFixture.completeBasic()
-        val element = myFixture.lookupElements!!.first { it.lookupString == "Fmt" }
-        val presentation = LookupElementPresentation()
-        element.renderElement(presentation)
-        return presentation.typeText
+        configure(writeFile("cake5/templates/$path.php", "<?php\n\$this-><caret>\n"))
+        completions()
+        return typeTextOf("Fmt")
     }
 
     fun `test completion in a cell template shows the caller's helper over the cell's initialize`() {
         appView()
         controller("Movie", members = fmtInInitialize("MovieFormatter") + "\npublic function index() {}")
         calledFromMovieIndex()
-        cell(addFmtToArtistInInitialize + "\npublic function display() {}")
+        cell("Widget", addFmtToArtistInInitialize + "\npublic function display() {}")
         assertEquals("App\\View\\Helper\\MovieFormatterHelper", completedFmtTypeIn("cell/Widget/display"))
     }
 

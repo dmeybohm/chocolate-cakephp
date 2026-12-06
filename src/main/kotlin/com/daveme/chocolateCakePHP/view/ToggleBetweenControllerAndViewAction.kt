@@ -16,7 +16,7 @@ import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
@@ -74,7 +74,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val settings = Settings.getInstance(project)
 
         if (isCakeViewFile(project, settings, psiFile)) {
-            tryToNavigateFromView(project, settings, virtualFile, psiFile, e)
+            tryToNavigateFromView(project, settings, virtualFile, e)
         } else if (isCakeControllerFile(psiFile) || (settings.cake3Enabled && isCakeCellFile(virtualFile))) {
             tryToNavigateToView(project, settings, virtualFile, psiFile, e)
         }
@@ -93,7 +93,9 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return
         val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return
 
-        val actionNames = actionNamesFromControllerMethod(method)
+        val kind = actionOwnerKindOf(settings, virtualFile) ?: return
+        val isAction = isActionMethod(method, kind)
+        val actionNames = actionNamesFromControllerMethod(method, isAction) ?: return
         val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, psiFile)
             ?: return
         val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
@@ -103,7 +105,8 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             ownerPath,
             allTemplatesPaths,
             settings,
-            actionNames
+            actionNames,
+            convertDefaultCase = isAction
         )
         val files = viewFilesFromAllViewPaths(
             project = project,
@@ -128,7 +131,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             }
             1 -> {
                 val first = files.first().virtualFile
-                FileEditorManager.getInstance(project).openFile(first, true)
+                OpenFileDescriptor(project, first).navigate(true)
             }
             else -> {
                 showPsiFilePopupFromEditor(files.toList(), project, editor)
@@ -140,7 +143,6 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         project: Project,
         settings: Settings,
         virtualFile: VirtualFile,
-        psiFile: PsiFile,
         e: AnActionEvent,
     ) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return

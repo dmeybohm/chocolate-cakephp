@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class ViewTest : Cake4BaseTestCase() {
 
@@ -15,19 +14,18 @@ class ViewTest : Cake4BaseTestCase() {
     }
 
     fun `test completing view helper inside a view for cake4`() {
-        myFixture.configureByFilePathAndText("cake4/templates/Movie/artist.php", """
+        configure(writeFile("cake4/templates/Movie/artist.php", """
             
         <?php
         ${'$'}this-><caret>
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("MovieFormatter"))
+        val result = completions()
+        assertTrue(result.contains("MovieFormatter"))
     }
 
     fun `test completing view helper inside a view helper for cake4`() {
-        myFixture.configureByFilePathAndText("cake4/src4/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake4/src4/View/Helper/MovieFormatterHelper.php", """
  
         <?php
         namespace App\View\Helper;
@@ -38,11 +36,10 @@ class ViewTest : Cake4BaseTestCase() {
                 return ${'$'}this-><caret>;
             }
         }
-        """.trimIndent())
-        myFixture.completeBasic()
+        """.trimIndent()))
 
-        val result = myFixture.lookupElementStrings
-        assertTrue(result!!.contains("ArtistFormatter"))
+        val result = completions()
+        assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
 

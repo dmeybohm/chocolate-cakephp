@@ -1,0 +1,1 @@
+dotted-layout:<?= $this->fetch('content') ?>

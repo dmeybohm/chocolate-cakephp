@@ -27,7 +27,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
     }
 
     private fun view(pluginDir: String): VirtualFile =
-        myFixture.addFileToProject("$pluginDir/View/Posts/index.ctp", "<?php echo 1;").virtualFile
+        writeFile("$pluginDir/View/Posts/index.ctp", "<?php echo 1;").virtualFile
 
     private fun assertRecognised(pluginDir: String) {
         val view = view(pluginDir)
@@ -54,7 +54,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
     }
 
     fun `test copy of the configured path under another app is not the plugin`() {
-        myFixture.addFileToProject("examples/app/Controller/AppController.php", "<?php class AppController {}")
+        writeFile("examples/app/Controller/AppController.php", "<?php class AppController {}")
         val view = view("examples/lib/Shop")
         assertNull(cakeTwoPluginName(view, projectDir, settings))
         assertFalse(isInConfiguredPlugin(view, settings))
@@ -64,7 +64,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         updateSettings {
             cake2AppDirectory = "src/app"
         }
-        myFixture.addFileToProject("cake2/src/app/Controller/AppController.php", "<?php class AppController {}")
+        writeFile("cake2/src/app/Controller/AppController.php", "<?php class AppController {}")
         assertRecognised("cake2/lib/Shop")
     }
 

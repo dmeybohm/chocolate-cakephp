@@ -57,4 +57,16 @@ class ThingsController extends ProbeAppController {
 
 	public function fallbackinner() {
 	}
+
+	public function overriddenelement() {
+	}
+
+	public function nestedrender() {
+	}
+
+	public function nestedrenderapp() {
+	}
+
+	public function nestedfallback() {
+	}
 }

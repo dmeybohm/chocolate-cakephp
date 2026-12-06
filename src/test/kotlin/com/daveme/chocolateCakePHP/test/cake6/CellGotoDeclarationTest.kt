@@ -1,0 +1,137 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
+import com.jetbrains.php.lang.psi.elements.Method
+import com.jetbrains.php.lang.psi.elements.PhpClass
+
+class CellGotoDeclarationTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/View/AppView.php",
+            "cake6/src6/View/Cell/InventoryCell.php",
+            "cake6/src6/View/Cell/Admin/ReportCell.php",
+            "cake6/vendor/test/test_plugin/src/View/Cell/WidgetCell.php",
+            "cake6/templates/Movie/artist.php",
+        )
+    }
+
+    private fun assertGoesToClass(fqn: String) {
+        val classes = gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<PhpClass>()
+        assertEquals(listOf(fqn), classes.map { it.fqn })
+    }
+
+    private fun assertGoesToMethod(classFqn: String, methodName: String) {
+        val methods = gotoTargets<CellGotoDeclarationHandler>().filterIsInstance<Method>()
+        assertEquals(1, methods.size)
+        assertEquals(methodName, methods[0].name)
+        assertEquals(classFqn, methods[0].containingClass?.fqn)
+    }
+
+    fun `test cell name goes to the cell class`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('<caret>Inventory');
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
+    }
+
+    fun `test cell name with action goes to the action method`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('Inventory::<caret>compact');
+        """.trimIndent()))
+        assertGoesToMethod("\\App\\View\\Cell\\InventoryCell", "compact")
+    }
+
+    fun `test cell name with a missing action goes to the cell class`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('Inventory::<caret>missing');
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
+    }
+
+    fun `test plugin cell name goes to the plugin cell class`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('TestPlugin.<caret>Widget');
+        """.trimIndent()))
+        assertGoesToClass("\\TestPlugin\\View\\Cell\\WidgetCell")
+    }
+
+    fun `test sub-namespace cell name goes to the cell class`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('Admin/<caret>Report');
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
+    }
+
+    fun `test cell call in a controller using CellTrait goes to the cell class`() {
+        configure(writeFile("cake6/src6/Controller/MovieController.php", """
+        <?php
+        namespace App\Controller;
+
+        use Cake\Controller\Controller;
+        use Cake\View\CellTrait;
+
+        class MovieController extends Controller
+        {
+            use CellTrait;
+
+            public function index() {
+                ${'$'}cell = ${'$'}this->cell('<caret>Inventory');
+            }
+        }
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
+    }
+
+    fun `test cell call through the view in a helper goes to the cell class`() {
+        configure(writeFile("cake6/src6/View/Helper/MovieFormatterHelper.php", """
+        <?php
+        namespace App\View\Helper;
+
+        use Cake\View\Helper;
+
+        class MovieFormatterHelper extends Helper
+        {
+            public function show() {
+                return ${'$'}this->_View->cell('<caret>Inventory');
+            }
+        }
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
+    }
+
+    fun `test cell call on another object does not navigate`() {
+        configure(template("Movie/artist", """
+        ${'$'}obj = new SomeOtherObject();
+        echo ${'$'}obj->cell('<caret>Inventory');
+        """.trimIndent()))
+        assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
+    }
+
+    fun `test cell call in a class with its own cell method does not navigate`() {
+        configure(writeFile("cake6/src6/Controller/MovieController.php", """
+        <?php
+        namespace App\Controller;
+
+        use Cake\Controller\Controller;
+
+        class MovieController extends Controller
+        {
+            public function cell(string ${'$'}name) {}
+
+            public function index() {
+                ${'$'}this->cell('<caret>Inventory');
+            }
+        }
+        """.trimIndent()))
+        assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
+    }
+
+    fun `test goto declaration on false branch of ternary in cell`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell(${'$'}admin ? 'Inventory' : '<caret>Admin/Report');
+        """.trimIndent()))
+        assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
+    }
+}

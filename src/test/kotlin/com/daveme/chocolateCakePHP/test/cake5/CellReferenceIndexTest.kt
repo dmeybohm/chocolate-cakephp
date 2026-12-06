@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.openapi.application.ReadAction
@@ -26,97 +25,87 @@ class CellReferenceIndexTest : Cake5BaseTestCase() {
     }
 
     fun `test cell call is indexed under the default template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory');
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')"), referencesTo("cell/Inventory/display"))
     }
 
     fun `test cell call with an action is indexed under the action template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory::compact', [5]);
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory::compact', [5])"), referencesTo("cell/Inventory/compact"))
         assertEmpty(referencesTo("cell/Inventory/display"))
     }
 
     fun `test chained render is indexed under the rendered template only`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render('compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')->render('compact')"), referencesTo("cell/Inventory/compact"))
         assertEmpty(referencesTo("cell/Inventory/display"))
     }
 
     fun `test render on a variable assigned a cell is indexed`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}cell = ${'$'}this->cell('Inventory');
         echo ${'$'}cell->render('compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$cell->render('compact')"), referencesTo("cell/Inventory/compact"))
     }
 
     fun `test chained render without a template is indexed under the default template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render();
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')->render()"), referencesTo("cell/Inventory/display"))
     }
 
     fun `test render without a template on a variable is indexed under the default template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}cell = ${'$'}this->cell('Inventory::compact');
         echo ${'$'}cell->render();
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$cell->render()"), referencesTo("cell/Inventory/compact"))
     }
 
     fun `test chained render with an unresolved template keeps the cell call under the default template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render(${'$'}template);
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')"), referencesTo("cell/Inventory/display"))
     }
 
     fun `test cell assigned to a variable and rendered is indexed only under the rendered template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}cell = ${'$'}this->cell('Inventory');
         echo ${'$'}cell->render('compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$cell->render('compact')"), referencesTo("cell/Inventory/compact"))
         assertEmpty(referencesTo("cell/Inventory/display"))
     }
 
     fun `test cell assigned to a variable and echoed is indexed under the default template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}cell = ${'$'}this->cell('Inventory');
         echo ${'$'}cell;
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')"), referencesTo("cell/Inventory/display"))
     }
 
     fun `test cell assigned to a variable echoed and then rendered keeps both usages`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}cell = ${'$'}this->cell('Inventory');
         echo ${'$'}cell;
         echo ${'$'}cell->render('compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->cell('Inventory')"), referencesTo("cell/Inventory/display"))
         assertEquals(listOf("\$cell->render('compact')"), referencesTo("cell/Inventory/compact"))
     }
 
     fun `test cell call through the view in a helper is indexed`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake5/src5/View/Helper/MovieFormatterHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -126,38 +115,32 @@ class CellReferenceIndexTest : Cake5BaseTestCase() {
                 return ${'$'}this->_View->cell('Inventory');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEquals(listOf("\$this->_View->cell('Inventory')"), referencesTo("cell/Inventory/display"))
     }
 
     fun `test cell call on another object is not indexed`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();
         echo ${'$'}obj->cell('Inventory');
         echo ${'$'}obj->render('compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertEmpty(referencesTo("cell/Inventory/display"))
         assertEmpty(referencesTo("cell/Inventory/compact"))
     }
 
     fun `test variables of the calling template do not reach the cell template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->set('fromCaller', 1);
         echo ${'$'}this->cell('Inventory');
-        """.trimIndent())
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Inventory/display.php", """
-        <?php
+        """.trimIndent()))
+        configure(template("cell/Inventory/display", """
         ${'$'}first = 1;
         ${'$'}second = 2;
         echo ${'$'}<caret>
-        """.trimIndent())
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertDoesntContain(result!!, "\$fromCaller", "\$metadata")
+        """.trimIndent()))
+        val result = completions()
+        assertDoesntContain(result, "\$fromCaller", "\$metadata")
     }
 
 }

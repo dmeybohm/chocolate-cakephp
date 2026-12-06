@@ -1,5 +1,7 @@
 package com.daveme.chocolateCakePHP.test.core
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ClassConfiguration
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberExternalizer
@@ -18,6 +20,25 @@ import java.io.DataOutputStream
 
 class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
 
+    override fun setUp() {
+        super.setUp()
+        loadSettings { cake3ForceEnabled = true }
+    }
+
+    override fun tearDown() {
+        try {
+            loadSettings {}
+        } finally {
+            super.tearDown()
+        }
+    }
+
+    private fun loadSettings(block: SettingsState.() -> Unit) {
+        val state = Settings.getDefaults(project).state.copy()
+        state.block()
+        Settings.getInstance(project).loadState(state)
+    }
+
     private fun index(code: String): Map<String, ClassConfiguration> {
         myFixture.configureByText("Indexed.php", code.trimIndent())
         val fileContent = FileContentImpl.createByFile(myFixture.file.virtualFile, project)
@@ -35,6 +56,22 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
 
     private fun declarationsOf(code: String, fqn: String): Map<String, PropertyDeclaration> =
         configurationOf(code, fqn).declarations.associateBy { it.property }
+
+    fun `test nothing is indexed when the plugin is not enabled`() {
+        loadSettings { autoDetect = false }
+
+        val result = index("""
+            <?php
+            namespace App\Foo;
+            class Configured {
+                public function initialize() {
+                    ${'$'}this->loadComponent('Flash');
+                }
+            }
+        """)
+
+        assertEmpty(result.keys)
+    }
 
     fun `test each source method maps to its kind`() {
         val loads = loadsOf("""

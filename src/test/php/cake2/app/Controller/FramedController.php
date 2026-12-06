@@ -52,4 +52,10 @@ class FramedController extends AppController {
 		$this->autoLayout = true;
 		$this->render('body', 'camelLayout');
 	}
+
+	public function unloadedprefixlayout() {
+		$this->autoLayout = true;
+		$this->layout = 'Unloaded.frame';
+		$this->render('body');
+	}
 }

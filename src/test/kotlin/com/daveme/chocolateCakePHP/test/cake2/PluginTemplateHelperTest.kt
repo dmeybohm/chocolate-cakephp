@@ -1,31 +1,34 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+
 class PluginTemplateHelperTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake2/app/View/Helper/Helpers.php", """
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Foo", pluginPath = "app/Plugin/Foo"))
+        writeFile("cake2/app/View/Helper/Helpers.php", """
             <?php
             class AppHelper extends Helper {}
             class HtmlHelper extends AppHelper {}
             class BootstrapHtmlHelper extends HtmlHelper {}
             class FooHtmlHelper extends HtmlHelper {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Controller/AppController.php", """
+        writeFile("cake2/app/Controller/AppController.php", """
             <?php
             class AppController extends Controller {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Controller/MoviesController.php", """
+        writeFile("cake2/app/Controller/MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 public ${'$'}helpers = array('Html' => array('className' => 'BootstrapHtml'));
                 public function index() {}
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Plugin/Foo/Controller/FooAppController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/FooAppController.php", """
             <?php
             class FooAppController extends AppController {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Plugin/Foo/Controller/BarsController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/BarsController.php", """
             <?php
             class BarsController extends FooAppController {
                 public ${'$'}helpers = array('Html' => array('className' => 'FooHtml'));
@@ -33,23 +36,20 @@ class PluginTemplateHelperTest : Cake2BaseTestCase() {
             }
         """.trimIndent())
         // Element references are only indexed once the element directory exists:
-        myFixture.addFileToProject("cake2/app/View/Elements/empty.ctp", "")
-        myFixture.addFileToProject("cake2/app/Plugin/Foo/View/Elements/empty.ctp", "")
-        myFixture.addFileToProject(
+        writeFile("cake2/app/View/Elements/empty.ctp", "")
+        writeFile("cake2/app/Plugin/Foo/View/Elements/empty.ctp", "")
+        writeFile(
             "cake2/app/View/Movies/index.ctp",
             "<?php echo \$this->element('sidebar'); echo \$this->element('Foo.promo');\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake2/app/Plugin/Foo/View/Bars/index.ctp",
             "<?php echo \$this->element('sidebar'); echo \$this->element('footer');\n"
         )
     }
 
     private fun configureView(path: String, code: String) {
-        val text = "<?php\n$code\n"
-        myFixture.addFileToProject(path, text.replace("<caret>", ""))
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(text.indexOf("<caret>"))
+        configure(writeFile(path, "<?php\n$code\n"))
     }
 
     fun `test same-named app and plugin elements each get their own controllers`() {

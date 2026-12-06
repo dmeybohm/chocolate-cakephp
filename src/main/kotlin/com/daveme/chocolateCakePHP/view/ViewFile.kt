@@ -2,7 +2,10 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
+import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
+import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.openapi.project.Project
@@ -12,12 +15,19 @@ import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
+import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
  * A view file, by the conventions of its structure: its template key, and the plugin it belongs
  * to, or null for the app.
  */
 data class ViewFile(val structure: TemplateDirStructure, val templateKey: String, val plugin: String?) {
+
+    /**
+     * The directory of this view file's template key, with a trailing slash, or empty at the root.
+     */
+    val directory: String get() = templateKey.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
 
     /**
      * This view file as text for a type signature, its parts separated by [separator].
@@ -82,19 +92,31 @@ class ViewFileResolution(private val project: Project, private val settings: Set
      */
     fun resolvesTo(referencePlugin: String?, viewFile: ViewFile): Boolean =
         when {
-            viewFile.plugin != null -> referencePlugin.equals(viewFile.plugin, ignoreCase = true)
+            viewFile.plugin != null -> referencePlugin == viewFile.plugin
             referencePlugin == null -> true
             else -> !exists(viewFile.copy(plugin = referencePlugin))
         }
 
     /**
      * Whether [reference] reaches [viewFile], taken as one hop: an unprefixed name resolves in the
-     * plugin of the file it is in, except that a `cell()` name resolves in the app.
+     * plugin of the file it is in, except that a `cell()` name resolves in the app. A name relative
+     * to the template directory reaches it only through a controller or cell with the calling
+     * file's directory, or when nothing is known to render the calling file.
      */
     fun directlyReaches(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
         val plugin = reference.pluginPrefix
             ?: if (reference.isCellRender) null else pluginOf(viewFile.structure, reference.file)
-        return resolvesTo(plugin, viewFile)
+        return resolvesTo(plugin, viewFile) && reachesRelatively(reference, viewFile)
+    }
+
+    private fun reachesRelatively(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
+        val calling = viewFileOf(project, settings, reference.file) ?: return true
+        val directory = relativeRenderDirectory(reference, calling, viewFile, settings) ?: return true
+        val controllers = RenderingControllers.of(project, calling)
+        val phpIndex = PhpIndex.getInstance(project)
+        return controllers.isEmpty() || controllers.any { fqn ->
+            phpIndex.getClassesByFQN(fqn).any { RenderingControllers.rendersRelativeNamesIn(project, it, directory) }
+        }
     }
 
     private fun exists(viewFile: ViewFile): Boolean = existing.getOrPut(viewFile) {
@@ -106,6 +128,29 @@ class ViewFileResolution(private val project: Project, private val settings: Set
             }
         }
     }
+}
+
+/**
+ * The template directory [reference] from [calling] names [viewFile] relative to, when it is a
+ * `render()` name in a view file without a leading slash, or null otherwise. The framework looks
+ * such a name up in the rendering controller's template directory, which the index takes to be
+ * the calling file's.
+ */
+fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, viewFile: ViewFile, settings: Settings): String? {
+    if (reference.elementType != ElementType.METHOD_REFERENCE) {
+        return null
+    }
+    val call = reference.psiElement as? MethodReference ?: return null
+    if (!call.name.equals("render", ignoreCase = true)) {
+        return null
+    }
+    val names = templateNamesFromExpression(call.parameters.firstOrNull())
+        .map { inflectedTemplateName(calling.structure.resolveName(it, settings).first) }
+    if (names.any { it.startsWith("/") && it.substring(1) == viewFile.templateKey }) {
+        return null
+    }
+    val directory = calling.directory
+    return directory.takeIf { names.any { !it.startsWith("/") && "$directory$it" == viewFile.templateKey } }
 }
 
 /**
