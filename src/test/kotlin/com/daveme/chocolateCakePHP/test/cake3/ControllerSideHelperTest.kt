@@ -13,7 +13,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     private val conventionHelper = "\\App\\View\\Helper\\FmtHelper"
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake3/src/View/Helper/MovieFormatterHelper.php", """
+        writeFile("cake3/src/View/Helper/MovieFormatterHelper.php", """
             <?php
             namespace App\View\Helper;
             class MovieFormatterHelper extends \Cake\View\Helper {}
@@ -23,7 +23,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
 
     private fun fmtTypesIn(path: String): Set<String> {
         val code = "<?php\n\$this->Fmt;\n"
-        myFixture.addFileToProject(path, code)
+        writeFile(path, code)
         myFixture.configureFromTempProjectFile(path)
         myFixture.editor.caretModel.moveToOffset(code.indexOf("Fmt") + 1)
         val element = myFixture.file.findElementAt(myFixture.caretOffset)
@@ -58,7 +58,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test a helpers property on the view class is ignored`() {
-        myFixture.addFileToProject("cake3/src/View/AppView.php", """
+        writeFile("cake3/src/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -70,7 +70,7 @@ class ControllerSideHelperTest : Cake3BaseTestCase() {
     }
 
     fun `test a helpers property on a cell resolves in its template`() {
-        myFixture.addFileToProject("cake3/src/View/Cell/WidgetCell.php", """
+        writeFile("cake3/src/View/Cell/WidgetCell.php", """
             <?php
             namespace App\View\Cell;
             class WidgetCell extends \Cake\View\Cell {

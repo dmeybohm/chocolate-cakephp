@@ -154,7 +154,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
     }
 
     fun `test a cell class names no layout but its template does`() {
-        myFixture.addFileToProject("cake3/src/View/Cell/InventoryCell.php", """
+        writeFile("cake3/src/View/Cell/InventoryCell.php", """
             <?php
             namespace App\View\Cell;
 
