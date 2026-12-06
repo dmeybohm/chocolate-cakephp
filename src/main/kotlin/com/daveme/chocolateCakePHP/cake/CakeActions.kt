@@ -16,7 +16,9 @@ enum class ActionOwnerKind {
 
 // The method names of CakePHP 3, 4, 5 and 6's Controller, public or not, pinned by the
 // testFrameworkControllerPublicMethodNames and testFrameworkControllerNonPublicMethodNames
-// assumption tests:
+// assumption tests. The file indexes use this list, and an index can't depend on the
+// project's CakePHP version, so it holds every version's names. A name that only some
+// versions have, such as loadModel or templatePath, is not an action on any of them:
 private val controllerMethodNames: Set<String> = listOf(
     "__construct", "__get", "__set", "_loadComponents", "_mergeControllerVars", "_mergeProperty",
     "_mergePropertyData", "_mergeVars", "_setModelClass", "_templatePath", "_viewPath",

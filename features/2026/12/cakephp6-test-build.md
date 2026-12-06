@@ -178,6 +178,13 @@ The two "Does not follow" rows are plugin changes, made in session 2.
   rather than an action. The list is a union across 3 to 6, as it already was for `loadModel`
   and `_viewPath`, so a public `templatePath()` is a hook on 3 to 5 as well. Tested by the cake6
   `ControllerActionMethodTest`.
+- A review pointed out that on 3 to 5 a public `templatePath()` is an action, which now loses
+  its navigation. Decided to keep the shared list (2026-12-06): the view file and view variable
+  indexes filter actions through it, and an index can't depend on the project's CakePHP
+  version. The list already makes the same trade for `loadModel`, `setAction` and
+  `chooseViewClass`. A version-aware filter would need the indexes to store every public method
+  and filter by version at query time, which is a change of its own. The comment on
+  `controllerMethodNames` says why the list holds every version's names.
 - `routeScopeOf` takes the params from whichever of the second and third arguments is an array
   literal: the second up to 5, the third on 6. The other order is a `TypeError` on each, so this
   needs no version check. The cake6 `RouteTargetModelTest` scope params test now writes the 6.x
