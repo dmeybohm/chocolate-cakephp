@@ -2,10 +2,13 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
+import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
+import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.controller.ViewFileCreatedHandler
+import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
@@ -14,15 +17,18 @@ import com.intellij.pom.Navigatable
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.SmartPointerManager
 import com.intellij.psi.codeStyle.CodeStyleManager
+import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.PhpPsiElementFactory
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
+import com.jetbrains.php.lang.psi.elements.PhpPsiElement
+import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 /**
- * An action a `cell()` call names that its cell class exists without, and that can be added to
- * the class as a method.
+ * An action a `cell()` call names that its cell class exists without.
  */
 data class MissingCellAction(
     val cellClass: PhpClass,
@@ -30,12 +36,30 @@ data class MissingCellAction(
     val parameters: List<String>,
     val returnsVoid: Boolean,
 ) {
+    /**
+     * Whether the action can be added to the class: it is an identifier and not one of the
+     * framework's cell methods, and the class's file is a writable file of the project.
+     */
+    val canCreate: Boolean
+        get() {
+            if (!isPhpIdentifier(action) || !isActionName(action, ActionOwnerKind.Cell)) {
+                return false
+            }
+            val file = cellClass.containingFile?.virtualFile ?: return false
+            return file.isWritable && ProjectFileIndex.getInstance(cellClass.project).isInContent(file)
+        }
+
+    /**
+     * The action as the class and method, such as `InventoryCell::summary()`.
+     */
+    val label: String get() = "${cellClass.name}::$action()"
+
     companion object {
 
         /**
-         * The action [call] names for [cellName], or null when the class is missing or not one
-         * file of the project, already has a method of that name, or the action cannot be
-         * written as a method.
+         * The action [call] names for [cellName], or null when the cell class is missing or
+         * ambiguous, has a method of that name, or may inherit one from a parent the plugin
+         * cannot resolve.
          */
         fun of(call: MethodReference, cellName: CellName): MissingCellAction? {
             val project = call.project
@@ -46,27 +70,52 @@ data class MissingCellAction(
             if (!settings.cake3Enabled) {
                 return null
             }
-            val action = cellName.actionOrDefault
-            if (!isPhpIdentifier(action) || !isActionName(action, ActionOwnerKind.Cell)) {
-                return null
-            }
+            val file = call.containingFile?.originalFile?.virtualFile ?: return null
+            val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
             val cellClass = PhpIndex.getInstance(project)
                 .getClassesByFQN(cellClassFqn(settings, cellName))
                 .singleOrNull()
                 ?: return null
+            val action = cellName.actionOrDefault
             if (cellClass.methods.any { it.name.equals(action, ignoreCase = true) }) {
                 return null
             }
-            val file = cellClass.containingFile?.virtualFile ?: return null
-            if (!file.isWritable || !ProjectFileIndex.getInstance(project).isInContent(file)) {
+            if (!extendsCell(cellClass)) {
                 return null
             }
             return MissingCellAction(
                 cellClass = cellClass,
                 action = action,
                 parameters = actionParameters(call.parameters.getOrNull(1)),
-                returnsVoid = settings.cakeMajorVersion >= 4,
+                returnsVoid = cellStrictTypes(templatesDir),
             )
+        }
+
+        /**
+         * The action a `cell()` call names with a literal cell name, as [of] gives it.
+         */
+        fun of(call: MethodReference): MissingCellAction? {
+            if (!CellMethodPattern.accepts(call, ProcessingContext())) {
+                return null
+            }
+            val literal = call.parameters.firstOrNull() as? StringLiteralExpression ?: return null
+            if (PsiTreeUtil.getChildOfType(literal, PhpPsiElement::class.java) != null) {
+                return null
+            }
+            val cellName = parseCellName(literal.contents) ?: return null
+            return of(call, cellName)
+        }
+
+        private fun extendsCell(cellClass: PhpClass): Boolean {
+            val seen = mutableSetOf<String>()
+            var current: PhpClass? = cellClass
+            while (current != null && seen.add(current.fqn)) {
+                if (current.fqn.equals(CELL_PARENT_CLASS, ignoreCase = true)) {
+                    return true
+                }
+                current = current.superClass
+            }
+            return false
         }
     }
 }
@@ -84,12 +133,27 @@ fun addMissingCellAction(project: Project, missingAction: MissingCellAction): Na
         "public function ${missingAction.action}(${missingAction.parameters.joinToString(", ")})$returnType\n{\n}"
     )
     val added = cellClass.addBefore(method, closingBrace)
-    val codeStyleManager = CodeStyleManager.getInstance(project)
-    val formatted = codeStyleManager.reformat(added) as? Method ?: return null
+    CodeStyleManager.getInstance(project).reformatNewlyAddedElement(cellClass.node, added.node)
+    val pointer = SmartPointerManager.createPointer(added)
     val file = cellClass.containingFile
-    val document = PsiDocumentManager.getInstance(project).getDocument(file) ?: return null
-    PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(document)
+    val documentManager = PsiDocumentManager.getInstance(project)
+    val document = documentManager.getDocument(file) ?: return null
+    documentManager.doPostponedOperationsAndUnblockDocument(document)
+    val formatted = pointer.element as? Method ?: return null
     return OpenFileDescriptor(project, file.virtualFile, methodBodyOffset(formatted))
+}
+
+/**
+ * Adds the action [call] names for [cellName] to its cell class, when it is missing and can be
+ * added, and opens the new method.
+ */
+fun createMissingCellAction(project: Project, call: MethodReference, cellName: CellName?) {
+    WriteCommandAction.runWriteCommandAction(project, "Create Cell Action", null, Runnable {
+        val missingAction = (if (cellName != null) MissingCellAction.of(call, cellName) else MissingCellAction.of(call))
+            ?.takeIf { it.canCreate }
+            ?: return@Runnable
+        addMissingCellAction(project, missingAction)?.navigate(true)
+    })
 }
 
 /**
@@ -106,7 +170,7 @@ class CreateMissingCellActionHandler(
     override fun viewFileCreated(project: Project, destinationPath: String): Navigatable? {
         val call = callPointer.element ?: return null
         val cellName = cellNames[destinationPath] ?: return null
-        val missingAction = MissingCellAction.of(call, cellName) ?: return null
+        val missingAction = MissingCellAction.of(call, cellName)?.takeIf { it.canCreate } ?: return null
         return addMissingCellAction(project, missingAction)
     }
 }

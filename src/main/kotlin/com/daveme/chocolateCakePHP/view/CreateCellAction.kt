@@ -14,7 +14,7 @@ class CreateCellAction(call: MethodReference) : AnAction("Create Cell...", "Crea
 
     private val callPointer = SmartPointerManager.createPointer(call)
 
-    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun update(e: AnActionEvent) {
         val call = callPointer.element

@@ -10,6 +10,7 @@ import com.daveme.chocolateCakePHP.controller.viewFileGutterMarker
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -66,8 +67,8 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
-        val createActions = if (method == "cell" && MissingCell.of(call)?.canCreate == true)
-            listOf(CreateCellAction(call))
+        val createActions = if (method == "cell")
+            cellCreateActions(call, cellResolutions.map { it.first }.distinct())
         else
             emptyList()
         val onViewFileCreated = if (method == "cell")
@@ -96,6 +97,15 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
                 .map { cellName to it }
         }
+    }
+
+    // Creating the missing cell, or the missing action of each cell name:
+    private fun cellCreateActions(call: MethodReference, cellNames: List<CellName>): List<AnAction> {
+        val createCell = if (MissingCell.of(call)?.canCreate == true) listOf(CreateCellAction(call)) else emptyList()
+        val createActions = cellNames
+            .filter { MissingCellAction.of(call, it)?.canCreate == true }
+            .map { CreateCellActionMethodAction(call, it) }
+        return createCell + createActions
     }
 
     // The cell name each create path was resolved for, by the path the create actions offer:
