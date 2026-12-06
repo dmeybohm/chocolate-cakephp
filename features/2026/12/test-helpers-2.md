@@ -211,6 +211,26 @@ By hand, cake5 first, then the same classes in the other versions:
   the type still unset right after `completeBasic()` in about 1 of 40 to 1 of 200 completions,
   and the full cake3 package failed in 1 of 5 runs. `typeTextOf` now also runs the element's
   expensive renderer, as the lookup does, which gave the type every time in the probe.
+- The tests that call `typeTextOf` were timed with the old and the new helper, locally and in CI,
+  and showed no slowdown beyond the noise between runs.
+
+### Session #3
+
+- Converted the remaining tests that called `myFixture` for something a helper does:
+  - Every `completeBasic` / `lookupElementStrings` run. It became `completions()` where the first
+    use of the result already failed on null (`!!`, `assertNotEmpty`, `assertNotNull`), and
+    `completionsOrNull()` where a missing popup has to keep passing, as in the `.orEmpty()` forms
+    and the tests that check a name is absent.
+  - The manual `lookupElements` + `LookupElementPresentation` renders became `typeTextOf`, which
+    now asserts the name is offered once where `find` or `first` took the first match.
+  - `configureFromExistingVirtualFile(x.virtualFile)` became `configure(x)`, and the helpers
+    that moved the caret by `indexOf` after `configureFromTempProjectFile` write a `<caret>`
+    marker and use `fieldTypeAtCaret()`.
+  - The eight non-controller `configureByText` files in the version tests are written with
+    `writeFile` at the same root path.
+- `core` keeps its `configureByText(PhpFileType.INSTANCE, ...)` calls, which parse code with no
+  app directory around it.
+- Updated the Testing section of `AGENTS.md` with the file helpers.
 
 ## Risks
 
