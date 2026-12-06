@@ -23,3 +23,18 @@ if it is wanted again.
   referred to Kover.
 - `./gradlew tasks --all` lists no Kover tasks. The cake5 `MissingCell*` tests, which render
   file templates through Velocity, and `FetchTableTest` pass.
+
+### Session #2
+
+Removed other dependencies nothing used:
+
+- Dokka, from the version catalog. It was never applied in `build.gradle.kts`.
+- The `annotations` library, from the version catalog, with the commented-out
+  `implementation(libs.annotations)`. The code's `org.jetbrains.annotations` imports come from
+  the IntelliJ Platform. The plugin compiles without it.
+- `org.junit.jupiter:junit-jupiter`. No test uses the Jupiter API: the vintage engine runs the
+  JUnit 3 and 4 style platform tests. Targeted cake5, cake2 and core tests are still found and
+  pass, the core and cake2 ones with two forks through `ForkSandboxListener`.
+
+The UI test setup, `runIdeForUiTests` and `run-ui-tests.yml`, has no tests yet but stays, in
+case UI tests are added.
