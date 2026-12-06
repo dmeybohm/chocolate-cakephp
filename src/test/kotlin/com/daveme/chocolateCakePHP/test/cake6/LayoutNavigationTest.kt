@@ -1,0 +1,214 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.test.ViewNavigation
+import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
+import com.intellij.psi.PsiFile
+import com.jetbrains.php.lang.psi.elements.MethodReference
+
+class LayoutNavigationTest : Cake6BaseTestCase() {
+
+    private val blog = "cake6/plugins/Blog/templates"
+    private val layouts = "layout"
+    private val cells = "cell"
+    private val elements = "element"
+    private val navigation by lazy { ViewNavigation(myFixture) }
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+    }
+
+    private fun blogController(name: String, members: String) =
+        controller(name, members = members, directory = "cake6/plugins/Blog/src/Controller")
+
+    private fun variables(file: PsiFile): Set<String> {
+        val settings = Settings.getInstance(project)
+        val viewFile = viewFileOf(project, settings, file.virtualFile)!!
+        return ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, viewFile).keys
+    }
+
+    fun `test related items list the controller forms naming the layout`() {
+        controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
+        controller("Comments", members = "public function beforeRender(\$event) { \$this->viewBuilder()->setLayout('admin'); }")
+        controller("Tags", members = "public function index() { \$this->render('view', 'admin'); }")
+        val layout = template("$layouts/admin")
+
+        assertEquals(
+            setOf(
+                "Controllers: ArticlesController::index()",
+                "Controllers: CommentsController::beforeRender()",
+                "Controllers: TagsController::index()",
+            ),
+            navigation.related(layout)
+        )
+    }
+
+    fun `test setTemplate chained after setLayout links both`() {
+        controller("Articles", members = "public function custom() { \$this->viewBuilder()->setLayout('admin')->setTemplate('other'); }")
+        val layout = template("$layouts/admin")
+        val other = template("Articles/other")
+
+        assertEquals(setOf("Controllers: ArticlesController::custom()"), navigation.related(layout))
+        assertTrue(navigation.related(other).contains("Controllers: ArticlesController::custom()"))
+    }
+
+    fun `test setTemplatePath chained after setLayout keeps its path`() {
+        controller("Articles", members = "public function custom() { \$this->viewBuilder()->setLayout('admin')->setTemplatePath('Shared')->setTemplate('other'); }")
+        val layout = template("$layouts/admin")
+        val other = template("Shared/other")
+
+        assertEquals(setOf("Controllers: ArticlesController::custom()"), navigation.related(layout))
+        assertEquals(setOf("Controllers: ArticlesController::custom()"), navigation.related(other))
+    }
+
+    fun `test related item targets the setLayout call in a chain`() {
+        controller("Articles", members = """
+            public function custom() {
+                ${'$'}this->viewBuilder()
+                    ->setTemplate('other')
+                    ->setLayout('admin');
+            }
+        """.trimIndent())
+        val layout = template("$layouts/admin")
+
+        val target = navigation.relatedElements(layout).single() as MethodReference
+        assertEquals("setLayout", target.name)
+    }
+
+    fun `test method names are case insensitive`() {
+        controller("Articles", members = "public function custom() { \$this->viewbuilder()->SetLayout('admin')->SETTEMPLATE('other'); }")
+        template("Articles/index", "\$this->setlayout('admin');")
+        val layout = template("$layouts/admin")
+        val other = template("Articles/other")
+
+        assertEquals(
+            setOf("Controllers: ArticlesController::custom()", "Views: index.php"),
+            navigation.related(layout)
+        )
+        assertTrue(navigation.related(other).contains("Controllers: ArticlesController::custom()"))
+    }
+
+    fun `test templates naming the layout are listed under views`() {
+        template("Articles/index", "\$this->setLayout('admin');")
+        template("Articles/view", "\$this->layout = 'admin';")
+        template("$elements/sidebar", "\$this->setLayout('admin');")
+        val layout = template("$layouts/admin")
+
+        assertEquals(
+            setOf("Views: index.php", "Views: view.php", "Elements: sidebar.php"),
+            navigation.related(layout)
+        )
+    }
+
+    fun `test toggle action opens the only controller naming the layout`() {
+        controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
+        val layout = template("$layouts/admin")
+
+        assertEquals("ArticlesController.php", navigation.toggle(layout).openedFile)
+    }
+
+    fun `test toggle action reports a layout nothing names`() {
+        val layout = template("$layouts/admin")
+
+        assertEquals("No related file found", navigation.toggle(layout).message)
+    }
+
+    fun `test plugin controller links to the plugin's layout when it exists`() {
+        blogController("BlogPosts", "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
+        val appLayout = template("$layouts/admin")
+        val blogLayout = template("$layouts/admin", directory = blog)
+
+        assertEquals(setOf("Controllers: BlogPostsController::index()"), navigation.related(blogLayout))
+        assertEquals(emptySet<String>(), navigation.related(appLayout))
+    }
+
+    fun `test plugin controller falls back to the app's layout`() {
+        blogController("BlogPosts", "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
+        val appLayout = template("$layouts/admin")
+
+        assertEquals(setOf("Controllers: BlogPostsController::index()"), navigation.related(appLayout))
+    }
+
+    fun `test app controller reaches a plugin layout through its prefix`() {
+        controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('Blog.admin'); }")
+        val blogLayout = template("$layouts/admin", directory = blog)
+
+        assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(blogLayout))
+    }
+
+    fun `test an unconfigured prefix is part of the layout name`() {
+        controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('Unknown.admin'); }")
+        val appLayout = template("$layouts/Unknown.admin")
+        val pluginLayout = template("$layouts/admin", directory = "cake6/plugins/Unknown/templates")
+
+        assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(appLayout))
+        assertEquals(emptySet<String>(), navigation.related(pluginLayout))
+    }
+
+    fun `test receivers other than this name no layout`() {
+        controller("Articles", members = """
+            public function index(${'$'}email, ${'$'}view) {
+                ${'$'}email->viewBuilder()->setLayout('admin');
+                ${'$'}view->render('x', 'admin');
+            }
+        """.trimIndent())
+        template("Articles/other", "\$other->setLayout('admin');")
+        val layout = template("$layouts/admin")
+
+        assertEquals(emptySet<String>(), navigation.related(layout))
+    }
+
+    fun `test cells name no layout`() {
+        writeFile("cake6/src6/View/Cell/InventoryCell.php", """
+            <?php
+            namespace App\View\Cell;
+
+            class InventoryCell extends \Cake\View\Cell {
+                public function display() { ${'$'}this->viewBuilder()->setLayout('admin'); }
+            }
+        """.trimIndent())
+        template("$cells/Inventory/display", "\$this->setLayout('admin');")
+        val layout = template("$layouts/admin")
+
+        assertEquals(emptySet<String>(), navigation.related(layout))
+    }
+
+    fun `test layout does not offer the variables of an action naming it`() {
+        controller("Articles", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setLayout('admin');
+                ${'$'}this->set('actionVar', 1);
+            }
+        """.trimIndent())
+        val layout = template("$layouts/admin", "echo \$this->element('shared', ['passed' => 1]);")
+        val element = template("$elements/shared")
+
+        assertEquals(emptySet<String>(), variables(layout))
+        assertEquals(setOf("passed"), variables(element))
+    }
+
+    fun `test forms from older versions name no layout`() {
+        controller("Articles", members = """
+            public ${'$'}layout = 'admin';
+            public function index() {
+                ${'$'}this->layout = 'admin';
+                ${'$'}this->viewBuilder()->layout('admin');
+            }
+        """.trimIndent())
+        template("Articles/index", "\$this->layout('admin');")
+        val layout = template("$layouts/admin")
+
+        assertEquals(emptySet<String>(), navigation.related(layout))
+    }
+
+    fun `test layout property assigned in a template still names the layout`() {
+        template("Articles/index", "\$this->layout = 'admin';")
+        val layout = template("$layouts/admin")
+
+        assertEquals(setOf("Views: index.php"), navigation.related(layout))
+    }
+
+}

@@ -1,0 +1,23 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.view.viewvariableindex.elementDataKey
+import com.intellij.util.indexing.FileContentImpl
+
+class ElementReferenceIndexingTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+    }
+
+    fun `test element calls are indexed without an element directory`() {
+        val caller = template("Movie/caller", """
+            echo ${'$'}this->element('nav', ['x' => ${'$'}y]);
+        """.trimIndent()).virtualFile
+        assertNull(caller.parent.parent.findChild("element"))
+
+        val content = FileContentImpl.createByFile(caller, project)
+        assertTrue(ViewFileDataIndexer.map(content).containsKey("element/nav"))
+        assertTrue(ViewVariableASTDataIndexer.map(content).containsKey(elementDataKey("element/nav")))
+    }
+}
