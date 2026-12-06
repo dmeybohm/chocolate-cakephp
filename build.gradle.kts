@@ -13,7 +13,6 @@ plugins {
     alias(libs.plugins.kotlin) // Kotlin support
     alias(libs.plugins.intellijPlatform) // IntelliJ Platform Gradle Plugin 2.x
     alias(libs.plugins.changelog) // Gradle Changelog Plugin
-    alias(libs.plugins.kover) // Gradle Kover Plugin
 }
 
 group = properties("pluginGroup").get()
@@ -111,23 +110,6 @@ intellijPlatform {
 changelog {
     groups.empty()
     repositoryUrl = properties("pluginRepositoryUrl")
-}
-
-// Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
-kover {
-    currentProject {
-        // Instrumented platform libraries such as Velocity can fail to load:
-        instrumentation {
-            includedClasses.add("com.daveme.*")
-        }
-    }
-    reports {
-        total {
-            xml {
-                onCheck = true
-            }
-        }
-    }
 }
 
 // Configure UI tests plugin - read more: https://github.com/JetBrains/intellij-ui-test-robot
