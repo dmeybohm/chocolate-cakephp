@@ -75,6 +75,11 @@ jobs:
           distribution: zulu
           java-version: 21
 
+      # Cache Gradle's downloads, so the jobs don't each fetch them from Maven Central.
+      # Builds on main write the cache, and pull requests only read it.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       # Cache the pinned CakePHP releases the tests run against
       - name: Cache CakePHP Releases
         uses: actions/cache@v4
