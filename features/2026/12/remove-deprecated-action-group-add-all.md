@@ -31,3 +31,16 @@ file's current name before the new one, so a forced reload gives the same answer
 - Replaced both `e.isRename` checks with `e.propertyName == VirtualFile.PROP_NAME`.
 - `SettingsTest`, which renames a file to `composer.json`, and the cake5
   `TableLocatorPluginNotationTest` pass.
+
+### Session #3
+
+Also on this branch, cancel superseded CI runs. Pushing a new commit to a pull request started
+a new Build run while the run for the previous commit carried on, holding runners the new run
+then waited for.
+
+- Added a `concurrency` block to `.github/workflows/build.yml`. The group is the workflow name
+  and `github.ref`, which is `refs/pull/N/merge` for a pull request, so each pull request has
+  its own group.
+- `cancel-in-progress` is true only for `pull_request` events. Runs on `main` are left to
+  finish, so every merge keeps its own result.
+- `run-ui-tests.yml` only runs when started by hand, so it is left alone.
