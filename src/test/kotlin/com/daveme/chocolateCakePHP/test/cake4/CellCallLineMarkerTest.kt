@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.command.undo.UndoManager
-import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.ui.TestInputDialog
@@ -371,9 +370,6 @@ class CellCallLineMarkerTest : Cake4BaseTestCase() {
             .childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
     }
-
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
 
     private val lampPath = "cake4/src4/View/Cell/LampCell.php"
 

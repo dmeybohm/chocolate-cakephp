@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.view.MissingCellActionInspection
 import com.intellij.lang.annotation.HighlightSeverity
-import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile
 
@@ -22,9 +21,6 @@ class MissingCellActionInspectionTest : Cake4BaseTestCase() {
     private fun lampCell(members: String = "", parent: String = "\\Cake\\View\\Cell") {
         writeFile(lampPath, "<?php\nnamespace App\\View\\Cell;\n\nclass LampCell extends $parent\n{\n$members\n}\n")
     }
-
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
 
     // The highlighted text and the message of each missing cell action warning:
     private fun warnings(file: PsiFile): List<Pair<String, String>> {

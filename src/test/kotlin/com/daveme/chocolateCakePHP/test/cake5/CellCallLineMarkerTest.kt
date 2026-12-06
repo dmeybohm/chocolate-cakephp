@@ -10,7 +10,6 @@ import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.command.undo.UndoManager
-import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.ui.TestDialog
 import com.intellij.openapi.ui.TestDialogManager
@@ -373,9 +372,6 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
             .childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
     }
-
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
 
     private val lampPath = "cake5/src5/View/Cell/LampCell.php"
 

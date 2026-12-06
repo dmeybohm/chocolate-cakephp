@@ -32,9 +32,6 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         myFixture.launchAction(myFixture.findSingleIntention(name))
     }
 
-    private fun textOf(path: String): String? =
-        myFixture.findFileInTempDir(path)?.let { String(it.contentsToByteArray()).trim() }
-
     private val gadgetClass = """
         <?php
 

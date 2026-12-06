@@ -11,6 +11,7 @@ import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.psi.PsiElement
@@ -297,6 +298,13 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun methodName(file: PsiFile, name: String): PsiElement =
         PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
+
+    /**
+     * The trimmed text of the project file at [path], or null if there is none. It includes edits
+     * that are not saved yet.
+     */
+    protected fun textOf(path: String): String? =
+        myFixture.findFileInTempDir(path)?.let { FileDocumentManager.getInstance().getDocument(it)?.text?.trim() }
 
     /**
      * Loads the default settings, changed by [block].
