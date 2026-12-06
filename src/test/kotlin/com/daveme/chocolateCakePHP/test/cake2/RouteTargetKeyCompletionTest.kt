@@ -21,7 +21,10 @@ class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
         return myFixture.lookupElementStrings
     }
 
-    private fun completeRoutes(body: String): List<String>? = completeIn("cake2/app/Config/routes.php", body)
+    private fun completeRoutes(body: String): List<String>? {
+        configure(routes(body))
+        return completionsOrNull()
+    }
 
     private fun completeView(body: String): List<String>? = completeIn("cake2/app/View/Articles/index.ctp", body)
 

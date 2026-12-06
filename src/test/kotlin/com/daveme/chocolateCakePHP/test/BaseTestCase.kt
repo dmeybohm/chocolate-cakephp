@@ -406,6 +406,26 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         sourceClass("View/Cell/${name}Cell", members, parent, uses)
 
     /**
+     * Writes the app's routes file with [body] as its routes: inside the `RouteBuilder` closure on
+     * CakePHP 3 and later, and at the top level on CakePHP 2. Each of [uses] is imported. The file
+     * is not opened in the editor.
+     */
+    protected fun routes(body: String, uses: List<String> = emptyList()): PsiFile {
+        val text = buildString {
+            append("<?php\n")
+            if (cakeMajorVersion == 2) {
+                uses.forEach { append("use $it;\n") }
+                append(body)
+            } else {
+                append("use Cake\\Routing\\RouteBuilder;\n")
+                uses.forEach { append("use $it;\n") }
+                append("return static function (RouteBuilder \$routes): void {\n${body.trimIndent()}\n};\n")
+            }
+        }
+        return writeFile(routesPath, text)
+    }
+
+    /**
      * Writes the fixture at [path] to the project with [members] added to the end of its class.
      * The file is not opened in the editor.
      */

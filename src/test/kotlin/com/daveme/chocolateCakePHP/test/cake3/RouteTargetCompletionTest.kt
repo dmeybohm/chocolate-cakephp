@@ -15,18 +15,9 @@ class RouteTargetCompletionTest : Cake3BaseTestCase() {
         )
     }
 
-    private fun routes(body: String): String = """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent()
-
     private fun completeRoutes(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake3/config/routes.php", routes(body))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        configure(routes(body))
+        return completionsOrNull()
     }
 
     private fun completeTemplate(body: String): List<String>? {

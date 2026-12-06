@@ -19,16 +19,6 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
         )
     }
 
-    private fun configureRoutes(body: String) {
-        myFixture.configureByFilePathAndText("cake3/config/routes.php", """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent())
-    }
-
     private fun assertGoesToClasses(vararg fqns: String) {
         assertEquals(fqns.toList(), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn })
     }
@@ -39,49 +29,49 @@ class RouteTargetGotoDeclarationTest : Cake3BaseTestCase() {
     }
 
     fun `test controller key goes to the controller class`() {
-        configureRoutes("""${'$'}routes->connect('/x', ['controller' => 'Mov<caret>ie', 'action' => 'artist']);""")
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Mov<caret>ie', 'action' => 'artist']);"""))
         assertGoesToClasses("\\App\\Controller\\MovieController")
     }
 
     fun `test action key goes to the action method`() {
-        configureRoutes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'film<caret>Director']);""")
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'film<caret>Director']);"""))
         assertGoesToMethod("\\App\\Controller\\MovieController", "filmDirector")
     }
 
     fun `test a framework method is not an action target`() {
-        configureRoutes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'redi<caret>rect']);""")
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'redi<caret>rect']);"""))
         assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
     }
 
     fun `test controller key inside a prefix scope goes to the prefixed class`() {
-        configureRoutes("""
+        configure(routes("""
             ${'$'}routes->prefix('admin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['controller' => 'Rep<caret>orts']);
             });
-        """)
+        """))
         assertGoesToClasses("\\App\\Controller\\Admin\\ReportsController")
     }
 
     fun `test plugin key in the array selects the plugin's class`() {
-        configureRoutes("""${'$'}routes->connect('/x', ['plugin' => 'TestPlugin', 'controller' => 'Wid<caret>gets']);""")
+        configure(routes("""${'$'}routes->connect('/x', ['plugin' => 'TestPlugin', 'controller' => 'Wid<caret>gets']);"""))
         assertGoesToClasses("\\TestPlugin\\Controller\\WidgetsController")
     }
 
     fun `test prefix key goes to the prefix directory`() {
-        configureRoutes("""${'$'}routes->connect('/x', ['prefix' => 'ad<caret>min', 'controller' => 'Reports']);""")
+        configure(routes("""${'$'}routes->connect('/x', ['prefix' => 'ad<caret>min', 'controller' => 'Reports']);"""))
         assertEquals(listOf("Admin"), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PsiDirectory>().map { it.name })
     }
 
     fun `test string target goes to the class before the separator and the method after it`() {
-        configureRoutes("""${'$'}routes->connect('/x', 'admin/Rep<caret>orts::monthly');""")
+        configure(routes("""${'$'}routes->connect('/x', 'admin/Rep<caret>orts::monthly');"""))
         assertGoesToClasses("\\App\\Controller\\Admin\\ReportsController")
 
-        configureRoutes("""${'$'}routes->connect('/x', 'admin/Reports::mon<caret>thly');""")
+        configure(routes("""${'$'}routes->connect('/x', 'admin/Reports::mon<caret>thly');"""))
         assertGoesToMethod("\\App\\Controller\\Admin\\ReportsController", "monthly")
     }
 
     fun `test resources goes to the controller class`() {
-        configureRoutes("""${'$'}routes->resources('Art<caret>icle');""")
+        configure(routes("""${'$'}routes->resources('Art<caret>icle');"""))
         assertGoesToClasses("\\App\\Controller\\ArticleController")
     }
 

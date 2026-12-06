@@ -47,14 +47,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
         PsiTreeUtil.getParentOfType(elementAtCaret(), ArrayCreationExpression::class.java)!!
 
     private fun configureRoutes(body: String) {
-        myFixture.configureByFilePathAndText("cake5/config/routes.php", """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        use Cake\Routing\Router;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent())
+        configure(routes(body, uses = listOf("Cake\\Routing\\Router")))
     }
 
     fun `test array keys are parsed and non-literals and unknown keys are left out`() {

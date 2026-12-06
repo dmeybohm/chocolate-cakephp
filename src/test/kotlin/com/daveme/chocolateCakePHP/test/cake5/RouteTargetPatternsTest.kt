@@ -24,14 +24,7 @@ class RouteTargetPatternsTest : Cake5BaseTestCase() {
     }
 
     private fun configureRoutes(body: String) {
-        myFixture.configureByFilePathAndText("cake5/config/routes.php", """
-        <?php
-        use Cake\Routing\RouteBuilder;
-        use Cake\Routing\Router;
-        return static function (RouteBuilder ${'$'}routes): void {
-        $body
-        };
-        """.trimIndent())
+        configure(routes(body, uses = listOf("Cake\\Routing\\Router")))
     }
 
     private fun configureController(body: String) {
