@@ -38,7 +38,8 @@ feature:
   parent cell is offered already.
 
 Its only test is `CellCompletionTest` in `cake5`. The `cake3` and `cake4` fixtures have
-`InventoryCell` and the plugin's `WidgetCell`, but no nested `Admin/ReportCell`.
+`InventoryCell` and the plugin's `WidgetCell`, but no nested `Admin/ReportCell`. On every
+version `WidgetCell` and `ReportCell` have `display()` alone, and other cell tests share them.
 
 For the data keys:
 
@@ -103,8 +104,14 @@ Written for this feature, on CakePHP 3, 4 and 5:
      branch.
    - An inherited action is offered, and `display` inherited from a parent cell makes the
      bare name offered.
-6. Nested cell fixtures for `cake3` and `cake4`, which their tests of `Admin/Report::action`
-   need.
+6. Fixtures:
+   - A second action on `WidgetCell` and on `ReportCell`, which the tests of
+     `Plugin.Name::action` and `Admin/Report::action` need. It is not named `summary`, which
+     `CellRenderGotoDeclarationTest` uses as a template with no action.
+   - `test plugin cell names are completed after the plugin prefix` relies on
+     `TestPlugin.Widget` being the only candidate, which the IDE inserts. With a second action
+     there are two, so it changes to check the list.
+   - Nested cell fixtures for `cake3` and `cake4`.
 7. The data keys, in a `CellDataKeyCompletionContributor`:
    - It runs in a string literal that is a key, or a value with no key yet, of an array
      literal that is the second argument of a `cell()` call `CellMethodPattern` accepts.
@@ -155,3 +162,9 @@ only, told by `Settings.cakeMajorVersion`.
 Wrote the two assumption tests, with a `SconceCell` that extends `LampCell` and adds nothing.
 Both passed as first written on CakePHP 3, 4 and 5, so the plan stands: the bare name needs
 `display`, and inherited actions are offered.
+
+### Session #4
+
+From a review of the plan: the plugin and nested cell fixtures have `display()` alone, so the
+plan now adds an action to each, and updates the plugin-prefix test that relied on a single
+candidate.
