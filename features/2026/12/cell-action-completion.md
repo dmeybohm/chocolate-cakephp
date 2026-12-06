@@ -168,3 +168,23 @@ Both passed as first written on CakePHP 3, 4 and 5, so the plan stands: the bare
 From a review of the plan: the plugin and nested cell fixtures have `display()` alone, so the
 plan now adds an action to each, and updates the plugin-prefix test that relied on a single
 candidate.
+
+### Session #5
+
+Implemented the plan:
+
+- `cellActions` in `cake/CakeCell.kt` gives a cell class's actions. Both lists of
+  `CellCompletionContributor` use it.
+- The name list offers the bare name when `display` is among the actions, and `Name::action`
+  for each other one, with the method icon and the declaring class as type text. The `::`
+  branch still shows only the method name.
+- `CellDataKeyCompletionContributor` completes the data keys on CakePHP 5. Its type text is
+  the parameter's type declaration as written, since `declaredType` came back qualified with
+  the class's namespace for `int`.
+- Fixtures: `featured()` on each `WidgetCell`, with three parameters on cake5, `monthly()` on
+  each `Admin/ReportCell`, and `Admin/ReportCell` for cake3 and cake4.
+- Tests: `CellCompletionTest` on cake3, cake4 and cake5, and `CellDataKeyCompletionTest` on
+  cake5. The cake3 and cake4 tests check that no data keys are offered there.
+
+With an empty prefix the IDE showed a popup for the single key of `Admin/Report::monthly`
+rather than inserting it, so that test checks the list instead.

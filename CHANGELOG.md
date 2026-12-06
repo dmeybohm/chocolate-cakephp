@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- Offer each cell's actions with its name in `$this->cell()` completion, and complete the keys of its data array with the action's parameters on CakePHP 5
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
