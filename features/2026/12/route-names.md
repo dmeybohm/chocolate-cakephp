@@ -17,8 +17,8 @@ A name is declared in two places:
 - On a route attribute, as its `name:` argument, with the `namePrefix` of each `#[Scope]` on
   the class and its parents in front. CakePHP 6.
 
-The work is in two stages so that the first, which needs nothing from CakePHP 6, can be
-released on its own.
+The work is in two stages, since the first needs nothing from CakePHP 6 and can be
+built and tested on its own.
 
 ## Stage 1: names declared in routes files (CakePHP 3 and later)
 

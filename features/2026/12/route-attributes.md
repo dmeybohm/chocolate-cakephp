@@ -152,10 +152,7 @@ writes them as well:
 - Route names cover the names routes files declare on CakePHP 3 to 5, not only attributes.
 - Any controller with route attributes counts as routed. The attribute resolver's `paths`
   configuration is not read.
-
-## Open questions
-
-- Which release this goes in. CakePHP 6 is unreleased and the tests pin a commit on `6.x`, so
-  the attributes can still change before 6.0. The parts that work on CakePHP 3 to 5, stage 1
-  of route names and the routes file half of class references, do not have that risk and
-  could be released ahead of the rest.
+- None of this goes in the current release; all of it waits for the next one. CakePHP 6 is
+  unreleased and the tests pin a commit on `6.x`, so the attributes can still change before
+  6.0. The parts that work on CakePHP 3 to 5, stage 1 of route names and the routes file half
+  of class references, are not worth holding the current release for.
