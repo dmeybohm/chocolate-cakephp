@@ -207,6 +207,24 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Framed');
     }
 
+    public function testCellProtectedMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::shaded');
+        $this->assertResponseEquals('app:cell/Hooded/shaded');
+    }
+
+    public function testCellPrivateMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::sealed');
+        $this->assertResponseEquals('app:cell/Hooded/sealed');
+    }
+
+    public function testCellStaticMethodIsAnAction(): void
+    {
+        $this->get('/widgets/showcell?name=Hooded::fixed');
+        $this->assertResponseEquals('app:cell/Hooded/fixed');
+    }
+
     public function testCellActionInheritedFromParentCellIsReachable(): void
     {
         $this->get('/widgets/showcell?name=Sconce::own');

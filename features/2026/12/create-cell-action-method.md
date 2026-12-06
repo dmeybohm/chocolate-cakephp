@@ -79,11 +79,20 @@ Already in the catalogue:
 - The data key tests (`testCellDataKeyReachesParameterOfItsName` and the rest): the
   parameters `actionParameters` writes reach the action, as for "Create Cell...".
 
-To add before the inspection is written, since it decides what the inspection may report:
+Added for the inspection, on a `HoodedCell` with a protected, a private and a static method:
 
-- A cell action that is a protected method, and one that is a static method: whether the
-  call fails or renders, on each version. Until they say otherwise, the inspection reports an
-  action only when the class has no method of that name at all.
+- `testCellStaticMethodIsAnAction`: a static method is an action on every version.
+- `testCellProtectedMethodIsAnAction` and `testCellPrivateMethodIsAnAction` (4, 5), and
+  `testCellProtectedMethodIsNotAnAction` and `testCellPrivateMethodIsNotAnAction` (3): the
+  action is invoked by reflection on every version, which reaches a method that is not
+  public on PHP 8.1 and later. So it renders on the PHP 8.3 the tests run 4 and 5 on, and
+  throws the `BadMethodCallException` of a missing method on the PHP 7.4 they run 3 on. The
+  difference is the PHP version, not the CakePHP one.
+
+So a method of the action's name is never a missing action, whatever its visibility: on a
+current PHP the call renders, and on an older one the fix is to make the method public, not
+to add one. The inspection does not report it. A call that fails for that reason on PHP 8.0
+or earlier goes unreported, which is accepted.
 
 If a reproduction of "Create Cell..." on an existing cell turns on CakePHP behaviour, add an
 assumption test for it too.
@@ -150,7 +159,8 @@ and the marker's create view file entries are where that choice is made.
 1. Reproduce "Create Cell..." on an existing cell. Write a failing test for the cause found.
 2. `update()` on `CreateCellAction`, hiding it unless the call still names a missing cell
    that can be created, on `ActionUpdateThread.BGT`. Fix the lookup if that is the cause.
-3. The assumption tests for a protected and a static action, with their catalogue rows.
+3. The assumption tests for a protected, a private and a static action, with their
+   catalogue rows. Done in session #4.
 4. `MissingCellAction` as in the design, with the shared `: void` rule.
 5. `addMissingCellAction`, and the `ViewFileCreatedHandler` on the create view file entries.
 6. `CreateCellActionMethodAction` on the marker.
@@ -166,7 +176,7 @@ and the marker's create view file entries are where that choice is made.
    - One undo removes both the template and the method.
    - A bare name with no `display()` adds `display()`.
    - An existing or inherited action adds no method, and opens the template.
-   - A protected or static method of the action's name adds no method.
+   - A protected, private or static method of the action's name adds no method.
    - An action that is a framework method or not an identifier adds no method.
    - The custom path entry adds the method.
    - A plugin cell and a nested cell.
@@ -176,7 +186,7 @@ and the marker's create view file entries are where that choice is made.
 
    In a new `MissingCellActionInspectionTest`:
    - A missing action is highlighted, with and without its template.
-   - An existing, inherited, protected or static action is not, nor a missing class.
+   - An existing, inherited, protected, private or static action is not, nor a missing class.
    - A class whose parent cannot be resolved is not highlighted.
    - The fix adds the method and opens it.
    - An action that is not an identifier, or a class outside the project, is highlighted
@@ -215,3 +225,11 @@ Reviewed the plan against that commit, and revised it:
   line, undo, the custom path entry and the same-named method.
 
 No code changed in this session.
+
+### Session #4
+
+Wrote the assumption tests the inspection depends on, rather than leaving its expectations
+conditional on them: a protected, a private and a static cell method, on a new `HoodedCell`
+fixture for each version. A method of the action's name renders on PHP 8.1 and later whatever
+its visibility, so the rule that only a class with no such method has a missing action
+stands, and the plan's tests for it are no longer provisional.
