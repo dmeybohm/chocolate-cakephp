@@ -2,11 +2,13 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
+import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.findPluginConfigByName
@@ -57,10 +59,12 @@ data class MissingCell(
 
     /**
      * Whether the class and its action can be written in PHP: each part of the cell name and
-     * the action are identifiers.
+     * the action are identifiers, and the action is not one of the framework's cell methods.
      */
     val canCreate: Boolean
-        get() = cellName.name.split('/').all { isPhpIdentifier(it) } && isPhpIdentifier(action)
+        get() = cellName.name.split('/').all { isPhpIdentifier(it) } &&
+            isPhpIdentifier(action) &&
+            isActionName(action, ActionOwnerKind.Cell)
 
     val classNamespace: String get() = classFqn.substringBeforeLast('\\').removePrefix("\\")
 

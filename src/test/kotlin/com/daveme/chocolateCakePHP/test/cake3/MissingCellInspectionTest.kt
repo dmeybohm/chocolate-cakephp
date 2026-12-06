@@ -221,4 +221,10 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         assertEquals(1, warnings(file).size)
         assertEmpty(myFixture.filterAvailableIntentions("Create cell"))
     }
+
+    fun `test a cell whose action is a framework cell method is highlighted without a fix`() {
+        val file = movieTemplate("echo \$this->cell('Gad<caret>get::render');")
+        assertEquals(1, warnings(file).size)
+        assertEmpty(myFixture.filterAvailableIntentions("Create cell"))
+    }
 }

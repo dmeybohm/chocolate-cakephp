@@ -241,4 +241,9 @@ class MissingCellTest : Cake3BaseTestCase() {
     fun `test a name that is not an identifier cannot be created`() {
         assertFalse(missingCell("echo \$this->cell('Gad-get');")!!.canCreate)
     }
+
+    fun `test an action named like a framework cell method cannot be created`() {
+        assertFalse(missingCell("echo \$this->cell('Gadget::render');")!!.canCreate)
+        assertFalse(missingCell("echo \$this->cell('Gadget::ViewBuilder');")!!.canCreate)
+    }
 }
