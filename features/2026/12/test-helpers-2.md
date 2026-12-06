@@ -55,6 +55,11 @@ The version base classes gain `sourceDirectory` (`cake5/src5`, `cake2/app`), `ap
   class's path from there without the extension (`View/Cell/LampCell`), and gives both the class
   name and the namespace under `namespace`. It covers cells, helpers, components, tables and
   entities, including a plugin's, by passing its `source` and `namespace`.
+- `controller(...)` gains `uses: List<String> = emptyList()`, the same parameter `sourceClass` has,
+  written as `use` lines above the class. With the `parent` parameter it already has, a controller
+  written as `use Cake\Controller\Controller;` and `extends Controller` converts to
+  `controller(uses = listOf("Cake\\Controller\\Controller"), parent = "Controller", …)` and keeps
+  both.
 - `cell(name, members, parent = "\\Cake\\View\\Cell")` is `sourceClass("View/Cell/${name}Cell", …)`.
 - `routes(body): PsiFile` writes the routes file for the version: the `RouteBuilder` closure on
   CakePHP 3 to 5, a bare file on CakePHP 2.
@@ -95,6 +100,14 @@ shape. One commit per shape per version; a per-class commit is not practical for
    controller directory, so it is converted last and class by class. A class that fails after the
    move keeps its root-level file, through `configure(writeFile(...))`, and is listed below.
 
+   The converted controller keeps the parent class and the `use` lines of the text it replaces,
+   passed as `parent` and `uses`. `controller()` defaults to extending `AppController`, and
+   `AssociatedTableTest`, for one, extends `Cake\Controller\Controller`; a test that still passes
+   with the default parent has still changed what it tests. Where every controller in a test class
+   has the same parent, the class overrides `controllerParent` once instead. The script reads the
+   parent and the imports from the original text and refuses a controller whose namespace differs
+   from `controllerNamespace`.
+
 Then `Fixture.kt` is deleted.
 
 ### Step 3: private helpers
@@ -110,14 +123,18 @@ By hand, cake5 first, then the same classes in the other versions:
 ## Verification
 
 - The targeted Gradle tests for a version after each shape is converted in it.
-- The number of test methods per file must not change: compare `grep -c 'fun .test'` before and
-  after.
+- The number of test methods per file must not change. Compare
+  ``grep -cE 'fun (`test|test[A-Z_])'`` before and after, which counts both the backtick names
+  and the older `testSimpleMethodDeclarations()` style.
 - No full local run once the PR is open; CI runs it.
 
 ## Risks
 
 - `writeFile` replaces a file that exists, where `addFileToProject` fails. A test that relied on
   that failure would now pass silently; none is expected to.
+- A converted controller can silently pick up `AppController` as its parent, and the fixture
+  `AppController` brings components and helpers the original class did not have. Step 2.4 keeps
+  the original parent for this reason.
 - Moving root-level controllers into the controller directory can replace a fixture controller that
   `setUpTestFiles` copied in and that another assertion in the test depends on.
 - The script matches source text, so each shape is converted only where it matches exactly and the
