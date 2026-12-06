@@ -18,15 +18,29 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.InputValidator
 import com.intellij.openapi.ui.Messages
+import com.intellij.pom.Navigatable
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.PsiManager
 import com.intellij.psi.codeStyle.CodeStyleManager
 
+/**
+ * Work done in the command that created a view file, beyond the file itself.
+ */
+fun interface ViewFileCreatedHandler {
+
+    /**
+     * Called after creating the view file offered at [destinationPath]. Returns where to open
+     * in place of the new file, or null to open the file.
+     */
+    fun viewFileCreated(project: Project, destinationPath: String): Navigatable?
+}
+
 class CreateViewFileAction(
     val destinationPath: String = "",
     title: String = "Create Default View File",
     val allowEdit: Boolean = false,
+    val onCreated: ViewFileCreatedHandler? = null,
 ) : AnAction(
     title,
     "Create view file",
@@ -62,7 +76,9 @@ class CreateViewFileAction(
 
         WriteCommandAction.runWriteCommandAction(project, "Create View File", null, Runnable {
             val file = createViewFile(project, filePath) ?: return@Runnable
-            OpenFileDescriptor(project, file.virtualFile).navigate(true)
+            val target = onCreated?.viewFileCreated(project, destinationPath)
+                ?: OpenFileDescriptor(project, file.virtualFile)
+            target.navigate(true)
         })
     }
 

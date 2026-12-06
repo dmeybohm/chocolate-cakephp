@@ -90,9 +90,7 @@ data class MissingCell(
             val cellName = parseCellName(literal.contents) ?: return null
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
-            val templatesDir = templatesDirectoryOfViewFile(project, settings, file)
-                ?: appTemplatesDir(settings)
-                ?: return null
+            val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
             val cellDirectory = TemplateDirStructure.of(templatesDir).cellDirectory ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
@@ -113,17 +111,9 @@ data class MissingCell(
                 classFqn = classFqn,
                 classPath = classPath,
                 templates = templates,
-                strictTypes = templatesDir !is CakeThreeTemplatesDir,
+                strictTypes = cellStrictTypes(templatesDir),
                 actionParameters = actionParameters(call.parameters.getOrNull(1)),
             )
-        }
-
-        // The app's templates directory, for a call outside a view file:
-        private fun appTemplatesDir(settings: Settings): TemplatesDir? {
-            val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
-            appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourTemplatesDir(it) }
-            appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return CakeThreeTemplatesDir(it) }
-            return null
         }
 
         // The app's source directory, or a plugin's when it is configured with a namespace
@@ -162,6 +152,26 @@ data class MissingCell(
         }
     }
 }
+
+/**
+ * The templates directory a `cell()` call in [file] renders from: the one [file] is in, or the
+ * app's for a call outside a view file.
+ */
+fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile): TemplatesDir? =
+    templatesDirectoryOfViewFile(project, settings, file) ?: appTemplatesDir(settings)
+
+private fun appTemplatesDir(settings: Settings): TemplatesDir? {
+    val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
+    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourTemplatesDir(it) }
+    appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return CakeThreeTemplatesDir(it) }
+    return null
+}
+
+/**
+ * Whether cell code written for a call that renders from [templatesDir] declares strict types
+ * and gives its actions a `void` return type.
+ */
+fun cellStrictTypes(templatesDir: TemplatesDir): Boolean = templatesDir !is CakeThreeTemplatesDir
 
 private val phpIdentifier = Regex("[A-Za-z_\\u0080-\\uffff][A-Za-z0-9_\\u0080-\\uffff]*")
 

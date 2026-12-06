@@ -24,6 +24,7 @@ class NavigateToViewPopupHandler(
     val targets: List<PsiFile>,
     val useAltLabel: Boolean = false,
     val createActions: List<AnAction> = emptyList(),
+    val onViewFileCreated: ViewFileCreatedHandler? = null,
 ) : GutterIconNavigationHandler<PsiElement> {
 
     override fun navigate(e: MouseEvent, elt: PsiElement?) {
@@ -54,7 +55,7 @@ class NavigateToViewPopupHandler(
     }
 
     private fun createActionGroup(): DefaultActionGroup {
-        val viewActions = createViewActionPopupFromAllViewPaths(allViewPaths, useAltLabel)
+        val viewActions = createViewActionPopupFromAllViewPaths(allViewPaths, useAltLabel, onViewFileCreated)
         if (createActions.isEmpty()) {
             return viewActions
         }

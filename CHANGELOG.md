@@ -6,6 +6,10 @@
 
 ### Added
 - Offer each cell's actions with its name in `$this->cell()` completion, and complete the keys of its data array with the action's parameters on CakePHP 5
+- Add a cell action that a `$this->cell()` call names but the cell class lacks: from an inspection's quick fix, from the call's gutter icon, or when creating the action's template from it
+
+### Fixed
+- Stop offering "Create Cell..." from a gutter icon once the cell's class exists
 
 ## [1.2.0] - 2026-12-06
 

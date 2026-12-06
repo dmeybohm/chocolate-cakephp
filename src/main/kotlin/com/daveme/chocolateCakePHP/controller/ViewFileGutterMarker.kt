@@ -13,7 +13,8 @@ import com.intellij.psi.PsiFile
 /**
  * A gutter marker on [element] for code that names view files: the cake icon navigating to
  * [files] when there are any, or a plus offering to create one of [allViewPaths] when there are
- * none. [createActions] are offered ahead of the view files to create.
+ * none. [createActions] are offered ahead of the view files to create, and [onViewFileCreated]
+ * runs after one of them is created.
  */
 fun viewFileGutterMarker(
     element: PsiElement,
@@ -21,6 +22,7 @@ fun viewFileGutterMarker(
     allViewPaths: AllViewPaths,
     useAltLabel: Boolean = false,
     createActions: List<AnAction> = emptyList(),
+    onViewFileCreated: ViewFileCreatedHandler? = null,
 ): RelatedItemLineMarkerInfo<PsiElement> =
     if (files.isEmpty()) {
         NavigationGutterIconBuilder
@@ -28,12 +30,12 @@ fun viewFileGutterMarker(
             .setTargets(files)
             .setTooltipText("Click to create view file")
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions, onViewFileCreated))
     } else {
         NavigationGutterIconBuilder
             .create(CakeIcons.LOGO_PNG)
             .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
             .setTargets(files)
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions, onViewFileCreated))
     }

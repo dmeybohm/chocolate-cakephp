@@ -3,12 +3,14 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
+import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.viewFileGutterMarker
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -55,17 +57,30 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
         val names = templateNamesFromExpression(call.parameters.firstOrNull())
-        val resolutions = if (method == "cell")
+        val cellResolutions = if (method == "cell")
             cellResolutions(project, settings, file, call, names)
+        else
+            emptyList()
+        val resolutions = if (method == "cell")
+            cellResolutions.map { it.second }
         else
             names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
-        val createActions = if (method == "cell" && MissingCell.of(call)?.canCreate == true)
-            listOf(CreateCellAction(call))
+        // Only a name whose action CakePHP reads as parseCellName does can have its action added:
+        val actionCellNames = names.filter { namesItsAction(it) }.mapNotNull { parseCellName(it) }.toSet()
+        val actionResolutions = cellResolutions.filter { it.first in actionCellNames }
+        val createActions = if (method == "cell")
+            cellCreateActions(call, actionResolutions.map { it.first }.distinct())
         else
             emptyList()
-        result.add(viewFileGutterMarker(element, files, allViewPaths, createActions = createActions))
+        val onViewFileCreated = if (method == "cell")
+            CreateMissingCellActionHandler(call, cellNamesByCreatePath(actionResolutions))
+        else
+            null
+        result.add(viewFileGutterMarker(
+            element, files, allViewPaths, createActions = createActions, onViewFileCreated = onViewFileCreated,
+        ))
     }
 
     private fun cellResolutions(
@@ -74,7 +89,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         file: VirtualFile,
         call: MethodReference,
         names: List<String>,
-    ): List<ViewCallResolution> {
+    ): List<Pair<CellName, ViewCallResolution>> {
         val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
@@ -83,8 +98,24 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             }
             templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
+                .map { cellName to it }
         }
     }
+
+    // Creating the missing cell, or the missing action of each cell name:
+    private fun cellCreateActions(call: MethodReference, cellNames: List<CellName>): List<AnAction> {
+        val createCell = if (MissingCell.of(call)?.canCreate == true) listOf(CreateCellAction(call)) else emptyList()
+        val createActions = cellNames
+            .filter { MissingCellAction.of(call, it)?.canCreate == true }
+            .map { CreateCellActionMethodAction(call, it) }
+        return createCell + createActions
+    }
+
+    // The cell name each create path was resolved for, by the path the create actions offer:
+    private fun cellNamesByCreatePath(resolutions: List<Pair<CellName, ViewCallResolution>>): Map<String, CellName> =
+        resolutions
+            .flatMap { (cellName, resolution) -> resolution.createPaths.map { it.fullPath to cellName } }
+            .toMap()
 
     // Every place each name can be created at, spelled out in full when one name has several:
     private fun allViewPathsOf(resolutions: List<ViewCallResolution>): AllViewPaths? {
