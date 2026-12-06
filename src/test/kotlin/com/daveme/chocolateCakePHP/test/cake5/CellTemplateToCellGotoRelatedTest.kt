@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -16,10 +15,9 @@ class CellTemplateToCellGotoRelatedTest : Cake5BaseTestCase() {
     }
 
     fun `test cell template navigates to the cell action and its callers`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory');
-        """.trimIndent())
+        """.trimIndent()))
         val templateFile = myFixture.configureByFile("cake5/templates/cell/Inventory/display.php")
 
         val items = ViewToControllerGotoRelatedProvider().getItems(templateFile.firstChild!!)
@@ -33,7 +31,7 @@ class CellTemplateToCellGotoRelatedTest : Cake5BaseTestCase() {
     }
 
     fun `test cell template rendered by setTemplate navigates to the cell action`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Cell/InventoryCell.php", """
+        configure(writeFile("cake5/src5/View/Cell/InventoryCell.php", """
         <?php
         namespace App\View\Cell;
 
@@ -45,7 +43,7 @@ class CellTemplateToCellGotoRelatedTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('compact');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         val templateFile = myFixture.configureByFile("cake5/templates/cell/Inventory/compact.php")
 
         val items = ViewToControllerGotoRelatedProvider().getItems(templateFile.firstChild!!)

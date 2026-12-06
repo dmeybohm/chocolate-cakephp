@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -31,47 +30,42 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test cell name goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('<caret>Inventory');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
     }
 
     fun `test cell name with action goes to the action method`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory::<caret>compact');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToMethod("\\App\\View\\Cell\\InventoryCell", "compact")
     }
 
     fun `test cell name with a missing action goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory::<caret>missing');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
     }
 
     fun `test plugin cell name goes to the plugin cell class`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('TestPlugin.<caret>Widget');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\TestPlugin\\View\\Cell\\WidgetCell")
     }
 
     fun `test sub-namespace cell name goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell('Admin/<caret>Report');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
     }
 
     fun `test cell call in a controller using CellTrait goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -86,12 +80,12 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
                 ${'$'}cell = ${'$'}this->cell('<caret>Inventory');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
     }
 
     fun `test cell call through the view in a helper goes to the cell class`() {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Helper/MovieFormatterHelper.php", """
+        configure(writeFile("cake5/src5/View/Helper/MovieFormatterHelper.php", """
         <?php
         namespace App\View\Helper;
 
@@ -103,21 +97,20 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
                 return ${'$'}this->_View->cell('<caret>Inventory');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\InventoryCell")
     }
 
     fun `test cell call on another object does not navigate`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();
         echo ${'$'}obj->cell('<caret>Inventory');
-        """.trimIndent())
+        """.trimIndent()))
         assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
     }
 
     fun `test cell call in a class with its own cell method does not navigate`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -131,15 +124,14 @@ class CellGotoDeclarationTest : Cake5BaseTestCase() {
                 ${'$'}this->cell('<caret>Inventory');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         assertEmpty(gotoTargets<CellGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on false branch of ternary in cell`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         echo ${'$'}this->cell(${'$'}admin ? 'Inventory' : '<caret>Admin/Report');
-        """.trimIndent())
+        """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
     }
 }

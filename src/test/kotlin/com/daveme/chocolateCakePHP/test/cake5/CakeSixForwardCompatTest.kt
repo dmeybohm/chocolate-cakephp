@@ -8,7 +8,6 @@ import com.daveme.chocolateCakePHP.cake.RouteTarget
 import com.daveme.chocolateCakePHP.cake.RouteValue
 import com.daveme.chocolateCakePHP.cake.controllerClassFqn
 import com.daveme.chocolateCakePHP.cake.resolveInScope
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.vfs.VfsUtil
 
@@ -52,7 +51,7 @@ class CakeSixForwardCompatTest : Cake5BaseTestCase() {
     }
 
     fun `test url keys are those of CakePHP 5`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", "<?php\necho \$this->Url->build(['_<caret>']);")
+        configure(writeFile("cake5/templates/Movie/artist.php", "<?php\necho \$this->Url->build(['_<caret>']);"))
         val result = completions()
         assertContainsElements(result, "_https", "_path")
         assertDoesntContain(result, "_ssl")

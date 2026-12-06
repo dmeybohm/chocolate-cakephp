@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 
@@ -17,11 +16,10 @@ class CellViewVariableTest : Cake5BaseTestCase() {
     }
 
     fun `test cell action variable completes with its type in the cell template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Inventory/display.php", """
-        <?php
+        configure(template("cell/Inventory/display", """
         ${'$'}local = 1;
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -36,11 +34,10 @@ class CellViewVariableTest : Cake5BaseTestCase() {
     }
 
     fun `test variables of another action stay in that action's template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Inventory/compact.php", """
-        <?php
+        configure(template("cell/Inventory/compact", """
         ${'$'}local = 1;
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -50,11 +47,10 @@ class CellViewVariableTest : Cake5BaseTestCase() {
     }
 
     fun `test sub-namespace cell variables reach its template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Admin/Report/display.php", """
-        <?php
+        configure(template("cell/Admin/Report/display", """
         ${'$'}local = 1;
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings
@@ -64,25 +60,22 @@ class CellViewVariableTest : Cake5BaseTestCase() {
 
     fun `test undefined variable inspection accepts cell variables`() {
         myFixture.enableInspections(PhpUndefinedVariableInspection::class.java)
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Inventory/display.php", """
-        <?php
+        configure(template("cell/Inventory/display", """
         echo count(${'$'}items);
         echo <error descr="Undefined variable '${'$'}limit'">${'$'}limit</error>;
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.checkHighlighting(true, false, false)
     }
 
     fun `test variables of a template calling the cell do not reach the cell template`() {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         ${'$'}this->set('fromCaller', 1);
         echo ${'$'}this->cell('Inventory');
-        """.trimIndent())
-        myFixture.configureByFilePathAndText("cake5/templates/cell/Inventory/display.php", """
-        <?php
+        """.trimIndent()))
+        configure(template("cell/Inventory/display", """
         ${'$'}local = 1;
         echo ${'$'}<caret>
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
 
         val result = myFixture.lookupElementStrings

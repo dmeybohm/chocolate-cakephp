@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -20,11 +19,11 @@ class ConfiguredHelperTest : Cake5BaseTestCase() {
     }
 
     private fun configureTemplate(body: String) {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", "<?php\n$body\n")
+        configure(writeFile("cake5/templates/Movie/artist.php", "<?php\n$body\n"))
     }
 
     private fun configureConfiguredHelper(body: String) {
-        myFixture.configureByFilePathAndText("cake5/src5/View/Helper/ConfiguredHelper.php", """
+        configure(writeFile("cake5/src5/View/Helper/ConfiguredHelper.php", """
         <?php
 
         namespace App\View\Helper;
@@ -37,7 +36,7 @@ class ConfiguredHelperTest : Cake5BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test aliased helper in a template resolves through the view`() {

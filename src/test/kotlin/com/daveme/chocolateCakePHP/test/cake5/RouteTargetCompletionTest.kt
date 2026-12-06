@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 
 class RouteTargetCompletionTest : Cake5BaseTestCase() {
 
@@ -22,7 +21,7 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
     }
 
     private fun completeTemplate(body: String): List<String>? {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", "<?php\n$body")
+        configure(writeFile("cake5/templates/Movie/artist.php", "<?php\n$body"))
         myFixture.completeBasic()
         return myFixture.lookupElementStrings
     }
@@ -97,7 +96,7 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test action key with no controller key in a controller offers its own actions`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
         use Cake\Controller\Controller;
@@ -110,7 +109,7 @@ class RouteTargetCompletionTest : Cake5BaseTestCase() {
                 return ${'$'}this->redirect(['action' => '<caret>']);
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
         assertNotNull(result)

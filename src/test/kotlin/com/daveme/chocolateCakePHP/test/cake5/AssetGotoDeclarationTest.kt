@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 
@@ -71,7 +70,7 @@ class AssetGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     private fun targetPaths(viewPath: String, call: String): List<String> {
-        myFixture.configureByFilePathAndText(viewPath, "<?php\n$call\n")
+        configure(writeFile(viewPath, "<?php\n$call\n"))
         val targets = gotoDeclarationHandlerTargets(AssetGotoDeclarationHandler()) ?: return emptyList()
         return targets.mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/") }
     }

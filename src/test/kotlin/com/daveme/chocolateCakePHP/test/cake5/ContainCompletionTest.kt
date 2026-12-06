@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 
 class ContainCompletionTest : Cake5BaseTestCase() {
@@ -104,7 +103,7 @@ class ContainCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test contain completion in custom finder method`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake5/src5/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -118,7 +117,7 @@ class ContainCompletionTest : Cake5BaseTestCase() {
                 return ${'$'}query->contain('<caret>');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertTrue(result.contains("Articles"))
@@ -236,7 +235,7 @@ class ContainCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test query typed only as SelectQuery keeps the all tables list`() {
-        myFixture.configureByFilePathAndText("cake5/src5/Model/Table/ArticlesTable.php", """
+        configure(writeFile("cake5/src5/Model/Table/ArticlesTable.php", """
         <?php
         namespace App\Model\Table;
 
@@ -250,7 +249,7 @@ class ContainCompletionTest : Cake5BaseTestCase() {
                 return ${'$'}query->matching('<caret>');
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings.orEmpty()
         assertTrue(result.contains("Users"))

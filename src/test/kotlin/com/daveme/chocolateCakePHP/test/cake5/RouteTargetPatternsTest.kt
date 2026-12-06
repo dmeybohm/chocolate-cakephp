@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.routing.RouteTargetCallKind
 import com.daveme.chocolateCakePHP.routing.RouteTargetPosition
 import com.daveme.chocolateCakePHP.routing.routeTargetPositionOf
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
@@ -28,7 +27,7 @@ class RouteTargetPatternsTest : Cake5BaseTestCase() {
     }
 
     private fun configureController(body: String) {
-        myFixture.configureByFilePathAndText("cake5/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
         use Cake\Controller\Controller;
@@ -39,14 +38,13 @@ class RouteTargetPatternsTest : Cake5BaseTestCase() {
                 $body
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     private fun configureTemplate(body: String) {
-        myFixture.configureByFilePathAndText("cake5/templates/Movie/artist.php", """
-        <?php
+        configure(template("Movie/artist", """
         $body
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     private fun assertArrayKey(key: String, kind: RouteTargetCallKind, method: String) {

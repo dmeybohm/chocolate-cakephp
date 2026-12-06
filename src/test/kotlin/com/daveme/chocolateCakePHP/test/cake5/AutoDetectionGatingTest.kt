@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.project.guessProjectDir
 
@@ -32,7 +31,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
     }
 
     private fun configureController() {
-        myFixture.configureByFilePathAndText("cake5_nested/app/src5/Controller/MovieController.php", """
+        configure(writeFile("cake5_nested/app/src5/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
 
@@ -41,7 +40,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
                 ${'$'}this-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
     }
 
     fun `test table completion is enabled by composer json`() {

@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.daveme.chocolateCakePHP.test.configureByFilePathAndText
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -30,7 +29,7 @@ class ConfiguredAssociationTest : Cake5BaseTestCase() {
         val original = File("src/test/fixtures/$path").readText().trimEnd()
         val text = original.removeSuffix("}") +
                 "\n    public function probe()\n    {\n        $body\n    }\n}\n"
-        myFixture.configureByFilePathAndText(path, text)
+        configure(writeFile(path, text))
     }
 
     private fun configureController(body: String) {
