@@ -4,13 +4,6 @@
 
 ## [Unreleased]
 
-### Added
-- Offer each cell's actions with its name in `$this->cell()` completion, and complete the keys of its data array with the action's parameters on CakePHP 5
-- Add a cell action that a `$this->cell()` call names but the cell class lacks: from an inspection's quick fix, from the call's gutter icon, or when creating the action's template from it
-
-### Fixed
-- Stop offering "Create Cell..." from a gutter icon once the cell's class exists
-
 ## [1.2.0] - 2026-12-06
 
 ### Added
@@ -22,8 +15,9 @@
 - Resolve helpers configured in controllers and cells in the templates, elements and layouts they render, on CakePHP 3 to 5
 - Type, complete and navigate entity virtual fields and association properties on CakePHP 3 to 5
 - Complete and navigate route target arrays and their keys in route definitions, `Router::url()`, `redirect()` and the link, form and URL helpers
-- Support view cells on CakePHP 3 to 5: complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and templates, and complete the cell's view variables in its templates
-- Offer to create a missing cell's class and templates from a popup on `$this->cell()` calls
+- Support view cells on CakePHP 3 to 5: complete and navigate cell names and their actions in `$this->cell()`, navigate between a cell's actions and templates, and complete the cell's view variables in its templates
+- Complete the keys of `$this->cell()`'s data array with the cell action's parameters on CakePHP 5
+- Offer to create a missing cell's class, action and templates from a popup on `$this->cell()` calls, and report a missing cell action with a quick fix that adds it
 - Resolve components, tables, helpers and associations from the code that configures them, including `className` aliases
 - Complete and navigate association paths in `contain()`, `matching()` and the other association query methods
 - Navigate between layouts and the controllers and templates that name them
