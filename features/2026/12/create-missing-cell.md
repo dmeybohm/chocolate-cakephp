@@ -158,7 +158,10 @@ argument, the data:
   positional value after a keyed one: `...$args`, which takes any data.
 
 The class is written only when each part of the cell name and the action are PHP
-identifiers. For `cell('Gadget::show-all')` the warning stays, since the class is missing,
+identifiers, and the action is not one of the framework's public cell methods, which
+`isActionName` gets from the list `testFrameworkCellPublicMethodNames` pins. An action named
+`render` would override `Cell::render()` with a signature that keeps the class from loading,
+and `render()` calls the action, so no class can serve `cell('Gadget::render')`. For `cell('Gadget::show-all')` the warning stays, since the class is missing,
 but there is no fix and no marker entry. The template is created from the existing
 "CakePHP View File.php" template, as the view create actions do.
 
@@ -319,3 +322,7 @@ Review of PR #351 raised two problems, both fixed:
 - A name or action that is not a PHP identifier, such as `Gadget::show-all`, was offered a
   fix that wrote invalid PHP. `MissingCell.canCreate` now says whether the class can be
   written, and the fix, the marker's action and `createMissingCell` all check it.
+- A second review found that `cell('Gadget::render')` was offered a fix whose class overrides
+  `Cell::render()` incompatibly. `canCreate` now also needs the action to be an action name
+  by `isActionName`, as for an existing cell. Actions named like the cell's protected methods
+  are left alone, which would need another list of framework methods pinned.
