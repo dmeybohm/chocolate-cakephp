@@ -4,43 +4,42 @@
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-02
+## [1.2.0] - 2026-12-06
 
 ### Added
-- Complete and type-infer variables passed to elements through the `$this->element($name, $data)` data array (array literal, `compact()`, or a variable holding either) from templates, layouts and nested elements, and variables set with `$this->set()` inside view files
-- Support ternary and `match` expressions, and local variables assigned a template name, in `render()`, `setTemplate()`, `setTemplatePath()` and `$this->view` so every possible template is navigable and indexed
-- Add a CakePHP version selector to the plugin settings dialog, and a version column to the plugin settings table
-- Support `Plugin.Table` aliases and the `className` option in `fetchTable()`, `getTableLocator()->get()` and `TableRegistry::get()`, for return types, navigation and completion
-- Resolve helpers configured from CakePHP 3 to 5 controllers, through `viewBuilder()` and CakePHP 3's `$helpers` property, in the templates and elements they render, in cells those call, and in layouts, and helpers configured from cells in their own templates
-- Type, complete and navigate entity virtual fields from their `_get` and `_set` accessors, and the properties an entity gets from its table's associations, on CakePHP 3 to 5, and stop the magic property warning on them
-- Complete and navigate the `controller`, `action`, `plugin` and `prefix` keys of route target arrays in `connect()`, the HTTP verb methods, `redirect()` and `resources()` on a route builder, following the enclosing `scope()`, `prefix()` and `plugin()` closures, and in `Router::url()`, `$this->Html->link()`, `$this->Form->postLink()`, `$this->Form->create()`'s `url` option, `$this->Url->build()` and `$this->redirect()`, following the enclosing controller or the template's rendering controllers, on CakePHP 3 to 5
-- Add a CakePHP version setting, used when composer.json does not give one, and show the detected version in the settings dialog
-- Support view cells on CakePHP 3 to 5: complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and their templates, and complete and type-infer the cell's view variables in its templates
-- Resolve components, tables, helpers and associations from the code that configures them, such as `loadComponent()`, `$helpers` and `belongsTo()`, and CakePHP 2's `$components`, `$uses`, `$helpers` and association properties, including `className` aliases, for types, completion and navigation
-- Complete and navigate association paths in `contain()`, `matching()`, `notMatching()`, `innerJoinWith()` and `leftJoinWith()`, following the associations each table configures
-- Navigate between layouts and the controllers and templates that name them, with "Go to related" and the cake icon in the editor toolbar
-- Add a cake icon to stylesheets, scripts and images under a webroot, and a "Go to related" entry, for going to the `css()`, `script()` and `image()` calls that include them
-- Complete the keys of route target arrays, including special keys such as `_name`, `_ext`, `?` and `#`
-- Complete and navigate route targets on CakePHP 2, with a routing prefixes setting that shows the prefixes detected from the app's configuration
-- Add gutter icons to `$this->element()` and `$this->render()` calls in templates, elements and layouts, for going to the file or creating it when it is missing, and Ctrl+B on `render()` in view files
+- Complete and type-infer variables passed to elements through `$this->element()`'s data array, and variables set with `$this->set()` inside view files
+- Follow ternary and `match` expressions, and local variables holding a template name, in `render()`, `setTemplate()`, `setTemplatePath()` and `$this->view`
+- Add a CakePHP version setting for the app and for each configured plugin, and show the detected version in the settings dialog
+- Treat CakePHP 6 as CakePHP 5, and offer it in the CakePHP version setting
+- Support `Plugin.Table` aliases and the `className` option in `fetchTable()`, `getTableLocator()->get()` and `TableRegistry::get()`
+- Resolve helpers configured in controllers and cells in the templates, elements and layouts they render, on CakePHP 3 to 5
+- Type, complete and navigate entity virtual fields and association properties on CakePHP 3 to 5
+- Complete and navigate route target arrays and their keys in route definitions, `Router::url()`, `redirect()` and the link, form and URL helpers
+- Support view cells on CakePHP 3 to 5: complete and navigate cell names in `$this->cell()`, navigate between a cell's actions and templates, and complete the cell's view variables in its templates
+- Offer to create a missing cell's class and templates from a popup on `$this->cell()` calls
+- Resolve components, tables, helpers and associations from the code that configures them, including `className` aliases
+- Complete and navigate association paths in `contain()`, `matching()` and the other association query methods
+- Navigate between layouts and the controllers and templates that name them
+- Navigate from stylesheets, scripts and images under a webroot to the `css()`, `script()` and `image()` calls that include them
+- Add gutter icons to `$this->element()`, `$this->render()` and `$this->cell()` calls in view files, for going to the file or creating it when it is missing
 
 ### Changed
-- Keep the view variables and related items of app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app, and support templates in the app's plugin override directory
-- If both CakePHP 2 and CakePHP 3+ are enabled, check the version column in the plugin settings: an existing CakePHP 2 plugin with no namespace outside the CakePHP 2 app directory is treated as CakePHP 3+ until you select CakePHP 2 for it
-- A table locator alias without a plugin prefix now navigates only to the app's table, as CakePHP loads it, and completion inserts the `Plugin.Table` alias for plugin tables
-- Add a composer.json setting, defaulting to `composer.json`, naming the file CakePHP is detected from. Plugin and theme paths are relative to the directory containing it, so a copy of a configured plugin elsewhere in the project, such as in another package's `vendor` directory, is no longer taken for it. If your app is in a subdirectory of the project and you entered plugin paths relative to that subdirectory, point the setting at its composer.json
-- One "Auto-detect CakePHP from composer.json" checkbox, beside the composer.json setting, replaces the separate CakePHP 2 and CakePHP 3+ auto-detect checkboxes. It takes the CakePHP 3+ checkbox's saved value, so a project that had only CakePHP 2 auto-detection turned off detects CakePHP 2 again; use force enable or turn auto-detection off
-- Auto-detection reads the `cakephp/cakephp` version constraint in composer.json, so an app requiring CakePHP 2 through composer is detected as CakePHP 2 instead of CakePHP 3+
+- Keep app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app
+- A table alias without a plugin prefix now navigates only to the app's table, and completion inserts the `Plugin.Table` alias for plugin tables
+- Add a composer.json setting naming the file CakePHP is detected from. Plugin and theme paths are now relative to its directory, so point it at your app's composer.json if the app is in a subdirectory of the project
+- One "Auto-detect CakePHP from composer.json" checkbox replaces the separate CakePHP 2 and CakePHP 3+ checkboxes, and takes the CakePHP 3+ checkbox's saved value
+- Auto-detection reads the `cakephp/cakephp` version constraint, so an app requiring CakePHP 2 through composer is detected as CakePHP 2
+- If both CakePHP 2 and CakePHP 3+ are enabled, check the version of each plugin in the settings: a CakePHP 2 plugin outside the app directory is treated as CakePHP 3+ until you select CakePHP 2 for it
 
 ### Fixed
-- Label an implicitly rendered controller action with its method name in "Go to related" from a template
-- Link and navigate to the underscored template CakePHP renders for a camelCase name in `render()`, `setTemplate()`, `$this->view` and a cell's `render()`, and for a camelCase action on CakePHP 2, while keeping names with a slash as written
-- Navigate from the templates, layouts and elements of a configured CakePHP 2 plugin outside the app directory, such as one under `plugins/` or loaded from an explicit path, and complete its view variables and helpers
-- Stop CakePHP's own `__get()` return type from diluting the type and completions of components, tables, models and helpers
-- Fix element references and CakePHP 2 controllers being missed depending on which directories existed when a file was indexed
-- An element named without a plugin prefix now navigates to the element of the plugin rendering the view, or the app's, as CakePHP resolves it, instead of to every plugin's element of that name, and a plugin's views now reach the app's elements
+- Navigate to the underscored template CakePHP renders for a camelCase template or action name
+- Support CakePHP 2 plugins outside the app directory
+- Resolve an element named without a plugin prefix to the rendering plugin's element or the app's, instead of every plugin's
+- Stop CakePHP's own `__get()` return type from diluting the types and completions of components, tables, models and helpers
+- Fix element references and CakePHP 2 controllers sometimes being missed by indexing
 - Stop indexing the PHP files of projects where the plugin is not enabled
-- Keep the detected CakePHP settings while composer.json is mid-edit or has a syntax error, instead of losing what follows the error
+- Keep the detected CakePHP settings while composer.json has a syntax error
+- Label an implicitly rendered action with its method name in "Go to related"
 
 ## [1.1.0] - 2026-04-09
 
