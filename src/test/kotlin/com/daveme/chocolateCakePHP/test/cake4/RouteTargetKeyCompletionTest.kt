@@ -22,8 +22,7 @@ class RouteTargetKeyCompletionTest : Cake4BaseTestCase() {
 
     private fun completeTemplate(body: String): List<String>? {
         configure(writeFile("cake4/templates/Movie/artist.php", "<?php\n$body"))
-        myFixture.completeBasic()
-        return myFixture.lookupElementStrings
+        return completionsOrNull()
     }
 
     private fun assertNoCompletions(result: List<String>?) {

@@ -39,19 +39,15 @@ class ConfiguredTableTest : Cake4BaseTestCase() {
 
     fun `test table completion lists the loaded aliases and hides the convention list`() {
         configureUsage("\$this-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Movies"))
+        val result = completions()
+        assertTrue(result.contains("Movies"))
         assertTrue(result.contains("Catalog"))
         assertFalse(result.contains("Articles"))
     }
 
     fun `test nested completion on a plugin table resolves the inner field by type`() {
         configureUsage("\$this->Catalog-><caret>")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue(result!!.contains("Articles"))
+        val result = completions()
+        assertTrue(result.contains("Articles"))
     }
 }
