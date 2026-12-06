@@ -83,75 +83,54 @@ class BehaviorFinderTest : Cake5BaseTestCase() {
         assertDoesntContain(result, "latest", "oldest")
     }
 
-    fun `test a dotted alias with a className is a separate behavior`() {
-        writeFile("cake5/src5/Model/Table/AliasedPagesTable.php", """
-        <?php
-        namespace App\Model\Table;
+    private val initializeTable = "public function initialize(array \$config): void"
 
-        use Cake\ORM\Table;
+    private val constantConfigFinders = """
+        protected const CONFIG = ['implementedFinders' => ['recent' => 'findLatest']];
 
-        class AliasedPagesTable extends Table
+        protected array ${'$'}_defaultConfig = self::CONFIG;
+
+        public function findLatest(SelectQuery ${'$'}query): SelectQuery
         {
-            public function initialize(array ${'$'}config): void
-            {
-                ${'$'}this->addBehavior('Audit');
-                ${'$'}this->addBehavior('Probe.Audit', ['className' => 'Sluggable']);
-            }
+            return ${'$'}query;
         }
-        """.trimIndent())
+
+        public function findOldest(SelectQuery ${'$'}query): SelectQuery
+        {
+            return ${'$'}query;
+        }
+    """
+
+    private fun table(name: String, initialize: String) =
+        sourceClass(
+            "Model/Table/${name}Table",
+            "$initializeTable\n{\n${initialize.trimIndent().prependIndent("    ")}\n}",
+            parent = "Table",
+            uses = listOf("Cake\\ORM\\Table"),
+        )
+
+    private fun behavior(name: String, members: String) =
+        sourceClass(
+            "Model/Behavior/${name}Behavior",
+            members,
+            parent = "Behavior",
+            uses = listOf("Cake\\ORM\\Behavior", "Cake\\ORM\\Query\\SelectQuery"),
+        )
+
+    fun `test a dotted alias with a className is a separate behavior`() {
+        table("AliasedPages", """
+            ${'$'}this->addBehavior('Audit');
+            ${'$'}this->addBehavior('Probe.Audit', ['className' => 'Sluggable']);
+        """)
 
         val result = completionsInController("\$this->AliasedPages->find('<caret>');")
 
         assertContainsElements(result, "audited", "slugged")
     }
 
-    private fun writeConstantConfigBehavior() {
-        writeFile("cake5/src5/Model/Behavior/ConstantConfigBehavior.php", """
-        <?php
-        namespace App\Model\Behavior;
-
-        use Cake\ORM\Behavior;
-        use Cake\ORM\Query\SelectQuery;
-
-        class ConstantConfigBehavior extends Behavior
-        {
-            protected const CONFIG = ['implementedFinders' => ['recent' => 'findLatest']];
-
-            protected array ${'$'}_defaultConfig = self::CONFIG;
-
-            public function findLatest(SelectQuery ${'$'}query): SelectQuery
-            {
-                return ${'$'}query;
-            }
-
-            public function findOldest(SelectQuery ${'$'}query): SelectQuery
-            {
-                return ${'$'}query;
-            }
-        }
-        """.trimIndent())
-    }
-
-    private fun writeTable(name: String, initialize: String) {
-        writeFile("cake5/src5/Model/Table/${name}Table.php", """
-        <?php
-        namespace App\Model\Table;
-
-        use Cake\ORM\Table;
-
-        class ${name}Table extends Table
-        {
-            public function initialize(array ${'$'}config): void
-            {
-                $initialize
-            }
-        }
-        """.trimIndent())
-    }
-
     fun `test an explicit finder map is offered when the default config is unreadable`() {
-        writeConstantConfigBehavior()
-        writeTable("ConstantPages", "\$this->addBehavior('ConstantConfig', ['implementedFinders' => ['oldest' => 'findOldest']]);")
+        behavior("ConstantConfig", constantConfigFinders)
+        table("ConstantPages", "\$this->addBehavior('ConstantConfig', ['implementedFinders' => ['oldest' => 'findOldest']]);")
 
         val result = completionsInController("\$this->ConstantPages->find('<caret>');")
 
@@ -160,8 +139,8 @@ class BehaviorFinderTest : Cake5BaseTestCase() {
     }
 
     fun `test an unreadable default config without a finder map offers no finders`() {
-        writeConstantConfigBehavior()
-        writeTable("PlainConstantPages", "\$this->addBehavior('ConstantConfig');")
+        behavior("ConstantConfig", constantConfigFinders)
+        table("PlainConstantPages", "\$this->addBehavior('ConstantConfig');")
 
         val result = completionsInController("\$this->PlainConstantPages->find('<caret>');")
 
@@ -169,7 +148,7 @@ class BehaviorFinderTest : Cake5BaseTestCase() {
     }
 
     fun `test a behavior with an unread className offers no finders`() {
-        writeTable("UnreadClassPages", "\$this->addBehavior('Audit', ['className' => \$auditClass]);")
+        table("UnreadClassPages", "\$this->addBehavior('Audit', ['className' => \$auditClass]);")
 
         val result = completionsInController("\$this->UnreadClassPages->find('<caret>');")
 
