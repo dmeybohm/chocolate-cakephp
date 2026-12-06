@@ -70,10 +70,8 @@ class AutoDetectionGatingTest : BaseTestCase() {
         assertTrue("CakePHP should be detected from composer.json", settings.cake3Enabled)
         assertEquals("app/src5", settings.appDirectory)
 
-        myFixture.completeBasic()
-        val strings = myFixture.lookupElementStrings
-        assertNotNull("Completions should not be null", strings)
-        assertTrue("Should contain Movies table", strings!!.contains("Movies"))
+        val strings = completions()
+        assertTrue("Should contain Movies table", strings.contains("Movies"))
     }
 
     fun `test table completion is disabled without composer json`() {

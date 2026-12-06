@@ -139,11 +139,8 @@ class CellReferenceIndexTest : Cake5BaseTestCase() {
         ${'$'}second = 2;
         echo ${'$'}<caret>
         """.trimIndent()))
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertDoesntContain(result!!, "\$fromCaller", "\$metadata")
+        val result = completions()
+        assertDoesntContain(result, "\$fromCaller", "\$metadata")
     }
 
 }

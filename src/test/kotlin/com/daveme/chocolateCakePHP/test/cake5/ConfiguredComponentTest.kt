@@ -37,10 +37,8 @@ class ConfiguredComponentTest : Cake5BaseTestCase() {
         configureControllerWithBody("cake5/src5/Controller/ConfiguredController.php", body)
 
     private fun completionsOnThis(): List<String> {
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        return result!!
+        val result = completions()
+        return result
     }
 
     fun `test aliased load with class constant resolves to the class and not by convention`() {

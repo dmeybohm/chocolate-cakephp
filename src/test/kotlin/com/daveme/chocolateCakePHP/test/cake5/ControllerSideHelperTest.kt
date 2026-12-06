@@ -273,10 +273,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtIn("MovieFormatter"))
         configureWithCaret("cake5/templates/Movie/index.php", "<?php\n\$this-><caret>\n")
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue("$result", result!!.contains("Fmt"))
+        val result = completions()
+        assertTrue("$result", result.contains("Fmt"))
     }
 
     fun `test a non-literal class name resolves by convention without determining the type`() {
@@ -307,10 +305,8 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 public function probe() { return ${'$'}this-><caret>; }
             }
         """.trimIndent())
-        myFixture.completeBasic()
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertTrue("$result", result!!.contains("MovieFormatter"))
+        val result = completions()
+        assertTrue("$result", result.contains("MovieFormatter"))
     }
 
     fun `test an incomplete helpers array does not determine its loads`() {

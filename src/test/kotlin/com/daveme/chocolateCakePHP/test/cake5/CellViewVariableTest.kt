@@ -20,11 +20,8 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         ${'$'}local = 1;
         echo ${'$'}<caret>
         """.trimIndent()))
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "\$items")
+        val result = completions()
+        assertContainsElements(result, "\$items")
         assertDoesntContain(result, "\$limit", "\$total")
 
         val itemsElement = myFixture.lookupElements!!.first { it.lookupString == "\$items" }
@@ -38,11 +35,8 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         ${'$'}local = 1;
         echo ${'$'}<caret>
         """.trimIndent()))
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "\$limit")
+        val result = completions()
+        assertContainsElements(result, "\$limit")
         assertDoesntContain(result, "\$items")
     }
 
@@ -51,11 +45,8 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         ${'$'}local = 1;
         echo ${'$'}<caret>
         """.trimIndent()))
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "\$total")
+        val result = completions()
+        assertContainsElements(result, "\$total")
     }
 
     fun `test undefined variable inspection accepts cell variables`() {
@@ -76,11 +67,8 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         ${'$'}local = 1;
         echo ${'$'}<caret>
         """.trimIndent()))
-        myFixture.completeBasic()
-
-        val result = myFixture.lookupElementStrings
-        assertNotNull(result)
-        assertContainsElements(result!!, "\$items")
+        val result = completions()
+        assertContainsElements(result, "\$items")
         assertDoesntContain(result, "\$fromCaller", "\$metadata")
     }
 
