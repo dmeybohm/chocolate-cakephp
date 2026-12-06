@@ -76,6 +76,14 @@ class MissingCellInspectionTest : Cake5BaseTestCase() {
         )
     }
 
+    fun `test nothing is highlighted when CakePHP 3 and later is not enabled`() {
+        updateSettings {
+            autoDetect = false
+            cake3ForceEnabled = false
+        }
+        assertEmpty(warnings(movieTemplate("echo \$this->cell('Gadget');")))
+    }
+
     fun `test an existing cell is not highlighted`() {
         assertEmpty(warnings(movieTemplate("echo \$this->cell('Inventory');\necho \$this->cell('TestPlugin.Widget');")))
     }
