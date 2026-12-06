@@ -166,7 +166,7 @@ are the settings forms.
 ## Plan
 
 1. Assumption tests above, on CakePHP 3, 4 and 5, with their catalogue rows.
-2. `CreateCellPlan` (`view/CreateCellPlan.kt`): what the fix would create for a call, with no
+2. `MissingCell` (`view/MissingCell.kt`): what the fix would create for a call, with no
    UI. Given the call and its file, it gives the cell name, the class FQN, the action, the
    class file path and the template paths. It also says which of the template paths already exist.
    It is null when the class exists, the name is not a literal, or the plugin's
@@ -174,7 +174,7 @@ are the settings forms.
    on it directly.
 3. `MissingCellInspection`, a `PhpInspection` registered as a `localInspection` in
    `plugin.xml` (group "CakePHP", level warning, on by default). It visits method references,
-   and where `CreateCellPlan` is not null it registers a problem on the string literal,
+   and where `MissingCell` is not null it registers a problem on the string literal,
    "Cell class 'App\View\Cell\InventoryCell' not found", with the quick fix.
    - It runs wherever `CellMethodPattern` accepts: view files, `View` subclasses and helpers.
      Outside a view file `cellCallResolution` has no templates directory to go by, so the
@@ -190,13 +190,13 @@ are the settings forms.
 5. `CreateCellQuickFix`, a `LocalQuickFix` that does not start in a write action: shows the
    dialog, then in one write command creates the class file and the checked templates, and
    opens the class. In unit test mode it
-   skips the dialog and applies the plan's defaults, or the choices a test sets.
-6. The gutter marker: when `CreateCellPlan` is not null for the call, the create popup lists
+   skips the dialog and applies the `MissingCell`'s defaults, or the choices a test sets.
+6. The gutter marker: when `MissingCell` is not null for the call, the create popup lists
    "Create Cell..." first, opening the same dialog, ahead of the template create actions it
    lists now. `NavigateToViewPopupHandler` takes the extra action.
-7. Kotlin tests, cake5 first, in `MissingCellInspectionTest` and `CreateCellPlanTest`:
+7. Kotlin tests, cake5 first, in `MissingCellInspectionTest` and `MissingCellTest`:
    - A missing app cell is highlighted, and an existing one is not.
-   - The plan's default paths for each row of the table above.
+   - The `MissingCell`'s default paths for each row of the table above.
    - A chained `render('compact')`, and `render()` through a variable, give the custom
      template path.
    - Applying the fix creates the class with the right namespace and action, and the
