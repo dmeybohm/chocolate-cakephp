@@ -47,7 +47,7 @@ class EntityVirtualFieldTest : Cake4BaseTestCase() {
 
     fun `test getter type on a view variable`() {
         configureAction("probe()", "\$this->set('movie', \$this->fetchTable('Movies')->get(1));")
-        val template = myFixture.addFileToProject("cake4/templates/Movie/probe.php", "<?php\n\$movie->full<caret>_title;\n")
+        val template = writeFile("cake4/templates/Movie/probe.php", "<?php\n\$movie->full<caret>_title;\n")
         myFixture.configureFromExistingVirtualFile(template.virtualFile)
         assertEquals(setOf("\\string"), fieldTypeAtCaret())
     }
@@ -88,7 +88,7 @@ class EntityVirtualFieldTest : Cake4BaseTestCase() {
     }
 
     fun `test inside the entity`() {
-        val entity = myFixture.addFileToProject(
+        val entity = writeFile(
             "cake4/src4/Model/Entity/ChildMovie.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this->full<caret>_title; }\n}\n"
@@ -149,7 +149,7 @@ class EntityVirtualFieldTest : Cake4BaseTestCase() {
     }
 
     fun `test completion inside the entity`() {
-        val entity = myFixture.addFileToProject(
+        val entity = writeFile(
             "cake4/src4/Model/Entity/ChildMovie.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildMovie extends Movie {\n" +
                 "    public function probe() { return \$this-><caret>; }\n}\n"
@@ -193,13 +193,13 @@ class EntityVirtualFieldTest : Cake4BaseTestCase() {
     }
 
     private fun configureInheritedFieldEntities() {
-        myFixture.addFileToProject(
+        writeFile(
             "cake4/src4/Model/Entity/ParentEntity.php",
             "<?php\nnamespace App\\Model\\Entity;\nuse Cake\\ORM\\Entity;\nclass ParentEntity extends Entity {\n" +
                 "    /** @var int */\n    public \$shared = 1;\n" +
                 "    protected function _getOther(): string { return ''; }\n}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake4/src4/Model/Entity/ChildEntity.php",
             "<?php\nnamespace App\\Model\\Entity;\nclass ChildEntity extends ParentEntity {\n" +
                 "    protected function _getShared(): string { return ''; }\n}\n"

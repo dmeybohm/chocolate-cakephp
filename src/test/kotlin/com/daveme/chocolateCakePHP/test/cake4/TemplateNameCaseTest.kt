@@ -117,7 +117,7 @@ class TemplateNameCaseTest : Cake4BaseTestCase() {
     }
 
     fun `test a camelCase cell render name links its underscored template`() {
-        myFixture.addFileToProject("cake4/src4/View/Cell/LampCell.php", """
+        writeFile("cake4/src4/View/Cell/LampCell.php", """
             <?php
             namespace App\View\Cell;
 

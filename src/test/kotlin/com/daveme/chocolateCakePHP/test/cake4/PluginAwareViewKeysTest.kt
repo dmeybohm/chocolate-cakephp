@@ -41,7 +41,7 @@ class PluginAwareViewKeysTest : Cake4BaseTestCase() {
         )
 
     private fun widgetCell(source: String, namespace: String, variable: String) {
-        myFixture.addFileToProject("$source/View/Cell/WidgetCell.php", """
+        writeFile("$source/View/Cell/WidgetCell.php", """
             <?php
             namespace $namespace\View\Cell;
             class WidgetCell extends \Cake\View\Cell {
