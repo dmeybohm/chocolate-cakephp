@@ -62,6 +62,20 @@ New in this branch:
   throws `BadMethodCallException` when rendered. So the generated class must contain the
   action the call names.
 
+Added for the action's parameters, after review:
+
+- `testCellPositionalDataNeedsNoParameter` (3, 4, 5): `cell('Lamp', [42])` renders a
+  `display()` with no parameters.
+- `testCellDataKeyWithoutParameterOfItsNameFails` (5): a string key in the data is a named
+  argument, so `cell('Lamp', ['id' => 42])` fails with an unknown named parameter `$id`.
+  `testCellDataKeyIsDroppedSoNeedsNoParameter` (3, 4): `CellTrait::cell()` calls
+  `array_values()` on the data first, so it renders.
+- `testCellDataKeyReachesParameterOfItsName` (5) and
+  `testCellDataKeyReachesFirstParameterByPosition` (3, 4).
+- `testCellDataKeyReachesVariadicParameterUnderItsKey` (5) and
+  `testCellDataKeyReachesVariadicParameterWithoutItsKey` (3, 4): a variadic action takes any
+  data.
+
 A nested cell's class needs no test of its own. `testNestedCellTemplateIsUnderItsPath` renders
 `cell('Admin/Shelf')` through a class that exists only as `App\View\Cell\Admin\ShelfCell`,
 and would throw `MissingCellException` if the framework looked for it anywhere else.
@@ -132,7 +146,20 @@ class InventoryCell extends Cell
 }
 ```
 
-CakePHP 3 gets no `declare` and no return type. The template is created from the existing
+CakePHP 3 gets no `declare` and no return type. The action's parameters come from the call's second
+argument, the data:
+
+- No data: no parameters.
+- An array literal: a parameter for each value, in order. A keyed value's parameter is named
+  by its key, and a positional one by its variable, or `$argN` for any other value. CakePHP 5
+  matches the keyed values by name and 3 and 4 by position, so the same parameters work on
+  all three.
+- Anything else, such as a variable, a key that is not a variable name, a repeated name, or a
+  positional value after a keyed one: `...$args`, which takes any data.
+
+The class is written only when each part of the cell name and the action are PHP
+identifiers. For `cell('Gadget::show-all')` the warning stays, since the class is missing,
+but there is no fix and no marker entry. The template is created from the existing
 "CakePHP View File.php" template, as the view create actions do.
 
 The namespace comes from the cell name, not from the path in the dialog. Editing the path
@@ -279,3 +306,16 @@ instrumented every class the tests loaded, Velocity's own included, and Velocity
 own fields by name. No test had rendered a file template before. Kover is now 0.9.11,
 instrumenting only `com.daveme.*`, and CI's coverage upload reads the report from its new
 path, `build/reports/kover/report.xml`.
+
+### Session #5
+
+Review of PR #351 raised two problems, both fixed:
+
+- The generated action had no parameters, so data with string keys failed on it. The
+  assumption tests show this happens on CakePHP 5 only: 3 and 4 drop the keys before calling
+  the action, so data never fails a parameterless action there. The action now gets
+  parameters from the data, as "The generated files" describes. `showcell` in the assumption
+  test apps passes an optional `data` query array to `cell()` for these tests.
+- A name or action that is not a PHP identifier, such as `Gadget::show-all`, was offered a
+  fix that wrote invalid PHP. `MissingCell.canCreate` now says whether the class can be
+  written, and the fix, the marker's action and `createMissingCell` all check it.
