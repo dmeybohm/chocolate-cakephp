@@ -49,10 +49,7 @@ class PluginTemplateHelperTest : Cake2BaseTestCase() {
     }
 
     private fun configureView(path: String, code: String) {
-        val text = "<?php\n$code\n"
-        writeFile(path, text.replace("<caret>", ""))
-        myFixture.configureFromTempProjectFile(path)
-        myFixture.editor.caretModel.moveToOffset(text.indexOf("<caret>"))
+        configure(writeFile(path, "<?php\n$code\n"))
     }
 
     fun `test same-named app and plugin elements each get their own controllers`() {

@@ -31,14 +31,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
     }
 
     private fun configureView(path: String, code: String) {
-        val text = "<?php\n$code\n"
-        val caret = text.indexOf("<caret>")
-        val filePath = "cake2/app/View/$path"
-        writeFile(filePath, text.replace("<caret>", ""))
-        myFixture.configureFromTempProjectFile(filePath)
-        if (caret >= 0) {
-            myFixture.editor.caretModel.moveToOffset(caret)
-        }
+        configure(writeFile("cake2/app/View/$path", "<?php\n$code\n"))
     }
 
     fun `test a helper an AppView does not list keeps its convention type`() {
