@@ -56,7 +56,7 @@ running on in the typical locations for those.
 The Kotlin tests live under
 `src/test/kotlin/com/daveme/chocolateCakePHP/test`. The
 framework-independent tests are in `core`, and the rest are split by
-CakePHP version into `cake2`, `cake3`, `cake4` and `cake5`. Each
+CakePHP version into `cake2`, `cake3`, `cake4`, `cake5` and `cake6`. Each
 CakePHP version keeps its own copy of a test file, while the helpers
 they share live in `BaseTestCase`.
 
@@ -74,7 +74,8 @@ The tests run against the real source of a pinned CakePHP release for
 each version, which is attached to the test project as a library. The
 releases are pinned in `build.gradle.kts`. Gradle downloads them
 into `build/cakephp-vendor/` through the `fetchCake{N}Vendor` tasks
-before the tests run.
+before the tests run. CakePHP 6 has no release yet, so it is pinned
+to a commit on the `6.x` branch rather than to a tag.
 
 ### Targeted Tests
 
@@ -181,7 +182,8 @@ They should test the same CakePHP releases as the Kotlin tests, which
 are pinned in `build.gradle.kts`. Their own pins are in
 `src/test/php/cakeN/composer.json`, so a version bump goes in both
 places. `scripts/run-cakephp-assumption-tests.sh check-pins` compares
-the two.
+the two. The README says how to move a pin, including CakePHP 6's
+commit pin.
 
 See `src/test/php/README.md` for how to add one, and for the
 catalogue each new test needs a row in.

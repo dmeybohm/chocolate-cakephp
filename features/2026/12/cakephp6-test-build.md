@@ -123,3 +123,53 @@ Kotlin tests are ported against it. Then the rest of step 2, then step 4.
 ## Open decisions
 
 - How often to move the pin before 6.0.0 is tagged.
+
+## Implementation Progress
+
+### Session #1
+
+All four steps are done. The Kotlin tests and the assumption tests run against CakePHP 6 at
+commit `9328d551ab3848c554788be61ddcd1b6c52ff136`, and pass: 953 Kotlin tests in 67 classes
+under `-PtestCake=6`, and 295 assumption tests.
+
+- Gradle: `CakeRelease` takes an optional `commit`, which `FetchCakePhpVendor` downloads and
+  caches by in place of the tag. The checksum from the plan matched.
+- `check-pins` reads the `CakeRelease` entry as a whole, since the cake6 one spans several
+  lines, and compares its `commit` with the part of the composer constraint after `#`.
+- Both things left to verify hold: `php:8.5-cli` builds with `intl`, and
+  `cakephp/plugin-installer: ^2.0` installs with CakePHP 6 and records the `acme/installed`
+  package.
+- `CakeSixForwardCompatTest` moved to the `cake6` package and no longer rewrites
+  `composer.json`, since the cake6 fixture requires `^6.0`.
+
+#### Where the cake6 copies differ from cake5
+
+Assumption tests:
+
+| Change | Why | Plugin |
+|---|---|---|
+| `config/routes.php` passes the params array of `scope()` and `plugin()` after the callback | 6.x types the second argument of `scope()`, `prefix()` and `plugin()` as `Closure`, with the params array third. The 5.x order is a `TypeError` | Does not follow: `routeScopeOf` reads the params only from the second argument, so a 6.x `scope('/x', fn, ['prefix' => 'Admin'])` gives no prefix or plugin. Pinned by the new `testScopeParamsBeforeTheCallbackAreRejected` |
+| `testFrameworkControllerNonPublicMethodNames` lists `templatePath` where 5 has `_templatePath` | 6.x renames the protected method | Does not follow: `controllerMethodNames` in `CakeActions.kt` has `_templatePath` only, so a public `templatePath()` in an app controller is offered as an action, which CakePHP 6 refuses |
+| `ActionsController::beforeFilter()` and `beforeRender()` declare `: void` | 6.x declares the return type on the hooks, so the untyped override is a fatal error | Nothing to follow |
+| `RouteTargetTest` reads `$this->response` rather than `$this->_response` | 6.x renames the property of `IntegrationTestTrait` | Test harness only |
+| `FrameworkVersionTest` asserts `6.0.0-dev` and the pinned commit | As planned | Test harness only |
+
+Every other copied assumption test passes unchanged, so each catalogue row that named 5 now
+names 6 as well, and "Same" means all five versions.
+
+Kotlin tests:
+
+- `AutoDetectionGatingTest` and `NestedAppDirectoryTest` set `cakeMajorVersion = 6`, and the
+  former's `composer.json` requires `^6.0`.
+- `RouteTargetModelTest`'s nested prefix test passes the `prefix()` params after the callback,
+  as 6.x does. It passes, since the prefix name is the first argument. The scope params test
+  still writes the 5.x order: in the 6.x order it would fail, for the `routeScopeOf` gap above.
+- Test names and comments that said CakePHP 5 say 6.
+
+No test names `\Cake\ORM\Query`, and nothing failed for its removal.
+
+#### Follow-up
+
+The two "Does not follow" rows are plugin changes for their own branches: reading `scope()`,
+`prefix()` and `plugin()` params from the third argument on 6, and adding `templatePath` to the
+framework controller's method names.
