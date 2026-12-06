@@ -132,12 +132,16 @@ fun addMissingCellAction(project: Project, missingAction: MissingCellAction): Na
         project,
         "public function ${missingAction.action}(${missingAction.parameters.joinToString(", ")})$returnType\n{\n}"
     )
-    val added = cellClass.addBefore(method, closingBrace)
-    CodeStyleManager.getInstance(project).reformatNewlyAddedElement(cellClass.node, added.node)
-    val pointer = SmartPointerManager.createPointer(added)
     val file = cellClass.containingFile
     val documentManager = PsiDocumentManager.getInstance(project)
     val document = documentManager.getDocument(file) ?: return null
+    val pointer = SmartPointerManager.createPointer(cellClass.addBefore(method, closingBrace))
+    documentManager.doPostponedOperationsAndUnblockDocument(document)
+    documentManager.commitDocument(document)
+    val added = pointer.element ?: return null
+    // From the whitespace before the method, to separate it from the member above:
+    val start = added.prevSibling?.textRange?.startOffset ?: added.textRange.startOffset
+    CodeStyleManager.getInstance(project).reformatRange(file, start, added.textRange.endOffset)
     documentManager.doPostponedOperationsAndUnblockDocument(document)
     val formatted = pointer.element as? Method ?: return null
     return OpenFileDescriptor(project, file.virtualFile, methodBodyOffset(formatted))
