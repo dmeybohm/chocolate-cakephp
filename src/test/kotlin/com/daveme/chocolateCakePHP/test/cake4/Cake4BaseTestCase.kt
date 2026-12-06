@@ -9,6 +9,9 @@ abstract class Cake4BaseTestCase : BaseTestCase() {
     override val controllerDirectory = "cake4/src4/Controller"
     override val templatesDirectory = "cake4/templates"
     override val controllerNamespace: String? = "App\\Controller"
+    override val sourceDirectory = "cake4/src4"
+    override val appNamespace: String? = "App"
+    override val routesPath = "cake4/config/routes.php"
 
     override fun setUp() {
         super.setUp()

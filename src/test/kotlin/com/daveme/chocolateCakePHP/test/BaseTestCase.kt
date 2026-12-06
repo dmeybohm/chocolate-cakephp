@@ -25,6 +25,7 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 import kotlin.collections.any
 import kotlin.reflect.KClass
 import org.junit.runner.RunWith
+import java.io.File
 
 @RunWith(AssumptionAwareJUnit38Runner::class)
 abstract class BaseTestCase : BasePlatformTestCase() {
@@ -68,6 +69,23 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The extension of a template file, without the dot.
      */
     protected open val templateExtension: String = "php"
+
+    /**
+     * The directory of the app's classes, from the fixture root.
+     */
+    protected open val sourceDirectory: String
+        get() = error("No source directory for this test case")
+
+    /**
+     * The root namespace of the app's classes, or null if they have none.
+     */
+    protected open val appNamespace: String? = null
+
+    /**
+     * The path of the app's routes file, from the fixture root.
+     */
+    protected open val routesPath: String
+        get() = error("No routes file for this test case")
 
     private val realVendorDescriptor: RealCakeVendorProjectDescriptor?
         get() = cakeMajorVersion?.takeIf { attachesFramework }
@@ -178,6 +196,15 @@ abstract class BaseTestCase : BasePlatformTestCase() {
             result
         )
         return result!!
+    }
+
+    /**
+     * Runs basic completion at the caret and returns the lookup strings, or null if no popup was
+     * shown.
+     */
+    protected fun completionsOrNull(): List<String>? {
+        myFixture.completeBasic()
+        return myFixture.lookupElementStrings
     }
 
     /**
@@ -294,7 +321,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * Adds a controller class to the project.
      *
      * [body] becomes the body of a single [action] method, and [members] is written into the class
-     * as is. The file is not opened in the editor.
+     * as is. Each of [uses] is imported above the class. The file is not opened in the editor.
      */
     protected fun controller(
         name: String = "Movie",
@@ -304,16 +331,78 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         parent: String = controllerParent,
         namespace: String? = controllerNamespace,
         directory: String = controllerDirectory,
+        uses: List<String> = emptyList(),
     ): PsiFile {
         val text = buildString {
             append("<?php\n")
             namespace?.let { append("namespace $it;\n\n") }
+            appendUses(uses)
             append("class ${name}Controller extends $parent\n{\n")
             if (members.isNotEmpty()) append("    $members\n")
             body?.let { append("    public function $action()\n    {\n        $it\n    }\n") }
             append("}\n")
         }
         return writeFile("$directory/${name}Controller.php", text)
+    }
+
+    /**
+     * Adds a class to the project at [path] under [source], without its extension. The last part
+     * of [path] is the class name, and the parts before it extend [namespace].
+     *
+     * [members] is written into the class indented one level, whatever its own indentation. Each
+     * of [uses] is imported above the class. The file is not opened in the editor.
+     */
+    protected fun sourceClass(
+        path: String,
+        members: String = "",
+        parent: String? = null,
+        uses: List<String> = emptyList(),
+        source: String = sourceDirectory,
+        namespace: String? = appNamespace,
+    ): PsiFile {
+        val className = path.substringAfterLast('/')
+        val subNamespace = path.substringBeforeLast('/', "").replace('/', '\\')
+        val classNamespace = namespace?.let { listOf(it, subNamespace).filter(String::isNotEmpty).joinToString("\\") }
+        val text = buildString {
+            append("<?php\n")
+            classNamespace?.let { append("namespace $it;\n\n") }
+            appendUses(uses)
+            append("class $className")
+            parent?.let { append(" extends $it") }
+            append("\n{\n")
+            if (members.isNotBlank()) {
+                append(members.trimIndent().lines().joinToString("\n") { if (it.isBlank()) "" else "    $it" })
+                append("\n")
+            }
+            append("}\n")
+        }
+        return writeFile("$source/$path.php", text)
+    }
+
+    /**
+     * Adds the cell class [name]Cell to the project, as [sourceClass] writes it.
+     */
+    protected fun cell(
+        name: String,
+        members: String = "",
+        parent: String = "\\Cake\\View\\Cell",
+        uses: List<String> = emptyList(),
+    ): PsiFile =
+        sourceClass("View/Cell/${name}Cell", members, parent, uses)
+
+    /**
+     * Writes the fixture at [path] to the project with [members] added to the end of its class.
+     * The file is not opened in the editor.
+     */
+    protected fun fixtureWith(path: String, members: String): PsiFile {
+        val original = File("$testDataPath/$path").readText().trimEnd()
+        return writeFile(path, original.removeSuffix("}") + "\n$members\n}\n")
+    }
+
+    private fun StringBuilder.appendUses(uses: List<String>) {
+        if (uses.isEmpty()) return
+        uses.forEach { append("use $it;\n") }
+        append("\n")
     }
 
     /**

@@ -10,6 +10,9 @@ abstract class Cake3BaseTestCase : BaseTestCase() {
     override val templatesDirectory = "cake3/src/Template"
     override val controllerNamespace: String? = "App\\Controller"
     override val templateExtension = "ctp"
+    override val sourceDirectory = "cake3/src"
+    override val appNamespace: String? = "App"
+    override val routesPath = "cake3/config/routes.php"
 
     override fun setUp() {
         super.setUp()
