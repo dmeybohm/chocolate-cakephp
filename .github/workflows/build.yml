@@ -1,9 +1,7 @@
-# GitHub Actions Workflow is created for testing and preparing the plugin release in the following steps:
-# - validate Gradle Wrapper,
-# - run 'test' and 'verifyPlugin' tasks,
-# - run 'buildPlugin' task and prepare artifact for the further tests,
-# - run 'runPluginVerifier' task,
-# - create a draft release.
+# GitHub Actions Workflow for testing the plugin in the following steps:
+# - validate Gradle Wrapper and the pinned CakePHP releases,
+# - for each CakePHP version, in its own job, run that version's assumption tests
+#   and then its share of the 'check' Gradle task.
 #
 # Workflow is triggered on push and pull_request events.
 #
@@ -22,14 +20,10 @@ on:
 jobs:
 
   # Run Gradle Wrapper Validation Action to verify the wrapper's checksum
-  # Run verifyPlugin, IntelliJ Plugin Verifier, and test Gradle tasks
-  # Build plugin and provide the artifact for the next workflow jobs
-  build:
-    name: Build
+  # Check that Gradle and Composer pin the same CakePHP releases
+  validate:
+    name: Validate
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.properties.outputs.version }}
-      changelog: ${{ steps.properties.outputs.changelog }}
     steps:
 
       # Check out current repository
@@ -40,7 +34,26 @@ jobs:
       - name: Gradle Wrapper Validation
         uses: gradle/actions/wrapper-validation@v4
 
-      # Setup Java 11 environment for the next steps
+      # Compare the CakePHP releases pinned in build.gradle.kts and in src/test/php
+      - name: Check CakePHP Pins
+        run: scripts/run-cakephp-assumption-tests.sh check-pins
+
+  # Run one CakePHP version's assumption tests and Kotlin tests.
+  # The Kotlin tests that belong to no version run with CakePHP 2.
+  test:
+    name: CakePHP ${{ matrix.cake }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cake: [2, 3, 4, 5]
+    steps:
+
+      # Check out current repository
+      - name: Fetch Sources
+        uses: actions/checkout@v4
+
+      # Setup Java environment for the next steps
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -54,16 +67,28 @@ jobs:
           path: ~/.gradle/caches/chocolate-cakephp
           key: cakephp-releases-${{ hashFiles('build.gradle.kts') }}
 
-      # Run tests
+      # Cache the Composer packages the assumption tests run against
+      - name: Cache Assumption Test Packages
+        uses: actions/cache@v4
+        with:
+          path: src/test/php/cake${{ matrix.cake }}/vendor
+          key: cake-assumptions-${{ matrix.cake }}-${{ hashFiles(format('src/test/php/cake{0}/composer.json', matrix.cake), format('src/test/php/cake{0}/composer.lock', matrix.cake)) }}
+
+      # Run the assumption tests
+      - name: Run Assumption Tests
+        run: scripts/run-cakephp-assumption-tests.sh test ${{ matrix.cake }}
+
+      # Run tests, also when the assumption tests failed
       - name: Run Tests
-        run: ./gradlew check
+        if: ${{ !cancelled() }}
+        run: ./gradlew check -PtestCake=${{ matrix.cake }}
 
       # Collect Tests Result of failed tests
       - name: Collect Tests Result
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
-          name: tests-result
+          name: tests-result-cake${{ matrix.cake }}
           path: ${{ github.workspace }}/build/reports/tests
 
       # Upload Kover report to CodeCov
@@ -71,4 +96,15 @@ jobs:
         uses: codecov/codecov-action@v3
         with:
           files: ${{ github.workspace }}/build/reports/kover/xml/report.xml
+          flags: cake${{ matrix.cake }}
 
+  # One result for the whole workflow, for branch protection to require
+  build:
+    name: Build
+    if: ${{ always() }}
+    needs: [validate, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Job Results
+        run: |
+          [ "${{ needs.validate.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ]
