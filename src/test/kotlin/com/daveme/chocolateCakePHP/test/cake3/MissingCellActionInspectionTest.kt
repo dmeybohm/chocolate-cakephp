@@ -18,10 +18,6 @@ class MissingCellActionInspectionTest : Cake3BaseTestCase() {
 
     private val lampPath = "cake3/src/View/Cell/LampCell.php"
 
-    private fun lampCell(members: String = "", parent: String = "\\Cake\\View\\Cell") {
-        writeFile(lampPath, "<?php\nnamespace App\\View\\Cell;\n\nclass LampCell extends $parent\n{\n$members\n}\n")
-    }
-
     // The highlighted text and the message of each missing cell action warning:
     private fun warnings(file: PsiFile): List<Pair<String, String>> {
         configure(file)
@@ -30,75 +26,72 @@ class MissingCellActionInspectionTest : Cake3BaseTestCase() {
             .map { it.text to it.description }
     }
 
-    private fun movieTemplate(code: String): PsiFile =
-        template("Movie/index", code)
-
     fun `test a missing action is highlighted`() {
         assertEquals(
             listOf("'Inventory::summary'" to "Cell action 'InventoryCell::summary()' not found"),
-            warnings(movieTemplate("echo \$this->cell('Inventory::summary');"))
+            warnings(template("Movie/index", "echo \$this->cell('Inventory::summary');"))
         )
     }
 
     fun `test a missing action whose template exists is highlighted`() {
         template("Cell/Inventory/summary")
-        assertEquals(1, warnings(movieTemplate("echo \$this->cell('Inventory::summary');")).size)
+        assertEquals(1, warnings(template("Movie/index", "echo \$this->cell('Inventory::summary');")).size)
     }
 
     fun `test a bare name without display is highlighted`() {
-        lampCell()
+        cell("Lamp")
         assertEquals(
             listOf("'Lamp'" to "Cell action 'LampCell::display()' not found"),
-            warnings(movieTemplate("echo \$this->cell('Lamp');"))
+            warnings(template("Movie/index", "echo \$this->cell('Lamp');"))
         )
     }
 
     fun `test an existing action is not highlighted`() {
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Inventory::compact');\necho \$this->cell('Inventory');")))
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Inventory::compact');\necho \$this->cell('Inventory');")))
     }
 
     fun `test an inherited action is not highlighted`() {
         writeFile("cake3/src/View/Cell/BaseLampCell.php",
             "<?php\nnamespace App\\View\\Cell;\n\nclass BaseLampCell extends \\Cake\\View\\Cell\n{\n    public function summary() {}\n}\n")
-        lampCell(parent = "BaseLampCell")
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
+        cell("Lamp", parent = "BaseLampCell")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::summary');")))
     }
 
     fun `test a protected action is not highlighted`() {
-        lampCell("    protected function summary() {}")
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
+        cell("Lamp", "    protected function summary() {}")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::summary');")))
     }
 
     fun `test a private action is not highlighted`() {
-        lampCell("    private function summary() {}")
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
+        cell("Lamp", "    private function summary() {}")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::summary');")))
     }
 
     fun `test a static action is not highlighted`() {
-        lampCell("    public static function summary() {}")
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
+        cell("Lamp", "    public static function summary() {}")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::summary');")))
     }
 
     fun `test an empty action is not highlighted`() {
-        lampCell()
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::');")))
+        cell("Lamp")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::');")))
     }
 
     fun `test a name with a second action separator is not highlighted`() {
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Inventory::compact::extra');")))
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Inventory::compact::extra');")))
     }
 
     fun `test a missing class is not highlighted`() {
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Gadget::summary');")))
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Gadget::summary');")))
     }
 
     fun `test a class whose parent cannot be resolved is not highlighted`() {
-        lampCell(parent = "\\Unknown\\BaseCell")
-        assertEmpty(warnings(movieTemplate("echo \$this->cell('Lamp::summary');")))
+        cell("Lamp", parent = "\\Unknown\\BaseCell")
+        assertEmpty(warnings(template("Movie/index", "echo \$this->cell('Lamp::summary');")))
     }
 
     fun `test the fix adds the method and opens it`() {
-        configure(movieTemplate("echo \$this->cell('Inven<caret>tory::summary', ['id' => 1]);"))
+        configure(template("Movie/index", "echo \$this->cell('Inven<caret>tory::summary', ['id' => 1]);"))
         myFixture.launchAction(myFixture.findSingleIntention("Create cell action 'summary'"))
         assertTrue(textOf("cake3/src/View/Cell/InventoryCell.php")!!.contains("public function summary(\$id)"))
         val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
@@ -109,13 +102,13 @@ class MissingCellActionInspectionTest : Cake3BaseTestCase() {
     }
 
     fun `test an action that is not an identifier is highlighted without a fix`() {
-        val file = movieTemplate("echo \$this->cell('Inven<caret>tory::show-all');")
+        val file = template("Movie/index", "echo \$this->cell('Inven<caret>tory::show-all');")
         assertEquals(1, warnings(file).size)
         assertEmpty(myFixture.filterAvailableIntentions("Create cell action"))
     }
 
     fun `test a read-only class is highlighted without a fix`() {
-        val file = movieTemplate("echo \$this->cell('Cake/Te<caret>st::summary');")
+        val file = template("Movie/index", "echo \$this->cell('Cake/Te<caret>st::summary');")
         writeFile("cake3/src/View/Cell/Cake/TestCell.php",
             "<?php\nnamespace App\\View\\Cell\\Cake;\n\nclass TestCell extends \\Cake\\View\\Cell\n{\n}\n")
         val virtualFile = myFixture.findFileInTempDir("cake3/src/View/Cell/Cake/TestCell.php")!!

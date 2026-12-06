@@ -14,20 +14,6 @@ class CellCompletionTest : Cake4BaseTestCase() {
     private fun cellCompletions(argument: String): List<String> =
         completionsInView("Movie/artist", "echo \$this->cell('$argument');")
 
-    private fun cell(name: String, body: String, parent: String = "Cell") {
-        writeFile("cake4/src4/View/Cell/${name}Cell.php", """
-        <?php
-        namespace App\View\Cell;
-
-        use Cake\View\Cell;
-
-        class ${name}Cell extends $parent
-        {
-            $body
-        }
-        """.trimIndent())
-    }
-
     fun `test cell names and actions are completed`() {
         val result = cellCompletions("<caret>")
         assertContainsElements(result,

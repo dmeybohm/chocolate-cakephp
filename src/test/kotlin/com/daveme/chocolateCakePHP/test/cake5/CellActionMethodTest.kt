@@ -9,7 +9,6 @@ import com.jetbrains.php.lang.psi.elements.Method
 class CellActionMethodTest : Cake5BaseTestCase() {
 
     private val cellDirectory = "cake5/src5/View/Cell"
-    private val cellTemplatesDirectory = "cell/Lamp"
     private val templatesRoot = "/cake5/templates/"
 
     private val navigation by lazy { ViewNavigation(myFixture) }
@@ -22,7 +21,7 @@ class CellActionMethodTest : Cake5BaseTestCase() {
     }
 
     // A cell with a `redirect()` action and an `initialize()` hook, with the caret in [caretIn]
-    private fun lampCell(caretIn: String = ""): PsiFile {
+    private fun cellWithHook(caretIn: String = ""): PsiFile {
         fun caret(name: String) = if (name == caretIn) "<caret>" else ""
         return writeFile("$cellDirectory/LampCell.php", """
             <?php
@@ -47,9 +46,6 @@ class CellActionMethodTest : Cake5BaseTestCase() {
         """.trimIndent())
     }
 
-    private fun lampTemplate(name: String, code: String = "echo 1;") =
-        template("$cellTemplatesDirectory/$name", code)
-
     private fun markers(element: PsiElement) =
         calculateLineMarkers(element, ControllerMethodLineMarker::class)
 
@@ -62,8 +58,8 @@ class CellActionMethodTest : Cake5BaseTestCase() {
         navigation.relatedElements(file).filterIsInstance<Method>().map { it.name }
 
     fun `test a cell method named like a Controller method has its default template`() {
-        val cell = lampCell()
-        val template = lampTemplate("redirect")
+        val cell = cellWithHook()
+        val template = template("cell/Lamp/redirect")
 
         assertEquals(listOf("redirect"), cellActionsRelatedTo(template))
         val marked = markedTemplates(methodName(cell, "redirect"))
@@ -72,40 +68,40 @@ class CellActionMethodTest : Cake5BaseTestCase() {
     }
 
     fun `test a cell's initialize has no default template`() {
-        val cell = lampCell()
-        val template = lampTemplate("initialize")
+        val cell = cellWithHook()
+        val template = template("cell/Lamp/initialize")
 
         assertEmpty(cellActionsRelatedTo(template))
         assertEmpty(markers(methodName(cell, "initialize")))
     }
 
     fun `test a cell method named like a Controller method has its variables`() {
-        lampCell()
-        configure(lampTemplate("redirect", "\$local = 1;\necho \$<caret>"))
+        cellWithHook()
+        configure(template("cell/Lamp/redirect", "\$local = 1;\necho \$<caret>"))
         val result = completions()
         assertContainsElements(result, "\$beam")
         assertDoesntContain(result, "\$glow")
     }
 
     fun `test a cell's initialize has no variables of its own`() {
-        lampCell()
-        configure(lampTemplate("initialize", "\$local = 1;\n\$other = 2;\necho \$<caret>"))
+        cellWithHook()
+        configure(template("cell/Lamp/initialize", "\$local = 1;\n\$other = 2;\necho \$<caret>"))
         assertDoesntContain(completions(), "\$glow")
     }
 
     fun `test the toggle action goes from a cell method named like a Controller method`() {
-        val template = lampTemplate("redirect")
-        val opened = navigation.toggledTemplates(lampCell(caretIn = "redirect"), templatesRoot)
+        val template = template("cell/Lamp/redirect")
+        val opened = navigation.toggledTemplates(cellWithHook(caretIn = "redirect"), templatesRoot)
         assertEquals(listOf(template.virtualFile.path.substringAfter(templatesRoot)), opened)
     }
 
     fun `test the toggle action does nothing in a cell's initialize`() {
-        lampTemplate("initialize")
-        assertEmpty(navigation.toggledTemplates(lampCell(caretIn = "initialize"), templatesRoot))
+        template("cell/Lamp/initialize")
+        assertEmpty(navigation.toggledTemplates(cellWithHook(caretIn = "initialize"), templatesRoot))
     }
 
     fun `test a cell method named like a Controller method is completed`() {
-        lampCell()
+        cellWithHook()
         configure(template("Movie/artist", "echo \$this->cell('Lamp::<caret>');"))
         val result = completions()
         assertContainsElements(result, "Lamp::redirect", "Lamp::display")
