@@ -2,7 +2,9 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
+import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
@@ -66,8 +68,10 @@ data class MissingCell(
             val cellName = parseCellName(literal.contents) ?: return null
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
-            val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
-            val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return null
+            val templatesDir = templatesDirectoryOfViewFile(project, settings, file)
+                ?: appTemplatesDir(settings)
+                ?: return null
+            val cellDirectory = TemplateDirStructure.of(templatesDir).cellDirectory ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
             val classFqn = cellClassFqn(settings, cellName)
@@ -80,7 +84,7 @@ data class MissingCell(
 
             val templateKeys = CellCallTemplates.of(call).templateKeys(cellDirectory, cellName, settings) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
-                templateOf(project, settings, projectDir, file, cellName, key)
+                templateOf(project, settings, projectDir, templatesDir, cellName, key)
             }
             return MissingCell(
                 cellName = cellName,
@@ -89,6 +93,14 @@ data class MissingCell(
                 templates = templates,
                 strictTypes = templatesDir !is CakeThreeTemplatesDir,
             )
+        }
+
+        // The app's templates directory, for a call outside a view file:
+        private fun appTemplatesDir(settings: Settings): TemplatesDir? {
+            val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
+            appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourTemplatesDir(it) }
+            appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return CakeThreeTemplatesDir(it) }
+            return null
         }
 
         // The app's source directory, or a plugin's when it is configured with a namespace
@@ -113,11 +125,11 @@ data class MissingCell(
             project: Project,
             settings: Settings,
             projectDir: VirtualFile,
-            file: VirtualFile,
+            templatesDir: TemplatesDir,
             cellName: CellName,
             templateKey: String,
         ): MissingCellTemplate? {
-            val resolution = cellCallResolution(project, settings, file, cellName, templateKey) ?: return null
+            val resolution = cellCallResolution(project, settings, templatesDir, cellName, templateKey) ?: return null
             val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
             if (existing != null) {
                 return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)

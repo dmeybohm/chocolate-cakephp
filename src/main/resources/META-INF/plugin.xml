@@ -73,6 +73,14 @@
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.UndefinedViewVariableInspectionSuppressor" />
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldInspectionSuppressor" />
 
+        <localInspection language="PHP"
+                         shortName="CakePHPMissingCell"
+                         displayName="Missing CakePHP cell class"
+                         groupName="CakePHP"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.daveme.chocolateCakePHP.view.MissingCellInspection" />
+
     </extensions>
 
     <extensions defaultExtensionNs="com.jetbrains.php">
