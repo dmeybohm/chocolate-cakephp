@@ -6,7 +6,7 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 class TemplateHelperTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake2/app/View/Helper/Helpers.php", """
+        writeFile("cake2/app/View/Helper/Helpers.php", """
             <?php
             class AppHelper extends Helper {}
             class HtmlHelper extends AppHelper {}
@@ -15,13 +15,13 @@ class TemplateHelperTest : Cake2BaseTestCase() {
             class BootstrapFormHelper extends FormHelper {}
             class TimeHelper extends AppHelper {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Controller/AppController.php", """
+        writeFile("cake2/app/Controller/AppController.php", """
             <?php
             class AppController extends Controller {
                 public ${'$'}helpers = array('Form' => array('className' => 'BootstrapForm'));
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Controller/MoviesController.php", """
+        writeFile("cake2/app/Controller/MoviesController.php", """
             <?php
             class MoviesController extends AppController {
                 public ${'$'}helpers = array('Html' => array('className' => 'BootstrapHtml'));
@@ -34,7 +34,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
         val text = "<?php\n$code\n"
         val caret = text.indexOf("<caret>")
         val filePath = "cake2/app/View/$path"
-        myFixture.addFileToProject(filePath, text.replace("<caret>", ""))
+        writeFile(filePath, text.replace("<caret>", ""))
         myFixture.configureFromTempProjectFile(filePath)
         if (caret >= 0) {
             myFixture.editor.caretModel.moveToOffset(caret)
@@ -42,7 +42,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
     }
 
     fun `test a helper an AppView does not list keeps its convention type`() {
-        myFixture.addFileToProject("cake2/app/View/AppView.php", """
+        writeFile("cake2/app/View/AppView.php", """
             <?php
             class AppView extends View {
                 public ${'$'}helpers = array('Form');
@@ -83,7 +83,7 @@ class TemplateHelperTest : Cake2BaseTestCase() {
     }
 
     fun `test an element and a nested element get the including template's helpers`() {
-        myFixture.addFileToProject("cake2/app/View/Movies/index.ctp", "<?php echo \$this->element('sidebar');\n")
+        writeFile("cake2/app/View/Movies/index.ctp", "<?php echo \$this->element('sidebar');\n")
         configureView("Elements/sidebar.ctp", "echo \$this->element('nested');\n\$this->Ht<caret>ml;")
         assertEquals(setOf("\\BootstrapHtmlHelper"), fieldTypeAtCaret())
 

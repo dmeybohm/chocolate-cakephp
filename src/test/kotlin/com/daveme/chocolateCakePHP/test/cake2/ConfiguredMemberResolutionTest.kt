@@ -10,7 +10,7 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
     }
 
     private fun addClasses(code: String) {
-        myFixture.addFileToProject("app/Classes${code.hashCode()}.php", "<?php\n" + code.trimIndent())
+        writeFile("app/Classes${code.hashCode()}.php", "<?php\n" + code.trimIndent())
     }
 
     private fun appController(body: String = "") =
@@ -94,13 +94,13 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
 
     fun `test a plugin controller merges its plugin AppController`() {
         appController()
-        myFixture.addFileToProject("app/Plugin/Foo/Controller/FooAppController.php", """
+        writeFile("app/Plugin/Foo/Controller/FooAppController.php", """
             <?php
             class FooAppController extends AppController {
                 public ${'$'}components = array('Acl');
             }
         """.trimIndent())
-        myFixture.addFileToProject("app/Plugin/Foo/Controller/BarsController.php", """
+        writeFile("app/Plugin/Foo/Controller/BarsController.php", """
             <?php
             class BarsController extends FooAppController {
                 public ${'$'}components = array('Paginator');

@@ -118,7 +118,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake2/app/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -165,7 +165,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake2/app/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -197,7 +197,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = myFixture.addFileToProject("cake2/app/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
@@ -227,7 +227,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
     private fun indexOfViewFile(path: String, code: String): Map<String, Map<String, RawViewVar>> {
         // The element directory must exist for the element path prefix to resolve
         myFixture.copyFileToProject("cake2/app/View/Elements/Director/filmography.ctp")
-        val viewFile = myFixture.addFileToProject(path, code)
+        val viewFile = writeFile(path, code)
         val fileContent = FileContentImpl.createByFile(viewFile.virtualFile, project)
         return ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }

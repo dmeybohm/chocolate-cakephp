@@ -17,7 +17,7 @@ class LayoutHelperTest : Cake2BaseTestCase() {
     )
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake2/app/View/Helper/Helpers.php", """
+        writeFile("cake2/app/View/Helper/Helpers.php", """
             <?php
             class AppHelper extends Helper {}
             class HtmlHelper extends AppHelper {}
@@ -42,18 +42,18 @@ class LayoutHelperTest : Cake2BaseTestCase() {
             public ${'$'}helpers = array('Html' => array('className' => 'ArtistHtml'));
             public ${'$'}layout = 'artists';
         """)
-        myFixture.addFileToProject("cake2/app/Controller/AdminBaseController.php", """
+        writeFile("cake2/app/Controller/AdminBaseController.php", """
             <?php
             abstract class AdminBaseController extends AppController {
                 public ${'$'}helpers = array('Html' => array('className' => 'AdminHtml'));
                 public ${'$'}layout = 'admin_area';
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Plugin/Foo/Controller/FooAppController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/FooAppController.php", """
             <?php
             class FooAppController extends AppController {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/app/Plugin/Foo/Controller/BarsController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/BarsController.php", """
             <?php
             class BarsController extends FooAppController {
                 public ${'$'}helpers = array('Html' => array('className' => 'FooHtml'));
@@ -61,14 +61,14 @@ class LayoutHelperTest : Cake2BaseTestCase() {
             }
         """.trimIndent())
         // Element references are only indexed once the element directory exists:
-        myFixture.addFileToProject("cake2/app/View/Elements/empty.ctp", "")
-        myFixture.addFileToProject("cake2/app/View/Movies/view.ctp", "<?php echo \$this->element('movie_nav'); echo \$this->element('shared_nav');\n")
-        myFixture.addFileToProject("cake2/app/View/Layouts/artists.ctp", "<?php echo \$this->element('artist_nav'); echo \$this->element('shared_nav');\n")
-        myFixture.addFileToProject("cake2/app/View/Layouts/default.ctp", "<?php echo \$this->element('site_nav');\n")
+        writeFile("cake2/app/View/Elements/empty.ctp", "")
+        writeFile("cake2/app/View/Movies/view.ctp", "<?php echo \$this->element('movie_nav'); echo \$this->element('shared_nav');\n")
+        writeFile("cake2/app/View/Layouts/artists.ctp", "<?php echo \$this->element('artist_nav'); echo \$this->element('shared_nav');\n")
+        writeFile("cake2/app/View/Layouts/default.ctp", "<?php echo \$this->element('site_nav');\n")
     }
 
     private fun addController(name: String, parent: String, body: String) {
-        myFixture.addFileToProject("cake2/app/Controller/$name.php", "<?php\nclass $name extends $parent {\n$body\n}\n")
+        writeFile("cake2/app/Controller/$name.php", "<?php\nclass $name extends $parent {\n$body\n}\n")
     }
 
     private fun htmlTypeIn(path: String): Set<String> {
@@ -77,7 +77,7 @@ class LayoutHelperTest : Cake2BaseTestCase() {
         if (existing != null) {
             WriteAction.runAndWait<Throwable> { VfsUtil.saveText(existing, code) }
         } else {
-            myFixture.addFileToProject(path, code)
+            writeFile(path, code)
         }
         myFixture.configureFromTempProjectFile(path)
         myFixture.editor.caretModel.moveToOffset(code.indexOf("Html") + 1)

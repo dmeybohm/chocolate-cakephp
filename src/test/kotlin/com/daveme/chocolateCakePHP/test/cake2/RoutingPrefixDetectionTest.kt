@@ -17,7 +17,7 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     fun `test detects a prefix a route registers`() {
-        myFixture.addFileToProject(
+        writeFile(
             "cake2/app/Config/routes.php",
             "<?php\nRouter::connect('/m', array('prefix' => 'manager', 'controller' => 'articles'));"
         )

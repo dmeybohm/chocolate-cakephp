@@ -17,9 +17,9 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
             "cake2/app/View/Movie/artist.ctp",
             "cake2/app/webroot/css/movie.css",
         )
-        myFixture.addFileToProject("cake2/lib/Shop/View/Elements/promo.ctp", "")
-        myFixture.addFileToProject("cake2/lib/Shop/webroot/css/shop_style.css", "")
-        myFixture.addFileToProject("cake2/lib/Blog/View/Elements/teaser.ctp", "")
+        writeFile("cake2/lib/Shop/View/Elements/promo.ctp", "")
+        writeFile("cake2/lib/Shop/webroot/css/shop_style.css", "")
+        writeFile("cake2/lib/Blog/View/Elements/teaser.ctp", "")
 
         updateSettings {
             pluginConfigs = listOf(

@@ -6,11 +6,11 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 class ConfiguredAssociationTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("app/Controller/AppController.php", """
+        writeFile("app/Controller/AppController.php", """
             <?php
             class AppController extends Controller {}
         """.trimIndent())
-        myFixture.addFileToProject("app/Model/Classes.php", """
+        writeFile("app/Model/Classes.php", """
             <?php
             class AppModel extends Model {}
             class Movie extends AppModel {
@@ -139,7 +139,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
 
     // In a parent class, the method's return type only reaches the field as a chained signature:
     private fun configureControllerWithFilmMethod(returnType: String) {
-        myFixture.addFileToProject("app/Controller/FilmsBaseController.php", """
+        writeFile("app/Controller/FilmsBaseController.php", """
             <?php
             class FilmsBaseController extends AppController {
                 /** @return $returnType */
@@ -162,7 +162,7 @@ class ConfiguredAssociationTest : Cake2BaseTestCase() {
     }
 
     fun `test a receiver that is also another class keeps that class's field type`() {
-        myFixture.addFileToProject("app/Lib/Plain.php", """
+        writeFile("app/Lib/Plain.php", """
             <?php
             class Plain {
                 /** @var Review */

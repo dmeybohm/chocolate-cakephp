@@ -28,25 +28,25 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
             "cake2/app/Controller/AppController.php",
             "cake2/app/Controller/ArticlesController.php",
         )
-        myFixture.addFileToProject("cake2/vendor/cakephp/cakephp/src/Controller/Controller.php", """
+        writeFile("cake2/vendor/cakephp/cakephp/src/Controller/Controller.php", """
             <?php
             namespace Cake\Controller;
             class Controller {}
         """.trimIndent())
-        myFixture.addFileToProject("cake2/src/Controller/WidgetsController.php", """
+        writeFile("cake2/src/Controller/WidgetsController.php", """
             <?php
             namespace App\Controller;
             class WidgetsController extends \Cake\Controller\Controller {
                 public function index() {}
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/plugins/Blog/Controller/PostsController.php", """
+        writeFile("cake2/plugins/Blog/Controller/PostsController.php", """
             <?php
             class PostsController extends AppController {
                 public function index() {}
             }
         """.trimIndent())
-        myFixture.addFileToProject("cake2/plugins/Shop/src/Controller/OrdersController.php", """
+        writeFile("cake2/plugins/Shop/src/Controller/OrdersController.php", """
             <?php
             namespace Shop\Controller;
             class OrdersController extends \Cake\Controller\Controller {
@@ -56,7 +56,7 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     }
 
     private fun rulesOf(path: String): Boolean {
-        val file = myFixture.addFileToProject(path, "<?php\n").virtualFile
+        val file = writeFile(path, "<?php\n").virtualFile
         return usesCakeTwoRouteRules(settings, file)
     }
 
@@ -66,7 +66,7 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     }
 
     fun `test a routes file in the CakePHP 2 app offers only the CakePHP 2 controllers`() {
-        myFixture.addFileToProject("cake2/app/Config/routes.php", "<?php\n")
+        writeFile("cake2/app/Config/routes.php", "<?php\n")
         val result = complete("cake2/app/Config/routes.php", """Router::connect('/x', array('controller' => '<caret>'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "articles")
@@ -74,7 +74,7 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     }
 
     fun `test a routes file outside the CakePHP 2 app gets the CakePHP 3+ rules`() {
-        myFixture.addFileToProject("cake2/config/routes.php", "<?php\n")
+        writeFile("cake2/config/routes.php", "<?php\n")
         val result = complete("cake2/config/routes.php", """
             use Cake\Routing\RouteBuilder;
             return static function (RouteBuilder ${'$'}routes): void {

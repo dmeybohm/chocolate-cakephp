@@ -8,18 +8,18 @@ abstract class HelperFixtureTestCase : Cake2BaseTestCase() {
 
     protected fun addHelpers(vararg htmlHelperSubclasses: String) {
         val subclasses = htmlHelperSubclasses.joinToString("\n") { "class $it extends HtmlHelper {}" }
-        myFixture.addFileToProject(
+        writeFile(
             "cake2/app/View/Helper/Helpers.php",
             "<?php\nclass HtmlHelper {}\n$subclasses\n"
         )
     }
 
     protected fun addController(name: String, parent: String, body: String) {
-        myFixture.addFileToProject("cake2/app/Controller/$name.php", "<?php\nclass $name extends $parent {\n$body\n}\n")
+        writeFile("cake2/app/Controller/$name.php", "<?php\nclass $name extends $parent {\n$body\n}\n")
     }
 
     protected fun addPluginController(name: String, parent: String, body: String) {
-        myFixture.addFileToProject(
+        writeFile(
             "cake2/app/Plugin/Foo/Controller/$name.php",
             "<?php\nclass $name extends $parent {\n$body\n}\n"
         )
@@ -30,7 +30,7 @@ abstract class HelperFixtureTestCase : Cake2BaseTestCase() {
 
     protected fun htmlTypeIn(path: String): Set<String> {
         val code = "<?php\n\$this->Html;\n"
-        myFixture.addFileToProject(path, code)
+        writeFile(path, code)
         myFixture.configureFromTempProjectFile(path)
         myFixture.editor.caretModel.moveToOffset(code.indexOf("Html") + 1)
         val element = myFixture.file.findElementAt(myFixture.caretOffset)
