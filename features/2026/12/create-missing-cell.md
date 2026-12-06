@@ -246,3 +246,14 @@ Plan review. The plan changed in these ways:
   which is a narrower check than `isKnownPlugin`. A plugin found only by a `plugins/Name`
   directory is left out, since its namespace would be a guess.
 - The template path field is disabled while its checkbox is unchecked.
+
+### Session #4
+
+Step 2: `MissingCell` in `view/MissingCell.kt`, with `MissingCellTest` on cake5.
+
+- `MissingCell.of(call)` works in view files only for now, since the templates directory of
+  the calling file gives the kind of template paths. Whether to support `View` subclasses and
+  helpers is decided with the inspection in step 3.
+- A template the call already reaches is given at the path of the file it reaches, which may
+  not be the create path: a plugin cell's template found in the app, for example.
+- `strictTypes` is off when the calling file is under a CakePHP 3 `Template` directory.
