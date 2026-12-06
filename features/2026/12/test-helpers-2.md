@@ -100,6 +100,13 @@ shape. One commit per shape per version; a per-class commit is not practical for
    controller directory, so it is converted last and class by class. A class that fails after the
    move keeps its root-level file, through `configure(writeFile(...))`, and is listed below.
 
+   `controller()` writes its one method as `public function $action()`, with nothing else in the
+   class. The script converts a controller only when its text is exactly that: a public,
+   non-static method with no parameters and no return type, in a class with no traits,
+   properties, constants, `implements` clause, doc comments or attributes. Anything else, such as
+   `view($id)` in `LocatorAwareTraitTest`, stays as raw PHP through `configure(writeFile(...))`.
+   The builder gains no signature parameters to make more of them fit.
+
    The converted controller keeps the parent class and the `use` lines of the text it replaces,
    passed as `parent` and `uses`. `controller()` defaults to extending `AppController`, and
    `AssociatedTableTest`, for one, extends `Cake\Controller\Controller`; a test that still passes
