@@ -85,6 +85,13 @@ not read. That is a feature of its own and is not part of this work.
 - `src/test/php/images/php85/Containerfile`, as `php83` on `php:8.5-cli`.
 - `src/test/php/cake6`, copied from `cake5`, requiring `"cakephp/cakephp": "6.x-dev#<commit>"`
   with `minimum-stability: dev` and `prefer-stable: true`, and PHPUnit `^13.0`.
+- Regenerate `cake6/composer.lock` with `composer update` in the `php85` image and commit it.
+  The copied lockfile pins CakePHP 5.4.3 and its dependencies, and the runner installs with
+  `composer install`, which would fail against the changed `composer.json` before any test ran.
+- Update the copied `FrameworkVersionTest`, which asserts `5.4.3`. `Configure::version()` on
+  the 6.x branch gives `6.0.0-dev` whatever the commit, so assert that, and assert the pinned
+  commit with `Composer\InstalledVersions::getReference('cakephp/cakephp')`. Do this before
+  the run below, so that every remaining failure is a framework behaviour.
 - `scripts/run-cakephp-assumption-tests.sh`: add 6 to `ALL_VERSIONS`, `parse_versions`,
   `image_name_for` and the usage text. `check-pins` compares the commit for a release that has
   one, and the version otherwise.
