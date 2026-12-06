@@ -93,29 +93,14 @@ CakePHP 3 uses `src/Template/Cell/...` and `.ctp`.
 
 ### A call in a plugin's templates
 
-When the `cell()` call is in a plugin's template, the cell and its template should be created
-in that plugin. Otherwise they are created in the app.
-
-This needs care, because the framework does not look at the calling file. An unprefixed
-`cell('Gadget')` in a plugin's template is the app's `GadgetCell`
+The calling file does not decide where the cell goes, because the framework does not look at
+it. An unprefixed `cell('Gadget')` in a plugin's template is the app's `GadgetCell`
 (`testPluginTemplateDoesNotReachOwnPluginCellUnprefixed`), and its template is looked for in
-the app only (`testAppCellDoesNotReachPluginTemplate`). A `GadgetCell` created in the plugin
-would leave the call still failing.
+the app only (`testAppCellDoesNotReachPluginTemplate`). So the fix creates an unprefixed cell
+in the app, wherever the call is, and a prefixed one in the plugin it names. A plugin that
+wants its own cell writes `cell('Plugin.Gadget')`, and gets it created in the plugin.
 
-So the dialog has a "Create in" choice when the call is in a plugin's template:
-
-- The calling plugin (default). When the name has no prefix, the fix also rewrites the string
-  to `Plugin.Gadget`, and the dialog says so.
-- The app. Nothing is rewritten.
-
-A name that already has a prefix is created in the plugin it names, with no choice, wherever
-the call is. A call in the app's templates with no prefix is created in the app, with no
-choice.
-
-Changing the choice replaces the two default paths, unless the user has edited them.
-
-Open question: whether rewriting the call is acceptable as the default, or the default should
-be the app with the plugin as the alternative. The plan assumes the former.
+The dialog therefore has no choice of target, and the fix never rewrites the call.
 
 ## The generated files
 
@@ -166,8 +151,7 @@ are the settings forms.
 1. Assumption tests above, on CakePHP 3, 4 and 5, with their catalogue rows.
 2. `CreateCellPlan` (`view/CreateCellPlan.kt`): what the fix would create for a call, with no
    UI. Given the call and its file, it gives the cell name, the class FQN, the action, the
-   targets the call can be created in (app, plugin), and for each the class file path and the
-   template paths. It is null when the class exists, the name is not a literal, or the plugin
+   class file path and the template paths. It is null when the class exists, the name is not a literal, or the plugin
    is unknown. The inspection, the marker and the dialog all read this, and the tests assert
    on it directly.
 3. `MissingCellInspection`, a `PhpInspection` registered as a `localInspection` in
@@ -179,12 +163,12 @@ are the settings forms.
      plan there needs the kind from the project's templates directory instead. If that turns
      out awkward, the first version warns in view files only.
    - Nothing in dumb mode, or when `settings.cake3Enabled` is off.
-4. `CreateCellDialog`, a `DialogWrapper`: the class path, the template checkbox and path for
-   each template, and the "Create in" choice when there is one. OK is disabled while the class
+4. `CreateCellDialog`, a `DialogWrapper`: the class path, and the template checkbox and path for
+   each template. OK is disabled while the class
    path is empty or the class file already exists.
 5. `CreateCellQuickFix`, a `LocalQuickFix` that does not start in a write action: shows the
-   dialog, then in one write command creates the class file, the checked templates, rewrites
-   the cell string when the choice calls for it, and opens the class. In unit test mode it
+   dialog, then in one write command creates the class file and the checked templates, and
+   opens the class. In unit test mode it
    skips the dialog and applies the plan's defaults, or the choices a test sets.
 6. The gutter marker: when `CreateCellPlan` is not null for the call, the create popup lists
    "Create Cell..." first, opening the same dialog, ahead of the template create actions it
@@ -196,8 +180,8 @@ are the settings forms.
      template path.
    - Applying the fix creates the class with the right namespace and action, and the
      template. With the template unchecked, only the class.
-   - A call in a plugin's template defaults to the plugin and rewrites the string. Choosing
-     the app does not.
+   - An unprefixed call in a plugin's template is created in the app, and a prefixed one in
+     its plugin.
    - An unknown plugin prefix and a non-literal name get no warning.
    - The marker's create popup includes "Create Cell..." for a missing class, and not for an
      existing one.
@@ -209,3 +193,7 @@ are the settings forms.
 
 Plan only, from reading the existing cell code and the `cell-line-marker` feature log. No
 code and no assumption tests yet.
+
+Decided that the target follows the cell name as the framework does: an unprefixed cell is
+created in the app even when the call is in a plugin's template, and the call is never
+rewritten.
