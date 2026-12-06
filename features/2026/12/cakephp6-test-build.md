@@ -170,6 +170,16 @@ No test names `\Cake\ORM\Query`, and nothing failed for its removal.
 
 #### Follow-up
 
-The two "Does not follow" rows are plugin changes for their own branches: reading `scope()`,
-`prefix()` and `plugin()` params from the third argument on 6, and adding `templatePath` to the
-framework controller's method names.
+The two "Does not follow" rows are plugin changes, made in session 2.
+
+### Session #2
+
+- `controllerMethodNames` in `CakeActions.kt` has `templatePath`, so a public override is a hook
+  rather than an action. The list is a union across 3 to 6, as it already was for `loadModel`
+  and `_viewPath`, so a public `templatePath()` is a hook on 3 to 5 as well. Tested by the cake6
+  `ControllerActionMethodTest`.
+- `routeScopeOf` takes the params from whichever of the second and third arguments is an array
+  literal: the second up to 5, the third on 6. The other order is a `TypeError` on each, so this
+  needs no version check. The cake6 `RouteTargetModelTest` scope params test now writes the 6.x
+  order.
+- CI no longer uploads the Kover report to Codecov, which often failed with 429.
