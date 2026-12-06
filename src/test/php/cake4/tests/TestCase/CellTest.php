@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase;
 
+use BadMethodCallException;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\View\Exception\MissingCellException;
@@ -191,6 +192,13 @@ class CellTest extends TestCase
     {
         $this->get('/widgets/showcell?name=Admin/Shelf');
         $this->assertResponseEquals('app:cell/Admin/Shelf/display');
+    }
+
+    public function testCellWithMissingActionFails(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('nope');
+        $this->get('/widgets/showcell?name=Lamp::nope');
     }
 
     public function testSetTemplateInCellActionReplacesActionTemplate(): void

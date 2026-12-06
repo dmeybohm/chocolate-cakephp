@@ -55,15 +55,15 @@ Already in the catalogue:
   `testAppCellDoesNotReachPluginTemplate`: a plugin cell's template is looked for in the
   plugin and then the app, and an app cell's in the app only.
 
-To write before the plan settles:
+New in this branch:
 
-- `testCellWithMissingActionFails`: what `cell('Lamp::nope')` does when `LampCell` has no
-  `nope()`. This decides whether the generated class must contain the action the call names
-  (expected: yes, rendering fails without it).
-- `testNestedCellClassIsInNestedNamespace`: `cell('Admin/Shelf')` instantiates
-  `App\View\Cell\Admin\ShelfCell`. `testNestedCellTemplateIsUnderItsPath` renders through it,
-  but does not assert the class. Only needed if that test does not already pin it; check
-  first.
+- `testCellWithMissingActionFails`: `cell('Lamp::nope')`, where `LampCell` has no `nope()`,
+  throws `BadMethodCallException` when rendered. So the generated class must contain the
+  action the call names.
+
+A nested cell's class needs no test of its own. `testNestedCellTemplateIsUnderItsPath` renders
+`cell('Admin/Shelf')` through a class that exists only as `App\View\Cell\Admin\ShelfCell`,
+and would throw `MissingCellException` if the framework looked for it anywhere else.
 
 ## Where the files go
 
@@ -197,3 +197,11 @@ code and no assumption tests yet.
 Decided that the target follows the cell name as the framework does: an unprefixed cell is
 created in the app even when the call is in a plugin's template, and the call is never
 rewritten.
+
+### Session #2
+
+Wrote `testCellWithMissingActionFails` in `CellTest` on CakePHP 3, 4 and 5, with its catalogue
+row. It passed as first written on the three versions.
+
+Dropped the planned `testNestedCellClassIsInNestedNamespace`, which
+`testNestedCellTemplateIsUnderItsPath` already pins.

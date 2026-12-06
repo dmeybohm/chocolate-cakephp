@@ -226,6 +226,7 @@ exist on CakePHP 2, so "Same" here means 3, 4 and 5.
 | The public methods of the framework's `Cell`, traits included | `testFrameworkCellPublicMethodNames` | Same, with a list for each version |
 | A `cell('Name::showAll')` renders `show_all` | `testCellActionTemplateIsTheUnderscoredActionName` | Same |
 | A nested cell `Admin/Shelf` renders from `cell/Admin/Shelf/` | `testNestedCellTemplateIsUnderItsPath` | Same |
+| A cell class with no method for the action fails when rendered: `cell('Lamp::nope')` throws `BadMethodCallException` | `testCellWithMissingActionFails` | Same |
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 | A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
