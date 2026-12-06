@@ -7,7 +7,7 @@ dokka = "1.8.10"
 kotlin = "1.9.21"
 changelog = "2.0.0"
 intellijPlatform = "2.10.4"
-kover = "0.6.1"
+kover = "0.9.11"
 
 [libraries]
 annotations = { group = "org.jetbrains", name = "annotations", version.ref = "annotations" }

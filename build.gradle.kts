@@ -114,8 +114,20 @@ changelog {
 }
 
 // Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
-kover.xmlReport {
-    onCheck = true
+kover {
+    currentProject {
+        // Instrumented platform libraries such as Velocity can fail to load:
+        instrumentation {
+            includedClasses.add("com.daveme.*")
+        }
+    }
+    reports {
+        total {
+            xml {
+                onCheck = true
+            }
+        }
+    }
 }
 
 // Configure UI tests plugin - read more: https://github.com/JetBrains/intellij-ui-test-robot
