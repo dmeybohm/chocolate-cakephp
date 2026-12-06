@@ -122,17 +122,17 @@ class EntityAssociationFieldTest : Cake5BaseTestCase() {
     }
 
     private fun configureNotesTables() {
-        myFixture.addFileToProject(
+        writeFile(
             "cake5/src5/Model/Entity/Note.php",
             "<?php\nnamespace App\\Model\\Entity;\nuse Cake\\ORM\\Entity;\nclass Note extends Entity {}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake5/src5/Model/Table/BaseNotesTable.php",
             "<?php\nnamespace App\\Model\\Table;\nuse Cake\\ORM\\Table;\nclass BaseNotesTable extends Table {\n" +
                 "    public function initialize(array \$config) { \$this->hasMany('Labels'); }\n" +
                 "    public function configureComments() { \$this->hasMany('Comments'); }\n}\n"
         )
-        myFixture.addFileToProject(
+        writeFile(
             "cake5/src5/Model/Table/NotesTable.php",
             "<?php\nnamespace App\\Model\\Table;\nclass NotesTable extends BaseNotesTable {\n" +
                 "    public function initialize(array \$config) {\n" +

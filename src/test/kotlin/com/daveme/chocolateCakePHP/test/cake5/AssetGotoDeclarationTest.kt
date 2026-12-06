@@ -92,7 +92,7 @@ class AssetGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test query string is not part of the file name`() {
-        myFixture.addFileToProject("cake5/webroot/img/logo.png", "")
+        writeFile("cake5/webroot/img/logo.png", "")
         assertEquals(listOf("webroot/css/movie.css"),
             targetPaths("cake5/templates/Movie/artist.php", "\$this->Html->css('<caret>movie.css?v=1');"))
         assertEquals(listOf("webroot/img/logo.png"),
@@ -104,7 +104,7 @@ class AssetGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test leading slash is relative to the webroot`() {
-        myFixture.addFileToProject("cake5/webroot/vendor/x.css", "")
+        writeFile("cake5/webroot/vendor/x.css", "")
         assertEquals(listOf("webroot/vendor/x.css"),
             targetPaths("cake5/templates/Movie/artist.php", "\$this->Html->css('<caret>/vendor/x');"))
     }
@@ -116,21 +116,21 @@ class AssetGotoDeclarationTest : Cake5BaseTestCase() {
 
     fun `test unprefixed name in a plugin view is the app asset`() {
         configurePluginsAndTheme()
-        myFixture.addFileToProject("cake5/plugins/TestPlugin/webroot/css/movie.css", "")
+        writeFile("cake5/plugins/TestPlugin/webroot/css/movie.css", "")
         assertEquals(listOf("webroot/css/movie.css"),
             targetPaths("cake5/plugins/TestPlugin/templates/TestController/index.php", "\$this->Html->css('<caret>movie');"))
     }
 
     fun `test vendor namespaced plugin prefix`() {
         configurePluginsAndTheme()
-        myFixture.addFileToProject("cake5/plugins/Vendored/webroot/css/vendored.css", "")
+        writeFile("cake5/plugins/Vendored/webroot/css/vendored.css", "")
         assertEquals(listOf("plugins/Vendored/webroot/css/vendored.css"),
             targetPaths("cake5/templates/Movie/artist.php", "\$this->Html->css('<caret>Acme/Vendored.vendored');"))
     }
 
     fun `test name a theme shadows offers both files`() {
         configurePluginsAndTheme()
-        myFixture.addFileToProject("cake5/plugins/MyTheme/webroot/css/movie.css", "")
+        writeFile("cake5/plugins/MyTheme/webroot/css/movie.css", "")
         assertSameElements(
             targetPaths("cake5/templates/Movie/artist.php", "\$this->Html->css('<caret>movie');"),
             "webroot/css/movie.css", "plugins/MyTheme/webroot/css/movie.css"

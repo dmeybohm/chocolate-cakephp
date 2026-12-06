@@ -31,7 +31,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     private fun appView(initialize: String = "") {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -41,7 +41,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     private fun pluginController(name: String, body: String) {
-        myFixture.addFileToProject("cake5/plugins/Blog/src/Controller/${name}Controller.php", """
+        writeFile("cake5/plugins/Blog/src/Controller/${name}Controller.php", """
             <?php
             namespace Blog\Controller;
             class ${name}Controller extends \Cake\Controller\Controller {
@@ -57,14 +57,14 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         "public function initialize(): void { \$this->viewBuilder()->addHelper('Fmt', ['className' => '$helperClass']); }"
 
     private fun configureWithCaret(path: String, text: String) {
-        myFixture.addFileToProject(path, text.replace("<caret>", ""))
+        writeFile(path, text.replace("<caret>", ""))
         myFixture.configureFromTempProjectFile(path)
         myFixture.editor.caretModel.moveToOffset(text.indexOf("<caret>"))
     }
 
     private fun fmtTypesIn(path: String, templates: String = "cake5/templates", field: String = "Fmt"): Set<String> {
         val code = "<?php\n\$this->$field;\n"
-        myFixture.addFileToProject("$templates/$path.php", code)
+        writeFile("$templates/$path.php", code)
         myFixture.configureFromTempProjectFile("$templates/$path.php")
         myFixture.editor.caretModel.moveToOffset(code.indexOf(field) + 1)
         return fieldTypeAtCaret()
@@ -157,7 +157,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
      * content, as a Composer package in an excluded `vendor` directory is.
      */
     private fun libraryController(libraryPath: String, namespace: String, name: String, body: String) {
-        myFixture.addFileToProject("cake5/$libraryPath/src/Controller/${name}Controller.php", """
+        writeFile("cake5/$libraryPath/src/Controller/${name}Controller.php", """
             <?php
             namespace $namespace\Controller;
             class ${name}Controller extends \Cake\Controller\Controller {
@@ -278,7 +278,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test a non-literal class name resolves by convention without determining the type`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -310,7 +310,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test an incomplete helpers array does not determine its loads`() {
-        myFixture.addFileToProject("cake5/src5/View/Helper/IncompleteHelper.php", """
+        writeFile("cake5/src5/View/Helper/IncompleteHelper.php", """
             <?php
             namespace App\View\Helper;
             class IncompleteHelper extends \Cake\View\Helper {
@@ -343,12 +343,12 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         appView()
         controller("Movie", members = fmtIn("MovieFormatter"))
         template("Movie/index", "echo \$this->cell('Blog.Widget');")
-        myFixture.addFileToProject("$blogTemplates/cell/Widget/display.php", "<?php echo \$this->element('in_cell');")
+        writeFile("$blogTemplates/cell/Widget/display.php", "<?php echo \$this->element('in_cell');")
         assertTrue(fmtTypesIn("element/in_cell", blogTemplates).contains(movieHelper))
     }
 
     private fun cell(body: String) {
-        myFixture.addFileToProject("cake5/src5/View/Cell/WidgetCell.php", """
+        writeFile("cake5/src5/View/Cell/WidgetCell.php", """
             <?php
             namespace App\View\Cell;
             class WidgetCell extends \Cake\View\Cell {
@@ -402,7 +402,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test a helpers property on the view class is ignored`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -415,7 +415,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test the service leaves out a helpers property on a view class`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {
@@ -440,7 +440,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
     // A view built by hand keeps its property at runtime, but a receiver's type does not say how
     // it was built, so a view class always resolves as the framework renders it.
     fun `test a view built by hand also leaves out its helpers property`() {
-        myFixture.addFileToProject("cake5/src5/View/AppView.php", """
+        writeFile("cake5/src5/View/AppView.php", """
             <?php
             namespace App\View;
             class AppView extends \Cake\View\View {

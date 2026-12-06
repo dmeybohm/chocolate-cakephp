@@ -11,7 +11,7 @@ class GotoAssetUsagesActionTest : Cake5BaseTestCase() {
     }
 
     private fun isVisibleIn(path: String): Boolean {
-        val file = myFixture.addFileToProject("cake5/$path", "").virtualFile
+        val file = writeFile("cake5/$path", "").virtualFile
         val action = GotoAssetUsagesAction()
         val context = SimpleDataContext.builder()
             .add(CommonDataKeys.PROJECT, project)

@@ -12,17 +12,17 @@ class FrameworkNotIndexedControllerHelperTest : Cake5BaseTestCase() {
     }
 
     fun `test a layout finds controllers at any depth when the framework class is not indexed`() {
-        myFixture.addFileToProject("cake5/src5/Controller/AppController.php", """
+        writeFile("cake5/src5/Controller/AppController.php", """
             <?php
             namespace App\Controller;
             class AppController extends \Cake\Controller\Controller {}
         """.trimIndent())
-        myFixture.addFileToProject("cake5/src5/Controller/MovieController.php", """
+        writeFile("cake5/src5/Controller/MovieController.php", """
             <?php
             namespace App\Controller;
             class MovieController extends AppController {}
         """.trimIndent())
-        val layout = myFixture.addFileToProject("cake5/templates/layout/default.php", "<?php echo 1;")
+        val layout = writeFile("cake5/templates/layout/default.php", "<?php echo 1;")
         val viewFile = viewFileOf(project, Settings.getInstance(project), layout.virtualFile)!!
         assertEquals(
             setOf("\\App\\Controller\\AppController", "\\App\\Controller\\MovieController"),

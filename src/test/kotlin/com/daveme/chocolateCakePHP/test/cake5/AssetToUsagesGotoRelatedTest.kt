@@ -19,9 +19,9 @@ class AssetToUsagesGotoRelatedTest : Cake5BaseTestCase() {
     }
 
     fun `test users are grouped into views elements and layouts`() {
-        myFixture.addFileToProject("cake5/templates/Movie/index.php", "<?php \$this->Html->css('movie');")
-        myFixture.addFileToProject("cake5/templates/element/header.php", "<?php \$this->Html->css('movie');")
-        myFixture.addFileToProject("cake5/templates/layout/default.php", "<?php \$this->Html->css(['movie']);")
+        writeFile("cake5/templates/Movie/index.php", "<?php \$this->Html->css('movie');")
+        writeFile("cake5/templates/element/header.php", "<?php \$this->Html->css('movie');")
+        writeFile("cake5/templates/layout/default.php", "<?php \$this->Html->css(['movie']);")
         myFixture.copyFileToProject("cake5/webroot/css/movie.css")
 
         val items = itemsFor("webroot/css/movie.css")
@@ -33,8 +33,8 @@ class AssetToUsagesGotoRelatedTest : Cake5BaseTestCase() {
     }
 
     fun `test webroot file without the toolbar icon lists its image users`() {
-        myFixture.addFileToProject("cake5/webroot/files/manual.pdf", "")
-        myFixture.addFileToProject("cake5/templates/Movie/index.php", "<?php \$this->Html->image('/files/manual.pdf');")
+        writeFile("cake5/webroot/files/manual.pdf", "")
+        writeFile("cake5/templates/Movie/index.php", "<?php \$this->Html->image('/files/manual.pdf');")
 
         val items = itemsFor("webroot/files/manual.pdf")
         assertEquals(listOf("Views" to "index.php:/files/manual.pdf"), items)

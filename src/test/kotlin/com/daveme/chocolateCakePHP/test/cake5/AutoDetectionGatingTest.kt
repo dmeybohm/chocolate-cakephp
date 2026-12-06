@@ -44,7 +44,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
     }
 
     fun `test table completion is enabled by composer json`() {
-        val composerJson = myFixture.addFileToProject("composer.json", """
+        val composerJson = writeFile("composer.json", """
             {
                 "require": {
                     "cakephp/cakephp": "^5.0"
@@ -111,8 +111,8 @@ class AutoDetectionGatingTest : BaseTestCase() {
     """.trimIndent()
 
     fun `test changing the composer json path changes the detected version`() {
-        myFixture.addFileToProject("cake4app/composer.json", composerJsonRequiring("^4.0"))
-        myFixture.addFileToProject("cake2app/composer.json", composerJsonRequiring("2.10.*"))
+        writeFile("cake4app/composer.json", composerJsonRequiring("^4.0"))
+        writeFile("cake2app/composer.json", composerJsonRequiring("2.10.*"))
         val settings = Settings.getInstance(myFixture.project)
 
         setComposerJsonPath("cake4app/composer.json")
@@ -131,7 +131,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
         assertFalse(settings.cake3Detected)
         assertEquals(projectDir, settings.rootDirectory)
 
-        val composerJson = myFixture.addFileToProject("cake5/composer.json", composerJsonRequiring("^5.0")).virtualFile
+        val composerJson = writeFile("cake5/composer.json", composerJsonRequiring("^5.0")).virtualFile
         assertTrue(settings.cake3Detected)
         assertEquals(composerJson.parent, settings.rootDirectory)
 

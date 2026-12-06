@@ -20,7 +20,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     private val blog = CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Acme\\Blog", pluginPath = "vendor/acme/blog")
 
     override fun setUpTestFiles() {
-        myFixture.addFileToProject("cake5/src5/Application.php", "<?php namespace App; class Application {}")
+        writeFile("cake5/src5/Application.php", "<?php namespace App; class Application {}")
         configure(pluginNamespaces = listOf())
     }
 
@@ -51,14 +51,14 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     }
 
     fun `test copy in another plugin's vendor directory is not the plugin`() {
-        myFixture.addFileToProject("cake5/plugins/Foo/src/FooPlugin.php", "<?php namespace Foo; class FooPlugin {}")
+        writeFile("cake5/plugins/Foo/src/FooPlugin.php", "<?php namespace Foo; class FooPlugin {}")
         val template = pluginTemplate("cake5/plugins/Foo/vendor/acme/blog")
         assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy in a package's vendor directory is not the plugin`() {
-        myFixture.addFileToProject("cake5/packages/Parent/src/ParentPlugin.php", "<?php namespace Parent; class ParentPlugin {}")
+        writeFile("cake5/packages/Parent/src/ParentPlugin.php", "<?php namespace Parent; class ParentPlugin {}")
         val template = pluginTemplate("cake5/packages/Parent/vendor/acme/blog")
         assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
@@ -76,7 +76,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     fun `test blank configured path identifies no directory`() {
         configure(pluginNamespaces = listOf("\\Legacy"))
-        val appTemplate = myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
+        val appTemplate = writeFile("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
         assertFalse(isInConfiguredPlugin(appTemplate, settings))
         assertNull(viewFileOf(project, settings, appTemplate)?.plugin)
     }
@@ -84,8 +84,8 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
     fun `test blank configured path has no template paths`() {
         configure(pluginNamespaces = listOf("\\Legacy"))
         pluginTemplate("cake5/vendor/acme/blog")
-        val appTemplate = myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
-        val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
+        val appTemplate = writeFile("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
+        val controller = writeFile("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
         val allTemplatePaths = allTemplatePaths(controller)
 
         val legacy = settings.pluginConfigs.single { it.pluginPath.isEmpty() }
@@ -101,9 +101,9 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     fun `test navigation from an app controller reaches a configured plugin template`() {
         val blogTemplate = pluginTemplate("cake5/vendor/acme/blog")
-        myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;")
+        writeFile("cake5/templates/Pages/home.php", "<?php echo 1;")
         myFixture.copyFileToProject("cake5/src5/Controller/AppController.php")
-        val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", """
+        val controller = writeFile("cake5/src5/Controller/PagesController.php", """
         <?php
         namespace App\Controller;
 
@@ -121,8 +121,8 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     fun `test path for creating a configured plugin view is project relative`() {
         pluginTemplate("cake5/vendor/acme/blog")
-        myFixture.addFileToProject("cake5/templates/Pages/home.php", "<?php echo 1;")
-        val controller = myFixture.addFileToProject("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
+        writeFile("cake5/templates/Pages/home.php", "<?php echo 1;")
+        val controller = writeFile("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
         val allViewPaths = allViewPathsFromPluginTemplate(
             allTemplatePaths(controller),
             settings,

@@ -83,7 +83,7 @@ class ContainCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test cakephp 2 plugin does not widen contain completion`() {
-        myFixture.addFileToProject("cake5/lib/Stray/StrayTable.php", """
+        writeFile("cake5/lib/Stray/StrayTable.php", """
         <?php
         namespace Vendor\Stray\Model\Table;
 
