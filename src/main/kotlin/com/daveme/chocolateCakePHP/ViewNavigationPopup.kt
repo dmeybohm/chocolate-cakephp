@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
+import com.daveme.chocolateCakePHP.controller.ViewFileCreatedHandler
 import com.intellij.codeInsight.navigation.PsiTargetNavigator
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
 import com.intellij.openapi.actionSystem.DefaultActionGroup
@@ -124,6 +125,7 @@ fun openNavigationTargets(
 fun createViewActionPopupFromAllViewPaths(
     allViewPaths: AllViewPaths,
     useAltLabel: Boolean = false,
+    onCreated: ViewFileCreatedHandler? = null,
 ): DefaultActionGroup {
     val defaultActionGroup = DefaultActionGroup()
     val defaultOptionTitle = if (useAltLabel)
@@ -134,7 +136,8 @@ fun createViewActionPopupFromAllViewPaths(
         CreateViewFileAction(
             title = defaultOptionTitle,
             destinationPath = allViewPaths.defaultViewPath.fullPath,
-            allowEdit = false
+            allowEdit = false,
+            onCreated = onCreated,
         )
     )
     allViewPaths.otherViewPaths.distinctBy { it.label }.map { otherViewPath ->
@@ -142,7 +145,8 @@ fun createViewActionPopupFromAllViewPaths(
             CreateViewFileAction(
                 title = "Create ${otherViewPath.label}",
                 destinationPath = otherViewPath.fullPath,
-                allowEdit = false
+                allowEdit = false,
+                onCreated = onCreated,
             )
         )
     }
@@ -151,7 +155,8 @@ fun createViewActionPopupFromAllViewPaths(
         CreateViewFileAction(
             title = "Create Custom View File",
             destinationPath = allViewPaths.defaultViewPath.fullPath,
-            allowEdit = true
+            allowEdit = true,
+            onCreated = onCreated,
         )
     )
     allViewPaths.dataViewPaths.distinctBy { it.label }.map { dataViewPath ->
@@ -159,7 +164,8 @@ fun createViewActionPopupFromAllViewPaths(
             CreateViewFileAction(
                 title = "Create ${dataViewPath.label} View File",
                 destinationPath = dataViewPath.fullPath,
-                allowEdit = false
+                allowEdit = false,
+                onCreated = onCreated,
             )
         )
     }

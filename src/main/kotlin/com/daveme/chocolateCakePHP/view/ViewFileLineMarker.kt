@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
+import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.viewFileGutterMarker
@@ -55,8 +56,12 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
         val names = templateNamesFromExpression(call.parameters.firstOrNull())
-        val resolutions = if (method == "cell")
+        val cellResolutions = if (method == "cell")
             cellResolutions(project, settings, file, call, names)
+        else
+            emptyList()
+        val resolutions = if (method == "cell")
+            cellResolutions.map { it.second }
         else
             names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
@@ -65,7 +70,13 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             listOf(CreateCellAction(call))
         else
             emptyList()
-        result.add(viewFileGutterMarker(element, files, allViewPaths, createActions = createActions))
+        val onViewFileCreated = if (method == "cell")
+            CreateMissingCellActionHandler(call, cellNamesByCreatePath(cellResolutions))
+        else
+            null
+        result.add(viewFileGutterMarker(
+            element, files, allViewPaths, createActions = createActions, onViewFileCreated = onViewFileCreated,
+        ))
     }
 
     private fun cellResolutions(
@@ -74,7 +85,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         file: VirtualFile,
         call: MethodReference,
         names: List<String>,
-    ): List<ViewCallResolution> {
+    ): List<Pair<CellName, ViewCallResolution>> {
         val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
@@ -83,8 +94,15 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             }
             templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }
+                .map { cellName to it }
         }
     }
+
+    // The cell name each create path was resolved for, by the path the create actions offer:
+    private fun cellNamesByCreatePath(resolutions: List<Pair<CellName, ViewCallResolution>>): Map<String, CellName> =
+        resolutions
+            .flatMap { (cellName, resolution) -> resolution.createPaths.map { it.fullPath to cellName } }
+            .toMap()
 
     // Every place each name can be created at, spelled out in full when one name has several:
     private fun allViewPathsOf(resolutions: List<ViewCallResolution>): AllViewPaths? {

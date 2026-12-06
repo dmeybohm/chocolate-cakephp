@@ -16,6 +16,11 @@ class CreateCellAction(call: MethodReference) : AnAction("Create Cell...", "Crea
 
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
 
+    override fun update(e: AnActionEvent) {
+        val call = callPointer.element
+        e.presentation.isEnabledAndVisible = call != null && MissingCell.of(call)?.canCreate == true
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val call = callPointer.element ?: return
         val missingCell = MissingCell.of(call) ?: return
