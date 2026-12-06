@@ -41,3 +41,15 @@ exists.
 
 No assumption tests: no CakePHP 6 release exists to run them against, and the tests here pin
 the plugin's own reading of the version, not framework behaviour.
+
+## Implementation Progress
+
+### Session #1
+
+- The audit found no check that a CakePHP 6 project would fail: all of them already compare with
+  `>=` or `<=`, so 6 gets the behaviour of 5.
+- Added 6 to the version combo box in `ConfigForm.java`.
+- `ComposerJsonTest` pins `^6.0`, `~6.1` and `^5.0 || ^6.0` as major version 6.
+- `cake5/CakeSixForwardCompatTest` rewrites the cake5 fixture's composer.json to require `^6.0`
+  and checks the detected version, the rejected `'prefix' => false`, the prefix read as
+  written, and the URL keys. All pass.
