@@ -204,8 +204,13 @@ By hand, cake5 first, then the same classes in the other versions:
   `postsController`, `pluginTemplate` and `appController`.
 - The suite still has 2,852 test methods by the pattern under Verification, the same count in
   every file. The full suite passed locally before the PR was opened: 2,852 tests, no failures.
-- Seen once: cake3 `EntityVirtualFieldTest` "completion lists a field inherited from a parent once
-  with its type" failed in a batched run (type text null) and passed twice on its own.
+- A flaky failure in cake3 `EntityVirtualFieldTest` (`expected:<int> but was:<null>` from
+  `typeTextOf`) came from the helper, not the plugin. The PHP plugin's `PhpLookupElement` works out
+  its type lazily: the cheap `renderElement` leaves the type text out until `getPhpType()` has run,
+  and only the expensive renderer, which the lookup runs in the background, calls it. A probe saw
+  the type still unset right after `completeBasic()` in about 1 of 40 to 1 of 200 completions,
+  and the full cake3 package failed in 1 of 5 runs. `typeTextOf` now also runs the element's
+  expensive renderer, as the lookup does, which gave the type every time in the probe.
 
 ## Risks
 

@@ -8,7 +8,9 @@ import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
+import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementPresentation
+import com.intellij.codeInsight.lookup.LookupElementRenderer
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.openapi.fileEditor.FileDocumentManager
@@ -235,13 +237,18 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
-     * The type text of the completion [lookupString] in the current lookup.
+     * The type text of the completion [lookupString] in the current lookup, once fully rendered.
      */
     protected fun typeTextOf(lookupString: String): String? {
         val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
         assertEquals("Expected one completion named $lookupString", 1, matches.size)
+        val element = matches.single()
         val presentation = LookupElementPresentation()
-        matches.single().renderElement(presentation)
+        element.renderElement(presentation)
+        // The lookup runs the expensive renderer in the background, and PHP elements may only
+        // have their type once it has run.
+        @Suppress("UNCHECKED_CAST")
+        (element.expensiveRenderer as LookupElementRenderer<LookupElement>?)?.renderElement(element, presentation)
         return presentation.typeText
     }
 
