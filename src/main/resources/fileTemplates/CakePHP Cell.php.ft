@@ -9,7 +9,7 @@ use Cake\View\Cell;
 
 class ${CELL_CLASS} extends Cell
 {
-    public function ${CELL_ACTION}()$!{RETURN_TYPE}
+    public function ${CELL_ACTION}($!{CELL_PARAMETERS})$!{RETURN_TYPE}
     {
     }
 }

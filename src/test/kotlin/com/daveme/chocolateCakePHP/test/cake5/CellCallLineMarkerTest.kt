@@ -340,4 +340,10 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         assertNotNull(myFixture.findFileInTempDir("cake5/src5/View/Cell/GadgetCell.php"))
         assertNotNull(myFixture.findFileInTempDir("cake5/templates/cell/Gadget/display.php"))
     }
+
+    fun `test a cell whose action is not an identifier does not offer to create the cell`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Gadget::show-all');"))
+        assertEmpty(createActions(marker))
+    }
 }
+

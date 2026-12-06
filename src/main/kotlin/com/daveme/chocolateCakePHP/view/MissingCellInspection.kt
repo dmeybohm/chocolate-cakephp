@@ -25,11 +25,12 @@ class MissingCellInspection : PhpInspection() {
                 }
                 val missingCell = MissingCell.of(reference) ?: return
                 val literal = reference.parameters.firstOrNull() ?: return
-                holder.registerProblem(
-                    literal,
-                    "Cell class '${missingCell.classFqn.removePrefix("\\")}' not found",
-                    CreateCellQuickFix(missingCell.label),
-                )
+                val message = "Cell class '${missingCell.classFqn.removePrefix("\\")}' not found"
+                if (missingCell.canCreate) {
+                    holder.registerProblem(literal, message, CreateCellQuickFix(missingCell.label))
+                } else {
+                    holder.registerProblem(literal, message)
+                }
             }
         }
     }

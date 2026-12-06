@@ -201,4 +201,44 @@ class MissingCellTest : Cake3BaseTestCase() {
         val unchecked = choices.copy(templates = listOf(choices.templates[0].copy(path = "", create = false)))
         assertEmpty(unchecked.problems(cell) { false })
     }
+
+    private fun parameters(call: String): List<String> =
+        missingCell("\$id = 1;\n\$data = [];\necho \$this->$call;")!!.actionParameters
+
+    fun `test a call without data gives an action without parameters`() {
+        assertEmpty(parameters("cell('Gadget')"))
+    }
+
+    fun `test keyed data gives a parameter for each key in order`() {
+        assertEquals(listOf("\$id", "\$limit"), parameters("cell('Gadget', ['id' => \$id, 'limit' => 5])"))
+    }
+
+    fun `test positional data gives parameters named by their variables`() {
+        assertEquals(listOf("\$id", "\$arg2"), parameters("cell('Gadget', [\$id, 5])"))
+    }
+
+    fun `test data that is not an array literal gives a variadic parameter`() {
+        assertEquals(listOf("...\$args"), parameters("cell('Gadget', \$data)"))
+    }
+
+    fun `test a key that is not a variable name gives a variadic parameter`() {
+        assertEquals(listOf("...\$args"), parameters("cell('Gadget', ['my-id' => 1])"))
+        assertEquals(listOf("...\$args"), parameters("cell('Gadget', ['this' => 1])"))
+    }
+
+    fun `test a repeated name gives a variadic parameter`() {
+        assertEquals(listOf("...\$args"), parameters("cell('Gadget', [\$id, \$id])"))
+    }
+
+    fun `test a name and action that are identifiers can be created`() {
+        assertTrue(missingCell("echo \$this->cell('Admin/Shelf::showAll');")!!.canCreate)
+    }
+
+    fun `test an action that is not an identifier cannot be created`() {
+        assertFalse(missingCell("echo \$this->cell('Gadget::show-all');")!!.canCreate)
+    }
+
+    fun `test a name that is not an identifier cannot be created`() {
+        assertFalse(missingCell("echo \$this->cell('Gad-get');")!!.canCreate)
+    }
 }

@@ -341,4 +341,9 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         assertNotNull(myFixture.findFileInTempDir("cake3/src/View/Cell/GadgetCell.php"))
         assertNotNull(myFixture.findFileInTempDir("cake3/src/Template/Cell/Gadget/display.ctp"))
     }
+
+    fun `test a cell whose action is not an identifier does not offer to create the cell`() {
+        val marker = marker(movieTemplate("echo \$this->cell('Gadget::show-all');"))
+        assertEmpty(createActions(marker))
+    }
 }

@@ -24,6 +24,9 @@ var createCellChoicesInTests: ((MissingCell) -> CreateCellChoices)? = null
  * class at its action.
  */
 fun createMissingCell(project: Project, missingCell: MissingCell) {
+    if (!missingCell.canCreate) {
+        return
+    }
     val choices = if (ApplicationManager.getApplication().isUnitTestMode) {
         createCellChoicesInTests?.invoke(missingCell) ?: CreateCellChoices.defaultsOf(missingCell)
     } else {
@@ -52,6 +55,7 @@ private fun cellClassText(project: Project, missingCell: MissingCell): String {
     properties.setProperty("CELL_NAMESPACE", missingCell.classNamespace)
     properties.setProperty("CELL_CLASS", missingCell.className)
     properties.setProperty("CELL_ACTION", missingCell.action)
+    properties.setProperty("CELL_PARAMETERS", missingCell.actionParameters.joinToString(", "))
     properties.setProperty("RETURN_TYPE", if (missingCell.strictTypes) ": void" else "")
     return manager.getInternalTemplate("CakePHP Cell.php").getText(properties)
 }

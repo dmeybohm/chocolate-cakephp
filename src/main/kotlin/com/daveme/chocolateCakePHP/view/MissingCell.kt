@@ -16,12 +16,17 @@ import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.parser.PhpElementTypes
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
+import com.jetbrains.php.lang.psi.elements.ArrayHashElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpPsiElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
+import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
  * A template rendered by the call of a missing cell, at the project-relative path it would be
@@ -39,6 +44,7 @@ data class MissingCell(
     val classPath: String,
     val templates: List<MissingCellTemplate>,
     val strictTypes: Boolean,
+    val actionParameters: List<String> = emptyList(),
 ) {
     val action: String get() = cellName.actionOrDefault
 
@@ -48,6 +54,13 @@ data class MissingCell(
     val label: String get() = listOfNotNull(cellName.plugin, cellName.name).joinToString(".")
 
     val className: String get() = classFqn.substringAfterLast('\\')
+
+    /**
+     * Whether the class and its action can be written in PHP: each part of the cell name and
+     * the action are identifiers.
+     */
+    val canCreate: Boolean
+        get() = cellName.name.split('/').all { isPhpIdentifier(it) } && isPhpIdentifier(action)
 
     val classNamespace: String get() = classFqn.substringBeforeLast('\\').removePrefix("\\")
 
@@ -97,6 +110,7 @@ data class MissingCell(
                 classPath = classPath,
                 templates = templates,
                 strictTypes = templatesDir !is CakeThreeTemplatesDir,
+                actionParameters = actionParameters(call.parameters.getOrNull(1)),
             )
         }
 
@@ -143,4 +157,47 @@ data class MissingCell(
             return MissingCellTemplate(createPath.fullPath, exists = false)
         }
     }
+}
+
+private val phpIdentifier = Regex("[A-Za-z_\\u0080-\\uffff][A-Za-z0-9_\\u0080-\\uffff]*")
+
+fun isPhpIdentifier(name: String): Boolean = phpIdentifier.matches(name)
+
+/**
+ * The parameters of a cell action that takes [data], the second argument of `cell()`: one for
+ * each value of an array literal, named by its key or its variable, or a variadic `...$args`
+ * when the array does not say.
+ *
+ * Keyed values reach the parameters by name on CakePHP 5 and by position on 3 and 4, so the
+ * order of the parameters is the order of the values.
+ */
+fun actionParameters(data: PsiElement?): List<String> {
+    if (data == null) {
+        return emptyList()
+    }
+    val variadic = listOf("...\$args")
+    val array = data as? ArrayCreationExpression ?: return variadic
+    val names = mutableListOf<String>()
+    var keyed = false
+    for (entry in array.children) {
+        val name = when {
+            entry is ArrayHashElement -> {
+                keyed = true
+                (entry.key as? StringLiteralExpression)
+                    ?.takeIf { PsiTreeUtil.getChildOfType(it, PhpPsiElement::class.java) == null }
+                    ?.contents
+            }
+            entry.node.elementType == PhpElementTypes.ARRAY_VALUE -> {
+                // A positional value after a keyed one, or spread, can't be a parameter:
+                if (keyed || entry.text.startsWith("...")) null
+                else ((entry as? PhpPsiElement)?.firstPsiChild as? Variable)?.name ?: "arg${names.size + 1}"
+            }
+            else -> continue
+        }
+        if (name == null || name == "this" || !isPhpIdentifier(name) || name in names) {
+            return variadic
+        }
+        names += name
+    }
+    return names.map { "\$$it" }
 }

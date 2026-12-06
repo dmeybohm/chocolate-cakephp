@@ -211,4 +211,16 @@ class MissingCellInspectionTest : Cake5BaseTestCase() {
         assertTrue(text.contains("class ShelfCell extends Cell"))
         assertNotNull(textOf("cake5/templates/cell/Admin/Shelf/display.php"))
     }
+
+    fun `test the fix gives the action a parameter for each data key`() {
+        applyFix(movieTemplate("echo \$this->cell('Gad<caret>get', ['id' => 42]);"), "Create cell 'Gadget'...")
+        assertTrue(textOf("cake5/src5/View/Cell/GadgetCell.php")!!.contains("public function display(\$id): void"))
+    }
+
+    fun `test a cell whose action is not an identifier is highlighted without a fix`() {
+        val file = movieTemplate("echo \$this->cell('Gad<caret>get::show-all');")
+        assertEquals(1, warnings(file).size)
+        assertEmpty(myFixture.filterAvailableIntentions("Create cell"))
+    }
 }
+
