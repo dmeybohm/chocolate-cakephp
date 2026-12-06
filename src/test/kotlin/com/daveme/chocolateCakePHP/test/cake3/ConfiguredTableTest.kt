@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 class ConfiguredTableTest : Cake3BaseTestCase() {
 
+    override val controllerParent = "ConfiguredTableController"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake3/src/Controller/AppController.php",
@@ -14,17 +16,10 @@ class ConfiguredTableTest : Cake3BaseTestCase() {
     }
 
     private fun configureUsage(body: String) {
-        myFixture.configureByText("UsageController.php", """
-        <?php
-        namespace App\Controller;
-
-        class UsageController extends ConfiguredTableController
-        {
-            public function index() {
-                $body
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            name = "Usage",
+            body = """$body""",
+        ))
     }
 
     fun `test loadModel overrides the convention candidates`() {

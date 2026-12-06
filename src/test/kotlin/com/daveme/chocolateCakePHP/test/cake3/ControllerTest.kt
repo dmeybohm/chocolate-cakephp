@@ -3,6 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 class ControllerTest : Cake3BaseTestCase() {
 
+    override val controllerParent = "Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake3/src/Controller/AppController.php",
@@ -13,20 +15,10 @@ class ControllerTest : Cake3BaseTestCase() {
     }
 
     fun `test completing a component inside a controller`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}metadata = ${'$'}this-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}metadata = ${'$'}this-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -35,20 +27,10 @@ class ControllerTest : Cake3BaseTestCase() {
     }
 
     fun `test completing component methods inside a controller`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}metadata = ${'$'}this->MovieMetadata-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}metadata = ${'$'}this->MovieMetadata-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
@@ -57,20 +39,10 @@ class ControllerTest : Cake3BaseTestCase() {
     }
 
     fun `test completing a component from a plugin`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}metadata = ${'$'}this->InsidePlugin-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}metadata = ${'$'}this->InsidePlugin-><caret>""",
+        ))
 
         myFixture.completeBasic()
         val result = myFixture.lookupElementStrings
