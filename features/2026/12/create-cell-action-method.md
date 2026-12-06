@@ -233,3 +233,29 @@ conditional on them: a protected, a private and a static cell method, on a new `
 fixture for each version. A method of the action's name renders on PHP 8.1 and later whatever
 its visibility, so the rule that only a class with no such method has a missing action
 stands, and the plan's tests for it are no longer provisional.
+
+### Session #5
+
+Implemented the plan, with tests on cake5, cake4 and cake3.
+
+- "Create Cell..." on an existing cell: reproduced as a stale marker. A `CreateCellAction` built
+  while the class was missing still showed once the class existed. Its `update()` now hides it,
+  on `ActionUpdateThread.BGT`, and `test create cell is not offered once the class exists for a
+  marker built before it did` pins that. The lookup cause was not reproduced, and is left
+  unchanged.
+- `MissingCellAction` carries `canCreate` rather than being null when the action cannot be
+  added, skips a class whose parents do not reach `\Cake\View\Cell`, and takes `: void` from
+  `cellStrictTypes`, the rule "Create Cell..." now uses too. `cellCallTemplatesDir` is the
+  templates directory both work from. A second `of(call)` reads a literal cell name, for the
+  inspection.
+- `addMissingCellAction` unblocks the document after adding the method, then reformats from the
+  whitespace before it, so the method has a blank line before it. Reformatting before the
+  document was unblocked failed with "Document is locked by write PSI operations".
+- `CreateCellActionMethodAction` on the marker, `MissingCellActionInspection`
+  (`CakePHPMissingCellAction`) with `CreateCellActionQuickFix`, and `createMissingCellAction`
+  that both run in one write command.
+- One undo removes both the template and the method, as the plan wanted.
+
+The cake4 and cake3 marker tests leave out the nested cell, which only the cake5 class loads.
+The inspection test reads "a class outside the project" as a read-only class file, which the
+same `canCreate` check refuses.
