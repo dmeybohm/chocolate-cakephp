@@ -16,8 +16,9 @@ Change the first list so that it offers what each cell can be called with:
 
 Completion after `Name::` stays as it is.
 
-Also complete the keys of the data argument: in `$this->cell('Foobar::custom_view', ['<caret>'])`,
-offer the names of the parameters of `custom_view()`.
+Also complete the keys of the data argument on CakePHP 5: in
+`$this->cell('Foobar::custom_view', ['<caret>'])`, offer the names of the parameters of
+`custom_view()`.
 
 Out of scope:
 
@@ -45,6 +46,8 @@ For the data keys:
   array the other way: it turns its keys and values into the parameters of a new action.
 - `RouteTargetKeyCompletionContributor` completes array keys, and writes ` => ` after a key
   completed where only the key was written.
+- `Settings.cakeMajorVersion` is the version composer.json allows, or else the configured
+  one, which defaults to 5. The route code already branches on it.
 - The cake5 fixture has one action with a parameter, `InventoryCell::compact(int $limit = 5)`.
 
 ## What CakePHP does
@@ -112,12 +115,11 @@ To write first, on CakePHP 3, 4 and 5:
      found.
    - It writes ` => ` after the key when none follows, as `RouteTargetKeyCompletionContributor`
      does.
-   - It offers the keys on every version. They are named arguments on CakePHP 5 only, and on
-     3 and 4 the values go by position, where the keys are right as long as they are in the
-     order of the parameters. The parameters are offered in that order, and the plugin has
-     no setting that tells 4 from 5.
-8. Tests for the data keys, cake5 first, with a fixture action that has more than one
-   parameter:
+   - It offers the keys only when `settings.cakeMajorVersion >= 5`. They are named arguments
+     on CakePHP 5. On 3 and 4 the keys are dropped and the values go by position, so a key
+     there says nothing CakePHP reads.
+8. Tests for the data keys on cake5, with a fixture action that has more than one
+   parameter, and one test each on cake4 and cake3 that no keys are offered:
    - An action's parameters are offered as keys, and a completed key gets ` => `.
    - A parameter that already has a key is not offered again.
    - A positional value before the caret removes the first parameter.
@@ -143,4 +145,5 @@ Still plan only. Checked the plan against `main`:
   choice and not the framework's rule.
 
 Added completion of the data argument's keys, which the first plan left out of scope. The
-assumption tests it relies on were pinned for `create-missing-cell`.
+assumption tests it relies on were pinned for `create-missing-cell`. It is for CakePHP 5
+only, told by `Settings.cakeMajorVersion`.
