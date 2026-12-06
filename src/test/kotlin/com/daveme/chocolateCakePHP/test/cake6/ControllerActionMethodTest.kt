@@ -90,6 +90,16 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
         assertEmpty(markers(methodName(controller, "chooseViewClass")))
     }
 
+    fun `test a public override of the protected templatePath method is a hook`() {
+        val controller = controller("Widgets", members = """
+            public function templatePath(): string { return parent::templatePath(); }
+        """.trimIndent())
+        val hookTemplate = template("Widgets/template_path")
+
+        assertEmpty(navigation.related(hookTemplate))
+        assertEmpty(markers(methodName(controller, "templatePath")))
+    }
+
     fun `test a public method named like a Controller trait method is a hook`() {
         val controller = controller("Widgets", members = """
             public function viewBuilder(): \Cake\View\ViewBuilder { return parent::viewBuilder(); }

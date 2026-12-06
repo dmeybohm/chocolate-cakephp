@@ -14,7 +14,7 @@ enum class ActionOwnerKind {
     Cell,
 }
 
-// The method names of CakePHP 3, 4 and 5's Controller, public or not, pinned by the
+// The method names of CakePHP 3, 4, 5 and 6's Controller, public or not, pinned by the
 // testFrameworkControllerPublicMethodNames and testFrameworkControllerNonPublicMethodNames
 // assumption tests:
 private val controllerMethodNames: Set<String> = listOf(
@@ -29,7 +29,7 @@ private val controllerMethodNames: Set<String> = listOf(
     "modelFactory", "modelType", "paginate", "redirect", "referer", "render", "requestAction",
     "set", "setAction", "setEventManager", "setModelType", "setName", "setPlugin", "setRequest",
     "setResponse", "setTableLocator", "shutdownProcess", "startupProcess", "tableLocator",
-    "viewBuilder", "viewClasses", "viewOptions",
+    "templatePath", "viewBuilder", "viewClasses", "viewOptions",
 ).map { it.lowercase() }.toHashSet()
 
 // The public method names of CakePHP 2's Controller, pinned by testFrameworkControllerPublicMethodNames.
