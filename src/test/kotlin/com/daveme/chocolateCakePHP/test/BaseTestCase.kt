@@ -239,7 +239,16 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     /**
      * The type text of the completion [lookupString] in the current lookup, once fully rendered.
      */
-    protected fun typeTextOf(lookupString: String): String? {
+    protected fun typeTextOf(lookupString: String): String? =
+        presentationOf(lookupString).typeText
+
+    /**
+     * The tail text of the completion [lookupString] in the current lookup.
+     */
+    protected fun tailTextOf(lookupString: String): String? =
+        presentationOf(lookupString).tailText
+
+    private fun presentationOf(lookupString: String): LookupElementPresentation {
         val matches = myFixture.lookupElements!!.filter { it.lookupString == lookupString }
         assertEquals("Expected one completion named $lookupString", 1, matches.size)
         val element = matches.single()
@@ -249,7 +258,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         // have their type once it has run.
         @Suppress("UNCHECKED_CAST")
         (element.expensiveRenderer as LookupElementRenderer<LookupElement>?)?.renderElement(element, presentation)
-        return presentation.typeText
+        return presentation
     }
 
     /**
