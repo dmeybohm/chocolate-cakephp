@@ -4,6 +4,8 @@ import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
 
 class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
 
+    override val controllerParent = "Controller"
+
     override fun setUpTestFiles() {
         myFixture.configureByFiles(
             "cake4/src4/Controller/AppController.php",
@@ -16,21 +18,10 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
     }
 
     fun `test static TableLocator get returns methods from the users custom namespace`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                TableRegistry::getTableLocator()->get('Articles')-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """TableRegistry::getTableLocator()->get('Articles')-><caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -38,21 +29,10 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
     }
 
     fun `test TableRegistry static method argument can be autocompleted with quotes`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}result = TableRegistry::getTableLocator()->get('<caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """${'$'}result = TableRegistry::getTableLocator()->get('<caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -60,7 +40,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through TableRegistry`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -78,7 +58,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -86,7 +66,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var1`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -102,7 +82,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -110,7 +90,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through TableRegistry and intermediate var2`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -127,7 +107,7 @@ class StaticTableRegistryGetTableLocatorTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)

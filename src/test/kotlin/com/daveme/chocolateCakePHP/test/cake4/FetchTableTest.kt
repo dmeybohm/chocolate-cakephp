@@ -18,20 +18,10 @@ class FetchTableTest : Cake4BaseTestCase() {
     }
 
     fun `test fetchTable returns methods from the users custom namespace in a controller`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}result = ${'$'}this->fetchTable('Articles')-><caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller"),
+            body = """${'$'}result = ${'$'}this->fetchTable('Articles')-><caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -39,21 +29,10 @@ class FetchTableTest : Cake4BaseTestCase() {
     }
 
     fun `test fetchTable argument can be autocompleted with quotes`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
-                ${'$'}result = ${'$'}this->fetchTable('<caret>
-            }
-        }
-        """.trimIndent())
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """${'$'}result = ${'$'}this->fetchTable('<caret>""",
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -61,22 +40,13 @@ class FetchTableTest : Cake4BaseTestCase() {
     }
 
     fun `test fetchTable argument can be autocompleted with quotes when stored in a var`() {
-        myFixture.configureByText("MovieController.php", """
-        <?php
-
-        namespace App\Controller;
-
-        use Cake\Controller\Controller;
-        use Cake\ORM\TableRegistry;
-
-        class MovieController extends Controller
-        {
-            public function artist() {
+        configure(controller(
+            action = "artist", parent = "Controller", uses = listOf("Cake\\Controller\\Controller", "Cake\\ORM\\TableRegistry"),
+            body = """
                 ${'$'}articles = ${'$'}this->fetchTable('Articles');
                 ${'$'}articles-><caret>
-            }
-        }
-        """.trimIndent())
+                """.trimIndent(),
+        ))
 
         val result = completions()
         assertNotEmpty(result)
@@ -84,7 +54,7 @@ class FetchTableTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through fetchTable`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -98,7 +68,7 @@ class FetchTableTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
@@ -106,7 +76,7 @@ class FetchTableTest : Cake4BaseTestCase() {
     }
 
     fun `test get returns entity from associated table through fetchTable with intermediate var`() {
-        myFixture.configureByText("MovieController.php", """
+        configure(writeFile("MovieController.php", """
         <?php
 
         namespace App\Controller;
@@ -121,7 +91,7 @@ class FetchTableTest : Cake4BaseTestCase() {
                 ${'$'}article-><caret>
             }
         }
-        """.trimIndent())
+        """.trimIndent()))
 
         val result = completions()
         assertNotEmpty(result)
