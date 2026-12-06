@@ -13,7 +13,6 @@ plugins {
     alias(libs.plugins.kotlin) // Kotlin support
     alias(libs.plugins.intellijPlatform) // IntelliJ Platform Gradle Plugin 2.x
     alias(libs.plugins.changelog) // Gradle Changelog Plugin
-    alias(libs.plugins.kover) // Gradle Kover Plugin
 }
 
 group = properties("pluginGroup").get()
@@ -31,8 +30,6 @@ repositories {
 
 // Dependencies are managed with Gradle version catalog - read more: https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog
 dependencies {
-//    implementation(libs.annotations)
-
     intellijPlatform {
         create(IntelliJPlatformType.IntellijIdeaUltimate, properties("platformVersion"))
 
@@ -51,7 +48,6 @@ dependencies {
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.8.2")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.8.2")
     // For ForkSandboxListener (LauncherSessionListener), which gives each Gradle
     // test fork its own IDE sandbox so forks can run in parallel.
@@ -111,23 +107,6 @@ intellijPlatform {
 changelog {
     groups.empty()
     repositoryUrl = properties("pluginRepositoryUrl")
-}
-
-// Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
-kover {
-    currentProject {
-        // Instrumented platform libraries such as Velocity can fail to load:
-        instrumentation {
-            includedClasses.add("com.daveme.*")
-        }
-    }
-    reports {
-        total {
-            xml {
-                onCheck = true
-            }
-        }
-    }
 }
 
 // Configure UI tests plugin - read more: https://github.com/JetBrains/intellij-ui-test-robot
