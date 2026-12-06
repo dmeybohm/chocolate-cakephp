@@ -167,7 +167,7 @@ cmd_check_pins() {
     for version in "${ALL_VERSIONS[@]}"; do
         composer_pin="$(sed -n 's/.*"cakephp\/cakephp": *"\([^"]*\)".*/\1/p' "$SUITE_DIR/cake$version/composer.json")"
         composer_pin="${composer_pin##*#}"
-        gradle_entry="$(awk -v start="^[[:space:]]*$version to CakeRelease\\(" \
+        gradle_entry="$(awk -v start="^[[:space:]]*$version to CakeRelease[(]" \
             '$0 ~ start { found = 1 } found { print } found && /\),[[:space:]]*$/ { exit }' \
             "$PROJECT_ROOT/build.gradle.kts")"
         gradle_pin="$(sed -n 's/.*commit = "\([0-9a-f]*\)".*/\1/p' <<< "$gradle_entry")"
