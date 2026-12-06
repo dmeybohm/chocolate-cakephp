@@ -120,6 +120,21 @@ fun cellCallResolution(
     templateKey: String,
 ): ViewCallResolution? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
+    return cellCallResolution(project, settings, templatesDir, cellName, templateKey)
+}
+
+/**
+ * Where the template [templateKey] of the cell [cellName] is looked for, with templates
+ * directories of the same kind as [templatesDir], or null when the cell's plugin prefix names no
+ * plugin the project has.
+ */
+fun cellCallResolution(
+    project: Project,
+    settings: Settings,
+    templatesDir: TemplatesDir,
+    cellName: CellName,
+    templateKey: String,
+): ViewCallResolution? {
     val projectDir = project.guessProjectDir() ?: return null
     if (templateKey.isEmpty()) {
         return null

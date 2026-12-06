@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.controller
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.codeInsight.navigation.NavigationGutterIconBuilder
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
 import com.intellij.icons.AllIcons
@@ -12,13 +13,14 @@ import com.intellij.psi.PsiFile
 /**
  * A gutter marker on [element] for code that names view files: the cake icon navigating to
  * [files] when there are any, or a plus offering to create one of [allViewPaths] when there are
- * none.
+ * none. [createActions] are offered ahead of the view files to create.
  */
 fun viewFileGutterMarker(
     element: PsiElement,
     files: List<PsiFile>,
     allViewPaths: AllViewPaths,
     useAltLabel: Boolean = false,
+    createActions: List<AnAction> = emptyList(),
 ): RelatedItemLineMarkerInfo<PsiElement> =
     if (files.isEmpty()) {
         NavigationGutterIconBuilder
@@ -26,12 +28,12 @@ fun viewFileGutterMarker(
             .setTargets(files)
             .setTooltipText("Click to create view file")
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions))
     } else {
         NavigationGutterIconBuilder
             .create(CakeIcons.LOGO_PNG)
             .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
             .setTargets(files)
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions))
     }

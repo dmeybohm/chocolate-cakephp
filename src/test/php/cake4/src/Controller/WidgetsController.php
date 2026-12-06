@@ -38,6 +38,7 @@ class WidgetsController extends AppController
     public function showcell(): void
     {
         $this->set('name', $this->getRequest()->getQuery('name'));
+        $this->set('data', $this->getRequest()->getQuery('data', []));
     }
 
     public function prefixedfallback(): void

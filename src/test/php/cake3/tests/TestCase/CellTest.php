@@ -2,6 +2,7 @@
 
 namespace App\Test\TestCase;
 
+use BadMethodCallException;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\View\Exception\MissingCellException;
@@ -192,6 +193,37 @@ class CellTest extends TestCase
     {
         $this->get('/widgets/showcell?name=Admin/Shelf');
         $this->assertResponseEquals('app:cell/Admin/Shelf/display');
+    }
+
+    public function testCellWithMissingActionFails()
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('nope');
+        $this->get('/widgets/showcell?name=Lamp::nope');
+    }
+
+    public function testCellDataKeyIsDroppedSoNeedsNoParameter()
+    {
+        $this->get('/widgets/showcell?name=Lamp&data[id]=42');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellPositionalDataNeedsNoParameter()
+    {
+        $this->get('/widgets/showcell?name=Lamp&data[]=42');
+        $this->assertResponseEquals('app:cell/Lamp/display');
+    }
+
+    public function testCellDataKeyReachesFirstParameterByPosition()
+    {
+        $this->get('/widgets/showcell?name=Lamp::named&data[id]=42');
+        $this->assertResponseEquals('id:42');
+    }
+
+    public function testCellDataKeyReachesVariadicParameterWithoutItsKey()
+    {
+        $this->get('/widgets/showcell?name=Lamp::variadic&data[id]=42');
+        $this->assertResponseEquals('["42"]');
     }
 
     public function testSetTemplateInCellActionReplacesActionTemplate()
