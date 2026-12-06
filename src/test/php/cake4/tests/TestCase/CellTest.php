@@ -201,6 +201,19 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Lamp::nope');
     }
 
+    public function testCellWithoutDisplayFailsWhenCalledBare(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('display');
+        $this->get('/widgets/showcell?name=Framed');
+    }
+
+    public function testCellActionInheritedFromParentCellIsReachable(): void
+    {
+        $this->get('/widgets/showcell?name=Sconce::own');
+        $this->assertResponseEquals('app:cell/Sconce/own');
+    }
+
     public function testCellDataKeyIsDroppedSoNeedsNoParameter(): void
     {
         $this->get('/widgets/showcell?name=Lamp&data[id]=42');

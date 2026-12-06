@@ -73,19 +73,20 @@ Already in the catalogue:
   `testCellDataKeyReachesVariadicParameterWithoutItsKey` (3, 4): a variadic action takes any
   keys.
 
-To write first, on CakePHP 3, 4 and 5:
+Written for this feature, on CakePHP 3, 4 and 5:
 
-- `testCellWithoutDisplayFailsWhenCalledBare`: `cell('Name')` on a cell with actions but no
-  `display()` throws `BadMethodCallException`. This is why the bare name needs `display`.
-- `testCellActionInheritedFromParentCellIsReachable`: `cell('Child::shared')` runs `shared()`
-  declared on an app parent cell. The `::` branch offers inherited actions today, so this
-  says whether that is right, and whether the name list does the same.
+- `testCellWithoutDisplayFailsWhenCalledBare`: `cell('Framed')`, a cell with actions but no
+  `display()`, throws `BadMethodCallException`. This is why the bare name needs `display`.
+- `testCellActionInheritedFromParentCellIsReachable`: `cell('Sconce::own')` runs `own()`
+  declared on its parent `LampCell`, and renders `cell/Sconce/own`, from the child's
+  directory. So inherited actions are offered, in the `::` branch as today and in the name
+  list.
 
 ## Plan
 
 1. The assumption tests above, with their catalogue rows.
 2. A function giving the actions of a cell class: its public, non-static methods, inherited
-   ones included if the assumption test says so, that `isActionMethod` accepts. The `::`
+   ones included, that `isActionMethod` accepts. The `::`
    branch uses it too, so the two lists agree on what an action is.
 3. In the name list, for each cell, offer the bare name when `display` is among its actions,
    and `Name::action` for each other action. Action names are written as the method
@@ -100,7 +101,8 @@ To write first, on CakePHP 3, 4 and 5:
    - Plugin and nested cells offer `Plugin.Name::action` and `Admin/Report::action`.
    - Typing part of an action, such as `Inventory::com`, still completes through the `::`
      branch.
-   - An inherited action, depending on the assumption test.
+   - An inherited action is offered, and `display` inherited from a parent cell makes the
+     bare name offered.
 6. Nested cell fixtures for `cake3` and `cake4`, which their tests of `Admin/Report::action`
    need.
 7. The data keys, in a `CellDataKeyCompletionContributor`:
@@ -147,3 +149,9 @@ Still plan only. Checked the plan against `main`:
 Added completion of the data argument's keys, which the first plan left out of scope. The
 assumption tests it relies on were pinned for `create-missing-cell`. It is for CakePHP 5
 only, told by `Settings.cakeMajorVersion`.
+
+### Session #3
+
+Wrote the two assumption tests, with a `SconceCell` that extends `LampCell` and adds nothing.
+Both passed as first written on CakePHP 3, 4 and 5, so the plan stands: the bare name needs
+`display`, and inherited actions are offered.
