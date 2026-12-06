@@ -1,7 +1,7 @@
 # GitHub Actions Workflow for testing the plugin in the following steps:
 # - validate Gradle Wrapper and the pinned CakePHP releases,
-# - for each CakePHP version, in its own job, run that version's assumption tests
-#   and then its share of the 'check' Gradle task.
+# - for each CakePHP version, in its own job, run its share of the 'check' Gradle task,
+# - run the CakePHP assumption tests, when the change touches them.
 #
 # Workflow is triggered on push and pull_request events.
 #
@@ -21,9 +21,12 @@ jobs:
 
   # Run Gradle Wrapper Validation Action to verify the wrapper's checksum
   # Check that Gradle and Composer pin the same CakePHP releases
+  # Find out whether the change touches the assumption tests
   validate:
     name: Validate
     runs-on: ubuntu-latest
+    outputs:
+      assumptions: ${{ steps.changes.outputs.assumptions }}
     steps:
 
       # Check out current repository
@@ -38,7 +41,19 @@ jobs:
       - name: Check CakePHP Pins
         run: scripts/run-cakephp-assumption-tests.sh check-pins
 
-  # Run one CakePHP version's assumption tests and Kotlin tests.
+      # Find the changed files the assumption tests depend on
+      - name: Detect Assumption Test Changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            assumptions:
+              - 'src/test/php/**'
+              - 'scripts/run-cakephp-assumption-tests.sh'
+              - 'build.gradle.kts'
+              - '.github/workflows/build.yml'
+
+  # Run one CakePHP version's Kotlin tests.
   # The Kotlin tests that belong to no version run with CakePHP 2.
   test:
     name: CakePHP ${{ matrix.cake }}
@@ -67,20 +82,8 @@ jobs:
           path: ~/.gradle/caches/chocolate-cakephp
           key: cakephp-releases-${{ hashFiles('build.gradle.kts') }}
 
-      # Cache the Composer packages the assumption tests run against
-      - name: Cache Assumption Test Packages
-        uses: actions/cache@v4
-        with:
-          path: src/test/php/cake${{ matrix.cake }}/vendor
-          key: cake-assumptions-${{ matrix.cake }}-${{ hashFiles(format('src/test/php/cake{0}/composer.json', matrix.cake), format('src/test/php/cake{0}/composer.lock', matrix.cake)) }}
-
-      # Run the assumption tests
-      - name: Run Assumption Tests
-        run: scripts/run-cakephp-assumption-tests.sh test ${{ matrix.cake }}
-
-      # Run tests, also when the assumption tests failed
+      # Run tests
       - name: Run Tests
-        if: ${{ !cancelled() }}
         run: ./gradlew check -PtestCake=${{ matrix.cake }}
 
       # Collect Tests Result of failed tests
@@ -98,13 +101,37 @@ jobs:
           files: ${{ github.workspace }}/build/reports/kover/xml/report.xml
           flags: cake${{ matrix.cake }}
 
+  # Run every CakePHP version's assumption tests, when the change touches them
+  assumptions:
+    name: CakePHP assumptions
+    needs: validate
+    if: ${{ needs.validate.outputs.assumptions == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+
+      # Check out current repository
+      - name: Fetch Sources
+        uses: actions/checkout@v4
+
+      # Cache the Composer packages the assumption tests run against
+      - name: Cache Assumption Test Packages
+        uses: actions/cache@v4
+        with:
+          path: src/test/php/cake*/vendor
+          key: cake-assumptions-${{ hashFiles('src/test/php/cake*/composer.json', 'src/test/php/cake*/composer.lock') }}
+
+      # Run the assumption tests
+      - name: Run Assumption Tests
+        run: scripts/run-cakephp-assumption-tests.sh test
+
   # One result for the whole workflow, for branch protection to require
   build:
     name: Build
     if: ${{ always() }}
-    needs: [validate, test]
+    needs: [validate, test, assumptions]
     runs-on: ubuntu-latest
     steps:
       - name: Check Job Results
         run: |
           [ "${{ needs.validate.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ]
+          case "${{ needs.assumptions.result }}" in success|skipped) ;; *) exit 1 ;; esac

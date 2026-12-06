@@ -93,3 +93,47 @@ the Codecov status on a pull request can show a partial figure.
   naming the valid versions.
 - Not verified yet: the workflow has not run on GitHub, and `-PtestCake=3`, `4` and `5` have
   not been run locally.
+
+### Session #2 (2026-12-06)
+
+Opened PR #352. The first run of the workflow, with the assumption tests in each version job
+and nothing cached for them:
+
+| Job | Whole job | Assumption tests | `./gradlew check` |
+|-----|-----------|------------------|-------------------|
+| `CakePHP 2` (with `core`) | 321s | 34s | 263s |
+| `CakePHP 3` | 375s | 48s | 308s |
+| `CakePHP 4` | 355s | 40s | 293s |
+| `CakePHP 5` | 519s | 62s | 439s |
+
+The last three runs of the old single job on `main` took 536s, 558s and 673s, with 521s, 540s
+and 658s of that in `./gradlew check`.
+
+The workflow finishes when `CakePHP 5` does, so the wall time went from 536s to 673s down to
+519s, of which 62s was the uncached assumption tests. Splitting `cake5` further is what would
+shorten it more: it has 845 of the 2557 test methods.
+
+The `cake2` and `core` group takes 123s locally and 263s on the runner, so more than half of
+a small job is the fixed cost of the Gradle setup, the IDE download and the compile.
+
+#### Revised plan: the assumption tests in their own job
+
+The assumption tests move out of the version jobs into one `CakePHP assumptions` job that
+runs all four versions, and the path filter comes back for that job. This replaces the
+"Jobs" table and the "Not done" entry about the path filter above.
+
+| Job | Runs |
+|-----|------|
+| `Validate` | Gradle wrapper validation, `check-pins`, and the path filter |
+| `CakePHP 2` | The `cake2` and `core` Kotlin tests |
+| `CakePHP 3`, `4`, `5` | That version's Kotlin tests |
+| `CakePHP assumptions` | Every version's assumption tests, when the change touches them |
+| `Build` | Fails unless every job above succeeded, or `CakePHP assumptions` was skipped |
+
+- A workflow's `paths` filter applies to the whole workflow, so the filter is a step in
+  `Validate`, using `dorny/paths-filter`. It sets an output that `CakePHP assumptions` is
+  conditional on. The paths are the ones `cake-assumptions.yml` had, with `build.yml` in
+  place of that workflow's own file.
+- `CakePHP assumptions` waits for `Validate`, as the old `test` job waited for `check-pins`.
+- The version jobs no longer need the PHP image or the Composer packages.
+- `-PtestCake=N` is unchanged: `core` still runs with CakePHP 2.
