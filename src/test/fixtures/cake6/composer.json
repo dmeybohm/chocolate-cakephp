@@ -1,0 +1,6 @@
+{
+  "name": "cakephp/app",
+  "require": {
+    "cakephp/cakephp": "^6.0"
+  }
+}

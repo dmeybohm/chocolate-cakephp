@@ -166,6 +166,10 @@ tasks {
 
     // The tests run against these pinned CakePHP releases, attached to the test project as a library
     val cakeReleases = mapOf(
+        6 to CakeRelease(
+            "6.0.0-dev", "ab4f3a9b04177f64b3c78d36406364294abe972b2a9909c9d2e9548ec2f265a4",
+            commit = "9328d551ab3848c554788be61ddcd1b6c52ff136",
+        ),
         5 to CakeRelease("5.4.3", "72618190ab60cd1d15ef3404cc4d4750bc01ccd070f9edf7868801b6b9f3b9f8"),
         4 to CakeRelease("4.6.5", "1d63f746514db6cabab084737a6d29f3853129e19a356ca525e21b9043240436"),
         3 to CakeRelease("3.10.5", "c3b54ac5e2ea9005f4cfc1711b3e8cf365d75db9c27084eff58986c4a9718d2d"),
@@ -177,6 +181,7 @@ tasks {
     val fetchCakeVendors = cakeReleases.map { (major, release) ->
         register<FetchCakePhpVendor>("fetchCake${major}Vendor") {
             cakeVersion = release.version
+            commit = release.commit ?: ""
             sha256 = release.sha256
             sourceDir = release.sourceDir
             excludedDirs = release.excludedDirs
@@ -284,11 +289,12 @@ tasks {
 }
 
 /**
- * A CakePHP release tag and which part of its source tree is the framework.
+ * A CakePHP release, pinned by tag or by commit, and which part of its source tree is the framework.
  */
 data class CakeRelease(
     val version: String,
     val sha256: String,
+    val commit: String? = null,
     val sourceDir: String = "src",
     val excludedDirs: List<String> = emptyList(),
 )
@@ -301,6 +307,7 @@ abstract class FetchCakePhpVendor @Inject constructor(
     private val files: FileSystemOperations,
 ) : DefaultTask() {
     @get:Input abstract val cakeVersion: Property<String>
+    @get:Input abstract val commit: Property<String>
     @get:Input abstract val sha256: Property<String>
     @get:Input abstract val sourceDir: Property<String>
     @get:Input abstract val excludedDirs: ListProperty<String>
@@ -310,10 +317,12 @@ abstract class FetchCakePhpVendor @Inject constructor(
     @TaskAction
     fun fetch() {
         val version = cakeVersion.get()
-        val zip = downloadDir.get().resolve("cakephp-$version.zip")
+        val ref = commit.get().ifEmpty { version }
+        val zip = downloadDir.get().resolve("cakephp-$ref.zip")
         if (!zip.isFile || sha256Of(zip) != sha256.get()) {
             zip.parentFile.mkdirs()
-            val url = URI("https://codeload.github.com/cakephp/cakephp/zip/refs/tags/$version").toURL()
+            val path = if (commit.get().isEmpty()) "refs/tags/$version" else ref
+            val url = URI("https://codeload.github.com/cakephp/cakephp/zip/$path").toURL()
             url.openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
             val actual = sha256Of(zip)
             if (actual != sha256.get()) {
@@ -323,8 +332,8 @@ abstract class FetchCakePhpVendor @Inject constructor(
         }
         files.sync {
             from(archives.zipTree(zip)) {
-                include("cakephp-$version/${sourceDir.get()}/**")
-                excludedDirs.get().forEach { exclude("cakephp-$version/$it/**") }
+                include("cakephp-$ref/${sourceDir.get()}/**")
+                excludedDirs.get().forEach { exclude("cakephp-$ref/$it/**") }
                 eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
                 includeEmptyDirs = false
             }
