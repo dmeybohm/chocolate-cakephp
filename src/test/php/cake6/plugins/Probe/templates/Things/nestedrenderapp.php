@@ -1,0 +1,1 @@
+<?= $this->render('nested_app_only') ?>

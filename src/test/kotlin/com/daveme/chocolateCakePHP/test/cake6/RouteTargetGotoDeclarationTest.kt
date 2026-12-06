@@ -1,0 +1,113 @@
+package com.daveme.chocolateCakePHP.test.cake6
+
+import com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler
+import com.intellij.psi.PsiDirectory
+import com.jetbrains.php.lang.psi.elements.Method
+import com.jetbrains.php.lang.psi.elements.PhpClass
+
+class RouteTargetGotoDeclarationTest : Cake6BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles(
+            "cake6/src6/Controller/AppController.php",
+            "cake6/src6/Controller/MovieController.php",
+            "cake6/src6/Controller/ArticleController.php",
+            "cake6/src6/Controller/Admin/ReportsController.php",
+            "cake6/vendor/test/test_plugin/src/Controller/WidgetsController.php",
+            "cake6/templates/Movie/artist.php",
+        )
+    }
+
+    private fun assertGoesToClasses(vararg fqns: String) {
+        assertEquals(fqns.toList(), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PhpClass>().map { it.fqn })
+    }
+
+    private fun assertGoesToMethod(classFqn: String, methodName: String) {
+        val methods = gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<Method>()
+        assertEquals(listOf(classFqn to methodName), methods.map { it.containingClass?.fqn to it.name })
+    }
+
+    fun `test controller key goes to the controller class`() {
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Mov<caret>ie', 'action' => 'artist']);"""))
+        assertGoesToClasses("\\App\\Controller\\MovieController")
+    }
+
+    fun `test action key goes to the action method`() {
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'film<caret>Director']);"""))
+        assertGoesToMethod("\\App\\Controller\\MovieController", "filmDirector")
+    }
+
+    fun `test a framework method is not an action target`() {
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'redi<caret>rect']);"""))
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
+    }
+
+    fun `test controller key inside a prefix scope goes to the prefixed class`() {
+        configure(routes("""
+            ${'$'}routes->prefix('Admin', function (${'$'}builder) {
+                ${'$'}builder->connect('/x', ['controller' => 'Rep<caret>orts']);
+            });
+        """))
+        assertGoesToClasses("\\App\\Controller\\Admin\\ReportsController")
+    }
+
+    fun `test plugin key in the array selects the plugin's class`() {
+        configure(routes("""${'$'}routes->connect('/x', ['plugin' => 'TestPlugin', 'controller' => 'Wid<caret>gets']);"""))
+        assertGoesToClasses("\\TestPlugin\\Controller\\WidgetsController")
+    }
+
+    fun `test prefix key goes to the prefix directory`() {
+        configure(routes("""${'$'}routes->connect('/x', ['prefix' => 'Ad<caret>min', 'controller' => 'Reports']);"""))
+        assertEquals(listOf("Admin"), gotoTargets<RouteTargetGotoDeclarationHandler>().filterIsInstance<PsiDirectory>().map { it.name })
+    }
+
+    fun `test string target goes to the class before the separator and the method after it`() {
+        configure(routes("""${'$'}routes->connect('/x', 'Admin/Rep<caret>orts::monthly');"""))
+        assertGoesToClasses("\\App\\Controller\\Admin\\ReportsController")
+
+        configure(routes("""${'$'}routes->connect('/x', 'Admin/Reports::mon<caret>thly');"""))
+        assertGoesToMethod("\\App\\Controller\\Admin\\ReportsController", "monthly")
+    }
+
+    fun `test resources goes to the controller class`() {
+        configure(routes("""${'$'}routes->resources('Art<caret>icle');"""))
+        assertGoesToClasses("\\App\\Controller\\ArticleController")
+    }
+
+    fun `test action key in a template resolves against the rendering controller`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->Html->link('x', ['action' => 'me<caret>ta']);
+        """.trimIndent()))
+        assertGoesToMethod("\\App\\Controller\\MovieController", "meta")
+    }
+
+    fun `test controller key in a template without a plugin key stays in the app`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->Url->build(['controller' => 'Wid<caret>gets']);
+        """.trimIndent()))
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
+    }
+
+    fun `test a controller key outside any context matches by name across plugins`() {
+        configure(writeFile("helpers.php", """
+        <?php
+        use Cake\Routing\Router;
+        function widgetUrl() {
+            return Router::url(['controller' => 'Wid<caret>gets']);
+        }
+        """.trimIndent()))
+        assertGoesToClasses("\\TestPlugin\\Controller\\WidgetsController")
+    }
+
+    fun `test an unrelated method's array has no targets`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->Form->button('x', ['action' => 'me<caret>ta']);
+        """.trimIndent()))
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
+    }
+
+    fun `test a mis-cased action key has no target`() {
+        configure(routes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => 'filmdir<caret>ector']);"""))
+        assertEmpty(gotoTargets<RouteTargetGotoDeclarationHandler>())
+    }
+}
