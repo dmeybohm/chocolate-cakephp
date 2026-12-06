@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-06, not yet implemented. Follows `features/2026/11/test-helpers.md`, which added the first shared
+Planned and implemented 2026-12-06. Follows `features/2026/11/test-helpers.md`, which added the first shared
 helpers and converted about a dozen test classes.
 
 ## The problem
@@ -168,6 +168,44 @@ By hand, cake5 first, then the same classes in the other versions:
   bring nine `lampCell` and nine `textOf` copies. The suite has 2,852 test methods by the pattern
   under Verification.
 - No test code is changed yet.
+
+### Session #2
+
+- Step 1: added `sourceDirectory`, `appNamespace` and `routesPath` to the version base classes, and
+  `sourceClass`, `cell`, `uses` on `controller`, `routes`, `fixtureWith`, `methodName`, `textOf`
+  and `completionsOrNull` to `BaseTestCase`. `toggledTemplates` went into `ViewNavigation` instead
+  (see Step 1). `routes` takes `uses` as well, for the two cake5 classes that import `Router`.
+- All nine `textOf` copies converted, including the three that read the file's bytes; their tests
+  pass reading the document.
+- Step 2, by script, one commit per shape per version:
+  1. All 226 `configureByFilePathAndText` calls; the templates among them use `template(...)`.
+  2. 27 `completeBasic` / `lookupElementStrings` / `assertNotNull` runs became `completions()`,
+     including those with blank lines between and a message on the `assertNotNull`. Nine private
+     helpers that returned `lookupElementStrings` right after `completeBasic()` return
+     `completionsOrNull()`.
+  3. All 242 `addFileToProject` calls.
+  4. 74 root-level controllers matched the one-method shape and became `controller(...)`, keeping
+     their parent and imports. Where every converted controller in a class shared a parent and
+     the class wrote no other controller, the class overrides `controllerParent` instead. The 58
+     that did not match stay at the root as `configure(writeFile("XController.php", ...))`. No
+     class failed after the move, so none was moved back.
+
+  `Fixture.kt` is deleted.
+- Step 3: `movieTemplate` and `lampTemplate` are gone in favour of `template(...)`. The `lampCell`
+  helpers in `MissingCellActionInspectionTest` and `CellCallLineMarkerTest`, `cell` in
+  `CellCompletionTest` and `ControllerSideHelperTest`, use the shared `cell(...)`;
+  `CellCallLineMarkerTest` keeps its `use Cake\View\Cell` import. `CellCompletionTest`'s cells now
+  extend `\Cake\View\Cell` rather than importing it, the same class. `widgetCell` in
+  `PluginAwareViewKeysTest` stays, since it fixes a plugin's directory and namespace, and is
+  written with `sourceClass`. `CellActionMethodTest.lampCell` is renamed `cellWithHook`. The
+  twelve fixture splices use `fixtureWith`. `configureWithCaret` and the two cake2
+  `configureView` helpers use `configure`.
+- Wrappers that fix more than a name stay: `blogController`, `sourceController`,
+  `postsController`, `pluginTemplate` and `appController`.
+- The suite still has 2,852 test methods by the pattern under Verification, the same count in
+  every file. The full suite passed locally before the PR was opened: 2,852 tests, no failures.
+- Seen once: cake3 `EntityVirtualFieldTest` "completion lists a field inherited from a parent once
+  with its type" failed in a batched run (type text null) and passed twice on its own.
 
 ## Risks
 
