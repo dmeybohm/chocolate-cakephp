@@ -16,9 +16,12 @@ Change the first list so that it offers what each cell can be called with:
 
 Completion after `Name::` stays as it is.
 
+Also complete the keys of the data argument: in `$this->cell('Foobar::custom_view', ['<caret>'])`,
+offer the names of the parameters of `custom_view()`.
+
 Out of scope:
 
-- Completing the data argument, `cell('Foobar', [...])`.
+- Completing the values of the data argument.
 - Cells reached through an unconfigured plugin, which the name list does not offer today.
 
 ## What exists
@@ -30,8 +33,19 @@ feature:
   app's or a configured plugin's `View\Cell` namespace, with `cellNameFromClassFqn`.
 - With `::`, it looks the class up by `cellClassFqn` and offers `Name::method` for each of its
   methods that `isActionMethod(method, ActionOwnerKind.Cell)` accepts and that is not static.
+  It reads `PhpClass.methods`, which includes inherited methods, so an action declared on a
+  parent cell is offered already.
 
-Its tests are `CellCompletionTest` in `cake3`, `cake4` and `cake5`.
+Its only test is `CellCompletionTest` in `cake5`. The `cake3` and `cake4` fixtures have
+`InventoryCell` and the plugin's `WidgetCell`, but no nested `Admin/ReportCell`.
+
+For the data keys:
+
+- `actionParameters` in `view/MissingCell.kt`, from `create-missing-cell`, reads the data
+  array the other way: it turns its keys and values into the parameters of a new action.
+- `RouteTargetKeyCompletionContributor` completes array keys, and writes ` => ` after a key
+  completed where only the key was written.
+- The cake5 fixture has one action with a parameter, `InventoryCell::compact(int $limit = 5)`.
 
 ## What CakePHP does
 
@@ -42,15 +56,27 @@ Already in the catalogue:
 - `testCellWithoutActionRendersDisplayTemplate`: `cell('Name')` calls `display`.
 - `testCellWithMissingActionFails`: `cell('Lamp::nope')`, with no `nope()`, throws
   `BadMethodCallException`.
-- `testFrameworkCellPublicMethodNames`: the framework's public cell methods, which are not
-  actions.
+- `testFrameworkCellPublicMethodNames`: the framework's public cell methods. `isActionName`
+  leaves them out.
+- `testCellInvokesAFrameworkMethodNamedAsItsAction`: CakePHP has no such check, so
+  `cell('Lamp::initialize')` runs. They are still not offered, as nobody means to call them.
+- `testCellDataKeyReachesParameterOfItsName` (5) and
+  `testCellDataKeyReachesFirstParameterByPosition` (3, 4): a keyed value reaches the parameter
+  of its name on 5, and the first parameter by position on 3 and 4.
+- `testCellDataKeyWithoutParameterOfItsNameFails` (5) and
+  `testCellDataKeyIsDroppedSoNeedsNoParameter` (3, 4): a key that is no parameter's name
+  fails on 5, and is dropped on 3 and 4.
+- `testCellDataKeyReachesVariadicParameterUnderItsKey` (5) and
+  `testCellDataKeyReachesVariadicParameterWithoutItsKey` (3, 4): a variadic action takes any
+  keys.
 
 To write first, on CakePHP 3, 4 and 5:
 
 - `testCellWithoutDisplayFailsWhenCalledBare`: `cell('Name')` on a cell with actions but no
   `display()` throws `BadMethodCallException`. This is why the bare name needs `display`.
 - `testCellActionInheritedFromParentCellIsReachable`: `cell('Child::shared')` runs `shared()`
-  declared on an app parent cell. This decides whether inherited actions are offered.
+  declared on an app parent cell. The `::` branch offers inherited actions today, so this
+  says whether that is right, and whether the name list does the same.
 
 ## Plan
 
@@ -72,6 +98,32 @@ To write first, on CakePHP 3, 4 and 5:
    - Typing part of an action, such as `Inventory::com`, still completes through the `::`
      branch.
    - An inherited action, depending on the assumption test.
+6. Nested cell fixtures for `cake3` and `cake4`, which their tests of `Admin/Report::action`
+   need.
+7. The data keys, in a `CellDataKeyCompletionContributor`:
+   - It runs in a string literal that is a key, or a value with no key yet, of an array
+     literal that is the second argument of a `cell()` call `CellMethodPattern` accepts.
+   - It finds the method from the first argument, with `parseCellName`, `cellClassFqn` and
+     `actionOrDefault`, and offers the name of each of its parameters without the `$`, with
+     the parameter's type as type text.
+   - It leaves out a variadic parameter, the parameters the array already has keys for, and
+     the leading parameters that positional values before the caret fill.
+   - It offers nothing when the first argument is not a plain string, or the method is not
+     found.
+   - It writes ` => ` after the key when none follows, as `RouteTargetKeyCompletionContributor`
+     does.
+   - It offers the keys on every version. They are named arguments on CakePHP 5 only, and on
+     3 and 4 the values go by position, where the keys are right as long as they are in the
+     order of the parameters. The parameters are offered in that order, and the plugin has
+     no setting that tells 4 from 5.
+8. Tests for the data keys, cake5 first, with a fixture action that has more than one
+   parameter:
+   - An action's parameters are offered as keys, and a completed key gets ` => `.
+   - A parameter that already has a key is not offered again.
+   - A positional value before the caret removes the first parameter.
+   - A bare name offers the parameters of `display`.
+   - Plugin and nested cells.
+   - A variadic parameter, a missing action and a non-literal name offer nothing.
 
 ## Implementation Progress
 
@@ -79,3 +131,16 @@ To write first, on CakePHP 3, 4 and 5:
 
 Plan only. Found that completion already offers names, and actions after `::`, so this
 feature changes the first list rather than adding a contributor.
+
+### Session #2
+
+Still plan only. Checked the plan against `main`:
+
+- `CellCompletionTest` exists for `cake5` only, and `cake3` and `cake4` lack the nested cell
+  fixture.
+- The `::` branch already offers inherited actions.
+- CakePHP runs a framework method named as an action, so leaving those out is the plugin's
+  choice and not the framework's rule.
+
+Added completion of the data argument's keys, which the first plan left out of scope. The
+assumption tests it relies on were pinned for `create-missing-cell`.
