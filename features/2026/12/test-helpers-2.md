@@ -69,8 +69,9 @@ The version base classes gain `sourceDirectory` (`cake5/src5`, `cake2/app`), `ap
 - `fixtureWith(path, members): PsiFile` writes the fixture at `path` with `members` added to the
   end of its class.
 - `methodName(file, name)` returns the name identifier of a method, for line marker tests.
-- `toggledTemplates(file, templatesRoot)` performs the toggle action and returns the templates it
-  opened.
+- `ViewNavigation.toggledTemplates(file, templatesRoot)` performs the toggle action and returns the
+  templates it opened. It goes in `ViewNavigation`, next to the toggle from a view, rather than in
+  `BaseTestCase`, which would otherwise import a plugin action that only these tests use.
 - `textOf(path)` returns the trimmed text of the project file at `path`, or null if there is none.
   It reads the document, so it sees an edit that is not saved yet. Six of the nine private copies
   do this. The other three read the file's bytes, and convert only if their tests pass unchanged.

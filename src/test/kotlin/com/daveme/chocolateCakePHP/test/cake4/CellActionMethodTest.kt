@@ -2,14 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
-import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.actionSystem.impl.SimpleDataContext
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.testFramework.TestActionEvent
 import com.jetbrains.php.lang.psi.elements.Method
 
 class CellActionMethodTest : Cake4BaseTestCase() {
@@ -56,9 +50,6 @@ class CellActionMethodTest : Cake4BaseTestCase() {
     private fun lampTemplate(name: String, code: String = "echo 1;") =
         template("$cellTemplatesDirectory/$name", code)
 
-    private fun methodName(file: PsiFile, name: String): PsiElement =
-        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
-
     private fun markers(element: PsiElement) =
         calculateLineMarkers(element, ControllerMethodLineMarker::class)
 
@@ -66,21 +57,6 @@ class CellActionMethodTest : Cake4BaseTestCase() {
         gotoRelatedItems(markers(element).single())
             .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter(templatesRoot) }
             .toSet()
-
-    // Performs the toggle action at the caret of [file], and returns the templates it opened
-    private fun toggledTemplates(file: PsiFile): List<String> {
-        configure(file)
-        val action = ToggleBetweenControllerAndViewAction()
-        val context = SimpleDataContext.builder()
-            .add(CommonDataKeys.PROJECT, project)
-            .add(CommonDataKeys.EDITOR, myFixture.editor)
-            .add(CommonDataKeys.VIRTUAL_FILE, file.virtualFile)
-            .build()
-        action.actionPerformed(TestActionEvent.createTestEvent(action, context))
-        return FileEditorManager.getInstance(project).openFiles
-            .filter { it.path.contains(templatesRoot) }
-            .map { it.path.substringAfter(templatesRoot) }
-    }
 
     private fun cellActionsRelatedTo(file: PsiFile): List<String> =
         navigation.relatedElements(file).filterIsInstance<Method>().map { it.name }
@@ -119,13 +95,13 @@ class CellActionMethodTest : Cake4BaseTestCase() {
 
     fun `test the toggle action goes from a cell method named like a Controller method`() {
         val template = lampTemplate("redirect")
-        val opened = toggledTemplates(lampCell(caretIn = "redirect"))
+        val opened = navigation.toggledTemplates(lampCell(caretIn = "redirect"), templatesRoot)
         assertEquals(listOf(template.virtualFile.path.substringAfter(templatesRoot)), opened)
     }
 
     fun `test the toggle action does nothing in a cell's initialize`() {
         lampTemplate("initialize")
-        assertEmpty(toggledTemplates(lampCell(caretIn = "initialize")))
+        assertEmpty(navigation.toggledTemplates(lampCell(caretIn = "initialize"), templatesRoot))
     }
 
     fun `test a cell method named like a Controller method is completed`() {

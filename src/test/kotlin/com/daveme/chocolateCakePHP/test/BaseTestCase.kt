@@ -21,6 +21,7 @@ import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jetbrains.php.lang.psi.elements.FieldReference
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import kotlin.collections.any
 import kotlin.reflect.KClass
@@ -290,6 +291,12 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         assertEquals(1, markers.size)
         return gotoRelatedItems(markers.first())
     }
+
+    /**
+     * The name identifier of the method [name] in [file].
+     */
+    protected fun methodName(file: PsiFile, name: String): PsiElement =
+        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
 
     /**
      * Loads the default settings, changed by [block].

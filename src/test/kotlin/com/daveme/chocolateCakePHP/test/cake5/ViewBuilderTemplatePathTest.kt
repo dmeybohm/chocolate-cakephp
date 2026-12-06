@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
@@ -23,9 +22,6 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
             .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/templates/") }
             .toSet()
     }
-
-    private fun methodName(file: PsiFile, name: String): PsiElement =
-        PsiTreeUtil.findChildrenOfType(file, Method::class.java).single { it.name == name }.nameIdentifier!!
 
     // The leaf of the `$this` that the call to [name] in [file] starts with, or of the one whose
     // argument is [literal]
