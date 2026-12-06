@@ -85,7 +85,7 @@ class PhpFilesModificationTracker(
 
         if (isPhp(file)) return true
 
-        if (e is VFilePropertyChangeEvent && e.isRename) {
+        if (e is VFilePropertyChangeEvent && e.propertyName == VirtualFile.PROP_NAME) {
             // On rename we don’t have new VirtualFile yet; fall back to name
             val newName = e.newValue as? String ?: return false
             return newName.endsWith(".php")
