@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -104,6 +105,119 @@ class ConfiguredHelperTest : Cake5BaseTestCase() {
         val targets = gotoDeclarationHandlerTargets(ViewHelperGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), targets!!.map { (it as PhpClass).fqn })
+    }
+
+    private fun declarationTargets(): List<String> =
+        gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler()).orEmpty()
+            .map { (it as PhpClass).fqn }
+
+    fun `test goto declaration on a helpers property string in a helper`() {
+        configure(helper("Declaring", "protected array \$helpers = ['MovieForm<caret>atter', 'ArtistFormatter'];"))
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on a plugin prefixed helpers property string in a helper`() {
+        configure(helper("Declaring", "protected array \$helpers = ['TestPlugin.Sha<caret>red'];"))
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on the alias and className strings of a helpers property in a helper`() {
+        configure(helper("Declaring", "protected array \$helpers = ['Al<caret>ias' => ['className' => 'ArtistFormatter']];"))
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+
+        configure(helper("Declaring", "protected array \$helpers = ['Alias' => ['className' => 'ArtistForm<caret>atter']];"))
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on an alias named after another helper goes to its className only`() {
+        configure(helper("Declaring", "protected array \$helpers = ['MovieForm<caret>atter' => ['className' => 'ArtistFormatter']];"))
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+    }
+
+    fun `test an alias named after another helper resolves to its className only in a helper`() {
+        configure(helper("Declaring", """
+            protected array ${'$'}helpers = ['MovieFormatter' => ['className' => 'ArtistFormatter']];
+
+            public function probe() {
+                ${'$'}this->MovieForm<caret>atter;
+            }
+        """))
+        assertEquals(setOf("\\App\\View\\Helper\\ArtistFormatterHelper"), fieldTypeAtCaret())
+        val targets = gotoDeclarationHandlerTargets(ViewHelperGotoDeclarationHandler())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), targets!!.map { (it as PhpClass).fqn })
+    }
+
+    fun `test goto declaration on an alias with a plugin prefixed className`() {
+        configure(helper("Declaring", "protected array \$helpers = ['Al<caret>ias' => ['className' => 'TestPlugin.Shared']];"))
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), declarationTargets())
+
+        configure(helper("Declaring", "protected array \$helpers = ['Alias' => ['className' => 'TestPlugin.Sha<caret>red']];"))
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on an alias with a class constant className`() {
+        configure(helper("Declaring", "protected array \$helpers = ['Al<caret>ias' => ['className' => ArtistFormatterHelper::class]];"))
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on the alias and className strings of a loadHelper call`() {
+        configure(sourceClass(
+            "View/LoadingView",
+            "public function initialize(): void { \$this->loadHelper('Fm<caret>t', ['className' => 'MovieFormatter']); }",
+            parent = "\\Cake\\View\\View"
+        ))
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+
+        configure(sourceClass(
+            "View/LoadingView",
+            "public function initialize(): void { \$this->loadHelper('Fmt', ['className' => 'MovieForm<caret>atter']); }",
+            parent = "\\Cake\\View\\View"
+        ))
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+    }
+
+    private fun configureViewBuilderCall(call: String) {
+        configure(controller(body = "\$this->viewBuilder()->$call;", parent = "\\Cake\\Controller\\Controller"))
+    }
+
+    fun `test goto declaration on the alias and className strings of a view builder addHelper call`() {
+        configureViewBuilderCall("addHelper('Fm<caret>t', ['className' => 'MovieFormatter'])")
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+
+        configureViewBuilderCall("addHelper('Fmt', ['className' => 'MovieForm<caret>atter'])")
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on a view builder addHelper call later in a chain`() {
+        configureViewBuilderCall("setLayout('wide')->addHelper('TestPlugin.Sha<caret>red')")
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration on the strings of a view builder helpers array`() {
+        configureViewBuilderCall("addHelpers(['MovieForm<caret>atter', 'Fmt' => ['className' => 'ArtistFormatter']])")
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
+
+        configureViewBuilderCall("addHelpers(['MovieFormatter', 'Fm<caret>t' => ['className' => 'ArtistFormatter']])")
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+
+        configureViewBuilderCall("setHelpers(['Fmt' => ['className' => 'ArtistForm<caret>atter']])")
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
+    }
+
+    fun `test goto declaration ignores the strings of other view builder calls`() {
+        configureViewBuilderCall("setLayout('MovieForm<caret>atter')")
+        assertEquals(emptyList<String>(), declarationTargets())
+
+        configureViewBuilderCall("setOptions(['MovieForm<caret>atter'])")
+        assertEquals(emptyList<String>(), declarationTargets())
+    }
+
+    fun `test goto declaration ignores an addHelper call that is not on the view builder`() {
+        configure(controller(
+            body = "\$this->getRequest()->addHelper('MovieForm<caret>atter');",
+            parent = "\\Cake\\Controller\\Controller"
+        ))
+        assertEquals(emptyList<String>(), declarationTargets())
     }
 
     fun `test union receiver resolves each helper against its own helpers array`() {
