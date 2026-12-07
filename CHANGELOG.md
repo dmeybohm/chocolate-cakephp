@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- Navigate from the helper names in `viewBuilder()->addHelper()`, `addHelpers()` and `setHelpers()` calls to the helper classes
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
