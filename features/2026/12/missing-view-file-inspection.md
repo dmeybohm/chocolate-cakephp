@@ -197,10 +197,11 @@ the project, as the cell inspections do for `cake3Enabled`.
   these, the inspection follows it.
 - **Which names.** A call can name several files (a ternary, for instance). Each name is
   judged on its own, and the problem is registered on the literal that spells it.
-- **Names reached through a variable are not reported.** `precedingAssignments` gives every
-  assignment textually before the use, so `$name = 'a'; $name = 'b'; element($name)` names
-  `a`, which is never rendered. That suits a marker and not a warning. Only literals in the
-  argument itself (through ternaries, `match` arms and parentheses) are reported.
+- **Names reached through a variable are reported only when the variable's value is known**
+  (changed in session #5). `precedingAssignments` gives every assignment textually before the
+  use, so `$name = 'a'; $name = 'b'; element($name)` names `a`, which is never rendered. That
+  suits a marker and not a warning, so the inspection uses a stricter rule,
+  `knownAssignments`, described in session #5.
 - **`ignoreMissing`.** An `element()` call whose options array sets `ignoreMissing` to
   anything but a literal `false` is not reported.
 - **`plugin`.** An `element()` call whose options array has a `plugin` key is not reported.
@@ -409,3 +410,38 @@ The message names the default create path under its templates directory, as in "
 'element/sidebar.php' not found". The fix is "Create view file '...'" with the same path. A
 controller's templates are looked for only in a templates directory that exists, so the
 tests create one before writing a controller.
+
+### Session #5
+
+A review of PR #363 found two false warnings, and a third of the same kind turned up while
+fixing them. Each now has a test on every version:
+
+- **A template path that is only partly a constant.** `setTemplatePath($wide ? 'Shared' : $path)`
+  was read as `Shared` alone. A method's `setTemplatePath()` now counts as read only when
+  every value of its argument is known.
+- **An `element()` option key that is not a literal.** In `[$key => true]`, `$key` can be
+  `ignoreMissing`. A key that is not a plain string or a number, or a `...` spread, makes the
+  options unread.
+- **An interpolated name.** `element("cards/$type")` is a string literal to the PSI, and was
+  looked up by its text. An interpolated literal is not reported. The marker and the index
+  still read such a name as written, which is left as it is here.
+
+Names reached through local variables are now reported (`view/KnownTemplateValues.kt`).
+`knownAssignments` gives the assignments whose value can reach a use of a variable, or null
+when its value is not known:
+
+- Not known: `$this`, a parameter, a variable written other than by a plain assignment in its
+  scope (`.=`, a reference, `foreach`, `list()` or `[...] =`, `global`, `static`, `unset()`, or
+  being passed to a call before the use, which may take it by reference), or one assigned
+  again later in a loop around the use.
+- An assignment is dropped when a later one replaces it on the way to the use: the later one
+  is a statement of a block that holds the use. So both arms of an if/else are reported, and
+  so is an earlier value an `if` may or may not replace. A stale value overwritten in
+  sequence is not.
+- Each value must itself be known: plain literals, through ternaries (not `?:`), `match`
+  arms, parentheses and other such variables.
+
+The warning sits on the literal in the assignment, and is reported once when the variable
+feeds several calls. The quick fix finds the call from that literal by following the
+variable's later uses. The same rule decides whether a `setTemplatePath($path)` is read, so
+`$path = 'Shared'` before it is read, which reverses the first fix above for that case.
