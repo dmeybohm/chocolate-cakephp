@@ -111,6 +111,13 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
         assertEquals(setOf("src/Template/Movie/other_view.ctp"), targets(marker(file, "render")))
     }
 
+    fun `test render in a data view template targets the template beside it`() {
+        template("Movie/json/other_view")
+        template("Movie/other_view")
+        val file = template("Movie/json/index", "echo \$this->render('otherView');")
+        assertEquals(setOf("src/Template/Movie/json/other_view.ctp"), targets(marker(file, "render")))
+    }
+
     fun `test an unslashed render in an element gets no marker`() {
         val file = template("Element/box", "echo \$this->render('other');")
         assertEmpty(markers(file, "render"))

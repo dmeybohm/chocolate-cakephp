@@ -85,6 +85,13 @@ class ViewFileLineMarkerTest : Cake2BaseTestCase() {
         assertEquals(setOf("app/View/Movie/other_view.ctp"), targets(marker(file, "render")))
     }
 
+    fun `test render in a data view template targets the template beside it`() {
+        template("Movie/json/other_view")
+        template("Movie/other_view")
+        val file = template("Movie/json/index", "echo \$this->render('other_view');")
+        assertEquals(setOf("app/View/Movie/json/other_view.ctp"), targets(marker(file, "render")))
+    }
+
     fun `test an unslashed render in an element gets no marker`() {
         val file = template("Elements/box", "echo \$this->render('other');")
         assertEmpty(markers(file, "render"))

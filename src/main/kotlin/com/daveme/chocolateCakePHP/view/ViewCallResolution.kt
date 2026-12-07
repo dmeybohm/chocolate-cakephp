@@ -84,7 +84,7 @@ fun viewCallResolution(
         // A relative name resolves in the rendering controller's directory, which an element or
         // layout does not say:
         calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey) -> return null
-        else -> calling.directory + inflectedTemplateName(path)
+        else -> directoryOf(calling, callingFile, settings) + inflectedTemplateName(path)
     }
     if (relativePath.isEmpty()) {
         return null
@@ -173,6 +173,16 @@ fun cellCallResolution(
         paths.candidates(pluginRoots) + paths.candidates(roots.app)
     val createRoots = pluginRoots.take(1) + roots.app.take(1)
     return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * The directory of [calling] that a relative name is looked for in: the directory of its template
+ * key, in the data view subdirectory the file is in, which the key leaves out.
+ */
+private fun directoryOf(calling: ViewFile, callingFile: VirtualFile, settings: Settings): String {
+    val dataViewDirectory = callingFile.parent?.name?.takeIf { it in settings.dataViewExtensions }
+        ?: return calling.directory
+    return if (calling.directory.endsWith("$dataViewDirectory/")) calling.directory else "${calling.directory}$dataViewDirectory/"
 }
 
 /**
