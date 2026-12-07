@@ -5,6 +5,7 @@ namespace App\Test\TestCase;
 
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\View\Exception\MissingTemplateException;
 
 /**
  * How a template or element resolves the view files it names with render(), which view file line
@@ -108,5 +109,12 @@ class ViewToViewResolutionTest extends TestCase
     {
         $this->get('/nesting/pathedrender');
         $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRenderOfMissingTemplateFromTemplateFails(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('nowhere');
+        $this->get('/nesting/rendermissing');
     }
 }

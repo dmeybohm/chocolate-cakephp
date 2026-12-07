@@ -95,4 +95,11 @@ class WidgetsController extends AppController {
 
 	public function unloadedprefixelement() {
 	}
+
+	public function ignoremissingelement() {
+	}
+
+	public function viewpropertymissing() {
+		$this->view = 'nowhere';
+	}
 }

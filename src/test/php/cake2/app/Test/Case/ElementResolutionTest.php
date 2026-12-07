@@ -92,4 +92,19 @@ class ElementResolutionTest extends ControllerTestCase {
 	public function testPrefixOfUnloadedPluginIsPartOfElementName() {
 		$this->assertSame('app:element/Unloaded.box', $this->renderedBy('/widgets/unloadedprefixelement'));
 	}
+
+	public function testMissingElementWithIgnoreMissingRendersNothing() {
+		$this->assertSame('before::after', $this->renderedBy('/widgets/ignoremissingelement'));
+	}
+
+	public function testMissingElementIsSilentWithDebugOff() {
+		$debug = Configure::read('debug');
+		Configure::write('debug', 0);
+		try {
+			$rendered = $this->renderedBy('/widgets/pluginelement');
+		} finally {
+			Configure::write('debug', $debug);
+		}
+		$this->assertSame('', $rendered);
+	}
 }

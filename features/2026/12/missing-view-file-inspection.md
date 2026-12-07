@@ -61,21 +61,27 @@ Already in the catalogue (`src/test/php/README.md`):
 - Where each name is looked for: the `ViewToViewResolutionTest` assumptions the line markers
   were built on, and the fallbacks from a plugin to the app.
 
-To add before the plan settles:
+Added for this feature, and passing:
 
-- `element('name', [], ['ignoreMissing' => true])` renders nothing and does not throw, read
-  from the CakePHP sources and not yet tested. If it holds, such a call is not reported.
-- A `render()` in a view file naming a missing template throws `MissingTemplateException`
-  (`MissingViewException` on CakePHP 2), and the same for a controller's `render()` and
-  `setTemplate()`.
-- Whether a missing element on CakePHP 2 with debug off is silent. If it is, the CakePHP 2
-  report for elements may deserve a lower level than the others.
+- `testMissingElementWithIgnoreMissingRendersNothing` (`ElementResolutionTest`, every version):
+  `element('nowhere', [], ['ignoreMissing' => true])` renders nothing and does not fail. Such
+  a call is not reported.
+- `testRenderOfMissingTemplateFromTemplateFails` (`ViewToViewResolutionTest`, every version):
+  a `render()` in a template naming a missing template throws `MissingTemplateException`,
+  `MissingViewException` on CakePHP 2.
+- `testBuilderSetTemplateOfMissingTemplateFails` (`TemplateResolutionTest`, CakePHP 3 to 6)
+  and `testViewPropertyOfMissingTemplateFails` (CakePHP 2): the same for a controller's
+  `setTemplate()` and `$this->view`. A controller's `render()` was already covered by
+  `testAppControllerDoesNotReachPluginTemplateUnprefixed`.
+- `testMissingElementIsSilentWithDebugOff` (`ElementResolutionTest`, CakePHP 2): with `debug`
+  off a missing element renders nothing and gives no notice. So on CakePHP 2 a missing
+  element never stops the page, and in production nothing says it is missing.
 
 ## Plan
 
 ### 1. Assumption tests
 
-The three above, for each version.
+The ones listed above. Done in session #1.
 
 ### 2. Share the lookup between the marker and the inspection
 
@@ -97,6 +103,8 @@ with "View file '...' not found".
 - **Which names.** A call can name several files (a ternary, for instance). Each name is
   judged on its own, and the problem is registered on the literal that spells it when there
   is one, on the argument otherwise.
+- **`ignoreMissing`.** An `element()` call whose options array sets `ignoreMissing` to
+  anything but a literal `false` is not reported.
 - **Dumb mode and settings.** Nothing is reported while indexing, or when the plugin is
   disabled for the project.
 
@@ -133,8 +141,26 @@ An entry in `CHANGELOG.md`, and `inspectionDescriptions/CakePHPMissingViewFile.h
 
 - **Level.** Weak warning or warning? The missing cell inspections are warnings, and a
   missing element is as fatal as a missing cell on CakePHP 3 and later.
+- **A missing element on CakePHP 2.** It never fails the page, and is silent with `debug`
+  off. It is still a mistake more often than not, so the plan reports it like the others. A
+  lower level for it alone is the alternative.
 - **The quick fix with several places.** A popup from a quick fix works on the fly but not
   in batch mode. One fix per place is the alternative, and reads well in the Alt-Enter menu
   when there are two or three.
 
 ## Implementation Progress
+
+### Session #1
+
+Step 1. Five assumption tests, with a row each in the catalogue. All pass, and each held as
+the plan read it from the sources:
+
+- `ignoreMissing` suppresses the failure of a missing element on every version, and the
+  notice on CakePHP 2.
+- A missing template fails from a `render()` in a template, from the builder's
+  `setTemplate()` and from CakePHP 2's `$this->view`.
+- On CakePHP 2 with `debug` off, a missing element is silent.
+
+On CakePHP 2 the exception from a `render()` in a template leaves that template's output
+buffer open, which PHPUnit marks as risky, so that test closes the buffers it finds left
+open.

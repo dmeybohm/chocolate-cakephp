@@ -142,4 +142,10 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/vendorprefixedelement');
         $this->assertResponseEquals('vendored:element/vendored_only');
     }
+
+    public function testMissingElementWithIgnoreMissingRendersNothing()
+    {
+        $this->get('/widgets/ignoremissingelement');
+        $this->assertResponseEquals('before::after');
+    }
 }

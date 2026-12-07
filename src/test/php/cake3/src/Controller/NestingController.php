@@ -66,4 +66,8 @@ class NestingController extends AppController
         @$this->viewBuilder()->templatePath('Shared');
         $this->render('/Nesting/pathed_rendering');
     }
+
+    public function rendermissing()
+    {
+    }
 }

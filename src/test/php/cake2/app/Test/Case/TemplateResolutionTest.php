@@ -113,4 +113,9 @@ class TemplateResolutionTest extends ControllerTestCase {
 		}
 		$this->assertSame('lower:Widgets/only_in_lower', $rendered);
 	}
+
+	public function testViewPropertyOfMissingTemplateFails() {
+		$this->setExpectedException('MissingViewException', 'Widgets/nowhere.ctp');
+		$this->renderedBy('/widgets/viewpropertymissing');
+	}
 }

@@ -81,6 +81,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A camelCase name passed to `render()` is underscored: `render('viewAll')` renders `view_all` | `testCamelCaseRenderNameRendersUnderscoredTemplate` | Same |
 | A name with a slash is not underscored, and is relative to the controller's template directory: `render('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithSlashIsNotUnderscored` | Same |
 | The builder's `setTemplate('viewAll')` renders `view_all` | `testBuilderSetTemplateNameIsUnderscored` | 3, 4, 5, 6 |
+| The builder's `setTemplate()` naming a template no file exists for fails with `MissingTemplateException` | `testBuilderSetTemplateOfMissingTemplateFails` | 3, 4, 5, 6 |
 | The builder's `setTemplate()` name with a slash is relative to the controller's template directory, as for `render()`: `setTemplate('Sub/viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testBuilderSetTemplateNameWithSlashIsUnderControllerDirectory` | 3, 4, 5, 6 |
 | `setTemplate('viewAll')` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testBuilderSetTemplateAfterSetTemplatePathIsUnderscored` | 3, 4, 5, 6 |
 | `setTemplatePath('Gadgets')` alone in an action renders the underscored action name under it: `builderPathOnly` renders `Gadgets/builder_path_only` | `testBuilderSetTemplatePathAloneRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
@@ -92,6 +93,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | `setTemplate('viewAll')` after a `setTemplatePath('Gadgets')` in a branch that is not taken renders `Widgets/view_all`, under the controller's directory | `testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory` | 3, 4, 5, 6 |
 | A `render()` name with a slash after `setTemplatePath('Gadgets')` is under that path too: `render('Sub/viewAll')` renders `Gadgets/Sub/viewAll`, not `Widgets/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
+| `$this->view` naming a template no file exists for fails with `MissingViewException` | `testViewPropertyOfMissingTemplateFails` | 2 |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
 | A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |
@@ -155,6 +157,8 @@ Relied on by element navigation and element related usages.
 | The app's override directory wins for a `Plugin.name` element | `testAppOverrideWinsForPrefixedElement` | Same |
 | A theme's element shadows the app's element of the same name | `testThemeElementShadowsAppElement` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/Elements` |
 | An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
+| A missing element named with `ignoreMissing` renders nothing and does not fail: `element('nowhere', [], ['ignoreMissing' => true])` | `testMissingElementWithIgnoreMissingRendersNothing` | Same. 2: no notice either |
+| With `debug` off, a missing element renders nothing, with no notice | `testMissingElementIsSilentWithDebugOff` | 2 |
 
 ### `ViewToViewResolutionTest`
 
@@ -177,6 +181,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
 | A `Plugin.name` `render()` from a template, of a loaded plugin that has no templates directory, falls back to the app's template | `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` | Same |
 | When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5, 6: `setTemplatePath()`. 2: `$this->viewPath` |
+| A `render()` in a template naming a template no file exists for fails | `testRenderOfMissingTemplateFromTemplateFails` | 3, 4, 5, 6: `MissingTemplateException`. 2: `MissingViewException` |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`

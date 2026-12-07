@@ -47,4 +47,7 @@ class NestingController extends AppController {
 		$this->viewPath = 'Shared';
 		$this->render('/Nesting/pathed_rendering');
 	}
+
+	public function rendermissing() {
+	}
 }

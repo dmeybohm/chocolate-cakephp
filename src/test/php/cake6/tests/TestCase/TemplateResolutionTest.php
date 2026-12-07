@@ -262,4 +262,11 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/lowerprefix');
         $this->assertResponseEquals('lower:Widgets/only_in_lower');
     }
+
+    public function testBuilderSetTemplateOfMissingTemplateFails(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('nowhere');
+        $this->get('/widgets/buildermissing');
+    }
 }

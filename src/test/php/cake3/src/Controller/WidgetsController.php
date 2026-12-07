@@ -228,4 +228,13 @@ class WidgetsController extends AppController
     public function vendorprefixedelement()
     {
     }
+
+    public function ignoremissingelement()
+    {
+    }
+
+    public function buildermissing()
+    {
+        $this->viewBuilder()->setTemplate('nowhere');
+    }
 }
