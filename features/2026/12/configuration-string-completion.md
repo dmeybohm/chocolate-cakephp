@@ -18,7 +18,8 @@ Typing a name in a configuring string gets no suggestions.
 |---|---|---|
 | Component | `$this->loadComponent('|')` | 3 to 6 |
 | Component | `$components = ['|']` in a controller or a component | 2 to 6 |
-| Helper | `$this->loadHelper('|')` and `$this->addHelper('|')` in a view class | 3 to 6 |
+| Helper | `$this->loadHelper('|')` in a view class | 3 to 6 |
+| Helper | `$this->addHelper('|')` in a view class | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelper('|')` | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelpers(['|'])`, `setHelpers(['|'])`, `helpers(['|'])` | 3 to 6 |
 | Helper | `$helpers = ['|']` in a helper | 2 to 6 |
@@ -94,6 +95,10 @@ included here.
   suggestions out of a property that is already dead code, and go to declaration works on
   those strings on every version. Reporting an ignored `$helpers` property is a job for an
   inspection, as a separate feature.
+- **`loadModel()` and a view's `addHelper()` need the method on the class.** CakePHP 5 removed
+  `loadModel()`, and the view's `addHelper()` came in CakePHP 4. Rather than read the version
+  setting, completion checks that the class the call is written in has the method, which
+  follows the framework source the project has.
 - **A view class's `$helpers` is not completed**, on any version. The controller's helpers
   replace it, and resolution already ignores it.
 
@@ -221,3 +226,9 @@ Every assumption the first plan made held. The tests added three things it did n
 - `ConfiguredMemberService.cakeTwoPluginOfClass` names a CakePHP 2 controller's plugin with
   `cakeTwoUnitOf()` too. `ConfiguredMemberResolutionTest` wrote its plugin outside the
   configured app directory, which the path walk accepted, so it now writes it under the app.
+
+### Session #3
+
+- Review on the PR: completion offered tables in `loadModel()` on CakePHP 5 and 6, and helpers in
+  a view's `addHelper()` on CakePHP 3, where the pinned framework has neither method. Both are now
+  offered only when the class has the method. The position table had both rows wrong.

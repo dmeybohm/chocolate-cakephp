@@ -123,9 +123,9 @@ class ConfiguredNameCompletionTest : Cake3BaseTestCase() {
         assertDoesntContain(result, "Html")
     }
 
-    fun `test addHelper in a view class offers helpers`() {
+    fun `test addHelper in a view class offers nothing, as the view has no such method`() {
         configure(view("Probe", initialize("\$this->addHelper('<caret>');")))
-        assertContainsElements(completions(), "MovieFormatter", "TestPlugin.Shared")
+        assertNoCompletions()
     }
 
     fun `test the view builder's helpers arrays offer helpers`() {

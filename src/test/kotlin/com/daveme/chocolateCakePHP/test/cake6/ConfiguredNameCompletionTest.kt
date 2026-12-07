@@ -219,4 +219,8 @@ class ConfiguredNameCompletionTest : Cake6BaseTestCase() {
     fun `test the strings of other calls offer nothing`() {
         assertNoCompletionsInController("\$this->log('<caret>');")
     }
+
+    fun `test loadModel offers nothing, as the controller has no such method`() {
+        assertNoCompletionsInController("\$this->loadModel('<caret>');")
+    }
 }

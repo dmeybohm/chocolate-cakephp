@@ -69,6 +69,13 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
             if (!accepts(position, configuringClass)) {
                 return
             }
+            // Not every version's class has these methods:
+            if (position.source == ConfiguredNameSource.METHOD_CALL &&
+                position.methodName in methodsNotInEveryVersion &&
+                phpClass?.findMethodByName(position.methodName) == null
+            ) {
+                return
+            }
             val isCakeTwo = configuringClass?.isCakeTwo == true &&
                 position.source != ConfiguredNameSource.VIEW_BUILDER
             val excludedAliases = when {
@@ -124,6 +131,9 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
         }
     }
 }
+
+// loadModel() is gone from CakePHP 5, and the view's addHelper() came in CakePHP 4:
+private val methodsNotInEveryVersion = setOf("loadmodel", "addhelper")
 
 /**
  * The kind of class a configuring call or property is written in.
