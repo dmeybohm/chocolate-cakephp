@@ -240,8 +240,8 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
         configure(file)
         val missing = MissingViewFile.of(literal(file, "missing"))!!
         assertEquals(
-            listOf("cake5/templates/Shared/missing.php", "cake5/templates/Movie/missing.php"),
-            missing.createActions().map { it.destinationPath.substringAfter("/src/").removePrefix("src/") }
+            listOf("templates/Shared/missing.php", "templates/Movie/missing.php"),
+            missing.createActions().map { it.destinationPath.substringAfter("cake5/") }
         )
     }
 
