@@ -358,3 +358,51 @@ The fixtures gained an `Admin/Reports` fallback route and a `WidgetsController` 
 the nested prefix. The framework's `plugin_class_error` element is rendered with no
 variables, which prints nothing, since the fixture apps do not load the `h()` function it
 calls when given a plugin.
+
+### Session #4
+
+Steps 2 to 9, the plugin code. `main` merged with no conflicts. The inspection,
+`MissingViewFileInspection`, reports at weak warning level with `CreateViewFileQuickFix`, and
+`MissingViewFile` holds the rules. Tests are `MissingViewFileInspectionTest` on every
+version, plus new marker tests in each `ViewFileLineMarkerTest`. The cake5 suite passes, and
+so do the marker, goto and template tests of the other versions. The full suite was not run
+locally, since the draft PR #363 is open.
+
+How the code came out, where the plan left it open:
+
+- **The framework's templates** are found two ways: at `vendor/cakephp/cakephp` under the
+  settings' root, and through the file of the framework's `View` class, wherever Composer
+  put it. A CakePHP 2 app with the framework bundled beside it in `lib/` is covered as well.
+  The tests attach only the framework's `src/` for CakePHP 4 to 6, so those versions' tests
+  write the element under the conventional path. CakePHP 2 and 3 use the real library.
+- **Routing prefixes** come from the controllers rendering the calling file. When no
+  controller is known to render it, they come from the directories the file's own directory
+  is nested in. A template in `Admin/Widgets` gives `Admin`. The prefixed candidates go
+  ahead of the plain ones, and the create paths are unchanged.
+- **The shared lookup.** `templateNameLiterals` gives each name with its literal and whether
+  it came through a variable, and `templateNamesFromExpression` is built on it.
+  `viewCallNames` gives a view call's names with their resolutions, and the view file marker
+  uses it. `controllerTemplateNames` looks each name of a controller or cell call up on its
+  own. The controller marker still looks up a call's names together, and shares only
+  `allTemplatePathsOfSourceFile` with it, so its behaviour is unchanged.
+
+Where it departs from the plan:
+
+- **A `render()` in a data view template** needed a change after all. The template key
+  leaves the data view subdirectory out (`Movie/json/index` has the key `Movie/index`), so
+  `viewCallResolution` was looking beside `Movie/index`. It now looks in the directory the
+  file is in. This fixes the marker too, and a marker test on each version pins it.
+- **A name with a plugin prefix in a controller** is not reported. The controller lookup
+  does not resolve such a name in its plugin, so it would be a false warning.
+- **View builder settings.** `setPlugin()`, `setTheme()` and `setClassName()`, and CakePHP 3's
+  `templatePath()`, `plugin()`, `theme()` and `className()`, rule a controller out wherever
+  they are in the class, in the method that renders too. Only `setTemplatePath()` is read
+  from that method. On CakePHP 2, a declared `$viewPath` or `$plugin` field rules it out too,
+  as an assignment to one does.
+- **An `element()` call whose options are not an array literal**, such as a variable, is not
+  reported, since `ignoreMissing` or `plugin` may be set in it.
+
+The message names the default create path under its templates directory, as in "View file
+'element/sidebar.php' not found". The fix is "Create view file '...'" with the same path. A
+controller's templates are looked for only in a templates directory that exists, so the
+tests create one before writing a controller.
