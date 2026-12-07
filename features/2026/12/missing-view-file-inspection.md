@@ -393,7 +393,10 @@ Where it departs from the plan:
   `viewCallResolution` was looking beside `Movie/index`. It now looks in the directory the
   file is in. This fixes the marker too, and a marker test on each version pins it.
 - **A name with a plugin prefix in a controller** is not reported. The controller lookup
-  does not resolve such a name in its plugin, so it would be a false warning.
+  does not resolve such a name in its plugin, so it would be a false warning. Resolving it,
+  in the inspection, the controller marker and goto declaration, is the follow-up branch
+  `plugin-prefixed-controller-templates`
+  (`features/2026/12/plugin-prefixed-controller-templates.md`).
 - **View builder settings.** `setPlugin()`, `setTheme()` and `setClassName()`, and CakePHP 3's
   `templatePath()`, `plugin()`, `theme()` and `className()`, rule a controller out wherever
   they are in the class, in the method that renders too. Only `setTemplatePath()` is read
