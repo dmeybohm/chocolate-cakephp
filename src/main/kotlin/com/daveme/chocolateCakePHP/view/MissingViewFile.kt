@@ -4,13 +4,11 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
-import com.intellij.psi.impl.source.tree.LeafElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
@@ -19,10 +17,12 @@ import com.jetbrains.php.lang.psi.elements.ArrayHashElement
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.ConstantReference
 import com.jetbrains.php.lang.psi.elements.FieldReference
+import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
+import com.jetbrains.php.lang.psi.elements.PhpMatchArm
 import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -60,13 +60,15 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
                 return emptyList()
             }
             val file = call.containingFile?.originalFile?.virtualFile ?: return emptyList()
+            val known = knownVariableLiterals(templateArgumentOf(call))
+            val isReported = { literal: TemplateNameLiteral -> isReported(literal, known, settings) }
             val names = if (viewFileOf(project, settings, file) != null) {
                 val method = viewMethodOf(call) ?: return emptyList()
                 if (method == "element" && elementOptionsAreUnread(call as MethodReference)) {
                     return emptyList()
                 }
                 viewCallNames(project, settings, file, method, call as MethodReference)
-                    .filter { isReported(it.literal, settings) }
+                    .filter { isReported(it.literal) }
                     .filter { it.resolution.files(project).isEmpty() }
                     .map { it.literal to it.resolution.createPaths }
             } else {
@@ -74,7 +76,7 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
                     return emptyList()
                 }
                 controllerTemplateNames(project, settings, call)
-                    .filter { isReported(it.literal, settings) && it.files.isEmpty() }
+                    .filter { isReported(it.literal) && it.files.isEmpty() }
                     .map { it.literal to it.createPaths }
             }
             return names.filter { (_, createPaths) -> createPaths.isNotEmpty() }
@@ -82,17 +84,70 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
         }
 
         /**
-         * The missing view file [literal] names, when it spells a name of such a call.
+         * The missing view file [literal] names, when it spells a name of such a call, in the
+         * call itself or in an assignment to a variable the call uses.
          */
-        fun of(literal: StringLiteralExpression): MissingViewFile? {
-            val argument = templateArgumentFromLiteral(literal) ?: return null
-            val call = when (val parent = argument.parent) {
-                is ParameterList ->
+        fun of(literal: StringLiteralExpression): MissingViewFile? =
+            callsOf(literal).firstNotNullOfOrNull { call -> allOf(call).find { it.literal == literal } }
+
+        // The calls whose template argument the value of [element] can be:
+        private fun callsOf(element: PsiElement, depth: Int = 0): List<PsiElement> {
+            if (depth > MAX_ASSIGNMENT_CHAIN) {
+                return emptyList()
+            }
+            val argument = argumentAround(element) ?: return emptyList()
+            return when (val parent = argument.parent) {
+                is ParameterList -> listOfNotNull(
                     (parent.parent as? MethodReference)?.takeIf { parent.parameters.firstOrNull() == argument }
-                is AssignmentExpression -> parent.takeIf { it.value == argument }
-                else -> null
-            } ?: return null
-            return allOf(call).find { it.literal == literal }
+                )
+                is AssignmentExpression -> when {
+                    parent.value != argument -> emptyList()
+                    parent.variable is Variable -> usesAfter(parent.variable as Variable).flatMap { callsOf(it, depth + 1) }
+                    else -> listOf(parent)
+                }
+                else -> emptyList()
+            }
+        }
+
+        // The outermost expression [element] is a value of, through ternary branches, match arm
+        // bodies and parentheses:
+        private fun argumentAround(element: PsiElement): PsiElement? {
+            var current = element
+            while (true) {
+                val parent = current.parent ?: return null
+                current = when (parent) {
+                    is TernaryExpression -> if (parent.condition == current) return null else parent
+                    is ParenthesizedExpression -> parent
+                    is PhpMatchArm -> if (parent.bodyExpression != current) return null else parent.parent ?: return null
+                    else -> return current
+                }
+            }
+        }
+
+        private fun usesAfter(variable: Variable): List<Variable> {
+            val function = PsiTreeUtil.getParentOfType(variable, Function::class.java)
+            val scope: PsiElement = function ?: variable.containingFile ?: return emptyList()
+            return PsiTreeUtil.findChildrenOfType(scope, Variable::class.java).filter {
+                it.name == variable.name && it.textRange.startOffset > variable.textRange.startOffset &&
+                    PsiTreeUtil.getParentOfType(it, Function::class.java) == function
+            }
+        }
+
+        private fun templateArgumentOf(call: PsiElement): PsiElement? = when (call) {
+            is MethodReference -> call.parameters.firstOrNull()
+            is AssignmentExpression -> call.value
+            else -> null
+        }
+
+        // The literals reached through the variables in [argument] whose values are known:
+        private fun knownVariableLiterals(argument: PsiElement?): Set<StringLiteralExpression> = when (argument) {
+            is Variable -> knownLiterals(argument).orEmpty().toSet()
+            is TernaryExpression ->
+                knownVariableLiterals(argument.trueVariant) + knownVariableLiterals(argument.falseVariant)
+            is PhpMatchExpression -> (argument.matchArms + listOfNotNull(argument.defaultMatchArm))
+                .flatMap { knownVariableLiterals(it.bodyExpression) }.toSet()
+            is ParenthesizedExpression -> knownVariableLiterals(argument.argument)
+            else -> emptySet()
         }
 
         private fun viewMethodOf(call: PsiElement): String? {
@@ -105,11 +160,15 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             }
         }
 
-        // A name reached through a variable may never be rendered, an interpolated one is not
-        // known, and a dotted prefix that names no configured plugin may name one the settings
-        // do not list:
-        private fun isReported(literal: TemplateNameLiteral, settings: Settings): Boolean {
-            if (literal.throughVariable || isInterpolated(literal.literal)) {
+        // A name reached through a variable whose value is not known may never be rendered, an
+        // interpolated one is not known, and a dotted prefix that names no configured plugin may
+        // name one the settings do not list:
+        private fun isReported(
+            literal: TemplateNameLiteral,
+            knownVariableLiterals: Set<StringLiteralExpression>,
+            settings: Settings,
+        ): Boolean {
+            if (literal.throughVariable && literal.literal !in knownVariableLiterals || isInterpolated(literal.literal)) {
                 return false
             }
             val name = literal.name
@@ -140,21 +199,6 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             }
         }
 
-        private fun isInterpolated(literal: StringLiteralExpression): Boolean =
-            literal.node.getChildren(null).any { it !is LeafElement }
-
-        // Whether [expression] is built of plain string literals alone, as a template path the
-        // lookup reads must be:
-        private fun isOnlyLiterals(expression: PsiElement?): Boolean = when (expression) {
-            is StringLiteralExpression -> !isInterpolated(expression)
-            is TernaryExpression -> !expression.isShort &&
-                isOnlyLiterals(expression.trueVariant) && isOnlyLiterals(expression.falseVariant)
-            is PhpMatchExpression -> (expression.matchArms + listOfNotNull(expression.defaultMatchArm))
-                .all { isOnlyLiterals(it.bodyExpression) }
-            is ParenthesizedExpression -> isOnlyLiterals(expression.argument)
-            else -> false
-        }
-
         // A class whose templates are somewhere the lookup cannot say: one that its subclasses
         // render for, or whose view builder or template path is set where the lookup does not read it.
         private fun rendersFromUnreadPaths(call: PsiElement): Boolean {
@@ -175,7 +219,7 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
 
         private fun hasUnreadTemplatePath(method: Method): Boolean =
             PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java).any {
-                it.name == "setTemplatePath" && isCalledOnViewBuilder(it) && !isOnlyLiterals(it.parameters.firstOrNull())
+                it.name == "setTemplatePath" && isCalledOnViewBuilder(it) && !isKnownValue(it.parameters.firstOrNull())
             }
 
         private fun setsViewOutsideOf(phpClass: PhpClass, method: Method?): Boolean {
@@ -196,6 +240,8 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
         }
 
         private const val MAX_SUPERCLASSES = 20
+
+        private const val MAX_ASSIGNMENT_CHAIN = 10
 
         // Read from the method that renders, and so only unread elsewhere:
         private val TEMPLATE_PATH_SETTERS = setOf("setTemplatePath")
