@@ -22,8 +22,7 @@ Typing a name in a configuring string gets no suggestions.
 | Helper | `$this->viewBuilder()->addHelper('|')` | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelpers(['|'])`, `setHelpers(['|'])`, `helpers(['|'])` | 3 to 6 |
 | Helper | `$helpers = ['|']` in a helper | 2 to 6 |
-| Helper | `$helpers = ['|']` in a controller | 2, 3 |
-| Helper | `$helpers = ['|']` in a cell | 3 |
+| Helper | `$helpers = ['|']` in a controller or a cell | 2 to 6. The framework ignores the property on 4 and later |
 | Model | `$uses = array('|')` and `$this->loadModel('|')` | 2 |
 | Table | `$this->loadModel('|')` | 3, 4 |
 | Association | `$this->belongsTo('|')`, `hasOne`, `hasMany`, `belongsToMany` in a table | 3 to 6 |
@@ -72,32 +71,30 @@ included here.
   Completion offers more, so it checks the class: association methods in a table or a
   CakePHP 2 model, `loadComponent()` in a controller or a component, `loadHelper()` and
   `addHelper()` in a view class, `loadModel()` in a controller.
-- **A property array is gated by its class and version too**, not by its name alone. The
+- **A property array is gated by its class too**, not by its name alone. The
   index matches a configuring property by name because it reads one file at a time. Completion
   has the class, so it requires the one the position table gives:
 
   | Property | Class it must be declared in |
   |---|---|
   | `$components` | A controller or a component |
-  | `$helpers` | A helper. A controller on CakePHP 2 and 3. A cell on CakePHP 3 |
+  | `$helpers` | A helper, a controller or a cell |
   | `$uses` | A CakePHP 2 controller |
   | `$belongsTo`, `$hasOne`, `$hasMany`, `$hasAndBelongsToMany` | A CakePHP 2 model |
 
   The CakePHP 2 base classes are global and the later ones are namespaced, so the class's
-  ancestors say whether it is a CakePHP 2 class. That settles every row but `$helpers` on a
-  namespaced controller or cell, where CakePHP 3 reads the property and CakePHP 4 and later
-  ignore it. There completion requires `settings.cakeMajorVersion <= 3`.
-
-  `cakeMajorVersion` is the project's CakePHP 3 and later major version, taken from
-  `composer.json` when it is detected and from the setting otherwise. It does not describe
-  CakePHP 2: detection discards a version below 3, and the setting defaults to 5. So it cannot
-  stand in for the ancestry check, and a CakePHP 2 controller's `$helpers` is completed
-  whatever it says.
-
-  Helper resolution decides the same question another way. `ViewHelperReceivers` takes it
-  from the layout of the view file's templates directory (`readsHelpersProperty`), which
-  completion in a controller does not have. `ConfiguredMemberService` only applies the
-  properties it is told to ignore.
+  ancestors say whether it is a CakePHP 2 class, which is all `$uses` and the association
+  properties need.
+- **No version check on `$helpers`.** CakePHP 4 and later ignore the property on a controller
+  or a cell, and completion is offered there anyway. Telling CakePHP 3 from 4 for a class
+  needs `settings.cakeMajorVersion`, which does not describe CakePHP 2, alongside the ancestry
+  check, and it can disagree with helper resolution, which takes the answer from the layout of
+  a view file's templates directory (`readsHelpersProperty`). The check would only keep
+  suggestions out of a property that is already dead code, and go to declaration works on
+  those strings on every version. Reporting an ignored `$helpers` property is a job for an
+  inspection, as a separate feature.
+- **A view class's `$helpers` is not completed**, on any version. The controller's helpers
+  replace it, and resolution already ignores it.
 
 ## Plan
 
@@ -123,8 +120,8 @@ included here.
    - names the array or the class already has are left out of a new entry, and not out of a
      `className` value
    - a property of a configuring name in an unrelated class offers nothing
-   - `$helpers` in a controller or a cell offers helpers on CakePHP 2 and 3, and nothing on
-     CakePHP 4 and later
+   - `$helpers` in a helper, a controller and a cell offers helpers, and in a view class
+     offers nothing
    - `$uses` and `loadModel()` offer nothing in a second argument
    - nothing is offered on an alias key, or in the strings of other calls
    - `insertedCompletion()` for a position with one candidate
@@ -182,10 +179,8 @@ Every assumption the first plan made held. The tests added three things it did n
 
 ## Known limits
 
-- Completion and helper resolution can disagree about a controller's or a cell's `$helpers`.
-  A project whose version is 3 and whose templates are in `templates/` gets completion in the
-  property while resolution ignores it. A project whose version is 4 or later with templates
-  in `src/Template` gets the reverse.
+- `$helpers` in a controller or a cell is completed on CakePHP 4 and later, where the
+  framework ignores the property.
 
 ## Implementation Progress
 
@@ -199,5 +194,6 @@ Every assumption the first plan made held. The tests added three things it did n
   filtered by what is already loaded, and the property arrays are gated by class and version.
   The `$helpers` rows now include a controller on CakePHP 3 and a cell on CakePHP 3, where the
   property has an effect.
-- Second review: `$helpers` on a namespaced controller or cell is gated by
-  `settings.cakeMajorVersion <= 3`, not by `ignoredProperties`, which needs a view file.
+- Second review: `ignoredProperties` needs a view file, so completion cannot use it. Rather
+  than add a version check for `$helpers` on a controller or a cell, the property is completed
+  on every version and gated by its class only.
