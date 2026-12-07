@@ -9,6 +9,12 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
     private fun gotoClassNames(targets: Array<*>?): Set<String> =
         targets.orEmpty().filterIsInstance<PhpClass>().map { it.name }.toSet()
 
+    private fun copyFormatterHelpers() {
+        myFixture.copyFileToProject("cake2/app/View/Helper/AppHelper.php")
+        myFixture.copyFileToProject("cake2/app/View/Helper/MovieFormatterHelper.php")
+        myFixture.copyFileToProject("cake2/app/View/Helper/ArtistFormatterHelper.php")
+    }
+
     fun `test an aliased component resolves to its className only`() {
         appController()
         configureController(
@@ -143,12 +149,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
 
     fun `test goto on helpers property strings in a controller`() {
         appController()
-        writeFile("app/Helpers.php", """
-            <?php
-            class AppHelper extends Helper {}
-            class MovieFormatterHelper extends AppHelper {}
-            class ArtistFormatterHelper extends AppHelper {}
-        """.trimIndent())
+        copyFormatterHelpers()
         val handler = ControllerComponentsGotoDeclarationHandler()
 
         configureController("public \$helpers = array('MovieForm<caret>atter', 'ArtistFormatter');", "")
@@ -162,12 +163,10 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
     }
 
     fun `test goto on helpers property strings in a helper`() {
+        copyFormatterHelpers()
         val handler = ControllerComponentsGotoDeclarationHandler()
-        fun configureHelper(helpers: String) = configure(writeFile("app/View/Helper/ShareHelper.php", """
+        fun configureHelper(helpers: String) = configure(writeFile("cake2/app/View/Helper/ShareHelper.php", """
             <?php
-            class AppHelper extends Helper {}
-            class MovieFormatterHelper extends AppHelper {}
-            class ArtistFormatterHelper extends AppHelper {}
             class ShareHelper extends AppHelper {
                 public ${'$'}helpers = $helpers;
             }
