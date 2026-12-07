@@ -6,12 +6,14 @@ import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
+import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
+import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
@@ -22,6 +24,7 @@ import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
  * A place a view name is looked for: a path under a templates directory.
@@ -115,6 +118,31 @@ fun viewCallResolution(
     val createRoots = pluginRoots +
         (if (prefixPlugin == null || pluginRoots.isEmpty()) roots.app.take(1) else emptyList())
     return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * A name a view call gives, and where it is looked for.
+ */
+data class ViewCallName(val literal: TemplateNameLiteral, val resolution: ViewCallResolution)
+
+/**
+ * The names the call [call] of the view method [method] in [callingFile] gives, each with where
+ * it is looked for, leaving out a name that names no file there.
+ */
+fun viewCallNames(
+    project: Project,
+    settings: Settings,
+    callingFile: VirtualFile,
+    method: String,
+    call: MethodReference,
+): List<ViewCallName> {
+    val resolutions = HashMap<String, ViewCallResolution?>()
+    return templateNameLiterals(call.parameters.firstOrNull()).mapNotNull { literal ->
+        val resolution = resolutions.getOrPut(literal.name) {
+            viewCallResolution(project, settings, callingFile, method, literal.name)
+        }
+        resolution?.let { ViewCallName(literal, it) }
+    }
 }
 
 /**

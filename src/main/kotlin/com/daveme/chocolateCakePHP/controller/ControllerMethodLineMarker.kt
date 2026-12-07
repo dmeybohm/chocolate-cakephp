@@ -227,15 +227,8 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         convertDefaultCase: Boolean = true
     ): RelatedItemLineMarkerInfo<PsiElement>? {
         val settings = relatedLookupInfo.settings
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(
-            settings,
-            relatedLookupInfo.file
-        ) ?: return null
-        val allTemplatePaths = allTemplatePathsFromTopSourceDirectory(
-            project,
-            settings,
-            topSourceDirectory
-        ) ?: return null
+        val allTemplatePaths = allTemplatePathsOfSourceFile(project, settings, relatedLookupInfo.file)
+            ?: return null
         val allViewPaths = allViewPathsFromController(
             relatedLookupInfo.ownerPath,
             allTemplatePaths,

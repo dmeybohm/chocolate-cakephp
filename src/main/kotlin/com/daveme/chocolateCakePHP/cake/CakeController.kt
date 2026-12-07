@@ -127,7 +127,7 @@ fun actionNamesFromTemplateNames(templateNames: List<String>): ActionNames? {
  *   match ($x) { 1 => 'a', default => 'b' } -> ["a", "b"]  (arm conditions are never inspected)
  *   ('a')                                   -> ["a"]
  *   $var                                    -> the values of every `$var = <expr>` that precedes
- *                                              the use in the same scope (see templateNamesFromVariable)
+ *                                              the use in the same scope (see templateNameLiteralsOfVariable)
  * These nest, so a ternary inside a match arm works too, and a variable may be assigned a
  * ternary of other variables. Anything else yields no values.
  *
@@ -136,8 +136,28 @@ fun actionNamesFromTemplateNames(templateNames: List<String>): ActionNames? {
  */
 fun templateNamesFromExpression(expression: PsiElement?): List<String> {
     // Several branches or assignments may yield the same name; report it once
-    return templateNamesFromExpression(expression, HashSet()).distinct()
+    return templateNameLiterals(expression).map { it.name }.distinct()
 }
+
+/**
+ * A template name, given by the string literal that spells it.
+ */
+data class TemplateNameLiteral(
+    val literal: StringLiteralExpression,
+    /**
+     * Whether the literal was reached through a variable rather than in the expression itself.
+     */
+    val throughVariable: Boolean,
+) {
+    val name: String get() = literal.contents
+}
+
+/**
+ * Every string literal a template expression can evaluate to, by the rules of
+ * [templateNamesFromExpression], in source order of the expression and including repeats.
+ */
+fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> =
+    templateNameLiterals(expression, HashSet(), throughVariable = false)
 
 /**
  * Walk up from a clicked string literal through ternary branches, match arm bodies and
@@ -169,23 +189,24 @@ fun templateArgumentFromLiteral(stringLiteral: StringLiteralExpression): PsiElem
     }
 }
 
-private fun templateNamesFromExpression(
+private fun templateNameLiterals(
     expression: PsiElement?,
-    visited: MutableSet<AssignmentExpression>
-): List<String> {
+    visited: MutableSet<AssignmentExpression>,
+    throughVariable: Boolean,
+): List<TemplateNameLiteral> {
     return when (expression) {
         null -> emptyList()
-        is StringLiteralExpression -> listOf(expression.contents)
-        is Variable -> templateNamesFromVariable(expression, visited)
+        is StringLiteralExpression -> listOf(TemplateNameLiteral(expression, throughVariable))
+        is Variable -> templateNameLiteralsOfVariable(expression, visited)
         is TernaryExpression ->
-            templateNamesFromExpression(expression.trueVariant, visited) +
-                templateNamesFromExpression(expression.falseVariant, visited)
+            templateNameLiterals(expression.trueVariant, visited, throughVariable) +
+                templateNameLiterals(expression.falseVariant, visited, throughVariable)
         is PhpMatchExpression ->
             // getMatchArms() may or may not include the default arm depending on plugin version
             (expression.matchArms + listOfNotNull(expression.defaultMatchArm))
                 .distinct()
-                .flatMap { templateNamesFromExpression(it.bodyExpression, visited) }
-        is ParenthesizedExpression -> templateNamesFromExpression(expression.argument, visited)
+                .flatMap { templateNameLiterals(it.bodyExpression, visited, throughVariable) }
+        is ParenthesizedExpression -> templateNameLiterals(expression.argument, visited, throughVariable)
         else -> emptyList()
     }
 }
@@ -230,16 +251,16 @@ fun precedingAssignments(variable: Variable): List<AssignmentExpression> {
  * The visited set holds assignments already expanded on the current path and stops
  * cycles such as `$a = $b; $b = $a;` or `$a = $a ?: 'x'`.
  */
-private fun templateNamesFromVariable(
+private fun templateNameLiteralsOfVariable(
     variable: Variable,
     visited: MutableSet<AssignmentExpression>
-): List<String> {
-    val result = mutableListOf<String>()
+): List<TemplateNameLiteral> {
+    val result = mutableListOf<TemplateNameLiteral>()
     for (assignment in precedingAssignments(variable)) {
         if (!visited.add(assignment)) {
             continue
         }
-        result += templateNamesFromExpression(assignment.value, visited)
+        result += templateNameLiterals(assignment.value, visited, throughVariable = true)
         visited.remove(assignment)
     }
     return result
