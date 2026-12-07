@@ -80,47 +80,55 @@ Added for this feature, and passing:
   off a missing element renders nothing and gives no notice. So on CakePHP 2 a missing
   element never stops the page, and in production nothing says it is missing.
 
-Still to add, found in the review of session #2. Each is read from the sources so far, not
-run:
+Added in session #3, for what the review of session #2 found, and passing. One did not hold
+as the plan read it, the `plugin` option on CakePHP 3 to 6:
 
-- **An element in the framework's own templates is found.** `View::_paths()` ends with
-  `App::core('templates')` on CakePHP 3 to 6, and CakePHP 2 looks in `lib/Cake/View`. The
-  stock CakePHP 2 app calls `element('sql_dump')` in its default layout and
-  `element('exception_stack_trace')` in its error templates, and neither file is in the app.
-  `testElementInFrameworkTemplatesIsFound` (`ElementResolutionTest`, every version).
-- **An element under a routing prefix is found.** `getElementPaths()` goes through
-  `_getSubPaths()`, so under the prefix `Admin` an element is looked for in
-  `Admin/element/` ahead of `element/`, and under `Admin/Api` in `Admin/Api/element/` first.
-  `testElementUnderRoutingPrefixIsFound` (`ElementResolutionTest`, CakePHP 3 to 6), and a
-  CakePHP 2 test saying a prefix adds no directory.
-- **An inherited action renders from the subclass's directory.** A `render('form')` written
-  in a base controller names `Widgets/form` when `WidgetsController` runs it.
+- **An element in the framework's own templates is found.**
+  `testElementInFrameworkTemplatesIsFound` (`ElementResolutionTest`, every version):
+  `element('plugin_class_error')` renders from `vendor/cakephp/cakephp/templates/element` on
+  CakePHP 4 to 6 and from `src/Template/Element` on 3, and `element('sql_dump')`, which the
+  stock CakePHP 2 layout calls, from `lib/Cake/View/Elements`.
+- **An element under a routing prefix is found** (`ElementResolutionTest`, CakePHP 3 to 6).
+  Under the prefix `Admin` an element is looked for in `Admin/element/` ahead of `element/`
+  (`testElementUnderRoutingPrefixIsFound`, `testElementUnderRoutingPrefixShadowsAppElement`).
+  Under `Admin/Reports` it is looked for in `Admin/Reports/element/`, then `Admin/element/`,
+  then `element/` (`testElementUnderNestedRoutingPrefixShadowsOuterPrefix`,
+  `testElementUnderOuterRoutingPrefixIsFoundFromNestedPrefix`). On CakePHP 2 a prefix adds
+  no directory (`testRoutingPrefixAddsNoElementDirectory`).
+- **An inherited action renders from the subclass's directory.**
   `testRenderInInheritedActionUsesSubclassDirectory` (`TemplateResolutionTest`, every
-  version).
-- **The `plugin` option of `element()`.** On CakePHP 2 `['plugin' => 'Name']` prefixes the
-  name with the plugin. On CakePHP 3 to 6 `['plugin' => false]` stops the name being split.
-  `testElementPluginOptionNamesThePlugin` (CakePHP 2) and
-  `testElementPluginOptionFalseKeepsTheDotInTheName` (CakePHP 3 to 6).
-
-- **A data view's template is in a subdirectory, not under another extension.** With the
-  view's `subDir` set to `json`, a template name is looked for at `Widgets/json/name` with
-  the usual extension (`_getTemplateFileName()`, and CakePHP 2's `_getViewFileName()`). That
-  holds for a controller's `render()`, `setTemplate()` and `$this->view`, and for a
-  `render()` in a template. `element()` does not read `subDir`.
-  `testTemplateUnderSubDirIsFoundInTheSubdirectory` and
-  `testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory` (every version), and
-  `testElementIgnoresSubDir` (`ElementResolutionTest`, every version).
-
-- **A cell's missing template fails.** A `setTemplate()` in a cell action naming a template
-  the cell does not have throws `MissingCellTemplateException`, `MissingCellViewException`
-  on CakePHP 3. `testCellBuilderSetTemplateOfMissingTemplateFails` (CakePHP 3 to 6).
+  version): a `render('from_base')` in `RoutedBaseController` renders `Routed/from_base`
+  when `RoutedController` runs it, with a `RoutedBase/from_base` there to be passed over.
+- **The `plugin` option of `element()`.** On CakePHP 2 `['plugin' => 'Probe']` prefixes the
+  name with the plugin, as the plan had it (`testElementPluginOptionNamesThePlugin`). On
+  CakePHP 3 to 6 the plan was wrong. `['plugin' => false]` does not stop a `Plugin.name`
+  prefix being read: `element('Probe.plugin_only', [], ['plugin' => false])` still renders
+  the plugin's element (`testElementPluginOptionFalseStillReadsThePluginPrefix`). What it
+  stops is the fallback to the controller's plugin for an unprefixed name: in a plugin
+  controller's template, `element('shared', [], ['plugin' => false])` renders the app's
+  element, not the plugin's (`testElementPluginOptionFalseSkipsTheControllerPlugin`).
+- **A data view's template is in a subdirectory, not under another extension.** With
+  `JsonView`, whose `subDir` is `json`, a controller's `render('sub_dir_target')` renders
+  `Widgets/json/sub_dir_target` with the usual extension, and not the `Widgets/sub_dir_target`
+  beside it (`testTemplateUnderSubDirIsFoundInTheSubdirectory`, every version). The same for
+  `setTemplate()` (`testBuilderSetTemplateUnderSubDirIsFoundInTheSubdirectory`, CakePHP 3 to
+  6) and `$this->view` (`testViewPropertyUnderSubDirIsFoundInTheSubdirectory`, CakePHP 2).
+  A `render()` in a template finds its template beside the calling template, in the
+  subdirectory once: `Widgets/json/sub_dir_other`
+  (`testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory`, `ViewToViewResolutionTest`,
+  every version). `element()` does not read `subDir` (`testElementIgnoresSubDir`), and an
+  element only in `element/json` is not found
+  (`testElementInSubDirOfElementDirectoryIsNotFound`).
+- **A cell's missing template fails.** `testCellBuilderSetTemplateOfMissingTemplateFails`
+  (`CellTest`, CakePHP 3 to 6): a `setTemplate('nowhere')` in a cell action throws
+  `MissingCellTemplateException`, `MissingCellViewException` on CakePHP 3.
 
 ## Plan
 
 ### 1. Assumption tests
 
-The five listed first were done in session #1. The ones found in session #2 come next,
-before any plugin code, since two of them change `viewCallResolution`.
+The five listed first were done in session #1, and the ones found in session #2 in
+session #3. Done.
 
 ### 2. Bring the branch up to date
 
@@ -166,10 +174,10 @@ code:
 - **Data views.** A template in a data view subdirectory (`Widgets/json/name`, for each of
   `settings.dataViewExtensions`) counts as an existing file for the name, and is never a
   create path of the quick fix. The controller lookup has these as `dataViewPaths` already,
-  for the default name only, so running it one name at a time covers every name. For a
-  `render()` in a view file they are new candidates in `viewCallResolution`, skipped when
-  the calling file's directory already ends in the subdirectory, as CakePHP does. For
-  `element()` there are none.
+  for the default name only, so running it one name at a time covers every name. A
+  `render()` in a view file needs nothing new: under a data view the calling template is
+  itself in the subdirectory, and `viewCallResolution` already looks beside the calling
+  file, which is where CakePHP looks. For `element()` there are none.
 
 No behaviour change for the markers, and the existing marker tests cover it.
 
@@ -196,6 +204,10 @@ the project, as the cell inspections do for `cake3Enabled`.
 - **`ignoreMissing`.** An `element()` call whose options array sets `ignoreMissing` to
   anything but a literal `false` is not reported.
 - **`plugin`.** An `element()` call whose options array has a `plugin` key is not reported.
+  On CakePHP 2 the option names the plugin, which the lookup does not read. On CakePHP 3 to
+  6 `'plugin' => false` narrows an unprefixed name to the app, where the lookup also counts
+  a file in the controller's plugin. Reading the option in the lookup would let these calls
+  be reported, and is left for later.
 
 ### 6. The quick fix
 
@@ -246,8 +258,8 @@ The rest should need nothing once step 3 is in, and are pinned all the same:
   which gives no names. A variable assigned string literals does give names, and step 5
   leaves those unreported.
 - A template only a data view subdirectory has: `render('export')` in a controller, and in
-  a template, with only `Widgets/json/export` there. And the other way for an element:
-  `element('box')` with only `element/json/box` there is reported.
+  a template in `Widgets/json`, with only `Widgets/json/export` there. And the other way
+  for an element: `element('box')` with only `element/json/box` there is reported.
 - A relative `render()` in an element or a layout, which has no resolution.
 
 ### 8. Tests
@@ -323,3 +335,26 @@ it. Two things changed:
 The open questions were then settled, and are now the Decisions section: weak warning, a
 CakePHP 2 element reported like the rest, one quick fix with a popup when there are several
 places, cell classes in, and `extend()` out.
+
+### Session #3
+
+The assumption tests for what session #2 found, on every version they apply to, with a row
+each in the catalogue. All pass. Two changed the plan:
+
+- **`'plugin' => false` on CakePHP 3 to 6** does not keep the dot in the name, as the plan
+  read it. A `Plugin.name` prefix is still read, and the option only stops an unprefixed
+  name falling back to the controller's plugin. The test written for the plan's reading
+  failed, and was replaced by two saying what the framework does. The rule is unchanged, a
+  call with a `plugin` key is not reported, but its reason is now the right one.
+- **A `render()` in a template under a data view** resolves beside the calling template,
+  which is already in the subdirectory. So `viewCallResolution` needs no new candidates for
+  it, and that part of step 4 is gone.
+
+The rest held: the framework's templates, the routing prefix directories (with the order of
+a nested prefix), the subclass's directory for an inherited `render()`, CakePHP 2's `plugin`
+option, the data view subdirectory for the controller forms, and a cell's missing template.
+
+The fixtures gained an `Admin/Reports` fallback route and a `WidgetsController` under it, for
+the nested prefix. The framework's `plugin_class_error` element is rendered with no
+variables, which prints nothing, since the fixture apps do not load the `h()` function it
+calls when given a plugin.

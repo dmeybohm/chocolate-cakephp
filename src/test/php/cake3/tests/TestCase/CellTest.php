@@ -300,4 +300,11 @@ class CellTest extends TestCase
         $this->get('/widgets/themedcell');
         $this->assertResponseEquals('plugin:cell/Lamp/themed');
     }
+
+    public function testCellBuilderSetTemplateOfMissingTemplateFails()
+    {
+        $this->expectException(MissingCellViewException::class);
+        $this->expectExceptionMessage('nowhere');
+        $this->get('/widgets/showcell?name=Lamp::buildermissing');
+    }
 }

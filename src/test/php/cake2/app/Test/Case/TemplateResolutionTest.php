@@ -118,4 +118,16 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->setExpectedException('MissingViewException', 'Widgets/nowhere.ctp');
 		$this->renderedBy('/widgets/viewpropertymissing');
 	}
+
+	public function testRenderInInheritedActionUsesSubclassDirectory() {
+		$this->assertSame('app:Routed/from_base', $this->renderedBy('/routed/renderedbybase'));
+	}
+
+	public function testTemplateUnderSubDirIsFoundInTheSubdirectory() {
+		$this->assertSame('app:Widgets/json/sub_dir_target', $this->renderedBy('/widgets/subdirtemplate'));
+	}
+
+	public function testViewPropertyUnderSubDirIsFoundInTheSubdirectory() {
+		$this->assertSame('app:Widgets/json/sub_dir_target', $this->renderedBy('/widgets/subdirproperty'));
+	}
 }

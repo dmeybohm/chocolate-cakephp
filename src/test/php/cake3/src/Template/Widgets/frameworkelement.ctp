@@ -1,0 +1,1 @@
+before:<?= $this->element('plugin_class_error') ?>:after

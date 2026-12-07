@@ -94,6 +94,10 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A `render()` name with a slash after `setTemplatePath('Gadgets')` is under that path too: `render('Sub/viewAll')` renders `Gadgets/Sub/viewAll`, not `Widgets/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
 | `$this->view = 'viewAll'` renders `view_all` | `testViewPropertyNameIsUnderscored` | 2 |
 | `$this->view` naming a template no file exists for fails with `MissingViewException` | `testViewPropertyOfMissingTemplateFails` | 2 |
+| A `render()` written in a base controller renders from the directory of the controller that runs it: `render('from_base')` in `RoutedBaseController` renders `Routed/from_base`, not `RoutedBase/from_base` | `testRenderInInheritedActionUsesSubclassDirectory` | Same |
+| Under a view with a `subDir`, such as `JsonView`'s `json`, a `render()` in a controller finds the template in that subdirectory, with the usual extension: `Widgets/json/sub_dir_target`, not `Widgets/sub_dir_target` | `testTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
+| The same for the builder's `setTemplate()` | `testBuilderSetTemplateUnderSubDirIsFoundInTheSubdirectory` | 3, 4, 5, 6 |
+| The same for `$this->view` | `testViewPropertyUnderSubDirIsFoundInTheSubdirectory` | 2 |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
 | A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |
@@ -159,6 +163,17 @@ Relied on by element navigation and element related usages.
 | An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
 | A missing element named with `ignoreMissing` renders nothing and does not fail: `element('nowhere', [], ['ignoreMissing' => true])` | `testMissingElementWithIgnoreMissingRendersNothing` | Same. 2: no notice either |
 | With `debug` off, a missing element renders nothing, with no notice | `testMissingElementIsSilentWithDebugOff` | 2 |
+| An element the app does not have is found in the framework's own templates: `element('plugin_class_error')`, and `element('sql_dump')` on 2 | `testElementInFrameworkTemplatesIsFound` | Same. 4, 5, 6: `vendor/cakephp/cakephp/templates/element`. 3: `src/Template/Element`. 2: `lib/Cake/View/Elements` |
+| Under a routing prefix, an element is found in the prefix's element directory: `Admin/element/admin_only` | `testElementUnderRoutingPrefixIsFound` | 3, 4, 5, 6 |
+| The prefix's element shadows the app's element of the same name | `testElementUnderRoutingPrefixShadowsAppElement` | 3, 4, 5, 6 |
+| Under a nested prefix, an element is found in the outer prefix's element directory: `Admin/element/admin_only` under `Admin/Reports` | `testElementUnderOuterRoutingPrefixIsFoundFromNestedPrefix` | 3, 4, 5, 6 |
+| The nested prefix's element shadows the outer prefix's and the app's: `Admin/Reports/element/prefix_shadowed` | `testElementUnderNestedRoutingPrefixShadowsOuterPrefix` | 3, 4, 5, 6 |
+| A routing prefix adds no element directory: under `admin`, an element only in `View/Admin/Elements` or `View/Elements/Admin` is not found | `testRoutingPrefixAddsNoElementDirectory` | 2 |
+| The `plugin` option names the element's plugin: `element('plugin_only', array(), array('plugin' => 'Probe'))` renders the plugin's element | `testElementPluginOptionNamesThePlugin` | 2 |
+| `'plugin' => false` does not stop a `Plugin.name` prefix being read: `element('Probe.plugin_only', [], ['plugin' => false])` renders the plugin's element | `testElementPluginOptionFalseStillReadsThePluginPrefix` | 3, 4, 5, 6 |
+| `'plugin' => false` skips the controller's plugin for an unprefixed name: in a plugin controller's template, `element('shared', [], ['plugin' => false])` renders the app's element, not the plugin's | `testElementPluginOptionFalseSkipsTheControllerPlugin` | 3, 4, 5, 6 |
+| An element does not read the view's `subDir`: under `JsonView`, `element('app_only')` renders `element/app_only` | `testElementIgnoresSubDir` | Same |
+| Under `JsonView`, an element only in `element/json` is not found | `testElementInSubDirOfElementDirectoryIsNotFound` | 3, 4, 5, 6: `MissingElementException`. 2: a notice |
 
 ### `ViewToViewResolutionTest`
 
@@ -182,6 +197,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A `Plugin.name` `render()` from a template, of a loaded plugin that has no templates directory, falls back to the app's template | `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` | Same |
 | When the controller overrides the template path, a relative `render()` from a template resolves in the overridden path, not the controller's directory or the calling file's | `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` | Same. 3, 4, 5, 6: `setTemplatePath()`. 2: `$this->viewPath` |
 | A `render()` in a template naming a template no file exists for fails | `testRenderOfMissingTemplateFromTemplateFails` | 3, 4, 5, 6: `MissingTemplateException`. 2: `MissingViewException` |
+| Under a view with a `subDir`, a `render()` in a template finds the template in the subdirectory once, where the calling template is: `render('sub_dir_other')` in `Widgets/json/subdirrender` renders `Widgets/json/sub_dir_other` | `testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`
@@ -242,6 +258,7 @@ exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 | A protected or private cell method is an action where reflection invokes it, which is PHP 8.1 and later: `cell('Hooded::shaded')` renders `shaded` on the PHP 8.3 of 4 and 5 and the PHP 8.5 of 6. On the PHP 7.4 of 3 it throws the `BadMethodCallException` of a missing method | `testCellProtectedMethodIsAnAction`, `testCellPrivateMethodIsAnAction` (4, 5, 6), `testCellProtectedMethodIsNotAnAction`, `testCellPrivateMethodIsNotAnAction` (3) | 3 differs from 4, 5 and 6, by its PHP version |
 | A static cell method is an action: `cell('Hooded::fixed')` renders `fixed` | `testCellStaticMethodIsAnAction` | Same |
 | An action a cell inherits from a parent cell is reachable, and renders from the child's directory: `cell('Sconce::own')` renders `cell/Sconce/own` | `testCellActionInheritedFromParentCellIsReachable` | Same |
+| A cell's `setTemplate()` naming a template the cell does not have fails | `testCellBuilderSetTemplateOfMissingTemplateFails` | 4, 5, 6: `MissingCellTemplateException`. 3: `MissingCellViewException` |
 | A cell's data reaches its action positionally, so positional data needs no parameter: `cell('Lamp', [42])` renders a `display()` with none | `testCellPositionalDataNeedsNoParameter` | Same |
 | A string key in a cell's data is a named argument on 5 and 6, so `cell('Lamp', ['id' => 42])` fails on a `display()` with no `$id`. 3 and 4 drop the keys first, and it renders | `testCellDataKeyWithoutParameterOfItsNameFails` (5, 6), `testCellDataKeyIsDroppedSoNeedsNoParameter` (3, 4) | 5 and 6 differ from 3 and 4 |
 | A keyed value reaches the parameter of its name on 5 and 6, and the first parameter by position on 3 and 4 | `testCellDataKeyReachesParameterOfItsName` (5, 6), `testCellDataKeyReachesFirstParameterByPosition` (3, 4) | 5 and 6 differ from 3 and 4 |

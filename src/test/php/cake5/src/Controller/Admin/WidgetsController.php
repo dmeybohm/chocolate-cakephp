@@ -13,4 +13,12 @@ class WidgetsController extends AppController
     public function index(): void
     {
     }
+
+    public function prefixelement(): void
+    {
+    }
+
+    public function prefixshadow(): void
+    {
+    }
 }

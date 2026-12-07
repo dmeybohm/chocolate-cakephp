@@ -117,4 +117,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->expectExceptionMessage('nowhere');
         $this->get('/nesting/rendermissing');
     }
+
+    public function testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory(): void
+    {
+        $this->get('/widgets/subdirrender');
+        $this->assertResponseEquals('app:Widgets/json/sub_dir_other');
+    }
 }

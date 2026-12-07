@@ -88,4 +88,9 @@ class LampCell extends Cell
     {
         $this->set('args', $args);
     }
+
+    public function buildermissing()
+    {
+        $this->viewBuilder()->setTemplate('nowhere');
+    }
 }

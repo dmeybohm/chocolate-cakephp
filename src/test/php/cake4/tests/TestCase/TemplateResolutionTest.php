@@ -274,4 +274,22 @@ class TemplateResolutionTest extends TestCase
         $this->expectExceptionMessage('nowhere');
         $this->get('/widgets/buildermissing');
     }
+
+    public function testRenderInInheritedActionUsesSubclassDirectory(): void
+    {
+        $this->get('/routed/renderedbybase');
+        $this->assertResponseEquals('app:Routed/from_base');
+    }
+
+    public function testTemplateUnderSubDirIsFoundInTheSubdirectory(): void
+    {
+        $this->get('/widgets/subdirtemplate');
+        $this->assertResponseEquals('app:Widgets/json/sub_dir_target');
+    }
+
+    public function testBuilderSetTemplateUnderSubDirIsFoundInTheSubdirectory(): void
+    {
+        $this->get('/widgets/subdirbuilder');
+        $this->assertResponseEquals('app:Widgets/json/sub_dir_target');
+    }
 }
