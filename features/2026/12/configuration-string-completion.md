@@ -126,7 +126,7 @@ included here.
    - `$uses` and `loadModel()` offer nothing in a second argument
    - nothing is offered on an alias key, or in the strings of other calls
    - `insertedCompletion()` for a position with one candidate
-6. Changelog entry and README line.
+6. Changelog entry and README line. Steps 2 to 6 done.
 
 ## Assumption tests
 
@@ -182,6 +182,9 @@ Every assumption the first plan made held. The tests added three things it did n
 
 - `$helpers` in a controller or a cell is completed on CakePHP 4 and later, where the
   framework ignores the property.
+- CakePHP 2's own components, such as `Session` and `Paginator`, are not offered. They extend
+  `Component` rather than `AppComponent`, so `getComponentSubclasses()` does not list them.
+  `$this->Name` completion has the same gap.
 
 ## Implementation Progress
 
@@ -198,3 +201,20 @@ Every assumption the first plan made held. The tests added three things it did n
 - Second review: `ignoredProperties` needs a view file, so completion cannot use it. Rather
   than add a version check for `$helpers` on a controller or a cell, the property is completed
   on every version and gated by its class only.
+
+### Session #2
+
+- Moved the position finding into `ConfiguredNamePosition.kt` in `configuredmemberindex`. It
+  gives the kind, the role of the literal (entry name, alias key or `className` value), the
+  syntax that configures it and the names its array already lists. The go to declaration
+  handler uses it, and gains the CakePHP 2 association properties, `bindModel()` and
+  `addAssociations()`.
+- `ConfiguredMemberService` maps the slash of a `Sub/Name` to a namespace separator, and reads a
+  `Vendor/Plugin.` prefix with `pluginPrefixOf()`. `loadedAliases()` gives the aliases a class
+  chain loads, leaving out the load being typed, for leaving them out of a single-name position.
+- Added `ConfiguredNameCompletionContributor`. The class a position is written in is found from
+  its ancestry, and decides both the gate and whether the CakePHP 2 names apply. A CakePHP 2
+  plugin's class is named from `cakeTwoUnitOf()`, which knows the app directory and its
+  plugin directories, rather than from the path up to the project directory.
+- Tests for every version in `ConfiguredNameCompletionTest`. All pass.
+- Changelog entry and README line.

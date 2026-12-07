@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+- Complete the names of components, helpers, tables, models and associations in the strings that configure them, such as `loadComponent()`, `$helpers`, `belongsTo()` and `$uses`, and their `className` options
+- Navigate from the names in CakePHP 2 association properties, `bindModel()` and `addAssociations()` to their classes
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
