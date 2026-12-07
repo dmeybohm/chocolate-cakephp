@@ -71,4 +71,21 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testRelativeRenderFromTemplateFollowsOverriddenTemplatePath() {
 		$this->assertSame('app:Shared/other', $this->renderedBy('/nesting/pathedrender'));
 	}
+
+	public function testRenderOfMissingTemplateFromTemplateFails() {
+		$this->setExpectedException('MissingViewException', 'Nesting/nowhere.ctp');
+		$level = ob_get_level();
+		try {
+			$this->renderedBy('/nesting/rendermissing');
+		} finally {
+			// The exception leaves the buffer of the template that was rendering open:
+			while (ob_get_level() > $level) {
+				ob_end_clean();
+			}
+		}
+	}
+
+	public function testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory() {
+		$this->assertSame('app:Widgets/json/sub_dir_other', $this->renderedBy('/widgets/subdirrender'));
+	}
 }

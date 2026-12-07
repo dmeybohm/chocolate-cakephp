@@ -92,4 +92,44 @@ class ElementResolutionTest extends ControllerTestCase {
 	public function testPrefixOfUnloadedPluginIsPartOfElementName() {
 		$this->assertSame('app:element/Unloaded.box', $this->renderedBy('/widgets/unloadedprefixelement'));
 	}
+
+	public function testMissingElementWithIgnoreMissingRendersNothing() {
+		$this->assertSame('before::after', $this->renderedBy('/widgets/ignoremissingelement'));
+	}
+
+	public function testMissingElementIsSilentWithDebugOff() {
+		$debug = Configure::read('debug');
+		Configure::write('debug', 0);
+		try {
+			$rendered = $this->renderedBy('/widgets/pluginelement');
+		} finally {
+			Configure::write('debug', $debug);
+		}
+		$this->assertSame('', $rendered);
+	}
+
+	public function testElementInFrameworkTemplatesIsFound() {
+		$this->assertSame('before::after', $this->renderedBy('/widgets/frameworkelement'));
+	}
+
+	public function testRoutingPrefixAddsNoElementDirectory() {
+		$rendered = $this->renderedBy('/admin/widgets/prefixelement');
+		$this->assertContains('Element Not Found', $rendered);
+		$this->assertNotContains('app:Admin/element/admin_only', $rendered);
+		$this->assertNotContains('app:element/Admin/admin_only', $rendered);
+	}
+
+	public function testElementPluginOptionNamesThePlugin() {
+		$this->assertSame('plugin:element/plugin_only', $this->renderedBy('/widgets/pluginoptionelement'));
+	}
+
+	public function testElementIgnoresSubDir() {
+		$this->assertSame('app:element/app_only', $this->renderedBy('/widgets/subdirappelement'));
+	}
+
+	public function testElementInSubDirOfElementDirectoryIsNotFound() {
+		$rendered = $this->renderedBy('/widgets/subdirelement');
+		$this->assertContains('Element Not Found: Elements/sub_dir_only.ctp', $rendered);
+		$this->assertNotContains('app:element/json/sub_dir_only', $rendered);
+	}
 }

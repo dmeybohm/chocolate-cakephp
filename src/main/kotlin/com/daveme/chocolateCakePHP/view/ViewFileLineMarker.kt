@@ -64,7 +64,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val resolutions = if (method == "cell")
             cellResolutions.map { it.second }
         else
-            names.mapNotNull { viewCallResolution(project, settings, file, method, it) }
+            viewCallNames(project, settings, file, method, call).distinctBy { it.literal.name }.map { it.resolution }
         val allViewPaths = allViewPathsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
         // Only a name whose action CakePHP reads as parseCellName does can have its action added:

@@ -56,6 +56,13 @@ class ViewFileLineMarkerTest : Cake2BaseTestCase() {
         assertEquals(setOf("app/View/Elements/sidebar.ctp"), targets(marker))
     }
 
+    fun `test an element in the framework's templates gets the cake icon`() {
+        val file = template("Layouts/default", "echo \$this->element('sql_dump');")
+        val marker = marker(file, "element")
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertTrue(targets(marker).single().endsWith("/lib/Cake/View/Elements/sql_dump.ctp"))
+    }
+
     fun `test a missing element gets the plus offering its path`() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")
@@ -76,6 +83,13 @@ class ViewFileLineMarkerTest : Cake2BaseTestCase() {
         template("Movie/other_view")
         val file = template("Movie/index", "echo \$this->render('otherView');")
         assertEquals(setOf("app/View/Movie/other_view.ctp"), targets(marker(file, "render")))
+    }
+
+    fun `test render in a data view template targets the template beside it`() {
+        template("Movie/json/other_view")
+        template("Movie/other_view")
+        val file = template("Movie/json/index", "echo \$this->render('other_view');")
+        assertEquals(setOf("app/View/Movie/json/other_view.ctp"), targets(marker(file, "render")))
     }
 
     fun `test an unslashed render in an element gets no marker`() {

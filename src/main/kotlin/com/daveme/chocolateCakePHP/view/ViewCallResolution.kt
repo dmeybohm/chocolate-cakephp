@@ -6,11 +6,14 @@ import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
+import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
+import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
+import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
@@ -20,6 +23,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
+import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
  * A place a view name is looked for: a path under a templates directory.
@@ -54,6 +59,9 @@ data class ViewCallResolution(
  * A name with no prefix naming a configured plugin is looked for in the plugins of the
  * controllers rendering the calling file, then in the app and its themes. A prefixed name is
  * looked for in its plugin and then the app. Each plugin's override directory in the app is looked in ahead of the plugin.
+ * An element is looked for under the routing prefixes of the controllers rendering the calling
+ * file ahead of the element directory itself. Every name is looked for last in the framework's
+ * own templates. Neither is a place the name can be created at.
  */
 fun viewCallResolution(
     project: Project,
@@ -71,35 +79,70 @@ fun viewCallResolution(
         return null
     }
     val elementPrefix = "${templatesDir.elementDirName}/"
+    val isElement = method.equals("element", ignoreCase = true)
     val relativePath = when {
-        method.equals("element", ignoreCase = true) -> elementPrefix + path
+        isElement -> elementPrefix + path
         !method.equals("render", ignoreCase = true) -> return null
         path.startsWith("/") -> path.substring(1)
         // A relative name resolves in the rendering controller's directory, which an element or
         // layout does not say:
         calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey) -> return null
-        else -> calling.directory + inflectedTemplateName(path)
+        else -> directoryOf(calling, callingFile, settings) + inflectedTemplateName(path)
     }
     if (relativePath.isEmpty()) {
         return null
     }
     val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
     val paths = TemplateRootPaths(projectDir, filename)
+    // An element is looked for under each routing prefix of the request first, the innermost first:
+    val prefixedPaths = if (isElement && structure.hasRoutingPrefixDirectories)
+        routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
+    else
+        emptyList()
 
-    val roots = TemplateRoots(settings, templatesDir)
+    val roots = TemplateRoots(project, settings, templatesDir)
     val plugins = if (prefixPlugin != null)
         listOf(prefixPlugin)
     else
         RenderingControllers.pluginsOf(project, calling).ifEmpty { setOf(calling.plugin) }.filterNotNull()
-    val candidates = plugins.flatMap { plugin ->
-        paths.candidates(roots.app, structure.overridePrefix(plugin)) + paths.candidates(roots.plugin(plugin))
-    } + paths.candidates(roots.app) + (if (prefixPlugin == null) paths.candidates(roots.themes) else emptyList())
+    val candidates = (prefixedPaths + paths).flatMap { candidatePaths ->
+        plugins.flatMap { plugin ->
+            candidatePaths.candidates(roots.app, structure.overridePrefix(plugin)) +
+                candidatePaths.candidates(roots.plugin(plugin))
+        } + candidatePaths.candidates(roots.app) +
+            (if (prefixPlugin == null) candidatePaths.candidates(roots.themes) else emptyList())
+    } + paths.candidates(roots.framework)
     // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
     // with no directory can do:
     val pluginRoots = plugins.mapNotNull { roots.plugin(it).firstOrNull() }
     val createRoots = pluginRoots +
         (if (prefixPlugin == null || pluginRoots.isEmpty()) roots.app.take(1) else emptyList())
     return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * A name a view call gives, and where it is looked for.
+ */
+data class ViewCallName(val literal: TemplateNameLiteral, val resolution: ViewCallResolution)
+
+/**
+ * The names the call [call] of the view method [method] in [callingFile] gives, each with where
+ * it is looked for, leaving out a name that names no file there.
+ */
+fun viewCallNames(
+    project: Project,
+    settings: Settings,
+    callingFile: VirtualFile,
+    method: String,
+    call: MethodReference,
+): List<ViewCallName> {
+    val resolutions = HashMap<String, ViewCallResolution?>()
+    return templateNameLiterals(call.parameters.firstOrNull()).mapNotNull { literal ->
+        val resolution = resolutions.getOrPut(literal.name) {
+            viewCallResolution(project, settings, callingFile, method, literal.name)
+        }
+        resolution?.let { ViewCallName(literal, it) }
+    }
 }
 
 /**
@@ -140,7 +183,7 @@ fun cellCallResolution(
         return null
     }
     val structure = TemplateDirStructure.of(templatesDir)
-    val roots = TemplateRoots(settings, templatesDir)
+    val roots = TemplateRoots(project, settings, templatesDir)
     val plugin = cellName.plugin
     if (plugin != null && !isKnownPlugin(settings, roots, structure.overridePrefix(plugin), plugin)) {
         return null
@@ -158,6 +201,38 @@ fun cellCallResolution(
         paths.candidates(pluginRoots) + paths.candidates(roots.app)
     val createRoots = pluginRoots.take(1) + roots.app.take(1)
     return ViewCallResolution(candidates.distinct(), createRoots.map { paths.viewPath(it) }.distinct())
+}
+
+/**
+ * The directory of [calling] that a relative name is looked for in: the directory of its template
+ * key, in the data view subdirectory the file is in, which the key leaves out.
+ */
+private fun directoryOf(calling: ViewFile, callingFile: VirtualFile, settings: Settings): String {
+    val dataViewDirectory = callingFile.parent?.name?.takeIf { it in settings.dataViewExtensions }
+        ?: return calling.directory
+    return if (calling.directory.endsWith("$dataViewDirectory/")) calling.directory else "${calling.directory}$dataViewDirectory/"
+}
+
+/**
+ * The routing prefixes a request rendering [calling] can have, each with the prefixes it is
+ * nested in after it: `Admin/Reports`, then `Admin`. They are the prefixes of the controllers
+ * rendering it, or, when none is known to, the directories its own directory is nested in.
+ */
+private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String> {
+    val phpIndex = PhpIndex.getInstance(project)
+    val renderers = RenderingControllers.of(project, calling)
+    val prefixes = if (renderers.isNotEmpty())
+        renderers.flatMap { phpIndex.getClassesByFQN(it) }
+            .mapNotNull { phpClass -> phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) } }
+            .map { it.prefix }
+    else if (calling.structure.isLayoutKey(calling.templateKey) || calling.structure.isCellKey(calling.templateKey))
+        emptyList()
+    else
+        listOf(calling.directory.trimEnd('/').substringBeforeLast('/', ""))
+    return prefixes.filter { it.isNotEmpty() }.flatMap { prefix ->
+        val parts = prefix.split('/')
+        (parts.size downTo 1).map { parts.take(it).joinToString("/") }
+    }.distinct()
 }
 
 /**
@@ -207,10 +282,11 @@ private data class TemplateRoot(val base: VirtualFile, val subPath: String, val 
 }
 
 /**
- * The templates directories of the app, its plugins and its themes, of the same kind as a given
- * templates directory.
+ * The templates directories of the app, its plugins, its themes and the framework, of the same
+ * kind as a given templates directory.
  */
 private class TemplateRoots(
+    private val project: Project,
     private val settings: Settings,
     private val kind: TemplatesDir,
 ) {
@@ -239,6 +315,33 @@ private class TemplateRoots(
                     ?.children?.filter { it.isDirectory }.orEmpty()
                 (configured + themed).distinct().mapNotNull { root(it, "") }
             }
+        }
+    }
+
+    val framework: List<TemplateRoot> by lazy {
+        // A CakePHP 2 app can also have the framework beside it, in its own `lib` directory:
+        val bundled = if (kind is CakeTwoTemplatesDir) listOfNotNull(root) else emptyList()
+        val frameworkDirs = listOfNotNull(findRelativeFile(root, "vendor/cakephp/cakephp")) + bundled +
+            frameworkDirsOfViewClass()
+        when (kind) {
+            is CakeFourTemplatesDir -> frameworkDirs.mapNotNull { root(it, "templates") }
+            is CakeThreeTemplatesDir -> frameworkDirs.mapNotNull { root(it, "src/Template") }
+            is CakeTwoTemplatesDir -> frameworkDirs.mapNotNull { root(it, "lib/Cake/View") }
+        }.distinct()
+    }
+
+    // The directory the framework's View class is installed in, wherever the vendor directory is:
+    private fun frameworkDirsOfViewClass(): List<VirtualFile> {
+        val (fqn, pathInFramework) = when (kind) {
+            is CakeTwoTemplatesDir -> "\\View" to "lib/Cake/View/View.php"
+            else -> "\\Cake\\View\\View" to "src/View/View.php"
+        }
+        return PhpIndex.getInstance(project).getClassesByFQN(fqn).mapNotNull { phpClass ->
+            val file = phpClass.containingFile?.virtualFile ?: return@mapNotNull null
+            if (!file.path.endsWith("/$pathInFramework")) {
+                return@mapNotNull null
+            }
+            generateSequence(file) { it.parent }.drop(pathInFramework.count { it == '/' } + 1).firstOrNull()
         }
     }
 

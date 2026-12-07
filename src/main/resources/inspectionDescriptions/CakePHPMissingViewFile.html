@@ -1,0 +1,13 @@
+<html>
+<body>
+Reports a CakePHP call naming a view file that does not exist: <code>element()</code> and
+<code>render()</code> in a view file, and in a controller or cell, <code>render()</code>,
+<code>viewBuilder()-&gt;setTemplate()</code> and <code>$this-&gt;view</code>.
+<p>The file is looked for in the app, its plugins, the themes configured in the settings and
+the framework. A file only a theme that is not configured provides is reported. A name built
+at runtime, such as a concatenation or a variable, is not reported, nor is an
+<code>element()</code> call with the <code>ignoreMissing</code> or <code>plugin</code> option.</p>
+<p>The quick-fix creates the file, or offers the places it can be created at when there are
+several.</p>
+</body>
+</html>

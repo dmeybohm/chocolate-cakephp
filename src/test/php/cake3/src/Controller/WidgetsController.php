@@ -228,4 +228,47 @@ class WidgetsController extends AppController
     public function vendorprefixedelement()
     {
     }
+
+    public function ignoremissingelement()
+    {
+    }
+
+    public function buildermissing()
+    {
+        $this->viewBuilder()->setTemplate('nowhere');
+    }
+
+    public function frameworkelement()
+    {
+    }
+
+    public function pluginfalseprefixed()
+    {
+    }
+
+    public function subdirtemplate()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('sub_dir_target');
+    }
+
+    public function subdirbuilder()
+    {
+        $this->viewBuilder()->setClassName('Json')->setTemplate('sub_dir_target');
+    }
+
+    public function subdirrender()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirelement()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirappelement()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
 }

@@ -14,4 +14,9 @@ class RoutedBaseController extends AppController
     {
         return $this->response->withStringBody(static::class . '::' . __FUNCTION__);
     }
+
+    public function renderedbybase(): void
+    {
+        $this->render('from_base');
+    }
 }

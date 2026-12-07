@@ -35,4 +35,7 @@ class RoutedBaseController extends AppController {
 		return Router::url(Configure::read('RouteTarget.url'));
 	}
 
+	public function renderedbybase() {
+		$this->render('from_base');
+	}
 }

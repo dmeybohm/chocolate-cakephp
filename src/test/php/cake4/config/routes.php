@@ -76,6 +76,9 @@ return static function (RouteBuilder $routes): void {
     });
 
     $routes->prefix('Admin', static function (RouteBuilder $builder): void {
+        $builder->prefix('Reports', static function (RouteBuilder $builder): void {
+            $builder->fallbacks();
+        });
         $builder->fallbacks();
     });
     $routes->plugin('Probe', ['path' => '/probe'], static function (RouteBuilder $builder): void {

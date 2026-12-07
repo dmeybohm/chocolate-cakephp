@@ -56,6 +56,39 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
         assertEquals(setOf("src/Template/Element/sidebar.ctp"), targets(marker))
     }
 
+    fun `test an element in the framework's templates gets the cake icon`() {
+        val file = template("Movie/index", "echo \$this->element('plugin_class_error');")
+        val marker = marker(file, "element")
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertTrue(targets(marker).single().endsWith("/src/Template/Element/plugin_class_error.ctp"))
+    }
+
+    fun `test an element under the routing prefix gets the cake icon targeting it`() {
+        template("Admin/Element/box")
+        template("Element/box")
+        val file = template("Admin/Widgets/index", "echo \$this->element('box');")
+        assertEquals(
+            setOf("src/Template/Admin/Element/box.ctp", "src/Template/Element/box.ctp"),
+            targets(marker(file, "element"))
+        )
+    }
+
+    fun `test an element in an element is found under the outer prefix of its nested prefix controller`() {
+        controller("Widgets", members = "public function index() {}", namespace = "App\\Controller\\Admin\\Reports",
+            directory = "$controllerDirectory/Admin/Reports")
+        template("Admin/Element/box")
+        template("Admin/Reports/Widgets/index", "echo \$this->element('wrapper');")
+        val file = template("Element/wrapper", "echo \$this->element('box');")
+        val marker = marker(file, "element")
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertEquals(setOf("src/Template/Admin/Element/box.ctp"), targets(marker))
+    }
+
+    fun `test a missing element under a routing prefix offers only the element directory`() {
+        val file = template("Admin/Widgets/index", "echo \$this->element('box');")
+        assertEquals(listOf("Element/box.ctp" to "src/Template/Element/box.ctp"), creates(marker(file, "element")))
+    }
+
     fun `test a missing element gets the plus offering its path`() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")
@@ -76,6 +109,13 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
         template("Movie/other_view")
         val file = template("Movie/index", "echo \$this->render('otherView');")
         assertEquals(setOf("src/Template/Movie/other_view.ctp"), targets(marker(file, "render")))
+    }
+
+    fun `test render in a data view template targets the template beside it`() {
+        template("Movie/json/other_view")
+        template("Movie/other_view")
+        val file = template("Movie/json/index", "echo \$this->render('otherView');")
+        assertEquals(setOf("src/Template/Movie/json/other_view.ctp"), targets(marker(file, "render")))
     }
 
     fun `test an unslashed render in an element gets no marker`() {

@@ -106,4 +106,8 @@ class ThingsController extends AppController
     public function nestedfallback()
     {
     }
+
+    public function pluginfalseelement()
+    {
+    }
 }

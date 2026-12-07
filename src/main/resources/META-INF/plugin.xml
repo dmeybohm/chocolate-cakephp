@@ -91,6 +91,14 @@
                          level="WARNING"
                          implementationClass="com.daveme.chocolateCakePHP.view.MissingCellActionInspection" />
 
+        <localInspection language="PHP"
+                         shortName="CakePHPMissingViewFile"
+                         displayName="Missing CakePHP view file"
+                         groupName="CakePHP"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="com.daveme.chocolateCakePHP.view.MissingViewFileInspection" />
+
     </extensions>
 
     <extensions defaultExtensionNs="com.jetbrains.php">

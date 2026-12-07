@@ -1,0 +1,1 @@
+<?php echo $this->element('plugin_only', array(), array('plugin' => 'Probe')); ?>

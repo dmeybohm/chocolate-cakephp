@@ -26,6 +26,7 @@
 - Navigate from the helper names in `viewBuilder()->addHelper()`, `addHelpers()` and `setHelpers()` calls to the helper classes
 - Complete the names of components, helpers, tables, models and associations in the strings that configure them, such as `loadComponent()`, `$helpers`, `belongsTo()` and `$uses`, and their `className` options
 - Navigate from the names in CakePHP 2 association properties, `bindModel()` and `addAssociations()` to their classes
+- Report `element()`, `render()`, `setTemplate()` and `$this->view` calls naming a view file that does not exist, with a quick fix that creates it
 
 ### Changed
 - Keep app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app

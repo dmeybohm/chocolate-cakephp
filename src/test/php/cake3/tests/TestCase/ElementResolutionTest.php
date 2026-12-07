@@ -142,4 +142,65 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/vendorprefixedelement');
         $this->assertResponseEquals('vendored:element/vendored_only');
     }
+
+    public function testMissingElementWithIgnoreMissingRendersNothing()
+    {
+        $this->get('/widgets/ignoremissingelement');
+        $this->assertResponseEquals('before::after');
+    }
+
+    public function testElementInFrameworkTemplatesIsFound()
+    {
+        $this->get('/widgets/frameworkelement');
+        $this->assertResponseEquals('before::after');
+    }
+
+    public function testElementUnderRoutingPrefixIsFound()
+    {
+        $this->get('/admin/widgets/prefixelement');
+        $this->assertResponseEquals('app:Admin/element/admin_only');
+    }
+
+    public function testElementUnderRoutingPrefixShadowsAppElement()
+    {
+        $this->get('/admin/widgets/prefixshadow');
+        $this->assertResponseEquals('app:Admin/element/prefix_shadowed');
+    }
+
+    public function testElementUnderOuterRoutingPrefixIsFoundFromNestedPrefix()
+    {
+        $this->get('/admin/reports/widgets/outerelement');
+        $this->assertResponseEquals('app:Admin/element/admin_only');
+    }
+
+    public function testElementUnderNestedRoutingPrefixShadowsOuterPrefix()
+    {
+        $this->get('/admin/reports/widgets/nestedshadow');
+        $this->assertResponseEquals('app:Admin/Reports/element/prefix_shadowed');
+    }
+
+    public function testElementPluginOptionFalseStillReadsThePluginPrefix()
+    {
+        $this->get('/widgets/pluginfalseprefixed');
+        $this->assertResponseEquals('plugin:element/plugin_only');
+    }
+
+    public function testElementPluginOptionFalseSkipsTheControllerPlugin()
+    {
+        $this->get('/probe/things/pluginfalseelement');
+        $this->assertResponseEquals('app:element/shared');
+    }
+
+    public function testElementIgnoresSubDir()
+    {
+        $this->get('/widgets/subdirappelement');
+        $this->assertResponseEquals('app:element/app_only');
+    }
+
+    public function testElementInSubDirOfElementDirectoryIsNotFound()
+    {
+        $this->expectException(MissingElementException::class);
+        $this->expectExceptionMessage('sub_dir_only');
+        $this->get('/widgets/subdirelement');
+    }
 }

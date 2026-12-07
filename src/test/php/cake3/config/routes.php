@@ -75,6 +75,9 @@ Router::scope('/rt', function ($routes) {
 });
 
 Router::prefix('admin', function ($routes) {
+    $routes->prefix('reports', function ($routes) {
+        $routes->fallbacks();
+    });
     $routes->fallbacks();
 });
 Router::plugin('Probe', ['path' => '/probe'], function ($routes) {

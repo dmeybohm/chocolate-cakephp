@@ -95,4 +95,42 @@ class WidgetsController extends AppController {
 
 	public function unloadedprefixelement() {
 	}
+
+	public function ignoremissingelement() {
+	}
+
+	public function viewpropertymissing() {
+		$this->view = 'nowhere';
+	}
+
+	public function frameworkelement() {
+	}
+
+	public function admin_prefixelement() {
+	}
+
+	public function pluginoptionelement() {
+	}
+
+	public function subdirtemplate() {
+		$this->viewClass = 'Json';
+		$this->render('sub_dir_target');
+	}
+
+	public function subdirproperty() {
+		$this->viewClass = 'Json';
+		$this->view = 'sub_dir_target';
+	}
+
+	public function subdirrender() {
+		$this->viewClass = 'Json';
+	}
+
+	public function subdirelement() {
+		$this->viewClass = 'Json';
+	}
+
+	public function subdirappelement() {
+		$this->viewClass = 'Json';
+	}
 }
