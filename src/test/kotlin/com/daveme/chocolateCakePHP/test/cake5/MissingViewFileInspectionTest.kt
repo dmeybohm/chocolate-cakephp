@@ -1,0 +1,268 @@
+package com.daveme.chocolateCakePHP.test.cake5
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.ThemeConfig
+import com.daveme.chocolateCakePHP.view.MissingViewFile
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.intellij.codeInspection.InspectionManager
+import com.intellij.codeInspection.ProblemsHolder
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
+
+class MissingViewFileInspectionTest : Cake5BaseTestCase() {
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
+        // A controller's templates are looked for only in a templates directory that exists:
+        writeFile("$templatesDirectory/.keep", "")
+        myFixture.enableInspections(MissingViewFileInspection())
+    }
+
+    // The highlighted text and the message of each missing view file warning:
+    private fun warnings(file: PsiFile): List<Pair<String, String>> {
+        configure(file)
+        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
+            .filter { it.description?.startsWith("View file") == true }
+            .map { it.text to it.description }
+    }
+
+    private fun warned(file: PsiFile): List<String> = warnings(file).map { it.first }
+
+    private fun applyFix(file: PsiFile, name: String) {
+        configure(file)
+        myFixture.launchAction(myFixture.findSingleIntention(name))
+    }
+
+    private fun literal(file: PsiFile, contents: String): StringLiteralExpression =
+        PsiTreeUtil.findChildrenOfType(file, StringLiteralExpression::class.java).first { it.contents == contents }
+
+    private fun movieController(body: String) = controller("Movie", body = body)
+
+    // View files
+
+    fun `test a missing element is highlighted`() {
+        assertEquals(
+            listOf("'sidebar'" to "View file 'element/sidebar.php' not found"),
+            warnings(template("Movie/index", "echo \$this->element('sidebar');"))
+        )
+    }
+
+    fun `test an existing element is not highlighted`() {
+        template("element/sidebar")
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
+    }
+
+    fun `test a missing render in a template is highlighted`() {
+        assertEquals(
+            listOf("'other'" to "View file 'Movie/other.php' not found"),
+            warnings(template("Movie/index", "echo \$this->render('other');"))
+        )
+    }
+
+    fun `test an existing render in a template is not highlighted`() {
+        template("Movie/other")
+        assertEmpty(warned(template("Movie/index", "echo \$this->render('other');")))
+    }
+
+    fun `test nothing is highlighted when the plugin is disabled`() {
+        updateSettings {
+            autoDetect = false
+            cake3ForceEnabled = false
+            cake2ForceEnabled = false
+        }
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
+    }
+
+    fun `test only the missing branch of a ternary is highlighted`() {
+        template("element/sidebar")
+        val file = template("Movie/index", "echo \$this->element(\$wide ? 'sidebar' : 'footer');")
+        assertEquals(listOf("'footer'"), warned(file))
+    }
+
+    fun `test a name reached through a variable is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);")))
+    }
+
+    fun `test a concatenated name is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element(\$dir . 'sidebar');")))
+    }
+
+    fun `test an element with ignoreMissing is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], ['ignoreMissing' => true]);")))
+    }
+
+    fun `test an element with ignoreMissing false is highlighted`() {
+        assertEquals(
+            listOf("'sidebar'"),
+            warned(template("Movie/index", "echo \$this->element('sidebar', [], ['ignoreMissing' => false]);"))
+        )
+    }
+
+    fun `test an element with the plugin option is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], ['plugin' => false]);")))
+    }
+
+    fun `test an element with options that are not an array literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], \$options);")))
+    }
+
+    fun `test a dotted prefix naming no configured plugin is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('DebugKit.toolbar');")))
+    }
+
+    fun `test a missing element of a configured plugin is highlighted`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        writeFile("cake5/plugins/Blog/templates/element/.keep", "")
+        assertEquals(listOf("'Blog.sidebar'"), warned(template("Movie/index", "echo \$this->element('Blog.sidebar');")))
+    }
+
+    fun `test an element only a configured theme has is not highlighted`() {
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/MyTheme")) }
+        template("element/sidebar", directory = "cake5/plugins/MyTheme/templates")
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
+    }
+
+    fun `test an element in the framework's templates is not highlighted`() {
+        template("element/plugin_class_error", directory = "cake5/vendor/cakephp/cakephp/templates")
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('plugin_class_error');")))
+    }
+
+    fun `test an element under the routing prefix is not highlighted`() {
+        template("Admin/element/box")
+        assertEmpty(warned(template("Admin/Widgets/index", "echo \$this->element('box');")))
+    }
+
+    fun `test a relative render in an element is not highlighted`() {
+        assertEmpty(warned(template("element/sidebar", "echo \$this->render('other');")))
+    }
+
+    fun `test an element only in a data view subdirectory is highlighted`() {
+        template("element/json/box")
+        assertEquals(listOf("'box'"), warned(template("Movie/index", "echo \$this->element('box');")))
+    }
+
+    fun `test a render in a data view template finds the template beside it`() {
+        template("Movie/json/export")
+        assertEmpty(warned(template("Movie/json/index", "echo \$this->render('export');")))
+    }
+
+    // Controllers and cells
+
+    fun `test a missing render in a controller is highlighted`() {
+        assertEquals(
+            listOf("'missing'" to "View file 'Movie/missing.php' not found"),
+            warnings(movieController("\$this->render('missing');"))
+        )
+    }
+
+    fun `test an existing render in a controller is not highlighted`() {
+        template("Movie/other")
+        assertEmpty(warned(movieController("\$this->render('other');")))
+    }
+
+    fun `test a missing setTemplate in a controller is highlighted`() {
+        assertEquals(
+            listOf("'missing'" to "View file 'Movie/missing.php' not found"),
+            warnings(movieController("\$this->viewBuilder()->setTemplate('missing');"))
+        )
+    }
+
+    fun `test a render of a template only a data view has is not highlighted`() {
+        template("Movie/json/export")
+        assertEmpty(warned(movieController("\$this->render('export');")))
+    }
+
+    fun `test a setTemplate under a template path is looked for under it`() {
+        template("Shared/missing")
+        assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('missing');")))
+    }
+
+    fun `test a render in an abstract controller is not highlighted`() {
+        val file = writeFile("$controllerDirectory/BaseController.php", """
+            <?php
+            namespace App\Controller;
+
+            abstract class BaseController extends AppController
+            {
+                public function index() { ${'$'}this->render('missing'); }
+            }
+        """.trimIndent())
+        assertEmpty(warned(file))
+    }
+
+    fun `test a render in a controller with subclasses is not highlighted`() {
+        val base = controller("Base", body = "\$this->render('missing');")
+        controller("Movie", parent = "BaseController")
+        assertEmpty(warned(base))
+    }
+
+    fun `test a render after a template path that is not a constant is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath(\$path);\n\$this->render('missing');")))
+    }
+
+    fun `test a render in a controller setting its template path in initialize is not highlighted`() {
+        val file = controller("Movie", members = """
+            public function initialize(): void { ${'$'}this->viewBuilder()->setTemplatePath('Shared'); }
+            public function index() { ${'$'}this->render('missing'); }
+        """.trimIndent())
+        assertEmpty(warned(file))
+    }
+
+    fun `test a render in a controller whose parent sets the theme is not highlighted`() {
+        controller("Themed", members = "public function beforeRender(\\Cake\\Event\\EventInterface \$event) { \$this->viewBuilder()->setTheme('Dark'); }",
+            parent = "AppController")
+        assertEmpty(warned(controller("Movie", body = "\$this->render('missing');", parent = "ThemedController")))
+    }
+
+    fun `test a missing setTemplate in a cell is highlighted`() {
+        val file = cell("Lamp", "public function display() { \$this->viewBuilder()->setTemplate('missing'); }")
+        assertEquals(listOf("'missing'" to "View file 'cell/Lamp/missing.php' not found"), warnings(file))
+    }
+
+    // The quick fix
+
+    fun `test the fix with one place creates the file and opens it`() {
+        applyFix(template("Movie/index", "echo \$this->element('side<caret>bar');"), "Create view file 'element/sidebar.php'")
+        assertEquals("<?php", textOf("cake5/templates/element/sidebar.php"))
+        assertEquals("sidebar.php", FileEditorManager.getInstance(project).selectedTextEditor!!.virtualFile.name)
+    }
+
+    fun `test the fix in a controller creates the template where the marker would`() {
+        applyFix(movieController("\$this->render('miss<caret>ing');"), "Create view file 'Movie/missing.php'")
+        assertNotNull(textOf("cake5/templates/Movie/missing.php"))
+    }
+
+    fun `test the fix with several places offers each of the name's places`() {
+        val file = movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('missing');")
+        configure(file)
+        val missing = MissingViewFile.of(literal(file, "missing"))!!
+        assertEquals(
+            listOf("cake5/templates/Shared/missing.php", "cake5/templates/Movie/missing.php"),
+            missing.createActions().map { it.destinationPath.substringAfter("/src/").removePrefix("src/") }
+        )
+    }
+
+    fun `test the fix with several places is offered on the fly`() {
+        configure(movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('miss<caret>ing');"))
+        assertNotNull(myFixture.findSingleIntention("Create view file 'Shared/missing.php'"))
+    }
+
+    fun `test a problem with several places has no fix in batch mode`() {
+        val file = movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('missing');")
+        val holder = ProblemsHolder(InspectionManager.getInstance(project), file, false)
+        val visitor = MissingViewFileInspection().buildVisitor(holder, false)
+        PsiTreeUtil.processElements(file) { it.accept(visitor); true }
+        assertTrue(holder.results.single().fixes.isNullOrEmpty())
+    }
+
+    fun `test a problem with one place keeps its fix in batch mode`() {
+        val file = movieController("\$this->render('missing');")
+        val holder = ProblemsHolder(InspectionManager.getInstance(project), file, false)
+        val visitor = MissingViewFileInspection().buildVisitor(holder, false)
+        PsiTreeUtil.processElements(file) { it.accept(visitor); true }
+        assertEquals(1, holder.results.single().fixes?.size)
+    }
+}

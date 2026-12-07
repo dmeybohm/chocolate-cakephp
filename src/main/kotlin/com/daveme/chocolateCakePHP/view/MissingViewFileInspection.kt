@@ -1,0 +1,51 @@
+package com.daveme.chocolateCakePHP.view
+
+import com.daveme.chocolateCakePHP.Settings
+import com.intellij.codeInspection.ProblemsHolder
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiElementVisitor
+import com.jetbrains.php.lang.inspections.PhpInspection
+import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.psi.elements.MethodReference
+import com.jetbrains.php.lang.psi.visitors.PhpElementVisitor
+
+/**
+ * A call naming a view file that does not exist.
+ */
+class MissingViewFileInspection : PhpInspection() {
+
+    override fun getShortName(): String = "CakePHPMissingViewFile"
+
+    override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
+        if (!Settings.getInstance(holder.project).enabled) {
+            return PsiElementVisitor.EMPTY_VISITOR
+        }
+        return object : PhpElementVisitor() {
+            override fun visitPhpMethodReference(reference: MethodReference) {
+                if (reference.name?.lowercase() in METHOD_NAMES) {
+                    report(reference)
+                }
+            }
+
+            override fun visitPhpAssignmentExpression(assignment: AssignmentExpression) {
+                report(assignment)
+            }
+
+            private fun report(call: PsiElement) {
+                for (missing in MissingViewFile.allOf(call)) {
+                    val message = "View file '${missing.label}' not found"
+                    // Choosing among several places needs a popup, and so an editor:
+                    if (missing.createPaths.size == 1 || isOnTheFly) {
+                        holder.registerProblem(missing.literal, message, CreateViewFileQuickFix(missing.label))
+                    } else {
+                        holder.registerProblem(missing.literal, message)
+                    }
+                }
+            }
+        }
+    }
+
+    private companion object {
+        val METHOD_NAMES = setOf("element", "render", "settemplate")
+    }
+}
