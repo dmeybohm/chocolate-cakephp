@@ -99,11 +99,20 @@ run:
   `testElementPluginOptionNamesThePlugin` (CakePHP 2) and
   `testElementPluginOptionFalseKeepsTheDotInTheName` (CakePHP 3 to 6).
 
+- **A data view's template is in a subdirectory, not under another extension.** With the
+  view's `subDir` set to `json`, a template name is looked for at `Widgets/json/name` with
+  the usual extension (`_getTemplateFileName()`, and CakePHP 2's `_getViewFileName()`). That
+  holds for a controller's `render()`, `setTemplate()` and `$this->view`, and for a
+  `render()` in a template. `element()` does not read `subDir`.
+  `testTemplateUnderSubDirIsFoundInTheSubdirectory` and
+  `testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory` (every version), and
+  `testElementIgnoresSubDir` (`ElementResolutionTest`, every version).
+
 ## Plan
 
 ### 1. Assumption tests
 
-The five listed first were done in session #1. The four found in session #2 come next,
+The five listed first were done in session #1. The ones found in session #2 come next,
 before any plugin code, since two of them change `viewCallResolution`.
 
 ### 2. Bring the branch up to date
@@ -144,8 +153,16 @@ code:
   `AllViewPaths` for every name of the call together, so a call naming one file that exists
   and one that does not cannot be told apart. Pull the lookup out, and have it run for one
   name at a time: the name under each template path the builder can have, as
-  `renderedTemplateNamesUnderPaths` gives them. A name is missing when none of those exist.
-  The data view paths count as existing files here, as they do for the marker.
+  `renderedTemplateNamesUnderPaths` gives them. The result keeps, for each name, its own
+  files and its own create paths, so the quick fix on a literal offers that name's places
+  only. A name is missing when none of its files exist.
+- **Data views.** A template in a data view subdirectory (`Widgets/json/name`, for each of
+  `settings.dataViewExtensions`) counts as an existing file for the name, and is never a
+  create path of the quick fix. The controller lookup has these as `dataViewPaths` already,
+  for the default name only, so running it one name at a time covers every name. For a
+  `render()` in a view file they are new candidates in `viewCallResolution`, skipped when
+  the calling file's directory already ends in the subdirectory, as CakePHP does. For
+  `element()` there are none.
 
 No behaviour change for the markers, and the existing marker tests cover it.
 
@@ -205,8 +222,12 @@ The rest should need nothing once step 3 is in, and are pinned all the same:
   unprefixed name, and the controller lookup looks in every template path. A theme that is
   not in the settings is not found, which the inspection's description should say.
 - An element in the framework's templates, and one under a routing prefix.
-- A name that is not a constant string, which gives no names.
-- A file with the extension of another format (`.json`, `.xml` and the data views).
+- A name that is not built from string literals, such as a method call or a concatenation,
+  which gives no names. A variable assigned string literals does give names, and step 5
+  leaves those unreported.
+- A template only a data view subdirectory has: `render('export')` in a controller, and in
+  a template, with only `Widgets/json/export` there. And the other way for an element:
+  `element('box')` with only `element/json/box` there is reported.
 - A relative `render()` in an element or a layout, which has no resolution.
 
 ### 8. Tests
@@ -277,3 +298,13 @@ code changed. What it found, each now in the plan above:
 - The controller forms also reach cell classes, and `extend()` is uncovered. Both are open
   questions, with leaving them out as the recommendation.
 - The branch is seven commits behind `main`, with nothing in conflict.
+
+Review comments written against the session #1 plan were then checked against this one.
+The per-name controller lookup and the guard for an unknown plugin prefix were already in
+it. Two things changed:
+
+- The data view case had no defined expectation, and called the format an extension when
+  CakePHP makes it a subdirectory. It now says which calls reach one, with assumption tests
+  and a test in each direction.
+- The per-name lookup now says it keeps each name's create paths, and the line about names
+  that are not constant strings no longer covers variables.
