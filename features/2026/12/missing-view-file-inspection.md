@@ -12,6 +12,7 @@ It covers:
 - In view files: `$this->element()` and `$this->render()`.
 - In controllers: the explicit forms the line marker already handles, `$this->render()`,
   `$this->viewBuilder()->setTemplate()` and `$this->view = ...`.
+- In cell classes: `$this->viewBuilder()->setTemplate()`, which the same marker handles.
 
 Out of scope:
 
@@ -20,6 +21,8 @@ Out of scope:
 - `cell()` calls. `MissingCellInspection` and `MissingCellActionInspection` cover the class
   and the action, and the marker offers the template.
 - Layouts (`$this->layout`, `setLayout()`), which the markers don't cover either.
+- `$this->extend()`. The markers do not cover it, so there is no lookup to share. A
+  follow-up can add the marker and the inspection together.
 
 ## Closing issue #95
 
@@ -108,6 +111,10 @@ run:
   `testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory` (every version), and
   `testElementIgnoresSubDir` (`ElementResolutionTest`, every version).
 
+- **A cell's missing template fails.** A `setTemplate()` in a cell action naming a template
+  the cell does not have throws `MissingCellTemplateException`, `MissingCellViewException`
+  on CakePHP 3. `testCellBuilderSetTemplateOfMissingTemplateFails` (CakePHP 3 to 6).
+
 ## Plan
 
 ### 1. Assumption tests
@@ -174,8 +181,12 @@ of the call whose lookup has create paths and no existing file, reports the lite
 "View file '...' not found". It returns the empty visitor when the plugin is disabled for
 the project, as the cell inspections do for `cake3Enabled`.
 
-- **Level.** Weak warning to start, as the earlier plan said, since a false positive here is
-  more likely than for a missing cell class.
+- **Level.** Weak warning, on every version and for every call, a CakePHP 2 element
+  included. A false positive here is more likely than for a missing cell class.
+- **Names the plugin cannot read are not reported at all.** A concatenation such as
+  `element($dir . 'path')`, a method call or an interpolated string gives no names, and so
+  no problem at any level. If `templateNamesFromExpression` later learns to read one of
+  these, the inspection follows it.
 - **Which names.** A call can name several files (a ternary, for instance). Each name is
   judged on its own, and the problem is registered on the literal that spells it.
 - **Names reached through a variable are not reported.** `precedingAssignments` gives every
@@ -188,12 +199,20 @@ the project, as the cell inspections do for `cake3Enabled`.
 
 ### 6. The quick fix
 
-`CreateViewFileQuickFix`, "Create view file '...'", one fix for each create path, with the
-path in the name when there is more than one. There are two or three at most: the plugin
-and the app, or one for each template path the builder can have. Each creates the file with
-`createViewFile` inside a `WriteCommandAction`, as `CreateViewFileAction` does, and opens
-it. Like the cell quick fixes it does not start in a write action and has no preview. The
-data views and the custom path stay with the marker's popup.
+`CreateViewFileQuickFix`, "Create view file '...'", one fix on each problem. With one create
+path it creates the file with `createViewFile` inside a `WriteCommandAction`, as
+`CreateViewFileAction` does, and opens it. With several it shows a popup of that name's
+places, built from the same `CreateViewFileAction`s as the marker's plus icon, in the
+selected editor at the caret. The popup has the name's create paths only: the data views and
+the custom path stay with the marker.
+
+A popup needs an editor, so the fix with several places is offered only when the inspection
+runs on the fly (`isOnTheFly`). In batch mode such a problem is reported with no fix, and a
+problem with one place keeps its fix.
+
+Like the cell quick fixes it does not start in a write action and has no preview. The tests
+apply the one-place fix, and for several places check the actions the popup is built from,
+not the popup.
 
 ### 7. False positives
 
@@ -205,8 +224,9 @@ inspection, since the lookup alone would report them:
   paths for `element/DebugKit.toolbar`. But `pluginPrefixOf` only knows the plugins in the
   settings, and a plugin in `vendor/` is usually not there. A name with a dot before its
   first slash and no recognised prefix is not reported.
-- **A base controller.** A `render()` or `setTemplate()` in an abstract controller, or one
-  the project has subclasses of, is not reported: the directory is the subclass's.
+- **A base controller or cell.** A `render()` or `setTemplate()` in an abstract controller
+  or cell, or one the project has subclasses of, is not reported: the directory is the
+  subclass's (`testCellActionInheritedFromParentCellIsReachable` says so for cells).
 - **A template path the plugin cannot read.** `findViewBuilderCalls` gives no values for a
   `setTemplatePath()` whose argument is not a constant, and the name is then looked for in
   the controller's own directory. A method with such a call is not reported.
@@ -242,25 +262,17 @@ marker's plus would.
 
 An entry in `CHANGELOG.md`, and `inspectionDescriptions/CakePHPMissingViewFile.html`.
 
-## Open questions
+## Decisions
 
-- **Level.** Weak warning or warning? The missing cell inspections are warnings, and a
-  missing element is as fatal as a missing cell on CakePHP 3 and later. The review of
-  session #2 found enough ways for the lookup to be wrong that weak warning is the
-  recommendation for the first release.
-- **A missing element on CakePHP 2.** It never fails the page, and is silent with `debug`
-  off. It is still a mistake more often than not, so the plan reports it like the others. A
-  lower level for it alone is the alternative.
-- **The quick fix with several places.** The plan now gives one fix per place, where it had
-  a popup. A popup needs an editor, which `applyFix` does not have, does not work in batch
-  mode, and is awkward to test. Say if the popup is wanted after all.
-- **Cell classes.** `viewOwnerPathFromFile` takes a cell class as well as a controller, so
-  the controller forms reach a cell's `setTemplate()`. The recommendation is to leave cell
-  classes out of the first version, as `cell()` calls are, and report in controllers only.
-  Including them needs an assumption test that a cell's missing template fails.
-- **`$this->extend()`.** A missing parent template fails like a missing element, but the
-  markers do not cover `extend()`, so there is no lookup to share. Left out, for a follow-up
-  that adds the marker and the inspection together.
+The open questions of the earlier plan, settled on 2026-12-07:
+
+- **Level.** Weak warning. Names the plugin cannot read, such as a concatenation, are not
+  reported at all.
+- **A missing element on CakePHP 2.** Reported like the others, at the same level, though it
+  never fails the page.
+- **The quick fix with several places.** One fix that shows a popup, not one fix per place.
+- **Cell classes.** Covered in the first version, for `setTemplate()`.
+- **`$this->extend()`.** Out of scope, for a follow-up.
 
 ## Implementation Progress
 
@@ -294,9 +306,7 @@ code changed. What it found, each now in the plan above:
   that is not configured, a base controller, a template path that is not a constant, and
   view builder settings outside the method. Names reached through a variable and the
   `plugin` option of `element()` are left alone too.
-- The quick fix is one fix per place, not a popup.
-- The controller forms also reach cell classes, and `extend()` is uncovered. Both are open
-  questions, with leaving them out as the recommendation.
+- The controller forms also reach cell classes, and `extend()` is uncovered.
 - The branch is seven commits behind `main`, with nothing in conflict.
 
 Review comments written against the session #1 plan were then checked against this one.
@@ -308,3 +318,7 @@ it. Two things changed:
   and a test in each direction.
 - The per-name lookup now says it keeps each name's create paths, and the line about names
   that are not constant strings no longer covers variables.
+
+The open questions were then settled, and are now the Decisions section: weak warning, a
+CakePHP 2 element reported like the rest, one quick fix with a popup when there are several
+places, cell classes in, and `extend()` out.
