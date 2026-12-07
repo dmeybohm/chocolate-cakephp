@@ -63,6 +63,32 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
         assertTrue(targets(marker).single().endsWith("/src/Template/Element/plugin_class_error.ctp"))
     }
 
+    fun `test an element under the routing prefix gets the cake icon targeting it`() {
+        template("Admin/Element/box")
+        template("Element/box")
+        val file = template("Admin/Widgets/index", "echo \$this->element('box');")
+        assertEquals(
+            setOf("src/Template/Admin/Element/box.ctp", "src/Template/Element/box.ctp"),
+            targets(marker(file, "element"))
+        )
+    }
+
+    fun `test an element in an element is found under the outer prefix of its nested prefix controller`() {
+        controller("Widgets", members = "public function index() {}", namespace = "App\\Controller\\Admin\\Reports",
+            directory = "$controllerDirectory/Admin/Reports")
+        template("Admin/Element/box")
+        template("Admin/Reports/Widgets/index", "echo \$this->element('wrapper');")
+        val file = template("Element/wrapper", "echo \$this->element('box');")
+        val marker = marker(file, "element")
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertEquals(setOf("src/Template/Admin/Element/box.ctp"), targets(marker))
+    }
+
+    fun `test a missing element under a routing prefix offers only the element directory`() {
+        val file = template("Admin/Widgets/index", "echo \$this->element('box');")
+        assertEquals(listOf("Element/box.ctp" to "src/Template/Element/box.ctp"), creates(marker(file, "element")))
+    }
+
     fun `test a missing element gets the plus offering its path`() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")

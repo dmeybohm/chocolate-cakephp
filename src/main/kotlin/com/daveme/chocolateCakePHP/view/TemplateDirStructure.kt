@@ -78,6 +78,11 @@ sealed class TemplateDirStructure(val id: Char) {
         cellDirectory?.let { templateKey.startsWith("$it/") } ?: false
 
     /**
+     * Whether the routing prefix of a request adds template directories of its own.
+     */
+    open val hasRoutingPrefixDirectories: Boolean = true
+
+    /**
      * Whether a `$helpers` property on the class rendering a view supplies its helpers.
      */
     abstract val readsHelpersProperty: Boolean
@@ -117,6 +122,8 @@ sealed class TemplateDirStructure(val id: Char) {
         override fun viewClassReceivers(settings: Settings) = emptyList<String>()
 
         override val usesRenderingControllers = true
+
+        override val hasRoutingPrefixDirectories = false
 
         override val fallbackReceivers = listOf("\\AppController")
 
