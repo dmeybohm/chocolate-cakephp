@@ -140,4 +140,72 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
         configureController("public \$uses = array('Art<caret>ist');", "")
         assertEquals(setOf("Artist"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
     }
+
+    fun `test goto on helpers property strings in a controller`() {
+        appController()
+        helper("App", parent = "Helper")
+        helper("MovieFormatter", "public function format(array \$movies) {}")
+        helper("ArtistFormatter", "public function format(array \$artist) {}")
+        val handler = ControllerComponentsGotoDeclarationHandler()
+
+        configureController("public \$helpers = array('MovieForm<caret>atter', 'ArtistFormatter');", "")
+        assertEquals(setOf("MovieFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configureController("public \$helpers = array('Fm<caret>t' => array('className' => 'ArtistFormatter'));", "")
+        assertEquals(setOf("ArtistFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configureController("public \$helpers = array('Fmt' => array('className' => 'ArtistForm<caret>atter'));", "")
+        assertEquals(setOf("ArtistFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+    }
+
+    fun `test goto on helpers property strings in a helper`() {
+        helper("App", parent = "Helper")
+        helper("MovieFormatter", "public function format(array \$movies) {}")
+        helper("ArtistFormatter", "public function format(array \$artist) {}")
+        val handler = ControllerComponentsGotoDeclarationHandler()
+
+        configure(helper("Share", "public \$helpers = array('MovieForm<caret>atter', 'ArtistFormatter');"))
+        assertEquals(setOf("MovieFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configure(helper("Share", "public \$helpers = array('Fm<caret>t' => array('className' => 'ArtistFormatter'));"))
+        assertEquals(setOf("ArtistFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configure(helper("Share", "public \$helpers = array('Fmt' => array('className' => 'ArtistForm<caret>atter'));"))
+        assertEquals(setOf("ArtistFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+    }
+
+    fun `test goto on a helpers alias named after a core helper goes to its className only`() {
+        appController()
+        helper("App", parent = "Helper")
+        helper("BootstrapHtml", "public function badge() {}")
+        val handler = ControllerComponentsGotoDeclarationHandler()
+
+        configureController("public \$helpers = array('Ht<caret>ml' => array('className' => 'BootstrapHtml'));", "")
+        assertEquals(setOf("BootstrapHtmlHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configure(helper("Share", "public \$helpers = array('Ht<caret>ml' => array('className' => 'BootstrapHtml'));"))
+        assertEquals(setOf("BootstrapHtmlHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configure(helper("Share", "public \$helpers = array('Html' => array('className' => 'BootstrapHt<caret>ml'));"))
+        assertEquals(setOf("BootstrapHtmlHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+    }
+
+    fun `test goto on components property strings in a component`() {
+        val handler = ControllerComponentsGotoDeclarationHandler()
+        fun configureComponent(components: String) = configure(writeFile("app/Controller/Component/ShareComponent.php", """
+            <?php
+            class ShareComponent extends AppComponent {
+                public ${'$'}components = $components;
+            }
+        """.trimIndent()))
+
+        configureComponent("array('MovieMeta<caret>data', 'Unloaded')")
+        assertEquals(setOf("MovieMetadataComponent"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configureComponent("array('Me<caret>ta' => array('className' => 'MovieMetadata'))")
+        assertEquals(setOf("MovieMetadataComponent"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+
+        configureComponent("array('Meta' => array('className' => 'MovieMeta<caret>data'))")
+        assertEquals(setOf("MovieMetadataComponent"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
+    }
 }
