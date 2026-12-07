@@ -255,8 +255,9 @@ The rest should need nothing once step 3 is in, and are pinned all the same:
 `MissingViewFileInspectionTest` on cake5 first, modelled on `MissingCellInspectionTest`
 (`myFixture.enableInspections`, highlighting, and applying the quick fix), then cake4, cake3
 and cake2, and cake6. Besides the cases of step 7: a ternary with one name missing reports
-that literal only, each create path gives a fix, and the fix writes the file where the
-marker's plus would.
+that literal only, the fix with one create path writes the file where the marker's plus
+would, the fix with several offers each of that name's create paths in its popup, and in
+batch mode a problem with several has no fix.
 
 ### 9. Changelog and description
 
