@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.absoluteClassName
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
-import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -159,6 +159,22 @@ object ConfiguredMemberService {
         }
     }
 
+    /**
+     * The aliases of [kinds] that the class chain of [classFqn] loads, leaving out the load
+     * written at [exceptOffset] in [classFqn] itself.
+     */
+    fun loadedAliases(project: Project, classFqn: String, kinds: Set<MemberKind>, exceptOffset: Int): Set<String> {
+        val phpIndex = PhpIndex.getInstance(project)
+        val fileBasedIndex = FileBasedIndex.getInstance()
+        val scope = GlobalSearchScope.allScope(project)
+        return classChain(phpIndex, classFqn).flatMap { fqn ->
+            fileBasedIndex.getValues(CONFIGURED_MEMBER_INDEX_KEY, fqn, scope)
+                .flatMap { it.loads }
+                .filter { it.kind in kinds && !(it.offset == exceptOffset && fqn.equals(classFqn, ignoreCase = true)) }
+                .map { it.alias }
+        }.toSet()
+    }
+
     // The framework base classes say nothing about which members a receiver has.
     private fun specificReceivers(classFqns: Collection<String>): List<String> =
         classFqns.filter { it.lowercase() !in frameworkBaseClasses }
@@ -270,9 +286,10 @@ object ConfiguredMemberService {
         val dotIndex = name.indexOf('.')
         if (dotIndex > 0) {
             val shortName = name.substring(dotIndex + 1)
-            val pluginConfig = settings.findPluginConfigByName(name.substring(0, dotIndex))
+            val pluginPrefix = settings.pluginPrefixOf(name)
+            val pluginConfig = pluginPrefix?.config
             if (pluginConfig is CakeThreePluginConfig) {
-                return listOf(classFqn(pluginConfig.namespace, load.kind, shortName))
+                return listOf(classFqn(pluginConfig.namespace, load.kind, pluginPrefix.rest))
             }
             return conventionCandidates(phpIndex, settings, load.kind, shortName)
         }
@@ -319,7 +336,9 @@ object ConfiguredMemberService {
             MemberKind.TABLE, MemberKind.ASSOCIATION -> "\\$name"
         }
 
-    private fun classFqn(namespace: String, kind: MemberKind, name: String): String {
+    // A slash in the name selects a sub-namespace:
+    private fun classFqn(namespace: String, kind: MemberKind, slashedName: String): String {
+        val name = slashedName.replace('/', '\\')
         val path = when (kind) {
             MemberKind.COMPONENT -> "Controller\\Component\\${name}Component"
             MemberKind.HELPER -> "View\\Helper\\${name}Helper"
