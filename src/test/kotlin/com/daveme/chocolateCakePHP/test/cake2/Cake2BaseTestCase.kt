@@ -9,6 +9,7 @@ abstract class Cake2BaseTestCase : BaseTestCase() {
     override val templatesDirectory = "cake2/app/View"
     override val templateExtension = "ctp"
     override val sourceDirectory = "cake2/app"
+    override val helperParent = "AppHelper"
     override val routesPath = "cake2/app/Config/routes.php"
 
     override fun setUp() {

@@ -98,9 +98,10 @@ to `myFixture.addFileToProject` and `myFixture.configureByText`;
 `configureByText` writes the file at the project root, not where the
 app keeps it.
 
-- `template(path, code)`, `controller(...)`, `cell(name, members)` and
-  `sourceClass(path, members)` write a template, a controller, a cell
-  or any other class. `routes(body)` writes the routes file.
+- `template(path, code)`, `controller(...)`, `cell(name, members)`,
+  `helper(name, members)` and `sourceClass(path, members)` write a
+  template, a controller, a cell, a helper or any other class.
+  `routes(body)` writes the routes file.
 - `fixtureWith(path, members)` writes a fixture with `members` added
   to the end of its class.
 - `writeFile(path, text)` writes a file whose whole text the test

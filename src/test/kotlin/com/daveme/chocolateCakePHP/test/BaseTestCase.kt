@@ -86,6 +86,11 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     protected open val appNamespace: String? = null
 
     /**
+     * The class the app's helpers extend.
+     */
+    protected open val helperParent: String = "\\Cake\\View\\Helper"
+
+    /**
      * The path of the app's routes file, from the fixture root.
      */
     protected open val routesPath: String
@@ -411,6 +416,17 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         uses: List<String> = emptyList(),
     ): PsiFile =
         sourceClass("View/Cell/${name}Cell", members, parent, uses)
+
+    /**
+     * Adds the helper class [name]Helper to the project, as [sourceClass] writes it.
+     */
+    protected fun helper(
+        name: String,
+        members: String = "",
+        parent: String = helperParent,
+        uses: List<String> = emptyList(),
+    ): PsiFile =
+        sourceClass("View/Helper/${name}Helper", members, parent, uses)
 
     /**
      * Writes the app's routes file with [body] as its routes: inside the `RouteBuilder` closure on

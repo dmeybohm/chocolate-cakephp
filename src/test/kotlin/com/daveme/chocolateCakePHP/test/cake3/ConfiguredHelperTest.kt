@@ -98,33 +98,25 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
         assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), targets!!.map { (it as PhpClass).fqn })
     }
 
-    private fun configureDeclaringHelper(helpers: String) {
-        configure(sourceClass(
-            "View/Helper/DeclaringHelper",
-            "public \$helpers = $helpers;",
-            parent = "\\Cake\\View\\Helper"
-        ))
-    }
-
     private fun declarationTargets(): List<String> =
         gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler()).orEmpty()
             .map { (it as PhpClass).fqn }
 
     fun `test goto declaration on a helpers property string in a helper`() {
-        configureDeclaringHelper("['MovieForm<caret>atter', 'ArtistFormatter']")
+        configure(helper("Declaring", "public \$helpers = ['MovieForm<caret>atter', 'ArtistFormatter'];"))
         assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), declarationTargets())
     }
 
     fun `test goto declaration on a plugin prefixed helpers property string in a helper`() {
-        configureDeclaringHelper("['TestPlugin.Sha<caret>red']")
+        configure(helper("Declaring", "public \$helpers = ['TestPlugin.Sha<caret>red'];"))
         assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), declarationTargets())
     }
 
     fun `test goto declaration on the alias and className strings of a helpers property in a helper`() {
-        configureDeclaringHelper("['Al<caret>ias' => ['className' => 'ArtistFormatter']]")
+        configure(helper("Declaring", "public \$helpers = ['Al<caret>ias' => ['className' => 'ArtistFormatter']];"))
         assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
 
-        configureDeclaringHelper("['Alias' => ['className' => 'ArtistForm<caret>atter']]")
+        configure(helper("Declaring", "public \$helpers = ['Alias' => ['className' => 'ArtistForm<caret>atter']];"))
         assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), declarationTargets())
     }
 
