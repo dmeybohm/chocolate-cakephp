@@ -45,9 +45,11 @@ included here.
 - **Tables and associations on CakePHP 3 and later:** the table aliases
   `tableAliasesFromClassFqn()` gives, as `fetchTable('|')` completion offers them.
 - **Models and associations on CakePHP 2:** the model class names from `getModelSubclasses()`.
-- **Plugin classes** as `Plugin.Name`. On CakePHP 3 and later the plugin part is the plugin's
-  namespace with `/` separators, as the table aliases are. On CakePHP 2 it is the plugin's
-  name.
+- **Plugin classes** as `Plugin.Name`, and never bare. On CakePHP 3 and later the plugin part
+  is the plugin's namespace with `/` separators, as the table aliases are. On CakePHP 2 it is
+  the plugin's name.
+- **Classes in a sub-namespace** of components and helpers as `Sub/Name`, on CakePHP 3 and
+  later.
 - **Names already there are left out:** in an array, the names its other entries list; in a
   class, the aliases it already loads for that kind.
 - The type text of each item is the class it names.
@@ -67,7 +69,7 @@ included here.
 
 ## Plan
 
-1. Assumption tests, below, before any plugin code.
+1. Assumption tests, below, before any plugin code. Done.
 2. Move the finding of a configuring string's position out of
    `ControllerComponentsGotoDeclarationHandler` into the `configuredmemberindex` package, so
    the handler and the contributor share it. For a string literal it gives the kind, whether
@@ -77,7 +79,9 @@ included here.
    association properties, `addAssociations()` and `bindModel()`. The handler leaves the
    association properties out today (`propertyArrayTargets`), and does not read the other two.
    Go to declaration gains these positions as a result, which is in scope here because the
-   position finding is shared.
+   position finding is shared. Map the slash of a `Sub/Name` component or helper to a
+   namespace separator in `ConfiguredMemberService.classFqn`, so the names completion offers
+   also resolve.
 4. Add `ConfiguredNameCompletionContributor` for basic and smart completion on a string
    literal, with the prefix taken from the whole literal up to the caret, since a name has `.`
    and `/` in it (as `TableLocatorCompletionContributor.literalPrefix` does).
@@ -91,39 +95,59 @@ included here.
 
 ## Assumption tests
 
-No assumption test covers how a component, helper or association name is read. They go in a
-new `ConfiguredNameTest`, on every version each applies to:
+`ConfiguredNameTest` in `src/test/php`, catalogued in its README. All of it passes on the
+pinned releases. What the plan relies on:
 
-| Behavior the plan relies on | Test method |
-|---|---|
-| `loadComponent('Plugin.Name')` loads the plugin's component under the alias `Name` | `testPluginComponentLoadsUnderShortAlias` |
-| A `Vendor/Plugin.Name` component maps the slash to a namespace separator | `testVendorPrefixedComponentMapsSlashesToNamespace` |
-| A bare component name loads the app's class, and the framework's when the app has none | `testBareComponentNameLoadsAppThenCore` |
-| A bare component name does not reach a plugin's component | `testBareComponentNameDoesNotReachPlugin` |
-| The same four for helpers, through `loadHelper()` or the view builder | `test...Helper...` |
-| A component's or helper's `className` option accepts plugin notation and keeps the alias | `testClassNameOptionAcceptsPluginNotation` |
-| `belongsTo('Plugin.Name')` targets the plugin's table under the alias `Name` | `testPluginAssociationTargetsPluginTable` |
-| An association's `className` option accepts plugin notation and keeps the alias | `testAssociationClassNameAcceptsPluginNotation` |
-| `addAssociations()` reads names and `className` the same way | `testAddAssociationsReadsNamesAndClassNames` |
-| CakePHP 2: `$uses`, `$components` and `$helpers` accept `Plugin.Name` | `testPluginNotationInPropertyArrays` |
-| CakePHP 2: an association's `className` accepts `Plugin.Model` | `testAssociationClassNameAcceptsPluginNotation` |
-| CakePHP 3 and 4: `loadModel('Plugin.Name')` loads the plugin's table | `testLoadModelAcceptsPluginNotation` |
+| Behavior | Test method | Versions |
+|---|---|---|
+| `Plugin.Name` loads the plugin's component or helper under the alias `Name` | `testPluginComponentLoadsUnderShortAlias`, `testPluginHelperLoadsUnderShortAlias` | 3 to 6 |
+| A `Vendor/Plugin.Name` plugin part is a namespace with `/` separators | `testVendorPrefixedComponentMapsSlashesToNamespace`, `testVendorPrefixedHelperMapsSlashesToNamespace` | 3 to 6 |
+| A bare name loads the app's class, or the framework's when the app has none | `testBareComponentNameLoadsAppComponent`, `testBareComponentNameLoadsCoreComponent`, and the helper pair | 3 to 6 |
+| A bare name does not reach a class only in a plugin | `testBareComponentNameDoesNotReachPlugin`, `testBareHelperNameDoesNotReachPlugin` | 3 to 6 |
+| A slash in the name selects a sub-namespace | `testSlashInComponentNameSelectsSubNamespace`, `testSlashInHelperNameSelectsSubNamespace` | 3 to 6 |
+| The `className` option accepts plugin notation | `testComponentClassNameOptionAcceptsPluginNotation`, `testHelperClassNameOptionAcceptsPluginNotation` | 3 to 6 |
+| The view builder's helpers array reads names and `className` the same way | `testViewBuilderHelpersReadNamesAndClassNames` | 3 to 6 |
+| An association name is read as a table alias: `Plugin.Name` targets the plugin's table, a bare name the app's | `testPluginAssociationTargetsPluginTable`, `testBareAssociationTargetsAppTable`, `testBareAssociationDoesNotReachPluginTable` | 3 to 6 |
+| An association's `className` accepts plugin notation | `testAssociationClassNameAcceptsPluginNotation` | 2 to 6 |
+| `addAssociations()` reads names and `className` the same way | `testAddAssociationsReadsNamesAndClassNames` | 3 to 6 |
+| `loadModel()` takes a table alias, plugin notation included | `testLoadModelAcceptsPluginNotation`, `testBareLoadModelDoesNotReachPluginTable` | 3, 4 |
+| CakePHP 2 property arrays and `loadModel()` accept `Plugin.Name` | `testPluginNotationInPropertyArrays`, `testLoadModelAcceptsPluginNotation` | 2 |
+| CakePHP 2 association properties and `bindModel()` accept `Plugin.Model` | `testPluginAssociationTargetsPluginModel`, `testBindModelReadsNamesAndClassNames` | 2 |
+| CakePHP 2: a bare name does not reach a plugin's class, unless the class is already loaded | `testBareComponentNameDoesNotReachPlugin`, `testBareHelperNameDoesNotReachPlugin`, `testBareModelNameDoesNotReachPluginModel`, `testBareAssociationDoesNotReachPluginModel`, `testBareNamesReachPluginClassesAlreadyLoaded` | 2 |
 
 `TableLocatorTest` already asserts how a table alias is read (`testPluginAliasLoadsPluginTable`,
 `testVendorPrefixedAliasMapsSlashesToNamespace`, `testSlashInTableNameSelectsSubNamespace`).
 
-A failing test here changes what is offered. If a bare name does reach a plugin's class, for
-example, the plugin classes are offered bare as well.
+### What the tests changed in the plan
+
+Every assumption the first plan made held. The tests added three things it did not have:
+
+- **Sub-namespaced components and helpers are offered.** This was an open question. `Sub/Name`
+  loads `Controller\Component\Sub\NameComponent` and `View\Helper\Sub\NameHelper`, so
+  those classes are offered as `Sub/Name`, and as `Plugin.Sub/Name` in a plugin. The alias is
+  the whole name with its slash, so `$this->Name` does not reach such a class. That is the
+  framework's behavior, and the completion of the string is right either way.
+  `ConfiguredMemberService.classFqn` does not map the slash, so go to declaration and the
+  types do not resolve `Sub/Name` today. Mapping it there is added to step 3.
+- **On CakePHP 2 a plugin's class is offered as `Plugin.Name` only.** A bare name reaches a
+  plugin's component, helper or model only when something has already loaded the class by its
+  plugin name in the same request, so whether it works depends on what ran before. For a
+  model it does not fail when it misses: the property is silently an `AppModel`. Offering the
+  bare name would suggest code that works by accident.
+- **An association name is a table alias on CakePHP 3 and later**, so associations take the
+  same list as `loadModel()` and `fetchTable()`, with no association-specific naming.
 
 ## Open questions
 
-- A class in a sub-namespace, such as `Controller\Component\Admin\AuditComponent`. Tables take
-  `Admin/Audit`. Whether components and helpers do is for an assumption test to say, and they
-  are left out until one does.
 - The other options that name a class: `through` and `targetTable` on CakePHP 3 and later, and
   `with` on CakePHP 2. Left for a follow-up.
 - CakePHP 2 shell `$tasks` and `$uses`, which go to declaration does not handle either.
 
 ## Implementation Progress
 
-Not started.
+### Session #1
+
+- Wrote `ConfiguredNameTest` for CakePHP 2 to 6, with its fixture components, helpers and
+  models, and catalogued it in `src/test/php/README.md`. The whole assumption suite passes on
+  every version.
+- Updated the plan for what the tests showed. No plugin code yet.
