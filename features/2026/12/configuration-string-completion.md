@@ -21,7 +21,9 @@ Typing a name in a configuring string gets no suggestions.
 | Helper | `$this->loadHelper('|')` and `$this->addHelper('|')` in a view class | 3 to 6 |
 | Helper | `$this->viewBuilder()->addHelper('|')` | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelpers(['|'])`, `setHelpers(['|'])`, `helpers(['|'])` | 3 to 6 |
-| Helper | `$helpers = ['|']` in a helper, and in a controller on CakePHP 2 | 2 to 6 |
+| Helper | `$helpers = ['|']` in a helper | 2 to 6 |
+| Helper | `$helpers = ['|']` in a controller | 2, 3 |
+| Helper | `$helpers = ['|']` in a cell | 3 |
 | Model | `$uses = array('|')` and `$this->loadModel('|')` | 2 |
 | Table | `$this->loadModel('|')` | 3, 4 |
 | Association | `$this->belongsTo('|')`, `hasOne`, `hasMany`, `belongsToMany` in a table | 3 to 6 |
@@ -29,8 +31,11 @@ Typing a name in a configuring string gets no suggestions.
 | Association | `$belongsTo = array('|')`, `$hasOne`, `$hasMany`, `$hasAndBelongsToMany` in a model | 2 |
 | Association | `$this->bindModel(array('hasMany' => array('|')))` | 2 |
 
-In each of these, the value of the `className` option is completed too:
-`'Alias' => ['className' => '|']` in an array, and the options argument of a method call.
+The value of the `className` option is completed too, in the positions that take one:
+`'Alias' => ['className' => '|']` in an array of components, helpers or associations, and the
+options argument of `loadComponent()`, `loadHelper()`, `addHelper()` and the association
+methods. `$uses` and `loadModel()` take no options (`sourcesWithoutOptions` in
+`MemberLoad.kt`), so they have no `className` to complete.
 
 The issue lists `loadModel()` under CakePHP 2 only. It exists on CakePHP 3 and 4 as well, where
 it takes a table alias, and `TableLocatorCompletionContributor` does not cover it, so it is
@@ -50,8 +55,10 @@ included here.
   the plugin's name.
 - **Classes in a sub-namespace** of components and helpers as `Sub/Name`, on CakePHP 3 and
   later.
-- **Names already there are left out:** in an array, the names its other entries list; in a
-  class, the aliases it already loads for that kind.
+- **A new entry's name leaves out the names already there:** in an array, the names its other
+  entries list; in a class, the aliases it already loads for that kind.
+- **A `className` value leaves nothing out.** It names a class, not an alias, and a class can
+  be loaded under more than one alias, so a class loaded elsewhere is still a valid value.
 - The type text of each item is the class it names.
 
 ## Decisions
@@ -64,8 +71,23 @@ included here.
 - **The receiver decides the kind.** Go to declaration accepts a source method on any `$this`.
   Completion offers more, so it checks the class: association methods in a table or a
   CakePHP 2 model, `loadComponent()` in a controller or a component, `loadHelper()` and
-  `addHelper()` in a view class, `loadModel()` in a controller. The property arrays are
-  matched by their name, as the index matches them.
+  `addHelper()` in a view class, `loadModel()` in a controller.
+- **A property array is gated by its class and version too**, not by its name alone. The
+  index matches a configuring property by name because it reads one file at a time. Completion
+  has the class, so it requires the one the position table gives:
+
+  | Property | Class it must be declared in |
+  |---|---|
+  | `$components` | A controller or a component |
+  | `$helpers` | A helper. A controller on CakePHP 2 and 3. A cell on CakePHP 3 |
+  | `$uses` | A CakePHP 2 controller |
+  | `$belongsTo`, `$hasOne`, `$hasMany`, `$hasAndBelongsToMany` | A CakePHP 2 model |
+
+  The CakePHP 2 base classes are global and the later ones are namespaced, so the class's
+  ancestors give the version for all but `$helpers` on a controller or a cell. For those,
+  completion follows what helper resolution already decides: it is not offered in a
+  `$helpers` property that resolution ignores for that class (`ignoredProperties` in
+  `ConfiguredMemberService`).
 
 ## Plan
 
@@ -88,7 +110,11 @@ included here.
 5. Tests for CakePHP 5 first, then the other versions:
    - each position in the table above offers its kind and nothing of another kind
    - plugin classes are offered as `Plugin.Name` and insert whole
-   - names the array or the class already has are left out
+   - names the array or the class already has are left out of a new entry, and not out of a
+     `className` value
+   - a property of a configuring name in an unrelated class, or on a version that ignores it,
+     offers nothing
+   - `$uses` and `loadModel()` offer nothing in a second argument
    - nothing is offered on an alias key, or in the strings of other calls
    - `insertedCompletion()` for a position with one candidate
 6. Changelog entry and README line.
@@ -151,3 +177,7 @@ Every assumption the first plan made held. The tests added three things it did n
   models, and catalogued it in `src/test/php/README.md`. The whole assumption suite passes on
   every version.
 - Updated the plan for what the tests showed. No plugin code yet.
+- Plan review: the `className` option is limited to the positions that take one and is not
+  filtered by what is already loaded, and the property arrays are gated by class and version.
+  The `$helpers` rows now include a controller on CakePHP 3 and a cell on CakePHP 3, where the
+  property has an effect.
