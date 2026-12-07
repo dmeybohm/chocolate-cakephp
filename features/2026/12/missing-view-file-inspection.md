@@ -77,76 +77,169 @@ Added for this feature, and passing:
   off a missing element renders nothing and gives no notice. So on CakePHP 2 a missing
   element never stops the page, and in production nothing says it is missing.
 
+Still to add, found in the review of session #2. Each is read from the sources so far, not
+run:
+
+- **An element in the framework's own templates is found.** `View::_paths()` ends with
+  `App::core('templates')` on CakePHP 3 to 6, and CakePHP 2 looks in `lib/Cake/View`. The
+  stock CakePHP 2 app calls `element('sql_dump')` in its default layout and
+  `element('exception_stack_trace')` in its error templates, and neither file is in the app.
+  `testElementInFrameworkTemplatesIsFound` (`ElementResolutionTest`, every version).
+- **An element under a routing prefix is found.** `getElementPaths()` goes through
+  `_getSubPaths()`, so under the prefix `Admin` an element is looked for in
+  `Admin/element/` ahead of `element/`, and under `Admin/Api` in `Admin/Api/element/` first.
+  `testElementUnderRoutingPrefixIsFound` (`ElementResolutionTest`, CakePHP 3 to 6), and a
+  CakePHP 2 test saying a prefix adds no directory.
+- **An inherited action renders from the subclass's directory.** A `render('form')` written
+  in a base controller names `Widgets/form` when `WidgetsController` runs it.
+  `testRenderInInheritedActionUsesSubclassDirectory` (`TemplateResolutionTest`, every
+  version).
+- **The `plugin` option of `element()`.** On CakePHP 2 `['plugin' => 'Name']` prefixes the
+  name with the plugin. On CakePHP 3 to 6 `['plugin' => false]` stops the name being split.
+  `testElementPluginOptionNamesThePlugin` (CakePHP 2) and
+  `testElementPluginOptionFalseKeepsTheDotInTheName` (CakePHP 3 to 6).
+
 ## Plan
 
 ### 1. Assumption tests
 
-The ones listed above. Done in session #1.
+The five listed first were done in session #1. The four found in session #2 come next,
+before any plugin code, since two of them change `viewCallResolution`.
 
-### 2. Share the lookup between the marker and the inspection
+### 2. Bring the branch up to date
 
-Pull what `ViewFileLineMarker` does between the pattern match and `viewFileGutterMarker` into
-a function that gives the call's method, names, resolutions and files, and have the marker
-use it. The same for the controller forms, if `relatedItemLineMarkerInfo` does not already
-separate the lookup from the marker. No behaviour change, and the existing marker tests cover
-it.
+The branch is seven commits behind `main` (PR #364). Merge `main` first: it adds the
+`helper()` test helper and changes `AGENTS.md`, `CHANGELOG.md` and `BaseTestCase`, none of
+which the two commits here touch.
 
-### 3. The inspection
+### 3. Teach `viewCallResolution` the two places it misses
+
+Both are missing candidates today, so the marker shows a plus for a file that exists. That
+is a small wrong in a gutter and a false warning in an inspection.
+
+- **The framework's templates.** A candidate after the app and the themes, never a create
+  path. `TemplateRoots` gets a root for it: `vendor/cakephp/cakephp/templates` on CakePHP 4
+  to 6, `vendor/cakephp/cakephp/src/Template` on 3, and `lib/Cake/View` (or the Composer
+  copy of it) on 2.
+- **Routing prefix directories for elements.** The prefix is the calling file's directory
+  above the controller's, which the rendering controllers already say. For each prefix part,
+  outermost last, `Prefix/element/name` is a candidate ahead of `element/name`. The create
+  paths stay as they are, with `element/name` the default.
+
+Each has a marker test (the cake icon, not the plus), in its own commit ahead of the
+inspection.
+
+### 4. Share the lookup between the markers and the inspection
+
+What the inspection needs is not quite what the markers compute, so this is more than moving
+code:
+
+- **Names with the literal that spells them.** `templateNamesFromExpression` gives strings,
+  and follows variables. Add a sibling that gives each name with its `StringLiteralExpression`
+  and says whether it was reached through a variable. The existing function is built on it.
+- **In view files.** Pull what `ViewFileLineMarker` does between the pattern match and
+  `viewFileGutterMarker` into a function giving, for each name, its resolution and files.
+  The marker flattens them as it does now.
+- **In controllers.** `relatedItemLineMarkerInfo` is private and works out one
+  `AllViewPaths` for every name of the call together, so a call naming one file that exists
+  and one that does not cannot be told apart. Pull the lookup out, and have it run for one
+  name at a time: the name under each template path the builder can have, as
+  `renderedTemplateNamesUnderPaths` gives them. A name is missing when none of those exist.
+  The data view paths count as existing files here, as they do for the marker.
+
+No behaviour change for the markers, and the existing marker tests cover it.
+
+### 5. The inspection
 
 `MissingViewFileInspection`, short name `CakePHPMissingViewFile`, group "CakePHP", enabled by
 default. It visits method references (and the `$this->view` assignment), and for each name
-of the call whose resolution has create paths and no existing file, reports the argument
-with "View file '...' not found".
+of the call whose lookup has create paths and no existing file, reports the literal with
+"View file '...' not found". It returns the empty visitor when the plugin is disabled for
+the project, as the cell inspections do for `cake3Enabled`.
 
 - **Level.** Weak warning to start, as the earlier plan said, since a false positive here is
   more likely than for a missing cell class.
 - **Which names.** A call can name several files (a ternary, for instance). Each name is
-  judged on its own, and the problem is registered on the literal that spells it when there
-  is one, on the argument otherwise.
+  judged on its own, and the problem is registered on the literal that spells it.
+- **Names reached through a variable are not reported.** `precedingAssignments` gives every
+  assignment textually before the use, so `$name = 'a'; $name = 'b'; element($name)` names
+  `a`, which is never rendered. That suits a marker and not a warning. Only literals in the
+  argument itself (through ternaries, `match` arms and parentheses) are reported.
 - **`ignoreMissing`.** An `element()` call whose options array sets `ignoreMissing` to
   anything but a literal `false` is not reported.
-- **Dumb mode and settings.** Nothing is reported while indexing, or when the plugin is
-  disabled for the project.
+- **`plugin`.** An `element()` call whose options array has a `plugin` key is not reported.
 
-### 4. The quick fix
+### 6. The quick fix
 
-`CreateViewFileQuickFix`, "Create view file '...'". With one create path it creates the file
-and opens it. With several it shows the same popup of places the marker's plus icon shows.
-Like the cell quick fixes it does not start in a write action and has no preview.
+`CreateViewFileQuickFix`, "Create view file '...'", one fix for each create path, with the
+path in the name when there is more than one. There are two or three at most: the plugin
+and the app, or one for each template path the builder can have. Each creates the file with
+`createViewFile` inside a `WriteCommandAction`, as `CreateViewFileAction` does, and opens
+it. Like the cell quick fixes it does not start in a write action and has no preview. The
+data views and the custom path stay with the marker's popup.
 
-### 5. False positives
+### 7. False positives
 
-The cases the earlier plan worried about, each to be pinned by a test saying it is not
-reported:
+Each to be pinned by a test saying it is not reported. The first four need code in the
+inspection, since the lookup alone would report them:
 
-- A file only a theme provides. `viewCallResolution` already looks in the themes for an
-  unprefixed name, so this may need nothing.
-- A `Plugin.name` whose prefix names no plugin the project knows. Not reported: the plugin
-  may live in `vendor/` unconfigured.
-- A name that is not a constant string, which `templateNamesFromExpression` gives nothing
-  for.
+- **A dotted prefix that names no configured plugin.** `viewCallResolution` treats it as
+  part of the name, as CakePHP does for a plugin that is not loaded, and so gives create
+  paths for `element/DebugKit.toolbar`. But `pluginPrefixOf` only knows the plugins in the
+  settings, and a plugin in `vendor/` is usually not there. A name with a dot before its
+  first slash and no recognised prefix is not reported.
+- **A base controller.** A `render()` or `setTemplate()` in an abstract controller, or one
+  the project has subclasses of, is not reported: the directory is the subclass's.
+- **A template path the plugin cannot read.** `findViewBuilderCalls` gives no values for a
+  `setTemplatePath()` whose argument is not a constant, and the name is then looked for in
+  the controller's own directory. A method with such a call is not reported.
+- **View builder settings outside the method.** A `setTemplatePath()`, `setPlugin()`,
+  `setTheme()` or `setClassName()` in `initialize()`, `beforeFilter()` or `beforeRender()`,
+  or `$this->viewPath` and `$this->plugin` on CakePHP 2, moves every template of the
+  controller. A controller with one of these, in the class or in a superclass in the
+  project, is not reported.
+
+The rest should need nothing once step 3 is in, and are pinned all the same:
+
+- A file only a theme provides. `viewCallResolution` looks in the configured themes for an
+  unprefixed name, and the controller lookup looks in every template path. A theme that is
+  not in the settings is not found, which the inspection's description should say.
+- An element in the framework's templates, and one under a routing prefix.
+- A name that is not a constant string, which gives no names.
 - A file with the extension of another format (`.json`, `.xml` and the data views).
+- A relative `render()` in an element or a layout, which has no resolution.
 
-### 6. Tests
+### 8. Tests
 
 `MissingViewFileInspectionTest` on cake5 first, modelled on `MissingCellInspectionTest`
 (`myFixture.enableInspections`, highlighting, and applying the quick fix), then cake4, cake3
-and cake2, and cake6.
+and cake2, and cake6. Besides the cases of step 7: a ternary with one name missing reports
+that literal only, each create path gives a fix, and the fix writes the file where the
+marker's plus would.
 
-### 7. Changelog and description
+### 9. Changelog and description
 
 An entry in `CHANGELOG.md`, and `inspectionDescriptions/CakePHPMissingViewFile.html`.
 
 ## Open questions
 
 - **Level.** Weak warning or warning? The missing cell inspections are warnings, and a
-  missing element is as fatal as a missing cell on CakePHP 3 and later.
+  missing element is as fatal as a missing cell on CakePHP 3 and later. The review of
+  session #2 found enough ways for the lookup to be wrong that weak warning is the
+  recommendation for the first release.
 - **A missing element on CakePHP 2.** It never fails the page, and is silent with `debug`
   off. It is still a mistake more often than not, so the plan reports it like the others. A
   lower level for it alone is the alternative.
-- **The quick fix with several places.** A popup from a quick fix works on the fly but not
-  in batch mode. One fix per place is the alternative, and reads well in the Alt-Enter menu
-  when there are two or three.
+- **The quick fix with several places.** The plan now gives one fix per place, where it had
+  a popup. A popup needs an editor, which `applyFix` does not have, does not work in batch
+  mode, and is awkward to test. Say if the popup is wanted after all.
+- **Cell classes.** `viewOwnerPathFromFile` takes a cell class as well as a controller, so
+  the controller forms reach a cell's `setTemplate()`. The recommendation is to leave cell
+  classes out of the first version, as `cell()` calls are, and report in controllers only.
+  Including them needs an assumption test that a cell's missing template fails.
+- **`$this->extend()`.** A missing parent template fails like a missing element, but the
+  markers do not cover `extend()`, so there is no lookup to share. Left out, for a follow-up
+  that adds the marker and the inspection together.
 
 ## Implementation Progress
 
@@ -164,3 +257,23 @@ the plan read it from the sources:
 On CakePHP 2 the exception from a `render()` in a template leaves that template's output
 buffer open, which PHPUnit marks as risky, so that test closes the buffers it finds left
 open.
+
+### Session #2
+
+A review of the plan against the code and the CakePHP sources, before any plugin code. No
+code changed. What it found, each now in the plan above:
+
+- Two places `viewCallResolution` does not look, which the inspection would turn into false
+  warnings: the framework's own templates, which the stock CakePHP 2 layout uses for
+  `sql_dump`, and the `element` directory of a routing prefix. They are a new step 3, with
+  assumption tests first.
+- The lookup to share is not the markers' as it stands. The inspection needs each name with
+  its literal, and the controller lookup one name at a time.
+- Four cases the inspection has to leave alone by its own rules: a dotted prefix of a plugin
+  that is not configured, a base controller, a template path that is not a constant, and
+  view builder settings outside the method. Names reached through a variable and the
+  `plugin` option of `element()` are left alone too.
+- The quick fix is one fix per place, not a popup.
+- The controller forms also reach cell classes, and `extend()` is uncovered. Both are open
+  questions, with leaving them out as the recommendation.
+- The branch is seven commits behind `main`, with nothing in conflict.
