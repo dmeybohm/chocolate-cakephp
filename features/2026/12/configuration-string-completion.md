@@ -22,7 +22,8 @@ Typing a name in a configuring string gets no suggestions.
 | Helper | `$this->viewBuilder()->addHelper('|')` | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelpers(['|'])`, `setHelpers(['|'])`, `helpers(['|'])` | 3 to 6 |
 | Helper | `$helpers = ['|']` in a helper | 2 to 6 |
-| Helper | `$helpers = ['|']` in a controller or a cell | 2 to 6. The framework ignores the property on 4 and later |
+| Helper | `$helpers = ['|']` in a controller | 2 to 6. The framework ignores the property on 4 and later |
+| Helper | `$helpers = ['|']` in a cell | 3 to 6. The framework ignores the property on 4 and later |
 | Model | `$uses = array('|')` and `$this->loadModel('|')` | 2 |
 | Table | `$this->loadModel('|')` | 3, 4 |
 | Association | `$this->belongsTo('|')`, `hasOne`, `hasMany`, `belongsToMany` in a table | 3 to 6 |
@@ -191,7 +192,7 @@ Every assumption the first plan made held. The tests added three things it did n
   every version.
 - Updated the plan for what the tests showed. No plugin code yet.
 - Plan review: the `className` option is limited to the positions that take one and is not
-  filtered by what is already loaded, and the property arrays are gated by class and version.
+  filtered by what is already loaded, and the property arrays are gated by class.
   The `$helpers` rows now include a controller on CakePHP 3 and a cell on CakePHP 3, where the
   property has an effect.
 - Second review: `ignoredProperties` needs a view file, so completion cannot use it. Rather
