@@ -69,11 +69,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
             if (!accepts(position, configuringClass)) {
                 return
             }
-            // Not every version's class has these methods:
-            if (position.source == ConfiguredNameSource.METHOD_CALL &&
-                position.methodName in methodsNotInEveryVersion &&
-                phpClass?.findMethodByName(position.methodName) == null
-            ) {
+            if (!hasCalledMethod(position, phpClass, phpIndex)) {
                 return
             }
             val isCakeTwo = configuringClass?.isCakeTwo == true &&
@@ -109,6 +105,18 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
 
         private fun aliasOf(name: String): String = name.substringAfterLast('.')
 
+        // Not every version's class has the methods that configure helpers and tables:
+        private fun hasCalledMethod(position: ConfiguredNamePosition, phpClass: PhpClass?, phpIndex: PhpIndex): Boolean {
+            val methodName = position.methodName ?: return true
+            return when (position.source) {
+                ConfiguredNameSource.VIEW_BUILDER ->
+                    phpIndex.getClassesByFQN(VIEW_BUILDER_CLASS).any { it.findMethodByName(methodName) != null }
+                ConfiguredNameSource.METHOD_CALL ->
+                    methodName !in methodsNotInEveryVersion || phpClass?.findMethodByName(methodName) != null
+                else -> true
+            }
+        }
+
         private fun accepts(position: ConfiguredNamePosition, configuringClass: ConfiguringClass?): Boolean {
             val role = configuringClass?.role
             return when (position.source) {
@@ -134,6 +142,8 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
 
 // loadModel() is gone from CakePHP 5, and the view's addHelper() came in CakePHP 4:
 private val methodsNotInEveryVersion = setOf("loadmodel", "addhelper")
+
+private const val VIEW_BUILDER_CLASS = "\\Cake\\View\\ViewBuilder"
 
 /**
  * The kind of class a configuring call or property is written in.

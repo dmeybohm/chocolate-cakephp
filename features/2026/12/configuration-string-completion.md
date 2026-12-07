@@ -21,7 +21,9 @@ Typing a name in a configuring string gets no suggestions.
 | Helper | `$this->loadHelper('|')` in a view class | 3 to 6 |
 | Helper | `$this->addHelper('|')` in a view class | 4 to 6 |
 | Helper | `$this->viewBuilder()->addHelper('|')` | 4 to 6 |
-| Helper | `$this->viewBuilder()->addHelpers(['|'])`, `setHelpers(['|'])`, `helpers(['|'])` | 3 to 6 |
+| Helper | `$this->viewBuilder()->setHelpers(['|'])` | 3 to 6 |
+| Helper | `$this->viewBuilder()->addHelpers(['|'])` | 4 to 6 |
+| Helper | `$this->viewBuilder()->helpers(['|'])` | 3 |
 | Helper | `$helpers = ['|']` in a helper | 2 to 6 |
 | Helper | `$helpers = ['|']` in a controller | 2 to 6. The framework ignores the property on 4 and later |
 | Helper | `$helpers = ['|']` in a cell | 3 to 6. The framework ignores the property on 4 and later |
@@ -98,7 +100,8 @@ included here.
 - **`loadModel()` and a view's `addHelper()` need the method on the class.** CakePHP 5 removed
   `loadModel()`, and the view's `addHelper()` came in CakePHP 4. Rather than read the version
   setting, completion checks that the class the call is written in has the method, which
-  follows the framework source the project has.
+  follows the framework source the project has. A view builder call is checked the same way,
+  against `ViewBuilder`.
 - **A view class's `$helpers` is not completed**, on any version. The controller's helpers
   replace it, and resolution already ignores it.
 
@@ -232,3 +235,6 @@ Every assumption the first plan made held. The tests added three things it did n
 - Review on the PR: completion offered tables in `loadModel()` on CakePHP 5 and 6, and helpers in
   a view's `addHelper()` on CakePHP 3, where the pinned framework has neither method. Both are now
   offered only when the class has the method. The position table had both rows wrong.
+- Second review: the view builder's helper array methods differ too. CakePHP 3 has `helpers()`
+  and no `addHelpers()` or `addHelper()`, and CakePHP 4 to 6 have no `helpers()`. A view builder
+  call is now offered only when `ViewBuilder` has the method.

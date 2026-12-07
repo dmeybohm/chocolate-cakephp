@@ -129,7 +129,7 @@ class ConfiguredNameCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test the view builder's helpers arrays offer helpers`() {
-        for (method in listOf("addHelpers", "setHelpers", "helpers")) {
+        for (method in listOf("setHelpers", "helpers")) {
             val result = completionsInController(
                 "\$this->viewBuilder()->setClassName('App')->$method(['ArtistFormatter', '<caret>']);"
             )
@@ -138,9 +138,17 @@ class ConfiguredNameCompletionTest : Cake3BaseTestCase() {
         }
     }
 
+    fun `test the view builder's addHelpers offers nothing, as the builder has no such method`() {
+        assertNoCompletionsInController("\$this->viewBuilder()->addHelpers(['<caret>']);")
+    }
+
+    fun `test the view builder's addHelper offers nothing, as the builder has no such method`() {
+        assertNoCompletionsInController("\$this->viewBuilder()->addHelper('<caret>');")
+    }
+
     fun `test the className of a view builder helper`() {
         val result = completionsInController(
-            "\$this->viewBuilder()->addHelpers(['Fmt' => ['className' => '<caret>']]);"
+            "\$this->viewBuilder()->setHelpers(['Fmt' => ['className' => '<caret>']]);"
         )
         assertContainsElements(result, "MovieFormatter", "TestPlugin.Shared")
     }

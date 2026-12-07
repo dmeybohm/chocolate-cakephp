@@ -135,13 +135,17 @@ class ConfiguredNameCompletionTest : Cake5BaseTestCase() {
     }
 
     fun `test the view builder's helpers arrays offer helpers`() {
-        for (method in listOf("addHelpers", "setHelpers", "helpers")) {
+        for (method in listOf("addHelpers", "setHelpers")) {
             val result = completionsInController(
                 "\$this->viewBuilder()->setClassName('App')->$method(['ArtistFormatter', '<caret>']);"
             )
             assertContainsElements(result, "MovieFormatter", "Html")
             assertDoesntContain(result, "ArtistFormatter", "MovieMetadata")
         }
+    }
+
+    fun `test the view builder's helpers offers nothing, as the builder has no such method`() {
+        assertNoCompletionsInController("\$this->viewBuilder()->helpers(['<caret>']);")
     }
 
     fun `test the className of a view builder helper`() {
