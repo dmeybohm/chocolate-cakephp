@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.LeafElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -7,6 +8,7 @@ import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.ForeachStatement
 import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.Global
+import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.MultiassignmentExpression
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
@@ -72,7 +74,8 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
  *
  * Not known: `$this`, a parameter, a variable written other than by a plain assignment in its
  * scope (a compound assignment, a reference, `foreach`, `list()`, `global`, `static`, `unset()`
- * or being passed to a call before the use), one assigned again later in a loop around the use,
+ * or being passed before the use to a call other than one of the view methods that take a
+ * template name), one assigned again later in a loop around the use,
  * or one no assignment reaches. An assignment that a later one replaces on the way to the use,
  * in a block that holds the use, does not reach it.
  */
@@ -104,7 +107,7 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
             }
             continue
         }
-        if (isOtherWrite(occurrence) || (isBefore && parent is ParameterList)) {
+        if (isOtherWrite(occurrence) || (isBefore && parent is ParameterList && !takesNamesByValue(parent.parent))) {
             return null
         }
     }
@@ -113,6 +116,17 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
     }
     return reaching.ifEmpty { null }
 }
+
+// The framework's view methods that take a template name, which take it by value:
+private fun takesNamesByValue(call: PsiElement?): Boolean {
+    val reference = call as? MethodReference ?: return false
+    return reference.name?.lowercase() in VIEW_NAME_METHODS && (reference.classReference as? Variable)?.name == "this" ||
+        reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
+}
+
+private val VIEW_NAME_METHODS = setOf("element", "render")
+
+private val BUILDER_NAME_METHODS = setOf("setTemplate", "setTemplatePath")
 
 private fun isOtherWrite(occurrence: Variable): Boolean {
     val parent = occurrence.parent

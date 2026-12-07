@@ -41,6 +41,12 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
     val label: String get() = createPaths.first().pathWithoutTemplate
 
     /**
+     * The project-relative path of the default place, which tells apart the files one literal
+     * names through calls of different kinds.
+     */
+    val path: String get() = createPaths.first().fullPath
+
+    /**
      * An action creating the file at each place.
      */
     fun createActions(): List<CreateViewFileAction> =
@@ -85,10 +91,13 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
 
         /**
          * The missing view file [literal] names, when it spells a name of such a call, in the
-         * call itself or in an assignment to a variable the call uses.
+         * call itself or in an assignment to a variable the call uses. When it names several,
+         * [path] picks the one whose default place it is, and otherwise the first is given.
          */
-        fun of(literal: StringLiteralExpression): MissingViewFile? =
-            callsOf(literal).firstNotNullOfOrNull { call -> allOf(call).find { it.literal == literal } }
+        fun of(literal: StringLiteralExpression, path: String? = null): MissingViewFile? =
+            callsOf(literal).asSequence()
+                .flatMap { call -> allOf(call) }
+                .find { it.literal == literal && (path == null || it.path == path) }
 
         // The calls whose template argument the value of [element] can be:
         private fun callsOf(element: PsiElement, depth: Int = 0): List<PsiElement> {

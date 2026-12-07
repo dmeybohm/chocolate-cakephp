@@ -132,6 +132,26 @@ class MissingViewFileInspectionTest : Cake6BaseTestCase() {
         assertEquals(listOf("'sidebar'"), warned(file))
     }
 
+    fun `test a name used by two calls naming different files is highlighted for each`() {
+        val file = template("Movie/index", "\$name = 'missing';\necho \$this->element(\$name);\necho \$this->render(\$name);")
+        val warnings = warnings(file)
+        assertEquals(2, warnings.size)
+        assertEquals(
+            setOf(
+                "'missing'" to "View file 'element/missing.php' not found",
+                "'missing'" to "View file 'Movie/missing.php' not found",
+            ),
+            warnings.toSet()
+        )
+    }
+
+    fun `test the fix for the second file a shared name names creates that file`() {
+        applyFix(template("Movie/index", "\$name = 'miss<caret>ing';\necho \$this->element(\$name);\necho \$this->render(\$name);"),
+            "Create view file 'Movie/missing.php'")
+        assertNotNull(textOf("cake6/templates/Movie/missing.php"))
+        assertNull(textOf("cake6/templates/element/missing.php"))
+    }
+
     fun `test a parameter is not highlighted`() {
         assertEmpty(warned(controller("Movie", members = "public function index(\$name = 'missing') { \$this->render(\$name); }")))
     }

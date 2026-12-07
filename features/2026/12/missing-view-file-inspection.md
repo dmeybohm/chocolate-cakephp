@@ -445,3 +445,18 @@ The warning sits on the literal in the assignment, and is reported once when the
 feeds several calls. The quick fix finds the call from that literal by following the
 variable's later uses. The same rule decides whether a `setTemplatePath($path)` is read, so
 `$path = 'Shared'` before it is read, which reverses the first fix above for that case.
+
+### Session #6
+
+A second review of PR #363 found that a literal assigned to a variable can name two missing
+files through calls of different kinds. With `$name = 'missing'`, `element($name)` and
+`render($name)` name `element/missing.php` and `Movie/missing.php`. The inspection dropped
+the second warning, since it took one warning per literal, and the quick fix always found the
+first call's file again. Warnings are now one per literal and file, and the quick fix carries
+the path of the file it creates.
+
+In that example the second warning was also missing for another reason. The variable rule
+took any earlier use of the variable as a call argument as a possible write by reference, so
+`$name` was no longer known after being passed to `element()`. Calls to `element()`,
+`render()`, `setTemplate()` and `setTemplatePath()` take the name by value, and no longer
+count.

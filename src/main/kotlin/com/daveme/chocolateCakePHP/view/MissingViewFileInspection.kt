@@ -21,8 +21,9 @@ class MissingViewFileInspection : PhpInspection() {
             return PsiElementVisitor.EMPTY_VISITOR
         }
         return object : PhpElementVisitor() {
-            // A literal assigned to a variable can be reached from several calls:
-            private val reported = HashSet<PsiElement>()
+            // A literal assigned to a variable can be reached from several calls, naming the
+            // same file or different ones:
+            private val reported = HashSet<Pair<PsiElement, String>>()
 
             override fun visitPhpMethodReference(reference: MethodReference) {
                 if (reference.name?.lowercase() in METHOD_NAMES) {
@@ -35,11 +36,11 @@ class MissingViewFileInspection : PhpInspection() {
             }
 
             private fun report(call: PsiElement) {
-                for (missing in MissingViewFile.allOf(call).filter { reported.add(it.literal) }) {
+                for (missing in MissingViewFile.allOf(call).filter { reported.add(it.literal to it.path) }) {
                     val message = "View file '${missing.label}' not found"
                     // Choosing among several places needs a popup, and so an editor:
                     if (missing.createPaths.size == 1 || isOnTheFly) {
-                        holder.registerProblem(missing.literal, message, CreateViewFileQuickFix(missing.label))
+                        holder.registerProblem(missing.literal, message, CreateViewFileQuickFix(missing.label, missing.path))
                     } else {
                         holder.registerProblem(missing.literal, message)
                     }
