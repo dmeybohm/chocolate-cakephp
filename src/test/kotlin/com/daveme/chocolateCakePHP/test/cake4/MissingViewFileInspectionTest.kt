@@ -105,6 +105,14 @@ class MissingViewFileInspectionTest : Cake4BaseTestCase() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], ['plugin' => false]);")))
     }
 
+    fun `test an element with an option key that is not a literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], [\$key => true]);")))
+    }
+
+    fun `test an interpolated name is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
+    }
+
     fun `test an element with options that are not an array literal is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], \$options);")))
     }
@@ -201,6 +209,22 @@ class MissingViewFileInspectionTest : Cake4BaseTestCase() {
 
     fun `test a render after a template path that is not a constant is not highlighted`() {
         assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath(\$path);\n\$this->render('missing');")))
+    }
+
+    fun `test a render after a template path that is only partly a constant is not highlighted`() {
+        assertEmpty(warned(movieController(
+            "\$this->viewBuilder()->setTemplatePath(\$wide ? 'Shared' : \$path);\n\$this->render('missing');"
+        )))
+    }
+
+    fun `test a render after a template path from a variable is not highlighted`() {
+        assertEmpty(warned(movieController(
+            "\$path = 'Shared';\n\$this->viewBuilder()->setTemplatePath(\$path);\n\$this->render('missing');"
+        )))
+    }
+
+    fun `test an interpolated name in a controller is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->render(\"report_\$type\");")))
     }
 
     fun `test a render in a controller setting its template path in initialize is not highlighted`() {

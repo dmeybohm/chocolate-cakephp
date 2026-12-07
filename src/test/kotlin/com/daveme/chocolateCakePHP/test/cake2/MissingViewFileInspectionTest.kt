@@ -104,6 +104,14 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), array('plugin' => 'Blog'));")))
     }
 
+    fun `test an element with an option key that is not a literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), array(\$key => true));")))
+    }
+
+    fun `test an interpolated name is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
+    }
+
     fun `test a dotted prefix naming no configured plugin is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('DebugKit.toolbar');")))
     }
@@ -161,6 +169,10 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
     fun `test an existing view property is not highlighted`() {
         template("Movie/other")
         assertEmpty(warned(movieController("\$this->view = 'other';")))
+    }
+
+    fun `test an interpolated name in a controller is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->render(\"report_\$type\");")))
     }
 
     fun `test a render of a template only a data view has is not highlighted`() {
