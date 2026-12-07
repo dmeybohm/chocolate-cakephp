@@ -182,9 +182,6 @@ Every assumption the first plan made held. The tests added three things it did n
 
 - `$helpers` in a controller or a cell is completed on CakePHP 4 and later, where the
   framework ignores the property.
-- CakePHP 2's own components, such as `Session` and `Paginator`, are not offered. They extend
-  `Component` rather than `AppComponent`, so `getComponentSubclasses()` does not list them.
-  `$this->Name` completion has the same gap.
 
 ## Implementation Progress
 
@@ -218,3 +215,9 @@ Every assumption the first plan made held. The tests added three things it did n
   plugin directories, rather than from the path up to the project directory.
 - Tests for every version in `ConfiguredNameCompletionTest`. All pass.
 - Changelog entry and README line.
+- CakePHP 2's own components, such as `Session` and `Paginator`, extend `Component` rather than
+  `AppComponent`, so `getComponentSubclasses()` did not list them and they were not offered. It
+  now lists the subclasses of `Component` too, leaving out `AppComponent`.
+- `ConfiguredMemberService.cakeTwoPluginOfClass` names a CakePHP 2 controller's plugin with
+  `cakeTwoUnitOf()` too. `ConfiguredMemberResolutionTest` wrote its plugin outside the
+  configured app directory, which the path walk accepted, so it now writes it under the app.

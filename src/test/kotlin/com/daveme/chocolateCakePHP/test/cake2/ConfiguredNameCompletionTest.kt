@@ -33,6 +33,13 @@ class ConfiguredNameCompletionTest : Cake2BaseTestCase() {
         assertDoesntContain(result, "Gadget", "MovieFormatter", "Movie")
     }
 
+    fun `test the components property offers the framework's components`() {
+        configure(controller(members = "public \$components = array('<caret>');"))
+        val result = completions()
+        assertContainsElements(result, "Session", "Paginator")
+        assertDoesntContain(result, "App")
+    }
+
     fun `test a component's type text is its class`() {
         configure(controller(members = "public \$components = array('<caret>');"))
         completions()
