@@ -38,6 +38,7 @@ Related Symbol shortcut, `Ctrl+Alt+Home` (Windows/Linux) or `Ctrl+Cmd+Up` (Mac)
 - Complete and navigate to view helpers in views and other helpers
 - Support for helper-to-helper references and completion
 - Components, tables, helpers and associations are resolved from the code that configures them, such as `loadComponent()`, `$helpers` and `belongsTo()`, including `className` aliases
+- Complete the component, helper, table, model and association names in the strings that configure them
 
 #### Additional Navigation
 - Navigate to element files from `$this->element()` calls

@@ -560,3 +560,44 @@ association property names and entity and table class names
 | `singularize()` handles the irregular, special and uncountable plurals: `People` is `Person`, `Movies` is `Movie`, `Categories` is `Category`, `Statuses` is `Status`, `Sheep` stays | `testSingularizeIrregularAndSpecialPlurals` | Same |
 | `pluralize()` inverts them | `testPluralizeIrregularAndSpecialSingulars` | Same |
 | A table's default entity class is the singularized alias, so `PeopleTable` has `Person` | `testTableEntityClassIsTheSingularizedAlias` | Same |
+
+### `ConfiguredNameTest`
+
+Relied on by completion of the names in the strings that configure components, helpers, models
+and associations
+([configuration-string-completion](../../../features/2026/12/configuration-string-completion.md)).
+"Same" means 3, 4, 5 and 6. CakePHP 2 classes are global, so its tests are separate rows.
+
+| Behavior | Test method | Versions |
+|---|---|---|
+| `loadComponent('Plugin.Name')` loads the plugin's component under the alias `Name`, with an app component of the same name present | `testPluginComponentLoadsUnderShortAlias` | Same |
+| A `Vendor/Plugin.Name` component maps the slash to a namespace separator | `testVendorPrefixedComponentMapsSlashesToNamespace` | Same |
+| A bare component name loads the app's component, with a plugin component of the same name present | `testBareComponentNameLoadsAppComponent` | Same |
+| A bare component name with no app class loads the framework's component | `testBareComponentNameLoadsCoreComponent` | Same |
+| A bare name of a component only in a plugin throws `MissingComponentException` | `testBareComponentNameDoesNotReachPlugin` | Same, and 2 for a class not yet loaded |
+| A slash in a component name selects a sub-namespace, and the whole name, slash included, is the alias | `testSlashInComponentNameSelectsSubNamespace` | Same |
+| A component's `className` option accepts plugin notation and keeps the given alias | `testComponentClassNameOptionAcceptsPluginNotation` | Same |
+| `loadHelper('Plugin.Name')` loads the plugin's helper under the alias `Name`, with an app helper of the same name present | `testPluginHelperLoadsUnderShortAlias` | Same |
+| A `Vendor/Plugin.Name` helper maps the slash to a namespace separator | `testVendorPrefixedHelperMapsSlashesToNamespace` | Same |
+| A bare helper name loads the app's helper, with a plugin helper of the same name present | `testBareHelperNameLoadsAppHelper` | Same |
+| A bare helper name with no app class loads the framework's helper | `testBareHelperNameLoadsCoreHelper` | Same |
+| A bare name of a helper only in a plugin throws `MissingHelperException` | `testBareHelperNameDoesNotReachPlugin` | Same, and 2 for a class not yet loaded |
+| A slash in a helper name selects a sub-namespace, and the whole name, slash included, is the alias | `testSlashInHelperNameSelectsSubNamespace` | Same |
+| A helper's `className` option accepts plugin notation and keeps the given alias | `testHelperClassNameOptionAcceptsPluginNotation` | Same |
+| The view builder's helpers array reads plugin notation and the `className` option the same way | `testViewBuilderHelpersReadNamesAndClassNames` | Same. 4 uses `addHelpers()`, as its `setHelpers()` raises a deprecation |
+| `belongsTo('Plugin.Name')` targets the plugin's table under the association name `Name` | `testPluginAssociationTargetsPluginTable` | Same |
+| A bare association name targets the app's table, with a plugin table of the same name present | `testBareAssociationTargetsAppTable` | Same |
+| A bare association name of a table only in a plugin targets a generic `Table` | `testBareAssociationDoesNotReachPluginTable` | Same |
+| An association's `className` option accepts plugin notation and keeps the given name as the target's alias | `testAssociationClassNameAcceptsPluginNotation` | Same, and 2 |
+| `addAssociations()` reads plugin notation and the `className` option the same way | `testAddAssociationsReadsNamesAndClassNames` | Same |
+| `loadModel('Plugin.Name')` loads the plugin's table and sets it as the property `Name` | `testLoadModelAcceptsPluginNotation` | 3, 4, and 2 for a model. 4 raises a deprecation. 5 and 6 have no `loadModel()` |
+| A bare `loadModel()` of a table only in a plugin is a generic `Table` | `testBareLoadModelDoesNotReachPluginTable` | 3, 4 |
+| `$uses`, `$components` and `$helpers` accept `Plugin.Name` and load the class under the name `Name` | `testPluginNotationInPropertyArrays` | 2 |
+| Bare names in `$uses`, `$components` and `$helpers` load the app's classes | `testBareNamesLoadAppClasses` | 2 |
+| Bare names in `$components` and `$helpers` load the framework's classes | `testBareNamesLoadCoreClasses` | 2 |
+| A bare name of a model only in a plugin is an `AppModel`, with no error | `testBareModelNameDoesNotReachPluginModel` | 2, for a class not yet loaded |
+| A bare name reaches a plugin's component, helper or model once something has loaded the class by its plugin name | `testBareNamesReachPluginClassesAlreadyLoaded` | 2 |
+| The `className` option of a component and a helper accepts plugin notation and keeps the given alias | `testClassNameOptionAcceptsPluginNotation` | 2 |
+| An association property entry `Plugin.Model` targets the plugin's model under the alias `Model` | `testPluginAssociationTargetsPluginModel` | 2 |
+| `bindModel()` reads plugin notation and the `className` option the same way | `testBindModelReadsNamesAndClassNames` | 2 |
+| A bare association name of a model only in a plugin is an `AppModel` | `testBareAssociationDoesNotReachPluginModel` | 2, for a class not yet loaded |

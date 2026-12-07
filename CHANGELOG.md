@@ -24,6 +24,8 @@
 - Navigate from stylesheets, scripts and images under a webroot to the `css()`, `script()` and `image()` calls that include them
 - Add gutter icons to `$this->element()`, `$this->render()` and `$this->cell()` calls in view files, for going to the file or creating it when it is missing
 - Navigate from the helper names in `viewBuilder()->addHelper()`, `addHelpers()` and `setHelpers()` calls to the helper classes
+- Complete the names of components, helpers, tables, models and associations in the strings that configure them, such as `loadComponent()`, `$helpers`, `belongsTo()` and `$uses`, and their `className` options
+- Navigate from the names in CakePHP 2 association properties, `bindModel()` and `addAssociations()` to their classes
 
 ### Changed
 - Keep app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app
