@@ -56,6 +56,14 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
         assertEquals(setOf("templates/element/sidebar.php"), targets(marker))
     }
 
+    fun `test an element in the framework's templates gets the cake icon`() {
+        template("element/plugin_class_error", directory = "cake5/vendor/cakephp/cakephp/templates")
+        val file = template("Movie/index", "echo \$this->element('plugin_class_error');")
+        val marker = marker(file, "element")
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertEquals(setOf("vendor/cakephp/cakephp/templates/element/plugin_class_error.php"), targets(marker))
+    }
+
     fun `test a missing element gets the plus offering its path`() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")
