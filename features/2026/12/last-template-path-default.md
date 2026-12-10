@@ -168,3 +168,19 @@ keep agreeing with each other, and the index works on the AST.
 
 The inspection's rule is to warn only for a file that must be missing, so it errs towards
 silence here. Left for a change of its own.
+
+## Implementation Progress
+
+### Session #1
+
+- `templatePathsOf` gives the paths of the last `setTemplatePath()` call first, and
+  `findViewBuilderCalls` sorts the calls by where they end, so a chain's calls come in the
+  order they are called. The `offset` of a `ViewBuilderCall` is still its start.
+- The tests of step 4 are in `MissingViewFileInspectionTest`, under "Several template paths",
+  for CakePHP 3, 4, 5 and 6. `ViewBuilderTemplatePathTest` checks the default and the other
+  names `actionNamesFromViewBuilderCall` gives for two statements and for a chain.
+- Against the old code, 4 of the new CakePHP 5 tests fail: those with two paths in separate
+  statements, and the shared variable. The chain tests pass on the old code too, as it listed
+  a chain's calls last first (step 2), so they guard against reversing the list without
+  changing the sort.
+- The changelog line is under "Fixed" in 1.2.0.
