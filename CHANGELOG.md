@@ -45,7 +45,7 @@
 - Stop indexing the PHP files of projects where the plugin is not enabled
 - Keep the detected CakePHP settings while composer.json has a syntax error
 - Label an implicitly rendered action with its method name in "Go to related"
-- Default to the last `setTemplatePath()` of an action for its templates
+- Default to the last `setTemplatePath()` and `setTemplate()` of a method for its templates
 
 ## [1.1.0] - 2026-04-09
 

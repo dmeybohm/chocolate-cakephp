@@ -215,3 +215,16 @@ silence here. Left for a change of its own.
   a chain's calls last first (step 2), so they guard against reversing the list without
   changing the sort.
 - The changelog line is under "Fixed" in 1.2.0.
+
+### Session #2
+
+- Did step 6, after review. The assumption tests `testLaterSetTemplateReplacesAnEarlierOne` and
+  `testLaterChainedSetTemplateReplacesAnEarlierOne` pass on CakePHP 3 to 6, and have rows in
+  the catalogue in `src/test/php/README.md`.
+- `ViewBuilderCall` has an `endOffset`, which `findViewBuilderCalls` sorts by and which
+  `actionNamesFromViewBuilderCall` matches the call on. `actionNamesFromViewBuilderCalls`
+  gives the last `setTemplate()` call's names first. `findSetTemplateInChain` in the line
+  marker returns the chain's last `setTemplate()`.
+- `ViewBuilderTemplatePathTest` has the three tests of step 6 for CakePHP 3 to 6. All three
+  fail on the code before the step.
+- The changelog line now names `setTemplate()` too.
