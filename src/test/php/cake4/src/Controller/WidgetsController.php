@@ -141,6 +141,24 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplatePath('Gadgets');
     }
 
+    public function renderbetweenpaths(): void
+    {
+        $name = 'viewAll';
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        if ($this->getRequest()->getQuery('quick')) {
+            $this->render($name);
+        }
+        $this->viewBuilder()->setTemplatePath('Trinkets');
+        $this->viewBuilder()->setTemplate($name);
+    }
+
+    public function builderpathreplaced(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->viewBuilder()->setTemplatePath('Nowhere');
+        $this->viewBuilder()->setTemplate('viewAll');
+    }
+
     public function builderpluginpath(): void
     {
         $this->viewBuilder()->setTemplatePath('Gadgets');

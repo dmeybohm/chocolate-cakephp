@@ -189,6 +189,25 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testSetTemplateAfterTwoSetTemplatePathsRendersUnderTheLast(): void
+    {
+        $this->get('/widgets/renderbetweenpaths');
+        $this->assertResponseEquals('app:Trinkets/view_all');
+    }
+
+    public function testRenderBetweenTwoSetTemplatePathsRendersUnderTheFirst(): void
+    {
+        $this->get('/widgets/renderbetweenpaths?quick=1');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testReplacedSetTemplatePathIsNotLookedIn(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('view_all');
+        $this->get('/widgets/builderpathreplaced');
+    }
+
     public function testBuilderSetTemplatePathWithUntakenSetTemplateRendersActionTemplateUnderIt(): void
     {
         $this->get('/widgets/builder-path-conditional');
