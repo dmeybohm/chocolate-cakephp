@@ -1,11 +1,14 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
+import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
@@ -337,5 +340,69 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
             markedTemplates(thisOfCall(controller, "setTemplate", "edit"))
         )
         assertEquals(setOf("Gadgets/edit.php", "Widgets/edit.php"), declarations(controller, "edit"))
+    }
+
+    // The default template of the setTemplate() call in [file], then the others
+    private fun setTemplateNames(file: PsiFile): List<String> {
+        val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
+        val names = actionNamesFromViewBuilderCall(call)!!
+        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+    }
+
+    fun `test the last setTemplatePath is the default for a setTemplate`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gizmos');
+                ${'$'}this->viewBuilder()->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+    }
+
+    fun `test the last chained setTemplatePath is the default for a setTemplate`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets')->setTemplatePath('Gizmos')->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+    }
+
+    // The default template of the method [name] in [file] when it is not an action, then the others
+    private fun nonActionTemplateNames(file: PsiFile, name: String): List<String> {
+        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
+        val names = actionNamesFromControllerMethod(method, isAction = false)!!
+        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+    }
+
+    fun `test the last setTemplate is the default of a method that is not an action`() {
+        val controller = controller("Widgets", members = """
+            protected function pick() {
+                ${'$'}this->viewBuilder()->setTemplate('first');
+                ${'$'}this->viewBuilder()->setTemplate('second');
+            }
+        """.trimIndent())
+        assertEquals(listOf("second", "first"), nonActionTemplateNames(controller, "pick"))
+    }
+
+    fun `test the last chained setTemplate is the default of a method that is not an action`() {
+        val controller = controller("Widgets", members = """
+            protected function pick() {
+                ${'$'}this->viewBuilder()->setTemplate('first')->setTemplate('second');
+            }
+        """.trimIndent())
+        assertEquals(listOf("second", "first"), nonActionTemplateNames(controller, "pick"))
+    }
+
+    fun `test the marker of a chain shows its last setTemplate`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplate('first')->setTemplate('second');
+            }
+        """.trimIndent())
+        template("Widgets/first")
+        template("Widgets/second")
+        assertEquals(setOf("Widgets/second.php"), markedTemplates(thisOfCall(controller, "setTemplate", "second")))
     }
 }
