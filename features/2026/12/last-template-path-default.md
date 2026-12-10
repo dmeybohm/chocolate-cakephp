@@ -106,6 +106,8 @@ In `ViewBuilderTemplatePathTest` and `MissingViewFileInspectionTest`:
 
   `'x'` has two warnings, for `A/x.php` and `B/x.php`, each with its own fix.
 - Paths `A`, `B`, then `A` again give `A/x` as the default.
+- With `A/x` present and `B/x` absent, `setTemplate('x')` after both paths gives no warning.
+  This pins the known limit below.
 - `setTemplatePath($cond ? 'A' : 'B')` keeps `A/x` as the default.
 
 An experiment with the change in place passed all of the CakePHP 5 tests, so no existing
@@ -131,3 +133,21 @@ released yet:
   between them, which is not worth the merge.
 - **No flow analysis.** Following branches to find the one path in force would say more, and
   is much more than this change.
+
+## Known limit
+
+A file under an earlier path hides a missing file under the last. With `A` then `B` set in
+straight-line code, `A/x.php` present and `B/x.php` absent, CakePHP fails
+(`testReplacedSetTemplatePathIsNotLookedIn`) and the inspection is silent, because it warns
+only when none of a call's places has a file. It was the same before this change, which
+only reorders the places.
+
+Closing it means telling a path that must be in force from one that only may be. An
+unconditional `setTemplatePath()` replaces those before it, so the earlier ones would stop
+being places at all. That is the flow analysis left out above, and it has its own wrong
+answers to avoid: a `setTemplate()` followed by a `return` in a branch never renders under a
+path set after the branch. The markers and the view file index would need the same rule to
+keep agreeing with each other, and the index works on the AST.
+
+The inspection's rule is to warn only for a file that must be missing, so it errs towards
+silence here. Left for a change of its own.
