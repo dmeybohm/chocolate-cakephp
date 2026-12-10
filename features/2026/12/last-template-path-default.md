@@ -71,6 +71,21 @@ Everything that reads the paths goes through this function (`templatePathsBefore
 markers change together. The view file index takes the same names as a set, and is not
 affected.
 
+### 2. Chained calls in call order
+
+`findViewBuilderCalls` sorts the calls by where they start. The calls of one chain all start
+at its `$this`, so the sort leaves them as the tree gives them, the outermost first. That is
+the last call first: `setTemplatePath('A')->setTemplatePath('B')` gives `B`, then `A`, where
+two statements give `A`, then `B`. A throwaway test on the current code showed both orders.
+Reversing the list would put `A` first for the chain.
+
+The calls are sorted by where they end instead. In a chain each call ends before the one
+called on it, and calls in separate statements end in the order they start. The `offset` a
+`ViewBuilderCall` carries stays the start, which `templatePathsBefore` and
+`actionNamesFromViewBuilderCall` compare against.
+
+### 3. The other paths
+
 The earlier paths stay as other places. The plugin does not follow which branch ran, so a
 path set in a branch may not be the one in force:
 
@@ -83,7 +98,7 @@ $this->viewBuilder()->setTemplate('x');
 Here the default is `B/x` and `A/x` is another place. The last path is right whenever the
 branch is taken and in all straight-line code.
 
-### 2. Tests
+### 4. Tests
 
 Cake5 first, then CakePHP 3, 4 and 6.
 
@@ -93,6 +108,8 @@ In `ViewBuilderTemplatePathTest` and `MissingViewFileInspectionTest`:
   'B/x.php' not found", and `MissingViewFile.of` offers `B/x`, `A/x` and `Movie/x`, in that
   order.
 - The same with the `setTemplatePath('B')` after the `setTemplate('x')`.
+- The same with the three calls in one chain,
+  `setTemplatePath('A')->setTemplatePath('B')->setTemplate('x')`.
 - A `render('x')` between the two paths warns for `A/x.php`.
 - A shared variable gives a warning for each file. With
 
@@ -113,7 +130,7 @@ In `ViewBuilderTemplatePathTest` and `MissingViewFileInspectionTest`:
 An experiment with the change in place passed all of the CakePHP 5 tests, so no existing
 test depends on the order.
 
-### 3. Changelog
+### 5. Changelog
 
 No entry for the inspection, which is new in 1.2.0. Support for `setTemplatePath()` shipped
 in 1.0.0, so the change of default gets one line, under "Fixed" in 1.2.0, which is not
