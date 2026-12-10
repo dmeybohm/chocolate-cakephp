@@ -113,9 +113,11 @@ test depends on the order.
 
 ### 3. Changelog
 
-No entry for the inspection, which is new in the same release. The default create path and
-the navigation order with several template paths are in earlier releases, so those get an
-entry.
+No entry for the inspection, which is new in 1.2.0. Support for `setTemplatePath()` shipped
+in 1.0.0, so the change of default gets one line, under "Fixed" in 1.2.0, which is not
+released yet:
+
+- Default to the last `setTemplatePath()` of an action for its templates
 
 ## Decisions
 
