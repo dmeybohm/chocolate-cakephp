@@ -1,0 +1,131 @@
+# Default to the last template path
+
+## Goal
+
+When a method sets several template paths, the default place of a template is under the last
+one, which is the one CakePHP renders under. Today it is under the first.
+
+It follows on from the `missing-view-file-inspection` branch (PR #363). See session #6 of
+`features/2026/12/missing-view-file-inspection.md` for how the inspection came to key its
+warnings by literal and default path.
+
+## The problem
+
+`templatePathsOf` lists the values of a method's `setTemplatePath()` calls in source order.
+`templateNamesUnderPaths` puts a name under each, then gives the name itself, and the first
+of these is the default: the place a view file is created at by default, the file the
+"missing view file" warning names, and the first navigation target.
+
+CakePHP keeps one template path, and each `setTemplatePath()` replaces it. So in
+
+```php
+$this->viewBuilder()->setTemplatePath('A');
+$this->viewBuilder()->setTemplatePath('B');
+$this->viewBuilder()->setTemplate('x');
+```
+
+it renders `B/x`, and the plugin reports "View file 'A/x.php' not found" and offers to
+create `A/x` first.
+
+## What CakePHP does
+
+`render()` renders at once, under the path the view builder has at that moment.
+`setTemplate()` only records a name. The action's automatic render reads the name and the
+path after the action returns, so a path set after `setTemplate()` still applies.
+
+The assumption tests are in `TemplateResolutionTest`, for CakePHP 3, 4, 5 and 6, and pass on
+all four. CakePHP 2 has no view builder.
+
+- A later `setTemplatePath()` replaces an earlier one: after `setTemplatePath('Gadgets')` and
+  `setTemplatePath('Trinkets')`, `setTemplate('viewAll')` renders `Trinkets/view_all`
+  (`testSetTemplateAfterTwoSetTemplatePathsRendersUnderTheLast`).
+- A `render()` between the two renders under the first
+  (`testRenderBetweenTwoSetTemplatePathsRendersUnderTheFirst`).
+- A replaced path is not looked in, and nor is the controller's own directory: with the last
+  path naming a directory that lacks the template, the render fails with
+  `MissingTemplateException` though the template exists under the first path and under the
+  controller's directory (`testReplacedSetTemplatePathIsNotLookedIn`).
+- A `setTemplatePath()` after `setTemplate()` still applies
+  (`testBuilderSetTemplatePathAfterSetTemplateStillApplies`), and one after a `render()` does
+  not apply to it (`testSetTemplatePathAfterRenderDoesNotApplyToIt`).
+- A `setTemplatePath()` in a branch that is not taken leaves the controller's directory
+  (`testBuilderSetTemplateWithUntakenSetTemplatePathRendersUnderControllerDirectory`).
+
+## Plan
+
+### 1. The last path first
+
+`templatePathsOf` gives the paths of the last `setTemplatePath()` call first:
+
+```kotlin
+viewBuilderCalls.filter { it.methodName == "setTemplatePath" }
+    .asReversed().flatMap { it.parameterValues }.distinct()
+```
+
+The values of one call, such as the branches of a ternary, keep their order. A path set
+again after another comes first, as it is the last.
+
+Everything that reads the paths goes through this function (`templatePathsBefore`,
+`templatePathsOfContainingMethod`, `actionNamesBySetTemplateCall`,
+`actionNamesFromControllerMethod`), so the create paths, the warning, navigation and the
+markers change together. The view file index takes the same names as a set, and is not
+affected.
+
+The earlier paths stay as other places. The plugin does not follow which branch ran, so a
+path set in a branch may not be the one in force:
+
+```php
+$this->viewBuilder()->setTemplatePath('A');
+if ($cond) { $this->viewBuilder()->setTemplatePath('B'); }
+$this->viewBuilder()->setTemplate('x');
+```
+
+Here the default is `B/x` and `A/x` is another place. The last path is right whenever the
+branch is taken and in all straight-line code.
+
+### 2. Tests
+
+Cake5 first, then CakePHP 3, 4 and 6.
+
+In `ViewBuilderTemplatePathTest` and `MissingViewFileInspectionTest`:
+
+- `setTemplate('x')` after `setTemplatePath('A')` and `setTemplatePath('B')` warns "View file
+  'B/x.php' not found", and `MissingViewFile.of` offers `B/x`, `A/x` and `Movie/x`, in that
+  order.
+- The same with the `setTemplatePath('B')` after the `setTemplate('x')`.
+- A `render('x')` between the two paths warns for `A/x.php`.
+- A shared variable gives a warning for each file. With
+
+  ```php
+  $name = 'x';
+  $this->viewBuilder()->setTemplatePath('A');
+  if ($quick) { $this->render($name); }
+  $this->viewBuilder()->setTemplatePath('B');
+  $this->viewBuilder()->setTemplate($name);
+  ```
+
+  `'x'` has two warnings, for `A/x.php` and `B/x.php`, each with its own fix.
+- Paths `A`, `B`, then `A` again give `A/x` as the default.
+- `setTemplatePath($cond ? 'A' : 'B')` keeps `A/x` as the default.
+
+An experiment with the change in place passed all of the CakePHP 5 tests, so no existing
+test depends on the order.
+
+### 3. Changelog
+
+No entry for the inspection, which is new in the same release. The default create path and
+the navigation order with several template paths are in earlier releases, so those get an
+entry.
+
+## Decisions
+
+- **Reordering instead of merging.** This branch was first planned as
+  `merge-shared-missing-view-files`: when one literal named the same default file through
+  several calls whose other places differed, the quick fix would offer the places of all of
+  them. In the example above both calls had the default `A/x`, and the fix lost `B/x`. With
+  the last path first, the two calls have different defaults and get a warning each, which
+  is what CakePHP does: they look for different files. Two calls can then share a default
+  and differ in their other places only when a method sets a path back to an earlier one
+  between them, which is not worth the merge.
+- **No flow analysis.** Following branches to find the one path in force would say more, and
+  is much more than this change.
