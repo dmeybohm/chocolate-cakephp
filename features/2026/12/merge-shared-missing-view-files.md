@@ -81,31 +81,25 @@ each missing file with that literal and default path, and merges them into one. 
 are the default, then every other place of each in call order, without repeats by `fullPath`.
 With no `path` it merges the files that share the first one's default.
 
-### 2. The inspection
+### 2. The inspection and the quick fix
 
-For each missing file of a call whose literal and path it has not reported, the visitor
-registers `MissingViewFile.of(literal, path)` rather than the call's own. It still reports each
-literal and path once. Whether the fix is offered in batch mode then depends on the merged
-places: a file whose places become several gets no fix in batch mode.
+Both unchanged. The warning's message and the fix's label and path come from the default
+place, which the merged file shares with the call's own. The fix already finds its file
+with `of(literal, path)`, which now gives the merged places.
 
-`of` finds the calls from the literal (`callsOf`), where the visitor went from the call to
-its literals (`templateNameLiterals`). If the two ever disagree and `of` gives nothing, the
-visitor registers the call's own file, so that a warning is never dropped.
+The inspection also offers the fix in batch mode only when the file has one place, and
+reads that from the call's own file. Merging cannot change the answer. A file with one
+place was looked up with no template paths, or names an absolute path they do not apply to.
+A file sharing its default was looked up the same way, and has the same places.
 
-### 3. The quick fix
-
-Unchanged. It already finds its file with `of(literal, path)`, which now gives the merged
-places, so the fix and the warning agree on them.
-
-### 4. Tests
+### 3. Tests
 
 Cake5 first, then CakePHP 3, 4 and 6 (CakePHP 2 has no `setTemplate()` or template paths):
 
 - The snippet above gives one warning on `'x'`, "View file 'A/x.php' not found".
 - `MissingViewFile.of` for it offers `A/x`, `B/x` and `Movie/x`, in that order.
-- Two `render($name)` calls, one after each `setTemplatePath()`, merge the same way.
-- Creating `B/x` leaves the warning, whose places are then those of `render($name)` alone,
-  `A/x` and `Movie/x`. Creating `A/x` clears it.
+- With `B/x` created, `MissingViewFile.of` offers `A/x` and `Movie/x`: only the files still
+  missing are merged.
 - The warnings of the existing tests are unchanged, including two calls naming the same
   file and two calls naming different files.
 
