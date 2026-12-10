@@ -138,6 +138,37 @@ released yet:
 
 - Default to the last `setTemplatePath()` of an action for its templates
 
+### 6. The last template first
+
+A review of PR #367 found that sorting by where calls end changed a chain of two
+`setTemplate()` calls: `setTemplate('a')->setTemplate('b')` gave `b` first before, and `a`
+after. A method that is not an action takes the first template it names as its default, so it
+now preferred `a`. Two separate statements gave `a` first both before and after: the chain
+had `b` by the same accident that put its last path first.
+
+CakePHP keeps one template, as it keeps one path, and a later `setTemplate()` replaces an
+earlier one, chained or not (`testLaterSetTemplateReplacesAnEarlierOne`,
+`testLaterChainedSetTemplateReplacesAnEarlierOne`, on CakePHP 3 to 6). So the templates of
+the `setTemplate()` calls come last call first too, as the paths do:
+
+- `actionNamesFromViewBuilderCalls` gives the names of the last `setTemplate()` call first,
+  so a method that is not an action defaults to the template it sets last. An action still
+  defaults to its own template, and its `render()` calls still come before its
+  `setTemplate()` calls.
+- The calls of a chain all start at its `$this`, so `actionNamesFromViewBuilderCall` cannot
+  tell them apart by their start. A `ViewBuilderCall` also carries where it ends, which
+  tells them apart and which `findViewBuilderCalls` sorts by.
+- A chain has one gutter marker, on its `$this`. It shows the last `setTemplate()` of the
+  chain, the one CakePHP renders, where it showed the first.
+
+A `setTemplate()` in a branch that is not taken has the same limit as a path in one (step 3).
+
+Tests, CakePHP 5 first and then 3, 4 and 6:
+
+- In a method that is not an action, `setTemplate('a')` then `setTemplate('b')` defaults to
+  `b`, as statements and as a chain.
+- The marker of `setTemplate('a')->setTemplate('b')` gives `b` first.
+
 ## Decisions
 
 - **Reordering instead of merging.** This branch was first planned as

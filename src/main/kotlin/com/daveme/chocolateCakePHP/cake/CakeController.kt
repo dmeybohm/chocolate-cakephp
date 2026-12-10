@@ -272,7 +272,8 @@ private fun templateNameLiteralsOfVariable(
 data class ViewBuilderCall(
     val methodName: String,            // "setTemplate" or "setTemplatePath"
     val parameterValues: List<String>, // The template names or paths (several for ternary / match)
-    val offset: Int                    // Text offset for ordering
+    val offset: Int,                   // Text offset where the call starts
+    val endOffset: Int                 // Text offset where the call ends, which orders the calls
 )
 
 /**
@@ -307,9 +308,7 @@ fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
  * they are called. Each call of a chain is returned separately.
  */
 fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
-    // A chained call ends before the call made on it, though both start at the same `$this`:
     return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java)
-        .sortedBy { it.textRange.endOffset }
         .mapNotNull { methodRef ->
             val methodName = methodRef.name
             if (methodName != "setTemplate" && methodName != "setTemplatePath") {
@@ -325,9 +324,12 @@ fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
             ViewBuilderCall(
                 methodName = methodName,
                 parameterValues = parameterValues,
-                offset = methodRef.textRange.startOffset
+                offset = methodRef.textRange.startOffset,
+                endOffset = methodRef.textRange.endOffset
             )
         }
+        // A chained call ends before the call made on it, though both start at the same `$this`:
+        .sortedBy { it.endOffset }
 }
 
 /**
@@ -382,11 +384,14 @@ fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings:
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
  *
+ * The names of the last setTemplate() call come first, as a later call replaces the template an
+ * earlier one set.
+ *
  * @param viewBuilderCalls List of ViewBuilder calls in the order they are called
  * @return List of ActionName objects
  */
 fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ActionName> {
-    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).flatMap { it.actionNames }
+    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).asReversed().flatMap { it.actionNames }
 }
 
 /**
@@ -515,9 +520,9 @@ fun actionNamesFromViewBuilderCall(methodReference: MethodReference): ActionName
 
     val allViewBuilderCalls = findViewBuilderCalls(containingMethod)
 
-    val currentOffset = methodReference.textRange.startOffset
+    val currentEndOffset = methodReference.textRange.endOffset
     val matching = actionNamesBySetTemplateCall(allViewBuilderCalls, Settings.getInstance(methodReference.project)).find {
-        it.call.methodName == "setTemplate" && it.call.offset == currentOffset
+        it.call.methodName == "setTemplate" && it.call.endOffset == currentEndOffset
     } ?: return null
 
     val actionNames = matching.actionNames
