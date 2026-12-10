@@ -201,6 +201,18 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/view_all');
     }
 
+    public function testLaterSetTemplateReplacesAnEarlierOne(): void
+    {
+        $this->get('/widgets/buildertwotemplates');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testLaterChainedSetTemplateReplacesAnEarlierOne(): void
+    {
+        $this->get('/widgets/buildertwotemplateschained');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
     public function testReplacedSetTemplatePathIsNotLookedIn(): void
     {
         $this->expectException(MissingTemplateException::class);

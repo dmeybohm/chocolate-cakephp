@@ -152,6 +152,17 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplate($name);
     }
 
+    public function buildertwotemplates(): void
+    {
+        $this->viewBuilder()->setTemplate('appOnly');
+        $this->viewBuilder()->setTemplate('viewAll');
+    }
+
+    public function buildertwotemplateschained(): void
+    {
+        $this->viewBuilder()->setTemplate('appOnly')->setTemplate('viewAll');
+    }
+
     public function builderpathreplaced(): void
     {
         $this->viewBuilder()->setTemplatePath('Gadgets');
