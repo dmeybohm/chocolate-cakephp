@@ -83,6 +83,12 @@ whether that path is still its own name, and the name, it returns a `ViewCallRes
 - **Create paths:** the plugin's first root, then the app, as `viewCallResolution` gives them
   for a prefixed element. A plugin with no directory offers the app only.
 
+A method can set several template paths. The lookup takes them from `templatePathsOf`, with
+the last one set first, as CakePHP renders under it
+(`features/2026/12/last-template-path-default.md`). Its places are those above under the
+last path, then under each earlier one, so a prefixed name and an unprefixed one in the same
+method agree on the default.
+
 A controller is a plugin controller or an app controller, which does not change this. The
 prefix names the plugin.
 
@@ -126,5 +132,5 @@ Cake5 first, then the other versions:
 
 ### 8. Changelog
 
-A "Fixed" entry for the marker and goto declaration. The inspection change rides on the
+A "Fixed" entry for the marker and goto declaration, under 1.2.0, which is not released yet. The inspection change rides on the
 inspection's entry.
