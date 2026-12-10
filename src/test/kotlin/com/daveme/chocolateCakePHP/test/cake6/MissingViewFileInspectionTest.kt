@@ -262,6 +262,95 @@ class MissingViewFileInspectionTest : Cake6BaseTestCase() {
         assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('missing');")))
     }
 
+    // Several template paths
+
+    private fun createPathsOf(file: PsiFile, name: String): List<String> {
+        configure(file)
+        return MissingViewFile.of(literal(file, name))!!.createActions()
+            .map { it.destinationPath.substringAfter("cake6/templates/") }
+    }
+
+    fun `test a setTemplate after two template paths is looked for under the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a setTemplate before the last of two template paths is looked for under the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplate('x');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');"
+        )
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a setTemplate chained after two template paths is looked for under the last`() {
+        val file = movieController("\$this->viewBuilder()->setTemplatePath('A')->setTemplatePath('B')->setTemplate('x');")
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a render between two template paths is looked for under the first`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->render('x');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+    }
+
+    fun `test a name rendered and set as the template between two paths is highlighted for each file`() {
+        val body = { name: String ->
+            "\$name = '$name';\n" +
+                "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "if (\$quick) { \$this->render(\$name); }\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate(\$name);"
+        }
+        assertEquals(
+            setOf("'x'" to "View file 'A/x.php' not found", "'x'" to "View file 'B/x.php' not found"),
+            warnings(movieController(body("x"))).toSet()
+        )
+        applyFix(movieController(body("<caret>x")), "Create view file 'B/x.php'")
+        assertNotNull(textOf("cake6/templates/B/x.php"))
+        assertNull(textOf("cake6/templates/A/x.php"))
+    }
+
+    fun `test a template path set again is the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+        assertEquals(listOf("A/x.php", "B/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a template under an earlier path hides a missing one under the last`() {
+        template("A/x")
+        assertEmpty(warned(movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )))
+    }
+
+    fun `test the paths of a ternary template path keep their order`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath(\$wide ? 'A' : 'B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+        assertEquals(listOf("A/x.php", "B/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
     fun `test a render in an abstract controller is not highlighted`() {
         val file = writeFile("$controllerDirectory/BaseController.php", """
             <?php

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
+import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -337,5 +338,32 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
             markedTemplates(thisOfCall(controller, "setTemplate", "edit"))
         )
         assertEquals(setOf("Gadgets/edit.ctp", "Widgets/edit.ctp"), declarations(controller, "edit"))
+    }
+
+    // The default template of the setTemplate() call in [file], then the others
+    private fun setTemplateNames(file: PsiFile): List<String> {
+        val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
+        val names = actionNamesFromViewBuilderCall(call)!!
+        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+    }
+
+    fun `test the last setTemplatePath is the default for a setTemplate`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplatePath('Gizmos');
+                ${'$'}this->viewBuilder()->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+    }
+
+    fun `test the last chained setTemplatePath is the default for a setTemplate`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets')->setTemplatePath('Gizmos')->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
     }
 }
