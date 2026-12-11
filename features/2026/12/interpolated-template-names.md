@@ -8,9 +8,8 @@ view file inspection already leaves such names alone (`features/2026/12/missing-
 session #5), but the gutter icons, goto declaration and the view file index each still read
 one, and not in the same way.
 
-It is based on the `missing-view-file-inspection` branch, whose `isInterpolated`
-(`view/KnownTemplateValues.kt`) and `templateNameLiterals` (`cake/CakeController.kt`) it
-builds on.
+It builds on the `isInterpolated` (`view/KnownTemplateValues.kt`) and `templateNameLiterals`
+(`cake/CakeController.kt`) of the missing view file inspection, which is merged to `main`.
 
 The indexes may not use the PSI, but they do not need it here. Whether a string is
 interpolated is a question about the shape of its syntax tree, which an indexer reads from
@@ -34,7 +33,9 @@ For `element("cards/$type")`:
   records a reference to `element/cards/`, a name no one wrote. The view variable index reads
   element names through the same function, so the element's data keys are attached to that
   name.
-- **The inspection** skips the literal.
+- **The inspection** skips the literal in `MissingViewFile.isReported`, and reads an
+  interpolated option key of `element()` as an option it cannot read, in
+  `elementOptionsAreUnread`.
 
 So the index and the markers disagree with each other, and both name a file that is not
 meant.
@@ -50,14 +51,43 @@ templates:
 - `ViewFileDataIndexer`: the string defaults of controller fields such as `$layout`.
 
 `AssetUsageDataIndexer.plainStringValue` already gives null for an interpolated string, using
-the same test, and is the model for the shared helper.
+the same test, and is the model for the shared helper. It also gives null for an empty string
+and for a string that is not in quotes, which is a heredoc or a nowdoc.
+
+The names the indexes read through `stringLiteralValue` have PSI readers of their own, which
+take `contents` like the template ones:
+
+- `ConfiguredNamePosition` reads the name in `loadComponent()` and the other configuring calls
+  for navigation and completion.
+- `ViewVariableIndexService` reads array keys, `compact()` arguments and the value of a
+  variable that holds a name (`expandDynamicEntry`, `handleForPsiValue` and the functions
+  after them).
+- `AssetGotoDeclarationHandler` and `AssetUsages` read an asset name, so goto on
+  `css("theme_$x")` looks for `theme_$x` although the index records nothing for it.
+
+The cell code has a third spelling of the test, a `PhpPsiElement` child of the literal, in
+`MissingCell` (the data keys) and `CellDataKeyCompletionContributor` (the cell name).
 
 ## What PHP does
 
 A double-quoted string or heredoc with a variable or `{...}` in it is built at runtime, so its
 value is not its text. A string with only escape sequences is not interpolated, and a nowdoc
-or single-quoted string never is. This is PHP and not CakePHP, so no assumption test is
-needed. The tests below pin the plugin's reading of each form.
+or single-quoted string never is.
+
+An interpolated string is not a constant expression, so it cannot be the default of a
+property, a parameter or a constant. `public $layout = "x_$y";`, the same with a heredoc,
+`function f($a = "x_$y")` and `const C = "x_$y";` each fail to compile with "Constant
+expression contains invalid operations". That was run on the PHP of each assumption test
+image (7.4, 8.3 and 8.5). So the property defaults the indexes read, `$layout`, `$helpers`,
+`$components` and the like, are never interpolated in code that runs, and only calls and
+assignments in a method can be.
+
+## Assumption tests
+
+None. The plan depends on how PHP reads a string and on nothing a CakePHP release does: a
+name built at runtime is one the plugin does not know, whatever the framework then does with
+it. The assumption suite records framework behaviour, so the PHP rules above are recorded
+here, and the tests below pin the plugin's reading of each form.
 
 ## Plan
 
@@ -72,6 +102,10 @@ Tests first, on the AST the indexers see, for the shapes the rule depends on:
 - `"a\tb"`, a string with escape sequences only, and a nowdoc have no composite child.
 - `'sidebar'` and `"sidebar"` have none.
 
+They also settle what `plainStringValue()` gives for a heredoc or nowdoc with no
+interpolation, where `contents` on the PSI side gives its text and
+`AssetUsageDataIndexer.plainStringValue` gives null. The two sides should give the same.
+
 ### 2. One helper
 
 In `ASTNodes.kt`, `ASTNode.isInterpolatedString()` and `ASTNode.plainStringValue()`. The second
@@ -80,6 +114,7 @@ string rather than reading its first token, or null. They replace:
 
 - `isInterpolated` in `view/KnownTemplateValues.kt`, which becomes
   `literal.node.isInterpolatedString()` at its callers
+- the `PhpPsiElement` child tests in `MissingCell` and `CellDataKeyCompletionContributor`
 - `extractStringLiteral` in `view/viewfileindex/TemplateNames.kt`
 - `AssetUsageDataIndexer.plainStringValue`
 - the reading in `stringLiteralValue`, which gives null for an interpolated string
@@ -89,7 +124,8 @@ string rather than reading its first token, or null. They replace:
 `templateNameLiterals` skips an interpolated literal, using the helper. Everything built on it
 then follows: both markers, `findViewBuilderCalls` and the template paths, the per-name lookups
 and the inspection. The inspection's own interpolation check in `MissingViewFile.isReported`
-goes, since it can no longer see such a literal.
+goes, since it can no longer see such a literal. The one on an option key in
+`elementOptionsAreUnread` stays.
 
 A ternary with one interpolated branch keeps its other branch:
 `element($wide ? "cards/$type" : 'card')` gives `card`.
@@ -104,22 +140,44 @@ on an interpolated literal.
 `extractTemplateNames` skips an interpolated string node through the helper. With the change
 to `stringLiteralValue`, an interpolated string also stops giving a configured member name, a
 view variable name, an array key or a field default. Each of those is a name built at runtime
-that the indexes recorded by a fragment of its text, so leaving it out is a fix. One caller
-reads differently: `ConfiguredMemberDataIndexer` classifies a property default as
-`DeclaredValue.STRING` when `stringLiteralValue` gives a value, and an interpolated default
-becomes `OTHER`. Check that this is the right reading for what that classification decides.
+that the indexes recorded by a fragment of its text, so leaving it out is a fix.
 
-`ViewFileIndex`, `ViewVariableIndex`, `ConfiguredMemberIndex` and the asset usage index bump
-their versions, since what they record changes.
+Two callers read a property default: `ConfiguredMemberDataIndexer.declaredValue`, which gives
+`DeclaredValue.STRING` when `stringLiteralValue` gives a value and `OTHER` when not, and the
+`$layout` default in `ViewFileDataIndexer`. A default cannot be interpolated (see "What PHP
+does"), so neither changes for code that runs, and for code that does not compile `OTHER` and
+no layout are right.
 
-### 6. Cells
+A string with an escape sequence also reads differently. `stringLiteralValue` takes its first
+`STRING_LITERAL` token, the text before the escape, and `plainStringValue()` gives the whole
+text between the quotes with the escape as written, which is what `contents` gives on the PSI
+side.
+
+`ViewFileIndex`, `ViewVariableIndex` and `ConfiguredMemberIndex` bump their versions, since
+what they record changes. The asset usage index bumps its version only if moving it to the
+shared helper changes what it records, which the heredoc question in step 1 decides.
+
+### 6. The PSI readers of the other names
+
+`ConfiguredNamePosition`, `ViewVariableIndexService`, `AssetGotoDeclarationHandler` and
+`AssetUsages` skip an interpolated literal as the indexes do, so that navigation, completion
+and view variables do not read a name the index left out. Check each with a test before
+changing it, as for cells below.
+
+### 7. Cells
 
 `cell("Gadget$x")` reads the same way, through `parseCellName(literal.contents)` in
-`MissingCell`, `MissingCellAction`, `CellGotoDeclarationHandler` and `CellCallTemplates`. Check
-each with a test. Where an interpolated name gives a warning, a target or an index entry,
+`MissingCell`, `MissingCellAction` and `CellGotoDeclarationHandler`, and through
+`templateNamesFromExpression` in `ViewFileLineMarker` and through `extractTemplateNames` in
+the view file index, which steps 3 and 5 cover. Check each with a test. Where an interpolated name gives a warning, a target or an index entry,
 leave it out as for templates. The cell inspections would then not report it.
 
-### 7. Tests
+`CellCallTemplates.of` reads a `render()` whose argument gives no names as rendering the
+action's template, so after step 3 `cell('Lamp')->render("x_$y")` reads that way, as
+`render($name)` with an unknown `$name` already does. Decide with a test whether that is
+wanted for either, since the call renders some other template.
+
+### 8. Tests
 
 Cake5 first, then the other versions:
 
@@ -132,10 +190,13 @@ Cake5 first, then the other versions:
   found as referenced. An element's data keys are not attached to such a name.
 - Template path: `setTemplatePath("x_$y")` adds no path.
 - View variables: `$this->set("x_$y", 1)` records no variable named `x_`.
-- Configured members: `loadComponent("Pay$x")` records no component.
-- Cells: whatever step 6 finds.
+- Configured members: `loadComponent("Pay$x")` records no component, and goto on it gives no
+  target.
+- Assets: goto on `css("theme_$x")` gives no target.
+- Escapes: `element("cards\x2Fcard")` reads the same in the marker and the index.
+- Cells: whatever step 7 finds.
 
-### 8. Changelog
+### 9. Changelog
 
 A "Fixed" entry: interpolated strings no longer give gutter icons, navigation, view variables
 or configured members named by a fragment of their text.
@@ -146,3 +207,7 @@ The markers and the index keep the generous reading of variables, with every ass
 before the use, while the inspection uses the stricter `knownAssignments`. That difference is
 on purpose: navigation should offer every file a name might be, and a warning only one it
 must be.
+
+Routes, associations and `contain()` paths also read `contents` of a string that may be
+interpolated. They have no index reading the same string another way, so they are left for a
+change of their own.
