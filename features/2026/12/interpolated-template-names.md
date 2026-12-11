@@ -130,6 +130,19 @@ goes, since it can no longer see such a literal. The one on an option key in
 A ternary with one interpolated branch keeps its other branch:
 `element($wide ? "cards/$type" : 'card')` gives `card`.
 
+`findViewBuilderCalls` leaves out a call whose argument gives no names, and the last call it
+gives is now the default (`features/2026/12/last-template-path-default.md`). So an
+interpolated call is passed over as one with an unknown variable already is:
+
+- After `setTemplatePath('A')` and then `setTemplatePath("x_$y")`, `A` is still the default
+  path for the markers, though CakePHP has replaced it. The same holds for `setTemplate('a')`
+  and then `setTemplate("x_$y")`. Navigation offers what a name might be, so this stays.
+- The inspection is not misled by it: `hasUnreadTemplatePath` asks `isKnownValue` of each
+  path, which is false for an interpolated one, and reports nothing in that method.
+- In a chain, `setTemplate('a')->setTemplate("x_$y")`, the controller marker takes the chain's
+  last `setTemplate()` from `findSetTemplateInChain` and finds no call for it, so the chain
+  has no marker. That is right, as the chain renders the unknown name.
+
 ### 4. Goto declaration
 
 `ElementGotoDeclarationHandler` and `TemplateGotoDeclarationHandler` give no targets for a click
@@ -190,6 +203,9 @@ Cake5 first, then the other versions:
 - Index: `element("cards/$type")` records no reference, so a template `element/cards/` is not
   found as referenced. An element's data keys are not attached to such a name.
 - Template path: `setTemplatePath("x_$y")` adds no path.
+- Last call: after `setTemplatePath('A')` then `setTemplatePath("x_$y")` the marker still
+  defaults to `A`, and the inspection reports nothing in the method.
+- Chain: `setTemplate('a')->setTemplate("x_$y")` has no controller marker.
 - View variables: `$this->set("x_$y", 1)` records no variable named `x_`.
 - Configured members: `loadComponent("Pay$x")` records no component, and goto on it gives no
   target.
