@@ -218,6 +218,67 @@ Cake5 first, then the other versions:
 A "Fixed" entry: interpolated strings no longer give gutter icons, navigation, view variables
 or configured members named by a fragment of their text.
 
+## Follow-up: expanding interpolated names
+
+Not part of this branch. A change of its own, on top of this one, with its own feature log
+when it is taken up.
+
+An interpolated name whose embedded variables have known values can be expanded to the names
+it can be, each of which is then an ordinary name:
+
+```php
+$type = $wide ? 'wide' : 'narrow';
+echo $this->element("cards/$type");   // element/cards/wide and element/cards/narrow
+```
+
+### How
+
+- The reader walks the string node's children. A leaf token is text, and a composite child
+  is a hole. A hole that is a plain variable is resolved as `element($name)` is now, through
+  the assignments before the use in the same scope (`resolveVariable` in
+  `view/viewfileindex/TemplateNames.kt`, `templateNameLiteralsOfVariable` on the PSI side).
+- When every hole gives only names, each combination of their values is one name. The index
+  records each under its usual key, so there is no new kind of entry and lookups do not
+  change. It stays a function of the one file, as an indexer must be.
+- A name with a hole that cannot be resolved is left out, which is what this branch does for
+  every interpolated name. That covers a parameter, a property, a view variable the
+  controller set, a loop variable, and a hole that is not a plain variable (`{$card->type}`).
+- `'cards/' . $type`, which gives nothing on either side now, is the same kind of name and
+  can be read the same way.
+
+### What it changes in this branch's code
+
+The two places that skip an interpolated string, `collectTemplateNames` for the index and
+`templateNameLiterals` for the PSI side, become "expand, or skip when a hole is unknown". So
+this branch should decide that a string is unknown in one place on each side, and not check
+for interpolation in their callers. The tests here that expect nothing for `"cards/$type"`
+leave `$type` unassigned, and stay as the tests of the unknown case.
+
+### To decide then
+
+- `TemplateNameLiteral.name` is the text of its literal. An expanded name is not, so the
+  name has to be held apart from the literal that is navigated from and reported on.
+- A limit on the number of combinations, past which the name is unknown.
+- The inspection would report an expanded name only when every value of each variable is
+  known, by `knownAssignments`, as it does for a variable now.
+- Goto on the literal goes to the files of the expanded names.
+- Whether cell names and the names outside templates are expanded. Probably not.
+
+### Assumption tests
+
+None expected. PHP builds the string before CakePHP sees it, so an expanded name is treated
+by the framework as the same name written out, and the existing tests of name conversion and
+lookup apply to it.
+
+### Not this: patterns
+
+The other way to read such a name is as a pattern, `cards/*`, recorded in the index under
+its last fixed directory and matched when a file's references are looked up. It would cover
+the names expansion cannot, but it marks every file in the directory as possibly used, and
+needs a new kind of index entry and a lookup for each ancestor directory. An indexer cannot
+expand a name against the files on disk, since an entry may depend only on the file being
+indexed. Left out unless the unknown names turn out to matter.
+
 ## Out of scope
 
 The markers and the index keep the generous reading of variables, with every assignment
