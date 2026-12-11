@@ -169,8 +169,9 @@ changing it, as for cells below.
 `cell("Gadget$x")` reads the same way, through `parseCellName(literal.contents)` in
 `MissingCell`, `MissingCellAction` and `CellGotoDeclarationHandler`, and through
 `templateNamesFromExpression` in `ViewFileLineMarker` and through `extractTemplateNames` in
-the view file index, which steps 3 and 5 cover. Check each with a test. Where an interpolated name gives a warning, a target or an index entry,
-leave it out as for templates. The cell inspections would then not report it.
+the view file index, which steps 3 and 5 cover. Check each with a test. Where an
+interpolated name gives a warning, a target or an index entry, leave it out as for templates.
+The cell inspections would then not report it.
 
 `CellCallTemplates.of` reads a `render()` whose argument gives no names as rendering the
 action's template, so after step 3 `cell('Lamp')->render("x_$y")` reads that way, as
