@@ -5,6 +5,7 @@ import com.intellij.psi.PsiComment
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 import com.jetbrains.php.lang.parser.PhpElementTypes
+import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 /**
  * Helper functions for checking PHP element types using string comparison instead of
@@ -225,6 +226,12 @@ fun ASTNode.plainStringValue(): String? {
         else -> null
     }
 }
+
+/**
+ * The contents of a string literal with no interpolation, or null.
+ */
+fun StringLiteralExpression.plainContents(): String? =
+    if (node.isInterpolatedString()) null else contents
 
 /** True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed). */
 fun ASTNode.isCompactCall(): Boolean {

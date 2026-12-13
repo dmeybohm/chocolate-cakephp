@@ -471,16 +471,17 @@ object ViewVariableIndexService {
             val assignment = lastAssignmentBefore(sourceFile, rawVar.varHandle.symbolName, rawVar.varHandle.offset)
             when (val value = assignment?.value) {
                 is ArrayCreationExpression -> return value.hashElements.mapNotNull { hashElement ->
-                    val key = (hashElement.key as? StringLiteralExpression)?.contents ?: return@mapNotNull null
+                    val key = (hashElement.key as? StringLiteralExpression)?.plainContents() ?: return@mapNotNull null
                     val valueExpression = hashElement.value ?: return@mapNotNull null
                     RawViewVar(key, VarKind.ARRAY, hashElement.textRange.startOffset, handleForPsiValue(valueExpression))
                 }
                 is FunctionReference -> if (value.name.equals("compact", ignoreCase = true)) {
                     return (value.parameterList?.parameters ?: emptyArray())
                         .filterIsInstance<StringLiteralExpression>()
-                        .map { param ->
+                        .mapNotNull { param ->
+                            val name = param.plainContents() ?: return@mapNotNull null
                             val offset = param.textRange.startOffset
-                            RawViewVar(param.contents, VarKind.COMPACT, offset, VarHandle(SourceKind.LOCAL, param.contents, offset))
+                            RawViewVar(name, VarKind.COMPACT, offset, VarHandle(SourceKind.LOCAL, name, offset))
                         }
                 }
                 else -> {}
@@ -722,7 +723,7 @@ object ViewVariableIndexService {
         for (hashElement in value.hashElements) {
             val key = hashElement.key
             if (key is StringLiteralExpression) {
-                keys.add(key.contents)
+                key.plainContents()?.let { keys.add(it) }
             }
         }
 
@@ -750,7 +751,7 @@ object ViewVariableIndexService {
         val parameterList = value.parameterList ?: return emptySet()
         for (param in parameterList.parameters) {
             if (param is StringLiteralExpression) {
-                keys.add(param.contents)
+                param.plainContents()?.let { keys.add(it) }
             }
         }
 
@@ -773,7 +774,7 @@ object ViewVariableIndexService {
         // Check if value is a string literal
         val value = relevantAssignment.value
         if (value is StringLiteralExpression) {
-            return setOf(value.contents)
+            return setOfNotNull(value.plainContents())
         }
 
         // Could also be a parameter - check method params
@@ -808,7 +809,7 @@ object ViewVariableIndexService {
         // Check if value is a string literal
         val value = relevantAssignment.value
         if (value is StringLiteralExpression) {
-            return setOf(value.contents)
+            return setOfNotNull(value.plainContents())
         }
 
         return emptySet()

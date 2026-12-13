@@ -164,12 +164,16 @@ fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> =
  * parentheses to the outermost expression that forms the whole template argument.
  *
  * Returns null when the literal is in a position that is never a template name, such as
- * the condition of a ternary or the condition of a match arm.
+ * the condition of a ternary or the condition of a match arm, and for an interpolated
+ * literal, whose name is not known.
  *
  * Shared by TemplateGotoDeclarationHandler and ElementGotoDeclarationHandler so a click on
  * a branch literal navigates the same way for render(), setTemplate() and element().
  */
 fun templateArgumentFromLiteral(stringLiteral: StringLiteralExpression): PsiElement? {
+    if (stringLiteral.node.isInterpolatedString()) {
+        return null
+    }
     var current: PsiElement = stringLiteral
     while (true) {
         val parent = current.parent ?: return null
@@ -196,7 +200,9 @@ private fun templateNameLiterals(
 ): List<TemplateNameLiteral> {
     return when (expression) {
         null -> emptyList()
-        is StringLiteralExpression -> listOf(TemplateNameLiteral(expression, throughVariable))
+        is StringLiteralExpression ->
+            if (expression.node.isInterpolatedString()) emptyList()
+            else listOf(TemplateNameLiteral(expression, throughVariable))
         is Variable -> templateNameLiteralsOfVariable(expression, visited)
         is TernaryExpression ->
             templateNameLiterals(expression.trueVariant, visited, throughVariable) +

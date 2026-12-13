@@ -170,15 +170,14 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             }
         }
 
-        // A name reached through a variable whose value is not known may never be rendered, an
-        // interpolated one is not known, and a dotted prefix that names no configured plugin may
-        // name one the settings do not list:
+        // A name reached through a variable whose value is not known may never be rendered, and
+        // a dotted prefix that names no configured plugin may name one the settings do not list:
         private fun isReported(
             literal: TemplateNameLiteral,
             knownVariableLiterals: Set<StringLiteralExpression>,
             settings: Settings,
         ): Boolean {
-            if (literal.throughVariable && literal.literal !in knownVariableLiterals || literal.literal.node.isInterpolatedString()) {
+            if (literal.throughVariable && literal.literal !in knownVariableLiterals) {
                 return false
             }
             val name = literal.name

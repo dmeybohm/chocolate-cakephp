@@ -596,4 +596,18 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
         val read = ConfiguredMemberExternalizer.read(DataInputStream(ByteArrayInputStream(bytes.toByteArray())))
         assertEquals(configuration, read)
     }
+
+    fun `test an interpolated name loads nothing`() {
+        val loads = loadsOf("""
+            <?php
+            namespace App\Foo;
+            class Configured {
+                public function initialize() {
+                    ${'$'}this->loadComponent("Pay${'$'}x");
+                    ${'$'}this->loadComponent('Flash');
+                }
+            }
+        """, "\\App\\Foo\\Configured")
+        assertEquals(listOf("Flash"), loads.map { it.alias })
+    }
 }
