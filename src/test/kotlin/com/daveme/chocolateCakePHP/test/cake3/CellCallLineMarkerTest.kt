@@ -558,4 +558,15 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
     fun `test create action is not offered for an existing action`() {
         assertEmpty(createActions(marker(template("Movie/index", "echo \$this->cell('Inventory::compact');"))))
     }
+
+    fun `test an interpolated cell name gets no marker`() {
+        assertEmpty(markers(template("Movie/index", "echo \$this->cell(\"Inventory\$x\");")))
+    }
+
+    fun `test a chained render with an interpolated name targets the action's template`() {
+        template("Cell/Inventory/display")
+        template("Cell/Inventory/compact")
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory')->render(\"compact_\$x\");"))
+        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), targets(marker))
+    }
 }

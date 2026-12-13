@@ -304,4 +304,18 @@ class ViewVariableCallsTest : Cake3BaseTestCase() {
         assertEquals(records, restored)
         assertEquals(records.hashCode(), restored.hashCode())
     }
+
+    fun `test an interpolated key of an array container is not a variable`() {
+        caller("${'$'}data = [\"x_${'$'}y\" => 1, 'title' => 'Example']; ${'$'}this->element('review', ${'$'}data);")
+        assertEquals(setOf("title"), variables().keys)
+    }
+
+    fun `test an interpolated name in an indirect compact is not a variable`() {
+        caller("""
+            ${'$'}title = 'Example';
+            ${'$'}data = compact("x_${'$'}y", 'title');
+            ${'$'}this->element('review', ${'$'}data);
+        """)
+        assertEquals(setOf("title"), variables().keys)
+    }
 }

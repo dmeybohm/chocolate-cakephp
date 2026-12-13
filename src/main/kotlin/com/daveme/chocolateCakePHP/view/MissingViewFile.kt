@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
@@ -169,15 +170,14 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             }
         }
 
-        // A name reached through a variable whose value is not known may never be rendered, an
-        // interpolated one is not known, and a dotted prefix that names no configured plugin may
-        // name one the settings do not list:
+        // A name reached through a variable whose value is not known may never be rendered, and
+        // a dotted prefix that names no configured plugin may name one the settings do not list:
         private fun isReported(
             literal: TemplateNameLiteral,
             knownVariableLiterals: Set<StringLiteralExpression>,
             settings: Settings,
         ): Boolean {
-            if (literal.throughVariable && literal.literal !in knownVariableLiterals || isInterpolated(literal.literal)) {
+            if (literal.throughVariable && literal.literal !in knownVariableLiterals) {
                 return false
             }
             val name = literal.name
@@ -196,7 +196,7 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
                     return@any element.text.startsWith("...")
                 }
                 val key = element.key as? StringLiteralExpression
-                if (key == null || isInterpolated(key)) {
+                if (key == null || key.node.isInterpolatedString()) {
                     // A numeric key names no option:
                     return@any element.key?.text?.all { it.isDigit() } != true
                 }

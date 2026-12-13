@@ -100,4 +100,10 @@ class CellRenderGotoDeclarationTest : Cake5BaseTestCase() {
         assertEmpty(targetPaths())
     }
 
+    fun `test an interpolated chained render gives no targets`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('Inventory')->render("com<caret>pact_${'$'}x");
+        """.trimIndent()))
+        assertEquals(emptyList<String>(), targetPaths())
+    }
 }

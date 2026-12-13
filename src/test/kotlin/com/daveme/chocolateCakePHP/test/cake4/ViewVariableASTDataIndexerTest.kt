@@ -294,4 +294,33 @@ class ViewVariableASTDataIndexerTest : Cake4BaseTestCase() {
         val entry = index[elementDataKey("element/Director/filmography")]!!["data"]!!
         assertEquals(VarKind.VARIABLE_ARRAY, entry.varKind)
     }
+
+    fun `test an interpolated element data key is not indexed`() {
+        val index = indexOfViewFile("cake4/templates/Movie/index.php", """
+            <?php
+            echo ${'$'}this->element('breadcrumb', ["x_${'$'}y" => 1, 'count' => 3]);
+        """.trimIndent())
+        assertEquals(setOf("count"), index[elementDataKey("element/breadcrumb")]!!.keys)
+    }
+
+    fun `test an interpolated view variable name is not indexed`() {
+        configure(writeFile("MoviesController.php", """
+            <?php
+            namespace App\Controller;
+
+            use Cake\Controller\Controller;
+
+            class MoviesController extends Controller {
+                public function index() {
+                    ${'$'}this->set("x_${'$'}y", 1);
+                    ${'$'}this->set('title', 'Movie Index');
+                }
+            }
+        """.trimIndent()))
+        val fileContent = FileContentImpl.createByFile(myFixture.file.virtualFile, project)
+        val names = ViewVariableASTDataIndexer.map(fileContent).values
+            .flatMap { records -> records.calls.flatMap { it.entries } }
+            .map { it.variableName }
+        assertEquals(listOf("title"), names)
+    }
 }

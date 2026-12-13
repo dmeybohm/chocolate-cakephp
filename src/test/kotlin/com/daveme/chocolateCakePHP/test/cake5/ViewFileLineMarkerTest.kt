@@ -5,11 +5,13 @@ import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.util.indexing.FileContentImpl
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
@@ -217,5 +219,36 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
         val marker = marker(file, "element")
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
         assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+    }
+
+    fun `test an interpolated element name gets no marker`() {
+        val file = template("Movie/index", "echo \$this->element(\"cards/\$type\");")
+        assertEmpty(markers(file, "element"))
+    }
+
+    fun `test an interpolated render name in a template gets no marker`() {
+        val file = template("Movie/index", "echo \$this->render(\"report_\$type\");")
+        assertEmpty(markers(file, "render"))
+    }
+
+    fun `test a ternary with an interpolated branch marks the other branch`() {
+        val file = template("Movie/index", "echo \$this->element(\$wide ? \"cards/\$type\" : 'card');")
+        assertEquals(listOf("element/card.php" to "templates/element/card.php"), creates(marker(file, "element")))
+    }
+
+    fun `test a double-quoted name with no interpolation gets a marker`() {
+        template("element/sidebar")
+        val file = template("Movie/index", "echo \$this->element(\"sidebar\");")
+        assertEquals(setOf("templates/element/sidebar.php"), targets(marker(file, "element")))
+    }
+
+    fun `test a name with an escape reads the same in the marker and the index`() {
+        val file = template("Movie/index", "echo \$this->element(\"cards\\x2Fcard\");")
+        assertEquals(
+            listOf("element/cards\\x2Fcard.php" to "templates/element/cards\\x2Fcard.php"),
+            creates(marker(file, "element"))
+        )
+        val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project))
+        assertTrue(indexed.containsKey("element/cards\\x2Fcard"))
     }
 }

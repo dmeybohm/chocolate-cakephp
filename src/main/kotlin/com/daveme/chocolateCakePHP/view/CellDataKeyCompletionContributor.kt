@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cellActions
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
@@ -62,7 +63,7 @@ class CellDataKeyCompletionContributor : CompletionContributor() {
 
             val cellArgument = position.call.parameterList?.parameters?.getOrNull(0)
                 as? StringLiteralExpression ?: return
-            if (PsiTreeUtil.getChildOfType(cellArgument, PhpPsiElement::class.java) != null) {
+            if (cellArgument.node.isInterpolatedString()) {
                 return
             }
             val cellName = parseCellName(cellArgument.contents) ?: return
