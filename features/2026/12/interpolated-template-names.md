@@ -276,3 +276,58 @@ must be.
 Routes, associations and `contain()` paths also read `contents` of a string that may be
 interpolated. They have no index reading the same string another way, so they are left for a
 change of their own.
+
+## Implementation Progress
+
+### Session #1
+
+All of the plan is in place, with tests on CakePHP 2 to 6.
+
+**Step 1.** `StringNodesTest` (core) pins the shapes. A heredoc has its own element type,
+`HEREDOC`, so `isString()` does not match it. `isString()` stays as it is, since widening
+it would change every caller, and `isInterpolatedString()` and `plainStringValue()` accept
+`STRING` and `HEREDOC` both. For a heredoc or nowdoc with no interpolation,
+`plainStringValue()` gives the text between its start and end, the same as `contents`. The
+test checks `contents` against `plainStringValue()` for every plain form. `"a\tb"` and
+`"cards\x2Fcard"` are each one token in the PHP plugin, so the old first-token reading
+already read them whole. `plainStringValue()` gives the same, with the escape as written.
+
+**Step 2.** The helpers are in `ASTNodes.kt`, and the old spellings have moved to them.
+`MissingCellAction` also had the `PhpPsiElement` child test, so it moved too.
+`stringLiteralValue()` still reads only `STRING` nodes, so the heredocs it skipped before
+are still skipped. `AssetUsageDataIndexer` passes only `STRING` nodes to the helper. It
+records the same as before, so the asset usage index keeps its version.
+
+**Steps 3, 4 and 7 (goto).** `templateNameLiterals` skips an interpolated literal. Every
+goto handler, including the cell name and the cell's `render()` in
+`CellGotoDeclarationHandler`, starts from `templateArgumentFromLiteral`. So that function
+returns null for an interpolated literal, and no handler needs a check of its own. The
+check in `MissingViewFile.isReported` is gone. The one on an option key stays.
+
+**Step 5.** `collectTemplateNames` skips an interpolated string through
+`plainStringValue()`. `ViewFileIndex` (35), `ViewVariableIndex` (27) and
+`ConfiguredMemberIndex` (6) bump their versions.
+
+**Step 6.** Each reader got a test first:
+
+- `ViewVariableIndexService` read `["x_$y" => 1]` and `compact("x_$y")` in an array held
+  in a variable as a variable named `x_$y`. Its name readers now use
+  `StringLiteralExpression.plainContents()`, the PSI form of `plainStringValue()`, also in
+  `ASTNodes.kt`. `handleForPsiValue` reads a value, not a name, and stays, as its parser
+  counterpart `valueHandle` does.
+- `ConfiguredNamePosition` and `AssetGotoDeclarationHandler` already give no target for
+  `loadComponent("MovieMetadata$x")` and `css("movie$x")`. `contents` keeps the `$x`, and
+  no class or file has that name. They are left as they are, with the tests to pin it, and
+  so is `AssetUsages`, which starts from the index.
+
+**Step 7 (cells).** `cell("Inventory$x")` gets no marker, no target and no index entry. A
+`render("compact_$x")` on a cell gives the action's template in the marker and the index,
+as `render($template)` does.
+
+**Tests.** Cake5 has all of them. The other versions have the ones whose test classes they
+have: CakePHP 2 has no view builder tests and no cell tests, and CakePHP 4 has no
+`ElementReferenceIndexingTest` and none of the cell index or goto tests.
+
+**For the expansion follow-up.** On the PSI side, unknown names are decided in two places,
+not one: `templateNameLiterals`, and `templateArgumentFromLiteral` for goto. Expanding a
+name changes both. The index side has the one place, `collectTemplateNames`.
