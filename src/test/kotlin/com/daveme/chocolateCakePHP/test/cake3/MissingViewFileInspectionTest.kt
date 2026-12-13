@@ -457,4 +457,12 @@ class MissingViewFileInspectionTest : Cake3BaseTestCase() {
         PsiTreeUtil.processElements(file) { it.accept(visitor); true }
         assertEquals(1, holder.results.single().fixes?.size)
     }
+
+    fun `test an interpolated setTemplatePath after a known one is not highlighted`() {
+        assertEmpty(warned(movieController("""
+            ${'$'}this->viewBuilder()->setTemplatePath('Shared');
+            ${'$'}this->viewBuilder()->setTemplatePath("x_${'$'}y");
+            ${'$'}this->render('missing');
+        """.trimIndent())))
+    }
 }

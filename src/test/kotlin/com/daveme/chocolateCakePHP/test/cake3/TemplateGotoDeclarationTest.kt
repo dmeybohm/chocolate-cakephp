@@ -203,4 +203,9 @@ class TemplateGotoDeclarationTest : Cake3BaseTestCase() {
 
     private fun targetPaths(): List<String> =
         gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake3/") }
+
+    fun `test goto declaration on an interpolated render name gives no targets`() {
+        configure(controller(action = "artist", body = "\$this->render(\"film<caret>_\$name\");"))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
 }
