@@ -135,8 +135,10 @@ gives is now the default (`features/2026/12/last-template-path-default.md`). So 
 interpolated call is passed over as one with an unknown variable already is:
 
 - After `setTemplatePath('A')` and then `setTemplatePath("x_$y")`, `A` is still the default
-  path for the markers, though CakePHP has replaced it. The same holds for `setTemplate('a')`
-  and then `setTemplate("x_$y")`. Navigation offers what a name might be, so this stays.
+  path for the markers. The same holds for `setTemplate('a')` and then
+  `setTemplate("x_$y")`. In straight-line code that is a false target: the later call always
+  replaces `A`, so the marker offers, and offers to create, a file that is never looked for.
+  It is accepted here. See "Known limits".
 - The inspection is not misled by it: `hasUnreadTemplatePath` asks `isKnownValue` of each
   path, which is false for an interpolated one, and reports nothing in that method.
 - In a chain, `setTemplate('a')->setTemplate("x_$y")`, the controller marker takes the chain's
@@ -186,10 +188,19 @@ the view file index, which steps 3 and 5 cover. Check each with a test. Where an
 interpolated name gives a warning, a target or an index entry, leave it out as for templates.
 The cell inspections would then not report it.
 
+`CellGotoDeclarationHandler` also reads the template name of a cell's `render()`. For a
+click on the literal in `cell('Lamp')->render("x_$y")` it passes `stringLiteral.contents` to
+`cellTemplateTargets`, without going through `templateNameLiterals`, so step 3 does not reach
+it. It gives no targets for an interpolated literal there, as the handlers of step 4 do.
+
 `CellCallTemplates.of` reads a `render()` whose argument gives no names as rendering the
-action's template, so after step 3 `cell('Lamp')->render("x_$y")` reads that way, as
-`render($name)` with an unknown `$name` already does. Decide with a test whether that is
-wanted for either, since the call renders some other template.
+action's template, and does not tell a `render()` with no argument from one whose argument
+it cannot read. After step 3, `cell('Lamp')->render("x_$y")` reads that way, as
+`render($name)` with an unknown `$name` already does. The index agrees: `renderTemplates` in
+`ViewFileDataIndexer` gives null for an argument it cannot read, the `render()` is then not
+indexed, and the `cell()` call is indexed on its own, which is a reference to the action's
+template. This branch keeps an interpolated name on that path, so that it is read as any
+other unknown name is, and pins it with tests. See "Known limits".
 
 ### 8. Tests
 
@@ -211,12 +222,35 @@ Cake5 first, then the other versions:
   target.
 - Assets: goto on `css("theme_$x")` gives no target.
 - Escapes: `element("cards\x2Fcard")` reads the same in the marker and the index.
-- Cells: whatever step 7 finds.
+- Cells: whatever step 7 finds for an interpolated cell name.
+- Cell render: goto on the literal of `cell('Lamp')->render("x_$y")` gives no targets.
+- Cell render: the marker of that call gives the action's template, and the index records a
+  reference to it, the same as for `cell('Lamp')->render($name)` with an unknown `$name`.
 
 ### 9. Changelog
 
 A "Fixed" entry: interpolated strings no longer give gutter icons, navigation, view variables
 or configured members named by a fragment of their text.
+
+## Known limits
+
+Both come from reading an interpolated name as any other unknown name is read. Each is how
+an unknown variable in the same place is read now, so closing it changes that too, on the
+PSI side and in the index alike. Left for changes of their own.
+
+- **An unknown view builder call does not hide the calls before it.** After
+  `setTemplatePath('A')` and then `setTemplatePath("x_$y")` in straight-line code, the
+  markers still give `A`, where CakePHP never looks. Treating the unknown call as replacing
+  what came before would be right there and wrong when the call is in a branch, where `A`
+  can still be the path. Telling the two apart is the flow analysis that
+  `features/2026/12/last-template-path-default.md` leaves out, and this is the same limit as
+  the one it records. The inspection reports nothing in such a method, so only navigation and
+  the create action are affected.
+- **A cell's `render()` with a name that cannot be read counts as rendering the action's
+  template.** `cell('Lamp')->render("x_$y")` renders some other template, but the marker
+  gives the action's, the index records a reference to it, and the fix that creates a missing
+  cell creates it. Closing it means `CellCallTemplates.of` and the indexer telling an argument
+  that is left out from one that cannot be read, and giving no template for the second.
 
 ## Follow-up: expanding interpolated names
 
