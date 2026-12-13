@@ -267,4 +267,19 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
         assertTrue(result.contains("Legacy"))
         assertTrue(result.contains("Unloaded"))
     }
+
+    fun `test goto declaration on an interpolated loadComponent string gives no targets`() {
+        configure(writeFile("StringController.php", """
+        <?php
+        namespace App\Controller;
+
+        class StringController extends AppController
+        {
+            public function initialize(): void {
+                ${'$'}this->loadComponent("MovieMeta<caret>data${'$'}x");
+            }
+        }
+        """.trimIndent()))
+        assertNoGotoTargets<ControllerComponentsGotoDeclarationHandler>()
+    }
 }
