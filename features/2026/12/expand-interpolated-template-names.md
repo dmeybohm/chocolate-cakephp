@@ -1,0 +1,236 @@
+# Expand interpolated template names
+
+## Goal
+
+Read a template name written as an interpolated string as the names it can be, when the
+values of its embedded variables are known in the same scope:
+
+```php
+$type = $wide ? 'wide' : 'narrow';
+echo $this->element("cards/$type");   // element/cards/wide and element/cards/narrow
+```
+
+Each expanded name is then an ordinary name. It gets a gutter marker, goto declaration, an
+entry in the view file index, and a warning when its file is missing.
+
+It is based on the `interpolated-template-names` branch
+(`features/2026/12/interpolated-template-names.md`), which makes every interpolated name
+unknown, and so gives nothing for it anywhere. This branch keeps that for a name it cannot
+expand, and builds on that branch's `ASTNode.isInterpolatedString()` and its two places that
+decide a string is unknown. It should not start before that branch is implemented.
+
+## What the plugin does before this
+
+After the base branch, `element("cards/$type")` gives no marker, no goto target, no index
+entry and no warning, whatever `$type` is.
+
+A variable as the whole argument is already resolved. `element($name)` gives the names of
+every plain `$name = <expr>` before the use in the same scope:
+
+- **The index** in `resolveVariable` (`view/viewfileindex/TemplateNames.kt`), on the AST. It
+  records one reference per name, each under its usual key.
+- **The PSI side** in `templateNameLiteralsOfVariable` (`cake/CakeController.kt`), which
+  gives a `TemplateNameLiteral` for each literal, marked `throughVariable`.
+- **The inspection** is stricter. `knownLiterals` (`view/KnownTemplateValues.kt`) gives only
+  the literals of the assignments that reach the use, by `knownAssignments`, and a literal
+  reached through a variable is reported only when it is one of those.
+
+`'cards/' . $type` gives nothing on either side, since a concatenation is not a string.
+
+## What PHP and CakePHP do
+
+PHP builds the string before `element()` is called, so CakePHP is given `cards/wide` and
+cannot tell it from the name written out. An expanded name is looked up, converted and
+resolved as the same name in a plain literal is.
+
+## Assumption tests
+
+None of its own. The plan adds no claim about the framework: it relies on the existing tests
+of how a name is looked up and converted (`TemplateResolutionTest` and the others in the
+catalogue of `src/test/php/README.md`), which apply to an expanded name as to a written one.
+
+## Plan
+
+### 1. The AST shapes of a hole
+
+Tests first, on the AST the indexers see, added to the shape tests of the base branch. The
+rule needs to tell a hole that is a plain variable from every other hole:
+
+- `"cards/$type"`: what the composite child is, and how the text before and after it is
+  split into leaf tokens.
+- `"cards/{$type}"` and `"cards/${type}"`: whether the child is the same node as for
+  `$type`, with the braces as leaves, or something else.
+- `"cards/$card[0]"`, `"cards/$card->type"`, `"cards/{$card->type}"`,
+  `"cards/{$this->type()}"`: each is a child that is not a plain variable.
+- `"$a/$b"`: two holes with text between them.
+- A heredoc with a hole.
+- `'cards/' . $type` and `'cards/' . $type . '/row'`: the node of a concatenation and how a
+  chain of them nests.
+
+### 2. The parts of a string
+
+In `ASTNodes.kt`, next to `isInterpolatedString()`, a function giving the parts of a string
+node in order: text, or a hole with its node. The text is as written between the quotes,
+escapes included, which is what `plainStringValue()` gives for a plain string. The PSI side
+reads the same parts from `literal.node`, so the two sides split a string the same way.
+
+### 3. Expanding in the index
+
+In `collectTemplateNames`, an interpolated string is expanded where the base branch skips it:
+
+- A hole that is a plain variable is resolved by `collectTemplateNames` on the variable
+  node, which goes through `resolveVariable` and its `visited` set. So a hole's value may
+  itself be a ternary, a `match`, another variable or another interpolated string, and
+  `$type = "x_$type"` ends.
+- A hole of any other shape, or a variable with no names, makes the whole string unknown,
+  and it adds nothing, as in the base branch.
+- Otherwise each combination of the holes' values, joined with the text between them, is a
+  name.
+- More than `MAX_EXPANDED_NAMES` combinations makes the string unknown. 16 to start with.
+
+Everything that reads names through `extractTemplateNames` follows: `render()`, `element()`,
+`setTemplate()`, `setTemplatePath()`, a `$this->view` assignment, the cell names and the
+element names of the view variable index, so an element's data keys are attached to each
+expanded name.
+
+`ViewFileIndex` and `ViewVariableIndex` bump their versions.
+
+### 4. Expanding on the PSI side
+
+`TemplateNameLiteral.name` is `literal.contents` now. It becomes a value of its own, since an
+expanded name is not the text of its literal:
+
+- `name`: the expanded name, or the contents of a plain literal.
+- `literal`: the interpolated literal, which is where a warning is reported and what the
+  marker and goto belong to.
+- `holeLiterals`: the literal each hole took its value from, empty for a plain literal.
+
+`templateNameLiterals` gives one of these for each combination, by the same rules as step 3
+with `templateNameLiteralsOfVariable` resolving a hole, and the same limit. An expanded name
+is `throughVariable` when its own literal was reached through one, as now.
+
+The users of `literal.name` then need no change: `viewCallNames`, `controllerTemplateNames`,
+`templateNamesFromExpression` and through it `findViewBuilderCalls`, the template paths and
+`CellCallTemplates`. `ViewFileLineMarker` already tells names apart by `literal.name`.
+
+### 5. The inspection
+
+The markers read a variable generously, with every assignment before the use, and the
+inspection strictly, with those that reach it. An expanded name follows the same split, or
+a value that a later assignment replaced would give a warning for a file that is never
+looked for:
+
+```php
+$type = 'old';
+$type = 'wide';
+echo $this->element("cards/$type");   // marker: cards/old and cards/wide. Warning: cards/wide only
+```
+
+- `knownLiterals` gives an interpolated literal as known when every hole is a plain variable
+  whose own `knownLiterals` are, and gives null as now when not. It returns the hole
+  literals too, so the caller has the set that reach.
+- `MissingViewFile.isReported` reports an expanded name only when each of its
+  `holeLiterals` is in that set, next to the test it makes for `throughVariable`.
+- `hasUnreadTemplatePath` asks `isKnownValue` of each path, so a `setTemplatePath("x_$y")`
+  whose `$y` is known stops silencing the method, with no change there.
+- Several missing files of one interpolated literal each get a warning on it, with their own
+  quick fix, as the literal of a shared variable does.
+
+### 6. Goto declaration
+
+`ElementGotoDeclarationHandler` and `TemplateGotoDeclarationHandler` read `contents` of the
+clicked literal, and after the base branch give nothing for an interpolated one. They give
+the files of each of its expanded names instead, through the names of step 4 for that
+literal.
+
+A click on the variable inside the string keeps going to the variable, which is PhpStorm's
+own navigation. Check with a test that the handlers do not take it over.
+
+### 7. Concatenation
+
+`'cards/' . $type` is read as the same kind of name: its operands in order are the parts,
+where a string operand gives its names, a variable its values, and a nested concatenation
+its own parts. Any other operand makes it unknown. It shares the combination step and the
+limit with steps 3 and 4, on both sides, and `knownLiterals` reads it as it reads an
+interpolated literal.
+
+There is no single literal to report a warning on or to click. The warning goes on the
+whole concatenation, and goto works from each string operand. Done last, and it can be
+left for a change of its own if that turns out awkward.
+
+### 8. Tests
+
+Cake5 first, then the other versions.
+
+- Index: with `$type` assigned `'wide'` and `'narrow'`, `element("cards/$type")` records a
+  reference to each, and `element/cards/wide.php` is found as referenced from the call.
+- Index: an element's data keys are attached to each expanded name.
+- Marker: the call has a marker with both files, and offers to create the one that is
+  missing.
+- Marker: `render("report_$type")` in a controller and `setTemplate("report_$type")`.
+- Forms: `"cards/{$type}"`, `"cards/${type}"`, a heredoc, a hole at the start (`"$dir/card"`)
+  and two holes (`"$dir/$type"`), which gives every combination.
+- Nesting: a hole whose variable is assigned a ternary, a `match`, another variable, and
+  another interpolated string.
+- Unknown: a parameter, a variable with no assignment, `"cards/$card->type"`,
+  `"cards/{$this->type()}"` and `"cards/$card[0]"` each give nothing. The tests of the base
+  branch cover the first two already.
+- Mixed: a hole with one known and one unknown assignment gives the known name for the
+  marker and no warning.
+- Limit: holes with more combinations than the limit give nothing.
+- Cycle: `$type = "x_$type"` ends.
+- Inspection: a missing expanded file is reported on the interpolated literal, one warning
+  for each missing file, and the quick fix creates that file.
+- Inspection: a replaced value is not reported (the example of step 5).
+- Inspection: a known `setTemplatePath("x_$y")` no longer silences the method.
+- Template path: `setTemplatePath("x_$y")` with `$y` known adds its paths, last call first
+  (`features/2026/12/last-template-path-default.md`).
+- Goto: on the literal gives the files of every expanded name. On the variable inside it,
+  goes to the variable.
+- Cells: `cell("Gadget$x")` with `$x` known, for what step 9 decides.
+- Concatenation: the index, marker, inspection and goto tests above for `'cards/' . $type`,
+  and `'cards/' . $type . '/row'`.
+
+### 9. Cells
+
+The cell names reach the index and `ViewFileLineMarker` through the shared readers, so they
+are expanded there by steps 3 and 4. `MissingCell`, `MissingCellAction` and
+`CellGotoDeclarationHandler` read `parseCellName(literal.contents)` of the literal itself,
+and after the base branch leave an interpolated one out. Leave them so: a cell name is
+rarely built this way, and the marker and the index agree without them. Pin with a test
+that the cell inspections report nothing for an expanded name.
+
+### 10. Changelog
+
+An "Added" entry under 1.2.0: template and element names built from a variable whose values
+are known, as in `element("cards/$type")`, get navigation, gutter icons and missing file
+warnings.
+
+## Decisions
+
+- **Expansion, not patterns.** The other reading of such a name is a pattern, `cards/*`,
+  recorded in the index under its last fixed directory and matched when a file's references
+  are looked up. It would cover the names expansion cannot, but it marks every file in the
+  directory as possibly used, and needs a new kind of index entry and a lookup for each
+  ancestor directory. Expansion gives exact names under the keys the index already has.
+  Patterns are left out unless the unknown names turn out to matter.
+- **Not expanding against the files on disk.** An index entry may depend only on the file
+  being indexed, so the indexer cannot list `element/cards/` to find what `$type` could be,
+  and such an entry would go stale when a template was added.
+- **Unknown when any hole is.** A name with one hole known and one not is not expanded to
+  part of a name.
+
+## To decide
+
+- Whether a number is a value: `$columns = 3; element("grid_$columns")`. The readers take
+  only string literals for a variable now. Leaving it out to start with keeps the two
+  readers as they are.
+- The limit of 16, which is a guess.
+
+## Out of scope
+
+- A hole whose value comes from outside the scope: a parameter, a property, a view variable
+  the controller set, or a `foreach` over a literal array. In templates these are the common
+  case, so most interpolated names stay unknown.
+- The names outside templates that the base branch stops reading from an interpolated
+  string: configured members, view variable names, array keys and assets.
