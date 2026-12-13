@@ -13,13 +13,13 @@ import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.pathRelativeToProjectRoot
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
-import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.parser.PhpElementTypes
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
@@ -84,7 +84,7 @@ data class MissingCell(
                 return null
             }
             val literal = call.parameters.firstOrNull() as? StringLiteralExpression ?: return null
-            if (PsiTreeUtil.getChildOfType(literal, PhpPsiElement::class.java) != null) {
+            if (literal.node.isInterpolatedString()) {
                 return null
             }
             val cellName = parseCellName(literal.contents) ?: return null
@@ -198,7 +198,7 @@ fun actionParameters(data: PsiElement?): List<String> {
             entry is ArrayHashElement -> {
                 keyed = true
                 (entry.key as? StringLiteralExpression)
-                    ?.takeIf { PsiTreeUtil.getChildOfType(it, PhpPsiElement::class.java) == null }
+                    ?.takeIf { !it.node.isInterpolatedString() }
                     ?.contents
             }
             entry.node.elementType == PhpElementTypes.ARRAY_VALUE -> {

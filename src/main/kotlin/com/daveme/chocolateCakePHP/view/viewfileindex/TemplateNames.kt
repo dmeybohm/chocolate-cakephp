@@ -10,15 +10,6 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
  * name in `$this->element($name, $data)`). Nothing here touches PSI or the project.
  */
 
-// Robust string literal extraction that handles different PHP plugin versions
-private fun extractStringLiteral(node: ASTNode): String {
-    // Try child token
-    val lit = node.findChildByType(PhpTokenTypes.STRING_LITERAL)
-    val text = (lit ?: node).text
-    // Strip quotes if present
-    return text.removeSurrounding("'").removeSurrounding("\"")
-}
-
 /**
  * Per-file state for template name extraction.
  *
@@ -36,6 +27,7 @@ internal class TemplateNameContext {
  *
  * Handles:
  *   'literal'                          -> ["literal"]
+ *   "x_$y"                             -> []           (built at runtime, so not known)
  *   $cond ? 'a' : 'b'                  -> ["a", "b"]   (the condition is never inspected)
  *   $cond ?: 'b'                       -> ["b"]
  *   match ($x) { 1 => 'a', default => 'b' } -> ["a", "b"]  (arm conditions are never inspected)
@@ -60,7 +52,7 @@ private fun collectTemplateNames(
 ) {
     when {
         node.isString() -> {
-            result.add(extractStringLiteral(node))
+            node.plainStringValue()?.let { result.add(it) }
         }
         node.isVariable() -> {
             resolveVariable(node, result, ctx, visited)

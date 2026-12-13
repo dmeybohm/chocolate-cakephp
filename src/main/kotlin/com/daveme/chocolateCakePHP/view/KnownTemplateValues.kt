@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.intellij.psi.PsiElement
-import com.intellij.psi.impl.source.tree.LeafElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.ForeachStatement
@@ -23,12 +23,6 @@ import com.jetbrains.php.lang.psi.elements.TernaryExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
- * Whether [literal] is a string with an embedded expression.
- */
-fun isInterpolated(literal: StringLiteralExpression): Boolean =
-    literal.node.getChildren(null).any { it !is LeafElement }
-
-/**
  * Whether every value [expression] can have is known: it is built of plain string literals, through
  * ternaries, `match` arms, parentheses and local variables whose [knownAssignments] are.
  */
@@ -43,7 +37,7 @@ fun knownLiterals(expression: PsiElement?): List<StringLiteralExpression>? =
 
 private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<StringLiteralExpression>? {
     return when (expression) {
-        is StringLiteralExpression -> if (isInterpolated(expression)) null else listOf(expression)
+        is StringLiteralExpression -> if (expression.node.isInterpolatedString()) null else listOf(expression)
         is TernaryExpression ->
             if (expression.isShort) null
             else knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->

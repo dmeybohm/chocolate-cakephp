@@ -11,8 +11,8 @@ import com.daveme.chocolateCakePHP.isParameterList
 import com.daveme.chocolateCakePHP.isString
 import com.daveme.chocolateCakePHP.isVariable
 import com.daveme.chocolateCakePHP.parameterNodes
+import com.daveme.chocolateCakePHP.plainStringValue
 import com.intellij.lang.ASTNode
-import com.intellij.psi.impl.source.tree.LeafElement
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
@@ -63,7 +63,7 @@ object AssetUsageDataIndexer : DataIndexer<String, List<AssetUsageData>, FileCon
             return
         }
         for (stringNode in literalStrings(firstParameter)) {
-            val name = plainStringValue(stringNode) ?: continue
+            val name = stringNode.plainStringValue()?.ifEmpty { null } ?: continue
             val usage = AssetUsageData(kind, stringNode.startOffset)
             for (key in assetFileNameCandidates(kind, name)) {
                 result.getOrPut(key) { mutableListOf() }.add(usage)
@@ -90,27 +90,5 @@ object AssetUsageDataIndexer : DataIndexer<String, List<AssetUsageData>, FileCon
             child = child.treeNext
         }
         return result
-    }
-
-    /**
-     * The contents of a string with no interpolation, or null.
-     */
-    private fun plainStringValue(stringNode: ASTNode): String? {
-        var child = stringNode.firstChildNode
-        val text = StringBuilder()
-        while (child != null) {
-            if (child !is LeafElement) {
-                return null
-            }
-            text.append(child.text)
-            child = child.treeNext
-        }
-        val raw = text.toString()
-        val unquoted = when {
-            raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'") -> raw.substring(1, raw.length - 1)
-            raw.length >= 2 && raw.startsWith("\"") && raw.endsWith("\"") -> raw.substring(1, raw.length - 1)
-            else -> return null
-        }
-        return unquoted.ifEmpty { null }
     }
 }

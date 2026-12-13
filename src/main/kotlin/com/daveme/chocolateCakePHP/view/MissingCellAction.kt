@@ -8,6 +8,7 @@ import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.controller.ViewFileCreatedHandler
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.DumbService
@@ -17,14 +18,12 @@ import com.intellij.pom.Navigatable
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.SmartPointerManager
 import com.intellij.psi.codeStyle.CodeStyleManager
-import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.PhpPsiElementFactory
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import com.jetbrains.php.lang.psi.elements.PhpPsiElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 /**
@@ -99,7 +98,7 @@ data class MissingCellAction(
                 return null
             }
             val literal = call.parameters.firstOrNull() as? StringLiteralExpression ?: return null
-            if (PsiTreeUtil.getChildOfType(literal, PhpPsiElement::class.java) != null) {
+            if (literal.node.isInterpolatedString()) {
                 return null
             }
             if (!namesItsAction(literal.contents)) {

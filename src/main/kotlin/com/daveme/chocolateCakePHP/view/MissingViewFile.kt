@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
+import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
@@ -177,7 +178,7 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             knownVariableLiterals: Set<StringLiteralExpression>,
             settings: Settings,
         ): Boolean {
-            if (literal.throughVariable && literal.literal !in knownVariableLiterals || isInterpolated(literal.literal)) {
+            if (literal.throughVariable && literal.literal !in knownVariableLiterals || literal.literal.node.isInterpolatedString()) {
                 return false
             }
             val name = literal.name
@@ -196,7 +197,7 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
                     return@any element.text.startsWith("...")
                 }
                 val key = element.key as? StringLiteralExpression
-                if (key == null || isInterpolated(key)) {
+                if (key == null || key.node.isInterpolatedString()) {
                     // A numeric key names no option:
                     return@any element.key?.text?.all { it.isDigit() } != true
                 }
