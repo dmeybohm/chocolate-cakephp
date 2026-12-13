@@ -143,4 +143,17 @@ class CellReferenceIndexTest : Cake6BaseTestCase() {
         assertDoesntContain(result, "\$fromCaller", "\$metadata")
     }
 
+    fun `test chained render with an interpolated template keeps the cell call under the default template`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell('Inventory')->render("compact_${'$'}x");
+        """.trimIndent()))
+        assertEquals(listOf("\$this->cell('Inventory')"), referencesTo("cell/Inventory/display"))
+    }
+
+    fun `test an interpolated cell name is not indexed`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell("Inventory${'$'}x");
+        """.trimIndent()))
+        assertEmpty(referencesTo("cell/Inventory/display"))
+    }
 }

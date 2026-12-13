@@ -46,6 +46,7 @@
 - Keep the detected CakePHP settings while composer.json has a syntax error
 - Label an implicitly rendered action with its method name in "Go to related"
 - Default to the last `setTemplatePath()` and `setTemplate()` of a method for its templates
+- Stop reading a template name, view variable or configured member written as an interpolated string, such as `"cards/$type"`, by a fragment of its text
 
 ## [1.1.0] - 2026-04-09
 

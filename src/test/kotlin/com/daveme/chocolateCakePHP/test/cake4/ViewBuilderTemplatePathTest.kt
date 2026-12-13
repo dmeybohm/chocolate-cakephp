@@ -405,4 +405,77 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         template("Widgets/second")
         assertEquals(setOf("Widgets/second.php"), markedTemplates(thisOfCall(controller, "setTemplate", "second")))
     }
+
+    // The default template of the action [name] in [file], then the others
+    private fun actionTemplateNames(file: PsiFile, name: String): List<String> {
+        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
+        val names = actionNamesFromControllerMethod(method, isAction = true)!!
+        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+    }
+
+    fun `test an interpolated setTemplatePath adds no path`() {
+        val controller = controller(
+            "Widgets",
+            members = "public function viewAll() { \$this->viewBuilder()->setTemplatePath(\"x_\$y\"); }"
+        )
+        assertEquals(listOf("viewAll"), actionTemplateNames(controller, "viewAll"))
+    }
+
+    fun `test an interpolated setTemplatePath after a known one leaves the known one the default`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplatePath('Gadgets');
+                ${'$'}this->viewBuilder()->setTemplatePath("x_${'$'}y");
+                ${'$'}this->viewBuilder()->setTemplate('viewAll');
+            }
+        """.trimIndent())
+        assertEquals(listOf("/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+    }
+
+    fun `test an interpolated setTemplate after a known one leaves the known one the default`() {
+        val controller = controller("Widgets", members = """
+            protected function pick() {
+                ${'$'}this->viewBuilder()->setTemplate('first');
+                ${'$'}this->viewBuilder()->setTemplate("x_${'$'}y");
+            }
+        """.trimIndent())
+        assertEquals(listOf("first"), nonActionTemplateNames(controller, "pick"))
+    }
+
+    fun `test an interpolated setTemplate gets no marker`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplate("x_${'$'}y");
+            }
+        """.trimIndent())
+        assertEmpty(calculateLineMarkers(thisOfCall(controller, "setTemplate"), ControllerMethodLineMarker::class))
+    }
+
+    fun `test a chain ending in an interpolated setTemplate gets no marker`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplate('first')->setTemplate("x_${'$'}y");
+            }
+        """.trimIndent())
+        template("Widgets/first")
+        assertEmpty(calculateLineMarkers(thisOfCall(controller, "setTemplate"), ControllerMethodLineMarker::class))
+    }
+
+    fun `test an interpolated render in a controller gets no marker`() {
+        val controller = controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->render("report_${'$'}type");
+            }
+        """.trimIndent())
+        assertEmpty(calculateLineMarkers(thisOfCall(controller, "render"), ControllerMethodLineMarker::class))
+    }
+
+    fun `test goto on an interpolated setTemplate gives no targets`() {
+        configure(controller("Widgets", members = """
+            public function index() {
+                ${'$'}this->viewBuilder()->setTemplate("x<caret>_${'$'}y");
+            }
+        """.trimIndent()))
+        assertNoGotoTargets<TemplateGotoDeclarationHandler>()
+    }
 }

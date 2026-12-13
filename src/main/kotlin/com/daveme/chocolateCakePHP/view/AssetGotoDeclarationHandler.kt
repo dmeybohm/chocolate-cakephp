@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AssetKind
 import com.daveme.chocolateCakePHP.cake.resolveAssetFiles
+import com.daveme.chocolateCakePHP.plainContents
 import com.daveme.chocolateCakePHP.virtualFilesToPsiFiles
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
@@ -54,14 +55,15 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Don't navigate on empty strings
-        if (stringLiteralArg.contents.isEmpty()) {
+        // Don't navigate on empty strings, or on interpolated ones, whose name is not known
+        val name = stringLiteralArg.plainContents()
+        if (name.isNullOrEmpty()) {
             return PsiElement.EMPTY_ARRAY
         }
 
         val viewFile = sourceElement.containingFile.virtualFile ?: return null
         val kind = AssetKind.fromMethodName(method.name) ?: return PsiElement.EMPTY_ARRAY
-        val files = resolveAssetFiles(project, settings, viewFile, kind, stringLiteralArg.contents)
+        val files = resolveAssetFiles(project, settings, viewFile, kind, name)
         return virtualFilesToPsiFiles(project, files).toTypedArray()
     }
 

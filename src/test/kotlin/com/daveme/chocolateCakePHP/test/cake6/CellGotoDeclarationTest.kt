@@ -134,4 +134,11 @@ class CellGotoDeclarationTest : Cake6BaseTestCase() {
         """.trimIndent()))
         assertGoesToClass("\\App\\View\\Cell\\Admin\\ReportCell")
     }
+
+    fun `test an interpolated cell name gives no targets`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->cell("Inven<caret>tory${'$'}x");
+        """.trimIndent()))
+        assertNoGotoTargets<CellGotoDeclarationHandler>()
+    }
 }

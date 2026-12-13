@@ -146,4 +146,8 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     private fun targetPaths(): List<String> =
         gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 
+    fun `test goto declaration on an interpolated element name gives no targets`() {
+        configure(template("Movie/artist", "echo \$this->element(\"Dir<caret>ector/\$name\");"))
+        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+    }
 }

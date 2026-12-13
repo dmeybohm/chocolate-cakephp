@@ -20,4 +20,14 @@ class ElementReferenceIndexingTest : Cake3BaseTestCase() {
         assertTrue(ViewFileDataIndexer.map(content).containsKey("Element/nav"))
         assertTrue(ViewVariableASTDataIndexer.map(content).containsKey(elementDataKey("Element/nav")))
     }
+
+    fun `test an interpolated element name is not indexed`() {
+        val caller = template("Movie/caller", """
+            echo ${'$'}this->element("cards/${'$'}type", ['x' => ${'$'}y]);
+        """.trimIndent()).virtualFile
+
+        val content = FileContentImpl.createByFile(caller, project)
+        assertFalse(ViewFileDataIndexer.map(content).keys.any { it.startsWith("Element/cards") })
+        assertFalse(ViewVariableASTDataIndexer.map(content).keys.any { it.contains("Element/cards") })
+    }
 }
