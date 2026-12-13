@@ -64,6 +64,7 @@ class AssetGotoDeclarationTest : Cake2BaseTestCase() {
     }
 
     fun `test goto declaration on an interpolated css name gives no targets`() {
+        writeFile("cake2/app/webroot/css/movie\$x.css", "")
         configure(template("Movie/artist", "\$this->Html->css(\"mo<caret>vie\$x\");"))
         assertNoGotoTargets<AssetGotoDeclarationHandler>()
     }

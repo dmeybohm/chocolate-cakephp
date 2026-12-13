@@ -331,3 +331,15 @@ have: CakePHP 2 has no view builder tests and no cell tests, and CakePHP 4 has n
 **For the expansion follow-up.** On the PSI side, unknown names are decided in two places,
 not one: `templateNameLiterals`, and `templateArgumentFromLiteral` for goto. Expanding a
 name changes both. The index side has the one place, `collectTemplateNames`.
+
+### Session #2
+
+A review of the merged PR (#368) found that session #1 was wrong about
+`AssetGotoDeclarationHandler`. Its test passed only because no file in the fixture has a
+`$` in its name. `$` is legal in a file name, so with a `webroot/css/movie$x.css`, goto on
+`css("movie$x")` went to it, although the index skips that string and `$x` builds another
+name at runtime. The handler now reads the name with `plainContents()`, and the test on
+each version writes that file, so it fails without the fix.
+
+`ConfiguredNamePosition` stays as it is: a PHP class name cannot contain `$`, so the raw
+text never names a class.
