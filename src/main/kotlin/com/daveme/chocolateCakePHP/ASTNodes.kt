@@ -75,6 +75,7 @@ fun ASTNode.isParameterList() = this.elementType == PhpElementTypes.PARAMETER_LI
 fun ASTNode.isAssignmentExpression() = this.elementType == PhpElementTypes.ASSIGNMENT_EXPRESSION
 fun ASTNode.isFieldReference() = this.elementType == PhpElementTypes.FIELD_REFERENCE
 fun ASTNode.isString() = this.elementType == PhpElementTypes.STRING
+fun ASTNode.isHeredoc() = this.elementType == PhpElementTypes.HEREDOC
 fun ASTNode.isArrayCreationExpression() = this.elementType == PhpElementTypes.ARRAY_CREATION_EXPRESSION
 fun ASTNode.isFunctionCall() = this.elementType == PhpElementTypes.FUNCTION_CALL
 fun ASTNode.isModifierList() = this.elementType == PhpElementTypes.MODIFIER_LIST
@@ -185,21 +186,44 @@ private fun collectMethodCallsInto(
  */
 fun ASTNode.stringLiteralValue(): String? {
     if (isString()) {
-        return unquotedStringText(this)
+        return plainStringValue()
     }
     var child = firstChildNode
     while (child != null) {
         if (child.isString()) {
-            return unquotedStringText(child)
+            return child.plainStringValue()
         }
         child = child.treeNext
     }
     return null
 }
 
-private fun unquotedStringText(stringNode: ASTNode): String {
-    val lit = stringNode.findChildByType(PhpTokenTypes.STRING_LITERAL)
-    return (lit ?: stringNode).text.removeSurrounding("'").removeSurrounding("\"")
+/**
+ * Whether this is a STRING node with an embedded variable or `{...}` expression, whose value
+ * is built at runtime.
+ */
+fun ASTNode.isInterpolatedString(): Boolean =
+    (isString() || isHeredoc()) && getChildren(null).any { it.firstChildNode != null }
+
+/**
+ * The text of a STRING node between its quotes, or of a HEREDOC node between its start and end,
+ * with escape sequences as written. Null for an interpolated string and for any other node.
+ */
+fun ASTNode.plainStringValue(): String? {
+    if (!(isString() || isHeredoc()) || isInterpolatedString()) {
+        return null
+    }
+    val text = text
+    return when {
+        text.startsWith("<<<") -> {
+            val children = getChildren(null)
+            if (children.size < 2) null
+            else children.slice(1 until children.size - 1).joinToString("") { it.text }
+        }
+        text.length >= 2 && (text[0] == '\'' || text[0] == '"') && text.last() == text[0] ->
+            text.substring(1, text.length - 1)
+        else -> null
+    }
 }
 
 /** True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed). */
