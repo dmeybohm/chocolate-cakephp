@@ -13,11 +13,18 @@ echo $this->element("cards/$type");   // element/cards/wide and element/cards/na
 Each expanded name is then an ordinary name. It gets a gutter marker, goto declaration, an
 entry in the view file index, and a warning when its file is missing.
 
-It is based on the `interpolated-template-names` branch
-(`features/2026/12/interpolated-template-names.md`), which makes every interpolated name
-unknown, and so gives nothing for it anywhere. This branch keeps that for a name it cannot
-expand, and builds on that branch's `ASTNode.isInterpolatedString()` and its two places that
-decide a string is unknown. It should not start before that branch is implemented.
+It builds on `interpolated-template-names`
+(`features/2026/12/interpolated-template-names.md`), which is merged to `main` and makes
+every interpolated name unknown, so that it gives nothing anywhere. This branch keeps that
+for a name it cannot expand, and builds on `ASTNode.isInterpolatedString()` and
+`plainStringValue()` of that change and on the three places where it decides a string is
+unknown:
+
+- `collectTemplateNames` (`view/viewfileindex/TemplateNames.kt`), for the index.
+- `templateNameLiterals` (`cake/CakeController.kt`), for the markers, the template paths and
+  the inspection.
+- `templateArgumentFromLiteral` (`cake/CakeController.kt`), for goto declaration. Every goto
+  handler starts from it, the cell one included.
 
 ## What the plugin does before this
 
@@ -37,24 +44,59 @@ every plain `$name = <expr>` before the use in the same scope:
 
 `'cards/' . $type` gives nothing on either side, since a concatenation is not a string.
 
+The index reads no heredoc as a name, interpolated or not. A heredoc is a `HEREDOC` node,
+and `collectTemplateNames` matches `isString()`, which is `STRING` only. The PSI side reads
+a plain heredoc, since it is a `StringLiteralExpression`. So the two sides already disagree
+about a name written as a plain heredoc.
+
 ## What PHP and CakePHP do
 
 PHP builds the string before `element()` is called, so CakePHP is given `cards/wide` and
 cannot tell it from the name written out. An expanded name is looked up, converted and
 resolved as the same name in a plain literal is.
 
+The rules below were run on the PHP of each assumption test image (7.4.33, 8.3.36 and
+8.5.13), and are the same on all three:
+
+- With `$type = 'wide'`, each of `"cards/$type"`, `"cards/{$type}"`, `"cards/${type}"`, a
+  heredoc holding `cards/$type`, and `'cards/' . $type` is identical to `'cards/wide'`. A
+  heredoc's value has no newline at its end.
+- `"cards/${type}"` is deprecated from PHP 8.2 and still gives the name on 8.5, so it is
+  read as a hole.
+- A hole without braces takes the longest variable name it can. `"$type_card"` reads the
+  variable `$type_card`, not `$type`, and `"$type-card"` and `"$plugin.card"` read `$type`
+  and `$plugin`. So which variable a hole names comes from its node, never from the text.
+- A hole can give any part of a name. With `$plugin = 'Blog'`, `"$plugin.card"` is
+  `Blog.card`, so a name is split into its plugin and directories after it is expanded.
+- A hole without braces takes one property or one index: `"cards/$card->type->x"` is the
+  value of `$card->type` followed by the text `->x`. Neither is a plain variable.
+- `"cards/\{$type}"` and `"cards/{ $type}"` each still have a hole. They give `cards/\{wide}`
+  and `cards/{ wide}`, with the braces as text.
+- A value that is not a string is converted: `3` gives `grid_3`, `1.5` gives `grid_1.5`,
+  `1.0` and `true` give `grid_1`, and `false` and `null` give `grid_`. A variable that was
+  never assigned gives the same as `null`, with a warning. A concatenation converts the
+  same way.
+- `.` binds tighter than `?:`, so `'cards/' . $wide ? 'a' : 'b'` is a ternary whose condition
+  is the concatenation, and gives `a`. The readers already read it as `a` and `b`. The
+  spelling that builds a name is `'cards/' . ($wide ? 'wide' : 'narrow')`.
+
 ## Assumption tests
 
 None of its own. The plan adds no claim about the framework: it relies on the existing tests
-of how a name is looked up and converted (`TemplateResolutionTest` and the others in the
-catalogue of `src/test/php/README.md`), which apply to an expanded name as to a written one.
+of how a name is looked up and converted (`TemplateResolutionTest`, `ElementResolutionTest`
+and the others in the catalogue of `src/test/php/README.md`), which apply to an expanded
+name as to a written one.
+
+What it does depend on is how PHP builds the string. The assumption suite records framework
+behaviour, so those rules are recorded above, as the base change records its own, and the
+tests of step 1 pin how the PHP plugin's parser reads each form.
 
 ## Plan
 
 ### 1. The AST shapes of a hole
 
-Tests first, on the AST the indexers see, added to the shape tests of the base branch. The
-rule needs to tell a hole that is a plain variable from every other hole:
+Tests first, on the AST the indexers see, added to `StringNodesTest` (core). The rule needs
+to tell a hole that is a plain variable from every other hole:
 
 - `"cards/$type"`: what the composite child is, and how the text before and after it is
   split into leaf tokens.
@@ -63,7 +105,13 @@ rule needs to tell a hole that is a plain variable from every other hole:
 - `"cards/$card[0]"`, `"cards/$card->type"`, `"cards/{$card->type}"`,
   `"cards/{$this->type()}"`: each is a child that is not a plain variable.
 - `"$a/$b"`: two holes with text between them.
-- A heredoc with a hole.
+- `"$type_card"`, `"$type-card"` and `"$plugin.card"`: the variable of the hole is
+  `$type_card`, `$type` and `$plugin`, as PHP reads them.
+- `"cards/\{$type}"` and `"cards/{ $type}"`: a plain variable hole, with the braces in the
+  text around it.
+- A heredoc with a hole, which is a `HEREDOC` node: how the line breaks after the start and
+  before the end appear among its children, so that the parts leave them out as
+  `plainStringValue()` does.
 - `'cards/' . $type` and `'cards/' . $type . '/row'`: the node of a concatenation and how a
   chain of them nests.
 
@@ -76,7 +124,9 @@ reads the same parts from `literal.node`, so the two sides split a string the sa
 
 ### 3. Expanding in the index
 
-In `collectTemplateNames`, an interpolated string is expanded where the base branch skips it:
+In `collectTemplateNames`, an interpolated string is expanded where it is skipped now. The
+branch for a string takes a `HEREDOC` node too, or a heredoc with a hole is never reached.
+That also makes the index read a plain heredoc name, as the PSI side does.
 
 - A hole that is a plain variable is resolved by `collectTemplateNames` on the variable
   node, which goes through `resolveVariable` and its `visited` set. So a hole's value may
@@ -138,10 +188,14 @@ echo $this->element("cards/$type");   // marker: cards/old and cards/wide. Warni
 
 ### 6. Goto declaration
 
-`ElementGotoDeclarationHandler` and `TemplateGotoDeclarationHandler` read `contents` of the
-clicked literal, and after the base branch give nothing for an interpolated one. They give
-the files of each of its expanded names instead, through the names of step 4 for that
-literal.
+`templateArgumentFromLiteral` returns null for an interpolated literal, so no handler gives
+anything for one. It stops doing that, and `ElementGotoDeclarationHandler` and
+`TemplateGotoDeclarationHandler`, which read `contents` of the clicked literal, give the
+files of each of its expanded names instead, through the names of step 4 for that literal.
+An interpolated literal with no names gives no targets, as now.
+
+`CellGotoDeclarationHandler` starts from the same function and relies on it to leave an
+interpolated literal out. It then needs a check of its own. See step 9.
 
 A click on the variable inside the string keeps going to the variable, which is PhpStorm's
 own navigation. Check with a test that the handlers do not take it over.
@@ -149,10 +203,15 @@ own navigation. Check with a test that the handlers do not take it over.
 ### 7. Concatenation
 
 `'cards/' . $type` is read as the same kind of name: its operands in order are the parts,
-where a string operand gives its names, a variable its values, and a nested concatenation
-its own parts. Any other operand makes it unknown. It shares the combination step and the
-limit with steps 3 and 4, on both sides, and `knownLiterals` reads it as it reads an
-interpolated literal.
+and a nested concatenation gives its own parts. Each other operand is read by the reader
+of its side, `collectTemplateNames` or `templateNameLiterals`, so it may be a string, a
+variable, or a ternary or `match` in parentheses, as in
+`'cards/' . ($wide ? 'wide' : 'narrow')`. An operand with no names makes it unknown. It
+shares the combination step and the limit with steps 3 and 4, on both sides, and
+`knownLiterals` reads it as it reads an interpolated literal.
+
+Without the parentheses that is a ternary with the concatenation as its condition (see
+"What PHP and CakePHP do"), which the readers already read rightly. Pin it with a test.
 
 There is no single literal to report a warning on or to click. The warning goes on the
 whole concatenation, and goto works from each string operand. Done last, and it can be
@@ -189,16 +248,29 @@ Cake5 first, then the other versions.
   goes to the variable.
 - Cells: `cell("Gadget$x")` with `$x` known, for what step 9 decides.
 - Concatenation: the index, marker, inspection and goto tests above for `'cards/' . $type`,
-  and `'cards/' . $type . '/row'`.
+  `'cards/' . $type . '/row'` and `'cards/' . ($wide ? 'wide' : 'narrow')`.
+- Concatenation: `'cards/' . $wide ? 'a' : 'b'` gives `a` and `b`, as now.
+- Greedy hole: with `$type` known and `$type_card` not, `"cards/$type_card"` gives nothing.
+- Plugin hole: `"$plugin.card"` with `$plugin = 'Blog'` is the plugin's element.
+- Heredoc: a plain heredoc name is read by the index as by the marker.
 
 ### 9. Cells
 
 The cell names reach the index and `ViewFileLineMarker` through the shared readers, so they
 are expanded there by steps 3 and 4. `MissingCell`, `MissingCellAction` and
 `CellGotoDeclarationHandler` read `parseCellName(literal.contents)` of the literal itself,
-and after the base branch leave an interpolated one out. Leave them so: a cell name is
-rarely built this way, and the marker and the index agree without them. Pin with a test
-that the cell inspections report nothing for an expanded name.
+and leave an interpolated one out. Leave them so: a cell name is rarely built this way, and
+the marker and the index agree without them. Pin with a test that the cell inspections
+report nothing for an expanded name.
+
+`CellGotoDeclarationHandler` leaves it out only through `templateArgumentFromLiteral`, which
+step 6 opens. So it reads the clicked literal with `plainContents()`, for the cell name and
+for the name in a cell's `render()`, and still gives nothing for either.
+
+A cell's `render("compact_$x")` with `$x` known is expanded in the marker and the index by
+steps 3 and 4, through `CellCallTemplates.of` and `renderTemplates`, and no longer counts as
+rendering the action's template. That closes the second known limit of the base change for
+such a name. Pin it with a test on each side.
 
 ### 10. Changelog
 
@@ -224,7 +296,11 @@ warnings.
 
 - Whether a number is a value: `$columns = 3; element("grid_$columns")`. The readers take
   only string literals for a variable now. Leaving it out to start with keeps the two
-  readers as they are.
+  readers as they are. If it is added, only an integer written in decimal is its own text.
+  `1.0` gives `1`, and `true`, `false` and `null` give `1` or nothing, so those stay unknown.
+- Whether an empty value is one. `$type = ''` expands `"cards/$type"` to `cards/`, which
+  names no file, and so does the `$type = null` that often comes before a branch assigns
+  it. `null` is not a string literal, so it adds no name. An empty string does.
 - The limit of 16, which is a guess.
 
 ## Out of scope
@@ -234,3 +310,24 @@ warnings.
   case, so most interpolated names stay unknown.
 - The names outside templates that the base branch stops reading from an interpolated
   string: configured members, view variable names, array keys and assets.
+
+## Implementation Progress
+
+### Session #1
+
+No code yet. `origin/main` was merged in, with the base change (#368) and its asset goto fix
+(#369), and the plan was read against it:
+
+- The base is merged, so nothing waits on it. Its log names three places that decide a
+  string is unknown, not two. The third is `templateArgumentFromLiteral`, which every goto
+  handler shares, so steps 6 and 9 now say what opening it means for cells.
+- The index reads no heredoc, since a heredoc is a `HEREDOC` node. Step 3 takes it in.
+- The PHP rules the plan depends on were run on the three assumption test images and are
+  under "What PHP and CakePHP do". They add the greedy hole, the plugin hole and the
+  escaped brace to steps 1 and 8, and settle what a number or an empty value gives under
+  "To decide".
+- Step 7 lets an operand of a concatenation be a ternary or `match` in parentheses, which
+  is the usual way to build such a name.
+
+No assumption test was added. The framework is given the finished string, and the catalogue
+already covers how each kind of name is looked up.
