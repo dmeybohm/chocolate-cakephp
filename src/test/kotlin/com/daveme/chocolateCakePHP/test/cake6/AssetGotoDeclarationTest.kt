@@ -142,4 +142,8 @@ class AssetGotoDeclarationTest : Cake6BaseTestCase() {
             targetPaths("cake6/templates/Movie/artist.php", "\$this->MyHtml->css('<caret>movie');"))
     }
 
+    fun `test goto declaration on an interpolated css name gives no targets`() {
+        configure(template("Movie/artist", "\$this->Html->css(\"mo<caret>vie\$x\");"))
+        assertNoGotoTargets<AssetGotoDeclarationHandler>()
+    }
 }
