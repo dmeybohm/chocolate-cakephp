@@ -137,6 +137,7 @@ That also makes the index read a plain heredoc name, as the PSI side does.
 - Otherwise each combination of the holes' values, joined with the text between them, is a
   name.
 - More than `MAX_EXPANDED_NAMES` combinations makes the string unknown. 16 to start with.
+- A name that comes out empty or ending in `/` is left out.
 
 Everything that reads names through `extractTemplateNames` follows: `render()`, `element()`,
 `setTemplate()`, `setTemplatePath()`, a `$this->view` assignment, the cell names and the
@@ -237,6 +238,10 @@ Cake5 first, then the other versions.
 - Mixed: a hole with one known and one unknown assignment gives the known name for the
   marker and no warning.
 - Limit: holes with more combinations than the limit give nothing.
+- Empty value: with `$type` assigned `''` and `'wide'`, `"cards/$type"` gives `cards/wide`
+  only, with no marker, index entry or warning for `cards/`, and `"cards/{$type}row"` gives
+  `cards/row` and `cards/widerow`.
+- Number: `$columns = 3; element("grid_$columns")` gives nothing.
 - Cycle: `$type = "x_$type"` ends.
 - Inspection: a missing expanded file is reported on the interpolated literal, one warning
   for each missing file, and the quick fix creates that file.
@@ -291,16 +296,17 @@ warnings.
   and such an entry would go stale when a template was added.
 - **Unknown when any hole is.** A name with one hole known and one not is not expanded to
   part of a name.
+- **Only strings are values.** `$columns = 3; element("grid_$columns")` is not expanded,
+  although PHP gives `grid_3`. The readers take only string literals for a variable, and
+  stay that way.
+- **An empty string is a value, and the result is checked.** `$type = ''` is a hole value
+  like any other, so `"cards/{$type}row"` gives `cards/row`. A name that comes out empty or
+  ending in `/`, as `"cards/$type"` does, names no file and is left out, while the other
+  names of the same string are kept. It is one filter after the combination step, shared by
+  both sides.
 
 ## To decide
 
-- Whether a number is a value: `$columns = 3; element("grid_$columns")`. The readers take
-  only string literals for a variable now. Leaving it out to start with keeps the two
-  readers as they are. If it is added, only an integer written in decimal is its own text.
-  `1.0` gives `1`, and `true`, `false` and `null` give `1` or nothing, so those stay unknown.
-- Whether an empty value is one. `$type = ''` expands `"cards/$type"` to `cards/`, which
-  names no file, and so does the `$type = null` that often comes before a branch assigns
-  it. `null` is not a string literal, so it adds no name. An empty string does.
 - The limit of 16, which is a guess.
 
 ## Out of scope
@@ -324,8 +330,8 @@ No code yet. `origin/main` was merged in, with the base change (#368) and its as
 - The index reads no heredoc, since a heredoc is a `HEREDOC` node. Step 3 takes it in.
 - The PHP rules the plan depends on were run on the three assumption test images and are
   under "What PHP and CakePHP do". They add the greedy hole, the plugin hole and the
-  escaped brace to steps 1 and 8, and settle what a number or an empty value gives under
-  "To decide".
+  escaped brace to steps 1 and 8, and say what a number or an empty value gives. Both were
+  then decided: see "Decisions".
 - Step 7 lets an operand of a concatenation be a ternary or `match` in parentheses, which
   is the usual way to build such a name.
 
