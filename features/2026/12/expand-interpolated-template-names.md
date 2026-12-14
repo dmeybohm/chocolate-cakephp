@@ -445,3 +445,12 @@ was reported. Reading it as not known for certain is the safer side.
 
 `ExpandedNamesTest` (core) tests `expandNames` directly. The change compiles, and the tests
 were not run in this session.
+
+### Session #5
+
+The index no longer reads a hole in two ways. `resolveVariable` reads the name of its variable
+node with `ASTNode.plainVariableName()`, which is what `StringPart.Hole.variableName` read, so
+it handles a braced hole itself and takes no name from its caller. `partValues` then reads
+every hole with `collectTemplateNames`. A variable node that is not a plain variable still
+gets its name from its text, as before. The change compiles, and the tests were not run in
+this session.

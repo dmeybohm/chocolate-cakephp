@@ -105,12 +105,7 @@ private fun partValues(part: StringPart, ctx: TemplateNameContext, visited: Muta
         is StringPart.Text -> listOf(part.text)
         is StringPart.Hole -> {
             val values = mutableListOf<String>()
-            val name = part.variableName
-            if (name != null) {
-                resolveVariable(part.node, values, ctx, visited, name)
-            } else {
-                collectTemplateNames(part.node, values, ctx, visited)
-            }
+            collectTemplateNames(part.node, values, ctx, visited)
             values.distinct()
         }
     }
@@ -155,9 +150,10 @@ private fun resolveVariable(
     variableNode: ASTNode,
     result: MutableList<String>,
     ctx: TemplateNameContext,
-    visited: MutableSet<ASTNode>,
-    name: String = variableNode.text.removePrefix("$"),
+    visited: MutableSet<ASTNode>
 ) {
+    // The text of a braced variable in a string is not `$name`:
+    val name = variableNode.plainVariableName() ?: variableNode.text.removePrefix("$")
     if (name == "this") {
         return
     }

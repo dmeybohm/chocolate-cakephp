@@ -249,13 +249,20 @@ sealed class StringPart {
          * expression.
          */
         val variableName: String?
-            get() {
-                if (node.getChildren(null).any { it.firstChildNode != null }) {
-                    return null
-                }
-                return node.getChildren(null).firstOrNull { it.isVariable() }?.text?.removePrefix("$")
-            }
+            get() = node.plainVariableName()
     }
+}
+
+/**
+ * The name of a VARIABLE node without its `$`, when it is a plain variable rather than one
+ * holding another expression. Null for any other node.
+ */
+fun ASTNode.plainVariableName(): String? {
+    val children = getChildren(null)
+    if (!isVariable() || children.any { it.firstChildNode != null }) {
+        return null
+    }
+    return children.firstOrNull { it.isVariable() }?.text?.removePrefix("$")
 }
 
 /**
