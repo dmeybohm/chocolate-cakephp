@@ -136,7 +136,7 @@ That also makes the index read a plain heredoc name, as the PSI side does.
   and it adds nothing, as in the base branch.
 - Otherwise each combination of the holes' values, joined with the text between them, is a
   name.
-- More than `MAX_EXPANDED_NAMES` combinations makes the string unknown. 16 to start with.
+- More than `MAX_EXPANDED_NAMES` combinations makes the string unknown. The limit is 8.
 - A name that comes out empty or ending in `/` is left out.
 
 Everything that reads names through `extractTemplateNames` follows: `render()`, `element()`,
@@ -299,15 +299,17 @@ warnings.
 - **Only strings are values.** `$columns = 3; element("grid_$columns")` is not expanded,
   although PHP gives `grid_3`. The readers take only string literals for a variable, and
   stay that way.
+- **At most 8 names from one string.** The limit is for what the user sees, not for the
+  work: expanding is a few string joins, and each name then costs one file lookup, as each
+  value of a ternary does. But a marker with many targets is little use, and the
+  combinations of two holes include ones the code may never build, each with a warning when
+  its file is missing. 8 covers one hole with up to 8 values and two holes of 2 and 2, 2 and
+  3 or 2 and 4, and leaves out 3 and 3.
 - **An empty string is a value, and the result is checked.** `$type = ''` is a hole value
   like any other, so `"cards/{$type}row"` gives `cards/row`. A name that comes out empty or
   ending in `/`, as `"cards/$type"` does, names no file and is left out, while the other
   names of the same string are kept. It is one filter after the combination step, shared by
   both sides.
-
-## To decide
-
-- The limit of 16, which is a guess.
 
 ## Out of scope
 
