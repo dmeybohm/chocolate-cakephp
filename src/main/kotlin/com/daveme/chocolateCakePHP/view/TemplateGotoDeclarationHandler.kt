@@ -116,16 +116,18 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        val lookups = templateLookups(stringLiteral.contents, templatePathsBefore(method), settings)
+        val names = templateNamesOfClickedLiteral(stringLiteral, argument)
+        val paths = templatePathsBefore(method)
+        val lookups = names.flatMap { templateLookups(it, paths, settings) }
         navigateToViews(psiElement, settings, lookups)
             ?.let { return it }
 
         // A view file rendering another view file:
         val project = psiElement.project
         val file = psiElement.containingFile.originalFile.virtualFile ?: return null
-        return viewCallResolution(project, settings, file, "render", stringLiteral.contents)
-            ?.files(project)
-            ?.toTypedArray<PsiElement>()
+        return names.flatMap { name ->
+            viewCallResolution(project, settings, file, "render", name)?.files(project).orEmpty()
+        }.distinct().toTypedArray<PsiElement>()
     }
 
     private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
@@ -162,13 +164,15 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             topSourceDirectory
         ) ?: return null
 
-        val resolution = resolveTemplateViewPaths(
-            templateLookups(stringLiteral.contents, emptyList(), settings).single(),
-            settings,
-            controllerPath,
-            allTemplatesPaths
-        ) ?: return PsiElement.EMPTY_ARRAY
-        return resolution.toFiles(psiElement.project, allTemplatesPaths).toTypedArray()
+        return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { name ->
+            val resolution = resolveTemplateViewPaths(
+                templateLookups(name, emptyList(), settings).single(),
+                settings,
+                controllerPath,
+                allTemplatesPaths
+            )
+            resolution?.toFiles(psiElement.project, allTemplatesPaths).orEmpty()
+        }.distinct().toTypedArray()
     }
 
     private fun handleViewBuilderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
@@ -207,9 +211,10 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 // This is chained - navigate to the final view(s). The template may be a ternary / match.
                 val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
                 if (templateValues.isEmpty()) return null
-                val viewContents = stringLiteral.contents
-                val lookups = templateValues.map {
-                    PluginLookupResult.NoPlugin("/" + joinViewPath(viewContents, renderedTemplateName(it, settings)))
+                val lookups = templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { viewContents ->
+                    templateValues.map {
+                        PluginLookupResult.NoPlugin("/" + joinViewPath(viewContents, renderedTemplateName(it, settings)))
+                    }
                 }
 
                 return navigateToViews(psiElement, settings, lookups)
@@ -223,7 +228,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        val lookups = templateLookups(stringLiteral.contents, templatePathsOfContainingMethod(methodRef), settings)
+        val paths = templatePathsOfContainingMethod(methodRef)
+        val lookups = templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { templateLookups(it, paths, settings) }
 
         return navigateToViews(psiElement, settings, lookups)
     }

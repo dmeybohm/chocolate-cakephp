@@ -1,7 +1,12 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
+import com.daveme.chocolateCakePHP.StringPart
+import com.daveme.chocolateCakePHP.cake.templateNameLiterals
+import com.daveme.chocolateCakePHP.concatenationOperands
+import com.daveme.chocolateCakePHP.isConcatenation
 import com.daveme.chocolateCakePHP.isInterpolatedString
+import com.daveme.chocolateCakePHP.stringParts
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
@@ -24,20 +29,24 @@ import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
  * Whether every value [expression] can have is known: it is built of plain string literals, through
- * ternaries, `match` arms, parentheses and local variables whose [knownAssignments] are.
+ * ternaries, `match` arms, parentheses, interpolation, concatenation and local variables whose
+ * [knownAssignments] are.
  */
 fun isKnownValue(expression: PsiElement?): Boolean = knownLiterals(expression) != null
 
 /**
- * The string literals giving every value [expression] can have, or null when a value is not
- * known. A literal of an assignment reaching a variable in [expression] is included.
+ * The string literals and concatenations giving every value [expression] can have, or null when
+ * a value is not known. A literal of an assignment reaching a variable in [expression] is
+ * included, and so are the literals an interpolated literal or a concatenation is built from.
  */
-fun knownLiterals(expression: PsiElement?): List<StringLiteralExpression>? =
+fun knownLiterals(expression: PsiElement?): List<PsiElement>? =
     knownLiterals(expression, HashSet())
 
-private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<StringLiteralExpression>? {
+private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<PsiElement>? {
     return when (expression) {
-        is StringLiteralExpression -> if (expression.node.isInterpolatedString()) null else listOf(expression)
+        is StringLiteralExpression ->
+            if (expression.node.isInterpolatedString()) knownInterpolatedLiterals(expression, visited)
+            else listOf(expression)
         is TernaryExpression ->
             if (expression.isShort) null
             else knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
@@ -58,8 +67,39 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
                 literals ?: return null
             }
         }
-        else -> null
+        else ->
+            if (expression?.node?.isConcatenation() == true) knownConcatenationLiterals(expression, visited)
+            else null
     }
+}
+
+// Known when each hole is a plain variable that is, and the literal gives a name:
+private fun knownInterpolatedLiterals(
+    literal: StringLiteralExpression,
+    visited: MutableSet<AssignmentExpression>,
+): List<PsiElement>? {
+    val holeLiterals = literal.node.stringParts().orEmpty().flatMap { part ->
+        when (part) {
+            is StringPart.Text -> emptyList()
+            is StringPart.Hole -> {
+                if (part.variableName == null) {
+                    return null
+                }
+                knownLiterals(part.node.psi as? Variable ?: return null, visited) ?: return null
+            }
+        }
+    }
+    return if (templateNameLiterals(literal).isEmpty()) null else listOf(literal) + holeLiterals
+}
+
+private fun knownConcatenationLiterals(
+    concatenation: PsiElement,
+    visited: MutableSet<AssignmentExpression>,
+): List<PsiElement>? {
+    val operandLiterals = concatenation.node.concatenationOperands().flatMap { operand ->
+        knownLiterals(operand.psi, visited) ?: return null
+    }
+    return if (templateNameLiterals(concatenation).isEmpty()) null else listOf(concatenation) + operandLiterals
 }
 
 /**
