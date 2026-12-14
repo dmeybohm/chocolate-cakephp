@@ -178,10 +178,17 @@ echo $this->element("cards/$type");   // marker: cards/old and cards/wide. Warni
 ```
 
 - `knownLiterals` gives an interpolated literal as known when every hole is a plain variable
-  whose own `knownLiterals` are, and gives null as now when not. It returns the hole
-  literals too, so the caller has the set that reach.
+  whose own `knownLiterals` are, and gives null as now when not. It returns the
+  interpolated literal itself and the literals of its holes.
+- `knownVariableLiterals` (`view/MissingViewFile.kt`) builds the set `isReported` checks
+  against, and gives the empty set for an argument that is a string. It gives the
+  `knownLiterals` of an interpolated literal, so that the set holds the hole literals that
+  reach a direct `element("cards/$type")`.
 - `MissingViewFile.isReported` reports an expanded name only when each of its
   `holeLiterals` is in that set, next to the test it makes for `throughVariable`.
+- Through a variable, `$name = "cards/$type"; element($name)`, the name is `throughVariable`
+  and its `literal` is the interpolated one. Both tests then hold: the interpolated literal
+  is in the set because `knownLiterals` returns it, and the hole literals are beside it.
 - `hasUnreadTemplatePath` asks `isKnownValue` of each path, so a `setTemplatePath("x_$y")`
   whose `$y` is known stops silencing the method, with no change there.
 - Several missing files of one interpolated literal each get a warning on it, with their own
@@ -246,6 +253,9 @@ Cake5 first, then the other versions.
 - Inspection: a missing expanded file is reported on the interpolated literal, one warning
   for each missing file, and the quick fix creates that file.
 - Inspection: a replaced value is not reported (the example of step 5).
+- Inspection: the same two tests through a variable, `$name = "cards/$type"; element($name)`.
+  A missing file is reported on the interpolated literal, and a replaced value of `$type`
+  is not.
 - Inspection: a known `setTemplatePath("x_$y")` no longer silences the method.
 - Template path: `setTemplatePath("x_$y")` with `$y` known adds its paths, last call first
   (`features/2026/12/last-template-path-default.md`).
