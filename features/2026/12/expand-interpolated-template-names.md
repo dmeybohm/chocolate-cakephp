@@ -427,3 +427,21 @@ reader then has one function for both forms, and reads a hole with its own reade
 
 No behaviour is meant to change. `StringNodesTest` has tests of `joinedParts()`. The change
 compiles, and the tests were not run in this session.
+
+### Session #4
+
+`expandNames` counted the different texts of each part against the limit, but then combined
+every value. On the PSI side two literals with the same text are two values, so the limit did
+not bound the combinations, and each one became a `TemplateNameLiteral` of the same name.
+
+It now combines the different texts of each part, and a name carries every value that gives
+one of its texts. So there are never more combinations than the limit, and the PSI side gives
+as many as the index does.
+
+This changes one case of the inspection. The `holeLiterals` of a name hold every literal with
+the text, so when the same text is assigned twice and only one assignment reaches the call,
+the name is no longer reported. Before, the combination built from the reaching literal alone
+was reported. Reading it as not known for certain is the safer side.
+
+`ExpandedNamesTest` (core) tests `expandNames` directly. The change compiles, and the tests
+were not run in this session.

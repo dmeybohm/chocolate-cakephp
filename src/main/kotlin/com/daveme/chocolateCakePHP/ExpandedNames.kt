@@ -6,28 +6,30 @@ package com.daveme.chocolateCakePHP
 const val MAX_EXPANDED_NAMES = 8
 
 /**
- * A name built from one value of each part of a string, with the values it was built from.
+ * A name built from one text of each part of a string, with the values that give those texts.
  */
 data class ExpandedName<T>(val name: String, val values: List<T>)
 
 /**
- * Every name built by taking one value of each of [parts] in order and joining the [textOf]
- * each, leaving out a name that is empty or ends in `/`, which names no file. Empty when a part
- * has no values, or when the parts can give more than [MAX_EXPANDED_NAMES] different names.
+ * Every name built by taking one text of each of [parts] in order and joining them, where the
+ * texts of a part are the [textOf] each of its values. Values of a part with the same text are
+ * taken together. A name that is empty or ends in `/`, which names no file, is left out. Empty
+ * when a part has no values, or when the parts can give more than [MAX_EXPANDED_NAMES] names.
  */
 fun <T> expandNames(parts: List<List<T>>, textOf: (T) -> String): List<ExpandedName<T>> {
+    val textsOfParts = parts.map { part -> part.groupBy(textOf).entries }
     var count = 1
-    for (part in parts) {
-        count *= part.distinctBy(textOf).size
+    for (texts in textsOfParts) {
+        count *= texts.size
         if (count == 0 || count > MAX_EXPANDED_NAMES) {
             return emptyList()
         }
     }
-    var combinations = listOf(emptyList<T>())
-    for (part in parts) {
-        combinations = combinations.flatMap { picked -> part.map { picked + it } }
+    var combinations = listOf(emptyList<Map.Entry<String, List<T>>>())
+    for (texts in textsOfParts) {
+        combinations = combinations.flatMap { picked -> texts.map { picked + it } }
     }
     return combinations
-        .map { values -> ExpandedName(values.joinToString("") { textOf(it) }, values) }
+        .map { picked -> ExpandedName(picked.joinToString("") { it.key }, picked.flatMap { it.value }) }
         .filter { it.name.isNotEmpty() && !it.name.endsWith("/") }
 }
