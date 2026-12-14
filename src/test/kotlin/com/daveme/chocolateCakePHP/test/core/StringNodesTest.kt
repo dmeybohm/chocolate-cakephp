@@ -7,6 +7,7 @@ import com.daveme.chocolateCakePHP.isHeredoc
 import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.isString
 import com.daveme.chocolateCakePHP.isTernaryExpression
+import com.daveme.chocolateCakePHP.joinedParts
 import com.daveme.chocolateCakePHP.plainStringValue
 import com.daveme.chocolateCakePHP.stringLiteralValue
 import com.daveme.chocolateCakePHP.stringParts
@@ -152,6 +153,27 @@ class StringNodesTest : BasePlatformTestCase() {
     fun `test a parenthesized operand is one operand`() {
         val node = valueOf("'cards/' . (\$wide ? 'wide' : 'narrow')")
         assertEquals(listOf("'cards/'", "(\$wide ? 'wide' : 'narrow')"), node.concatenationOperands().map { it.text })
+    }
+
+    private fun joinedPartsOf(expression: String): List<String>? =
+        valueOf(expression).joinedParts()?.map { part ->
+            when (part) {
+                is StringPart.Text -> "\"${part.text}\""
+                is StringPart.Hole -> part.node.text
+            }
+        }
+
+    fun `test an interpolated string and a concatenation are joined from the same parts`() {
+        assertEquals(listOf("\"cards/\"", "\$type"), joinedPartsOf("\"cards/\$type\""))
+        assertEquals(listOf("'cards/'", "\$type"), joinedPartsOf("'cards/' . \$type"))
+    }
+
+    fun `test a string with a hole that is not a plain variable has no joined parts`() {
+        assertNull(joinedPartsOf("\"cards/\$card->type\""))
+    }
+
+    fun `test a plain string has no joined parts`() {
+        assertNull(joinedPartsOf("'sidebar'"))
     }
 
     fun `test a concatenation before a ternary is its condition`() {

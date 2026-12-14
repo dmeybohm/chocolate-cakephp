@@ -3,10 +3,9 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.daveme.chocolateCakePHP.StringPart
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.concatenationOperands
 import com.daveme.chocolateCakePHP.isConcatenation
 import com.daveme.chocolateCakePHP.isInterpolatedString
-import com.daveme.chocolateCakePHP.stringParts
+import com.daveme.chocolateCakePHP.joinedParts
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
@@ -45,7 +44,7 @@ fun knownLiterals(expression: PsiElement?): List<PsiElement>? =
 private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<PsiElement>? {
     return when (expression) {
         is StringLiteralExpression ->
-            if (expression.node.isInterpolatedString()) knownInterpolatedLiterals(expression, visited)
+            if (expression.node.isInterpolatedString()) knownJoinedLiterals(expression, visited)
             else listOf(expression)
         is TernaryExpression ->
             if (expression.isShort) null
@@ -68,38 +67,22 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
             }
         }
         else ->
-            if (expression?.node?.isConcatenation() == true) knownConcatenationLiterals(expression, visited)
+            if (expression?.node?.isConcatenation() == true) knownJoinedLiterals(expression, visited)
             else null
     }
 }
 
-// Known when each hole is a plain variable that is, and the literal gives a name:
-private fun knownInterpolatedLiterals(
-    literal: StringLiteralExpression,
+// Known when each part [joined], an interpolated literal or a concatenation, is joined from is,
+// and it gives a name:
+private fun knownJoinedLiterals(
+    joined: PsiElement,
     visited: MutableSet<AssignmentExpression>,
 ): List<PsiElement>? {
-    val holeLiterals = literal.node.stringParts().orEmpty().flatMap { part ->
-        when (part) {
-            is StringPart.Text -> emptyList()
-            is StringPart.Hole -> {
-                if (part.variableName == null) {
-                    return null
-                }
-                knownLiterals(part.node.psi as? Variable ?: return null, visited) ?: return null
-            }
-        }
+    val parts = joined.node.joinedParts() ?: return null
+    val partLiterals = parts.filterIsInstance<StringPart.Hole>().flatMap { hole ->
+        knownLiterals(hole.node.psi, visited) ?: return null
     }
-    return if (templateNameLiterals(literal).isEmpty()) null else listOf(literal) + holeLiterals
-}
-
-private fun knownConcatenationLiterals(
-    concatenation: PsiElement,
-    visited: MutableSet<AssignmentExpression>,
-): List<PsiElement>? {
-    val operandLiterals = concatenation.node.concatenationOperands().flatMap { operand ->
-        knownLiterals(operand.psi, visited) ?: return null
-    }
-    return if (templateNameLiterals(concatenation).isEmpty()) null else listOf(concatenation) + operandLiterals
+    return if (templateNameLiterals(joined).isEmpty()) null else listOf(joined) + partLiterals
 }
 
 /**

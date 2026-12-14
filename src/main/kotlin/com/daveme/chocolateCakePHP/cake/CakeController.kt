@@ -243,49 +243,30 @@ private fun templateNameLiterals(
                 .flatMap { templateNameLiterals(it.bodyExpression, visited, throughVariable) }
         is ParenthesizedExpression -> templateNameLiterals(expression.argument, visited, throughVariable)
         else ->
-            if (expression.node.isConcatenation()) expandedConcatenation(expression, visited, throughVariable)
+            if (expression.node.isConcatenation()) expandedLiterals(expression, visited, throughVariable)
             else emptyList()
     }
 }
 
-// A name for each combination of the values of the operands of [concatenation]:
-private fun expandedConcatenation(
-    concatenation: PsiElement,
-    visited: MutableSet<AssignmentExpression>,
-    throughVariable: Boolean,
-): List<TemplateNameLiteral> {
-    val operandValues = concatenation.node.concatenationOperands().map { operand ->
-        templateNameLiterals(operand.psi, visited, throughVariable)
-            .map { it.name to listOf(it.literal) + it.holeLiterals }
-    }
-    return expandNames(operandValues) { it.first }.map { expanded ->
-        TemplateNameLiteral(concatenation, throughVariable, expanded.name, expanded.values.flatMap { it.second })
-    }
-}
-
-// A name for each combination of the values of the holes of [literal], when each is a plain
-// variable with values:
+// A name for each combination of the values of the parts [joined], an interpolated literal or
+// a concatenation, is joined from:
 private fun expandedLiterals(
-    literal: StringLiteralExpression,
+    joined: PsiElement,
     visited: MutableSet<AssignmentExpression>,
     throughVariable: Boolean,
 ): List<TemplateNameLiteral> {
-    val parts = literal.node.stringParts() ?: return emptyList()
+    val parts = joined.node.joinedParts() ?: return emptyList()
     // Each value is its text and the literals it came from:
     val partValues = parts.map { part ->
         when (part) {
             is StringPart.Text -> listOf(part.text to emptyList())
-            is StringPart.Hole -> {
-                if (part.variableName == null) {
-                    return emptyList()
-                }
-                val variable = part.node.psi as? Variable ?: return emptyList()
-                templateNameLiteralsOfVariable(variable, visited).map { it.name to listOf(it.literal) + it.holeLiterals }
-            }
+            is StringPart.Hole ->
+                templateNameLiterals(part.node.psi, visited, throughVariable)
+                    .map { it.name to listOf(it.literal) + it.holeLiterals }
         }
     }
     return expandNames(partValues) { it.first }.map { expanded ->
-        TemplateNameLiteral(literal, throughVariable, expanded.name, expanded.values.flatMap { it.second })
+        TemplateNameLiteral(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
     }
 }
 

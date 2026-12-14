@@ -406,3 +406,24 @@ leave out both forms with no change.
 names from each form. CakePHP 2 leaves out the view builder and cell tests, and adds tests for
 an expanded `$this->view`. Disabling the `holeLiterals` check in `MissingViewFile.isReported`
 makes the four tests of a replaced or unknown value fail.
+
+### Session #3
+
+A review of the PR found each reader expanding an interpolated string and a concatenation in
+two functions that differed only in where the parts came from. They are now read as one kind
+of name.
+
+`ASTNode.joinedParts()` in `ASTNodes.kt` gives the parts of either: those of an interpolated
+string, or the operands of a concatenation, each as a `StringPart.Hole`. It gives null for a
+string with a hole that is not a plain variable, so that check is made in one place. Each
+reader then has one function for both forms, and reads a hole with its own reader:
+
+- `expandedLiterals` in `CakeController.kt`, in place of it and `expandedConcatenation`.
+- `knownJoinedLiterals` in `KnownTemplateValues.kt`, in place of `knownInterpolatedLiterals`
+  and `knownConcatenationLiterals`.
+- One branch of `collectTemplateNames` with `partValues`, in place of two branches,
+  `holeValues` and `expandParts`. A hole that is a plain variable still goes to
+  `resolveVariable` with its name, since the text of a braced hole is not `$name`.
+
+No behaviour is meant to change. `StringNodesTest` has tests of `joinedParts()`. The change
+compiles, and the tests were not run in this session.

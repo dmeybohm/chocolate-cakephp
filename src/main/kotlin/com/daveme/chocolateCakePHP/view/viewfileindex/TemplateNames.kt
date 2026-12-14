@@ -52,22 +52,14 @@ private fun collectTemplateNames(
     visited: MutableSet<ASTNode>
 ) {
     when {
-        node.isString() || node.isHeredoc() -> {
+        node.isString() || node.isHeredoc() || node.isConcatenation() -> {
             val plain = node.plainStringValue()
             if (plain != null) {
                 result.add(plain)
             } else {
-                val parts = node.stringParts() ?: return
-                expandParts(parts.map { part -> holeValues(part, ctx, visited) ?: return }, result)
+                val parts = node.joinedParts() ?: return
+                expandNames(parts.map { partValues(it, ctx, visited) }) { it }.mapTo(result) { it.name }
             }
-        }
-        node.isConcatenation() -> {
-            val operandValues = node.concatenationOperands().map { operand ->
-                val values = mutableListOf<String>()
-                collectTemplateNames(operand, values, ctx, visited)
-                values.distinct()
-            }
-            expandParts(operandValues, result)
         }
         node.isVariable() -> {
             resolveVariable(node, result, ctx, visited)
@@ -107,21 +99,21 @@ private fun collectTemplateNames(
     }
 }
 
-// The values of a part of a string, or null when they are not known:
-private fun holeValues(part: StringPart, ctx: TemplateNameContext, visited: MutableSet<ASTNode>): List<String>? {
+// The values of a part of an interpolated string or a concatenation:
+private fun partValues(part: StringPart, ctx: TemplateNameContext, visited: MutableSet<ASTNode>): List<String> {
     return when (part) {
         is StringPart.Text -> listOf(part.text)
         is StringPart.Hole -> {
-            val name = part.variableName ?: return null
             val values = mutableListOf<String>()
-            resolveVariable(part.node, values, ctx, visited, name)
+            val name = part.variableName
+            if (name != null) {
+                resolveVariable(part.node, values, ctx, visited, name)
+            } else {
+                collectTemplateNames(part.node, values, ctx, visited)
+            }
             values.distinct()
         }
     }
-}
-
-private fun expandParts(parts: List<List<String>>, result: MutableList<String>) {
-    expandNames(parts) { it }.mapTo(result) { it.name }
 }
 
 private fun collectMatchArmBodyNames(

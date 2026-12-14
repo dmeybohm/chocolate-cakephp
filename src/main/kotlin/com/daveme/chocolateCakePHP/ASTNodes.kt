@@ -228,7 +228,8 @@ fun ASTNode.plainStringValue(): String? {
 }
 
 /**
- * A piece of a string as written between its quotes.
+ * A piece of a string that is joined from several: of an interpolated string as written between
+ * its quotes, or of a concatenation.
  */
 sealed class StringPart {
 
@@ -238,7 +239,8 @@ sealed class StringPart {
     data class Text(val text: String) : StringPart()
 
     /**
-     * An embedded variable or `{...}` expression, whose value is built at runtime.
+     * An embedded variable or `{...}` expression, or an operand of a concatenation, whose value
+     * is built at runtime.
      */
     data class Hole(val node: ASTNode) : StringPart() {
 
@@ -289,6 +291,18 @@ fun ASTNode.stringParts(): List<StringPart>? {
         parts += StringPart.Text(pending.toString())
     }
     return parts
+}
+
+/**
+ * The parts a string built at runtime is joined from, in order: those of an interpolated STRING
+ * or HEREDOC node, or the operands of a concatenation, each as a hole. Null for any other node,
+ * and for a string with a hole that is not a plain variable.
+ */
+fun ASTNode.joinedParts(): List<StringPart>? = when {
+    isConcatenation() -> concatenationOperands().map { StringPart.Hole(it) }
+    isInterpolatedString() ->
+        stringParts()?.takeIf { parts -> parts.all { it !is StringPart.Hole || it.variableName != null } }
+    else -> null
 }
 
 fun ASTNode.isConcatenation() = this.elementType == PhpElementTypes.CONCATENATION_EXPRESSION
