@@ -202,6 +202,12 @@ class ExpandedTemplateNamesTest : Cake6BaseTestCase() {
         assertEmpty(warnings(file))
     }
 
+    fun `test a variable in two holes gives nothing`() {
+        val type = "\$type = \$x ? 'wide' : 'narrow';\n"
+        assertEmpty(elementNames(type + "echo \$this->element(\"cards/\$type/\$type\");"))
+        assertEmpty(elementNames(type + "echo \$this->element(\$type . '/' . \$type);"))
+    }
+
     fun `test holes with more combinations than the limit give nothing`() {
         val three = "match (\$x) { 1 => 'a', 2 => 'b', default => 'c' }"
         assertEmpty(elementNames("\$a = $three;\n\$b = $three;\necho \$this->element(\"\$a/\$b\");"))

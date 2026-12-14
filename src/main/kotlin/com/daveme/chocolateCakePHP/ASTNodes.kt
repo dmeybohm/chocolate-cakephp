@@ -303,13 +303,18 @@ fun ASTNode.stringParts(): List<StringPart>? {
 /**
  * The parts a string built at runtime is joined from, in order: those of an interpolated STRING
  * or HEREDOC node, or the operands of a concatenation, each as a hole. Null for any other node,
- * and for a string with a hole that is not a plain variable.
+ * for a string with a hole that is not a plain variable, and when two holes are the same
+ * variable, whose values cannot be chosen apart.
  */
-fun ASTNode.joinedParts(): List<StringPart>? = when {
-    isConcatenation() -> concatenationOperands().map { StringPart.Hole(it) }
-    isInterpolatedString() ->
-        stringParts()?.takeIf { parts -> parts.all { it !is StringPart.Hole || it.variableName != null } }
-    else -> null
+fun ASTNode.joinedParts(): List<StringPart>? {
+    val parts = when {
+        isConcatenation() -> concatenationOperands().map { StringPart.Hole(it) }
+        isInterpolatedString() ->
+            stringParts()?.takeIf { parts -> parts.all { it !is StringPart.Hole || it.variableName != null } }
+        else -> null
+    } ?: return null
+    val variables = parts.mapNotNull { (it as? StringPart.Hole)?.variableName }
+    return if (variables.distinct().size == variables.size) parts else null
 }
 
 fun ASTNode.isConcatenation() = this.elementType == PhpElementTypes.CONCATENATION_EXPRESSION

@@ -328,6 +328,8 @@ warnings.
   case, so most interpolated names stay unknown.
 - The names outside templates that the base branch stops reading from an interpolated
   string: configured members, view variable names, array keys and assets.
+- Choosing one value for a variable that is in two holes, as in `"cards/$type/$type"`. Such a
+  name is unknown (see Session #6), and so is not expanded to the names it can be.
 
 ## Implementation Progress
 
@@ -454,3 +456,19 @@ it handles a braced hole itself and takes no name from its caller. `partValues` 
 every hole with `collectTemplateNames`. A variable node that is not a plain variable still
 gets its name from its text, as before. The change compiles, and the tests were not run in
 this session.
+
+### Session #6
+
+A review comment on the PR: each part is expanded on its own, so with `$type` either `wide`
+or `narrow`, `"cards/$type/$type"` gave four names, two of which the string can never be, and
+each could get a missing file warning.
+
+`joinedParts()` now gives null when two of its holes are the same plain variable, so such a
+string or concatenation is unknown to the index, the names and `knownLiterals` alike. It gets
+no marker, goto or warning, as every interpolated name did before this branch. The same
+variable reached another way, such as `$a = $type; "$a/$type"`, is still expanded part by
+part.
+
+`StringNodesTest` tests it on both forms, and `ExpandedTemplateNamesTest` in each version has
+a test that neither gives a name. The change compiles, and the tests were not run in this
+session.
