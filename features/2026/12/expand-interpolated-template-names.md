@@ -349,3 +349,60 @@ No code yet. `origin/main` was merged in, with the base change (#368) and its as
 
 No assumption test was added. The framework is given the finished string, and the catalogue
 already covers how each kind of name is looked up.
+
+### Session #2
+
+All of the plan is in place, concatenation included, with tests on CakePHP 2 to 6.
+
+**Step 1.** Every hole is a `VARIABLE` node, whatever its form. A plain variable hole, `$type`,
+`{$type}` or `${type}`, has only leaves under it: its `variable` token, and the braces as
+leaves of their own. Its name is the text of the `variable` token, which is `type` with no `$`
+for `${type}`, so the name is not read from the hole's text. Any other hole, such as
+`$card[0]`, `$card->type` or `{$this->type()}`, has a composite child: an array access, a
+field reference or a method reference. A heredoc's start token ends with its first line break
+and its end token starts with the last, so the children between them are the parts.
+A concatenation is a `CONCATENATION_EXPRESSION` that nests to the left. `StringNodesTest` pins
+each of these.
+
+**Step 2.** `stringParts()`, `StringPart` and `concatenationOperands()` are in `ASTNodes.kt`.
+The combination step is `expandNames` in `ExpandedNames.kt`, shared by both sides with
+`MAX_EXPANDED_NAMES`. The limit counts the different values of each part, so two literals with
+the same text count once on the PSI side, as they do in the index. The filter for a name that
+is empty or ends in `/` runs there too.
+
+**Step 3.** `collectTemplateNames` takes `HEREDOC` as well as `STRING`. `resolveVariable` takes
+the variable's name as a parameter, since the text of a braced hole is not `$name`.
+`ViewFileIndex` (36) and `ViewVariableIndex` (28) bump their versions.
+
+**Step 4.** `TemplateNameLiteral` has `name` and `holeLiterals` of its own. Its `literal` is a
+`PsiElement`, so that it can be a concatenation (step 7), and a secondary constructor takes a
+plain literal as before. The literals of a nested value, such as a hole whose variable is
+assigned another interpolated string, are in `holeLiterals` too.
+
+**Step 5.** `knownLiterals` gives `PsiElement`s, for the same reason. It gives an interpolated
+literal or a concatenation as known only when it also gives a name through
+`templateNameLiterals`. Without that, one over the limit would count as known, and a
+`setTemplatePath()` with it would stop silencing the method while giving no path.
+
+**Step 6.** `templateNamesOfClickedLiteral` gives the names a click goes to: those whose
+`literal` is the clicked one, or whose `holeLiterals` hold it. The element and template
+handlers loop over those names. A click on the variable inside the string has the `Variable`
+as its context and not the literal, so the handlers already leave it alone.
+
+**Step 7.** Done here, as it was not awkward. `templateArgumentFromLiteral` walks up through a
+concatenation, so goto works from each string operand, and from a ternary branch inside one.
+`MissingViewFile.literal` is a `PsiElement`, and the warning and its quick fix go on the whole
+concatenation. Each operand that is a plain literal is in `holeLiterals`, and
+`knownVariableLiterals` gives the literals of the argument's concatenation, so the
+inspection's test reads the same as for an interpolated literal.
+
+**Step 9.** `CellGotoDeclarationHandler` reads the clicked literal with `plainContents()`, and
+gives nothing for a literal that is an operand of a concatenation (`isInConcatenation`).
+`MissingCell` and `MissingCellAction` take only an argument that is a plain literal, so they
+leave out both forms with no change.
+
+**Tests.** `ExpandedTemplateNamesTest` in each version holds the tests of step 8. Its
+`elementNames` helper checks that the index and `templateNamesFromExpression` read the same
+names from each form. CakePHP 2 leaves out the view builder and cell tests, and adds tests for
+an expanded `$this->view`. Disabling the `holeLiterals` check in `MissingViewFile.isReported`
+makes the four tests of a replaced or unknown value fail.
