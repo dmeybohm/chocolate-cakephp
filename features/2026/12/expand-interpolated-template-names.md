@@ -328,8 +328,9 @@ warnings.
   case, so most interpolated names stay unknown.
 - The names outside templates that the base branch stops reading from an interpolated
   string: configured members, view variable names, array keys and assets.
-- Choosing one value for a variable that is in two holes, as in `"cards/$type/$type"`. Such a
-  name is unknown (see Session #6), and so is not expanded to the names it can be.
+- Choosing one value for a variable that is in a name twice, as in `"cards/$type/$type"`.
+  Such a name is unknown (see Sessions #6 and #7), and so is not expanded to the names it can
+  be.
 
 ## Implementation Progress
 
@@ -472,3 +473,21 @@ part.
 `StringNodesTest` tests it on both forms, and `ExpandedTemplateNamesTest` in each version has
 a test that neither gives a name. The change compiles, and the tests were not run in this
 session.
+
+### Session #7
+
+A second review comment: the check of Session #6 compared only the direct holes, so
+`"cards/$type" . "/$type"`, whose parts are two strings, still gave the mixed names.
+
+`joinedParts()` now counts every plain variable at or below its node, so a variable that is
+in the string or concatenation twice at any depth makes it unknown. That takes in a variable
+that is in a ternary's condition or in both of its branches as well, as in
+`"cards/$type" . ($type ? 'a' : 'b')`, which only loses the names of such an expression. The
+same variable reached through another one, such as `$a = $type; "$a/$type"`, is still
+expanded part by part.
+
+The other comment was left as it is: a text assigned twice, with one assignment not reaching
+the call, gets no warning (Session #4).
+
+`StringNodesTest` and `ExpandedTemplateNamesTest` in each version test the nested form. The
+change compiles, and the tests were not run in this session.

@@ -172,9 +172,11 @@ class StringNodesTest : BasePlatformTestCase() {
         assertNull(joinedPartsOf("\"cards/\$card->type\""))
     }
 
-    fun `test a variable in two holes has no joined parts`() {
+    fun `test a variable in it twice has no joined parts`() {
         assertNull(joinedPartsOf("\"cards/\$type/\$type\""))
         assertNull(joinedPartsOf("\$type . '/' . \$type"))
+        assertNull(joinedPartsOf("\"cards/\$type\" . \"/\$type\""))
+        assertNull(joinedPartsOf("\"cards/\$type\" . (\$type ? 'a' : 'b')"))
         assertNotNull(joinedPartsOf("\$type . '/' . \$other"))
     }
 
