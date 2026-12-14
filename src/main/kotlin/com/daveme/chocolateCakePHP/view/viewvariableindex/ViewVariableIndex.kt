@@ -19,7 +19,7 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
         ViewVariableRawVarsExternalizer
 
     override fun getVersion(): Int {
-        return 27
+        return 28
     }
 
     override fun getInputFilter(): FileBasedIndex.InputFilter {

@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
+import com.daveme.chocolateCakePHP.isConcatenation
 import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -34,7 +35,7 @@ import com.jetbrains.php.lang.psi.elements.Variable
  * A view file a call names that no file exists for, with the places it can be created at, the
  * default first.
  */
-class MissingViewFile(val literal: StringLiteralExpression, val createPaths: List<ViewPath>) {
+class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) {
 
     /**
      * The path of the default place, under its templates directory.
@@ -91,11 +92,11 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
         }
 
         /**
-         * The missing view file [literal] names, when it spells a name of such a call, in the
-         * call itself or in an assignment to a variable the call uses. When it names several,
-         * [path] picks the one whose default place it is, and otherwise the first is given.
+         * The missing view file [literal] names, when it spells or builds a name of such a call,
+         * in the call itself or in an assignment to a variable the call uses. When it names
+         * several, [path] picks the one whose default place it is, and otherwise the first is given.
          */
-        fun of(literal: StringLiteralExpression, path: String? = null): MissingViewFile? =
+        fun of(literal: PsiElement, path: String? = null): MissingViewFile? =
             callsOf(literal).asSequence()
                 .flatMap { call -> allOf(call) }
                 .find { it.literal == literal && (path == null || it.path == path) }
@@ -149,15 +150,20 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             else -> null
         }
 
-        // The literals reached through the variables in [argument] whose values are known:
-        private fun knownVariableLiterals(argument: PsiElement?): Set<StringLiteralExpression> = when (argument) {
+        // The literals reached through the variables in [argument] whose values are known, and
+        // those an interpolated literal or a concatenation in it is built from:
+        private fun knownVariableLiterals(argument: PsiElement?): Set<PsiElement> = when (argument) {
             is Variable -> knownLiterals(argument).orEmpty().toSet()
+            is StringLiteralExpression ->
+                if (argument.node.isInterpolatedString()) knownLiterals(argument).orEmpty().toSet() else emptySet()
             is TernaryExpression ->
                 knownVariableLiterals(argument.trueVariant) + knownVariableLiterals(argument.falseVariant)
             is PhpMatchExpression -> (argument.matchArms + listOfNotNull(argument.defaultMatchArm))
                 .flatMap { knownVariableLiterals(it.bodyExpression) }.toSet()
             is ParenthesizedExpression -> knownVariableLiterals(argument.argument)
-            else -> emptySet()
+            else ->
+                if (argument?.node?.isConcatenation() == true) knownLiterals(argument).orEmpty().toSet()
+                else emptySet()
         }
 
         private fun viewMethodOf(call: PsiElement): String? {
@@ -170,14 +176,18 @@ class MissingViewFile(val literal: StringLiteralExpression, val createPaths: Lis
             }
         }
 
-        // A name reached through a variable whose value is not known may never be rendered, and
-        // a dotted prefix that names no configured plugin may name one the settings do not list:
+        // A name reached through a variable whose value is not known, or built from one, may never
+        // be rendered, and a dotted prefix that names no configured plugin may name one the
+        // settings do not list:
         private fun isReported(
             literal: TemplateNameLiteral,
-            knownVariableLiterals: Set<StringLiteralExpression>,
+            knownVariableLiterals: Set<PsiElement>,
             settings: Settings,
         ): Boolean {
             if (literal.throughVariable && literal.literal !in knownVariableLiterals) {
+                return false
+            }
+            if (literal.holeLiterals.any { it !in knownVariableLiterals }) {
                 return false
             }
             val name = literal.name

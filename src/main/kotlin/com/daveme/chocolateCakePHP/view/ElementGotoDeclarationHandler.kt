@@ -6,6 +6,7 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
+import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -41,14 +42,14 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // Navigate to the branch that was clicked, not every branch
-        val contents = stringLiteral.contents
+        val names = templateNamesOfClickedLiteral(stringLiteral, argument)
         val containingFile = psiElement.containingFile
 
         val virtualFile = containingFile.originalFile.virtualFile
         if (virtualFile != null && viewFileOf(project, settings, virtualFile) != null) {
-            return viewCallResolution(project, settings, virtualFile, "element", contents)
-                ?.files(project)?.toTypedArray()
-                ?: PsiElement.EMPTY_ARRAY
+            return names.flatMap { name ->
+                viewCallResolution(project, settings, virtualFile, "element", name)?.files(project).orEmpty()
+            }.distinct().toTypedArray()
         }
 
         val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, containingFile)
@@ -56,8 +57,18 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
             ?: return PsiElement.EMPTY_ARRAY
 
+        return names.flatMap { name -> elementFiles(name, settings, allTemplatesPaths, project) }
+            .distinct().toTypedArray()
+    }
+
+    private fun elementFiles(
+        name: String,
+        settings: Settings,
+        allTemplatesPaths: AllTemplatePaths,
+        project: Project,
+    ): List<PsiElement> {
         // Parse plugin prefix from element path
-        val result = parseAndLookupPlugin(contents, settings)
+        val result = parseAndLookupPlugin(name, settings)
         val allViewPaths = when (result) {
             is PluginLookupResult.PluginFound -> {
                 // Plugin-prefixed element: look only in the plugin's template directory
@@ -66,7 +77,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
                     settings,
                     result.resourcePath,
                     result.pluginConfig
-                ) ?: return PsiElement.EMPTY_ARRAY
+                ) ?: return emptyList()
             }
             is PluginLookupResult.NoPlugin -> {
                 // No plugin prefix or unrecognized: search all template paths
@@ -75,7 +86,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         val resolution = TemplatePathResolution(allViewPaths, result)
-        return resolution.toFiles(project, allTemplatesPaths).toTypedArray()
+        return resolution.toFiles(project, allTemplatesPaths).toList()
     }
 
     override fun getActionText(dataContext: DataContext): String? = null

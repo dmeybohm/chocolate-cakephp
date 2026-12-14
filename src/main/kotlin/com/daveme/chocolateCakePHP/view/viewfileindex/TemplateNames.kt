@@ -27,7 +27,8 @@ internal class TemplateNameContext {
  *
  * Handles:
  *   'literal'                          -> ["literal"]
- *   "x_$y"                             -> []           (built at runtime, so not known)
+ *   "x_$y", 'x_' . $y                  -> "x_" followed by each value of $y, when $y is a
+ *                                         variable with values, and up to MAX_EXPANDED_NAMES
  *   $cond ? 'a' : 'b'                  -> ["a", "b"]   (the condition is never inspected)
  *   $cond ?: 'b'                       -> ["b"]
  *   match ($x) { 1 => 'a', default => 'b' } -> ["a", "b"]  (arm conditions are never inspected)
@@ -51,8 +52,14 @@ private fun collectTemplateNames(
     visited: MutableSet<ASTNode>
 ) {
     when {
-        node.isString() -> {
-            node.plainStringValue()?.let { result.add(it) }
+        node.isString() || node.isHeredoc() || node.isConcatenation() -> {
+            val plain = node.plainStringValue()
+            if (plain != null) {
+                result.add(plain)
+            } else {
+                val parts = node.joinedParts() ?: return
+                expandNames(parts.map { partValues(it, ctx, visited) }) { it }.mapTo(result) { it.name }
+            }
         }
         node.isVariable() -> {
             resolveVariable(node, result, ctx, visited)
@@ -88,6 +95,18 @@ private fun collectTemplateNames(
                 }
                 child = child.treeNext
             }
+        }
+    }
+}
+
+// The values of a part of an interpolated string or a concatenation:
+private fun partValues(part: StringPart, ctx: TemplateNameContext, visited: MutableSet<ASTNode>): List<String> {
+    return when (part) {
+        is StringPart.Text -> listOf(part.text)
+        is StringPart.Hole -> {
+            val values = mutableListOf<String>()
+            collectTemplateNames(part.node, values, ctx, visited)
+            values.distinct()
         }
     }
 }
@@ -133,7 +152,8 @@ private fun resolveVariable(
     ctx: TemplateNameContext,
     visited: MutableSet<ASTNode>
 ) {
-    val name = variableNode.text.removePrefix("$")
+    // The text of a braced variable in a string is not `$name`:
+    val name = variableNode.plainVariableName() ?: variableNode.text.removePrefix("$")
     if (name == "this") {
         return
     }
