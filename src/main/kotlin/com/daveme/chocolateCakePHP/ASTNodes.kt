@@ -228,6 +228,89 @@ fun ASTNode.plainStringValue(): String? {
 }
 
 /**
+ * A piece of a string as written between its quotes.
+ */
+sealed class StringPart {
+
+    /**
+     * Text of the string, with escape sequences as written.
+     */
+    data class Text(val text: String) : StringPart()
+
+    /**
+     * An embedded variable or `{...}` expression, whose value is built at runtime.
+     */
+    data class Hole(val node: ASTNode) : StringPart() {
+
+        /**
+         * The name of the variable, when the hole is a plain variable rather than another
+         * expression.
+         */
+        val variableName: String?
+            get() {
+                if (node.getChildren(null).any { it.firstChildNode != null }) {
+                    return null
+                }
+                return node.getChildren(null).firstOrNull { it.isVariable() }?.text?.removePrefix("$")
+            }
+    }
+}
+
+/**
+ * The parts of a STRING or HEREDOC node in order, or null for any other node. A string with no
+ * interpolation is one text part, or none when it is empty.
+ */
+fun ASTNode.stringParts(): List<StringPart>? {
+    if (!(isString() || isHeredoc())) {
+        return null
+    }
+    val text = text
+    if (isString() && !(text.length >= 2 && (text[0] == '\'' || text[0] == '"') && text.last() == text[0])) {
+        return null
+    }
+    val children = getChildren(null)
+    if (children.size < 2) {
+        return null
+    }
+    val parts = mutableListOf<StringPart>()
+    val pending = StringBuilder()
+    for (child in children.slice(1 until children.size - 1)) {
+        if (child.firstChildNode == null) {
+            pending.append(child.text)
+            continue
+        }
+        if (pending.isNotEmpty()) {
+            parts += StringPart.Text(pending.toString())
+            pending.setLength(0)
+        }
+        parts += StringPart.Hole(child)
+    }
+    if (pending.isNotEmpty()) {
+        parts += StringPart.Text(pending.toString())
+    }
+    return parts
+}
+
+fun ASTNode.isConcatenation() = this.elementType == PhpElementTypes.CONCATENATION_EXPRESSION
+
+/**
+ * The operands of a concatenation in order, with those of a concatenation nested in it in its
+ * place.
+ */
+fun ASTNode.concatenationOperands(): List<ASTNode> {
+    val result = mutableListOf<ASTNode>()
+    var child = firstChildNode
+    while (child != null) {
+        when {
+            child.isConcatenation() -> result += child.concatenationOperands()
+            child.firstChildNode != null && child.psi !is PsiComment -> result += child
+        }
+        child = child.treeNext
+    }
+    return result
+}
+
+/**
  * The contents of a string literal with no interpolation, or null.
  */
 fun StringLiteralExpression.plainContents(): String? =
