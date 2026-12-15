@@ -7,9 +7,8 @@ that turns a name into a path (`View::_getTemplateFileName()`) and one that list
 look in (`View::_paths()`). The plugin has several of each, and each has its own gaps. The fixes on
 the branches under "What builds on this" would otherwise add a case to every one of them.
 
-This branch is mostly a refactor. It changes behaviour in one place, the directories a controller's
-templates are looked for in (step 4), because the two lists of directories there are now cannot both
-be kept.
+This branch is mostly a refactor. It changes behaviour in one place, the directories a template is
+looked for in (steps 3 and 4), because the two lists of directories there are now cannot both be kept.
 
 ## What the plugin does
 
@@ -48,6 +47,11 @@ named like the app's. With another name it goes past the plugin to the app. Then
 are looked in, but a new file is offered in the app and not in the plugin.
 
 The first two rows are false warnings of the inspection, which is new in 1.2.0.
+
+The third row also hides something. From CakePHP 3 a theme is a plugin, and the plugin knows one as a
+theme only when it is in the theme settings. Nothing reads the name given to `setTheme()`. A theme that
+is only in the plugin settings is found from a controller because every plugin is searched. From a view
+file it is not found, so an element only such a theme has is reported as missing.
 
 ## Plan
 
@@ -88,6 +92,18 @@ stay left out for a prefixed name.
 The themes stay last, although CakePHP looks there first. The lookup does not know whether a theme is
 set, and `MissingCell` takes the first file that exists.
 
+**The other plugins are a fallback.** When a name has no file in any of these directories, the other
+configured plugins are looked in, since one of them may be the theme. They are kept apart from the
+other candidates in `ViewCallResolution`, so that:
+
+- A file in an unrelated plugin is not a target beside the one CakePHP renders.
+- They are never a place to create a file.
+- `MissingCell` does not read them.
+
+Calls in a view file get the fallback too, which ends the false warning for an element of such a theme.
+The cost is that a name only an unrelated plugin has is not reported. `detect-themes` makes a theme
+named in the code a known one. The fallback stays after it, for a name known only at run time.
+
 ### 4. Controllers and cells
 
 `controllerTemplateNames`, the marker, the toggle action and goto declaration look up the names of
@@ -95,7 +111,8 @@ step 2 in the directories of step 3, and get a `ViewCallResolution`. This is the
 
 - A plugin's controller finds templates in the override directory and the app.
 - A new file is offered in the plugin first, then in the app.
-- An app controller no longer finds a template that only a plugin has.
+- An app controller finds a template that only a plugin has through the fallback of step 3, and no
+  longer finds a plugin's template of the same name beside its own.
 
 `TemplateRoots` takes one kind of templates directory, and an app can have more than one, such as
 `templates` beside `src/Template` during an upgrade. `AllTemplatePaths` handles that, so the lookup
@@ -137,17 +154,22 @@ Cake5 first, then the other versions:
 - The three rows of the table, for the inspection, the marker, the toggle action and goto declaration,
   with the plugin's source directory named as the app's and not.
 - A plugin controller's missing template offers the plugin's path, then the app's.
-- A theme's template is still found from a controller.
+- A theme's template is still found from a controller, with the theme in the theme settings and with
+  it only in the plugin settings.
+- An element that only a theme in the plugin settings has is not reported, and has the cake icon.
+- With the same template in the app and in an unrelated plugin, only the app's is a target.
+- With it only in an unrelated plugin, no new file is offered there.
 - An app with both `templates` and `src/Template` finds a template in either.
 - The index and the PSI side give the same names for each kind of call.
 
-An existing test may expect an app controller to find a plugin's template by an unprefixed name. Change
-such a test only where an assumption test pins the new result. Any other failure is a regression.
+An existing test may expect a plugin's template beside the app's, or a view file's call not to find one
+in another plugin. Change such a test only for the fallback of step 3, or where an assumption test pins
+the new result. Any other failure is a regression.
 
 ### 8. Changelog
 
 A "Fixed" entry under 1.2.0: templates of a plugin's controller are found in the app and its override
-directory, and an app controller's are no longer looked for in the plugins.
+directory, and those of an unrelated plugin are no longer offered beside the app's.
 
 ## What stays separate
 
@@ -164,10 +186,13 @@ Each has a branch and a plan of its own, in the order they should merge:
 
 1. `plugin-prefixed-controller-templates` adds prefixed names to step 2.
 2. `plugin-controller-slash-names` applies the same rule to a plugin's own names.
-3. `cell-template-goto`, `normalize-view-index-keys` and `data-view-slash-names`, in any order.
+3. `detect-themes` reads the themes the code sets, so that a theme is known without being in the theme
+   settings. It comes after the first, which completes the themes in the list of directories.
+4. `cell-template-goto`, `normalize-view-index-keys` and `data-view-slash-names`, in any order.
 
 1.2.0 waits for this branch and the first two, since the inspection can report an existing template
-until all three are in. It does not wait for the rest.
+until all three are in. It does not wait for the rest. The fallback of step 3 is what lets
+`detect-themes` come later.
 
 ## Implementation Progress
 
@@ -175,3 +200,9 @@ until all three are in. It does not wait for the rest.
 
 The plan only. It started as a refactor with no change in behaviour. Reading the two lists of
 directories showed that they give different results, so step 4 says what changes.
+
+### Session #2
+
+Still the plan only. Step 4 would have lost the templates of a theme that is only in the plugin
+settings, since an app controller was to stop looking in the plugins. Step 3 now has the other plugins
+as a fallback, and reading the themes from the code has a branch of its own.
