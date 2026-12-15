@@ -60,3 +60,8 @@ decide then what the index records.
 
 Cake5 first, then the other versions: the index, marker, goto and inspection for a plugin's
 controller, with the same name in an app controller unchanged.
+
+### 5. Changelog
+
+A "Fixed" entry under 1.2.0: a template name with a slash in a plugin's controller is found from the
+plugin's templates directory.
