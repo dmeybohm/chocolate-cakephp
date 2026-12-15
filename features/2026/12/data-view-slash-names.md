@@ -5,9 +5,8 @@
 Find the data view templates, such as `json/`, of a template name with a slash, and link them back
 to the code that renders them.
 
-It is based on `plugin-prefixed-controller-templates`
-(`features/2026/12/plugin-prefixed-controller-templates.md`), whose lookup
-already places the subdirectory for a prefixed name.
+It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
+this directory, and is to merge after them. The second places the subdirectory for a prefixed name.
 
 ## What CakePHP does
 
@@ -19,6 +18,8 @@ A prefixed name under the plugin's templates root is `json/Sub/viewAll` on 3 to 
 subdirectory on 2 (`testPluginRenderNameWithSlashUnderSubDir`).
 
 ## What the plugin does
+
+This is the code before `unify-template-lookup`, which is to keep the same results.
 
 - `allViewPathsFromController` builds the data view paths from the last part of the name. It looks
   for `Widgets/json/viewAll`, leaving `Sub/` out. For an absolute name, which a name under a
@@ -40,8 +41,9 @@ On every version unless noted:
 
 ### 2. The lookup
 
-Put the subdirectory after the template path in `allViewPathsFromController`. An absolute
-`ActionName` does not say where its template path ends, so the names have to carry it.
+The names function applies the template path, so it knows where the path ends. It gives each name's
+template path and the rest of the name apart, and the subdirectory goes between them. An unprefixed
+name then follows the rule a prefixed one has, for every name of a call and not only the default.
 
 ### 3. The keys
 
