@@ -39,7 +39,7 @@ jobs:
 
       # Validate wrapper
       - name: Gradle Wrapper Validation
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v6
 
       # Compare the CakePHP releases pinned in build.gradle.kts and in src/test/php
       - name: Check CakePHP Pins
@@ -82,7 +82,7 @@ jobs:
       # Cache Gradle's downloads, so the jobs don't each fetch them from Maven Central.
       # Builds on main write the cache, and pull requests only read it.
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # Cache the pinned CakePHP releases the tests run against
       - name: Cache CakePHP Releases
