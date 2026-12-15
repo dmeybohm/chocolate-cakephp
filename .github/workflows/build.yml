@@ -48,7 +48,7 @@ jobs:
       # Find the changed files the assumption tests depend on
       - name: Detect Assumption Test Changes
         id: changes
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             assumptions:
