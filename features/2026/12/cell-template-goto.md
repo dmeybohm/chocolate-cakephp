@@ -39,3 +39,7 @@ cells, and the function already answers null for one there.
 
 Cake5 first, then 3, 4 and 6: a name, a name under a `setTemplatePath()`, a click on that path, a
 plugin's cell, a nested cell and a prefixed name.
+
+### 4. Changelog
+
+An "Added" entry under 1.2.0: go to the template from its name in a cell class.
