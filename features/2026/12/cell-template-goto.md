@@ -5,9 +5,8 @@
 Go from a template name in a cell class, as in `$this->viewBuilder()->setTemplate('compact')`, to its
 template. The gutter marker already does.
 
-It is based on `plugin-prefixed-controller-templates`
-(`features/2026/12/plugin-prefixed-controller-templates.md`), whose step 6
-changes the same handler.
+It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
+this directory, and is to merge after them.
 
 ## What CakePHP does
 
@@ -31,8 +30,10 @@ None needed. The existing ones cover each kind of name.
 
 ### 2. The handler
 
-Use `viewOwnerPathFromFile` in `navigateToViews`, and pass a `ViewOwnerPath` where it passes a
-`ControllerPath`. CakePHP 2 has no cells, and the function already answers null for one there.
+After `unify-template-lookup`, goto declaration looks names up from a context, as the marker does. The
+marker's comes from `viewOwnerPathFromFile`, which knows a cell, and the handler's is still for a
+controller only. Build both in the same way, and drop the check for a controller. CakePHP 2 has no
+cells, and the function already answers null for one there.
 
 ### 3. Tests
 
