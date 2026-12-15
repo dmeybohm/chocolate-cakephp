@@ -190,9 +190,11 @@ Each has a branch and a plan of its own, in the order they should merge:
    settings. It comes after the first, which completes the themes in the list of directories.
 4. `cell-template-goto`, `normalize-view-index-keys` and `data-view-slash-names`, in any order.
 
-1.2.0 waits for this branch and the first two, since the inspection can report an existing template
-until all three are in. It does not wait for the rest. The fallback of step 3 is what lets
-`detect-themes` come later.
+All of these are for 1.2.0, and the release waits for them. This branch and the first two come first,
+since the inspection can report an existing template until all three are in.
+
+Between this branch and `detect-themes`, a template that is in both the app and a theme known only as a
+plugin has the app's file as its only target from a controller.
 
 ## Implementation Progress
 
