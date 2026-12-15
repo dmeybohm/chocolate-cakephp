@@ -55,3 +55,7 @@ is safer than changing its key.
 
 Cake5 first, then the other versions: the marker, the toggle action and the link back from the
 template, for a name with a slash with and without a template path.
+
+### 5. Changelog
+
+A "Fixed" entry under 1.2.0: data view templates are found for a name with a slash.
