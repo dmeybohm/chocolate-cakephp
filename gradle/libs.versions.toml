@@ -1,5 +1,5 @@
 [versions]
-kotlin = "1.9.21"
+kotlin = "2.2.21"
 changelog = "2.0.0"
 intellijPlatform = "2.10.4"
 
