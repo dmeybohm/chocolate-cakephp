@@ -5,6 +5,9 @@
 Link a template back to the code that names it when the name has `..`, `.` or a double slash, as in
 `setTemplate('../Gadgets/view_all')`.
 
+It builds on `unify-template-lookup` (`features/2026/12/unify-template-lookup.md`), and is to merge
+after it.
+
 ## What CakePHP does
 
 It joins the name to the template path and lets the file system resolve it. From `_checkFilePath()`
@@ -20,8 +23,12 @@ None of this is pinned yet.
   has no link back and gets no view variables from there.
 - **Double slashes** are dropped by `joinViewPath` when a template path is joined to a name.
   `setTemplate('Sub//viewAll')` with no path set keeps them.
-- **The lookup of files**, for the marker and goto, splits the path and follows `..` from directory
-  to directory (`findRelativeFile`), so it should find the file. No test covers it.
+- **The lookup of files**, for the marker, goto declaration and the inspection, follows `..` from
+  directory to directory (`findRelativeFile`). A throwaway test on CakePHP 5 found
+  `Gadgets/view_all` from `render()` and `setTemplate()` of `'../Gadgets/view_all'` in `Movie`. When
+  the file is missing, the path offered for it is `Movie/../Gadgets/view_all.php`.
+- **The inspection** never reports a name that starts with `..`. `isReported` takes the first dot as
+  a plugin prefix that names no plugin.
 
 ## Plan
 
@@ -33,21 +40,25 @@ None of this is pinned yet.
 - A name whose `..` leaves the templates directory fails.
 - `'Sub//viewAll'` renders `Sub/viewAll`.
 
-### 2. The keys
+### 2. The names
 
-Resolve `.`, `..` and empty parts in `addViewReference` (`ViewFileDataIndexer`), where every key is
-stored. That covers `render()`, `setTemplate()`, `$this->view`, `element()` and layouts. A key whose
-`..` goes above the templates directory is not recorded.
+Resolve `.`, `..` and empty parts as the last step of the names function. The index, the marker, goto
+declaration, the inspection and the paths offered for a missing file then all have the same path. A
+name whose `..` goes above the templates directory gives nothing.
 
-`ViewVariableIndex` keys element data by name as well, so check whether it needs the same.
+It has to be the last step. CakePHP compares the template path with the controller's name as written
+(`plugin-prefixed-controller-templates`, step 2), so a path must not be cleaned up before that.
+
+Elements and layouts do not go through that function, so their keys are resolved by the same helper
+where the index adds them. `ViewVariableIndex` keys element data by name as well, so check whether it
+needs the same.
 
 `ViewFileIndex` bumps its version.
 
-Only the finished key is resolved. CakePHP compares the template path with the controller's name as
-written (`features/2026/12/plugin-prefixed-controller-templates.md`, step 2, on its own branch), so a
-path must not be cleaned up before that.
+`isReported` stops reading a leading `..` as a prefix.
 
 ### 3. Tests
 
 Cake5 first, then the other versions: the index, and the link back from the template, for each form
-in step 1. The marker and goto for a name with `..`, which should pass already.
+in step 1. The marker and goto for a name with `..`, which pass already. The inspection reports a
+missing `'../Gadgets/nowhere'`, and offers the resolved path.
