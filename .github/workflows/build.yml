@@ -86,7 +86,7 @@ jobs:
 
       # Cache the pinned CakePHP releases the tests run against
       - name: Cache CakePHP Releases
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.gradle/caches/chocolate-cakephp
           key: cakephp-releases-${{ hashFiles('build.gradle.kts') }}
@@ -117,7 +117,7 @@ jobs:
 
       # Cache the Composer packages the assumption tests run against
       - name: Cache Assumption Test Packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: src/test/php/cake*/vendor
           key: cake-assumptions-${{ hashFiles('src/test/php/cake*/composer.json', 'src/test/php/cake*/composer.lock') }}
