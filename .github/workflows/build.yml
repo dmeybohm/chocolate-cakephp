@@ -35,11 +35,11 @@ jobs:
 
       # Check out current repository
       - name: Fetch Sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Validate wrapper
       - name: Gradle Wrapper Validation
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v6
 
       # Compare the CakePHP releases pinned in build.gradle.kts and in src/test/php
       - name: Check CakePHP Pins
@@ -48,7 +48,7 @@ jobs:
       # Find the changed files the assumption tests depend on
       - name: Detect Assumption Test Changes
         id: changes
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             assumptions:
@@ -70,11 +70,11 @@ jobs:
 
       # Check out current repository
       - name: Fetch Sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Setup Java environment for the next steps
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: zulu
           java-version: 21
@@ -82,11 +82,11 @@ jobs:
       # Cache Gradle's downloads, so the jobs don't each fetch them from Maven Central.
       # Builds on main write the cache, and pull requests only read it.
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # Cache the pinned CakePHP releases the tests run against
       - name: Cache CakePHP Releases
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.gradle/caches/chocolate-cakephp
           key: cakephp-releases-${{ hashFiles('build.gradle.kts') }}
@@ -113,11 +113,11 @@ jobs:
 
       # Check out current repository
       - name: Fetch Sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Cache the Composer packages the assumption tests run against
       - name: Cache Assumption Test Packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: src/test/php/cake*/vendor
           key: cake-assumptions-${{ hashFiles('src/test/php/cake*/composer.json', 'src/test/php/cake*/composer.lock') }}

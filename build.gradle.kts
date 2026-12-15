@@ -48,10 +48,10 @@ dependencies {
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.8.2")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:6.1.3")
     // For ForkSandboxListener (LauncherSessionListener), which gives each Gradle
     // test fork its own IDE sandbox so forks can run in parallel.
-    testImplementation("org.junit.platform:junit-platform-launcher:1.8.2")
+    testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 // Set the JVM language level used to build the project. Use Java 11 for 2020.3+, and Java 17 for 2022.2+.
@@ -171,6 +171,11 @@ tasks {
 
     test {
         useJUnitPlatform()
+
+        // The tests read their fixtures from disk rather than the classpath.
+        inputs.dir("src/test/fixtures")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName("testFixtures")
 
         // The Gradle plugin puts each Marketplace plugin on the test classpath twice: from the
         // sandbox and from the Gradle cache. Keep the sandbox copy only
