@@ -130,4 +130,44 @@ class TemplateResolutionTest extends ControllerTestCase {
 	public function testViewPropertyUnderSubDirIsFoundInTheSubdirectory() {
 		$this->assertSame('app:Widgets/json/sub_dir_target', $this->renderedBy('/widgets/subdirproperty'));
 	}
+
+	public function testPluginRenderNameWithSlashFallsBackToTheAppTemplatesRoot() {
+		$this->assertSame('app:Sub/inApp', $this->renderedBy('/widgets/pluginsubinapp'));
+	}
+
+	public function testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginabsolute'));
+	}
+
+	public function testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin() {
+		$this->assertSame('plugin:Widgets/json/sub_dir_target', $this->renderedBy('/widgets/pluginsubdir'));
+	}
+
+	public function testPluginRenderNameWithSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginsubundersubdir'));
+	}
+
+	public function testThemeTemplateWinsForPrefixedRender() {
+		$this->assertSame('theme:Widgets/themed_target', $this->renderedBy('/widgets/themedprefixed'));
+	}
+
+	public function testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender() {
+		$this->assertSame('themeoverride:Widgets/themed_override', $this->renderedBy('/widgets/themedprefixedoverride'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/rendersub'));
+	}
+
+	public function testPluginRenderNameWithSlashUnderRoutingPrefix() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/admin/widgets/pluginsub'));
+	}
+
+	public function testViewPropertyWithPluginPrefixIsUnderTheControllerDirectoryInThePlugin() {
+		$this->assertSame('plugin:Widgets/only_in_plugin', $this->renderedBy('/widgets/viewpropertyplugin'));
+	}
+
+	public function testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/viewpropertypluginsub'));
+	}
 }
