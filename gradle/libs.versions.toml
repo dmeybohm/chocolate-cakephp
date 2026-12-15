@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.2.21"
-changelog = "2.0.0"
+changelog = "2.5.0"
 intellijPlatform = "2.10.4"
 
 [plugins]
