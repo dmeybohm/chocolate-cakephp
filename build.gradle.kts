@@ -172,6 +172,11 @@ tasks {
     test {
         useJUnitPlatform()
 
+        // The tests read their fixtures from disk rather than the classpath.
+        inputs.dir("src/test/fixtures")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName("testFixtures")
+
         // The Gradle plugin puts each Marketplace plugin on the test classpath twice: from the
         // sandbox and from the Gradle cache. Keep the sandbox copy only
         // (see features/2026/12/dedupe-php-plugin-test-classpath.md).
