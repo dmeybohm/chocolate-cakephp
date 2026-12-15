@@ -163,9 +163,11 @@ directory, and an app controller's are no longer looked for in the plugins.
 Each has a branch and a plan of its own, in the order they should merge:
 
 1. `plugin-prefixed-controller-templates` adds prefixed names to step 2.
-2. `plugin-controller-slash-names` applies the same rule to a plugin's own names. Until then the
-   inspection can still report an existing template, so this and the two before it are for 1.2.0.
+2. `plugin-controller-slash-names` applies the same rule to a plugin's own names.
 3. `cell-template-goto`, `normalize-view-index-keys` and `data-view-slash-names`, in any order.
+
+1.2.0 waits for this branch and the first two, since the inspection can report an existing template
+until all three are in. It does not wait for the rest.
 
 ## Implementation Progress
 
