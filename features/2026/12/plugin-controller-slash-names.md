@@ -6,8 +6,8 @@ Look up a template name with a slash and no plugin prefix, given in a plugin's c
 CakePHP renders it from. Today the missing view file inspection can report such a template when it
 exists. The inspection is new in 1.2.0, so this should ship with it.
 
-It is based on `plugin-prefixed-controller-templates`
-(`features/2026/12/plugin-prefixed-controller-templates.md`), for the names function of its step 2.
+It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
+this directory, and is to merge after them.
 
 ## What CakePHP does
 
@@ -42,18 +42,19 @@ On every version unless noted:
 
 ### 2. The names
 
-Use the names function for an unprefixed name with a slash when the controller is in a plugin. The
-plugin comes from the controller's file. The index has to know it from the file being indexed and
-the settings alone, so check first that `TemplateDirStructure.pluginOfClassFile` gives it there.
+In the names function, the root rule takes the plugin of the prefix or, without one, the plugin of
+the context. That is what `View::pluginSplit()` does, and is the whole change for controllers and
+cells. The index, the marker, the toggle action, goto declaration and the inspection follow.
 
-An unprefixed name keeps no `pluginPrefix` in the index, since its readers already take the plugin
-of the class.
+The index has to know the plugin from the file being indexed and the settings alone, so check first
+that `TemplateDirStructure.pluginOfClassFile` gives it there. The name keeps no `pluginPrefix` in the
+index, since its readers already take the plugin of the class. `ViewFileIndex` bumps its version.
 
 ### 3. View files
 
-If step 1 finds the root rule in view files, `viewCallResolution` and the index keys of their
-`render()` calls follow it. That rule depends on the controller rendering the file, which the index
-does not know, so decide then what the index records.
+If step 1 finds the root rule in view files, the context of their `render()` calls needs the name of
+the controller. That depends on the controller rendering the file, which the index does not know, so
+decide then what the index records.
 
 ### 4. Tests
 
