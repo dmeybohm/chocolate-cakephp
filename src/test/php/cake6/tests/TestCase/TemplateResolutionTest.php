@@ -390,4 +390,10 @@ class TemplateResolutionTest extends TestCase
         $this->get('/admin/widgets/plugincamel');
         $this->assertResponseEquals('plugin:Admin/Widgets/view_all');
     }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameWithATrailingSlashIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/widgets/pluginsubafterslashedpath');
+        $this->assertResponseEquals('plugin:Widgets/Sub/viewAll');
+    }
 }

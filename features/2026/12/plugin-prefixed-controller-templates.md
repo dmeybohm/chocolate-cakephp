@@ -41,6 +41,9 @@ catalogue is in `src/test/php/README.md`.
     (`testPluginRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin`). A path
     that spells the controller's own name is still the root
     (`testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameIsUnderThePluginTemplatesRoot`).
+    The two are compared as written, so `setTemplatePath('Pages/')` is not the controller's name,
+    and the name is under `Pages/`
+    (`testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameWithATrailingSlashIsUnderThatPathInThePlugin`).
   - Under a routing prefix on 3 to 6 it is `Admin/Pages/Sub/viewAll`. On 2 a prefix adds no
     directory, so the root rule holds (`testPluginRenderNameWithSlashUnderRoutingPrefix`).
   - In a cell it is under the cell's directory, `cell/Lamp/Sub/viewAll`, as a cell has no name
@@ -115,6 +118,8 @@ without one, with whether the root rule applies to that path.
 - The root rule is applied to each path on its own: a name with a slash is under the templates
   root for a path equal to the controller's name, and under the path otherwise. It never applies
   in a cell.
+- The path is compared with the controller's name as the code gives it, before anything cleans it
+  up. `joinViewPath` drops a trailing slash, so it is called only after the root rule is decided.
 - The result is never relative to the controller, so the index and the lookup can use it as is.
 
 The paths are the caller's, as for an unprefixed name: `templatePathsBefore` for a `render()`,
@@ -218,6 +223,8 @@ Cake5 first, then the other versions:
 - Index: the plugin's template is linked to a `setTemplate('Blog.other')`, to one under a template
   path, and to a slash name at the plugin's root. The plugin's `Pages/Sub/viewAll` is not linked
   to `render('Blog.Sub/viewAll')`.
+- Root rule: after `setTemplatePath('Pages/')` in `PagesController`, `render('Blog.Sub/viewAll')` is
+  the plugin's `Pages/Sub/viewAll`, in the marker and the index.
 - Routing prefix and cells: a slash name is under the directory, in the marker and the index. On 2
   a slash name in an `admin_` action is at the root.
 
@@ -279,3 +286,8 @@ What reading the merged code changed:
 - The toggle action reads the same names as the method marker, so it is in step 5.
 - The names are worked out once for the index and the lookup (step 2), since the two had drifted
   apart.
+
+### Session #2
+
+Still no plugin code. The root rule compares the template path as written, which a new assumption
+test pins, so step 2 says to decide it before the path is cleaned up.

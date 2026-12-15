@@ -353,4 +353,10 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplatePath('Widgets');
         $this->render('Probe.Sub/viewAll');
     }
+
+    public function pluginsubafterslashedpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Widgets/');
+        $this->render('Probe.Sub/viewAll');
+    }
 }
