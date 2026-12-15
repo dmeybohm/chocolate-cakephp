@@ -81,8 +81,82 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEquals(listOf("'footer'"), warned(file))
     }
 
-    fun `test a name reached through a variable is not highlighted`() {
-        assertEmpty(warned(template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);")))
+    fun `test a name assigned to a variable is highlighted in the assignment`() {
+        val file = template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'" to "View file 'Elements/sidebar.ctp' not found"), warnings(file))
+    }
+
+    fun `test a name a later assignment replaces is not highlighted`() {
+        val file = template("Movie/index", "\$name = 'old';\n\$name = 'sidebar';\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test the names of both branches of an if are highlighted`() {
+        val file = template("Movie/index",
+            "if (\$wide) {\n    \$name = 'wide';\n} else {\n    \$name = 'narrow';\n}\necho \$this->element(\$name);")
+        assertEquals(listOf("'wide'", "'narrow'"), warned(file))
+    }
+
+    fun `test a name assigned in an if before the use is highlighted with the earlier one`() {
+        val file = template("Movie/index",
+            "\$name = 'narrow';\nif (\$wide) {\n    \$name = 'wide';\n}\necho \$this->element(\$name);")
+        assertEquals(listOf("'narrow'", "'wide'"), warned(file))
+    }
+
+    fun `test a name through a chain of variables is highlighted`() {
+        val file = template("Movie/index", "\$a = 'sidebar';\n\$b = \$a;\necho \$this->element(\$b);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test a variable with a compound assignment is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "\$name = 'side';\n\$name .= \$suffix;\necho \$this->element(\$name);")))
+    }
+
+    fun `test a variable assigned in a foreach is not highlighted`() {
+        assertEmpty(warned(template("Movie/index",
+            "\$name = 'sidebar';\nforeach (\$names as \$name) {\n    echo \$this->element(\$name);\n}")))
+    }
+
+    fun `test a variable assigned again later in a loop is not highlighted`() {
+        assertEmpty(warned(template("Movie/index",
+            "\$name = 'sidebar';\nwhile (\$more) {\n    echo \$this->element(\$name);\n    \$name = next();\n}")))
+    }
+
+    fun `test a variable passed by reference is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "\$name = 'sidebar';\nchoose(\$name);\necho \$this->element(\$name);")))
+    }
+
+    fun `test a name used by two calls is highlighted once`() {
+        val file = template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test a name used by two calls naming different files is highlighted for each`() {
+        val file = template("Movie/index", "\$name = 'missing';\necho \$this->element(\$name);\necho \$this->render(\$name);")
+        val warnings = warnings(file)
+        assertEquals(2, warnings.size)
+        assertEquals(
+            setOf(
+                "'missing'" to "View file 'Elements/missing.ctp' not found",
+                "'missing'" to "View file 'Movie/missing.ctp' not found",
+            ),
+            warnings.toSet()
+        )
+    }
+
+    fun `test the fix for the second file a shared name names creates that file`() {
+        applyFix(template("Movie/index", "\$name = 'miss<caret>ing';\necho \$this->element(\$name);\necho \$this->render(\$name);"),
+            "Create view file 'Movie/missing.ctp'")
+        assertNotNull(textOf("cake2/app/View/Movie/missing.ctp"))
+        assertNull(textOf("cake2/app/View/Elements/missing.ctp"))
+    }
+
+    fun `test a parameter is not highlighted`() {
+        assertEmpty(warned(controller("Movie", namespace = null, members = "public function index(\$name = 'missing') { \$this->render(\$name); }")))
+    }
+
+    fun `test a name assigned to a variable in a controller is highlighted`() {
+        assertEquals(listOf("'missing'"), warned(movieController("\$view = 'missing';\n\$this->render(\$view);")))
     }
 
     fun `test a concatenated name is not highlighted`() {
@@ -102,6 +176,14 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
 
     fun `test an element with the plugin option is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), array('plugin' => 'Blog'));")))
+    }
+
+    fun `test an element with an option key that is not a literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), array(\$key => true));")))
+    }
+
+    fun `test an interpolated name is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
     }
 
     fun `test a dotted prefix naming no configured plugin is not highlighted`() {
@@ -163,6 +245,10 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEmpty(warned(movieController("\$this->view = 'other';")))
     }
 
+    fun `test an interpolated name in a controller is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->render(\"report_\$type\");")))
+    }
+
     fun `test a render of a template only a data view has is not highlighted`() {
         template("Movie/json/export")
         assertEmpty(warned(movieController("\$this->render('export');")))
@@ -196,6 +282,12 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         applyFix(template("Movie/index", "echo \$this->element('side<caret>bar');"), "Create view file 'Elements/sidebar.ctp'")
         assertEquals("<?php", textOf("cake2/app/View/Elements/sidebar.ctp"))
         assertEquals("sidebar.ctp", FileEditorManager.getInstance(project).selectedTextEditor!!.virtualFile.name)
+    }
+
+    fun `test the fix on an assigned name creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'side<caret>bar';\necho \$this->element(\$name);"),
+            "Create view file 'Elements/sidebar.ctp'")
+        assertEquals("<?php", textOf("cake2/app/View/Elements/sidebar.ctp"))
     }
 
     fun `test the fix for a view property creates the template`() {

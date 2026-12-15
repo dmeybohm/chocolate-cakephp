@@ -11,12 +11,11 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 /**
  * Creates a missing view file, choosing the place in a popup when there are several.
  */
-class CreateViewFileQuickFix(private val label: String) : LocalQuickFix {
+class CreateViewFileQuickFix(private val label: String, private val path: String) : LocalQuickFix {
 
     override fun getName(): String = "Create view file '$label'"
 
@@ -28,8 +27,8 @@ class CreateViewFileQuickFix(private val label: String) : LocalQuickFix {
         IntentionPreviewInfo.EMPTY
 
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
-        val literal = descriptor.psiElement as? StringLiteralExpression ?: return
-        val missing = MissingViewFile.of(literal) ?: return
+        val literal = descriptor.psiElement ?: return
+        val missing = MissingViewFile.of(literal, path) ?: return
         val createPath = missing.createPaths.singleOrNull()
         if (createPath != null) {
             WriteCommandAction.runWriteCommandAction(project, "Create View File", null, Runnable {

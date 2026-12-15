@@ -18,7 +18,11 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
     private fun resolve(file: PsiFile, method: String, name: String): ViewCallResolution? =
         viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)
 
+    // The project's places, leaving out the framework's templates in the attached library:
     private fun candidates(file: PsiFile, method: String, name: String): List<String> =
+        allCandidates(file, method, name).filter { it.startsWith("cake3/") }
+
+    private fun allCandidates(file: PsiFile, method: String, name: String): List<String> =
         resolve(file, method, name)!!.candidates.map { it.viewPath.fullPath }
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
@@ -51,6 +55,14 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
     fun `test an unslashed render in an element or layout names no file`() {
         assertNull(resolve(template("Element/box"), "render", "other"))
         assertNull(resolve(template("Layout/default"), "render", "other"))
+    }
+
+    fun `test the framework's templates are looked in last`() {
+        val file = template("Movie/index")
+        val candidates = allCandidates(file, "element", "sideBar")
+        assertEquals("cake3/src/Template/Element/sideBar.ctp", candidates.first())
+        assertTrue(candidates.last().endsWith("/src/Template/Element/sideBar.ctp"))
+        assertEquals(2, candidates.size)
     }
 
     fun `test element is under the element directory and not underscored`() {

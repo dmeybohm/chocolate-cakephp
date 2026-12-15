@@ -24,7 +24,10 @@
 - Navigate from stylesheets, scripts and images under a webroot to the `css()`, `script()` and `image()` calls that include them
 - Add gutter icons to `$this->element()`, `$this->render()` and `$this->cell()` calls in view files, for going to the file or creating it when it is missing
 - Navigate from the helper names in `viewBuilder()->addHelper()`, `addHelpers()` and `setHelpers()` calls to the helper classes
+- Complete the names of components, helpers, tables, models and associations in the strings that configure them, such as `loadComponent()`, `$helpers`, `belongsTo()` and `$uses`, and their `className` options
+- Navigate from the names in CakePHP 2 association properties, `bindModel()` and `addAssociations()` to their classes
 - Report `element()`, `render()`, `setTemplate()` and `$this->view` calls naming a view file that does not exist, with a quick fix that creates it
+- Give navigation, gutter icons and missing file warnings to template and element names built from a variable whose values are known, as in `element("cards/$type")` or `element('cards/' . $type)`
 
 ### Changed
 - Keep app and plugin classes with the same name apart, following how CakePHP falls back from a plugin to the app
@@ -43,6 +46,8 @@
 - Stop indexing the PHP files of projects where the plugin is not enabled
 - Keep the detected CakePHP settings while composer.json has a syntax error
 - Label an implicitly rendered action with its method name in "Go to related"
+- Default to the last `setTemplatePath()` and `setTemplate()` of a method for its templates
+- Stop reading a template name, view variable or configured member written as an interpolated string, such as `"cards/$type"`, by a fragment of its text
 
 ## [1.1.0] - 2026-04-09
 

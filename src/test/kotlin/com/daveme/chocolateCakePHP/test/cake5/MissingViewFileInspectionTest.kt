@@ -82,8 +82,82 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
         assertEquals(listOf("'footer'"), warned(file))
     }
 
-    fun `test a name reached through a variable is not highlighted`() {
-        assertEmpty(warned(template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);")))
+    fun `test a name assigned to a variable is highlighted in the assignment`() {
+        val file = template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'" to "View file 'element/sidebar.php' not found"), warnings(file))
+    }
+
+    fun `test a name a later assignment replaces is not highlighted`() {
+        val file = template("Movie/index", "\$name = 'old';\n\$name = 'sidebar';\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test the names of both branches of an if are highlighted`() {
+        val file = template("Movie/index",
+            "if (\$wide) {\n    \$name = 'wide';\n} else {\n    \$name = 'narrow';\n}\necho \$this->element(\$name);")
+        assertEquals(listOf("'wide'", "'narrow'"), warned(file))
+    }
+
+    fun `test a name assigned in an if before the use is highlighted with the earlier one`() {
+        val file = template("Movie/index",
+            "\$name = 'narrow';\nif (\$wide) {\n    \$name = 'wide';\n}\necho \$this->element(\$name);")
+        assertEquals(listOf("'narrow'", "'wide'"), warned(file))
+    }
+
+    fun `test a name through a chain of variables is highlighted`() {
+        val file = template("Movie/index", "\$a = 'sidebar';\n\$b = \$a;\necho \$this->element(\$b);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test a variable with a compound assignment is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "\$name = 'side';\n\$name .= \$suffix;\necho \$this->element(\$name);")))
+    }
+
+    fun `test a variable assigned in a foreach is not highlighted`() {
+        assertEmpty(warned(template("Movie/index",
+            "\$name = 'sidebar';\nforeach (\$names as \$name) {\n    echo \$this->element(\$name);\n}")))
+    }
+
+    fun `test a variable assigned again later in a loop is not highlighted`() {
+        assertEmpty(warned(template("Movie/index",
+            "\$name = 'sidebar';\nwhile (\$more) {\n    echo \$this->element(\$name);\n    \$name = next();\n}")))
+    }
+
+    fun `test a variable passed by reference is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "\$name = 'sidebar';\nchoose(\$name);\necho \$this->element(\$name);")))
+    }
+
+    fun `test a name used by two calls is highlighted once`() {
+        val file = template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name);\necho \$this->element(\$name);")
+        assertEquals(listOf("'sidebar'"), warned(file))
+    }
+
+    fun `test a name used by two calls naming different files is highlighted for each`() {
+        val file = template("Movie/index", "\$name = 'missing';\necho \$this->element(\$name);\necho \$this->render(\$name);")
+        val warnings = warnings(file)
+        assertEquals(2, warnings.size)
+        assertEquals(
+            setOf(
+                "'missing'" to "View file 'element/missing.php' not found",
+                "'missing'" to "View file 'Movie/missing.php' not found",
+            ),
+            warnings.toSet()
+        )
+    }
+
+    fun `test the fix for the second file a shared name names creates that file`() {
+        applyFix(template("Movie/index", "\$name = 'miss<caret>ing';\necho \$this->element(\$name);\necho \$this->render(\$name);"),
+            "Create view file 'Movie/missing.php'")
+        assertNotNull(textOf("cake5/templates/Movie/missing.php"))
+        assertNull(textOf("cake5/templates/element/missing.php"))
+    }
+
+    fun `test a parameter is not highlighted`() {
+        assertEmpty(warned(controller("Movie", members = "public function index(\$name = 'missing') { \$this->render(\$name); }")))
+    }
+
+    fun `test a name assigned to a variable in a controller is highlighted`() {
+        assertEquals(listOf("'missing'"), warned(movieController("\$view = 'missing';\n\$this->render(\$view);")))
     }
 
     fun `test a concatenated name is not highlighted`() {
@@ -103,6 +177,14 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
 
     fun `test an element with the plugin option is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], ['plugin' => false]);")))
+    }
+
+    fun `test an element with an option key that is not a literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', [], [\$key => true]);")))
+    }
+
+    fun `test an interpolated name is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
     }
 
     fun `test an element with options that are not an array literal is not highlighted`() {
@@ -180,6 +262,95 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
         assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath('Shared')->setTemplate('missing');")))
     }
 
+    // Several template paths
+
+    private fun createPathsOf(file: PsiFile, name: String): List<String> {
+        configure(file)
+        return MissingViewFile.of(literal(file, name))!!.createActions()
+            .map { it.destinationPath.substringAfter("cake5/templates/") }
+    }
+
+    fun `test a setTemplate after two template paths is looked for under the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a setTemplate before the last of two template paths is looked for under the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplate('x');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');"
+        )
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a setTemplate chained after two template paths is looked for under the last`() {
+        val file = movieController("\$this->viewBuilder()->setTemplatePath('A')->setTemplatePath('B')->setTemplate('x');")
+        assertEquals(listOf("'x'" to "View file 'B/x.php' not found"), warnings(file))
+        assertEquals(listOf("B/x.php", "A/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a render between two template paths is looked for under the first`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->render('x');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+    }
+
+    fun `test a name rendered and set as the template between two paths is highlighted for each file`() {
+        val body = { name: String ->
+            "\$name = '$name';\n" +
+                "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "if (\$quick) { \$this->render(\$name); }\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate(\$name);"
+        }
+        assertEquals(
+            setOf("'x'" to "View file 'A/x.php' not found", "'x'" to "View file 'B/x.php' not found"),
+            warnings(movieController(body("x"))).toSet()
+        )
+        applyFix(movieController(body("<caret>x")), "Create view file 'B/x.php'")
+        assertNotNull(textOf("cake5/templates/B/x.php"))
+        assertNull(textOf("cake5/templates/A/x.php"))
+    }
+
+    fun `test a template path set again is the last`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+        assertEquals(listOf("A/x.php", "B/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
+    fun `test a template under an earlier path hides a missing one under the last`() {
+        template("A/x")
+        assertEmpty(warned(movieController(
+            "\$this->viewBuilder()->setTemplatePath('A');\n" +
+                "\$this->viewBuilder()->setTemplatePath('B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )))
+    }
+
+    fun `test the paths of a ternary template path keep their order`() {
+        val file = movieController(
+            "\$this->viewBuilder()->setTemplatePath(\$wide ? 'A' : 'B');\n" +
+                "\$this->viewBuilder()->setTemplate('x');"
+        )
+        assertEquals(listOf("'x'" to "View file 'A/x.php' not found"), warnings(file))
+        assertEquals(listOf("A/x.php", "B/x.php", "Movie/x.php"), createPathsOf(file, "x"))
+    }
+
     fun `test a render in an abstract controller is not highlighted`() {
         val file = writeFile("$controllerDirectory/BaseController.php", """
             <?php
@@ -201,6 +372,22 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
 
     fun `test a render after a template path that is not a constant is not highlighted`() {
         assertEmpty(warned(movieController("\$this->viewBuilder()->setTemplatePath(\$path);\n\$this->render('missing');")))
+    }
+
+    fun `test a render after a template path that is only partly a constant is not highlighted`() {
+        assertEmpty(warned(movieController(
+            "\$this->viewBuilder()->setTemplatePath(\$wide ? 'Shared' : \$path);\n\$this->render('missing');"
+        )))
+    }
+
+    fun `test a render after a template path from a variable of constants is highlighted`() {
+        assertEquals(listOf("'missing'"), warned(movieController(
+            "\$path = 'Shared';\n\$this->viewBuilder()->setTemplatePath(\$path);\n\$this->render('missing');"
+        )))
+    }
+
+    fun `test an interpolated name in a controller is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->render(\"report_\$type\");")))
     }
 
     fun `test a render in a controller setting its template path in initialize is not highlighted`() {
@@ -228,6 +415,12 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
         applyFix(template("Movie/index", "echo \$this->element('side<caret>bar');"), "Create view file 'element/sidebar.php'")
         assertEquals("<?php", textOf("cake5/templates/element/sidebar.php"))
         assertEquals("sidebar.php", FileEditorManager.getInstance(project).selectedTextEditor!!.virtualFile.name)
+    }
+
+    fun `test the fix on an assigned name creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'side<caret>bar';\necho \$this->element(\$name);"),
+            "Create view file 'element/sidebar.php'")
+        assertEquals("<?php", textOf("cake5/templates/element/sidebar.php"))
     }
 
     fun `test the fix in a controller creates the template where the marker would`() {
@@ -264,5 +457,13 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
         val visitor = MissingViewFileInspection().buildVisitor(holder, false)
         PsiTreeUtil.processElements(file) { it.accept(visitor); true }
         assertEquals(1, holder.results.single().fixes?.size)
+    }
+
+    fun `test an interpolated setTemplatePath after a known one is not highlighted`() {
+        assertEmpty(warned(movieController("""
+            ${'$'}this->viewBuilder()->setTemplatePath('Shared');
+            ${'$'}this->viewBuilder()->setTemplatePath("x_${'$'}y");
+            ${'$'}this->render('missing');
+        """.trimIndent())))
     }
 }

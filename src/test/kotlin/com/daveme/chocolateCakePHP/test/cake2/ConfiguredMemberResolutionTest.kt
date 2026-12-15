@@ -94,13 +94,13 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
 
     fun `test a plugin controller merges its plugin AppController`() {
         appController()
-        writeFile("app/Plugin/Foo/Controller/FooAppController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/FooAppController.php", """
             <?php
             class FooAppController extends AppController {
                 public ${'$'}components = array('Acl');
             }
         """.trimIndent())
-        writeFile("app/Plugin/Foo/Controller/BarsController.php", """
+        writeFile("cake2/app/Plugin/Foo/Controller/BarsController.php", """
             <?php
             class BarsController extends FooAppController {
                 public ${'$'}components = array('Paginator');

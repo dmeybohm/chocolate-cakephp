@@ -3,11 +3,10 @@ package com.daveme.chocolateCakePHP.configuredmemberindex
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.absoluteClassName
-import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
-import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
+import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.guessProjectDir
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.util.indexing.FileBasedIndex
 import com.jetbrains.php.PhpIndex
@@ -159,6 +158,22 @@ object ConfiguredMemberService {
         }
     }
 
+    /**
+     * The aliases of [kinds] that the class chain of [classFqn] loads, leaving out the load
+     * written at [exceptOffset] in [classFqn] itself.
+     */
+    fun loadedAliases(project: Project, classFqn: String, kinds: Set<MemberKind>, exceptOffset: Int): Set<String> {
+        val phpIndex = PhpIndex.getInstance(project)
+        val fileBasedIndex = FileBasedIndex.getInstance()
+        val scope = GlobalSearchScope.allScope(project)
+        return classChain(phpIndex, classFqn).flatMap { fqn ->
+            fileBasedIndex.getValues(CONFIGURED_MEMBER_INDEX_KEY, fqn, scope)
+                .flatMap { it.loads }
+                .filter { it.kind in kinds && !(it.offset == exceptOffset && fqn.equals(classFqn, ignoreCase = true)) }
+                .map { it.alias }
+        }.toSet()
+    }
+
     // The framework base classes say nothing about which members a receiver has.
     private fun specificReceivers(classFqns: Collection<String>): List<String> =
         classFqns.filter { it.lowercase() !in frameworkBaseClasses }
@@ -222,7 +237,7 @@ object ConfiguredMemberService {
         val cakeTwoBase = if (settings.cake2Enabled) CakeTwoBase.ofChain(phpIndex, chain) else null
         if (cakeTwoBase != null) {
             val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER)
-                cakeTwoPluginOfClass(project, phpIndex, settings, classFqn)
+                cakeTwoPluginOfClass(phpIndex, settings, classFqn)
             else
                 null
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
@@ -270,21 +285,20 @@ object ConfiguredMemberService {
         val dotIndex = name.indexOf('.')
         if (dotIndex > 0) {
             val shortName = name.substring(dotIndex + 1)
-            val pluginConfig = settings.findPluginConfigByName(name.substring(0, dotIndex))
+            val pluginPrefix = settings.pluginPrefixOf(name)
+            val pluginConfig = pluginPrefix?.config
             if (pluginConfig is CakeThreePluginConfig) {
-                return listOf(classFqn(pluginConfig.namespace, load.kind, shortName))
+                return listOf(classFqn(pluginConfig.namespace, load.kind, pluginPrefix.rest))
             }
             return conventionCandidates(phpIndex, settings, load.kind, shortName)
         }
         return conventionCandidates(phpIndex, settings, load.kind, name)
     }
 
-    private fun cakeTwoPluginOfClass(project: Project, phpIndex: PhpIndex, settings: Settings, classFqn: String): String? {
-        val projectDir = project.guessProjectDir()
-        return phpIndex.getClassesByFQN(classFqn).firstNotNullOfOrNull { phpClass ->
-            phpClass.containingFile?.virtualFile?.let { cakeTwoPluginName(it, projectDir, settings) }
+    private fun cakeTwoPluginOfClass(phpIndex: PhpIndex, settings: Settings, classFqn: String): String? =
+        phpIndex.getClassesByFQN(classFqn).firstNotNullOfOrNull { phpClass ->
+            phpClass.containingFile?.virtualFile?.let { cakeTwoUnitOf(settings, it) }?.plugin
         }
-    }
 
     private fun resolveCakeTwoLoad(load: MemberLoad): List<String> =
         listOf(cakeTwoClassFqn(load.kind, (load.className ?: load.loadedName).substringAfterLast('.')))
@@ -319,7 +333,9 @@ object ConfiguredMemberService {
             MemberKind.TABLE, MemberKind.ASSOCIATION -> "\\$name"
         }
 
-    private fun classFqn(namespace: String, kind: MemberKind, name: String): String {
+    // A slash in the name selects a sub-namespace:
+    private fun classFqn(namespace: String, kind: MemberKind, slashedName: String): String {
+        val name = slashedName.replace('/', '\\')
         val path = when (kind) {
             MemberKind.COMPONENT -> "Controller\\Component\\${name}Component"
             MemberKind.HELPER -> "View\\Helper\\${name}Helper"

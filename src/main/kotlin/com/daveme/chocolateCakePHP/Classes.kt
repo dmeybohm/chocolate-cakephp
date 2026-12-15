@@ -31,6 +31,7 @@ private const val MODEL_CAKE2_PARENT_CLASS = "\\AppModel"
 private const val MODEL_CAKE3_PARENT_CLASS = "\\Cake\\ORM\\Table"
 
 private const val COMPONENT_CAKE2_PARENT_CLASS = "\\AppComponent"
+private const val COMPONENT_CAKE2_BASE_CLASS = "\\Component"
 private const val COMPONENT_CAKE3_PARENT_CLASS = "\\Cake\\Controller\\Component"
 
 private val cake2HelperBlackList = hashSetOf(
@@ -101,6 +102,10 @@ fun PhpIndex.getComponentSubclasses(settings: Settings): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
     if (settings.cake2Enabled) {
         result += getAllSubclassesRecursively(COMPONENT_CAKE2_PARENT_CLASS)
+        // The framework's own components extend Component rather than AppComponent:
+        result += getAllSubclassesRecursively(COMPONENT_CAKE2_BASE_CLASS).filter {
+            it.fqn != COMPONENT_CAKE2_PARENT_CLASS
+        }
     }
     if (settings.cake3Enabled) {
         result += getAllSubclassesRecursively(COMPONENT_CAKE3_PARENT_CLASS)

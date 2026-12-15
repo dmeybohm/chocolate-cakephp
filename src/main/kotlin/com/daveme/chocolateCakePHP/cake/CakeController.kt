@@ -140,16 +140,29 @@ fun templateNamesFromExpression(expression: PsiElement?): List<String> {
 }
 
 /**
- * A template name, given by the string literal that spells it.
+ * A template name, given by the string literal or concatenation that spells it.
  */
 data class TemplateNameLiteral(
-    val literal: StringLiteralExpression,
+    /**
+     * A string literal, or a concatenation building the name.
+     */
+    val literal: PsiElement,
     /**
      * Whether the literal was reached through a variable rather than in the expression itself.
      */
     val throughVariable: Boolean,
+    /**
+     * The name, which for an interpolated literal or a concatenation is one of the names it
+     * expands to.
+     */
+    val name: String,
+    /**
+     * The literals the parts of an interpolated literal or a concatenation took their values from.
+     */
+    val holeLiterals: List<PsiElement> = emptyList(),
 ) {
-    val name: String get() = literal.contents
+    constructor(literal: StringLiteralExpression, throughVariable: Boolean) :
+        this(literal, throughVariable, literal.contents)
 }
 
 /**
@@ -160,8 +173,9 @@ fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> =
     templateNameLiterals(expression, HashSet(), throughVariable = false)
 
 /**
- * Walk up from a clicked string literal through ternary branches, match arm bodies and
- * parentheses to the outermost expression that forms the whole template argument.
+ * Walk up from a clicked string literal through ternary branches, match arm bodies,
+ * parentheses and concatenations to the outermost expression that forms the whole template
+ * argument.
  *
  * Returns null when the literal is in a position that is never a template name, such as
  * the condition of a ternary or the condition of a match arm.
@@ -184,10 +198,29 @@ fun templateArgumentFromLiteral(stringLiteral: StringLiteralExpression): PsiElem
                 // The arm's parent is the match expression itself
                 parent.parent ?: return null
             }
-            else -> return current
+            else -> if (parent.node.isConcatenation()) parent else return current
         }
     }
 }
+
+/**
+ * The template names a click on [stringLiteral] in the template argument [argument] goes to:
+ * those of the branch it spells, or that are built from it.
+ */
+fun templateNamesOfClickedLiteral(stringLiteral: StringLiteralExpression, argument: PsiElement): List<String> =
+    templateNameLiterals(argument)
+        .filter { it.literal == stringLiteral || stringLiteral in it.holeLiterals }
+        .map { it.name }
+        .distinct()
+
+/**
+ * Whether [stringLiteral] is an operand of a concatenation within the template argument
+ * [argument], rather than a whole branch of it.
+ */
+fun isInConcatenation(stringLiteral: StringLiteralExpression, argument: PsiElement): Boolean =
+    generateSequence(stringLiteral.parent) { it.parent }
+        .takeWhile { it != argument.parent }
+        .any { it.node.isConcatenation() }
 
 private fun templateNameLiterals(
     expression: PsiElement?,
@@ -196,7 +229,9 @@ private fun templateNameLiterals(
 ): List<TemplateNameLiteral> {
     return when (expression) {
         null -> emptyList()
-        is StringLiteralExpression -> listOf(TemplateNameLiteral(expression, throughVariable))
+        is StringLiteralExpression ->
+            if (expression.node.isInterpolatedString()) expandedLiterals(expression, visited, throughVariable)
+            else listOf(TemplateNameLiteral(expression, throughVariable))
         is Variable -> templateNameLiteralsOfVariable(expression, visited)
         is TernaryExpression ->
             templateNameLiterals(expression.trueVariant, visited, throughVariable) +
@@ -207,7 +242,31 @@ private fun templateNameLiterals(
                 .distinct()
                 .flatMap { templateNameLiterals(it.bodyExpression, visited, throughVariable) }
         is ParenthesizedExpression -> templateNameLiterals(expression.argument, visited, throughVariable)
-        else -> emptyList()
+        else ->
+            if (expression.node.isConcatenation()) expandedLiterals(expression, visited, throughVariable)
+            else emptyList()
+    }
+}
+
+// A name for each combination of the values of the parts [joined], an interpolated literal or
+// a concatenation, is joined from:
+private fun expandedLiterals(
+    joined: PsiElement,
+    visited: MutableSet<AssignmentExpression>,
+    throughVariable: Boolean,
+): List<TemplateNameLiteral> {
+    val parts = joined.node.joinedParts() ?: return emptyList()
+    // Each value is its text and the literals it came from:
+    val partValues = parts.map { part ->
+        when (part) {
+            is StringPart.Text -> listOf(part.text to emptyList())
+            is StringPart.Hole ->
+                templateNameLiterals(part.node.psi, visited, throughVariable)
+                    .map { it.name to listOf(it.literal) + it.holeLiterals }
+        }
+    }
+    return expandNames(partValues) { it.first }.map { expanded ->
+        TemplateNameLiteral(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
     }
 }
 
@@ -272,7 +331,8 @@ private fun templateNameLiteralsOfVariable(
 data class ViewBuilderCall(
     val methodName: String,            // "setTemplate" or "setTemplatePath"
     val parameterValues: List<String>, // The template names or paths (several for ternary / match)
-    val offset: Int                    // Text offset for ordering
+    val offset: Int,                   // Text offset where the call starts
+    val endOffset: Int                 // Text offset where the call ends, which orders the calls
 )
 
 /**
@@ -303,35 +363,41 @@ fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
 }
 
 /**
- * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element, in source order.
- * Each call of a chain is returned separately.
+ * Find all ViewBuilder calls (setTemplate and setTemplatePath) in a PSI element, in the order
+ * they are called. Each call of a chain is returned separately.
  */
 fun findViewBuilderCalls(element: PsiElement): List<ViewBuilderCall> {
-    return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java).mapNotNull { methodRef ->
-        val methodName = methodRef.name
-        if (methodName != "setTemplate" && methodName != "setTemplatePath") {
-            return@mapNotNull null
+    return PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java)
+        .mapNotNull { methodRef ->
+            val methodName = methodRef.name
+            if (methodName != "setTemplate" && methodName != "setTemplatePath") {
+                return@mapNotNull null
+            }
+            if (!isCalledOnViewBuilder(methodRef)) {
+                return@mapNotNull null
+            }
+            val parameterValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
+            if (parameterValues.isEmpty()) {
+                return@mapNotNull null
+            }
+            ViewBuilderCall(
+                methodName = methodName,
+                parameterValues = parameterValues,
+                offset = methodRef.textRange.startOffset,
+                endOffset = methodRef.textRange.endOffset
+            )
         }
-        if (!isCalledOnViewBuilder(methodRef)) {
-            return@mapNotNull null
-        }
-        val parameterValues = templateNamesFromExpression(methodRef.parameterList?.parameters?.getOrNull(0))
-        if (parameterValues.isEmpty()) {
-            return@mapNotNull null
-        }
-        ViewBuilderCall(
-            methodName = methodName,
-            parameterValues = parameterValues,
-            offset = methodRef.textRange.startOffset
-        )
-    }.sortedBy { it.offset }
+        // A chained call ends before the call made on it, though both start at the same `$this`:
+        .sortedBy { it.endOffset }
 }
 
 /**
- * The paths the setTemplatePath() calls in [viewBuilderCalls] can set.
+ * The paths the setTemplatePath() calls in [viewBuilderCalls] can set, those of the last call
+ * first, as a later call replaces the path an earlier one set.
  */
 fun templatePathsOf(viewBuilderCalls: List<ViewBuilderCall>): List<String> =
-    viewBuilderCalls.filter { it.methodName == "setTemplatePath" }.flatMap { it.parameterValues }.distinct()
+    viewBuilderCalls.filter { it.methodName == "setTemplatePath" }
+        .asReversed().flatMap { it.parameterValues }.distinct()
 
 /**
  * The paths the view builder can be given in the method that contains [element].
@@ -377,11 +443,14 @@ fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings:
 /**
  * Convert a list of ViewBuilder calls into ActionName objects.
  *
- * @param viewBuilderCalls List of ViewBuilder calls sorted by offset
+ * The names of the last setTemplate() call come first, as a later call replaces the template an
+ * earlier one set.
+ *
+ * @param viewBuilderCalls List of ViewBuilder calls in the order they are called
  * @return List of ActionName objects
  */
 fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ActionName> {
-    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).flatMap { it.actionNames }
+    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).asReversed().flatMap { it.actionNames }
 }
 
 /**
@@ -510,9 +579,9 @@ fun actionNamesFromViewBuilderCall(methodReference: MethodReference): ActionName
 
     val allViewBuilderCalls = findViewBuilderCalls(containingMethod)
 
-    val currentOffset = methodReference.textRange.startOffset
+    val currentEndOffset = methodReference.textRange.endOffset
     val matching = actionNamesBySetTemplateCall(allViewBuilderCalls, Settings.getInstance(methodReference.project)).find {
-        it.call.methodName == "setTemplate" && it.call.offset == currentOffset
+        it.call.methodName == "setTemplate" && it.call.endOffset == currentEndOffset
     } ?: return null
 
     val actionNames = matching.actionNames

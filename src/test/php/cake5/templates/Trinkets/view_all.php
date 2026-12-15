@@ -1,0 +1,1 @@
+app:Trinkets/view_all

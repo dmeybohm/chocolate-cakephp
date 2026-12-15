@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.plainContents
 import com.daveme.chocolateCakePHP.cake.*
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
@@ -35,14 +36,18 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         if (parameterList.parameters.getOrNull(0) != argument) {
             return PsiElement.EMPTY_ARRAY
         }
+        if (isInConcatenation(stringLiteral, argument)) {
+            return PsiElement.EMPTY_ARRAY
+        }
+        val contents = stringLiteral.plainContents() ?: return PsiElement.EMPTY_ARRAY
         if (methodRef.name.equals("render", ignoreCase = true)) {
-            return cellTemplateTargets(settings, psiElement, methodRef, stringLiteral.contents)
+            return cellTemplateTargets(settings, psiElement, methodRef, contents)
         }
         if (!CellMethodPattern.accepts(methodRef, ProcessingContext())) {
             return PsiElement.EMPTY_ARRAY
         }
 
-        val cellName = parseCellName(stringLiteral.contents) ?: return PsiElement.EMPTY_ARRAY
+        val cellName = parseCellName(contents) ?: return PsiElement.EMPTY_ARRAY
         val classes = PhpIndex.getInstance(project).getClassesByFQN(cellClassFqn(settings, cellName))
         val action = cellName.action
         if (action != null) {
