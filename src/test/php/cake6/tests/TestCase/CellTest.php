@@ -316,4 +316,10 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Lamp::prefixedsub');
         $this->assertResponseEquals('plugin:cell/Lamp/Sub/viewAll');
     }
+
+    public function testThemedCellTemplateWinsOverPluginCellTemplate(): void
+    {
+        $this->get('/widgets/themedplugincell');
+        $this->assertResponseEquals('theme:cell/Gadget/own');
+    }
 }

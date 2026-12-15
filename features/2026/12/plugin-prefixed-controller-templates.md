@@ -9,6 +9,8 @@ view file index get this wrong, each in its own way, and the missing view file i
 (`features/2026/12/missing-view-file-inspection.md`) leaves these names unreported for that
 reason. This branch gives them one lookup, used by all of them.
 
+It also makes a prefixed name in a view file look in the themes, which the lookup there leaves out.
+
 The changes it builds on are all merged to `main`:
 
 - The inspection, whose per-name controller lookup (`controllerTemplateNames`) is where the
@@ -63,7 +65,11 @@ catalogue is in `src/test/php/README.md`.
 
 1. Under a theme, the theme's override directory for the plugin, then the theme
    (`testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender`,
-   `testThemeTemplateWinsForPrefixedRender`).
+   `testThemeTemplateWinsForPrefixedRender`). The same goes for a prefixed name in a view file: an
+   `element()` (`ElementResolutionTest::testThemeElementWinsForPrefixedElement` and
+   `testThemeOverrideOfPluginWinsOverThemeElementForPrefixedElement`), a `render()`
+   (`ViewToViewResolutionTest::testPrefixedRenderFromTemplateFindsThemeTemplate`) and a plugin's
+   cell (`CellTest::testThemedCellTemplateWinsOverPluginCellTemplate`).
 2. The app's override directory for the plugin (`testAppOverrideWinsForPrefixedRender`).
 3. The plugin.
 4. The app, at the same path (`testPrefixedRenderFallsBackToAppTemplate`,
@@ -98,6 +104,10 @@ The calling controller's own plugin is never looked in
   click on the path in `setTemplatePath('Gadgets')->setTemplate('Blog.other')` looks for
   `Gadgets/Blog.other.php`.
 - **The inspection** leaves the names out in `controllerTemplateNames`.
+- **In a view file**, `viewCallResolution` looks in the themes for an unprefixed name only, and
+  `cellCallResolution` for an app cell only. So a prefixed name whose file only a theme has gets the
+  plus, and the inspection reports an `element()` or `render()` of it. Neither looks in a theme's
+  override directory for a plugin, for any name.
 
 ## Plan
 
@@ -135,9 +145,11 @@ corrected.
 can use `TemplateRoots`. Given a templates directory of the controller, the plugin and the names
 of step 2, it returns a `ViewCallResolution`:
 
-- **Candidates:** for each name, the themes' override directories for the plugin, the themes, the
-  app's override directory, the plugin's roots, then the app. The themes are looked in whether or
-  not the code sets one, as an unprefixed name in a controller is.
+- **Candidates:** for each name, the app's override directory for the plugin, the plugin's roots,
+  the app, then the themes' override directories for the plugin and the themes. The themes are
+  looked in whether or not the code sets one, as they are for an unprefixed name. They come last,
+  although CakePHP looks there first, because the lookup does not know whether one is set, and
+  `MissingCell` takes the first file that exists.
 - **Data views:** each name in each of `settings.dataViewExtensions` as well, after the template
   path. A name under the templates root has the subdirectory first on 3 to 6 and none on 2. A
   cell has none.
@@ -146,6 +158,11 @@ of step 2, it returns a `ViewCallResolution`:
   `cellCallResolution` gives. `viewCallResolution` gives a prefixed element the plugin's alone.
 
 A plugin controller and an app controller are looked up alike. The prefix names the plugin.
+
+`viewCallResolution` and `cellCallResolution` take the themes in the same way, for a prefixed name
+and a plugin's cell. A name that resolves in a plugin without a prefix gains the themes' override
+directories for that plugin. The places a file can be created at do not change. One function in
+the same file gives the directories of a plugin in this order, for all three.
 
 ### 4. The inspection
 
@@ -220,6 +237,10 @@ Cake5 first, then the other versions:
   not reported.
 - Inspection: a missing `"$plugin.other"` with a known `$plugin` is reported on the interpolated
   literal.
+- Themes in a view file: a prefixed `element()` and `render()` and a plugin's `cell()` reach a file
+  only the theme has, and one in the theme's override directory for the plugin. The marker has the
+  cake icon, and the inspection reports neither of the first two. The plugin's file still comes
+  first when both exist.
 - Index: the plugin's template is linked to a `setTemplate('Blog.other')`, to one under a template
   path, and to a slash name at the plugin's root. The plugin's `Pages/Sub/viewAll` is not linked
   to `render('Blog.Sub/viewAll')`.
@@ -240,25 +261,24 @@ Existing tests that meet the change:
 ### 9. Changelog
 
 Under 1.2.0, which is not released yet, one "Fixed" entry for the marker, goto declaration and
-the links from a plugin's template. The inspection change rides on the inspection's entry.
+the links from a plugin's template. The inspection change rides on the inspection's entry, and the
+themes on the entry for the gutter icons of view files, as both are new in 1.2.0.
 
 ## Out of scope
 
-- **A plugin controller's unprefixed name with a slash.** CakePHP gives the name the controller's
-  plugin before the root rule, so `render('Sub/viewAll')` in a plugin's `ThingsController` is the
-  plugin's `Sub/viewAll` and not its `Things/Sub/viewAll`
-  (`testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot`). The plugin looks for
-  the latter everywhere, so the inspection can report a template that exists. The names function
-  of step 2 is what a fix would use, but it changes unprefixed names, so it is a change of its
-  own.
-- **The data view of an unprefixed name with a slash.** `allViewPathsFromController` leaves the
-  name's directory out, or puts the subdirectory after it.
-- **The index of a data view under the root rule.** `json/Sub/viewAll` is found from the
-  controller, but its key is not read as a data view's, so it has no link back.
-- **Themes for a prefixed name in a view file.** `viewCallResolution` leaves the themes out for
-  one.
-- **Goto declaration in a cell class.** It gives nothing for any template name there, prefixed or
-  not.
+Each of these has a branch of its own, with a plan in this directory:
+
+- **A plugin controller's unprefixed name with a slash** (`plugin-controller-slash-names`). CakePHP
+  gives the name the controller's plugin before the root rule, so `render('Sub/viewAll')` in a
+  plugin's `ThingsController` is the plugin's `Sub/viewAll` and not its `Things/Sub/viewAll`
+  (`testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot`). The inspection can
+  report a template that exists. It changes unprefixed names, so it is a change of its own.
+- **Data views of a name with a slash** (`data-view-slash-names`). The subdirectory is put in the
+  wrong place for an unprefixed name, and a template in one is not linked back.
+- **`..` and double slashes in the index** (`normalize-view-index-keys`). A name with either is
+  keyed as written, so its template is not linked back.
+- **Goto declaration in a cell class** (`cell-template-goto`). It gives nothing for any template
+  name there, prefixed or not.
 
 ## Implementation Progress
 
@@ -291,3 +311,9 @@ What reading the merged code changed:
 
 Still no plugin code. The root rule compares the template path as written, which a new assumption
 test pins, so step 2 says to decide it before the path is cleaned up.
+
+### Session #3
+
+Still no plugin code. The themes of a prefixed name in a view file came into scope, with assumption
+tests for `element()`, `render()` and a plugin's cell. The lookup puts the themes last, where the
+plan had them first, since `MissingCell` reads the order. The rest of "Out of scope" has branches.

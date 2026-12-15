@@ -181,6 +181,8 @@ Relied on by element navigation and element related usages.
 | The app's override directory wins for a `Plugin.name` element | `testAppOverrideWinsForPrefixedElement` | Same |
 | A theme's element shadows the app's element of the same name | `testThemeElementShadowsAppElement` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/Elements` |
 | An element the theme does not have is the app's | `testThemeFallsBackToAppElement` | Same |
+| A theme's element wins over the plugin's for a `Plugin.name` `element()`: `element('Probe.themed_box')` is the theme's | `testThemeElementWinsForPrefixedElement` | Same |
+| The theme's own override directory for the plugin wins over that | `testThemeOverrideOfPluginWinsOverThemeElementForPrefixedElement` | Same |
 | A missing element named with `ignoreMissing` renders nothing and does not fail: `element('nowhere', [], ['ignoreMissing' => true])` | `testMissingElementWithIgnoreMissingRendersNothing` | Same. 2: no notice either |
 | With `debug` off, a missing element renders nothing, with no notice | `testMissingElementIsSilentWithDebugOff` | 2 |
 | An element the app does not have is found in the framework's own templates: `element('plugin_class_error')`, and `element('sql_dump')` on 2 | `testElementInFrameworkTemplatesIsFound` | Same. 4, 5, 6: `vendor/cakephp/cakephp/templates/element`. 3: `src/Template/Element`. 2: `lib/Cake/View/Elements` |
@@ -212,6 +214,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | An unprefixed `render()` in an app template rendered by a plugin controller finds the plugin's template | `testRenderFromFallbackTemplateResolvesInControllerPlugin` | Same |
 | An unprefixed `render()` in a plugin template rendered by an app controller finds the app's template, not the plugin's | `testRenderFromPrefixedPluginTemplateResolvesInApp` | Same |
 | Under a theme, a `render()` from a template finds the theme's template ahead of the app's | `testRenderFromTemplateFindsThemeTemplate` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| The same for a `Plugin.name` `render()` from a template, ahead of the plugin's | `testPrefixedRenderFromTemplateFindsThemeTemplate` | Same |
 | A `Plugin.name` `render()` from an app template finds the plugin's template | `testPrefixedRenderFromAppTemplateFindsPluginTemplate` | Same |
 | A `Plugin.name` `render()` from a template, missing from the plugin, falls back to the app's template | `testPrefixedRenderFromTemplateFallsBackToAppTemplate` | Same |
 | A `Plugin.name` `render()` from a template, of a loaded plugin that has no templates directory, falls back to the app's template | `testPrefixedRenderFromTemplateOfPluginWithoutTemplatesDirectoryFallsBackToAppTemplate` | Same |
@@ -292,6 +295,7 @@ exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 | A cell action's `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
 | A cell action's `setTemplatePath('Gadgets')` after `setTemplate('moved_cell')` still applies: it renders `Gadgets/moved_cell` | `testSetTemplatePathAfterSetTemplateInCellActionStillApplies` | 3, 4, 5, 6 |
 | Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
+| Under a theme, the theme's cell template wins over a plugin cell's own | `testThemedCellTemplateWinsOverPluginCellTemplate` | Same |
 
 ### `ViewHelperTest`
 

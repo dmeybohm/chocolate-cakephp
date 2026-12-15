@@ -174,4 +174,12 @@ class WidgetsController extends AppController {
 	public function viewpropertypluginsub() {
 		$this->view = 'Probe.Sub/viewAll';
 	}
+
+	public function themedprefixedelement() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedoverrideelement() {
+		$this->theme = 'Skin';
+	}
 }

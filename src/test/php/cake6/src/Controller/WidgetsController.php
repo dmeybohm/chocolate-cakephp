@@ -359,4 +359,19 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTemplatePath('Widgets/');
         $this->render('Probe.Sub/viewAll');
     }
+
+    public function themedprefixedelement(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedoverrideelement(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedplugincell(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
 }
