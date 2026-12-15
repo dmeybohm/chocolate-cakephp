@@ -146,7 +146,9 @@ that list, for every caller:
 - A theme's override directory for the plugin comes before the theme, for any name that resolves in
   a plugin.
 
-The themes stay last, for the reasons in `unify-template-lookup`.
+The themes stay last, for the reasons in `unify-template-lookup`. Its fallback to the other plugins
+applies to a prefixed name too, with each one's override directory for the prefix's plugin first, since
+any of them may be the theme.
 
 Places to create a missing template, for a name in a controller or cell: the plugin, then the app,
 for the first path, and then the same for the others. A plugin with no directory offers the app only.
