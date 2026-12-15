@@ -62,3 +62,8 @@ needs the same.
 Cake5 first, then the other versions: the index, and the link back from the template, for each form
 in step 1. The marker and goto for a name with `..`, which pass already. The inspection reports a
 missing `'../Gadgets/nowhere'`, and offers the resolved path.
+
+### 4. Changelog
+
+A "Fixed" entry under 1.2.0: templates named with `..` or a double slash are linked back to the code
+that names them.
