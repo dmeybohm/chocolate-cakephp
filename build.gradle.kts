@@ -40,9 +40,6 @@ dependencies {
         plugins(properties("platformPlugins").get()
             .split(',').map(String::trim).filter(String::isNotEmpty))
 
-        // Required for instrumentation
-        instrumentationTools()
-
         // Required for testing
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Plugin.Java)
