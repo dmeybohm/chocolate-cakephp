@@ -330,3 +330,42 @@ change rebuilds them, which was wrong: the settings pages do. Only a change of `
 A second review found that a rebuild requested in `Settings.loadState` would run for a copy and for a
 project that opens. That design was gone by then, but the plan did not say what replaces it for those
 cases. Step 2 now does, and step 7 tests `isModified()`, `apply()` and a project that opens.
+
+### Session #5
+
+The plugin code, on cake5 first.
+
+- **Step 2, the rebuild.** `AllIndexes.kt` records the enabled versions, the major version, the
+  namespace and the app directories as the indexed state, under a new key. A project that had only
+  the old key records the state without a rebuild. `allIndexesRebuildRequester` lets
+  `SettingsFormsRebuildTest` count the requests the forms make.
+- **Step 2, the names.** `templateKeysOf` in `view/TemplateLookup.kt` takes a name and a
+  `TemplateContext`. The context has no `TemplateDirStructure` or controller name: the names of an
+  unprefixed name need neither, and the lookup takes the structure from each kind of templates
+  directory. The indexer uses it for `render()`, `setTemplate()` and `$this->view`. Prefixed
+  names keep their present code there.
+- **Step 3.** `TemplateRoots.lookUp` builds the list of `viewCallResolution` and
+  `cellCallResolution`. `ViewCallResolution.fallbackCandidates` holds the other plugins, which
+  `files()` reads only when no candidate has a file. On CakePHP 2 there is no fallback, since a
+  theme there is not a plugin.
+- **Step 4.** `ClassTemplateLookup` serves the inspection, the marker, the toggle action and goto
+  declaration. A plugin with no templates directory of its own uses the app's kinds. The marker and
+  the toggle action still collect a method's names with `actionNamesFromControllerMethod`, and each
+  name's key comes from `templateKeyOf`. A prefixed name there now names no file under the
+  controller's directory, where it never had one.
+- **Step 5.** `actionViewFiles` builds the `AllViewPaths`, data views included. The inspection
+  counts an existing data view of a name as its file, as the old lookup did
+  (`test a render of a template only a data view has is not highlighted`).
+- **Step 6.** The element and cell goto handlers use `outsideViewResolution` outside a view file.
+  `viewFilesFromPluginViewPaths` stays with `PluginLookupResult` and
+  `allViewPathsFromPluginTemplate`, since goto declaration's prefixed names use it.
+
+Four cake5 tests expected an unrelated plugin's element or cell template not to be reached. With the
+fallback it is reached when nothing else has the file, so they now say that, and each has a
+companion test where the app has the file too. The new tests are in `cake5/ClassTemplateLookupTest`.
+
+The same four tests in cake3, cake4 and cake6 changed the same way. `ClassTemplateLookupTest` has
+copies in cake4 and cake6. The cake3 and cake2 copies are still to write, as their templates
+directories are laid out differently. On cake2 there is no fallback to test. The toggle action has
+no test of its own here: it builds its popup with the same `actionViewFiles` as the marker.
+

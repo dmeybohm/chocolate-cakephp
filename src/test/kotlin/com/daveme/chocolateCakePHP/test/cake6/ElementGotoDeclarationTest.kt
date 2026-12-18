@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
+import com.intellij.psi.PsiFile
 
 class ElementGotoDeclarationTest : Cake6BaseTestCase() {
 
@@ -55,10 +56,22 @@ class ElementGotoDeclarationTest : Cake6BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
-    fun `test unprefixed element in an app template does not reach an unrelated plugin's element`() {
+    // One of the other plugins may be the theme:
+    fun `test unprefixed element in an app template reaches an unrelated plugin's element when nothing else has it`() {
         writeFile("cake6/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
-        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+        val targets = gotoTargets<ElementGotoDeclarationHandler>().map { (it as PsiFile).virtualFile.path }
+        assertEquals(1, targets.size)
+        assertTrue(targets.single().contains("test_plugin"))
+    }
+
+    fun `test unprefixed element in an app template does not reach an unrelated plugin's element beside the app's`() {
+        writeFile("cake6/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
+        template("element/sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
+        val targets = gotoTargets<ElementGotoDeclarationHandler>().map { (it as PsiFile).virtualFile.path }
+        assertEquals(1, targets.size)
+        assertFalse(targets.single().contains("test_plugin"))
     }
 
     // A plugin has its own source directory, named like the app's, so the app's
