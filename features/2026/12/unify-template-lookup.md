@@ -365,8 +365,9 @@ fallback it is reached when nothing else has the file, so they now say that, and
 companion test where the app has the file too. The new tests are in `cake5/ClassTemplateLookupTest`.
 
 The same four tests in cake3, cake4 and cake6 changed the same way. `ClassTemplateLookupTest` has
-copies in cake4 and cake6. The cake3 and cake2 copies are still to write, as their templates
-directories are laid out differently. On cake2 there is no fallback to test. The toggle action has
+copies in every version. On cake2 a theme is a directory of `View/Themed`, not a plugin, so its
+copy tests that a template only another plugin has is not found and is offered in the app, and it
+has no cases for a plugin source directory named unlike the app's. The toggle action has
 no test of its own here: it builds its popup with the same `actionViewFiles` as the marker.
 
 ### Session #6
