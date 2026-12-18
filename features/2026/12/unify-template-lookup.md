@@ -112,8 +112,19 @@ So what is recorded as the state the indexes were built in becomes more than whe
 enabled: also the versions enabled, the major version, the namespace and the app directory, as the
 settings give them once detection is applied. The same two places compare it, and rebuild when the
 plugin is enabled and any of them differs. A project with nothing recorded only has it recorded, and
-becoming disabled does not rebuild, both as now. `ConfigForm` records the new state after its own
-rebuild, as it does now.
+becoming disabled does not rebuild, both as now.
+
+Only a committed change counts, so nothing is requested where state is loaded or copied:
+
+- **`Settings.loadState` requests nothing.** It runs when a project opens and restores its saved
+  settings, and on the copy each form makes in `isModified()`.
+- **A project that opens** compares the recorded state with the one it has now. Saved settings that
+  are not the defaults are no change, since the comparison is never with the defaults.
+- **`ConfigForm.apply()`** records the new state after its own check, as now. It records without
+  comparing when that check has requested a rebuild, so one change gives one request. Otherwise it
+  compares, which catches the major version: the form sets it, and its check leaves it out.
+- **`PluginForm` and `DataViewsForm`** set nothing that is recorded, so they cannot request a second
+  rebuild.
 
 With that, the names of the index and of the PSI side are the same after any of these changes, and
 neither side needs to match names to plugins again when it looks them up.
@@ -234,6 +245,12 @@ Cake5 first, then the other versions:
 - In `AllIndexesRebuildTest`: a change of the detected namespace, app directory or version rebuilds
   the indexes once while the plugin is enabled, and not while it is disabled. The tests there now still
   pass.
+- Where no rebuild is requested: `isModified()` on each of the three forms, `apply()` with nothing
+  changed, `loadState` on a copy, and a project opened with saved settings that are not the defaults.
+- Where one is, and only one: `apply()` on each form with a setting it checks changed, and on
+  `ConfigForm` with only the major version changed. The forms call `requestAllIndexesRebuild`
+  directly, so they need a way for a test to count the requests, as `rebuildIndexesIfNewlyEnabled`
+  has.
 
 An existing test may expect a plugin's template beside the app's, or a view file's call not to find one
 in another plugin. Change such a test only for the fallback of step 3, or where an assumption test pins
@@ -309,3 +326,7 @@ Still no plugin code. Two points from a review of the plan:
 Step 2 now has the indexes rebuilt when the detected values change. It first said that no settings
 change rebuilds them, which was wrong: the settings pages do. Only a change of `composer.json` or
 `config/app.php` was missing.
+
+A second review found that a rebuild requested in `Settings.loadState` would run for a copy and for a
+project that opens. That design was gone by then, but the plan did not say what replaces it for those
+cases. Step 2 now does, and step 7 tests `isModified()`, `apply()` and a project that opens.
