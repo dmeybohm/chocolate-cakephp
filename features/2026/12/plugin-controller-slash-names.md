@@ -6,8 +6,9 @@ Look up a template name with a slash and no plugin prefix, given in a plugin's c
 CakePHP renders it from. Today the missing view file inspection can report such a template when it
 exists. The inspection is new in 1.2.0, so this should ship with it.
 
-It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
-this directory, and is to merge after them.
+It builds on [`unify-template-lookup`](unify-template-lookup.md) and
+[`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md), and is to merge
+after them.
 
 ## What CakePHP does
 
@@ -65,3 +66,16 @@ controller, with the same name in an app controller unchanged.
 
 A "Fixed" entry under 1.2.0: a template name with a slash in a plugin's controller is found from the
 plugin's templates directory.
+
+## Related plans
+
+The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
+order.
+
+1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
+2. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md): plugin-prefixed names in controllers, and themes for them.
+3. `plugin-controller-slash-names` (this plan): unprefixed names with a slash in a plugin.
+4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
+5. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
+6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+7. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
