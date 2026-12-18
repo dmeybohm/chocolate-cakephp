@@ -12,6 +12,7 @@ import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
@@ -34,6 +35,8 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
 
     private val blogTemplates = "cake3/plugins/Blog/src/Template"
     private val unrelatedTemplates = "cake3/vendor/test/test_plugin/src/Template"
+
+    private val explicitTypes = setOf(ElementType.METHOD_REFERENCE, ElementType.VIEW_BUILDER, ElementType.FIELD_ASSIGNMENT)
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
@@ -104,7 +107,12 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
 
     // The keys the PSI side gives for the calls in [file], and those the index gives:
     private fun psiAndIndexedKeys(file: PsiFile): Pair<Set<String>, Set<String>> {
-        val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project)).keys
+        val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project))
+            // The calls' own names, without an action's implicit template or its template under a path:
+            .filterValues { references ->
+                references.any { it.elementType in explicitTypes && it.methodName != "setTemplatePath" }
+            }
+            .keys
         val settings = Settings.getInstance(project)
         val calls = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
             PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
@@ -244,7 +252,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
             setOf("Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path", "Movie/view_name"),
             psiKeys
         )
-        assertTrue("indexed: \$indexed", indexed.containsAll(psiKeys))
+        assertEquals(psiKeys, indexed)
     }
 
     // Data views
