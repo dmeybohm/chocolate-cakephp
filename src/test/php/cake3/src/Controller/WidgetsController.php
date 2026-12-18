@@ -252,6 +252,10 @@ class WidgetsController extends AppController
     {
     }
 
+    public function otherkindonly()
+    {
+    }
+
     public function unloadedprefix()
     {
         $this->render('Unloaded.viewAll');

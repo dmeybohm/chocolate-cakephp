@@ -105,6 +105,13 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/bothpaths');
     }
 
+    public function testTemplatesDirectoryOfTheOtherKindIsNotLookedIn()
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('otherkindonly');
+        $this->get('/widgets/otherkindonly');
+    }
+
     private function getWithSecondTemplatesPath($url)
     {
         $paths = Configure::read('App.paths.templates');
