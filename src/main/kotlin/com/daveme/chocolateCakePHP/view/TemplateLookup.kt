@@ -135,6 +135,30 @@ class ClassTemplateLookup private constructor(
     }
 }
 
+/**
+ * Where a template is looked for from code outside a view file, such as a helper: in [plugin]
+ * when the name's prefix names one, then the app, in each kind of templates directory [file]
+ * can render from. [keyOf] gives the template's path under a templates directory of each kind.
+ */
+fun outsideViewResolution(
+    project: Project,
+    settings: Settings,
+    file: PsiFile,
+    plugin: String?,
+    keyOf: (TemplatesDir) -> String,
+): ViewCallResolution? {
+    val projectDir = project.guessProjectDir() ?: return null
+    val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
+        ?.mainTemplatePaths?.map { it.templatesDir }
+        ?: return null
+    return kinds.map { kind ->
+        val roots = TemplateRoots(project, settings, kind)
+        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, keyOf(kind), settings, convertCase = false))
+        roots.lookUp(TemplateDirStructure.of(kind), listOfNotNull(plugin), listOf(paths), paths,
+            unprefixed = plugin == null, createInApp = true)
+    }.reduceOrNull { a, b -> a + b }
+}
+
 private fun appTemplatePaths(project: Project, settings: Settings): AllTemplatePaths? {
     val root = settings.rootDirectory ?: return null
     val topDirectories = listOfNotNull(

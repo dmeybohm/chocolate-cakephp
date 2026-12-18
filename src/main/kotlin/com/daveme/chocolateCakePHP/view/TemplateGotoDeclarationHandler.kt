@@ -47,7 +47,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 val allViewPaths = allViewPathsFromPluginTemplate(
                     allTemplatesPaths, settings, pluginActionNames, lookup.pluginConfig, convertDefaultCase = false
                 ) ?: return emptyList()
-                TemplatePathResolution(allViewPaths, lookup).toFiles(project, allTemplatesPaths)
+                viewFilesFromPluginViewPaths(project, allTemplatesPaths, allViewPaths, lookup.pluginConfig)
             }
             is PluginLookupResult.NoPlugin ->
                 templateLookup.resolution(templateKeyOf(lookup.originalPath, templateLookup.ownerPath.viewPath))
