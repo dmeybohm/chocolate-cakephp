@@ -78,8 +78,9 @@ keep the rules they have. The tests added for this branch, all in `TemplateResol
   `testThemeTemplateWinsOverPluginControllerTemplate` and
   `testThemeOverrideOfPluginWinsOverThemeTemplate`.
 - What a theme can name, for the fallback of step 3: the four tests of the table above.
-- More than one templates directory, for step 4: `testSecondAppTemplatesPathIsLookedIn` and
-  `testFirstAppTemplatesPathWinsOverTheSecond`.
+- More than one templates directory, for step 4: `testSecondAppTemplatesPathIsLookedIn`,
+  `testFirstAppTemplatesPathWinsOverTheSecond` and
+  `testTemplatesDirectoryOfTheOtherKindIsNotLookedIn`.
 
 ### 2. The context and the names
 
@@ -93,7 +94,16 @@ A `TemplateContext` holds what CakePHP's `View` knows when it renders:
 One function takes a name and a context, and gives the paths under a templates directory that the name
 can have, the default first, each with the plugin its prefix names. It is the only place that splits a
 prefix, underscores a name, and applies template paths and leading slashes. It reads no files and no
-PSI, so the index can use it.
+PSI, so the index can use it. It does read the settings, for the configured plugins and the data view
+extensions, as the indexer does already.
+
+**The indexes are rebuilt when the settings change.** The indexer splits a plugin prefix by the
+configured plugins, so a key it wrote goes stale when they change. Today the indexes are rebuilt only
+when the plugin becomes enabled (`rebuildIndexesIfNewlyEnabled`). `Settings.loadState` is the one place
+a saved setting changes, so it requests the rebuild when the new state differs from the old. Any
+difference counts, rather than a list of the settings the indexer reads, which would have to be kept up
+to date. With that, the names of the index and of the PSI side are the same after a settings change
+too, and neither side needs to match names to plugins again when it looks them up.
 
 It is written for unprefixed names first, with the results they have now. Prefixed names keep their
 present code until `plugin-prefixed-controller-templates` moves them, since each caller treats them
@@ -139,9 +149,15 @@ step 2 in the directories of step 3, and get a `ViewCallResolution`. This is the
 
 `TemplateRoots` takes one kind of templates directory, and an app can have more than one, such as
 `templates` beside `src/Template` during an upgrade. `AllTemplatePaths` handles that, so the lookup
-runs for each kind the class can render from. CakePHP looks in each directory of `App.paths.templates`,
-in order (`testSecondAppTemplatesPathIsLookedIn`, `testFirstAppTemplatesPathWinsOverTheSecond`). The
-plugin does not read that setting, so it takes the kinds that exist.
+runs for each kind the class can render from.
+
+This is an approximation, and a deliberate one. CakePHP looks only in the directories of
+`App.paths.templates`, in order (`testSecondAppTemplatesPathIsLookedIn`,
+`testFirstAppTemplatesPathWinsOverTheSecond`). A directory of the other kind that merely exists is not
+looked in (`testTemplatesDirectoryOfTheOtherKindIsNotLookedIn`). The plugin does not read that setting,
+so it looks in each kind that exists. A template that is only in a directory the app does not use is
+then found, and not reported as missing. `AllTemplatePaths` does the same today, so nothing changes
+here.
 
 A controller gets no marker now when the app has no templates directory. Keep that.
 
@@ -153,6 +169,19 @@ The marker and the toggle action work from `AllViewPaths`, a default with other 
 Build it from the resolutions in one function, as `ViewFileLineMarker` does with `allViewPathsOf`, so
 the popup itself does not change. The labels stay as they are: the template's name, or the full path
 when one name can be created in several places.
+
+`allViewPathsOf` leaves the data view paths empty, and the popup builds its "Create JSON View File"
+actions from them alone. A controller keeps them:
+
+- For each data view extension in the settings, the action's default name is looked up again with the
+  extension as a subdirectory, as in `Widgets/json/index`
+  (`testTemplateUnderSubDirIsFoundInTheSubdirectory`). The names function gives these names, and they
+  are looked for in the directories of step 3.
+- The paths they can be created at are the data view paths, labelled `JSON` and `XML` as now. The
+  files that exist stay targets of the marker.
+- Only the default name has them, and a cell has none, as now.
+- They stay out of the index's keys. `ViewFileIndexService` takes the data view directory off a file's
+  key when it looks one up.
 
 An action's own template stays the default of its marker. It is an ordinary name in the context.
 
@@ -186,6 +215,10 @@ Cake5 first, then the other versions:
 - With it only in an unrelated plugin, no new file is offered there.
 - An app with both `templates` and `src/Template` finds a template in either.
 - The index and the PSI side give the same names for each kind of call.
+- The popup of a controller action offers a data view file for each extension in the settings, at the
+  path it has now, in the app and in a plugin. Also with an extension added to the settings and with one
+  removed. This test is written against the code as it is, before step 5.
+- A change to the settings requests a rebuild of the indexes, and saving them unchanged does not.
 
 An existing test may expect a plugin's template beside the app's, or a view file's call not to find one
 in another plugin. Change such a test only for the fallback of step 3, or where an assumption test pins
@@ -247,3 +280,15 @@ tests of step 1 were written, on all five versions.
 
 One of them failed as first written. A theme naming a plugin that is not loaded was expected to fail
 everywhere. On 4 and 5 it is found by its directory in `plugins/`, so the test is split by version.
+
+### Session #4
+
+Still no plugin code. Two points from a review of the plan:
+
+- Step 5 would have lost the data view actions of the controller popup. It now says where they come
+  from, and step 7 has a test for them.
+- The tests for several templates directories added the second one to the configuration. A new test
+  pins that a directory which only exists is not looked in, and step 4 says that looking in it is an
+  approximation.
+
+Step 2 now has the indexes rebuilt when the settings change.
