@@ -4,20 +4,15 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
-import com.daveme.chocolateCakePHP.cake.actionNamesFromTemplateNames
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
-import com.daveme.chocolateCakePHP.cake.allViewPathsFromController
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
-import com.daveme.chocolateCakePHP.cake.renderedTemplateName
-import com.daveme.chocolateCakePHP.cake.renderedTemplateNamesUnderPaths
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatePathsBefore
 import com.daveme.chocolateCakePHP.cake.templatePathsOfContainingMethod
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.cake.viewFilesFromAllViewPaths
-import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
-import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.RenderMethodPattern
+import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -44,23 +39,19 @@ data class ControllerTemplateName(
  */
 fun controllerTemplateNames(project: Project, settings: Settings, call: PsiElement): List<ControllerTemplateName> {
     val file = call.containingFile?.originalFile ?: return emptyList()
-    val virtualFile = file.virtualFile ?: return emptyList()
-    val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return emptyList()
-    val (expression, renderedNames) = templateExpressionOf(call, settings) ?: return emptyList()
-    val allTemplatePaths = allTemplatePathsOfSourceFile(project, settings, file) ?: return emptyList()
+    val lookup = ClassTemplateLookup.of(project, settings, file) ?: return emptyList()
+    val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
+    val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
-        if (settings.pluginPrefixOf(literal.name) != null) {
-            return@mapNotNull null
-        }
-        val actionNames = actionNamesFromTemplateNames(renderedNames(literal.name)) ?: return@mapNotNull null
-        val allViewPaths = allViewPathsFromController(
-            ownerPath, allTemplatePaths, settings, actionNames, convertDefaultCase = false
+        val keys = templateKeysOf(literal.name, context, settings) ?: return@mapNotNull null
+        val resolutions = keys.mapNotNull { lookup.resolution(it) }.ifEmpty { null } ?: return@mapNotNull null
+        // A data view of the name renders in its place:
+        val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
+        ControllerTemplateName(
+            literal,
+            (resolutions + dataViews).flatMap { it.files(project) }.distinct(),
+            resolutions.flatMap { it.createPaths }.distinctBy { it.fullPath },
         )
-        val files = viewFilesFromAllViewPaths(project, allTemplatePaths, allViewPaths)
-        // An absolute name keeps its slash in the path under the templates directory:
-        val createPaths = (listOf(allViewPaths.defaultViewPath) + allViewPaths.otherViewPaths.distinctBy { it.label })
-            .map { it.copy(relativePath = it.relativePath.removePrefix("/")) }
-        ControllerTemplateName(literal, files.toList(), createPaths.distinctBy { it.fullPath })
     }
 }
 
@@ -72,19 +63,15 @@ fun allTemplatePathsOfSourceFile(project: Project, settings: Settings, file: Psi
     return allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
 }
 
-// The expression giving the names, and the template names CakePHP looks up for each:
-private fun templateExpressionOf(call: PsiElement, settings: Settings): Pair<PsiElement?, (String) -> List<String>>? =
+// The expression giving the names, and the template paths that can be set when it renders:
+private fun templateExpressionOf(call: PsiElement): Pair<PsiElement?, List<String>>? =
     when {
-        call is MethodReference && RenderMethodPattern.accepts(call, ProcessingContext()) -> {
-            val paths = templatePathsBefore(call)
-            call.parameters.firstOrNull() to { name -> renderedTemplateNamesUnderPaths(name, paths, settings) }
-        }
-        call is MethodReference && call.name == "setTemplate" && isCalledOnViewBuilder(call) -> {
-            val paths = templatePathsOfContainingMethod(call)
-            call.parameters.firstOrNull() to { name -> renderedTemplateNamesUnderPaths(name, paths, settings) }
-        }
+        call is MethodReference && RenderMethodPattern.accepts(call, ProcessingContext()) ->
+            call.parameters.firstOrNull() to templatePathsBefore(call)
+        call is MethodReference && call.name == "setTemplate" && isCalledOnViewBuilder(call) ->
+            call.parameters.firstOrNull() to templatePathsOfContainingMethod(call)
         call is AssignmentExpression && isViewFieldOfThis(call.variable) ->
-            call.value to { name -> listOf(renderedTemplateName(name, settings)) }
+            call.value to emptyList()
         else -> null
     }
 

@@ -55,10 +55,18 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
-    fun `test unprefixed element in an app template does not reach an unrelated plugin's element`() {
+    // One of the other plugins may be the theme:
+    fun `test unprefixed element in an app template reaches an unrelated plugin's element when nothing else has it`() {
         writeFile("cake5/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
-        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+        assertEquals(listOf("vendor/test/test_plugin/templates/element/sidebar.php"), targetPaths())
+    }
+
+    fun `test unprefixed element in an app template does not reach an unrelated plugin's element beside the app's`() {
+        writeFile("cake5/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
+        template("element/sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
+        assertEquals(listOf("templates/element/sidebar.php"), targetPaths())
     }
 
     // A plugin has its own source directory, named like the app's, so the app's

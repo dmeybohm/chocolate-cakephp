@@ -142,11 +142,22 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
         )
     }
 
-    fun `test an app cell does not target a plugin's template at its path`() {
+    // One of the other plugins may be the theme:
+    fun `test an app cell targets a plugin's template at its path when nothing else has it`() {
         template("cell/Inventory/display", directory = pluginTemplates)
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
-        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
-        assertEmpty(targets(marker))
+        assertEquals(1, targets(marker).size)
+        assertEquals(
+            listOf("cell/Inventory/display.php" to "templates/cell/Inventory/display.php"),
+            creates(marker)
+        )
+    }
+
+    fun `test an app cell does not target a plugin's template beside the app's`() {
+        template("cell/Inventory/display", directory = pluginTemplates)
+        template("cell/Inventory/display")
+        val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
+        assertEquals(1, targets(marker).size)
     }
 
     fun `test a missing app cell template offers the app's path`() {
