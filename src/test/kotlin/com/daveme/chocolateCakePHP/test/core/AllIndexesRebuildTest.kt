@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.ENABLED_WHEN_INDEXED_KEY
+import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.rebuildIndexesIfNewlyEnabled
-import com.daveme.chocolateCakePHP.rememberEnabledWhenIndexed
+import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
+import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -14,13 +14,13 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
 
     override fun setUp() {
         super.setUp()
-        PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
+        PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
         setEnabled(false)
     }
 
     override fun tearDown() {
         try {
-            PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
+            PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
             loadSettings {}
         } finally {
             super.tearDown()
@@ -33,14 +33,15 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
         Settings.getInstance(project).loadState(state)
     }
 
-    private fun setEnabled(enabled: Boolean) {
+    private fun setEnabled(enabled: Boolean, block: SettingsState.() -> Unit = {}) {
         loadSettings {
             autoDetect = false
             cake3ForceEnabled = enabled
+            block()
         }
     }
 
-    private fun sync() = rebuildIndexesIfNewlyEnabled(project) { rebuilds++ }
+    private fun sync() = rebuildIndexesIfStateChanged(project) { rebuilds++ }
 
     fun `test a project with no recorded state is not rebuilt`() {
         setEnabled(true)
@@ -83,7 +84,55 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
     fun `test a remembered enabled state is not rebuilt`() {
         sync()
         setEnabled(true)
-        rememberEnabledWhenIndexed(project)
+        rememberIndexedState(project)
+        sync()
+
+        assertEquals(0, rebuilds)
+    }
+
+    fun `test a changed namespace rebuilds once while enabled`() {
+        setEnabled(true)
+        sync()
+        setEnabled(true) { appNamespace = "\\Other" }
+        sync()
+        sync()
+
+        assertEquals(1, rebuilds)
+    }
+
+    fun `test a changed app directory rebuilds once while enabled`() {
+        setEnabled(true)
+        sync()
+        setEnabled(true) { appDirectory = "lib" }
+        sync()
+        sync()
+
+        assertEquals(1, rebuilds)
+    }
+
+    fun `test a changed version rebuilds once while enabled`() {
+        setEnabled(true) { cakeMajorVersion = 4 }
+        sync()
+        setEnabled(true) { cakeMajorVersion = 5 }
+        sync()
+        sync()
+
+        assertEquals(1, rebuilds)
+    }
+
+    fun `test a changed namespace does not rebuild while disabled`() {
+        sync()
+        setEnabled(false) { appNamespace = "\\Other" }
+        sync()
+
+        assertEquals(0, rebuilds)
+    }
+
+    fun `test a project opened with saved settings that are not the defaults is not rebuilt`() {
+        setEnabled(true) { appNamespace = "\\Other"; cakeMajorVersion = 4 }
+        rememberIndexedState(project)
+        // Opening the project loads its saved settings again:
+        setEnabled(true) { appNamespace = "\\Other"; cakeMajorVersion = 4 }
         sync()
 
         assertEquals(0, rebuilds)
