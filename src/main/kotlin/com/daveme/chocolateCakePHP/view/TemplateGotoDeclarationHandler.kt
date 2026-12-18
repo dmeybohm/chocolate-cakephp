@@ -39,10 +39,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         lookup: PluginLookupResult,
         settings: Settings,
         templateLookup: ClassTemplateLookup,
-        allTemplatesPaths: AllTemplatePaths,
+        allTemplatesPaths: () -> AllTemplatePaths?,
     ): Collection<PsiFile> {
         return when (lookup) {
             is PluginLookupResult.PluginFound -> {
+                val allTemplatesPaths = allTemplatesPaths() ?: return emptyList()
                 val pluginActionNames = ActionNames(defaultActionName = actionNameFromPath(lookup.resourcePath))
                 val allViewPaths = allViewPathsFromPluginTemplate(
                     allTemplatesPaths, settings, pluginActionNames, lookup.pluginConfig, convertDefaultCase = false
@@ -241,12 +242,14 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         controllerPathFromControllerFile(containingFile.virtualFile ?: return null) ?: return null
         val project = psiElement.project
         val templateLookup = ClassTemplateLookup.of(project, settings, containingFile) ?: return null
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, containingFile) ?: return null
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
-            ?: return null
+        // Only a prefixed name is looked up in the template paths beside the class:
+        val allTemplatesPaths by lazy {
+            topSourceDirectoryFromSourceFile(settings, containingFile)
+                ?.let { allTemplatePathsFromTopSourceDirectory(project, settings, it) }
+        }
 
         return lookups.flatMap { lookup ->
-            filesOf(project, lookup, settings, templateLookup, allTemplatesPaths)
+            filesOf(project, lookup, settings, templateLookup) { allTemplatesPaths }
         }.distinct().toTypedArray()
     }
 

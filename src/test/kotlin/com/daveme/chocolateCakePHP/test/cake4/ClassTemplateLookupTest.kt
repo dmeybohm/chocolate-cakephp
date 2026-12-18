@@ -4,6 +4,8 @@ import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
+import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
+import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.Settings
@@ -125,6 +127,15 @@ class ClassTemplateLookupTest : Cake4BaseTestCase() {
         assertEquals(listOf("templates/Articles/other.php"), gotoTargetPaths())
     }
 
+    fun `test goto declaration in a plugin controller with no templates directory goes to the app's template`() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Shop", namespace = "\\Shop", pluginPath = "plugins/Shop"))
+        template("Orders/other")
+        val file = controller("Orders", body = "\$this->render('<caret>other');", namespace = "Shop\\Controller",
+            directory = "cake4/plugins/Shop/src4/Controller")
+        configure(file)
+        assertEquals(listOf("templates/Orders/other.php"), gotoTargetPaths())
+    }
+
     fun `test goto declaration in an app controller goes to a template only a plugin has`() {
         template("Movie/other", directory = unrelatedTemplates)
         configure(controller("Movie", body = "\$this->render('<caret>other');"))
@@ -237,6 +248,40 @@ class ClassTemplateLookupTest : Cake4BaseTestCase() {
             ),
             dataViews(marker)
         )
+    }
+
+    // The title and path of each data view the popup offers to create:
+    private fun dataViewActions(marker: LineMarkerInfo<*>): List<Pair<String, String>> =
+        createViewActionPopupFromAllViewPaths(popup(marker)).childActionsOrStubs
+            .filterIsInstance<CreateViewFileAction>()
+            .filter { it.templatePresentation.text.contains(" View File") && !it.templatePresentation.text.contains("Custom") }
+            .map { it.templatePresentation.text.substringBefore(" cake4/") to it.destinationPath.substringAfter("cake4/") }
+
+    fun `test the popup of an action offers to create each data view`() {
+        val marker = actionMarker(controller("Widgets", body = "echo 1;"))
+        assertEquals(
+            listOf(
+                "Create JSON View File" to "templates/Widgets/json/index.php",
+                "Create XML View File" to "templates/Widgets/xml/index.php",
+            ),
+            dataViewActions(marker)
+        )
+    }
+
+    fun `test the popup of a plugin action offers to create each data view in the plugin and the app`() {
+        val marker = actionMarker(blogController("echo 1;"))
+        assertEquals(
+            listOf(
+                "Create JSON View File" to "plugins/Blog/templates/Articles/json/index.php",
+                "Create JSON View File" to "templates/Articles/json/index.php",
+                "Create XML View File" to "plugins/Blog/templates/Articles/xml/index.php",
+                "Create XML View File" to "templates/Articles/xml/index.php",
+            ),
+            dataViewActions(marker)
+        )
+        val titles = createViewActionPopupFromAllViewPaths(popup(marker)).childActionsOrStubs
+            .filterIsInstance<CreateViewFileAction>().map { it.templatePresentation.text }
+        assertEquals(titles.size, titles.toSet().size)
     }
 
     fun `test the popup follows the data view extensions in the settings`() {

@@ -336,8 +336,8 @@ cases. Step 2 now does, and step 7 tests `isModified()`, `apply()` and a project
 The plugin code, on cake5 first.
 
 - **Step 2, the rebuild.** `AllIndexes.kt` records the enabled versions, the major version, the
-  namespace and the app directories as the indexed state, under a new key. A project that had only
-  the old key records the state without a rebuild. `allIndexesRebuildRequester` lets
+  namespace and the app directories as the indexed state, under a new key. The old key is read once and dropped: a project it
+  recorded as disabled is rebuilt if the plugin is now enabled, as the old code would have done. `allIndexesRebuildRequester` lets
   `SettingsFormsRebuildTest` count the requests the forms make.
 - **Step 2, the names.** `templateKeysOf` in `view/TemplateLookup.kt` takes a name and a
   `TemplateContext`. The context has no `TemplateDirStructure` or controller name: the names of an
@@ -368,4 +368,16 @@ The same four tests in cake3, cake4 and cake6 changed the same way. `ClassTempla
 copies in cake4 and cake6. The cake3 and cake2 copies are still to write, as their templates
 directories are laid out differently. On cake2 there is no fallback to test. The toggle action has
 no test of its own here: it builds its popup with the same `actionViewFiles` as the marker.
+
+### Session #6
+
+Three points from a review of the PR:
+
+- Replacing the key skipped the rebuild the old code requested on startup for a project recorded as
+  disabled. The old key is now migrated (`AllIndexesRebuildTest`).
+- Goto declaration still needed the template paths beside the class, so a plugin with no templates
+  directory could not go to the app's template. They are now read only for a prefixed name.
+- The popup kept one data view action per label, which hid the app's path for a plugin controller.
+  It now has an action for each path, with the path in the title when a label repeats. The tests
+  check the popup's actions, not only the paths it is given.
 

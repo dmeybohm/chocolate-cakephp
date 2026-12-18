@@ -13,6 +13,9 @@ import org.jetbrains.annotations.VisibleForTesting
 
 internal const val INDEXED_STATE_KEY = "com.daveme.chocolateCakePHP.indexedState"
 
+// Where earlier versions recorded only whether the plugin was enabled:
+internal const val ENABLED_WHEN_INDEXED_KEY = "com.daveme.chocolateCakePHP.enabledWhenIndexed"
+
 /**
  * The way a rebuild of all the plugin's indexes is requested.
  */
@@ -57,18 +60,23 @@ fun rememberIndexedState(project: Project) {
 
 /**
  * Rebuilds all the indexes when the plugin is enabled and the settings they are built from differ
- * from the state last recorded. A project with no state recorded only has it recorded.
+ * from the state last recorded. A project with no state recorded only has it recorded, unless an
+ * earlier version recorded the plugin as disabled.
  */
 @JvmOverloads
 fun rebuildIndexesIfStateChanged(project: Project, rebuild: () -> Unit = ::requestAllIndexesRebuild) {
     if (project.isDisposed) {
         return
     }
-    val recorded = PropertiesComponent.getInstance(project).getValue(INDEXED_STATE_KEY)
+    val properties = PropertiesComponent.getInstance(project)
+    val recorded = properties.getValue(INDEXED_STATE_KEY)
+    val wasEnabled = properties.getValue(ENABLED_WHEN_INDEXED_KEY)
+    properties.unsetValue(ENABLED_WHEN_INDEXED_KEY)
     val settings = Settings.getInstance(project)
     val current = indexedStateOf(settings)
-    PropertiesComponent.getInstance(project).setValue(INDEXED_STATE_KEY, current)
-    if (recorded != null && recorded != current && settings.enabled) {
+    properties.setValue(INDEXED_STATE_KEY, current)
+    val changed = if (recorded != null) recorded != current else wasEnabled == false.toString()
+    if (changed && settings.enabled) {
         rebuild()
     }
 }

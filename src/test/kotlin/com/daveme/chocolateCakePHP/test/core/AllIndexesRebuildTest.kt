@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
+import com.daveme.chocolateCakePHP.ENABLED_WHEN_INDEXED_KEY
 import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
@@ -15,12 +16,14 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
     override fun setUp() {
         super.setUp()
         PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
+        PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
         setEnabled(false)
     }
 
     override fun tearDown() {
         try {
             PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
+        PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
             loadSettings {}
         } finally {
             super.tearDown()
@@ -133,6 +136,23 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
         rememberIndexedState(project)
         // Opening the project loads its saved settings again:
         setEnabled(true) { appNamespace = "\\Other"; cakeMajorVersion = 4 }
+        sync()
+
+        assertEquals(0, rebuilds)
+    }
+
+    fun `test a project an earlier version recorded as disabled is rebuilt once when enabled`() {
+        PropertiesComponent.getInstance(project).setValue(ENABLED_WHEN_INDEXED_KEY, "false")
+        setEnabled(true)
+        sync()
+        sync()
+
+        assertEquals(1, rebuilds)
+    }
+
+    fun `test a project an earlier version recorded as enabled is not rebuilt`() {
+        PropertiesComponent.getInstance(project).setValue(ENABLED_WHEN_INDEXED_KEY, "true")
+        setEnabled(true)
         sync()
 
         assertEquals(0, rebuilds)
