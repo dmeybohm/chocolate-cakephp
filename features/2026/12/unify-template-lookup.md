@@ -29,7 +29,10 @@ and applies the template paths itself.
 
 - **Calls in a view file** use `TemplateRoots` (`view/ViewCallResolution.kt`): the app's override
   directory for the plugin, the plugin, the app, the themes and the framework. That is CakePHP's list,
-  though not its order, which has the themes first.
+  though not its order, which has the themes first (`testThemeTemplateWinsOverAppTemplate`,
+  `testThemeTemplateWinsOverPluginControllerTemplate`). CakePHP also looks in the theme's own override
+  directory for the plugin, ahead of the theme (`testThemeOverrideOfPluginWinsOverThemeTemplate`). The
+  plugin does not, and `plugin-prefixed-controller-templates` adds it.
 - **Controllers and cells** use `AllTemplatePaths` (`cake/CakePaths.kt`): the templates beside the
   class's source directory, then those of every configured plugin and theme.
 
@@ -53,12 +56,30 @@ theme only when it is in the theme settings. Nothing reads the name given to `se
 is only in the plugin settings is found from a controller because every plugin is searched. From a view
 file it is not found, so an element only such a theme has is reported as missing.
 
+What a theme can name differs by version:
+
+| Version | A theme can be |
+|---|---|
+| 3, 6 | A loaded plugin only (`testThemeThatIsNotALoadedPluginFails`) |
+| 4, 5 | A loaded plugin, or any directory of `plugins/`, which is loaded when the theme is looked up (`testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory`) |
+| 2 | A directory of `View/Themed`. One that is not there is ignored (`testThemeWithoutADirectoryFallsBackToAppTemplate`) |
+
+On 3 to 6 a name that is no plugin at all fails (`testThemeWithNoPluginDirectoryFails`).
+
 ## Plan
 
 ### 1. Assumption tests
 
-None are needed. The rows above name the tests that pin each behaviour, and the names of step 2 keep
-the rules they have.
+Done, see "Session #3". The tables above name the tests that pin each behaviour, and the names of step 2
+keep the rules they have. The tests added for this branch, all in `TemplateResolutionTest`:
+
+- The themes come first, for an app's controller and a plugin's:
+  `testThemeTemplateWinsOverAppTemplate`, `testThemeFallsBackToAppTemplate`,
+  `testThemeTemplateWinsOverPluginControllerTemplate` and
+  `testThemeOverrideOfPluginWinsOverThemeTemplate`.
+- What a theme can name, for the fallback of step 3: the four tests of the table above.
+- More than one templates directory, for step 4: `testSecondAppTemplatesPathIsLookedIn` and
+  `testFirstAppTemplatesPathWinsOverTheSecond`.
 
 ### 2. The context and the names
 
@@ -93,7 +114,9 @@ The themes stay last, although CakePHP looks there first. The lookup does not kn
 set, and `MissingCell` takes the first file that exists.
 
 **The other plugins are a fallback.** When a name has no file in any of these directories, the other
-configured plugins are looked in, since one of them may be the theme. They are kept apart from the
+configured plugins are looked in, since one of them may be the theme. A theme is always a plugin on 3 to
+6, so nothing else needs looking in. On 4 and 5 it can also be a directory of `plugins/` that is not
+configured. The fallback leaves those out, and `detect-themes` finds them by name. They are kept apart from the
 other candidates in `ViewCallResolution`, so that:
 
 - A file in an unrelated plugin is not a target beside the one CakePHP renders.
@@ -116,7 +139,9 @@ step 2 in the directories of step 3, and get a `ViewCallResolution`. This is the
 
 `TemplateRoots` takes one kind of templates directory, and an app can have more than one, such as
 `templates` beside `src/Template` during an upgrade. `AllTemplatePaths` handles that, so the lookup
-runs for each kind the class can render from.
+runs for each kind the class can render from. CakePHP looks in each directory of `App.paths.templates`,
+in order (`testSecondAppTemplatesPathIsLookedIn`, `testFirstAppTemplatesPathWinsOverTheSecond`). The
+plugin does not read that setting, so it takes the kinds that exist.
 
 A controller gets no marker now when the app has no templates directory. Keep that.
 
@@ -213,3 +238,12 @@ directories showed that they give different results, so step 4 says what changes
 Still the plan only. Step 4 would have lost the templates of a theme that is only in the plugin
 settings, since an app controller was to stop looking in the plugins. Step 3 now has the other plugins
 as a fallback, and reading the themes from the code has a branch of its own.
+
+### Session #3
+
+No plugin code yet. The plan said that no assumption tests were needed, but what it says about themes
+and about several templates directories was pinned only for elements, cells and prefixed names. The
+tests of step 1 were written, on all five versions.
+
+One of them failed as first written. A theme naming a plugin that is not loaded was expected to fail
+everywhere. On 4 and 5 it is found by its directory in `plugins/`, so the test is split by version.
