@@ -5,8 +5,10 @@
 Find the data view templates, such as `json/`, of a template name with a slash, and link them back
 to the code that renders them.
 
-It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
-this directory, and is to merge after them. The second places the subdirectory for a prefixed name.
+It builds on [`unify-template-lookup`](unify-template-lookup.md) and
+[`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md), and is to merge
+after them.
+The second places the subdirectory for a prefixed name.
 
 ## What CakePHP does
 
@@ -59,3 +61,16 @@ template, for a name with a slash with and without a template path.
 ### 5. Changelog
 
 A "Fixed" entry under 1.2.0: data view templates are found for a name with a slash.
+
+## Related plans
+
+The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
+order.
+
+1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
+2. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md): plugin-prefixed names in controllers, and themes for them.
+3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
+4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
+5. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
+6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+7. `data-view-slash-names` (this plan): data views of names with a slash.
