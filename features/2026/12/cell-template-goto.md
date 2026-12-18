@@ -5,8 +5,9 @@
 Go from a template name in a cell class, as in `$this->viewBuilder()->setTemplate('compact')`, to its
 template. The gutter marker already does.
 
-It builds on `unify-template-lookup` and `plugin-prefixed-controller-templates`, whose plans are in
-this directory, and is to merge after them.
+It builds on [`unify-template-lookup`](unify-template-lookup.md) and
+[`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md), and is to merge
+after them.
 
 ## What CakePHP does
 
@@ -43,3 +44,16 @@ plugin's cell, a nested cell and a prefixed name.
 ### 4. Changelog
 
 An "Added" entry under 1.2.0: go to the template from its name in a cell class.
+
+## Related plans
+
+The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
+order.
+
+1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
+2. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md): plugin-prefixed names in controllers, and themes for them.
+3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
+4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
+5. `cell-template-goto` (this plan): goto declaration for template names in a cell class.
+6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+7. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
