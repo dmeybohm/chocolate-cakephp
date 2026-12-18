@@ -97,13 +97,26 @@ prefix, underscores a name, and applies template paths and leading slashes. It r
 PSI, so the index can use it. It does read the settings, for the configured plugins and the data view
 extensions, as the indexer does already.
 
-**The indexes are rebuilt when the settings change.** The indexer splits a plugin prefix by the
-configured plugins, so a key it wrote goes stale when they change. Today the indexes are rebuilt only
-when the plugin becomes enabled (`rebuildIndexesIfNewlyEnabled`). `Settings.loadState` is the one place
-a saved setting changes, so it requests the rebuild when the new state differs from the old. Any
-difference counts, rather than a list of the settings the indexer reads, which would have to be kept up
-to date. With that, the names of the index and of the PSI side are the same after a settings change
-too, and neither side needs to match names to plugins again when it looks them up.
+**The indexes are rebuilt when the detected values change.** The indexer reads the settings: it splits a
+plugin prefix by the configured plugins, and takes the version, the namespace and the app directory. A
+key it wrote goes stale when one of them changes.
+
+- A change on a settings page is covered already. `ConfigForm`, `PluginForm` and `DataViewsForm` each
+  request a rebuild in `apply()` when a setting the indexer reads has changed. They stay as they are.
+  `Settings.loadState` is no place for it, since `isModified()` calls it on a copy.
+- A change of the detected values is not. `CakePhpFilesModificationTracker` sees `composer.json` and
+  `config/app.php` change, and `AllIndexesStartupActivity` runs when the project opens, but both
+  rebuild only when the plugin has become enabled (`rebuildIndexesIfNewlyEnabled`).
+
+So what is recorded as the state the indexes were built in becomes more than whether the plugin is
+enabled: also the versions enabled, the major version, the namespace and the app directory, as the
+settings give them once detection is applied. The same two places compare it, and rebuild when the
+plugin is enabled and any of them differs. A project with nothing recorded only has it recorded, and
+becoming disabled does not rebuild, both as now. `ConfigForm` records the new state after its own
+rebuild, as it does now.
+
+With that, the names of the index and of the PSI side are the same after any of these changes, and
+neither side needs to match names to plugins again when it looks them up.
 
 It is written for unprefixed names first, with the results they have now. Prefixed names keep their
 present code until `plugin-prefixed-controller-templates` moves them, since each caller treats them
@@ -218,7 +231,9 @@ Cake5 first, then the other versions:
 - The popup of a controller action offers a data view file for each extension in the settings, at the
   path it has now, in the app and in a plugin. Also with an extension added to the settings and with one
   removed. This test is written against the code as it is, before step 5.
-- A change to the settings requests a rebuild of the indexes, and saving them unchanged does not.
+- In `AllIndexesRebuildTest`: a change of the detected namespace, app directory or version rebuilds
+  the indexes once while the plugin is enabled, and not while it is disabled. The tests there now still
+  pass.
 
 An existing test may expect a plugin's template beside the app's, or a view file's call not to find one
 in another plugin. Change such a test only for the fallback of step 3, or where an assumption test pins
@@ -291,4 +306,6 @@ Still no plugin code. Two points from a review of the plan:
   pins that a directory which only exists is not looked in, and step 4 says that looking in it is an
   approximation.
 
-Step 2 now has the indexes rebuilt when the settings change.
+Step 2 now has the indexes rebuilt when the detected values change. It first said that no settings
+change rebuilds them, which was wrong: the settings pages do. Only a change of `composer.json` or
+`config/app.php` was missing.
