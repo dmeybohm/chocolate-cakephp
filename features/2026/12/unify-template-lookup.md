@@ -184,11 +184,16 @@ directory, and those of an unrelated plugin are no longer offered beside the app
 
 Each has a branch and a plan of its own, in the order they should merge:
 
-1. `plugin-prefixed-controller-templates` adds prefixed names to step 2.
-2. `plugin-controller-slash-names` applies the same rule to a plugin's own names.
-3. `detect-themes` reads the themes the code sets, so that a theme is known without being in the theme
-   settings. It comes after the first, which completes the themes in the list of directories.
-4. `cell-template-goto`, `normalize-view-index-keys` and `data-view-slash-names`, in any order.
+1. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md) adds prefixed
+   names to step 2.
+2. [`plugin-controller-slash-names`](plugin-controller-slash-names.md) applies the same rule to a
+   plugin's own names.
+3. [`detect-themes`](detect-themes.md) reads the themes the code sets, so that a theme is known
+   without being in the theme settings. It comes after the first, which completes the themes in the
+   list of directories.
+4. [`cell-template-goto`](cell-template-goto.md),
+   [`normalize-view-index-keys`](normalize-view-index-keys.md) and
+   [`data-view-slash-names`](data-view-slash-names.md), in any order.
 
 All of these are for 1.2.0, and the release waits for them. This branch and the first two come first,
 since the inspection can report an existing template until all three are in.
