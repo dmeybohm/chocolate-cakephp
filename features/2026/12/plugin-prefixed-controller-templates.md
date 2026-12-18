@@ -11,7 +11,7 @@ reason. This branch adds them to the one lookup that all of these share.
 
 It also makes a prefixed name in a view file look in the themes, which the lookup there leaves out.
 
-It builds on `unify-template-lookup` (`features/2026/12/unify-template-lookup.md`), which gives the
+It builds on [`unify-template-lookup`](unify-template-lookup.md), which gives the
 plugin one function for the names and one for the directories, and is to merge first. The other
 changes it builds on are merged to `main`:
 
@@ -249,17 +249,33 @@ themes on the entry for the gutter icons of view files, as both are new in 1.2.0
 
 Each of these has a branch of its own, with a plan in this directory:
 
-- **A plugin controller's unprefixed name with a slash** (`plugin-controller-slash-names`). CakePHP
-  gives the name the controller's plugin before the root rule, so `render('Sub/viewAll')` in a
-  plugin's `ThingsController` is the plugin's `Sub/viewAll` and not its `Things/Sub/viewAll`
+- **A plugin controller's unprefixed name with a slash**
+  ([`plugin-controller-slash-names`](plugin-controller-slash-names.md)). CakePHP gives the name the
+  controller's plugin before the root rule, so `render('Sub/viewAll')` in a plugin's
+  `ThingsController` is the plugin's `Sub/viewAll` and not its `Things/Sub/viewAll`
   (`testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot`). The inspection can
   report a template that exists. It changes unprefixed names, so it is a change of its own.
-- **Data views of a name with a slash** (`data-view-slash-names`). The subdirectory is put in the
-  wrong place for an unprefixed name, and a template in one is not linked back.
-- **`..` and double slashes in the index** (`normalize-view-index-keys`). A name with either is
-  keyed as written, so its template is not linked back.
-- **Goto declaration in a cell class** (`cell-template-goto`). It gives nothing for any template
-  name there, prefixed or not.
+- **Data views of a name with a slash** ([`data-view-slash-names`](data-view-slash-names.md)). The
+  subdirectory is put in the wrong place for an unprefixed name, and a template in one is not linked
+  back.
+- **`..` and double slashes in the index**
+  ([`normalize-view-index-keys`](normalize-view-index-keys.md)). A name with either is keyed as
+  written, so its template is not linked back.
+- **Goto declaration in a cell class** ([`cell-template-goto`](cell-template-goto.md)). It gives
+  nothing for any template name there, prefixed or not.
+
+## Related plans
+
+The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
+order.
+
+1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
+2. `plugin-prefixed-controller-templates` (this plan): plugin-prefixed names in controllers, and themes for them.
+3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
+4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
+5. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
+6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+7. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
 
 ## Implementation Progress
 
