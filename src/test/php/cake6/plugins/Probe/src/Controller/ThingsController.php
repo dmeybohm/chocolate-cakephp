@@ -35,6 +35,16 @@ class ThingsController extends AppController
     {
     }
 
+    public function themedtemplate(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedoverride(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
     public function showcell(): void
     {
         $this->set('name', $this->getRequest()->getQuery('name'));
