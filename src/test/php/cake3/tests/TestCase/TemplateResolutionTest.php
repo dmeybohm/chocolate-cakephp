@@ -57,6 +57,72 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/unprefixed');
     }
 
+    public function testThemeTemplateWinsOverAppTemplate()
+    {
+        $this->get('/widgets/themedtemplate');
+        $this->assertResponseEquals('theme:Widgets/themedtemplate');
+    }
+
+    public function testThemeFallsBackToAppTemplate()
+    {
+        $this->get('/widgets/themedapptemplate');
+        $this->assertResponseEquals('app:Widgets/themedapptemplate');
+    }
+
+    public function testThemeTemplateWinsOverPluginControllerTemplate()
+    {
+        $this->get('/probe/things/themedtemplate');
+        $this->assertResponseEquals('theme:Things/themedtemplate');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplate()
+    {
+        $this->get('/probe/things/themedoverride');
+        $this->assertResponseEquals('themeoverride:Things/themedoverride');
+    }
+
+    public function testThemeThatIsNotALoadedPluginFails()
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/unloadedtheme');
+    }
+
+    public function testThemeWithNoPluginDirectoryFails()
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/nowheretheme');
+    }
+
+    public function testSecondAppTemplatesPathIsLookedIn()
+    {
+        $this->getWithSecondTemplatesPath('/widgets/secondpath');
+        $this->assertResponseEquals('second:Widgets/secondpath');
+    }
+
+    public function testFirstAppTemplatesPathWinsOverTheSecond()
+    {
+        $this->getWithSecondTemplatesPath('/widgets/bothpaths');
+        $this->assertResponseEquals('app:Widgets/bothpaths');
+    }
+
+    public function testTemplatesDirectoryOfTheOtherKindIsNotLookedIn()
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('otherkindonly');
+        $this->get('/widgets/otherkindonly');
+    }
+
+    private function getWithSecondTemplatesPath($url)
+    {
+        $paths = Configure::read('App.paths.templates');
+        Configure::write('App.paths.templates', array_merge($paths, [ROOT . '/alt_templates/']));
+        try {
+            $this->get($url);
+        } finally {
+            Configure::write('App.paths.templates', $paths);
+        }
+    }
+
     public function testAppControllerRendersPrefixedPluginTemplate()
     {
         $this->get('/widgets/prefixed');

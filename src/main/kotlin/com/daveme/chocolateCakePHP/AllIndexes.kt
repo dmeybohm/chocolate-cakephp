@@ -9,13 +9,18 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.util.indexing.FileBasedIndex
+import org.jetbrains.annotations.VisibleForTesting
 
+internal const val INDEXED_STATE_KEY = "com.daveme.chocolateCakePHP.indexedState"
+
+// Where earlier versions recorded only whether the plugin was enabled:
 internal const val ENABLED_WHEN_INDEXED_KEY = "com.daveme.chocolateCakePHP.enabledWhenIndexed"
 
 /**
- * Requests a rebuild of all the plugin's indexes, which record nothing while it is not enabled.
+ * The way a rebuild of all the plugin's indexes is requested.
  */
-fun requestAllIndexesRebuild() {
+@VisibleForTesting
+internal var allIndexesRebuildRequester: () -> Unit = {
     val fileBasedIndex = FileBasedIndex.getInstance()
     fileBasedIndex.requestRebuild(VIEW_FILE_INDEX_KEY)
     fileBasedIndex.requestRebuild(VIEW_VARIABLE_INDEX_KEY)
@@ -24,47 +29,78 @@ fun requestAllIndexesRebuild() {
 }
 
 /**
- * Records whether the plugin is enabled as the state the project's indexes were built in.
+ * Requests a rebuild of all the plugin's indexes, which record nothing while it is not enabled.
  */
-fun rememberEnabledWhenIndexed(project: Project) {
-    val enabled = Settings.getInstance(project).enabled
-    PropertiesComponent.getInstance(project).setValue(ENABLED_WHEN_INDEXED_KEY, enabled.toString())
+fun requestAllIndexesRebuild() {
+    allIndexesRebuildRequester()
 }
 
 /**
- * Rebuilds all the indexes when the plugin has become enabled since the state last recorded.
- * A project with no state recorded only has it recorded.
+ * The settings the indexes are built from, once detection is applied: whether the plugin is
+ * enabled, the versions enabled, the major version, the namespace and the app directories.
  */
-fun rebuildIndexesIfNewlyEnabled(project: Project, rebuild: () -> Unit = ::requestAllIndexesRebuild) {
+fun indexedStateOf(settings: Settings): String =
+    listOf(
+        settings.enabled,
+        settings.cake2Enabled,
+        settings.cake3Enabled,
+        settings.cakeMajorVersion,
+        settings.appNamespace,
+        settings.appDirectory,
+        settings.cake2AppDirectory,
+    ).joinToString("|")
+
+/**
+ * Records the settings of the project as the state its indexes were built in.
+ */
+fun rememberIndexedState(project: Project) {
+    val state = indexedStateOf(Settings.getInstance(project))
+    PropertiesComponent.getInstance(project).setValue(INDEXED_STATE_KEY, state)
+}
+
+/**
+ * Rebuilds all the indexes when the plugin is enabled and the settings they are built from differ
+ * from the state last recorded. A project with no state recorded only has it recorded, unless an
+ * earlier version recorded the plugin as disabled.
+ */
+@JvmOverloads
+fun rebuildIndexesIfStateChanged(project: Project, rebuild: () -> Unit = ::requestAllIndexesRebuild) {
     if (project.isDisposed) {
         return
     }
-    val wasEnabled = PropertiesComponent.getInstance(project).getValue(ENABLED_WHEN_INDEXED_KEY)
-    rememberEnabledWhenIndexed(project)
-    if (wasEnabled == false.toString() && Settings.getInstance(project).enabled) {
+    val properties = PropertiesComponent.getInstance(project)
+    val recorded = properties.getValue(INDEXED_STATE_KEY)
+    val wasEnabled = properties.getValue(ENABLED_WHEN_INDEXED_KEY)
+    properties.unsetValue(ENABLED_WHEN_INDEXED_KEY)
+    val settings = Settings.getInstance(project)
+    val current = indexedStateOf(settings)
+    properties.setValue(INDEXED_STATE_KEY, current)
+    val changed = if (recorded != null) recorded != current else wasEnabled == false.toString()
+    if (changed && settings.enabled) {
         rebuild()
     }
 }
 
 /**
- * Runs [rebuildIndexesIfNewlyEnabled] in the background.
+ * Runs [rebuildIndexesIfStateChanged] in the background.
  */
-fun scheduleRebuildIfNewlyEnabled(project: Project) {
+fun scheduleRebuildIfStateChanged(project: Project) {
     val application = ApplicationManager.getApplication()
     // A rebuild in the middle of a test reindexes the fixture project under it:
     if (application.isUnitTestMode) {
         return
     }
     application.executeOnPooledThread {
-        application.runReadAction(Runnable { rebuildIndexesIfNewlyEnabled(project) })
+        application.runReadAction(Runnable { rebuildIndexesIfStateChanged(project) })
     }
 }
 
 /**
- * Checks on project open whether the plugin became enabled while the project was closed.
+ * Checks on project open whether the settings the indexes are built from changed while the
+ * project was closed.
  */
 class AllIndexesStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
-        scheduleRebuildIfNewlyEnabled(project)
+        scheduleRebuildIfStateChanged(project)
     }
 }

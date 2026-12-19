@@ -141,11 +141,22 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
         )
     }
 
-    fun `test an unrelated plugin's element is not a target`() {
+    // One of the other plugins may be the theme:
+    fun `test an unrelated plugin's element is a target when nothing else has it`() {
         template("Element/sidebar", directory = "cake3/vendor/test/test_plugin/src/Template")
         val file = template("Movie/index", "echo \$this->element('sidebar');")
-        val marker = marker(file, "element")
-        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        val targets = targets(marker(file, "element"))
+        assertEquals(1, targets.size)
+        assertTrue(targets.single().endsWith("test_plugin/src/Template/Element/sidebar.ctp"))
+    }
+
+    fun `test an unrelated plugin's element is not a target beside the app's`() {
+        template("Element/sidebar", directory = "cake3/vendor/test/test_plugin/src/Template")
+        template("Element/sidebar")
+        val file = template("Movie/index", "echo \$this->element('sidebar');")
+        val targets = targets(marker(file, "element"))
+        assertEquals(1, targets.size)
+        assertFalse(targets.single().contains("test_plugin"))
     }
 
     fun `test a missing element in a plugin template its controller renders offers the plugin and the app`() {

@@ -6,7 +6,6 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -52,41 +51,13 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
             }.distinct().toTypedArray()
         }
 
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, containingFile)
-            ?: return PsiElement.EMPTY_ARRAY
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
-            ?: return PsiElement.EMPTY_ARRAY
-
-        return names.flatMap { name -> elementFiles(name, settings, allTemplatesPaths, project) }
-            .distinct().toTypedArray()
-    }
-
-    private fun elementFiles(
-        name: String,
-        settings: Settings,
-        allTemplatesPaths: AllTemplatePaths,
-        project: Project,
-    ): List<PsiElement> {
-        // Parse plugin prefix from element path
-        val result = parseAndLookupPlugin(name, settings)
-        val allViewPaths = when (result) {
-            is PluginLookupResult.PluginFound -> {
-                // Plugin-prefixed element: look only in the plugin's template directory
-                allViewPathsFromPluginElementPath(
-                    allTemplatesPaths,
-                    settings,
-                    result.resourcePath,
-                    result.pluginConfig
-                ) ?: return emptyList()
-            }
-            is PluginLookupResult.NoPlugin -> {
-                // No plugin prefix or unrecognized: search all template paths
-                allViewPathsFromElementPath(allTemplatesPaths, settings, result.originalPath)
-            }
-        }
-
-        val resolution = TemplatePathResolution(allViewPaths, result)
-        return resolution.toFiles(project, allTemplatesPaths).toList()
+        // Outside a view file, such as in a helper:
+        return names.flatMap { name ->
+            val prefix = settings.pluginPrefixOf(name)
+            val elementName = prefix?.rest ?: name
+            outsideViewResolution(project, settings, containingFile, prefix?.pluginName) { "${it.elementDirName}/$elementName" }
+                ?.files(project).orEmpty()
+        }.distinct().toTypedArray()
     }
 
     override fun getActionText(dataContext: DataContext): String? = null
