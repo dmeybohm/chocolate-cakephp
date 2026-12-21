@@ -147,4 +147,16 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/prefixedrendersub');
         $this->assertResponseEquals('plugin:Sub/viewAll');
     }
+
+    public function testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/joint/rendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory()
+    {
+        $this->get('/joint/rendersub');
+        $this->assertResponseEquals('app:Joint/Sub/viewAll');
+    }
 }

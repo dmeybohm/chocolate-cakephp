@@ -100,4 +100,8 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot() {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/nesting/prefixedrendersub'));
 	}
+
+	public function testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/joint/rendersub'));
+	}
 }
