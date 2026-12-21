@@ -131,6 +131,15 @@ Relied on by view navigation, the controller action line marker and view file cr
 | `$this->view = 'Probe.only_in_plugin'` renders the plugin's `Widgets/only_in_plugin` | `testViewPropertyWithPluginPrefixIsUnderTheControllerDirectoryInThePlugin` | 2 |
 | `$this->view = 'Probe.Sub/viewAll'` renders the plugin's `Sub/viewAll`, as for `render()` | `testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot` | 2 |
 | `$this->view` naming a template no file exists for fails with `MissingViewException` | `testViewPropertyOfMissingTemplateFails` | 2 |
+| `$this->viewPath = 'Gadgets'` alone in an action renders the underscored action name under it: `pathonly` renders `Gadgets/pathonly` | `testViewPathAloneRendersActionTemplateUnderIt` | 2 |
+| `$this->view = 'viewAll'` renders `Gadgets/view_all` with `$this->viewPath = 'Gadgets'` before it or after it | `testViewPropertyAfterViewPathIsUnderThatPath`, `testViewPathAfterViewPropertyStillApplies` | 2 |
+| `render('viewAll')` after `$this->viewPath = 'Gadgets'` renders `Gadgets/view_all`, and before it the controller's own `ViewPaths/view_all` | `testRenderNameAfterViewPathIsUnderThatPath`, `testViewPathAfterRenderDoesNotApplyToIt` | 2 |
+| A later `viewPath` replaces an earlier one, which is not looked in, and nor is the controller's directory | `testLaterViewPathReplacesAnEarlierOne`, `testReplacedViewPathIsNotLookedIn` | 2 |
+| `$this->view = 'Sub/viewAll'` after `$this->viewPath = 'Gadgets'` renders `Gadgets/Sub/viewAll` | `testViewPropertyWithSlashAfterViewPathIsUnderThatPath` | 2 |
+| The same in a plugin's controller renders the plugin's `Gadgets/Sub/viewAll`, not its `Sub/viewAll` | `testViewPropertyWithSlashInPluginControllerAfterViewPathIsUnderThatPathInThePlugin` | 2 |
+| A `viewPath` set in `beforeFilter()`, or declared as a property, moves the action's template | `testViewPathInBeforeFilterMovesActionTemplate`, `testDeclaredViewPathMovesActionTemplate` | 2 |
+| `$this->viewPath = 'Gadgets'` sets the view builder's template path | `testViewPathAssignmentSetsTheTemplatePath` | 3, deprecated |
+| `$this->viewPath = 'Gadgets'` has no effect | `testViewPathAssignmentHasNoEffect` | 4, 5, 6 |
 | A `render()` written in a base controller renders from the directory of the controller that runs it: `render('from_base')` in `RoutedBaseController` renders `Routed/from_base`, not `RoutedBase/from_base` | `testRenderInInheritedActionUsesSubclassDirectory` | Same |
 | Under a view with a `subDir`, such as `JsonView`'s `json`, a `render()` in a controller finds the template in that subdirectory, with the usual extension: `Widgets/json/sub_dir_target`, not `Widgets/sub_dir_target` | `testTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
 | The same for the builder's `setTemplate()` | `testBuilderSetTemplateUnderSubDirIsFoundInTheSubdirectory` | 3, 4, 5, 6 |

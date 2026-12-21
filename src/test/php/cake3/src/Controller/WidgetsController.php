@@ -411,4 +411,10 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setTheme('Other');
     }
+
+    public function viewpathassigned()
+    {
+        $this->viewPath = 'Gadgets';
+        $this->render('viewAll');
+    }
 }

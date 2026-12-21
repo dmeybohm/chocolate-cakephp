@@ -511,4 +511,10 @@ class TemplateResolutionTest extends TestCase
         $this->get('/probe/admin/things/rendersub');
         $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
     }
+
+    public function testViewPathAssignmentHasNoEffect(): void
+    {
+        $this->get('/widgets/viewpathassigned');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
 }

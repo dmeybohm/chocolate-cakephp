@@ -101,4 +101,9 @@ class ThingsController extends ProbeAppController {
 	public function viewpropertysub() {
 		$this->view = 'Sub/viewAll';
 	}
+
+	public function viewpropertysubafterpath() {
+		$this->viewPath = 'Gadgets';
+		$this->view = 'Sub/viewAll';
+	}
 }
