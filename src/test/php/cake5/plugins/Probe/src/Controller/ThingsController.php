@@ -126,4 +126,35 @@ class ThingsController extends AppController
     {
         $this->render('Sub/viewAll');
     }
+
+    public function rendersubinapp(): void
+    {
+        $this->render('Sub/inApp');
+    }
+
+    public function rendersuboverridden(): void
+    {
+        $this->render('Sub/overridden');
+    }
+
+    public function rendersubundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Sub/viewAll');
+    }
+
+    public function nestedrendersub(): void
+    {
+    }
+
+    public function rendersubafterpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
+
+    public function buildersub(): void
+    {
+        $this->viewBuilder()->setTemplate('Sub/viewAll');
+    }
 }
