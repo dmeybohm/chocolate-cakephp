@@ -63,6 +63,22 @@ class RelativeRenderLinkTest : Cake2BaseTestCase() {
         assertEquals(listOf(nesting), controllers(other))
     }
 
+    fun `test an element is not directory relative`() {
+        controller("Nesting", members = "public function index() { \$this->render('/Shared/outer'); }")
+        template("Shared/outer", "echo \$this->element('box');")
+        val box = template("Elements/box")
+
+        assertEquals(listOf(nesting), controllers(box))
+    }
+
+    fun `test a ternary with a leading slash branch reaching the file is not directory relative`() {
+        controller("Nesting", members = "public function index() { \$this->render('/Shared/outer'); }")
+        template("Shared/outer", "echo \$this->render(\$a ? '/Shared/other' : 'other');")
+        val other = template("Shared/other")
+
+        assertEquals(listOf(nesting), controllers(other))
+    }
+
     fun `test a viewPath assignment in the action carries no relative hop`() {
         controller("Shared", members = """
             public function index() {
