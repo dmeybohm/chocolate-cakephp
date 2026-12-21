@@ -23,6 +23,7 @@ import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.lookup.LookupElementRenderer
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
+import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
@@ -511,6 +512,12 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun referringPaths(file: PsiFile): Set<String> =
         directReferencesTo(project, Settings.getInstance(project), viewFile(file)).map { fixturePath(it.path) }.toSet()
+
+    /**
+     * The group and fixture path of each item [provider] relates to [element].
+     */
+    protected fun relatedPaths(provider: GotoRelatedProvider, element: PsiElement): List<Pair<String, String?>> =
+        provider.getItems(element).map { it.group to fixturePathOf(it.element) }
 
     /**
      * Adds [config] to the configured plugins.
