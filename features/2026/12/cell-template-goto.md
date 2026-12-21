@@ -11,7 +11,7 @@ It builds on [`unify-template-lookup`](unify-template-lookup.md),
 
 ## What CakePHP does
 
-Pinned in `CellTest`, on 3, 4, 5 and 6:
+Pinned in `CellTest`, on 3, 4, 5 and 6 unless it says otherwise:
 
 - A cell's template is under `cell/Name/` (`testSetTemplateInCellActionReplacesActionTemplate`), or
   under the path of a `setTemplatePath()` (`testSetTemplatePathInCellActionMovesCellTemplate`).
@@ -24,9 +24,10 @@ Pinned in `CellTest`, on 3, 4, 5 and 6:
   (`testThemedCellTemplateWinsOverAppCellTemplate`, `testThemedCellTemplateWinsOverPluginCellTemplate`).
 - A `$this->render('explicit')` in a cell's own method renders the name as a `setTemplate()` of it
   does (`testRenderInCellMethodRendersTheNameUnderTheCellDirectory`).
-- A `$this->view = 'chosen'` in a cell action does not change its template
-  (`testViewPropertyInCellActionDoesNotChangeItsTemplate`). 3 reads the property, but only after it
-  has taken the template's name.
+- On 3, a `$this->view = 'chosen'` in a cell action does not change its template
+  (`testViewPropertyInCellActionDoesNotChangeItsTemplate`). 3 still reads the property, which is
+  CakePHP 2's, but a cell takes the template's name first. 4, 5 and 6 do not read it at all, so
+  they have no test.
 
 ## What the plugin does
 
@@ -94,10 +95,11 @@ Merged main, which has the three branches this one builds on, and reviewed the p
 - Step 2 was written before `unify-template-lookup` settled. The handler already uses the shared
   lookup, so the step is now only the check to drop.
 - Dropping it reaches a `$this->render()` and a `$this->view` assignment in a cell, which nothing
-  pinned. Step 1 has the two assumption tests for them, with their rows in the catalogue. They pass
-  on 3, 4, 5 and 6.
+  pinned. Step 1 has the two assumption tests for them, with their rows in the catalogue. The first
+  is on 3, 4, 5 and 6, and they pass.
 - The second one was written as "the property replaces the template" for 3, where
   `ViewVarsTrait::createView()` still reads `$view`. It failed: `Cell::render()` takes the
-  template's name from the builder before it creates the view. So no version differs.
+  template's name from the builder before it creates the view. It is on 3 only, as the property
+  is CakePHP 2's and later versions never read it.
 
 No plugin code has changed yet.
