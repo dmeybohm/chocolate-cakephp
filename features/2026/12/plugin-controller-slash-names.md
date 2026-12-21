@@ -138,6 +138,23 @@ version, CakePHP 2 included.
 A "Fixed" entry under 1.2.0: a template name with a slash in a plugin's controller is found from the
 plugin's templates directory.
 
+## Implementation Progress
+
+### Session #1
+
+All five steps are done.
+
+- `templateKeysOf` takes the plugin of the context when the name has no prefix, and `dataViewKey`
+  chooses by the anchor. `ViewFileDataIndexer` gives its context the plugin of the class, and
+  `ViewFileIndex` is at version 38.
+- `RenderingControllers.renderers` gives each controller's plugin and name, in place of `pluginsOf`.
+  `viewCallResolution` groups the controllers by the path the name has for each, does one lookup for
+  each path, and combines them. It asks `templateKeysOf` whether the root rule applies, so the rule is
+  in one place.
+- A name with a slash in a data view file of the plugin is under `json/`, before the whole name, and
+  at the templates root itself on CakePHP 2.
+- The tests are `PluginControllerSlashNameTest`, on every version.
+
 ## Related plans
 
 The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any

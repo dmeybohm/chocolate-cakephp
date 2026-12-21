@@ -51,6 +51,7 @@
 - Find a plugin controller's templates in the app and its override directory, and stop offering an unrelated plugin's template beside the app's
 - Rebuild the indexes when the detected CakePHP version, namespace or app directory changes
 - Find a template name with a plugin prefix, such as `render('Blog.other')`, where CakePHP renders it from, in the controller's gutter icons, goto declaration and the links from the plugin's template
+- Find a template name with a slash in a plugin's controller, such as `render('Sub/view')`, from the plugin's templates directory
 
 ## [1.1.0] - 2026-04-09
 
