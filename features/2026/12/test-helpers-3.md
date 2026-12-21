@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-21. Follows `features/2026/11/test-helpers.md` and
+Planned and implemented 2026-12-21. Follows `features/2026/11/test-helpers.md` and
 `features/2026/12/test-helpers-2.md`. Those two moved the file builders and the completion and
 goto helpers into `BaseTestCase`. This pass does the same for the helpers that read line markers,
 inspections, goto declaration targets and the view file index. The need came up while working on
@@ -103,3 +103,32 @@ deleted rather than left beside the shared one.
   converted only after it has been compared with the shared helper.
 - A shared helper that opens the file in the editor is not interchangeable with one that doesn't.
 - Rewriting a test's expected paths into the shared form must not change which files it expects.
+
+## Implementation Progress
+
+### Session #1
+
+- Step 1: added the helpers in the plan to `BaseTestCase`. They take paths from the fixture
+  directory through `fixturePath`. `markedTemplates` takes paths from the templates directory
+  instead, as every copy did. The routes helper is `completionsInRoutes`, and `gotoClassNames<H>()`
+  replaces the eight `declarationTargets` copies. `gotoPathsAt` takes a handler, as
+  `gotoDeclarationHandlerTargets` does.
+- Step 2: a script deleted the copies that match a shared helper and renamed their calls. It
+  matched each copy by its text, so copies with other shapes were left alone. Where a copy gave a
+  `Set`, the calls now end in `.toSet()`. The `warnings` and `warned` copies are one-line uses of
+  `highlights`, since each class names its own inspection. Unused imports were removed.
+- All the changes went into one commit, not one per helper group: the script converted the groups
+  together, and most files have more than one group in them.
+- `ControllerMarkerPopupTest`'s `callMarker(file, index)` is now `callMarkerAt`. Otherwise
+  `callMarker(file)` calls would go to the shared helper, which takes the last `$this`, not the first.
+- Left as they were, since each belongs to one test class across the versions or does something
+  else: the `ViewFileLineMarker` `markers` and `marker` in `ViewFileLineMarkerTest` and
+  `CellCallLineMarkerTest`, the lookup `creates` and `targets` in `PluginPrefixedTemplateTest` and
+  `ViewCallResolutionTest`, `TemplateNameCaseTest.markedTemplates(file, method)`,
+  `ViewBuilderTemplatePathTest.declarations`, `AssetGotoDeclarationTest.targetPaths`,
+  `CellMethodLineMarkerTest`'s `targetPaths` and `thisOfCall`, `ViewVariableCallsTest`'s
+  `variables` and `exists`, and the `createActions` helpers.
+- The test count in every changed file is the same as before. The changed classes pass on all five
+  versions.
+- `AGENTS.md` lists the new helpers, and asks for a shared helper in `BaseTestCase` before a
+  private one.
