@@ -76,8 +76,8 @@ data class ViewCallResolution(
  * looked for, or null when the call names no file there.
  *
  * A name with no prefix naming a configured plugin is looked for in the plugins of the
- * controllers rendering the calling file, then in the app and its themes. A prefixed name is
- * looked for in its plugin and then the app. Each plugin's override directory in the app is looked in ahead of the plugin.
+ * controllers rendering the calling file, and a prefixed name in its plugin, then in the app and
+ * its themes. Each plugin's override directory in the app is looked in ahead of the plugin.
  * An element is looked for under the routing prefixes of the controllers rendering the calling
  * file ahead of the element directory itself. Every name is looked for last in the framework's
  * own templates. Neither is a place the name can be created at.
@@ -127,8 +127,7 @@ fun viewCallResolution(
     // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
     // with no directory can do:
     val createInApp = prefixPlugin == null || plugins.none { roots.plugin(it).isNotEmpty() }
-    return roots.lookUp(structure, plugins, prefixedPaths + paths, paths,
-        unprefixed = prefixPlugin == null, createInApp = createInApp)
+    return roots.lookUp(structure, plugins, prefixedPaths + paths, paths, createInApp = createInApp)
 }
 
 /**
@@ -137,30 +136,34 @@ fun viewCallResolution(
  * and [mainPaths] is the one a file is created at and looked for in the framework.
  *
  * The app's override directory for each plugin is looked in ahead of the plugin, then the app,
- * the themes for an [unprefixed] name, and the framework. The other plugins are looked in only
- * when none of these has the file.
+ * the themes, and the framework. The other plugins, except [notFallingBackTo], are looked in only
+ * when none of these has the file. A theme, or another plugin, is looked in after its own
+ * override directory for each plugin.
  */
 internal fun TemplateRoots.lookUp(
     structure: TemplateDirStructure,
     plugins: List<String>,
     paths: List<TemplateRootPaths>,
     mainPaths: TemplateRootPaths,
-    unprefixed: Boolean,
     createInApp: Boolean,
+    notFallingBackTo: List<String> = emptyList(),
 ): ViewCallResolution {
+    // A theme's own override directory for each plugin comes before the theme:
+    fun TemplateRootPaths.inThemes(roots: List<TemplateRoot>): List<ViewCandidate> =
+        roots.flatMap { root ->
+            plugins.flatMap { plugin -> candidates(listOf(root), structure.overridePrefix(plugin)) } + candidates(listOf(root))
+        }
     val candidates = paths.flatMap { candidatePaths ->
         plugins.flatMap { plugin ->
             candidatePaths.candidates(app, structure.overridePrefix(plugin)) +
                 candidatePaths.candidates(plugin(plugin))
-        } + candidatePaths.candidates(app) +
-            (if (unprefixed) candidatePaths.candidates(themes) else emptyList())
+        } + candidatePaths.candidates(app) + candidatePaths.inThemes(themes)
     } + mainPaths.candidates(framework)
     val createRoots = plugins.mapNotNull { plugin(it).firstOrNull() } +
         (if (createInApp) app.take(1) else emptyList())
-    val fallback = if (unprefixed)
-        paths.flatMap { candidatePaths -> otherPlugins(plugins).flatMap { candidatePaths.candidates(plugin(it)) } }
-    else
-        emptyList()
+    val fallback = paths.flatMap { candidatePaths ->
+        candidatePaths.inThemes(otherPlugins(plugins + notFallingBackTo).flatMap { plugin(it) })
+    }
     return ViewCallResolution(
         candidates.distinct(),
         createRoots.map { mainPaths.viewPath(it) }.distinct(),
@@ -201,7 +204,7 @@ fun viewCallNames(
  *
  * The template of a cell with no plugin prefix is looked for in the app and its themes. A
  * plugin cell's is looked for in the plugin's override directory in the app, then the plugin,
- * then the app.
+ * then the app and its themes.
  */
 fun cellCallResolution(
     project: Project,
@@ -238,8 +241,7 @@ fun cellCallResolution(
     }
     val filename = addViewFilenameExtension(templatesDir, templateKey, settings, convertCase = false)
     val paths = TemplateRootPaths(projectDir, filename)
-    return roots.lookUp(structure, listOfNotNull(plugin), listOf(paths), paths,
-        unprefixed = plugin == null, createInApp = true)
+    return roots.lookUp(structure, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
 
 /**

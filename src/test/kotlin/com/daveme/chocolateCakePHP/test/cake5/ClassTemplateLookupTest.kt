@@ -215,6 +215,8 @@ class ClassTemplateLookupTest : Cake5BaseTestCase() {
             ${'$'}this->render('Other/thing');
             ${'$'}this->render('/Absolute/path');
             ${'$'}this->view = 'viewName';
+            ${'$'}this->render('Blog.otherThing');
+            ${'$'}this->render('Blog.Sub/thing');
         """.trimIndent())
         val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project))
             // The calls' own names, without an action's implicit template or its template under a path:
@@ -229,7 +231,10 @@ class ClassTemplateLookupTest : Cake5BaseTestCase() {
             .flatMap { name -> name.createPaths.map { it.pathWithoutTemplate.substringBeforeLast('.') } }
             .toSet()
         assertEquals(
-            setOf("Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path", "Movie/view_name"),
+            setOf(
+                "Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path", "Movie/view_name",
+                "Shared/other_thing", "Movie/other_thing", "Shared/Sub/thing", "Sub/thing",
+            ),
             psiKeys
         )
         assertEquals(psiKeys, indexed)
