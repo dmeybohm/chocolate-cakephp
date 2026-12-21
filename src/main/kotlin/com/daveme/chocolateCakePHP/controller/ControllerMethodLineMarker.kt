@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.actionViewFiles
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
@@ -228,22 +230,9 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         convertDefaultCase: Boolean = true
     ): RelatedItemLineMarkerInfo<PsiElement>? {
         val settings = relatedLookupInfo.settings
-        val allTemplatePaths = allTemplatePathsOfSourceFile(project, settings, relatedLookupInfo.file)
-            ?: return null
-        val allViewPaths = allViewPathsFromController(
-            relatedLookupInfo.ownerPath,
-            allTemplatePaths,
-            settings,
-            actionNames,
-            convertDefaultCase
-        )
-        val files = viewFilesFromAllViewPaths(
-            project = relatedLookupInfo.project,
-            allTemplatesPaths = allTemplatePaths,
-            allViewPaths = allViewPaths,
-        )
-
-        return viewFileGutterMarker(element, files.toList(), allViewPaths, useAltLabel)
+        val lookup = ClassTemplateLookup.of(project, settings, relatedLookupInfo.file) ?: return null
+        val viewFiles = lookup.actionViewFiles(settings, actionNames, convertDefaultCase) ?: return null
+        return viewFileGutterMarker(element, viewFiles.files, viewFiles.allViewPaths, useAltLabel)
     }
 
     private fun addLineMarkerUnique(

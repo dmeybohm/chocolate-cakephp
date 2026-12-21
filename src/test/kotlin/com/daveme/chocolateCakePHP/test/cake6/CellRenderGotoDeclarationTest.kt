@@ -92,12 +92,13 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         assertEquals(listOf("templates/cell/Widget/summary.php"), targetPaths())
     }
 
-    fun `test render on an app cell does not go to a plugin's template at its path`() {
+    // One of the other plugins may be the theme:
+    fun `test render on an app cell goes to a plugin's template at its path when nothing else has it`() {
         template("cell/Inventory/summary", directory = "cake6/vendor/test/test_plugin/templates")
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render('<caret>summary');
         """.trimIndent()))
-        assertEmpty(targetPaths())
+        assertEquals(listOf("vendor/test/test_plugin/templates/cell/Inventory/summary.php"), targetPaths())
     }
 
     fun `test an interpolated chained render gives no targets`() {

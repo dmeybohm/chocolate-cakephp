@@ -32,7 +32,7 @@ class CakePhpFilesModificationTracker(private val project: Project) : SimpleModi
                 for (e in events) {
                     if (affectsTarget(e, targets)) {
                         incModificationCount()
-                        scheduleRebuildIfNewlyEnabled(project)
+                        scheduleRebuildIfStateChanged(project)
                         break
                     }
                 }

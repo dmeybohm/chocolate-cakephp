@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.plainContents
 import com.daveme.chocolateCakePHP.cake.*
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
@@ -83,16 +84,13 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
             }.distinct().toTypedArray()
         }
         // Outside a view file, such as in a helper:
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, psiElement.containingFile)
-            ?: return PsiElement.EMPTY_ARRAY
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
-            ?: return PsiElement.EMPTY_ARRAY
+        val containingFile = psiElement.containingFile ?: return PsiElement.EMPTY_ARRAY
+        val renderedTemplate = renderedTemplateName(template, settings)
         return cellNames.flatMap { cellName ->
-            val allViewPaths = allViewPathsFromCellTemplate(
-                allTemplatesPaths, settings, cellName, renderedTemplateName(template, settings), convertCase = false
-            )
-            TemplatePathResolution(allViewPaths, cellPluginLookupResult(settings, cellName))
-                .toFiles(project, allTemplatesPaths)
+            val plugin = cellName.plugin?.takeIf { settings.findPluginConfigByName(it) != null }
+            outsideViewResolution(project, settings, containingFile, plugin) {
+                "${it.cellDirName}/${cellName.name}/$renderedTemplate"
+            }?.files(project).orEmpty()
         }.distinct().toTypedArray()
     }
 

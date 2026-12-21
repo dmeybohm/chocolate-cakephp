@@ -57,6 +57,76 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/unprefixed');
     }
 
+    public function testThemeTemplateWinsOverAppTemplate(): void
+    {
+        $this->get('/widgets/themedtemplate');
+        $this->assertResponseEquals('theme:Widgets/themedtemplate');
+    }
+
+    public function testThemeFallsBackToAppTemplate(): void
+    {
+        $this->get('/widgets/themedapptemplate');
+        $this->assertResponseEquals('app:Widgets/themedapptemplate');
+    }
+
+    public function testThemeTemplateWinsOverPluginControllerTemplate(): void
+    {
+        $this->get('/probe/things/themedtemplate');
+        $this->assertResponseEquals('theme:Things/themedtemplate');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplate(): void
+    {
+        $this->get('/probe/things/themedoverride');
+        $this->assertResponseEquals('themeoverride:Things/themedoverride');
+    }
+
+    public function testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory(): void
+    {
+        try {
+            $this->get('/widgets/unloadedtheme');
+        } finally {
+            Plugin::getCollection()->remove('Unloaded');
+        }
+        $this->assertResponseEquals('unloaded:Widgets/unloadedtheme');
+    }
+
+    public function testThemeWithNoPluginDirectoryFails(): void
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/nowheretheme');
+    }
+
+    public function testSecondAppTemplatesPathIsLookedIn(): void
+    {
+        $this->getWithSecondTemplatesPath('/widgets/secondpath');
+        $this->assertResponseEquals('second:Widgets/secondpath');
+    }
+
+    public function testFirstAppTemplatesPathWinsOverTheSecond(): void
+    {
+        $this->getWithSecondTemplatesPath('/widgets/bothpaths');
+        $this->assertResponseEquals('app:Widgets/bothpaths');
+    }
+
+    public function testTemplatesDirectoryOfTheOtherKindIsNotLookedIn(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('otherkindonly');
+        $this->get('/widgets/otherkindonly');
+    }
+
+    private function getWithSecondTemplatesPath(string $url): void
+    {
+        $paths = Configure::read('App.paths.templates');
+        Configure::write('App.paths.templates', array_merge($paths, [ROOT . '/alt_templates/']));
+        try {
+            $this->get($url);
+        } finally {
+            Configure::write('App.paths.templates', $paths);
+        }
+    }
+
     public function testAppControllerRendersPrefixedPluginTemplate(): void
     {
         $this->get('/widgets/prefixed');
