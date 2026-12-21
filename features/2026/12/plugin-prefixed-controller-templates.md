@@ -218,7 +218,13 @@ yet. Otherwise the root rule would be written twice.
   labelled by their full paths, since there are two for one name.
 
 This changes how every name of the marker is collected, so it is a commit of its own, after the
-inspection works. The marker tests that are there now guard the labels.
+inspection works. Moving only the prefixed names would leave the move for
+`plugin-controller-slash-names`, which needs the unprefixed ones under the same rule.
+
+The tests that are there now do not guard the popup. They check the files a controller's marker
+goes to, and `ClassTemplateLookupTest` the titles of the data view entries, but nothing checks
+the titles and the order of the other entries to create a file. Tests for those come first, in a
+commit before the move, and pass on both sides of it.
 
 **Goto declaration** takes the same keys:
 
@@ -267,6 +273,10 @@ Cake5 first, then the other versions:
 - Marker: cake icon for the plugin's `Pages/other`, for the app's when the plugin lacks it, for
   the override directory's and for a theme's. Plus with the plugin's and the app's paths when none
   exists. On the method as on the call.
+- Marker, before step 5's move: the titles and the order of the popup's entries to create a file,
+  for unprefixed names. An action in an app's controller and in a plugin's, a `render()`, a
+  `setTemplate()` under a template path, and an action with two names. On the method as on the
+  call, and the toggle action's the same.
 - Marker: an action with both a prefixed and an unprefixed name has the files of both.
 - Toggle: from an action to the plugin's template.
 - Goto: the same places as the marker, a slash name at the plugin's root, and a click on the path
@@ -430,3 +440,7 @@ Still no plugin code. Two review comments on the plan:
   it, and it is listed as out of scope.
 
 No assumption test was needed. The ones named were already there.
+
+Step 5 keeps the move of the marker and the toggle action to `templateKeysOf` on this branch,
+over doing it for prefixed names only or on a branch of its own. The step said the marker tests
+guard the labels, which they do not, so tests of the popup's titles and order come before the move.
