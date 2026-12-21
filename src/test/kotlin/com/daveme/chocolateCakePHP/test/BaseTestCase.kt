@@ -34,6 +34,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -518,6 +519,14 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun relatedPaths(provider: GotoRelatedProvider, element: PsiElement): List<Pair<String, String?>> =
         provider.getItems(element).map { it.group to fixturePathOf(it.element) }
+
+    /**
+     * The variables in [file] that are reported as undefined, opening [file].
+     */
+    protected fun undefinedVariables(file: PsiFile): List<String> {
+        myFixture.enableInspections(PhpUndefinedVariableInspection::class.java)
+        return highlights(file, HighlightSeverity.WARNING, "Undefined variable").map { (text, _) -> text }
+    }
 
     /**
      * Adds [config] to the configured plugins.

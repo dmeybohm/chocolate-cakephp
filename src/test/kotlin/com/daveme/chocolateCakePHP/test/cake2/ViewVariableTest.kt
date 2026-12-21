@@ -216,4 +216,51 @@ class ViewVariableTest : Cake2BaseTestCase() {
         val methods = completionsInView("Elements/Director/filmography", "echo \$viaVar-><caret>")
         assertTrue("Expected saveScreening, got: $methods", methods.contains("saveScreening"))
     }
+
+    // ---- undefined variable warnings -----------------------
+
+    fun `test static set patterns suppress undefined variable warnings`() {
+        val view = template("Movie/film_director", "echo \$movieModel; echo \$metadata; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(view))
+    }
+
+    fun `test set with an array variable suppresses undefined variable warnings`() {
+        controller(action = "listing", body = "\$vars = array('movie' => 'Up', 'year' => 2009); \$this->set(\$vars);")
+        val view = template("Movie/listing", "echo \$movie; echo \$year; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(view))
+    }
+
+    fun `test set with a compact variable suppresses undefined variable warnings`() {
+        controller(
+            action = "listing",
+            body = "\$genre = 'Drama'; \$rating = 8.8; \$vars = compact('genre', 'rating'); \$this->set(\$vars);"
+        )
+        val view = template("Movie/listing", "echo \$genre; echo \$rating; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(view))
+    }
+
+    fun `test set with a variable name and value suppresses undefined variable warnings`() {
+        controller(action = "listing", body = "\$key = 'studio'; \$val = 'Pixar'; \$this->set(\$key, \$val);")
+        val view = template("Movie/listing", "echo \$studio; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(view))
+    }
+
+    fun `test passed element data suppresses undefined variable warnings`() {
+        template("Movie/film_director", """
+        ${'$'}this->set('fromTemplate', 'x');
+        echo ${'$'}this->element('Director/filmography', array('table' => ${'$'}movieModel, 'count' => 3));
+        """.trimIndent())
+        val element = template("Elements/Director/filmography",
+            "echo \$table; echo \$count; echo \$fromTemplate; echo \$movieModel; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(element))
+    }
+
+    fun `test variable holding element data suppresses undefined variable warnings`() {
+        template("Movie/film_director", """
+        ${'$'}data = array('viaVar' => ${'$'}movieModel, 'viaCount' => 3);
+        echo ${'$'}this->element('Director/filmography', ${'$'}data);
+        """.trimIndent())
+        val element = template("Elements/Director/filmography", "echo \$viaVar; echo \$viaCount; echo \$unknown;")
+        assertEquals(listOf("\$unknown"), undefinedVariables(element))
+    }
 }
