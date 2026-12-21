@@ -77,18 +77,6 @@ fun renderedTemplateName(name: String, settings: Settings): String {
 fun inflectedTemplateName(name: String): String =
     if (name.contains('/')) name else name.camelCaseToUnderscore()
 
-fun actionNameFromPath(path: String): ActionName {
-    val filename = path.substringAfterLast('/', path)
-    val prefix = if (path.contains('/'))
-        path.substring(0, path.lastIndexOf('/') + 1)
-    else
-        ""
-    return ActionName(
-        name=filename,
-        pathPrefix = prefix
-    )
-}
-
 data class ActionNames(
     val defaultActionName: ActionName,
     val otherActionNames: List<ActionName> = listOf(),

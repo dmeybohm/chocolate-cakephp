@@ -15,6 +15,7 @@ import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
@@ -327,6 +328,50 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         action.actionPerformed(TestActionEvent.createTestEvent(action, context))
         val opened = FileEditorManager.getInstance(project).openFiles.map { it.path.substringAfter("/cake5/") }
         assertContainsElements(opened, "plugins/Blog/templates/Pages/other.php")
+    }
+
+    // Goto declaration
+
+    private fun declarations(file: PsiFile, literal: String): List<String> {
+        configure(file)
+        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
+        return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
+            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/") }
+    }
+
+    fun `test goto declaration goes to the plugin's template, its override and the app's`() {
+        template("Pages/other", directory = blog)
+        template("plugin/Blog/Pages/other")
+        template("Pages/other")
+        assertEquals(
+            listOf("templates/plugin/Blog/Pages/other.php", "plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php"),
+            declarations(controller("Pages", body = "\$this->render('Blog.other');"), "Blog.other")
+        )
+    }
+
+    fun `test goto declaration goes to a theme's template`() {
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
+        template("Pages/other", directory = dark)
+        assertEquals(
+            listOf("plugins/Dark/templates/Pages/other.php"),
+            declarations(controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');"), "Blog.other")
+        )
+    }
+
+    fun `test goto declaration of a name with a slash goes to the plugin's root`() {
+        template("Sub/viewAll", directory = blog)
+        template("Pages/Sub/viewAll", directory = blog)
+        assertEquals(
+            listOf("plugins/Blog/templates/Sub/viewAll.php"),
+            declarations(controller("Pages", body = "\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
+        )
+    }
+
+    fun `test goto declaration on the path of a chained setTemplatePath goes under that path only`() {
+        template("Gadgets/other", directory = blog)
+        template("Pages/other", directory = blog)
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('Blog.other');")
+        assertEquals(listOf("plugins/Blog/templates/Gadgets/other.php"), declarations(file, "Gadgets"))
     }
 
     // The inspection

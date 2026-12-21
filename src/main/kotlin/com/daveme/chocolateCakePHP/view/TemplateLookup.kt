@@ -127,13 +127,6 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
 }
 
 /**
- * The path under a templates directory of a template name as CakePHP looks it up, which is
- * under [defaultPath] unless it starts with a slash.
- */
-fun templateKeyOf(renderedName: String, defaultPath: String): String =
-    if (renderedName.startsWith('/')) renderedName.substring(1) else defaultPath + renderedName
-
-/**
  * The key of the data view file for [extension] of the template [key], in a subdirectory of the
  * template's directory named for the extension.
  */
@@ -173,11 +166,6 @@ class ClassTemplateLookup private constructor(
      * Where the data views of the template [key] are looked for, one for each data view extension,
      * or none for a cell.
      */
-    fun resolution(key: String): ViewCallResolution? = resolution(TemplateKey(key, null, TemplateAnchor.ByLeadingSlash))
-
-    fun dataViewResolutions(key: String): List<Pair<String, ViewCallResolution>> =
-        dataViewResolutions(TemplateKey(key, null, TemplateAnchor.ByLeadingSlash))
-
     fun dataViewResolutions(key: TemplateKey): List<Pair<String, ViewCallResolution>> =
         if (ownerPath is CellPath)
             emptyList()
