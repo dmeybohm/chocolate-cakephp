@@ -18,13 +18,7 @@ class MissingCellActionInspectionTest : Cake4BaseTestCase() {
 
     private val lampPath = "cake4/src4/View/Cell/LampCell.php"
 
-    // The highlighted text and the message of each missing cell action warning:
-    private fun warnings(file: PsiFile): List<Pair<String, String>> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WARNING)
-            .filter { it.description?.startsWith("Cell action") == true }
-            .map { it.text to it.description }
-    }
+    private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WARNING, "Cell action")
 
     fun `test a missing action is highlighted`() {
         assertEquals(

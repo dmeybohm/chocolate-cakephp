@@ -19,19 +19,10 @@ class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
         return completionsOrNull()
     }
 
-    private fun completeRoutes(body: String): List<String>? {
-        configure(routes(body))
-        return completionsOrNull()
-    }
-
     private fun completeView(body: String): List<String>? = completeIn("cake2/app/View/Articles/index.ctp", body)
 
-    private fun assertNoCompletions(result: List<String>?) {
-        assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
-    }
-
     fun `test Router connect offers the prefix key and the prefix flags`() {
-        val result = completeRoutes("""Router::connect('/x', array('<caret>' => ''));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('<caret>' => ''));""")
         assertSameElements(result!!, "controller", "action", "plugin", "prefix", "admin")
     }
 
@@ -41,7 +32,7 @@ class RouteTargetKeyCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test Router redirect offers the URL keys`() {
-        val result = completeRoutes("""Router::redirect('/old', array('<caret>' => ''));""")
+        val result = completionsInRoutes("""Router::redirect('/old', array('<caret>' => ''));""")
         assertSameElements(result!!, *urlKeys)
     }
 

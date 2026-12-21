@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -16,12 +15,10 @@ import com.daveme.chocolateCakePHP.view.viewvariableindex.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.application.ReadAction
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileContentImpl
 import com.jetbrains.php.lang.psi.elements.MethodReference
-import com.jetbrains.php.lang.psi.elements.Variable
 
 class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
 
@@ -49,42 +46,13 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         return names
     }
 
-    private fun thisOf(file: PsiFile, methodName: String): PsiElement {
-        var receiver: PsiElement? = callOf(file, methodName)
-        while (receiver is MethodReference) {
-            receiver = receiver.classReference
-        }
-        return (receiver as Variable).firstChild
-    }
-
     private fun viewMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ViewFileLineMarker::class).single()
 
     private fun controllerMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ControllerMethodLineMarker::class).single()
 
-    private fun targets(marker: LineMarkerInfo<*>): Set<String> =
-        gotoRelatedItems(marker)
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/src/cake2/") }
-            .toSet()
-
-    private fun creates(marker: LineMarkerInfo<*>): Set<String> {
-        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.fullPath.substringAfter("cake2/") }.toSet()
-    }
-
-    // The highlighted text and the message of each missing view file warning:
-    private fun warnings(file: PsiFile): List<Pair<String, String?>> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text to it.description }
-    }
-
-    private fun gotoPaths(): Set<String> =
-        gotoTargets<ElementGotoDeclarationHandler>()
-            .map { it.containingFile.virtualFile.path.substringAfter("/src/cake2/") }
-            .toSet()
+    private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
         ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
@@ -119,14 +87,14 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
     fun `test an element marker targets the existing name and offers the missing one`() {
         template("Elements/cards/wide")
         val marker = viewMarker(template("Movie/index", wideOrNarrow + "echo \$this->element(\"cards/\$type\");"), "element")
-        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), targets(marker))
-        assertContainsElements(creates(marker), "app/View/Elements/cards/narrow.ctp")
+        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), markerTargets(marker).toSet())
+        assertContainsElements(markerCreates(marker).toSet(), "app/View/Elements/cards/narrow.ctp")
     }
 
     fun `test a render in a controller is expanded`() {
         template("Movie/report_summary")
         val file = controller("Movie", body = "\$type = 'summary';\n\$this->render(\"report_\$type\");")
-        assertEquals(setOf("app/View/Movie/report_summary.ctp"), targets(controllerMarker(file, "render")))
+        assertEquals(setOf("app/View/Movie/report_summary.ctp"), markerTargets(controllerMarker(file, "render")).toSet())
     }
 
 
@@ -198,7 +166,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
 
     fun `test a hole with one unknown assignment gives the known name and no warning`() {
         val file = template("Movie/index", "\$type = 'wide';\nif (\$x) { \$type = \$other; }\necho \$this->element(\"cards/\$type\");")
-        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), creates(viewMarker(file, "element")))
+        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), markerCreates(viewMarker(file, "element")).toSet())
         assertEmpty(warnings(file))
     }
 
@@ -258,7 +226,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
         template("Elements/card", directory = "cake2/app/Plugin/Blog/View")
         val file = template("Movie/index", "\$plugin = 'Blog';\necho \$this->element(\"\$plugin.card\");")
-        assertEquals(setOf("app/Plugin/Blog/View/Elements/card.ctp"), targets(viewMarker(file, "element")))
+        assertEquals(setOf("app/Plugin/Blog/View/Elements/card.ctp"), markerTargets(viewMarker(file, "element")).toSet())
     }
 
     // The inspection
@@ -308,7 +276,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         template("Elements/cards/wide")
         template("Elements/cards/narrow")
         configure(template("Movie/index", wideOrNarrow + "echo \$this->element(\"car<caret>ds/\$type\");"))
-        assertEquals(setOf("app/View/Elements/cards/wide.ctp", "app/View/Elements/cards/narrow.ctp"), gotoPaths())
+        assertEquals(setOf("app/View/Elements/cards/wide.ctp", "app/View/Elements/cards/narrow.ctp"), gotoPaths<ElementGotoDeclarationHandler>().toSet())
     }
 
     fun `test goto on the variable inside the literal is left to the variable`() {
@@ -367,14 +335,14 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         template("Elements/cards/wide")
         template("Elements/cards/narrow")
         configure(template("Movie/index", "echo \$this->element('car<caret>ds/' . (\$wide ? 'wide' : 'narrow'));"))
-        assertEquals(setOf("app/View/Elements/cards/wide.ctp", "app/View/Elements/cards/narrow.ctp"), gotoPaths())
+        assertEquals(setOf("app/View/Elements/cards/wide.ctp", "app/View/Elements/cards/narrow.ctp"), gotoPaths<ElementGotoDeclarationHandler>().toSet())
     }
 
     fun `test goto on a branch inside a concatenation goes to its name`() {
         template("Elements/cards/wide")
         template("Elements/cards/narrow")
         configure(template("Movie/index", "echo \$this->element('cards/' . (\$wide ? 'wi<caret>de' : 'narrow'));"))
-        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), gotoPaths())
+        assertEquals(setOf("app/View/Elements/cards/wide.ctp"), gotoPaths<ElementGotoDeclarationHandler>().toSet())
     }
 
 }

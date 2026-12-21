@@ -1,9 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
 
 class ControllerActionMethodTest : Cake6BaseTestCase() {
 
@@ -12,14 +9,6 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
     }
-
-    private fun markers(element: PsiElement) =
-        calculateLineMarkers(element, ControllerMethodLineMarker::class)
-
-    private fun markedTemplates(element: PsiElement): Set<String> =
-        gotoRelatedItems(markers(element).single())
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake6/templates/") }
-            .toSet()
 
     fun `test a public framework hook has no default template`() {
         val controller = controller("Widgets", members = """
@@ -30,7 +19,7 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
         template("Widgets/index")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "beforeRender")))
+        assertEmpty(controllerMarkers(methodName(controller, "beforeRender")))
         assertEquals(setOf("Widgets/index.php"), markedTemplates(methodName(controller, "index")))
         assertEmpty(navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
@@ -46,7 +35,7 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
 
         assertEmpty(navigation.related(underPath))
         assertEmpty(navigation.related(unmoved))
-        assertEmpty(markers(methodName(controller, "beforeFilter")))
+        assertEmpty(controllerMarkers(methodName(controller, "beforeFilter")))
         assertEmpty(navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
 
@@ -87,7 +76,7 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
         val hookTemplate = template("Widgets/choose_view_class")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "chooseViewClass")))
+        assertEmpty(controllerMarkers(methodName(controller, "chooseViewClass")))
     }
 
     fun `test a public override of the protected templatePath method is a hook`() {
@@ -97,7 +86,7 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
         val hookTemplate = template("Widgets/template_path")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "templatePath")))
+        assertEmpty(controllerMarkers(methodName(controller, "templatePath")))
     }
 
     fun `test a public method named like a Controller trait method is a hook`() {
@@ -107,7 +96,7 @@ class ControllerActionMethodTest : Cake6BaseTestCase() {
         val hookTemplate = template("Widgets/view_builder")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "viewBuilder")))
+        assertEmpty(controllerMarkers(methodName(controller, "viewBuilder")))
     }
 
     fun `test an underscore-prefixed public method is an action`() {

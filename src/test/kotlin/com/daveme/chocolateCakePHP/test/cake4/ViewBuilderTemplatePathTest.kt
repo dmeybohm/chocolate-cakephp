@@ -5,7 +5,6 @@ import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -17,24 +16,6 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
-    }
-
-    private fun markedTemplates(element: PsiElement): Set<String> {
-        val marker = calculateLineMarkers(element, ControllerMethodLineMarker::class).single()
-        return gotoRelatedItems(marker)
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake4/templates/") }
-            .toSet()
-    }
-
-    // The leaf of the `$this` that the call to [name] in [file] starts with, or of the one whose
-    // argument is [literal]
-    private fun thisOfCall(file: PsiFile, name: String, literal: String? = null): PsiElement {
-        var receiver: PsiElement? = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java)
-            .first { it.name == name && (literal == null || it.parameterList?.text == "'$literal'") }
-        while (receiver is MethodReference) {
-            receiver = receiver.classReference
-        }
-        return receiver!!.firstChild
     }
 
     private fun declarations(file: PsiFile, literal: String): Set<String> {
@@ -86,7 +67,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         )
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
-            markedTemplates(thisOfCall(controller, "setTemplate"))
+            markedTemplates(thisOf(controller, "setTemplate"))
         )
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
@@ -112,7 +93,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         )
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
-            markedTemplates(thisOfCall(controller, "render"))
+            markedTemplates(thisOf(controller, "render"))
         )
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
@@ -133,7 +114,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEmpty(navigation.related(moved))
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
         assertEquals(setOf("Widgets/view_all.php"), markedTemplates(methodName(controller, "index")))
-        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOf(controller, "render")))
         assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
     }
 
@@ -151,7 +132,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
         assertEquals(
             setOf("Gadgets/Sub/view_all.php", "Widgets/Sub/view_all.php"),
-            markedTemplates(thisOfCall(controller, "render"))
+            markedTemplates(thisOf(controller, "render"))
         )
         assertEquals(
             setOf("Gadgets/Sub/view_all.php", "Widgets/Sub/view_all.php"),
@@ -173,7 +154,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
         assertEquals(
             setOf("Gadgets/page.mobile.php", "Widgets/page.mobile.php"),
-            markedTemplates(thisOfCall(controller, "render"))
+            markedTemplates(thisOf(controller, "render"))
         )
         assertEquals(
             setOf("Gadgets/page.mobile.php", "Widgets/page.mobile.php"),
@@ -195,7 +176,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Widgets/Sub/view_all.php"), markedTemplates(methodName(controller, "index")))
         assertEquals(
             setOf("Widgets/Sub/view_all.php"),
-            markedTemplates(thisOfCall(controller, "setTemplate"))
+            markedTemplates(thisOf(controller, "setTemplate"))
         )
         assertEquals(setOf("Widgets/Sub/view_all.php"), declarations(controller, "Sub/view_all"))
     }
@@ -216,7 +197,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
-            markedTemplates(thisOfCall(controller, "setTemplate"))
+            markedTemplates(thisOf(controller, "setTemplate"))
         )
         assertEquals(
             setOf("Gadgets/view_all.php", "Widgets/view_all.php"),
@@ -277,7 +258,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
 
         assertEmpty(navigation.related(moved))
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
-        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOf(controller, "setTemplate")))
         assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
     }
 
@@ -295,7 +276,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
 
         assertEmpty(navigation.related(moved))
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
-        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOfCall(controller, "render")))
+        assertEquals(setOf("Widgets/view_all.php"), markedTemplates(thisOf(controller, "render")))
         assertEquals(setOf("Widgets/view_all.php"), declarations(controller, "viewAll"))
     }
 
@@ -317,7 +298,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
             setOf("Gadgets/view_all.php", "Gadgets/index.php"),
             markedTemplates(methodName(controller, "index"))
         )
-        assertEquals(setOf("Gadgets/view_all.php"), markedTemplates(thisOfCall(controller, "setTemplate")))
+        assertEquals(setOf("Gadgets/view_all.php"), markedTemplates(thisOf(controller, "setTemplate")))
         assertEquals(setOf("Gadgets/view_all.php"), declarations(controller, "viewAll"))
     }
 
@@ -337,7 +318,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
         assertEquals(
             setOf("Gadgets/edit.php", "Widgets/edit.php"),
-            markedTemplates(thisOfCall(controller, "setTemplate", "edit"))
+            markedTemplates(thisOf(controller, "setTemplate", "edit"))
         )
         assertEquals(setOf("Gadgets/edit.php", "Widgets/edit.php"), declarations(controller, "edit"))
     }
@@ -401,7 +382,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         """.trimIndent())
         template("Widgets/first")
         template("Widgets/second")
-        assertEquals(setOf("Widgets/second.php"), markedTemplates(thisOfCall(controller, "setTemplate", "second")))
+        assertEquals(setOf("Widgets/second.php"), markedTemplates(thisOf(controller, "setTemplate", "second")))
     }
 
     // The default template of the action [name] in [file], then the others
@@ -445,7 +426,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate("x_${'$'}y");
             }
         """.trimIndent())
-        assertEmpty(calculateLineMarkers(thisOfCall(controller, "setTemplate"), ControllerMethodLineMarker::class))
+        assertEmpty(calculateLineMarkers(thisOf(controller, "setTemplate"), ControllerMethodLineMarker::class))
     }
 
     fun `test a chain ending in an interpolated setTemplate gets no marker`() {
@@ -455,7 +436,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
             }
         """.trimIndent())
         template("Widgets/first")
-        assertEmpty(calculateLineMarkers(thisOfCall(controller, "setTemplate"), ControllerMethodLineMarker::class))
+        assertEmpty(calculateLineMarkers(thisOf(controller, "setTemplate"), ControllerMethodLineMarker::class))
     }
 
     fun `test an interpolated render in a controller gets no marker`() {
@@ -464,7 +445,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
                 ${'$'}this->render("report_${'$'}type");
             }
         """.trimIndent())
-        assertEmpty(calculateLineMarkers(thisOfCall(controller, "render"), ControllerMethodLineMarker::class))
+        assertEmpty(calculateLineMarkers(thisOf(controller, "render"), ControllerMethodLineMarker::class))
     }
 
     fun `test goto on an interpolated setTemplate gives no targets`() {

@@ -47,47 +47,37 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
     private fun marker(file: PsiFile): LineMarkerInfo<*> =
         markers(file).single()
 
-    private fun targets(marker: LineMarkerInfo<*>): List<String> =
-        gotoRelatedItems(marker)
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/src/cake3/") }
-
-    // The create popup's entries, as label and path:
-    private fun creates(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
-        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to it.fullPath.substringAfter("cake3/") }
-    }
-
     fun `test a cell without an action targets its display template`() {
         template("Cell/Inventory/display")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), markerTargets(marker))
     }
 
     fun `test a cell action targets the action's template`() {
         template("Cell/Inventory/compact")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory::compact');"))
-        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), markerTargets(marker))
     }
 
     fun `test a camel case action targets the underscored template`() {
         template("Cell/Inventory/show_all")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory::showAll');"))
-        assertEquals(listOf("src/Template/Cell/Inventory/show_all.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/show_all.ctp"), markerTargets(marker))
     }
 
     fun `test a chained render targets the rendered template`() {
         template("Cell/Inventory/display")
         template("Cell/Inventory/compact")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory')->render('compact');"))
-        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), markerTargets(marker))
     }
 
     fun `test render on the variable a cell is assigned to targets the rendered template`() {
         template("Cell/Inventory/display")
         template("Cell/Inventory/compact")
         val marker = marker(template("Movie/index", "\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');"))
-        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/compact.ctp"), markerTargets(marker))
     }
 
     fun `test a variable also used another way adds the action's template`() {
@@ -96,19 +86,19 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         val marker = marker(template("Movie/index", "\$cell = \$this->cell('Inventory');\necho \$cell->render('compact');\necho \$cell;"))
         assertEquals(
             listOf("src/Template/Cell/Inventory/compact.ctp", "src/Template/Cell/Inventory/display.ctp"),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
     fun `test a nested cell targets the template under its path`() {
         template("Cell/Admin/Report/display")
         val marker = marker(template("Movie/index", "echo \$this->cell('Admin/Report');"))
-        assertEquals(listOf("src/Template/Cell/Admin/Report/display.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Admin/Report/display.ctp"), markerTargets(marker))
     }
 
     fun `test a plugin cell targets the plugin's template`() {
         val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget');"))
-        assertEquals(listOf("vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp"), targets(marker))
+        assertEquals(listOf("vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp"), markerTargets(marker))
     }
 
     fun `test a plugin cell targets the app's override ahead of the plugin's template`() {
@@ -119,14 +109,14 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
                 "src/Template/Plugin/TestPlugin/Cell/Widget/display.ctp",
                 "vendor/test/test_plugin/src/Template/Cell/Widget/display.ctp",
             ),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
     fun `test a plugin cell falls back to the app's template`() {
         template("Cell/Widget/summary")
         val marker = marker(template("Movie/index", "echo \$this->cell('TestPlugin.Widget::summary');"))
-        assertEquals(listOf("src/Template/Cell/Widget/summary.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Widget/summary.ctp"), markerTargets(marker))
     }
 
     fun `test a missing plugin cell template offers the plugin's path and then the app's`() {
@@ -138,7 +128,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
                     "vendor/test/test_plugin/src/Template/Cell/Widget/summary.ctp",
                 "cake3/src/Template/Cell/Widget/summary.ctp" to "src/Template/Cell/Widget/summary.ctp",
             ),
-            creates(marker)
+            labelledCreates(marker)
         )
     }
 
@@ -146,14 +136,14 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
     fun `test an app cell targets a plugin's template at its path when nothing else has it`() {
         template("Cell/Inventory/display", directory = pluginTemplates)
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
-        assertEquals(1, targets(marker).size)
+        assertEquals(1, markerTargets(marker).size)
     }
 
     fun `test an app cell does not target a plugin's template beside the app's`() {
         template("Cell/Inventory/display", directory = pluginTemplates)
         template("Cell/Inventory/display")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory');"))
-        assertEquals(1, targets(marker).size)
+        assertEquals(1, markerTargets(marker).size)
     }
 
     fun `test a missing app cell template offers the app's path`() {
@@ -161,7 +151,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
         assertEquals(
             listOf("Cell/Inventory/display.ctp" to "src/Template/Cell/Inventory/display.ctp"),
-            creates(marker)
+            labelledCreates(marker)
         )
     }
 
@@ -187,7 +177,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::chooses');"))
         assertEquals(
             listOf("src/Template/Cell/Lamp/chosen.ctp", "src/Template/Cell/Lamp/chooses.ctp"),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
@@ -199,7 +189,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
                 "Cell/Lamp/chosen.ctp" to "src/Template/Cell/Lamp/chosen.ctp",
                 "Cell/Lamp/chooses.ctp" to "src/Template/Cell/Lamp/chooses.ctp",
             ),
-            creates(marker)
+            labelledCreates(marker)
         )
     }
 
@@ -208,7 +198,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Cell/Lamp/chosen")
         template("Cell/Lamp/explicit")
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::chooses')->render('explicit');"))
-        assertEquals(listOf("src/Template/Cell/Lamp/explicit.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Lamp/explicit.ctp"), markerTargets(marker))
     }
 
     fun `test setTemplatePath in an action adds the template under it to the cell's own`() {
@@ -224,7 +214,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::moved');"))
         assertEquals(
             listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Cell/Lamp/moved_cell.ctp"),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
@@ -240,7 +230,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::pathOnly');"))
         assertEquals(
             listOf("src/Template/Gadgets/path_only.ctp", "src/Template/Cell/Lamp/path_only.ctp"),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
@@ -257,7 +247,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp::moved');"))
         assertEquals(
             listOf("src/Template/Gadgets/moved_cell.ctp", "src/Template/Cell/Lamp/moved_cell.ctp"),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
@@ -281,7 +271,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
                 "src/Template/Cell/Lamp/moved_cell.ctp",
                 "src/Template/Gadgets/path_conditional.ctp",
             ),
-            targets(marker)
+            markerTargets(marker)
         )
     }
 
@@ -299,7 +289,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Cell/Lamp/chosen")
         template("Cell/Lamp/display")
         val marker = marker(template("Movie/index", "echo \$this->cell('Lamp');"))
-        assertEquals(listOf("src/Template/Cell/Lamp/display.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Lamp/display.ctp"), markerTargets(marker))
     }
 
     fun `test a cell call outside a view file gets no marker`() {
@@ -574,6 +564,6 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
         template("Cell/Inventory/display")
         template("Cell/Inventory/compact")
         val marker = marker(template("Movie/index", "echo \$this->cell('Inventory')->render(\"compact_\$x\");"))
-        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), targets(marker))
+        assertEquals(listOf("src/Template/Cell/Inventory/display.ctp"), markerTargets(marker))
     }
 }

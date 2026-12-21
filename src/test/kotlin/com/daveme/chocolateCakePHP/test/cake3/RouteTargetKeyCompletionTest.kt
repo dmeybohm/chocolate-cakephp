@@ -14,18 +14,9 @@ class RouteTargetKeyCompletionTest : Cake3BaseTestCase() {
         )
     }
 
-    private fun completeRoutes(body: String): List<String>? {
-        configure(routes(body))
-        return completionsOrNull()
-    }
-
     private fun completeTemplate(body: String): List<String>? {
         configure(writeFile("cake3/src/Template/Movie/artist.ctp", "<?php\n$body"))
         return completionsOrNull()
-    }
-
-    private fun assertNoCompletions(result: List<String>?) {
-        assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
     }
 
     fun `test postLink offers the target keys and the URL keys in the key shape`() {
@@ -64,17 +55,17 @@ class RouteTargetKeyCompletionTest : Cake3BaseTestCase() {
     }
 
     fun `test connect offers the target keys and _method`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', ['<caret>' => '']);""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', ['<caret>' => '']);""")
         assertSameElements(result!!, *targetKeys, "_method")
     }
 
     fun `test a verb method offers only the target keys`() {
-        val result = completeRoutes("""${'$'}routes->get('/x', ['<caret>' => '']);""")
+        val result = completionsInRoutes("""${'$'}routes->get('/x', ['<caret>' => '']);""")
         assertSameElements(result!!, *targetKeys)
     }
 
     fun `test a route builder redirect offers the target keys and the URL keys`() {
-        val result = completeRoutes("""${'$'}routes->redirect('/x', ['<caret>' => '']);""")
+        val result = completionsInRoutes("""${'$'}routes->redirect('/x', ['<caret>' => '']);""")
         assertSameElements(result!!, *targetKeys, *urlKeys)
     }
 

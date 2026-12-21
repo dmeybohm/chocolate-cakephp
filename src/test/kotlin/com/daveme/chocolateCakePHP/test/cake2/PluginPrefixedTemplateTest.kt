@@ -2,14 +2,11 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.ControllerTemplateName
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.directReferencesTo
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiElement
@@ -17,7 +14,6 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.MethodReference
-import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
  * A template name with a plugin prefix, given in a controller, is looked up where CakePHP 2
@@ -48,32 +44,10 @@ class PluginPrefixedTemplateTest : Cake2BaseTestCase() {
     private fun creates(file: PsiFile, name: String): List<String> =
         lookedUp(file, name).createPaths.map { it.fullPath.substringAfter("cake2/") }
 
-    private fun warned(file: PsiFile): List<String> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text }
-    }
-
-    private fun referringPaths(file: PsiFile): Set<String> =
-        directReferencesTo(project, settings, viewFileOf(project, settings, file.virtualFile)!!)
-            .map { it.path.substringAfter("/cake2/") }.toSet()
-
-    // The marker on the call that starts with the last \$this in the file:
-    private fun callMarker(file: PsiFile): LineMarkerInfo<*> {
-        val variable = PsiTreeUtil.findChildrenOfType(file, Variable::class.java).last { it.name == "this" }
-        return calculateLineMarkers(variable.firstChild, ControllerMethodLineMarker::class).single()
-    }
+    private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
     private fun markerDataViews(marker: LineMarkerInfo<*>): List<String> =
         (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths.dataViewPaths.map { it.fullPath.substringAfter("cake2/") }
-
-    private fun declarations(file: PsiFile, literal: String): List<String> {
-        configure(file)
-        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
-        return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
-            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake2/") }
-    }
 
     // The path under a templates directory
 
@@ -154,7 +128,7 @@ class PluginPrefixedTemplateTest : Cake2BaseTestCase() {
         template("Pages/other", directory = blog)
         assertEquals(
             listOf("app/Plugin/Blog/View/Pages/other.ctp"),
-            declarations(controller("Pages", body = "\$this->view = 'Blog.other';"), "Blog.other")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller("Pages", body = "\$this->view = 'Blog.other';"), "Blog.other")
         )
     }
 
