@@ -1,10 +1,14 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -342,11 +346,18 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
         assertEquals(setOf("Gadgets/edit.php", "Widgets/edit.php"), declarations(controller, "edit"))
     }
 
+    // The keys of [names] in [file], the default first
+    private fun keysOf(file: PsiFile, names: MethodTemplateNames): List<String> {
+        // A class's templates are looked up only with a templates directory to render from:
+        writeFile("$templatesDirectory/.keep", "")
+        val settings = Settings.getInstance(project)
+        return ClassTemplateLookup.of(project, settings, file)!!.templateKeysOf(names, settings).map { it.key }
+    }
+
     // The default template of the setTemplate() call in [file], then the others
     private fun setTemplateNames(file: PsiFile): List<String> {
         val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
-        val names = actionNamesFromViewBuilderCall(call)!!
-        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+        return keysOf(file, actionNamesFromViewBuilderCall(call)!!)
     }
 
     fun `test the last setTemplatePath is the default for a setTemplate`() {
@@ -357,7 +368,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('viewAll');
             }
         """.trimIndent())
-        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+        assertEquals(listOf("Gizmos/view_all", "Gadgets/view_all", "Widgets/view_all"), setTemplateNames(controller))
     }
 
     fun `test the last chained setTemplatePath is the default for a setTemplate`() {
@@ -366,14 +377,13 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplatePath('Gadgets')->setTemplatePath('Gizmos')->setTemplate('viewAll');
             }
         """.trimIndent())
-        assertEquals(listOf("/Gizmos/view_all", "/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+        assertEquals(listOf("Gizmos/view_all", "Gadgets/view_all", "Widgets/view_all"), setTemplateNames(controller))
     }
 
     // The default template of the method [name] in [file] when it is not an action, then the others
     private fun nonActionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        val names = actionNamesFromControllerMethod(method, isAction = false)!!
-        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+        return keysOf(file, actionNamesFromControllerMethod(method, isAction = false)!!)
     }
 
     fun `test the last setTemplate is the default of a method that is not an action`() {
@@ -383,7 +393,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('second');
             }
         """.trimIndent())
-        assertEquals(listOf("second", "first"), nonActionTemplateNames(controller, "pick"))
+        assertEquals(listOf("Widgets/second", "Widgets/first"), nonActionTemplateNames(controller, "pick"))
     }
 
     fun `test the last chained setTemplate is the default of a method that is not an action`() {
@@ -392,7 +402,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('first')->setTemplate('second');
             }
         """.trimIndent())
-        assertEquals(listOf("second", "first"), nonActionTemplateNames(controller, "pick"))
+        assertEquals(listOf("Widgets/second", "Widgets/first"), nonActionTemplateNames(controller, "pick"))
     }
 
     fun `test the marker of a chain shows its last setTemplate`() {
@@ -409,8 +419,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     // The default template of the action [name] in [file], then the others
     private fun actionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        val names = actionNamesFromControllerMethod(method, isAction = true)!!
-        return (listOf(names.defaultActionName) + names.otherActionNames).map { it.path }
+        return keysOf(file, actionNamesFromControllerMethod(method, isAction = true)!!)
     }
 
     fun `test an interpolated setTemplatePath adds no path`() {
@@ -418,7 +427,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
             "Widgets",
             members = "public function viewAll() { \$this->viewBuilder()->setTemplatePath(\"x_\$y\"); }"
         )
-        assertEquals(listOf("viewAll"), actionTemplateNames(controller, "viewAll"))
+        assertEquals(listOf("Widgets/view_all"), actionTemplateNames(controller, "viewAll"))
     }
 
     fun `test an interpolated setTemplatePath after a known one leaves the known one the default`() {
@@ -429,7 +438,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate('viewAll');
             }
         """.trimIndent())
-        assertEquals(listOf("/Gadgets/view_all", "view_all"), setTemplateNames(controller))
+        assertEquals(listOf("Gadgets/view_all", "Widgets/view_all"), setTemplateNames(controller))
     }
 
     fun `test an interpolated setTemplate after a known one leaves the known one the default`() {
@@ -439,7 +448,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
                 ${'$'}this->viewBuilder()->setTemplate("x_${'$'}y");
             }
         """.trimIndent())
-        assertEquals(listOf("first"), nonActionTemplateNames(controller, "pick"))
+        assertEquals(listOf("Widgets/first"), nonActionTemplateNames(controller, "pick"))
     }
 
     fun `test an interpolated setTemplate gets no marker`() {

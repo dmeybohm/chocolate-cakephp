@@ -4,7 +4,10 @@ import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.ControllerTemplateName
+import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
@@ -12,12 +15,21 @@ import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
+import com.intellij.codeInsight.daemon.LineMarkerInfo
+import com.intellij.icons.AllIcons
 import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.testFramework.TestActionEvent
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
+import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
  * A template name with a plugin prefix, given in a controller or cell, is looked up where CakePHP
@@ -77,6 +89,33 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     private fun referringPaths(file: PsiFile): Set<String> =
         directReferencesTo(project, settings, viewFileOf(project, settings, file.virtualFile)!!)
             .map { it.path.substringAfter("/cake5/") }.toSet()
+
+    private fun methodMarker(file: PsiFile, action: String = "index"): LineMarkerInfo<*> {
+        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == action }
+        return calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
+    }
+
+    // The marker on the call that starts with the last \$this in the file:
+    private fun callMarker(file: PsiFile): LineMarkerInfo<*> {
+        val variable = PsiTreeUtil.findChildrenOfType(file, Variable::class.java).last { it.name == "this" }
+        return calculateLineMarkers(variable.firstChild, ControllerMethodLineMarker::class).single()
+    }
+
+    private fun markerTargets(marker: LineMarkerInfo<*>): Set<String> =
+        gotoRelatedItems(marker).mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake5/") }.toSet()
+
+    private fun markerCreates(marker: LineMarkerInfo<*>): List<String> {
+        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
+        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.fullPath.substringAfter("cake5/") }
+    }
+
+    private fun markerDataViews(marker: LineMarkerInfo<*>): List<String> =
+        (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths.dataViewPaths.map { it.fullPath.substringAfter("cake5/") }
+
+    private fun assertFound(marker: LineMarkerInfo<*>, vararg paths: String) {
+        assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
+        assertEquals(paths.toSet(), markerTargets(marker))
+    }
 
     // The path under a templates directory
 
@@ -181,6 +220,129 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         """.trimIndent())
         assertEquals("plugins/Blog/templates/First/early.php", creates(file, "Blog.early").first())
         assertEquals("plugins/Blog/templates/Second/late.php", creates(file, "Blog.late").first())
+    }
+
+    // The marker
+
+    fun `test the marker finds the plugin's template`() {
+        template("Pages/other", directory = blog)
+        val file = pages("\$this->render('Blog.other');")
+        assertFound(callMarker(file), "plugins/Blog/templates/Pages/other.php")
+        assertTrue("plugins/Blog/templates/Pages/other.php" in markerTargets(methodMarker(file)))
+    }
+
+    fun `test the marker finds the app's template when the plugin lacks it`() {
+        template("Pages/other")
+        val file = pages("\$this->render('Blog.other');")
+        assertFound(callMarker(file), "templates/Pages/other.php")
+        assertTrue("templates/Pages/other.php" in markerTargets(methodMarker(file)))
+    }
+
+    fun `test the marker finds the template in the app's override directory`() {
+        template("plugin/Blog/Pages/other")
+        val file = pages("\$this->viewBuilder()->setTemplate('Blog.other');")
+        assertFound(callMarker(file), "templates/plugin/Blog/Pages/other.php")
+        assertTrue("templates/plugin/Blog/Pages/other.php" in markerTargets(methodMarker(file)))
+    }
+
+    fun `test the marker finds a theme's template`() {
+        darkTheme()
+        template("Pages/other", directory = dark)
+        val file = pages("\$this->render('Blog.other');")
+        assertFound(callMarker(file), "plugins/Dark/templates/Pages/other.php")
+        assertTrue("plugins/Dark/templates/Pages/other.php" in markerTargets(methodMarker(file)))
+    }
+
+    fun `test the marker of a missing prefixed name offers the plugin and the app`() {
+        val file = pages("\$this->render('Blog.other');")
+        val call = callMarker(file)
+        assertEquals(AllIcons.Actions.AddFile.toString(), call.icon.toString())
+        assertEquals(listOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php"), markerCreates(call))
+        assertContainsElements(markerCreates(methodMarker(file)), "plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php")
+    }
+
+    fun `test the marker of an action with a prefixed and an unprefixed name has the files of both`() {
+        template("Pages/other", directory = blog)
+        template("Pages/plain")
+        val file = pages("\$this->render(\$wide ? 'Blog.other' : 'plain');")
+        assertEquals(setOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/plain.php"), markerTargets(methodMarker(file)))
+    }
+
+    fun `test the marker of a template path with a trailing slash goes under it`() {
+        template("Pages/Sub/viewAll", directory = blog)
+        val file = pages("\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
+        assertFound(callMarker(file), "plugins/Blog/templates/Pages/Sub/viewAll.php")
+    }
+
+    fun `test the marker of a name with a slash under a routing prefix goes under the prefixed directory`() {
+        template("Admin/Pages/Sub/viewAll", directory = blog)
+        template("Sub/viewAll", directory = blog)
+        assertFound(callMarker(adminPages("\$this->render('Blog.Sub/viewAll');")), "plugins/Blog/templates/Admin/Pages/Sub/viewAll.php")
+    }
+
+    fun `test the marker of a name with a slash in a cell goes under the cell's directory`() {
+        template("cell/Lamp/Sub/viewAll", directory = blog)
+        template("Sub/viewAll", directory = blog)
+        val file = cell("Lamp", "public function display() { \$this->viewBuilder()->setTemplate('Blog.Sub/viewAll'); }")
+        assertFound(callMarker(file), "plugins/Blog/templates/cell/Lamp/Sub/viewAll.php")
+    }
+
+    // Data views
+
+    fun `test the popup of a prefixed name offers its data views after the controller's directory`() {
+        assertEquals(
+            listOf(
+                "plugins/Blog/templates/Pages/json/other.php", "templates/Pages/json/other.php",
+                "plugins/Blog/templates/Pages/xml/other.php", "templates/Pages/xml/other.php",
+            ),
+            markerDataViews(callMarker(pages("\$this->render('Blog.other');")))
+        )
+    }
+
+    fun `test the popup of a name with a slash at the templates root offers its data views first`() {
+        assertEquals(
+            listOf(
+                "plugins/Blog/templates/json/Sub/viewAll.php", "templates/json/Sub/viewAll.php",
+                "plugins/Blog/templates/xml/Sub/viewAll.php", "templates/xml/Sub/viewAll.php",
+            ),
+            markerDataViews(callMarker(pages("\$this->render('Blog.Sub/viewAll');")))
+        )
+    }
+
+    fun `test the popup of a name with a slash after the prefix offers no data views`() {
+        assertEmpty(markerDataViews(callMarker(pages("\$this->render('Blog./Sub/viewAll');"))))
+    }
+
+    fun `test the plugin's data view is a target of the marker`() {
+        template("Pages/json/other", directory = blog)
+        assertFound(callMarker(pages("\$this->render('Blog.other');")), "plugins/Blog/templates/Pages/json/other.php")
+    }
+
+    // The toggle action
+
+    fun `test the toggle action goes from an action to the plugin's template`() {
+        template("Pages/other", directory = blog)
+        configure(writeFile("$controllerDirectory/PagesController.php", """
+            <?php
+            namespace App\Controller;
+
+            class PagesController extends AppController
+            {
+                public function index()
+                {
+                    ${'$'}this->render('Blog.o<caret>ther');
+                }
+            }
+        """.trimIndent()))
+        val action = ToggleBetweenControllerAndViewAction()
+        val context = SimpleDataContext.builder()
+            .add(CommonDataKeys.PROJECT, project)
+            .add(CommonDataKeys.EDITOR, myFixture.editor)
+            .add(CommonDataKeys.VIRTUAL_FILE, myFixture.file.virtualFile)
+            .build()
+        action.actionPerformed(TestActionEvent.createTestEvent(action, context))
+        val opened = FileEditorManager.getInstance(project).openFiles.map { it.path.substringAfter("/cake5/") }
+        assertContainsElements(opened, "plugins/Blog/templates/Pages/other.php")
     }
 
     // The inspection

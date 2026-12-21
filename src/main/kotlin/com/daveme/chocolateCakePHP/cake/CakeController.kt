@@ -89,32 +89,10 @@ fun actionNameFromPath(path: String): ActionName {
     )
 }
 
-fun actionNameFromMethod(method: Method): ActionName {
-    return ActionName(
-        method.name,
-        pathPrefix = ""
-    )
-}
-
 data class ActionNames(
     val defaultActionName: ActionName,
     val otherActionNames: List<ActionName> = listOf(),
 ) {
-}
-
-/**
- * Build ActionNames from a list of template paths: the first is the default, the rest are "other".
- * Returns null when the list is empty.
- */
-fun actionNamesFromTemplateNames(templateNames: List<String>): ActionNames? {
-    if (templateNames.isEmpty()) {
-        return null
-    }
-    val actionNames = templateNames.map { actionNameFromPath(it) }
-    return ActionNames(
-        defaultActionName = actionNames.first(),
-        otherActionNames = actionNames.drop(1)
-    )
 }
 
 /**
@@ -336,14 +314,6 @@ data class ViewBuilderCall(
 )
 
 /**
- * The ActionNames produced by one setTemplate() call.
- */
-data class ViewBuilderCallActionNames(
-    val call: ViewBuilderCall,
-    val actionNames: List<ActionName>
-)
-
-/**
  * Whether [methodReference] is called on `$this->viewBuilder()`, directly or through other calls
  * chained on it.
  */
@@ -431,191 +401,123 @@ fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
         paths.map { "/" + joinViewPath(it, name) } + name
 
 /**
- * The template names CakePHP looks up for a name given in code, when the view builder can have
- * any of [paths], or none of them. A name with a plugin prefix is not under the paths. Whether
- * it has one is decided from the name as given, before its case is converted.
+ * A template name as the code gives it, with the template paths the view builder can have when
+ * it renders.
  */
-fun renderedTemplateNamesUnderPaths(name: String, paths: List<String>, settings: Settings): List<String> {
-    val rendered = renderedTemplateName(name, settings)
-    return if (settings.pluginPrefixOf(name) != null) listOf(rendered) else templateNamesUnderPaths(rendered, paths)
-}
+data class GivenTemplateName(val name: String, val templatePaths: List<String> = emptyList())
 
 /**
- * Convert a list of ViewBuilder calls into ActionName objects.
- *
- * The names of the last setTemplate() call come first, as a later call replaces the template an
- * earlier one set.
- *
- * @param viewBuilderCalls List of ViewBuilder calls in the order they are called
- * @return List of ActionName objects
+ * The template names a method gives: its own name when it is an action, which it renders by
+ * default, and the names its calls give.
  */
-fun actionNamesFromViewBuilderCalls(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ActionName> {
-    return actionNamesBySetTemplateCall(viewBuilderCalls, settings).asReversed().flatMap { it.actionNames }
-}
+data class MethodTemplateNames(val actionName: GivenTemplateName?, val names: List<GivenTemplateName>)
 
 /**
- * Like actionNamesFromViewBuilderCalls, but keeps the ActionNames grouped by the
- * setTemplate() call that produced them, so a caller can look up one specific call.
+ * The template names of each setTemplate() call in [viewBuilderCalls], the last call first, as a
+ * later call replaces the template an earlier one set.
  *
  * The builder renders the last path and template it was given, whichever came first, so every
- * path in the calls is combined with every template name (see templateNamesUnderPaths).
+ * path in the calls applies to every template name.
  */
-fun actionNamesBySetTemplateCall(viewBuilderCalls: List<ViewBuilderCall>, settings: Settings): List<ViewBuilderCallActionNames> {
+private fun setTemplateNames(viewBuilderCalls: List<ViewBuilderCall>): List<Pair<ViewBuilderCall, List<GivenTemplateName>>> {
     val paths = templatePathsOf(viewBuilderCalls)
-    return viewBuilderCalls.filter { it.methodName == "setTemplate" }.map { call ->
-        val viewNames = call.parameterValues.flatMap { renderedTemplateNamesUnderPaths(it, paths, settings) }
-        ViewBuilderCallActionNames(call, viewNames.map { actionNameFromPath(it) })
+    return viewBuilderCalls.filter { it.methodName == "setTemplate" }.asReversed().map { call ->
+        call to call.parameterValues.map { GivenTemplateName(it, paths) }
     }
 }
 
 /**
- * Get all the action names from a PHP method.
- *
- * Collects action names from:
- * - The method name itself (default action), for an action
+ * The template names a controller or cell method gives, from:
+ * - The method name itself, for an action
  * - $this->render('template') calls
- * - $this->viewBuilder()->setTemplate('template') calls (with setTemplatePath() support)
+ * - $this->viewBuilder()->setTemplate('template') calls
  * - $this->view = 'template' field assignments
  *
  * Only literal string parameters are included (dynamic values like $this->render($var) are filtered out).
- * For a method that is not an action, the first template it names is the default, and the result
- * is null when it names none.
+ * The result is null for a method that is not an action and names no template.
  *
- * @param method The method element to search for action names.
+ * @param method The method element to search for template names.
  * @param isAction Whether the method is an action, which renders its own template by default.
  */
-fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): ActionNames? {
-    // Collect $this->render("some_file") calls:
+fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTemplateNames? {
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
             as Collection<MethodReference>
-
-    val settings = Settings.getInstance(method.project)
     val viewBuilderCalls = findViewBuilderCalls(method)
-    val templatePaths = templatePathsOf(viewBuilderCalls)
 
-    // Collect render() action names. A render() renders at once, so only the paths before it apply:
-    val renderActionNames: List<ActionName> = renderCalls.flatMap {
-        if (it.name != "render") {
-            return@flatMap emptyList()
-        }
-        val pathsBefore = templatePathsBefore(viewBuilderCalls, it.textRange.startOffset)
-        templateNamesFromExpression(it.parameterList?.getParameter(0))
-            .flatMap { name -> renderedTemplateNamesUnderPaths(name, pathsBefore, settings) }
-            .map { name -> actionNameFromPath(name) }
+    // A render() renders at once, so only the paths before it apply:
+    val renderNames = renderCalls.filter { it.name == "render" }.flatMap { call ->
+        val pathsBefore = templatePathsBefore(viewBuilderCalls, call.textRange.startOffset)
+        templateNamesFromExpression(call.parameterList?.getParameter(0)).map { GivenTemplateName(it, pathsBefore) }
+    }
+    val viewBuilderNames = setTemplateNames(viewBuilderCalls).flatMap { it.second }
+
+    // $this->view = 'template' field assignments (CakePHP 2)
+    val fieldAssignmentNames = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java).flatMap { assignment ->
+        if (isViewFieldOfThis(assignment)) templateNamesFromExpression(assignment.value).map { GivenTemplateName(it) } else emptyList()
     }
 
-    // Collect ViewBuilder action names (setTemplate/setTemplatePath)
-    val viewBuilderActionNames = actionNamesFromViewBuilderCalls(viewBuilderCalls, settings)
-
-    // The action's own template under each path:
-    val defaultUnderPathActionNames = if (!isAction) emptyList() else templatePaths.map {
-        actionNameFromPath("/" + joinViewPath(it, method.name.camelCaseToUnderscore()))
+    val names = renderNames + viewBuilderNames + fieldAssignmentNames
+    if (!isAction && names.isEmpty()) {
+        return null
     }
-
-    // Collect $this->view = 'template' field assignments (CakePHP 2)
-    val fieldAssignments = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java)
-    val fieldAssignmentActionNames: List<ActionName> = fieldAssignments.flatMap { assignment ->
-        val fieldRef = assignment.variable as? FieldReference ?: return@flatMap emptyList()
-        val variable = fieldRef.classReference as? Variable ?: return@flatMap emptyList()
-
-        // Check it's $this->view
-        if (variable.name != "this" || fieldRef.name != "view") {
-            return@flatMap emptyList()
-        }
-
-        // Get the assigned value(s)
-        templateNamesFromExpression(assignment.value).map { name -> actionNameFromPath(renderedTemplateName(name, settings)) }
-    }
-
-    // Combine all action names
-    val namedActionNames = renderActionNames + viewBuilderActionNames + fieldAssignmentActionNames
-
-    if (!isAction) {
-        val first = namedActionNames.firstOrNull() ?: return null
-        return ActionNames(defaultActionName = first, otherActionNames = namedActionNames.drop(1))
-    }
-    return ActionNames(
-        defaultActionName = actionNameFromMethod(method),
-        otherActionNames = namedActionNames + defaultUnderPathActionNames
-    )
+    val actionName = if (isAction) GivenTemplateName(method.name, templatePathsOf(viewBuilderCalls)) else null
+    return MethodTemplateNames(actionName, names)
 }
 
 /**
- * Get an ActionNames from a single render call.
+ * The template names a single render call gives, or null when it is not a render call or gives
+ * no literal name.
  *
- * If the string param to the render call is not a constant string, or if the name is not render, null is returned.
- *
- * @param methodReference The method reference to search for the action name.
+ * @param methodReference The method reference to search for the template names.
  */
-fun actionNamesFromRenderCall(methodReference: MethodReference): ActionNames? {
+fun actionNamesFromRenderCall(methodReference: MethodReference): MethodTemplateNames? {
     if (methodReference.name != "render") {
         return null
     }
-    val templateNames = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
     val templatePaths = templatePathsBefore(methodReference)
-    val settings = Settings.getInstance(methodReference.project)
-    return actionNamesFromTemplateNames(
-        templateNames.flatMap { renderedTemplateNamesUnderPaths(it, templatePaths, settings) }
-    )
+    val names = templateNamesFromExpression(methodReference.parameterList?.getParameter(0))
+        .map { GivenTemplateName(it, templatePaths) }
+    return names.ifEmpty { null }?.let { MethodTemplateNames(null, it) }
 }
 
 /**
- * Get ActionNames from a single viewBuilder()->setTemplate() call.
- *
- * The paths of every setTemplatePath() call in the containing method apply to it.
+ * The template names a single viewBuilder()->setTemplate() call gives, with the paths of every
+ * setTemplatePath() call in the containing method.
  *
  * @param methodReference The MethodReference to the setTemplate call
- * @return ActionNames or null if not a valid setTemplate call
+ * @return The names, or null if not a valid setTemplate call
  */
-fun actionNamesFromViewBuilderCall(methodReference: MethodReference): ActionNames? {
+fun actionNamesFromViewBuilderCall(methodReference: MethodReference): MethodTemplateNames? {
     if (methodReference.name != "setTemplate") {
         return null
     }
-
-    val containingMethod = PsiTreeUtil.getParentOfType(
-        methodReference,
-        Method::class.java
-    ) ?: return null
-
-    val allViewBuilderCalls = findViewBuilderCalls(containingMethod)
-
+    val containingMethod = PsiTreeUtil.getParentOfType(methodReference, Method::class.java) ?: return null
     val currentEndOffset = methodReference.textRange.endOffset
-    val matching = actionNamesBySetTemplateCall(allViewBuilderCalls, Settings.getInstance(methodReference.project)).find {
-        it.call.methodName == "setTemplate" && it.call.endOffset == currentEndOffset
-    } ?: return null
-
-    val actionNames = matching.actionNames
-    if (actionNames.isEmpty()) {
-        return null
-    }
-    return ActionNames(
-        defaultActionName = actionNames.first(),
-        otherActionNames = actionNames.drop(1)
-    )
+    val names = setTemplateNames(findViewBuilderCalls(containingMethod))
+        .find { (call, _) -> call.endOffset == currentEndOffset }
+        ?.second
+        ?: return null
+    return names.ifEmpty { null }?.let { MethodTemplateNames(null, it) }
 }
 
 /**
- * Get ActionNames from a single $this->view field assignment.
- *
- * Used in CakePHP 2 for specifying view templates:
+ * The template names a single `$this->view` assignment gives, as in CakePHP 2:
  *   $this->view = 'template_name';
  *
  * @param assignmentExpression The AssignmentExpression to check
- * @return ActionNames or null if not a valid $this->view assignment
+ * @return The names, or null if not a valid $this->view assignment
  */
-fun actionNamesFromViewAssignment(assignmentExpression: AssignmentExpression): ActionNames? {
-    val fieldRef = assignmentExpression.variable as? FieldReference ?: return null
-    val variable = fieldRef.classReference as? Variable ?: return null
-
-    // Check it's $this->view
-    if (variable.name != "this" || fieldRef.name != "view") {
+fun actionNamesFromViewAssignment(assignmentExpression: AssignmentExpression): MethodTemplateNames? {
+    if (!isViewFieldOfThis(assignmentExpression)) {
         return null
     }
+    val names = templateNamesFromExpression(assignmentExpression.value).map { GivenTemplateName(it) }
+    return names.ifEmpty { null }?.let { MethodTemplateNames(null, it) }
+}
 
-    // Get the assigned value(s)
-    val templateNames = templateNamesFromExpression(assignmentExpression.value)
-    val settings = Settings.getInstance(assignmentExpression.project)
-    return actionNamesFromTemplateNames(templateNames.map { renderedTemplateName(it, settings) })
+private fun isViewFieldOfThis(assignment: AssignmentExpression): Boolean {
+    val fieldRef = assignment.variable as? FieldReference ?: return false
+    return fieldRef.name == "view" && (fieldRef.classReference as? Variable)?.name == "this"
 }
 
 fun viewFilenameToActionName(

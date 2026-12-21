@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ActionName
-import com.daveme.chocolateCakePHP.cake.ActionNames
+import com.daveme.chocolateCakePHP.cake.GivenTemplateName
+import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.AppDirectory
@@ -15,10 +15,8 @@ import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.ViewOwnerPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
-import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.controller.allTemplatePathsOfSourceFile
-import com.daveme.chocolateCakePHP.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.findRelativeFile
 import com.daveme.chocolateCakePHP.joinViewPath
 import com.daveme.chocolateCakePHP.pluginPrefixOf
@@ -55,20 +53,27 @@ data class TemplateContext(
  */
 sealed interface TemplateAnchor {
     /**
-     * Under the template path [path], spelled with a trailing slash, which is the default path
-     * when [isDefault].
+     * Whether the key comes from the default path, which applies when the code sets no template
+     * path.
      */
-    data class UnderPath(val path: String, val isDefault: Boolean) : TemplateAnchor
+    val fromDefaultPath: Boolean
+
+    /**
+     * Under the template path [path], spelled with a trailing slash.
+     */
+    data class UnderPath(val path: String, override val fromDefaultPath: Boolean) : TemplateAnchor
 
     /**
      * At the templates root, because the template path is the controller's name.
      */
-    object ByRootRule : TemplateAnchor
+    data class ByRootRule(override val fromDefaultPath: Boolean) : TemplateAnchor
 
     /**
      * At the templates root, because the name starts with a slash.
      */
-    object ByLeadingSlash : TemplateAnchor
+    object ByLeadingSlash : TemplateAnchor {
+        override val fromDefaultPath = false
+    }
 }
 
 /**
@@ -109,14 +114,14 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
         fun isControllerName(path: String) = followsRootRule && path == context.controllerName
         context.templatePaths.map { path ->
             if (isControllerName(path))
-                TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule)
+                TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
             else
                 TemplateKey(joinViewPath(path, inflected), plugin,
-                    TemplateAnchor.UnderPath(joinViewPath(path).let { if (it.isEmpty()) "" else "$it/" }, isDefault = false))
+                    TemplateAnchor.UnderPath(joinViewPath(path).let { if (it.isEmpty()) "" else "$it/" }, fromDefaultPath = false))
         } + if (isControllerName(context.defaultPath.removeSuffix("/")))
-            TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule)
+            TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
         else
-            TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, isDefault = true))
+            TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
     }
     return keys.filter { it.key.isNotEmpty() && !it.key.endsWith('/') }
 }
@@ -247,30 +252,36 @@ private fun appTemplatePaths(project: Project, settings: Settings): AllTemplateP
 data class ActionViewFiles(val files: List<PsiFile>, val allViewPaths: AllViewPaths)
 
 /**
- * The files [actionNames] reach and where each can be created: the default name, the others,
- * and for a controller the data view of the default name for each data view extension.
- * [convertDefaultCase] underscores the default name, as for an action's own template.
+ * The keys of the template names [names], the default first: an action's own template, then the
+ * names its calls give, then an action's own template under each template path.
  */
-fun ClassTemplateLookup.actionViewFiles(
-    settings: Settings,
-    actionNames: ActionNames,
-    convertDefaultCase: Boolean,
-): ActionViewFiles? {
-    val default = actionNames.defaultActionName
-    val defaultName = if (convertDefaultCase) default.pathPrefix + default.name.camelCaseToUnderscore() else default.path
-    val defaultKey = templateKeyOf(defaultName, ownerPath.viewPath)
+fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<TemplateKey> {
+    fun keysOf(name: GivenTemplateName) = templateKeysOf(name.name, context(name.templatePaths), settings)
+    val actionKeys = names.actionName?.let(::keysOf).orEmpty()
+    val actionDefault = actionKeys.filter { it.anchor.fromDefaultPath }
+    return actionDefault + names.names.flatMap(::keysOf) + (actionKeys - actionDefault.toSet())
+}
+
+/**
+ * The files the template names [names] reach and where each can be created: the default name,
+ * the others, and for a controller the data view of the default name for each data view
+ * extension. An action's own template is the default, and under each template path after the
+ * other names.
+ */
+fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
+    val keys = templateKeysOf(names, settings)
+    val defaultKey = keys.firstOrNull() ?: return null
     val defaultResolution = resolution(defaultKey) ?: return null
-    val others = actionNames.otherActionNames.mapNotNull { actionName ->
-        resolution(templateKeyOf(actionName.path, ownerPath.viewPath))?.let { actionName to it }
-    }
+    val others = keys.drop(1).mapNotNull { key -> resolution(key)?.let { key to it } }
     val dataViews = dataViewResolutions(defaultKey)
 
-    val defaultPaths = labelled(defaultResolution, "Default", default.path)
+    val defaultLabel = names.actionName?.name ?: labelOf(defaultKey)
+    val defaultPaths = labelled(defaultResolution, "Default", defaultLabel)
     if (defaultPaths.isEmpty()) {
         return null
     }
     val otherPaths = defaultPaths.drop(1) +
-        others.flatMap { (actionName, resolution) -> labelled(resolution, actionName.path, actionName.path) }
+        others.flatMap { (key, resolution) -> labelOf(key).let { labelled(resolution, it, it) } }
     val dataViewPaths = dataViews.flatMap { (extension, resolution) ->
         resolution.createPaths.map { it.copy(label = extension.uppercase()) }
     }
@@ -278,6 +289,12 @@ fun ClassTemplateLookup.actionViewFiles(
         .flatMap { it.files(project) }
         .distinct()
     return ActionViewFiles(files, AllViewPaths(defaultPaths.take(1), otherPaths, dataViewPaths))
+}
+
+// A key under the default path by its name there, and any other by its path from the templates root:
+private fun labelOf(key: TemplateKey): String {
+    val anchor = key.anchor
+    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath) key.key.removePrefix(anchor.path) else "/" + key.key
 }
 
 // The template's name, or the full path when one name can be created in several places:

@@ -1,7 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
@@ -319,8 +322,10 @@ class ExpandedTemplateNamesTest : Cake6BaseTestCase() {
             }
         """.trimIndent())
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == "viewAll" }
-        val names = actionNamesFromControllerMethod(method, isAction = true)!!
-        assertContainsElements((listOf(names.defaultActionName) + names.otherActionNames).map { it.path }, "/x_a/view_all")
+        val settings = Settings.getInstance(project)
+        val keys = ClassTemplateLookup.of(project, settings, file)!!
+            .templateKeysOf(actionNamesFromControllerMethod(method, isAction = true)!!, settings).map { it.key }
+        assertContainsElements(keys, "x_a/view_all")
     }
 
     // Goto
