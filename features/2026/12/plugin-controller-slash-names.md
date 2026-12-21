@@ -73,7 +73,7 @@ In `ViewToViewResolutionTest`:
 | `testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` | Same |
 | `testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot` | Same |
 | `testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot` | Same |
-| `testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory` | 3, 4, 5, 6 |
+| `testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory` | Same |
 
 ### 2. The names
 
@@ -130,7 +130,8 @@ Cake5 first, then the other versions: the index, marker, goto and inspection for
 controller, with the same name in an app controller unchanged. Also the builder's `setTemplate()`,
 the name after `setTemplatePath()` and under a routing prefix, the name in a plugin's cell, the data
 view of the name, and goto declaration from a view file's `render()`. For a template shared by an
-app's controller and a plugin's, one goto declaration test that both targets are reached.
+app's controller and a plugin's, one goto declaration test that both targets are reached, on every
+version, CakePHP 2 included.
 
 ### 5. Changelog
 
