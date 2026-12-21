@@ -90,6 +90,16 @@ class LampCell extends Cell
         $this->set('args', $args);
     }
 
+    public function summary(): string
+    {
+        return $this->render('explicit');
+    }
+
+    public function viewproperty(): void
+    {
+        $this->view = 'chosen';
+    }
+
     public function buildermissing(): void
     {
         $this->viewBuilder()->setTemplate('nowhere');
