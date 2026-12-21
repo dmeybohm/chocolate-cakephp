@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
@@ -202,5 +203,52 @@ class PluginControllerSlashNameTest : Cake5BaseTestCase() {
         assertEquals(listOf("'Sub/viewAll'"), warned(file))
         template("Sub/viewAll", directory = blog)
         assertEmpty(warned(file))
+    }
+
+    // Links back from a view file's render()
+
+    private fun assertNotLinked(file: PsiFile) {
+        assertEmpty(referringPaths(file))
+        assertEmpty(RenderingControllers.of(project, viewFile(file)))
+        assertEmpty(viewVariablesOf(file))
+    }
+
+    fun `test the template under the directory of a plugin's calling template is not linked to it`() {
+        blogController("\$this->set('fromAction', 1);")
+        template("Articles/index", "\$this->set('fromCaller', 1);\necho \$this->render('Sub/viewAll');", directory = blog)
+        template("Sub/viewAll", directory = blog)
+        assertNotLinked(template("Articles/Sub/viewAll", directory = blog))
+    }
+
+    fun `test the template under the directory of an app template is not linked to a prefixed name`() {
+        controller("Pages", body = "\$this->set('fromAction', 1);")
+        template("Pages/index", "\$this->set('fromCaller', 1);\necho \$this->render('Blog.Sub/viewAll');")
+        template("Sub/viewAll", directory = blog)
+        assertNotLinked(template("Pages/Sub/viewAll", directory = blog))
+    }
+
+    fun `test the template under the directory of an app's calling template is linked to it`() {
+        controller("Pages", body = "\$this->set('fromAction', 1);")
+        template("Pages/index", "\$this->set('fromCaller', 1);\necho \$this->render('Sub/viewAll');")
+        template("Sub/viewAll")
+        val file = template("Pages/Sub/viewAll")
+        assertEquals(setOf("templates/Pages/index.php"), referringPaths(file))
+        assertEquals(setOf("fromAction", "fromCaller"), viewVariablesOf(file))
+    }
+
+    fun `test the app's template of a template two controllers render has only the app's variables`() {
+        controller("Joint", body = "\$this->set('fromApp', 1);")
+        blogController("\$this->set('fromPlugin', 1);", name = "Joint")
+        template("Joint/index", "\$this->set('fromCaller', 1);\necho \$this->render('Sub/viewAll');")
+        val file = template("Joint/Sub/viewAll")
+        assertEquals(setOf("templates/Joint/index.php"), referringPaths(file))
+        assertEquals(1, RenderingControllers.of(project, viewFile(file)).size)
+        assertEquals(setOf("fromApp", "fromCaller"), viewVariablesOf(file))
+    }
+
+    fun `test a relative name from outside the controller's directory gives no variables`() {
+        controller("Pages", body = "\$this->set('fromAction', 1);\n\$this->render('/Shared/outer');")
+        template("Shared/outer", "\$this->set('fromCaller', 1);\necho \$this->render('other');")
+        assertNotLinked(template("Shared/other"))
     }
 }

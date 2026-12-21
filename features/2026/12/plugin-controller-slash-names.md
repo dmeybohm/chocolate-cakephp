@@ -118,6 +118,10 @@ The index is left as it is. It sees only the calling file, and both conditions d
 controller rendering it. A `render()` in a view file is rare, and one with a slash and a plugin
 rarer, so the index keeps recording the name under the calling file's directory.
 
+The readers of the index check each such reference against the path the name has for the controller
+rendering the calling file, so the template under the calling file's directory is not linked to a
+call that does not reach it.
+
 Known limitation: a template reached only by such a call has no marker back to the calling
 template, and takes no rendering controllers or view variables from it.
 `testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` and
@@ -154,6 +158,20 @@ All five steps are done.
 - A name with a slash in a data view file of the plugin is under `json/`, before the whole name, and
   at the templates root itself on CakePHP 2.
 - The tests are `PluginControllerSlashNameTest`, on every version.
+
+### Session #2
+
+Review of the PR found that the index still linked the plugin's `Articles/Sub/viewAll` to
+`render('Sub/viewAll')` in its `Articles/index`, which reaches `Sub/viewAll`. The link gave the
+unrelated template the caller, its controller and its view variables.
+
+- `RelativeRender` is a view file's relative `render()` and the template the index links it to. It
+  asks `relativePathOf`, which goto declaration uses, whether a controller puts the name there.
+- `RenderingControllers` and `ViewFileResolution.directlyReaches` check it in place of the calling
+  file's directory alone.
+- `ContributingSourceWalk` had no such check, so a template also took the view variables of a
+  controller with another directory. It has one now, and still accepts a controller that overrides
+  its template path, since the path can be any.
 
 ## Related plans
 
