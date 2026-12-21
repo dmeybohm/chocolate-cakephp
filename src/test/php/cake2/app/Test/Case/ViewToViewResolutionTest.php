@@ -88,4 +88,8 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory() {
 		$this->assertSame('app:Widgets/json/sub_dir_other', $this->renderedBy('/widgets/subdirrender'));
 	}
+
+	public function testPrefixedRenderFromTemplateFindsThemeTemplate() {
+		$this->assertSame('theme:Nesting/themed_prefixed', $this->renderedBy('/nesting/themedprefixedrender'));
+	}
 }

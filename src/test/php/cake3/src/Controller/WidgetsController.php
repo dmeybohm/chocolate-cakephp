@@ -332,4 +332,83 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setClassName('Json');
     }
+
+    public function pluginsubinapp()
+    {
+        $this->render('Probe.Sub/inApp');
+    }
+
+    public function pluginabsolute()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Probe./Sub/viewAll');
+    }
+
+    public function pluginsubdir()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe.sub_dir_target');
+    }
+
+    public function pluginsubundersubdir()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginabsoluteundersubdir()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe./Sub/viewAll');
+    }
+
+    public function themedprefixed()
+    {
+        $this->viewBuilder()->setTheme('Other');
+        $this->render('Probe.themed_target');
+    }
+
+    public function themedprefixedoverride()
+    {
+        $this->viewBuilder()->setTheme('Other');
+        $this->render('Probe.themed_override');
+    }
+
+    public function builderpluginsub()
+    {
+        $this->viewBuilder()->setTemplate('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterownpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Widgets');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterslashedpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Widgets/');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function themedprefixedelement()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedoverrideelement()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedplugincell()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
 }

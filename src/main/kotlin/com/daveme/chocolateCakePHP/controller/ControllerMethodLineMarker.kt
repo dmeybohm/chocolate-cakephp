@@ -53,7 +53,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             relatedLookupInfo,
             element,
             useAltLabel = !isAction,
-            convertDefaultCase = isAction
         )
     }
 
@@ -82,7 +81,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             relatedLookupInfo,
             element,
             useAltLabel = true,
-            convertDefaultCase = false
         )
     }
 
@@ -116,7 +114,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         // For chained calls: $this->viewBuilder()->setTemplatePath()->setTemplate()
         val setTemplateRef = findSetTemplateInChain(viewBuilderMethodRef) ?: return null
 
-        // Get ActionNames for this specific setTemplate call
+        // The names of this specific setTemplate call
         val actionNames = actionNamesFromViewBuilderCall(setTemplateRef)
             ?: return null
 
@@ -126,7 +124,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             relatedLookupInfo,
             element,
             useAltLabel = true,
-            convertDefaultCase = false
         )
     }
 
@@ -178,7 +175,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        // Get ActionNames for this assignment
+        // The names of this assignment
         val actionNames = actionNamesFromViewAssignment(assignment)
             ?: return null
 
@@ -188,7 +185,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             relatedLookupInfo,
             element,
             useAltLabel = true,
-            convertDefaultCase = false
         )
     }
 
@@ -223,15 +219,14 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
 
     private fun relatedItemLineMarkerInfo(
         project: Project,
-        actionNames: ActionNames,
+        names: MethodTemplateNames,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement,
         useAltLabel: Boolean = false,
-        convertDefaultCase: Boolean = true
     ): RelatedItemLineMarkerInfo<PsiElement>? {
         val settings = relatedLookupInfo.settings
         val lookup = ClassTemplateLookup.of(project, settings, relatedLookupInfo.file) ?: return null
-        val viewFiles = lookup.actionViewFiles(settings, actionNames, convertDefaultCase) ?: return null
+        val viewFiles = lookup.actionViewFiles(settings, names) ?: return null
         return viewFileGutterMarker(element, viewFiles.files, viewFiles.allViewPaths, useAltLabel)
     }
 

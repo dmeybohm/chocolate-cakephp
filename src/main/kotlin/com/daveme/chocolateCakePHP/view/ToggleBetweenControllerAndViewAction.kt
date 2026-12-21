@@ -96,7 +96,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val kind = actionOwnerKindOf(settings, virtualFile) ?: return
         val isAction = isActionMethod(method, kind)
         val actionNames = actionNamesFromControllerMethod(method, isAction) ?: return
-        val viewFiles = lookup.actionViewFiles(settings, actionNames, convertDefaultCase = isAction) ?: return
+        val viewFiles = lookup.actionViewFiles(settings, actionNames) ?: return
         val files = viewFiles.files
         val allViewPaths = viewFiles.allViewPaths
 

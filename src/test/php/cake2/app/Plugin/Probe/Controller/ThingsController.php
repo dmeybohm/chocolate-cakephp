@@ -77,4 +77,8 @@ class ThingsController extends ProbeAppController {
 
 	public function nestedfallback() {
 	}
+
+	public function rendersub() {
+		$this->render('Sub/viewAll');
+	}
 }

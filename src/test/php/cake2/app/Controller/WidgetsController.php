@@ -145,4 +145,58 @@ class WidgetsController extends AppController {
 	public function subdirappelement() {
 		$this->viewClass = 'Json';
 	}
+
+	public function pluginsubinapp() {
+		$this->render('Probe.Sub/inApp');
+	}
+
+	public function pluginabsolute() {
+		$this->viewPath = 'Gadgets';
+		$this->render('Probe./Sub/viewAll');
+	}
+
+	public function pluginsubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Probe.sub_dir_target');
+	}
+
+	public function pluginsubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Probe.Sub/viewAll');
+	}
+
+	public function pluginabsoluteundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Probe./Sub/viewAll');
+	}
+
+	public function themedprefixed() {
+		$this->theme = 'Skin';
+		$this->render('Probe.themed_target');
+	}
+
+	public function themedprefixedoverride() {
+		$this->theme = 'Skin';
+		$this->render('Probe.themed_override');
+	}
+
+	public function admin_pluginsub() {
+		$this->render('Probe.Sub/viewAll');
+	}
+
+	public function viewpropertyplugin() {
+		$this->view = 'Probe.only_in_plugin';
+	}
+
+	public function viewpropertypluginsub() {
+		$this->view = 'Probe.Sub/viewAll';
+	}
+
+	public function themedprefixedelement() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedoverrideelement() {
+		$this->theme = 'Skin';
+	}
 }

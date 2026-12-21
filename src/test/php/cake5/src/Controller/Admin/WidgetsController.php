@@ -21,4 +21,14 @@ class WidgetsController extends AppController
     public function prefixshadow(): void
     {
     }
+
+    public function pluginsub(): void
+    {
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function plugincamel(): void
+    {
+        $this->render('Probe.viewAll');
+    }
 }

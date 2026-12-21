@@ -333,4 +333,83 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setClassName('Json');
     }
+
+    public function pluginsubinapp(): void
+    {
+        $this->render('Probe.Sub/inApp');
+    }
+
+    public function pluginabsolute(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Probe./Sub/viewAll');
+    }
+
+    public function pluginsubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe.sub_dir_target');
+    }
+
+    public function pluginsubundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginabsoluteundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe./Sub/viewAll');
+    }
+
+    public function themedprefixed(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+        $this->render('Probe.themed_target');
+    }
+
+    public function themedprefixedoverride(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+        $this->render('Probe.themed_override');
+    }
+
+    public function builderpluginsub(): void
+    {
+        $this->viewBuilder()->setTemplate('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterownpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Widgets');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginsubafterslashedpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Widgets/');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function themedprefixedelement(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedoverrideelement(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedplugincell(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
 }

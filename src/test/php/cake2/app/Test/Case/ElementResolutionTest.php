@@ -132,4 +132,12 @@ class ElementResolutionTest extends ControllerTestCase {
 		$this->assertContains('Element Not Found: Elements/sub_dir_only.ctp', $rendered);
 		$this->assertNotContains('app:element/json/sub_dir_only', $rendered);
 	}
+
+	public function testThemeElementWinsForPrefixedElement() {
+		$this->assertSame('theme:element/themed_box', $this->renderedBy('/widgets/themedprefixedelement'));
+	}
+
+	public function testThemeOverrideOfPluginWinsOverThemeElementForPrefixedElement() {
+		$this->assertSame('themeoverride:element/themed_override', $this->renderedBy('/widgets/themedoverrideelement'));
+	}
 }

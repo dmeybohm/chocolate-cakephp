@@ -50,6 +50,7 @@
 - Stop reading a template name, view variable or configured member written as an interpolated string, such as `"cards/$type"`, by a fragment of its text
 - Find a plugin controller's templates in the app and its override directory, and stop offering an unrelated plugin's template beside the app's
 - Rebuild the indexes when the detected CakePHP version, namespace or app directory changes
+- Find a template name with a plugin prefix, such as `render('Blog.other')`, where CakePHP renders it from, in the controller's gutter icons, goto declaration and the links from the plugin's template
 
 ## [1.1.0] - 2026-04-09
 

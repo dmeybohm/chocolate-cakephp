@@ -121,4 +121,9 @@ class ThingsController extends AppController
     public function pluginfalseelement(): void
     {
     }
+
+    public function rendersub(): void
+    {
+        $this->render('Sub/viewAll');
+    }
 }

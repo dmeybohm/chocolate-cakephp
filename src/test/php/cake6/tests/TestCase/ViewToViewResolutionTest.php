@@ -123,4 +123,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/widgets/subdirrender');
         $this->assertResponseEquals('app:Widgets/json/sub_dir_other');
     }
+
+    public function testPrefixedRenderFromTemplateFindsThemeTemplate(): void
+    {
+        $this->get('/nesting/themedprefixedrender');
+        $this->assertResponseEquals('theme:Nesting/themed_prefixed');
+    }
 }

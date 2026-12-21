@@ -389,4 +389,88 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/subdirbuilder');
         $this->assertResponseEquals('app:Widgets/json/sub_dir_target');
     }
+
+    public function testPluginRenderNameWithSlashFallsBackToTheAppTemplatesRoot()
+    {
+        $this->get('/widgets/pluginsubinapp');
+        $this->assertResponseEquals('app:Sub/inApp');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/pluginabsolute');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin()
+    {
+        $this->get('/widgets/pluginsubdir');
+        $this->assertResponseEquals('plugin:Widgets/json/sub_dir_target');
+    }
+
+    public function testPluginRenderNameWithSlashUnderSubDir()
+    {
+        $this->get('/widgets/pluginsubundersubdir');
+        $this->assertResponseEquals('plugin:json/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashUnderSubDir()
+    {
+        $this->get('/widgets/pluginabsoluteundersubdir');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testThemeTemplateWinsForPrefixedRender()
+    {
+        $this->get('/widgets/themedprefixed');
+        $this->assertResponseEquals('theme:Widgets/themed_target');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender()
+    {
+        $this->get('/widgets/themedprefixedoverride');
+        $this->assertResponseEquals('themeoverride:Widgets/themed_override');
+    }
+
+    public function testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/things/rendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashUnderRoutingPrefix()
+    {
+        $this->get('/admin/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Admin/Widgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateNameWithSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/builderpluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/pluginsubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/pluginsubafterownpath');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderRoutingPrefixIsUnderThePrefixedPathInThePlugin()
+    {
+        $this->get('/admin/widgets/plugincamel');
+        $this->assertResponseEquals('plugin:Admin/Widgets/view_all');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameWithATrailingSlashIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/pluginsubafterslashedpath');
+        $this->assertResponseEquals('plugin:Widgets/Sub/viewAll');
+    }
 }

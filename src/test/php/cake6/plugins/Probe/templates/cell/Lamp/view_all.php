@@ -1,0 +1,1 @@
+plugin:cell/Lamp/view_all

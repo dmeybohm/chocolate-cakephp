@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
@@ -321,8 +322,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
             }
         """.trimIndent())
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == "viewAll" }
-        val names = actionNamesFromControllerMethod(method, isAction = true)!!
-        assertContainsElements((listOf(names.defaultActionName) + names.otherActionNames).map { it.path }, "/x_a/view_all")
+        assertContainsElements(templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = true)!!), "x_a/view_all")
     }
 
     // Goto

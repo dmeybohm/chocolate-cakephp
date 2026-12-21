@@ -35,7 +35,7 @@ data class ControllerTemplateName(
 /**
  * The template names [call] gives in a controller or cell, each looked up on its own: a
  * `$this->render()` call, a `setTemplate()` call on the view builder, or a `$this->view`
- * assignment. A name with a plugin prefix is left out.
+ * assignment.
  */
 fun controllerTemplateNames(project: Project, settings: Settings, call: PsiElement): List<ControllerTemplateName> {
     val file = call.containingFile?.originalFile ?: return emptyList()
@@ -43,7 +43,7 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
     val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
     val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
-        val keys = templateKeysOf(literal.name, context, settings) ?: return@mapNotNull null
+        val keys = templateKeysOf(literal.name, context, settings)
         val resolutions = keys.mapNotNull { lookup.resolution(it) }.ifEmpty { null } ?: return@mapNotNull null
         // A data view of the name renders in its place:
         val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }

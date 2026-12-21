@@ -21,20 +21,6 @@ data class ControllerPath(
         listOf(prefix, name).filter { it.isNotEmpty() }.joinToString("") { "$it/" }
 }
 
-/**
- * Result of parsing and looking up a plugin-prefixed resource path.
- *
- * This matches CakePHP's View::pluginSplit() behavior: when a dot-prefix is present
- * but doesn't match a loaded plugin, the full string is treated as a literal path
- * (i.e., falls back to NoPlugin).
- */
-sealed class PluginLookupResult {
-    /** A known plugin was matched — use plugin-specific resolution */
-    data class PluginFound(val resourcePath: String, val pluginConfig: PluginConfig) : PluginLookupResult()
-    /** No plugin prefix present, or prefix didn't match any configured plugin — use normal resolution with the original full path */
-    data class NoPlugin(val originalPath: String) : PluginLookupResult()
-}
-
 data class TemplatesDirWithPath(
     val templatesDir: TemplatesDir,
     val templatesPath: String
@@ -80,34 +66,6 @@ fun viewOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFil
     return cellPathFromCellFile(projectDir, file)
 }
 
-fun viewFilesFromPluginViewPaths(
-    project: Project,
-    allTemplatesPaths: AllTemplatePaths,
-    allViewPaths: AllViewPaths,
-    pluginConfig: PluginConfig,
-): Collection<PsiFile> {
-    val pluginTemplatePaths = allTemplatesPaths.pluginTemplatePaths(pluginConfig)
-        ?: return emptyList()
-    return viewFilesFromTemplatePaths(project, pluginTemplatePaths.paths.asSequence(), allViewPaths)
-}
-
-private fun viewFilesFromTemplatePaths(
-    project: Project,
-    templatePaths: Sequence<TemplatesDirWithPath>,
-    allViewPaths: AllViewPaths,
-): Collection<PsiFile> {
-    val files = allViewPaths.all.asSequence()
-        .flatMap { viewPath ->
-            templatePaths.map { templatePath -> viewPath to templatePath }
-        }
-        .mapNotNull { (viewPath, templatePath) ->
-            viewPath.toVirtualFile(templatePath.templatesDir)
-        }
-        .toList()
-
-    return virtualFilesToPsiFiles(project, files)
-}
-
 data class ViewPath(
     val label: String,
     val templatePath: String,
@@ -124,70 +82,3 @@ data class ViewPath(
     fun toVirtualFile(templatesDir: TemplatesDir): VirtualFile? =
         findRelativeFile(templatesDir.directory, this.pathWithoutTemplate)
 }
-
-fun viewPathsFromControllerNameAndActionName(
-    templatesPaths: Sequence<TemplatesDirWithPath>,
-    settings: Settings,
-    label: String,
-    controllerPath: ViewOwnerPath,
-    actionName: ActionName,
-    convertCase: Boolean,
-    altLabel: String = ""
-): List<ViewPath> {
-    return templatesPaths.map { templateDirWithPath ->
-        if (actionName.isAbsolute)
-            ViewPath(
-                templatePath = templateDirWithPath.templatesPath,
-                prefix = "",
-                label = label,
-                altLabel = altLabel,
-                relativePath = actionName.getViewFilename(templateDirWithPath.templatesDir, settings, convertCase)
-            )
-        else
-            ViewPath(
-                templatePath = templateDirWithPath.templatesPath,
-                prefix = controllerPath.viewPath,
-                label = label,
-                altLabel = altLabel,
-                relativePath = actionName.getViewFilename(templateDirWithPath.templatesDir, settings, convertCase)
-            )
-    }.toList()
-}
-
-/**
- * Creates AllViewPaths for a template, filtering to only include a specific plugin's template paths.
- *
- * @param allTemplatePaths All available template paths
- * @param settings Plugin settings
- * @param actionNames The action names (template paths) to resolve
- * @param pluginConfig The plugin configuration to filter to
- * @return AllViewPaths containing only paths from the specified plugin, or null if it has no template paths
- */
-fun allViewPathsFromPluginTemplate(
-    allTemplatePaths: AllTemplatePaths,
-    settings: Settings,
-    actionNames: ActionNames,
-    pluginConfig: PluginConfig,
-    convertDefaultCase: Boolean = true,
-): AllViewPaths? {
-    val pluginTemplatePaths = allTemplatePaths.pluginTemplatePaths(pluginConfig)
-        ?: return null
-
-    // Use empty controller path since plugin templates use absolute paths
-    val emptyControllerPath = ControllerPath(name = "", prefix = "")
-
-    return AllViewPaths(
-        defaultViewPaths = viewPathsFromControllerNameAndActionName(
-            templatesPaths = pluginTemplatePaths.paths.asSequence(),
-            settings = settings,
-            label = "Default",
-            altLabel = actionNames.defaultActionName.path,
-            controllerPath = emptyControllerPath,
-            actionName = actionNames.defaultActionName,
-            convertCase = convertDefaultCase,
-        ),
-        otherViewPaths = listOf(),
-        dataViewPaths = listOf(),
-    )
-}
-
