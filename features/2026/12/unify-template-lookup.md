@@ -150,16 +150,15 @@ set, and `MissingCell` takes the first file that exists.
 **The other plugins are a fallback.** When a name has no file in any of these directories, the other
 configured plugins are looked in, since one of them may be the theme. A theme is always a plugin on 3 to
 6, so nothing else needs looking in. On 4 and 5 it can also be a directory of `plugins/` that is not
-configured. The fallback leaves those out, and `detect-themes` finds them by name. They are kept apart from the
-other candidates in `ViewCallResolution`, so that:
+configured. The fallback leaves those out. They are kept apart from the other candidates in
+`ViewCallResolution`, so that:
 
 - A file in an unrelated plugin is not a target beside the one CakePHP renders.
 - They are never a place to create a file.
 - `MissingCell` does not read them.
 
 Calls in a view file get the fallback too, which ends the false warning for an element of such a theme.
-The cost is that a name only an unrelated plugin has is not reported. `detect-themes` makes a theme
-named in the code a known one. The fallback stays after it, for a name known only at run time.
+The cost is that a name only an unrelated plugin has is not reported.
 
 ### 4. Controllers and cells
 
@@ -278,18 +277,23 @@ Each has a branch and a plan of its own, in the order they should merge:
    names to step 2.
 2. [`plugin-controller-slash-names`](plugin-controller-slash-names.md) applies the same rule to a
    plugin's own names.
-3. [`detect-themes`](detect-themes.md) reads the themes the code sets, so that a theme is known
-   without being in the theme settings. It comes after the first, which completes the themes in the
-   list of directories.
-4. [`cell-template-goto`](cell-template-goto.md),
+3. [`cell-template-goto`](cell-template-goto.md),
    [`normalize-view-index-keys`](normalize-view-index-keys.md) and
    [`data-view-slash-names`](data-view-slash-names.md), in any order.
 
 All of these are for 1.2.0, and the release waits for them. This branch and the first two come first,
 since the inspection can report an existing template until all three are in.
 
-Between this branch and `detect-themes`, a template that is in both the app and a theme known only as a
-plugin has the app's file as its only target from a controller.
+## Known limitations
+
+The themes the code sets are not read. A `detect-themes` branch was planned for it and dropped, so a
+theme is known only from the theme settings. For one that is not there:
+
+- A template that is in both the app and a theme known only as a plugin has the app's file as its
+  only target from a controller.
+- On 4 and 5, a theme that is a directory of `plugins/` and not a configured plugin is not looked in.
+- A name only an unrelated plugin has is not reported, since the fallback cannot tell which plugins
+  are themes.
 
 ## Implementation Progress
 
