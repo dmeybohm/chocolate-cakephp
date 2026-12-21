@@ -6,6 +6,8 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
+import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
@@ -17,51 +19,6 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 
 class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
-
-    /**
-     * The template names CakePHP looks up for [name] given in code, when the view builder can have
-     * any of [paths], each with the plugin it is looked up in. Whether the name has a plugin
-     * prefix is decided from the name as given, before its case is converted.
-     */
-    private fun templateLookups(name: String, paths: List<String>, settings: Settings): List<PluginLookupResult> {
-        val prefix = settings.pluginPrefixOf(name)
-            ?: return templateNamesUnderPaths(inflectedTemplateName(name), paths).map { PluginLookupResult.NoPlugin(it) }
-        return listOf(PluginLookupResult.PluginFound(inflectedTemplateName(prefix.rest), prefix.config))
-    }
-
-    /**
-     * Resolves template view paths, handling plugin-prefixed paths.
-     *
-     * @param result The template path, and the plugin it is looked up in
-     * @param settings Plugin settings
-     * @param controllerPath The controller path for non-plugin lookups
-     * @param allTemplatesPaths All available template paths
-     * @return The resolution, or null if the path names a plugin with no template paths
-     */
-    private fun resolveTemplateViewPaths(
-        result: PluginLookupResult,
-        settings: Settings,
-        controllerPath: ControllerPath,
-        allTemplatesPaths: AllTemplatePaths
-    ): TemplatePathResolution? {
-        val allViewPaths = when (result) {
-            is PluginLookupResult.PluginFound -> {
-                val pluginActionName = actionNameFromPath(result.resourcePath)
-                val pluginActionNames = ActionNames(defaultActionName = pluginActionName)
-                allViewPathsFromPluginTemplate(
-                    allTemplatesPaths, settings, pluginActionNames, result.pluginConfig, convertDefaultCase = false
-                )
-                    ?: return null
-            }
-            is PluginLookupResult.NoPlugin -> {
-                val actionNames = ActionNames(defaultActionName = actionNameFromPath(result.originalPath))
-                allViewPathsFromController(
-                    controllerPath, allTemplatesPaths, settings, actionNames, convertDefaultCase = false
-                )
-            }
-        }
-        return TemplatePathResolution(allViewPaths, result)
-    }
 
     override fun getGotoDeclarationTargets(
         psiElement: PsiElement?,
@@ -117,9 +74,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
         // Navigate to the branch that was clicked, not every branch
         val names = templateNamesOfClickedLiteral(stringLiteral, argument)
-        val paths = templatePathsBefore(method)
-        val lookups = names.flatMap { templateLookups(it, paths, settings) }
-        navigateToViews(psiElement, settings, lookups)
+        navigateToViews(psiElement, settings, names, templatePathsBefore(method))
             ?.let { return it }
 
         // A view file rendering another view file:
@@ -148,31 +103,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        val containingFile = psiElement.containingFile
-        val virtualFile = containingFile.virtualFile
-        val controllerPath = controllerPathFromControllerFile(virtualFile)
-            ?: return null
-
-
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(
-            settings,
-            containingFile
-        ) ?: return null
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(
-            psiElement.project,
-            settings,
-            topSourceDirectory
-        ) ?: return null
-
-        return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { name ->
-            val resolution = resolveTemplateViewPaths(
-                templateLookups(name, emptyList(), settings).single(),
-                settings,
-                controllerPath,
-                allTemplatesPaths
-            )
-            resolution?.toFiles(psiElement.project, allTemplatesPaths).orEmpty()
-        }.distinct().toTypedArray()
+        return navigateToViews(psiElement, settings, templateNamesOfClickedLiteral(stringLiteral, argument), emptyList())
     }
 
     private fun handleViewBuilderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
@@ -211,13 +142,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 // This is chained - navigate to the final view(s). The template may be a ternary / match.
                 val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
                 if (templateValues.isEmpty()) return null
-                val lookups = templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { viewContents ->
-                    templateValues.map {
-                        PluginLookupResult.NoPlugin("/" + joinViewPath(viewContents, renderedTemplateName(it, settings)))
-                    }
-                }
-
-                return navigateToViews(psiElement, settings, lookups)
+                // The clicked path is the only one, so a name is not looked up under the default path:
+                return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { path ->
+                    navigateToViews(psiElement, settings, templateValues, listOf(path)) { !it.anchor.fromDefaultPath }
+                        ?.toList().orEmpty()
+                }.distinct().toTypedArray()
             }
 
             // Standalone setTemplatePath - not supported for goto-declaration
@@ -228,10 +157,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
-        val paths = templatePathsOfContainingMethod(methodRef)
-        val lookups = templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { templateLookups(it, paths, settings) }
-
-        return navigateToViews(psiElement, settings, lookups)
+        return navigateToViews(psiElement, settings, templateNamesOfClickedLiteral(stringLiteral, argument),
+            templatePathsOfContainingMethod(methodRef))
     }
 
     /**
@@ -258,37 +185,28 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     }
 
     /**
-     * Helper to navigate to the view files with the given view names.
+     * The files of the template names [names] given in a controller, when the view builder can
+     * have any of [paths], or null outside a controller. Only the keys [isLookedUp] accepts are
+     * looked up.
      */
     private fun navigateToViews(
         psiElement: PsiElement,
         settings: Settings,
-        lookups: List<PluginLookupResult>
+        names: List<String>,
+        paths: List<String>,
+        isLookedUp: (TemplateKey) -> Boolean = { true },
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
-        val virtualFile = containingFile.virtualFile
-        val controllerPath = controllerPathFromControllerFile(virtualFile)
-            ?: return null
-
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(
-            settings,
-            containingFile
-        ) ?: return null
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(
-            psiElement.project,
-            settings,
-            topSourceDirectory
-        ) ?: return null
-
-        return lookups.flatMap { lookup ->
-            val resolution = resolveTemplateViewPaths(
-                lookup,
-                settings,
-                controllerPath,
-                allTemplatesPaths
-            )
-            resolution?.toFiles(psiElement.project, allTemplatesPaths).orEmpty()
-        }.distinct().toTypedArray()
+        // A cell has no templates to go to here:
+        controllerPathFromControllerFile(containingFile.virtualFile ?: return null) ?: return null
+        val project = psiElement.project
+        val lookup = ClassTemplateLookup.of(project, settings, containingFile) ?: return null
+        val context = lookup.context(paths)
+        return names.flatMap { templateKeysOf(it, context, settings) }
+            .filter(isLookedUp)
+            .flatMap { lookup.resolution(it)?.files(project).orEmpty() }
+            .distinct()
+            .toTypedArray()
     }
 
     override fun getActionText(dataContext: DataContext): String? = null

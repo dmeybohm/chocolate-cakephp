@@ -224,6 +224,38 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTheme('Probe');
     }
 
+    public function themedtemplate()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedapptemplate()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function unloadedtheme()
+    {
+        $this->viewBuilder()->setTheme('Unloaded');
+    }
+
+    public function nowheretheme()
+    {
+        $this->viewBuilder()->setTheme('Nowhere');
+    }
+
+    public function secondpath()
+    {
+    }
+
+    public function bothpaths()
+    {
+    }
+
+    public function otherkindonly()
+    {
+    }
+
     public function unloadedprefix()
     {
         $this->render('Unloaded.viewAll');
@@ -322,6 +354,12 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setClassName('Json');
         $this->render('Probe.Sub/viewAll');
+    }
+
+    public function pluginabsoluteundersubdir()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Probe./Sub/viewAll');
     }
 
     public function themedprefixed()

@@ -26,6 +26,14 @@ class ThingsController extends ProbeAppController {
 	public function appfallback() {
 	}
 
+	public function themedtemplate() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedoverride() {
+		$this->theme = 'Skin';
+	}
+
 	public function crossplugin() {
 		$this->render('Other.in_other');
 	}

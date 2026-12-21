@@ -278,13 +278,13 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
 
     fun `test render in a template goes to the template in its directory`() {
         configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
-        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/film_director.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test render with a leading slash in an element goes to the template from the root`() {
         template("Admin/edit")
         configure(template("element/box", "echo \$this->render('<caret>/Admin/edit');"))
-        assertEquals(listOf("templates/Admin/edit.php"), targetPaths())
+        assertEquals(listOf("templates/Admin/edit.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test unslashed render in an element goes nowhere`() {
@@ -294,7 +294,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
 
     fun `test render on a ternary branch in a template goes to that branch`() {
         configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
-        assertEquals(listOf("templates/Movie/film_director.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/film_director.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
@@ -302,7 +302,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
         assertEquals(
             listOf("plugins/Blog/templates/Movie/artist.php", "templates/Movie/artist.php"),
-            targetPaths()
+            gotoPaths<TemplateGotoDeclarationHandler>()
         )
     }
 
@@ -310,13 +310,13 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         template("Movie/artist", directory = "cake5/plugins/UnknownPlugin/templates")
         template("Movie/unknown_plugin.artist")
         configure(template("Movie/index", "echo \$this->render('<caret>UnknownPlugin.artist');"))
-        assertEquals(listOf("templates/Movie/unknown_plugin.artist.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/unknown_plugin.artist.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test render in a controller with an unknown plugin prefix goes to the template named in full`() {
         template("Movie/unknown_plugin.film_director")
         configure(controller(action = "artist", body = "\$this->render('<caret>UnknownPlugin.filmDirector');"))
-        assertEquals(listOf("templates/Movie/unknown_plugin.film_director.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/unknown_plugin.film_director.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test setTemplate with an unknown plugin prefix is under the template path`() {
@@ -325,7 +325,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
             ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
             ${'$'}this->viewBuilder()->setTemplate('<caret>UnknownPlugin.custom');
         """.trimIndent()))
-        assertEquals(listOf("templates/Movie/Nested/unknown_plugin.custom.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/Nested/unknown_plugin.custom.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test render in a controller with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
@@ -333,7 +333,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         template("Movie/film_director", directory = "cake5/plugins/lower/templates")
         template("Movie/lower.film_director")
         configure(controller(action = "artist", body = "\$this->render('<caret>Lower.filmDirector');"))
-        assertEquals(listOf("templates/Movie/lower.film_director.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/lower.film_director.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test setTemplate with a wrong-case prefix that inflects to a plugin's name is under the template path`() {
@@ -343,11 +343,8 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
             ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');
             ${'$'}this->viewBuilder()->setTemplate('<caret>Lower.custom');
         """.trimIndent()))
-        assertEquals(listOf("templates/Movie/Nested/lower.custom.php"), targetPaths())
+        assertEquals(listOf("templates/Movie/Nested/lower.custom.php"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
-
-    private fun targetPaths(): List<String> =
-        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 
     fun `test goto declaration on an interpolated render name gives no targets`() {
         configure(controller(action = "artist", body = "\$this->render(\"film<caret>_\$name\");"))

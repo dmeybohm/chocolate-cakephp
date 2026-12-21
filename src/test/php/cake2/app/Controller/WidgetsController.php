@@ -77,6 +77,18 @@ class WidgetsController extends AppController {
 		$this->theme = 'Skin';
 	}
 
+	public function themedtemplate() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedapptemplate() {
+		$this->theme = 'Skin';
+	}
+
+	public function missingtheme() {
+		$this->theme = 'Nowhere';
+	}
+
 	public function unloadedprefix() {
 		$this->render('Unloaded.viewAll');
 	}
@@ -151,6 +163,11 @@ class WidgetsController extends AppController {
 	public function pluginsubundersubdir() {
 		$this->viewClass = 'Json';
 		$this->render('Probe.Sub/viewAll');
+	}
+
+	public function pluginabsoluteundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Probe./Sub/viewAll');
 	}
 
 	public function themedprefixed() {

@@ -32,6 +32,26 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->renderedBy('/widgets/unprefixed');
 	}
 
+	public function testThemeTemplateWinsOverAppTemplate() {
+		$this->assertSame('theme:Widgets/themedtemplate', $this->renderedBy('/widgets/themedtemplate'));
+	}
+
+	public function testThemeFallsBackToAppTemplate() {
+		$this->assertSame('app:Widgets/themedapptemplate', $this->renderedBy('/widgets/themedapptemplate'));
+	}
+
+	public function testThemeTemplateWinsOverPluginControllerTemplate() {
+		$this->assertSame('theme:Things/themedtemplate', $this->renderedBy('/probe/things/themedtemplate'));
+	}
+
+	public function testThemeOverrideOfPluginWinsOverThemeTemplate() {
+		$this->assertSame('themeoverride:Things/themedoverride', $this->renderedBy('/probe/things/themedoverride'));
+	}
+
+	public function testThemeWithoutADirectoryFallsBackToAppTemplate() {
+		$this->assertSame('app:Widgets/missingtheme', $this->renderedBy('/widgets/missingtheme'));
+	}
+
 	public function testAppControllerRendersPrefixedPluginTemplate() {
 		$this->assertSame('plugin:Widgets/only_in_plugin', $this->renderedBy('/widgets/prefixed'));
 	}
@@ -145,6 +165,10 @@ class TemplateResolutionTest extends ControllerTestCase {
 
 	public function testPluginRenderNameWithSlashUnderSubDir() {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginsubundersubdir'));
+	}
+
+	public function testPluginRenderNameWithLeadingSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginabsoluteundersubdir'));
 	}
 
 	public function testThemeTemplateWinsForPrefixedRender() {

@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
-import com.intellij.psi.PsiFile
 
 class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
 
@@ -20,16 +19,11 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         )
     }
 
-    private fun targetPaths(): List<String> =
-        gotoDeclarationHandlerTargets(CellGotoDeclarationHandler())
-            ?.mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake6/") }
-            ?: emptyList()
-
     fun `test chained render goes to the cell template`() {
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render('<caret>compact');
         """.trimIndent()))
-        assertEquals(listOf("templates/cell/Inventory/compact.php"), targetPaths())
+        assertEquals(listOf("templates/cell/Inventory/compact.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on a variable assigned a cell goes to the cell template`() {
@@ -37,14 +31,14 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         ${'$'}cell = ${'$'}this->cell('Inventory');
         echo ${'$'}cell->render('<caret>compact');
         """.trimIndent()))
-        assertEquals(listOf("templates/cell/Inventory/compact.php"), targetPaths())
+        assertEquals(listOf("templates/cell/Inventory/compact.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on a sub-namespace cell goes to its template`() {
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('Admin/Report')->render('<caret>display');
         """.trimIndent()))
-        assertEquals(listOf("templates/cell/Admin/Report/display.php"), targetPaths())
+        assertEquals(listOf("templates/cell/Admin/Report/display.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on an unrelated receiver does not navigate`() {
@@ -52,7 +46,7 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         ${'$'}cell = new SomeOtherObject();
         echo ${'$'}cell->render('<caret>compact');
         """.trimIndent()))
-        assertEmpty(targetPaths())
+        assertEmpty(gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on a cell call of another object does not navigate`() {
@@ -60,14 +54,14 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         ${'$'}obj = new SomeOtherObject();
         echo ${'$'}obj->cell('Inventory')->render('<caret>compact');
         """.trimIndent()))
-        assertEmpty(targetPaths())
+        assertEmpty(gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on a plugin cell goes to the plugin's cell template`() {
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('TestPlugin.Widget')->render('<caret>display');
         """.trimIndent()))
-        assertEquals(listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"), targetPaths())
+        assertEquals(listOf("vendor/test/test_plugin/templates/cell/Widget/display.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test render on a plugin cell goes to the app's override ahead of the plugin's template`() {
@@ -80,7 +74,7 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
                 "templates/plugin/TestPlugin/cell/Widget/display.php",
                 "vendor/test/test_plugin/templates/cell/Widget/display.php",
             ),
-            targetPaths()
+            gotoPaths<CellGotoDeclarationHandler>()
         )
     }
 
@@ -89,21 +83,22 @@ class CellRenderGotoDeclarationTest : Cake6BaseTestCase() {
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('TestPlugin.Widget')->render('<caret>summary');
         """.trimIndent()))
-        assertEquals(listOf("templates/cell/Widget/summary.php"), targetPaths())
+        assertEquals(listOf("templates/cell/Widget/summary.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
-    fun `test render on an app cell does not go to a plugin's template at its path`() {
+    // One of the other plugins may be the theme:
+    fun `test render on an app cell goes to a plugin's template at its path when nothing else has it`() {
         template("cell/Inventory/summary", directory = "cake6/vendor/test/test_plugin/templates")
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render('<caret>summary');
         """.trimIndent()))
-        assertEmpty(targetPaths())
+        assertEquals(listOf("vendor/test/test_plugin/templates/cell/Inventory/summary.php"), gotoPaths<CellGotoDeclarationHandler>())
     }
 
     fun `test an interpolated chained render gives no targets`() {
         configure(template("Movie/artist", """
         echo ${'$'}this->cell('Inventory')->render("com<caret>pact_${'$'}x");
         """.trimIndent()))
-        assertEquals(emptyList<String>(), targetPaths())
+        assertEquals(emptyList<String>(), gotoPaths<CellGotoDeclarationHandler>())
     }
 }

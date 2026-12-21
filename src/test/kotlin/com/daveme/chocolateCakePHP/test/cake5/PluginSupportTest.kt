@@ -15,15 +15,18 @@ class PluginSupportTest : Cake5BaseTestCase() {
             "cake5/templates/Movie/artist.php",
             "cake5/webroot/css/movie.css",
             "cake5/webroot/js/movie.js",
-            "cake5/webroot/img/pluginIcon.svg",
             "cake5/plugins/TestPlugin/webroot/css/plugin_style.css",
             "cake5/plugins/TestPlugin/webroot/js/plugin_script.js",
-            "cake5/plugins/TestPlugin/webroot/img/plugin_logo.png",
             "cake5/plugins/TestPlugin/templates/element/sidebar.php",
             "cake5/plugins/TestPlugin/templates/TestController/index.php",
             "cake5/plugins/TestPluginExtra/templates/element/extra_sidebar.php",
             "cake5/plugins/TestPluginExtra/templates/TestController/index.php",
         )
+        // Images open in no text editor, so they are copied rather than configured
+        listOf(
+            "cake5/webroot/img/pluginIcon.svg",
+            "cake5/plugins/TestPlugin/webroot/img/plugin_logo.png",
+        ).forEach { myFixture.copyFileToProject(it) }
     }
 
     override fun setUp() {

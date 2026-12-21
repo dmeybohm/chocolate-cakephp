@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -21,15 +20,6 @@ class TemplateNameCaseTest : Cake2BaseTestCase() {
         val method = PsiTreeUtil.findChildrenOfType(controller, Method::class.java).single { it.name == methodName }
         val marker = calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
         return getRelatedItemInfos(gotoRelatedItems(marker)).map { "${it.containingDir}/${it.filename}" }.toSet()
-    }
-
-    // The files Go to Declaration opens from the string literal [literal] in [file]
-    private fun declarations(handler: GotoDeclarationHandler, file: PsiFile, literal: String): Set<String> {
-        configure(file)
-        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
-        return gotoDeclarationHandlerTargets(handler).orEmpty()
-            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake2/") }
-            .toSet()
     }
 
     fun `test an implicit render is labelled with its controller method`() {
@@ -72,7 +62,7 @@ class TemplateNameCaseTest : Cake2BaseTestCase() {
         assertEquals(setOf("Widgets/view_all.ctp"), markedTemplates(controller, "index"))
         assertEquals(
             setOf("app/View/Widgets/view_all.ctp"),
-            declarations(TemplateGotoDeclarationHandler(), controller, "viewAll")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller, "viewAll").toSet()
         )
     }
 
@@ -86,7 +76,7 @@ class TemplateNameCaseTest : Cake2BaseTestCase() {
         assertEquals(setOf("Sub/viewAll.ctp"), markedTemplates(controller, "index"))
         assertEquals(
             setOf("app/View/Widgets/Sub/viewAll.ctp"),
-            declarations(TemplateGotoDeclarationHandler(), controller, "Sub/viewAll")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller, "Sub/viewAll").toSet()
         )
     }
 
@@ -100,7 +90,7 @@ class TemplateNameCaseTest : Cake2BaseTestCase() {
         assertEquals(setOf("Widgets/view_all.ctp"), markedTemplates(controller, "index"))
         assertEquals(
             setOf("app/View/Widgets/view_all.ctp"),
-            declarations(TemplateGotoDeclarationHandler(), controller, "viewAll")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller, "viewAll").toSet()
         )
     }
 
@@ -111,7 +101,7 @@ class TemplateNameCaseTest : Cake2BaseTestCase() {
 
         assertEquals(
             setOf("app/View/Elements/camelElement.ctp"),
-            declarations(ElementGotoDeclarationHandler(), template, "camelElement")
+            gotoPathsAt(ElementGotoDeclarationHandler(), template, "camelElement").toSet()
         )
     }
 }

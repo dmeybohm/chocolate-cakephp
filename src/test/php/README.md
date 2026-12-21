@@ -70,6 +70,17 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A `render()` of another plugin does not fall back to the calling plugin | `testRenderOfOtherPluginDoesNotFallBackToCallingPlugin` | Same |
 | The app's override directory wins for a `render()` of another plugin | `testAppOverrideWinsForRenderOfOtherPlugin` | Same |
 | An app controller's unprefixed `render()` does not reach a plugin's template | `testAppControllerDoesNotReachPluginTemplateUnprefixed` | Same |
+| Under a theme, an app controller's template is the theme's, ahead of the app's | `testThemeTemplateWinsOverAppTemplate` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| A template the theme does not have is the app's | `testThemeFallsBackToAppTemplate` | Same |
+| Under a theme, a plugin controller's unprefixed template is the theme's, ahead of the app's override directory and the plugin's own | `testThemeTemplateWinsOverPluginControllerTemplate` | Same |
+| The theme's own override directory for the plugin wins over that | `testThemeOverrideOfPluginWinsOverThemeTemplate` | Same. 4, 5, 6: `plugin/Probe/Things` in the theme's templates. 2, 3: `Plugin/Probe/Things` |
+| A theme naming a plugin that is not loaded fails with `MissingPluginException`, though the plugin's directory is in `plugins/` | `testThemeThatIsNotALoadedPluginFails` | 3, 6 |
+| A theme naming a plugin that is not loaded is found by its directory in `plugins/`, and the plugin is loaded from then on | `testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory` | 4, 5. 5 raises a deprecation |
+| A theme with no plugin directory fails with `MissingPluginException` | `testThemeWithNoPluginDirectoryFails` | 3, 4, 5, 6 |
+| A theme with no directory in `View/Themed` is ignored, and the app's template renders | `testThemeWithoutADirectoryFallsBackToAppTemplate` | 2 |
+| A second directory in `App.paths.templates` is looked in for a template the first does not have | `testSecondAppTemplatesPathIsLookedIn` | 3, 4, 5, 6 |
+| The first directory in `App.paths.templates` wins over the second | `testFirstAppTemplatesPathWinsOverTheSecond` | 3, 4, 5, 6 |
+| A templates directory of the other kind that exists but is not in `App.paths.templates` is not looked in | `testTemplatesDirectoryOfTheOtherKindIsNotLookedIn` | 4, 5, 6: `src/Template` beside `templates`. 3: `templates` beside `src/Template` |
 | An app controller's `Plugin.name` `render()` finds the plugin's template | `testAppControllerRendersPrefixedPluginTemplate` | Same |
 | A dotted prefix that is not a loaded plugin is part of the template name, which is underscored whole: `render('Unloaded.viewAll')` in `Widgets` renders the app's `Widgets/unloaded.view_all`, not `Widgets/Unloaded.viewAll` or the `Widgets/view_all` in the `Unloaded` plugin's directory | `testPrefixOfUnloadedPluginIsPartOfTemplateName` | Same |
 | After `setTemplatePath('Gadgets')`, such a name is under that path: `render('Unloaded.viewAll')` renders the app's `Gadgets/unloaded.view_all` | `testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
@@ -118,6 +129,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The same for `$this->view` | `testViewPropertyUnderSubDirIsFoundInTheSubdirectory` | 2 |
 | The same for a `Plugin.name` `render()`, in the plugin: `Widgets/json/sub_dir_target` | `testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin` | Same |
 | Under a `subDir`, a `Plugin.name` name with a slash that is relative to the plugin's templates root | `testPluginRenderNameWithSlashUnderSubDir` | 3, 4, 5, 6: in the subdirectory of the root, the plugin's `json/Sub/viewAll`. 2: the subdirectory is left out, the plugin's `Sub/viewAll` |
+| Under a `subDir`, a name with a slash after the plugin prefix has no subdirectory: `render('Probe./Sub/viewAll')` renders the plugin's `Sub/viewAll`, not its `json/Sub/viewAll` | `testPluginRenderNameWithLeadingSlashUnderSubDir` | Same |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
 | A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |

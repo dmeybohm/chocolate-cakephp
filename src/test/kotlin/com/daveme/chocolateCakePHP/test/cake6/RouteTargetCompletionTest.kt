@@ -15,25 +15,20 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
         )
     }
 
-    private fun completeRoutes(body: String): List<String>? {
-        configure(routes(body))
-        return completionsOrNull()
-    }
-
     private fun completeTemplate(body: String): List<String>? {
         configure(writeFile("cake6/templates/Movie/artist.php", "<?php\n$body"))
         return completionsOrNull()
     }
 
     fun `test controller key outside any scope offers the app's unprefixed controllers`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', ['controller' => '<caret>', 'action' => 'index']);""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', ['controller' => '<caret>', 'action' => 'index']);""")
         assertNotNull(result)
         assertContainsElements(result!!, "Movie", "Article")
         assertDoesntContain(result, "Reports", "Widgets", "App")
     }
 
     fun `test controller key inside a prefix scope offers that prefix's controllers`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->prefix('Admin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['controller' => '<caret>']);
             });
@@ -42,14 +37,14 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test prefix key in the array selects the prefix`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->connect('/x', ['prefix' => 'Admin', 'controller' => '<caret>']);
         """)
         assertEquals(listOf("Reports"), result)
     }
 
     fun `test controller key inside a plugin scope offers that plugin's controllers`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->plugin('TestPlugin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['controller' => '<caret>']);
             });
@@ -58,7 +53,7 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test null plugin key inside a plugin scope offers the app's controllers`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->plugin('TestPlugin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['plugin' => null, 'controller' => '<caret>']);
             });
@@ -69,7 +64,7 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test another plugin inside a plugin scope offers nothing`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->plugin('TestPlugin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['plugin' => 'Other', 'controller' => '<caret>']);
             });
@@ -78,14 +73,14 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test action key offers the actions of the controller key`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => '<caret>']);""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', ['controller' => 'Movie', 'action' => '<caret>']);""")
         assertNotNull(result)
         assertContainsElements(result!!, "artist", "filmDirector", "meta")
         assertDoesntContain(result, "initialize", "redirect", "beforeFilter", "set")
     }
 
     fun `test action key inside a prefix scope resolves the controller in the prefix`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->prefix('Admin', function (${'$'}builder) {
                 ${'$'}builder->get('/x', ['controller' => 'Reports', 'action' => '<caret>']);
             });
@@ -126,40 +121,40 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test plugin and prefix keys offer the known plugins and prefixes`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->connect('/x', ['plugin' => '<caret>', 'controller' => 'Widgets']);
         """)
         assertNotNull(result)
         assertContainsElements(result!!, "TestPlugin", "Acme/Vendored")
 
-        val prefixes = completeRoutes("""
+        val prefixes = completionsInRoutes("""
             ${'$'}routes->connect('/x', ['prefix' => '<caret>', 'controller' => 'Reports']);
         """)
         assertEquals(listOf("Admin"), prefixes)
     }
 
     fun `test resources offers the controllers of the scope`() {
-        val result = completeRoutes("""${'$'}routes->resources('<caret>');""")
+        val result = completionsInRoutes("""${'$'}routes->resources('<caret>');""")
         assertNotNull(result)
         assertContainsElements(result!!, "Movie", "Article")
         assertDoesntContain(result, "Reports", "Widgets")
     }
 
     fun `test string targets offer controllers with their plugin and prefix parts`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', '<caret>');""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', '<caret>');""")
         assertNotNull(result)
         assertContainsElements(result!!, "Movie", "Article", "Admin/Reports", "TestPlugin.Widgets")
     }
 
     fun `test string targets offer actions after the separator`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', 'Movie::<caret>');""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', 'Movie::<caret>');""")
         assertNotNull(result)
         assertContainsElements(result!!, "Movie::artist", "Movie::meta")
         assertDoesntContain(result, "Movie::initialize")
     }
 
     fun `test string targets inside a prefix scope are relative to it`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->prefix('Admin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', '<caret>');
             });
@@ -176,19 +171,19 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test a lower case prefix key offers nothing on CakePHP 6`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', ['prefix' => 'admin', 'controller' => '<caret>']);""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', ['prefix' => 'admin', 'controller' => '<caret>']);""")
         assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
     }
 
     fun `test false plugin and prefix keys in the route builder offer nothing on CakePHP 6`() {
-        val plugin = completeRoutes("""
+        val plugin = completionsInRoutes("""
             ${'$'}routes->plugin('TestPlugin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['plugin' => false, 'controller' => '<caret>']);
             });
         """)
         assertTrue("Expected no completions, got $plugin", plugin.isNullOrEmpty())
 
-        val prefix = completeRoutes("""
+        val prefix = completionsInRoutes("""
             ${'$'}routes->prefix('Admin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['prefix' => false, 'controller' => '<caret>']);
             });
@@ -203,7 +198,7 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test plugin key inside a plugin scope offers only that plugin`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             ${'$'}routes->plugin('TestPlugin', function (${'$'}builder) {
                 ${'$'}builder->connect('/x', ['plugin' => '<caret>', 'controller' => 'Widgets']);
             });
@@ -212,7 +207,7 @@ class RouteTargetCompletionTest : Cake6BaseTestCase() {
     }
 
     fun `test controller key outside any scope leaves out other plugins' controllers`() {
-        val result = completeRoutes("""${'$'}routes->connect('/x', ['controller' => '<caret>']);""")
+        val result = completionsInRoutes("""${'$'}routes->connect('/x', ['controller' => '<caret>']);""")
         assertNotNull(result)
         assertDoesntContain(result!!, "Things", "Widgets")
     }

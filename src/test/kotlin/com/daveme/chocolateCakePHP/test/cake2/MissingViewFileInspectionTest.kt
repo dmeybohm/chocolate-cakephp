@@ -9,7 +9,6 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 class MissingViewFileInspectionTest : Cake2BaseTestCase() {
 
@@ -22,23 +21,9 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
-    // The highlighted text and the message of each missing view file warning:
-    private fun warnings(file: PsiFile): List<Pair<String, String>> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text to it.description }
-    }
+    private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun warned(file: PsiFile): List<String> = warnings(file).map { it.first }
-
-    private fun applyFix(file: PsiFile, name: String) {
-        configure(file)
-        myFixture.launchAction(myFixture.findSingleIntention(name))
-    }
-
-    private fun literal(file: PsiFile, contents: String): StringLiteralExpression =
-        PsiTreeUtil.findChildrenOfType(file, StringLiteralExpression::class.java).first { it.contents == contents }
 
     private fun movieController(body: String) = controller("Movie", body = body, namespace = null)
 
