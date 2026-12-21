@@ -1,69 +1,60 @@
 # Links back from a template another template renders
 
-Status: options for discussion. Nothing is implemented, and the open questions at the end come first.
+Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. Nothing is
+implemented on this branch, and the open questions at the end come first.
 
 ## Goal
 
 Link a template to the templates whose own `$this->render()` reaches it, so that it gets their
 rendering controllers and view variables, and "Go to related" and the toggle action lead back.
 [`plugin-controller-slash-names`](plugin-controller-slash-names.md) fixed the way there (goto
-declaration, the marker and the inspection) and left the way back as a known limitation. This branch
-is based on it.
+declaration, the marker and the inspection), and stopped the way back from linking a template the
+call does not reach. It left the missing links as a known limitation. This branch is based on it.
 
 ## What happens now
 
 The index sees only the calling file, so it records the name under the calling file's directory. The
 right path depends on the controller rendering the caller, which the index can't know.
 
-A throwaway test on CakePHP 5 gave these results. Each caller sets a variable, then renders.
+The readers of the index then drop a link the rendering controller does not make. So a template is no
+longer linked to a call that does not reach it, but the one that is reached can still have no link:
 
 | Caller and name | Template reached | Linked now |
 |---|---|---|
-| The plugin's `Articles/index`, `Sub/viewAll` | The plugin's `Sub/viewAll` | No. The plugin's `Articles/Sub/viewAll` is, with the caller's controller and variables |
-| The app's `Pages/index`, `Blog.Sub/viewAll` | The plugin's `Sub/viewAll` | No. The plugin's `Pages/Sub/viewAll` is, with the caller's controller and variables |
-| The app's `Joint/index`, rendered by the app's and the plugin's `Joint`, `Sub/viewAll` | The app's `Joint/Sub/viewAll`, and the plugin's `Sub/viewAll` | Only the app's, and with both controllers instead of its own |
+| The plugin's `Articles/index`, `Sub/viewAll` | The plugin's `Sub/viewAll` | No |
+| The app's `Pages/index`, `Blog.Sub/viewAll` | The plugin's `Sub/viewAll` | No |
+| The app's `Joint/index`, rendered by the app's and the plugin's `Joint`, `Sub/viewAll` | The app's `Joint/Sub/viewAll`, and the plugin's `Sub/viewAll` | Only the app's, with the app's controller |
 | The app's override `plugin/Blog/Articles/index`, `other` | The plugin's `Articles/other` | No, even with no slash: the key keeps `plugin/Blog/` |
 | `Shared/outer`, rendered by `Nesting` with `/Shared/outer`, `other` | `Nesting/other` | No. `RelativeRenderLinkTest` pins this one as missing on purpose |
 
-So there are two problems:
-
-1. **Missing links**, in every row.
-2. **Wrong links.** The first three rows link a template, or a controller, that the call does not
-   reach. In the last row, `Shared/other` has no controllers, as it should, but still gets the view
-   variables of `Nesting`'s action. `RenderingControllers` checks the caller's directory against the
-   controller, and `ContributingSourceWalk` does not.
-
-## What any option needs
+## What is already there
 
 Every option finds candidate callers, then has to check each one against the controllers rendering
-it. That check is the same work whichever is chosen:
+it. `plugin-controller-slash-names` added that check, which was option A here:
 
-- `RenderingControllers.Search` carries the directories a controller must have (`Step.directories`).
-  It would carry a condition instead: the directory, and whether the root rule applies. The rule
-  applies when the name has a slash, the prefix or the controller gives a plugin, and the controller's
-  template path is its own name.
-- `ContributingSourceWalk` needs the same condition, which it lacks today.
-- `ViewFileResolution.directlyReaches`, for "Go to related" and the toggle action, needs it too.
-- With no known controller, the calling file's directory and plugin stand in, as now.
+- `RelativeRender` is a view file's relative `render()` and the template the index links it to.
+  `reachesIn` asks `relativePathOf`, which goto declaration uses, whether a controller puts the name
+  there.
+- `RenderingControllers.Search` and `ContributingSourceWalk` carry these until they reach a class,
+  and `ViewFileResolution.directlyReaches` checks one hop. With no known controller, the calling
+  file's directory and plugin stand in.
 
 The check can't call `viewCallResolution` from inside the walk. That asks `RenderingControllers` for
-the caller's controllers, so two templates rendering each other would recurse without end. The walk
-has to carry the condition until it reaches a class, as it does with `pending`.
+the caller's controllers, so two templates rendering each other would recurse without end.
+
+`reachesIn` also requires the controller's directory to be the calling file's. That holds for every
+link the index can give today, and an option that finds callers outside the directory has to lift it.
 
 ## Options
 
 ### A. Check only
 
-Add the condition to the consumers and leave the index alone.
-
-- Removes the wrong links in the first three rows and the wrong variables in the last.
-- Adds no missing link, so a template reached only this way still has none.
-- Smallest change, no index rebuild, and the first step of every option except D.
+Done in `plugin-controller-slash-names`. It removed the wrong links and added no missing one.
 
 ### B. Record both paths
 
 For a name with a slash in a template one directory deep, record the templates root as well as the
-calling file's directory. Consumers use the check to choose.
+calling file's directory. The existing check chooses between them.
 
 - Fixes the first three rows. The key is also a natural place to drop the override directory, which
   fixes the fourth.
@@ -86,7 +77,8 @@ and nothing in front means the root rule.
 - The index stops guessing a directory, so it can't record a wrong one.
 - Two or three lookups for each template instead of one. A common name such as `index` brings in every
   template that renders it, but only `render()` calls in view files are recorded this way.
-- The largest change. `relativeRenderDirectory` and the consumers move to the new lookup together.
+- The largest change. `relativeRenderOf` and the consumers move to the new lookup together, and
+  `reachesIn` stops requiring the calling file's directory.
 - Goto declaration still starts from the calling file's directory, so for the last row the way back
   would be right while the way there is not. `viewCallResolution` would need the same directory rule.
 
@@ -95,11 +87,11 @@ and nothing in front means the root rule.
 Apply the root rule when the caller is a plugin's template, or the name has a prefix, and the caller
 is one directory deep.
 
-- Fixes the first two rows with no change to the consumers.
+- Fixes the first two rows.
 - Guesses that a plugin's template is rendered by the plugin's controller of the same name. The third
   row shows where that fails: an app template a plugin's controller falls back to. A plugin template
   an app controller renders fails too.
-- It can swap one wrong link for another, which is what the previous plan avoided.
+- The check drops the links it guesses wrong, so the cost of a wrong guess is a link still missing.
 
 ### E. Search the existing keys
 
@@ -113,22 +105,20 @@ scan all keys for that ending.
 
 ### Compared
 
-| | Wrong links gone | Plugin slash names | Shared template | Override caller | Caller outside the directory | Index |
-|---|---|---|---|---|---|---|
-| A | Yes | No | No | No | No | Unchanged |
-| B | Yes | Yes | Yes | Yes | No | Version, one more key |
-| C | Yes | Yes | Yes | Yes | Yes | Version, new keys |
-| D | Partly | Yes | No | If normalized | No | Version |
-| E | Yes | Yes | Yes | No | No | Unchanged |
+| | Plugin slash names | Shared template | Override caller | Caller outside the directory | Index |
+|---|---|---|---|---|---|
+| A (done) | No | No | No | No | Unchanged |
+| B | Yes | Yes | Yes | No | Version, one more key |
+| C | Yes | Yes | Yes | Yes | Version, new keys |
+| D | Yes | No | If normalized | No | Version |
+| E | Yes | Yes | No | No | Unchanged |
 
 ## Recommendation
 
-A, then C, as two steps that can each merge.
-
-A is worth having alone: a wrong link is worse than a missing one, and its check is needed by B, C
-and E. After it, C costs little more than B, because both change what the index records and
-what the consumers look up, and C also closes the gap that is already pinned. B is the choice if the
-extra lookups in C turn out to matter.
+C. The check it needs is in place, and it closes every row, including the gap that is already pinned.
+It costs more than B in the lookups and in lifting the directory requirement, so B is the choice if
+callers outside the controller's directory are not worth that, or if the extra lookups turn out to
+matter.
 
 ## Tests to plan for
 
@@ -149,13 +139,14 @@ To write first:
   name at the templates root.
 
 In the plugin, one test for each row of the first table, checking the linked files, the controllers
-and the view variables, for the template reached and the one that is not. Two templates that render
-each other should also be covered. `test the template actually reached does not learn the calling file`
-turns around with C.
+and the view variables of the template reached. `PluginControllerSlashNameTest` already covers the
+templates that are not reached, and has to keep passing. Two templates that render each other should
+also be covered. `test the template actually reached does not learn the calling file` turns around
+with C.
 
 ## Open questions
 
-1. Is A enough for now, with C later, or should they ship together?
+1. Is C worth it over B, for callers outside the controller's directory?
 2. Should C also correct goto declaration for a caller outside the controller's directory, or is that
    a branch of its own?
 3. Does this wait until after 1.2.0? It is not one of the template lookup branches 1.2.0 is waiting
