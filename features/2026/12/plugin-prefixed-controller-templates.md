@@ -170,7 +170,7 @@ CakePHP never looks there (`testRenderOfOtherPluginDoesNotFallBackToCallingPlugi
 `testOtherPluginCellDoesNotFallBackToCallingPlugin`), and a template put in the class's plugin
 under another's prefix is the likely mistake, which the inspection should report. The cost is a
 false report when a theme's own controller renders another plugin's template that only the theme
-has, until `detect-themes`.
+has.
 
 A view file's calls keep the file's plugin among the others. A theme's template that calls
 `element('Blog.sidebar')` with the file in the theme's override directory for `Blog` is ordinary,
@@ -361,10 +361,9 @@ order.
 1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others. Merged.
 2. `plugin-prefixed-controller-templates` (this plan): plugin-prefixed names in controllers, and themes for them.
 3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
-4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
-5. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
-6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
-7. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
+4. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
+5. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+6. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
 
 ## Implementation Progress
 
@@ -434,7 +433,7 @@ Still no plugin code. Two review comments on the plan:
 - The fallback of step 3 reached the calling class's plugin for a prefixed name, which CakePHP
   never does. A controller's and a cell's prefixed names leave it out now. A view file's calls keep
   it, for a theme's own templates. Restricting the fallback to the plugins that can be themes
-  waits for `detect-themes`.
+  is not done, since the themes the code sets are not read.
 - Step 6 said the readers of the index need no change. They do not change, but they link the
   plugin's file and the app's override of it alike, on `main` too. The step says so, a test pins
   it, and it is listed as out of scope.
