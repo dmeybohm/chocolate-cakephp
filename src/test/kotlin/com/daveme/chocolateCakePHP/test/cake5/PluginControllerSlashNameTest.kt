@@ -1,0 +1,206 @@
+package com.daveme.chocolateCakePHP.test.cake5
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.viewCallResolution
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.psi.PsiFile
+
+/**
+ * A template name with a slash and no plugin prefix, given in a plugin, is looked up where CakePHP
+ * renders it from.
+ */
+class PluginControllerSlashNameTest : Cake5BaseTestCase() {
+
+    private val blog = "cake5/plugins/Blog/templates"
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
+        writeFile("$templatesDirectory/.keep", "")
+        writeFile("$blog/.keep", "")
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        myFixture.enableInspections(MissingViewFileInspection())
+    }
+
+    private fun blogController(body: String, name: String = "Articles", prefix: String = ""): PsiFile =
+        controller(name, body = body, namespace = "Blog\\Controller" + (if (prefix.isEmpty()) "" else "\\$prefix"),
+            directory = "cake5/plugins/Blog/src/Controller" + (if (prefix.isEmpty()) "" else "/$prefix"))
+
+    private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
+
+    private fun goto(file: PsiFile, name: String = "Sub/viewAll") = gotoPathsAt(TemplateGotoDeclarationHandler(), file, name)
+
+    private fun renderCreates(file: PsiFile, name: String): List<String> =
+        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", name)!!
+            .createPaths.map { fixturePath(it.fullPath) }
+
+    // Controllers and cells
+
+    fun `test a name with a slash is under the templates root of the plugin then the app`() {
+        assertEquals(
+            listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
+            markerCreates(callMarker(blogController("\$this->render('Sub/viewAll');")))
+        )
+    }
+
+    fun `test a name with a slash given to setTemplate is under the templates root`() {
+        assertEquals(
+            listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
+            markerCreates(callMarker(blogController("\$this->viewBuilder()->setTemplate('Sub/viewAll');")))
+        )
+    }
+
+    fun `test a name without a slash stays under the controller's directory`() {
+        assertEquals(
+            listOf("plugins/Blog/templates/Articles/other.php", "templates/Articles/other.php"),
+            markerCreates(callMarker(blogController("\$this->render('other');")))
+        )
+    }
+
+    fun `test a name with a slash in an app controller stays under the controller's directory`() {
+        assertEquals(
+            listOf("templates/Pages/Sub/viewAll.php"),
+            markerCreates(callMarker(controller("Pages", body = "\$this->render('Sub/viewAll');")))
+        )
+    }
+
+    fun `test a name with a slash is under a template path, then the templates root`() {
+        val file = blogController("\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->render('Sub/viewAll');")
+        assertEquals(
+            listOf(
+                "plugins/Blog/templates/Gadgets/Sub/viewAll.php", "templates/Gadgets/Sub/viewAll.php",
+                "plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php",
+            ),
+            markerCreates(callMarker(file))
+        )
+    }
+
+    fun `test a name with a slash under a routing prefix is under the prefixed directory`() {
+        assertEquals(
+            listOf("plugins/Blog/templates/Admin/Articles/Sub/viewAll.php", "templates/Admin/Articles/Sub/viewAll.php"),
+            markerCreates(callMarker(blogController("\$this->render('Sub/viewAll');", prefix = "Admin")))
+        )
+    }
+
+    fun `test a name with a slash in a plugin's cell is under the cell's directory`() {
+        val file = sourceClass("View/Cell/LampCell", "public function display() { \$this->viewBuilder()->setTemplate('Sub/viewAll'); }",
+            parent = "\\Cake\\View\\Cell", source = "cake5/plugins/Blog/src", namespace = "Blog")
+        assertEquals(
+            listOf("plugins/Blog/templates/cell/Lamp/Sub/viewAll.php", "templates/cell/Lamp/Sub/viewAll.php"),
+            markerCreates(callMarker(file))
+        )
+    }
+
+    fun `test the data views of a name at the templates root are before the whole name`() {
+        val marker = callMarker(blogController("\$this->render('Sub/viewAll');"))
+        assertEquals(
+            listOf(
+                "plugins/Blog/templates/json/Sub/viewAll.php", "templates/json/Sub/viewAll.php",
+                "plugins/Blog/templates/xml/Sub/viewAll.php", "templates/xml/Sub/viewAll.php",
+            ),
+            viewPopup(marker).dataViewPaths.map { fixturePath(it.fullPath) }
+        )
+    }
+
+    fun `test the markers of the action and the call go to the plugin's template`() {
+        template("Sub/viewAll", directory = blog)
+        template("Articles/Sub/viewAll", directory = blog)
+        val file = blogController("\$this->render('Sub/viewAll');")
+        assertEquals(listOf("plugins/Blog/templates/Sub/viewAll.php"), markerTargets(callMarker(file)))
+        assertEquals(listOf("plugins/Blog/templates/Sub/viewAll.php"), markerTargets(methodMarker(file)))
+    }
+
+    fun `test goto declaration goes to the override, the plugin's template and the app's`() {
+        template("Sub/viewAll", directory = blog)
+        template("plugin/Blog/Sub/viewAll")
+        template("Sub/viewAll")
+        assertEquals(
+            listOf("templates/plugin/Blog/Sub/viewAll.php", "plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
+            goto(blogController("\$this->render('Sub/viewAll');"))
+        )
+    }
+
+    fun `test an existing template at the templates root is not reported`() {
+        template("Sub/viewAll", directory = blog)
+        assertEmpty(warned(blogController("\$this->render('Sub/viewAll');")))
+    }
+
+    fun `test a template only under the controller's directory is reported`() {
+        template("Articles/Sub/viewAll", directory = blog)
+        assertEquals(listOf("'Sub/viewAll'"), warned(blogController("\$this->render('Sub/viewAll');")))
+    }
+
+    // The index
+
+    fun `test the plugin's template at the root is linked to the controller`() {
+        blogController("\$this->render('Sub/viewAll');")
+        assertEquals(setOf("plugins/Blog/src/Controller/ArticlesController.php"), referringPaths(template("Sub/viewAll", directory = blog)))
+        assertEmpty(referringPaths(template("Articles/Sub/viewAll", directory = blog)))
+    }
+
+    fun `test the plugin's template at the root is linked to setTemplate`() {
+        blogController("\$this->viewBuilder()->setTemplate('Sub/viewAll');")
+        assertEquals(setOf("plugins/Blog/src/Controller/ArticlesController.php"), referringPaths(template("Sub/viewAll", directory = blog)))
+    }
+
+    fun `test an app controller's template is linked under the controller's directory`() {
+        controller("Pages", body = "\$this->render('Sub/viewAll');")
+        assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Pages/Sub/viewAll")))
+        assertEmpty(referringPaths(template("Sub/viewAll")))
+    }
+
+    // View files
+
+    fun `test a name with a slash in a plugin's template goes to the plugin's templates root`() {
+        blogController("echo 1;")
+        template("Sub/viewAll", directory = blog)
+        template("Articles/Sub/viewAll", directory = blog)
+        val file = template("Articles/index", "\$this->render('Sub/viewAll');", directory = blog)
+        assertEquals(listOf("plugins/Blog/templates/Sub/viewAll.php"), goto(file))
+    }
+
+    fun `test a prefixed name with a slash in an app template goes to the plugin's templates root`() {
+        controller("Pages", body = "echo 1;")
+        template("Sub/viewAll", directory = blog)
+        template("Pages/Sub/viewAll", directory = blog)
+        val file = template("Pages/index", "\$this->render('Blog.Sub/viewAll');")
+        assertEquals(listOf("plugins/Blog/templates/Sub/viewAll.php"), goto(file, "Blog.Sub/viewAll"))
+    }
+
+    fun `test a name with a slash in a template with no known controller is under its directory`() {
+        val file = template("Articles/index", directory = blog)
+        assertEquals(listOf("plugins/Blog/templates/Articles/Sub/viewAll.php", "templates/Articles/Sub/viewAll.php"), renderCreates(file, "Sub/viewAll"))
+    }
+
+    fun `test a name with a slash in a template under a routing prefix is under its directory`() {
+        blogController("echo 1;", prefix = "Admin")
+        val file = template("Admin/Articles/index", directory = blog)
+        assertEquals(listOf("plugins/Blog/templates/Admin/Articles/Sub/viewAll.php", "templates/Admin/Articles/Sub/viewAll.php"), renderCreates(file, "Sub/viewAll"))
+    }
+
+    fun `test a name with a slash in a plugin's data view is under the data view directory`() {
+        blogController("echo 1;")
+        val file = template("Articles/json/index", directory = blog)
+        assertEquals(listOf("plugins/Blog/templates/json/Sub/viewAll.php", "templates/json/Sub/viewAll.php"), renderCreates(file, "Sub/viewAll"))
+    }
+
+    fun `test a name with a slash in a template two controllers render goes to the target of each`() {
+        controller("Joint", body = "echo 1;")
+        blogController("echo 1;", name = "Joint")
+        template("Joint/Sub/viewAll")
+        template("Sub/viewAll", directory = blog)
+        val file = template("Joint/index", "\$this->render('Sub/viewAll');")
+        assertEquals(setOf("templates/Joint/Sub/viewAll.php", "plugins/Blog/templates/Sub/viewAll.php"), goto(file).toSet())
+    }
+
+    fun `test a name in a template two controllers render is reported only when neither has a target`() {
+        controller("Joint", body = "echo 1;")
+        blogController("echo 1;", name = "Joint")
+        val file = template("Joint/index", "\$this->render('Sub/viewAll');")
+        assertEquals(listOf("'Sub/viewAll'"), warned(file))
+        template("Sub/viewAll", directory = blog)
+        assertEmpty(warned(file))
+    }
+}

@@ -84,13 +84,14 @@ data class TemplateKey(val key: String, val plugin: String?, val anchor: Templat
 
     /**
      * The key of the data view file of this template for [extension], or null when it has none.
-     * A name with no plugin prefix puts the subdirectory before the last part of the key.
+     * A key by the root rule puts the subdirectory before the whole key, and any other key of a
+     * name with no plugin prefix before its last part.
      */
     fun dataViewKey(extension: String, structure: TemplateDirStructure): String? =
         when {
+            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else "$extension/$key"
             plugin == null -> dataViewKeyOf(key, extension)
             anchor is TemplateAnchor.UnderPath -> anchor.path + extension + "/" + key.removePrefix(anchor.path)
-            anchor is TemplateAnchor.ByRootRule && structure != TemplateDirStructure.CakeTwo -> "$extension/$key"
             else -> null
         }
 }
@@ -99,8 +100,8 @@ data class TemplateKey(val key: String, val plugin: String?, val anchor: Templat
  * The paths under a templates directory that the template name [name] given in code can have in
  * [context], the default last.
  *
- * A name with a slash and a plugin prefix is at the templates root for a template path equal to the
- * controller's name, compared as written.
+ * A name with a slash that is in a plugin, by its prefix or by the context, is at the templates root
+ * for a template path equal to the controller's name, compared as written.
  */
 fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
     val prefix = settings.pluginPrefixOf(name)
@@ -110,7 +111,7 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
         listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
     } else {
         val inflected = inflectedTemplateName(rest)
-        val followsRootRule = plugin != null && rest.contains('/') && context.controllerName != null
+        val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
         fun isControllerName(path: String) = followsRootRule && path == context.controllerName
         context.templatePaths.map { path ->
             if (isControllerName(path))

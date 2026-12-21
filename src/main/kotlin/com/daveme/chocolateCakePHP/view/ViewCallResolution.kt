@@ -78,6 +78,8 @@ data class ViewCallResolution(
  * A name with no prefix naming a configured plugin is looked for in the plugins of the
  * controllers rendering the calling file, and a prefixed name in its plugin, then in the app and
  * its themes. Each plugin's override directory in the app is looked in ahead of the plugin.
+ * A relative name with a slash can be under a different path for each of those controllers, and is
+ * looked for under all of them.
  * An element is looked for under the routing prefixes of the controllers rendering the calling
  * file ahead of the element directory itself. Every name is looked for last in the framework's
  * own templates. Neither is a place the name can be created at.
@@ -99,35 +101,41 @@ fun viewCallResolution(
     }
     val elementPrefix = "${templatesDir.elementDirName}/"
     val isElement = method.equals("element", ignoreCase = true)
-    val relativePath = when {
-        isElement -> elementPrefix + path
-        !method.equals("render", ignoreCase = true) -> return null
-        path.startsWith("/") -> path.substring(1)
-        // A relative name resolves in the rendering controller's directory, which an element or
-        // layout does not say:
-        calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey) -> return null
-        else -> directoryOf(calling, callingFile, settings) + inflectedTemplateName(path)
-    }
-    if (relativePath.isEmpty()) {
+    // A relative name resolves in the rendering controller's directory, which an element or
+    // layout does not say:
+    val hasNoDirectory = calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey)
+    if (!isElement && (!method.equals("render", ignoreCase = true) || (hasNoDirectory && !path.startsWith("/")))) {
         return null
     }
-    val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
-    val paths = TemplateRootPaths(projectDir, filename)
-    // An element is looked for under each routing prefix of the request first, the innermost first:
-    val prefixedPaths = if (isElement && structure.hasRoutingPrefixDirectories)
-        routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
-    else
-        emptyList()
+    val contexts = RenderingControllers.renderers(project, calling)
+        .map { TemplateContext(it.plugin, emptyList(), calling.directory, it.controllerName) }
+        .ifEmpty { listOf(TemplateContext(calling.plugin, emptyList(), calling.directory)) }
+    val pluginsByPath = contexts.groupBy(
+        { context ->
+            when {
+                isElement -> elementPrefix + path
+                path.startsWith("/") -> path.substring(1)
+                else -> relativePathOf(name, path, context, calling, callingFile, settings)
+            }
+        },
+        { context -> prefixPlugin ?: context.plugin }
+    )
 
     val roots = TemplateRoots(project, settings, templatesDir)
-    val plugins = if (prefixPlugin != null)
-        listOf(prefixPlugin)
-    else
-        RenderingControllers.pluginsOf(project, calling).ifEmpty { setOf(calling.plugin) }.filterNotNull()
-    // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
-    // with no directory can do:
-    val createInApp = prefixPlugin == null || plugins.none { roots.plugin(it).isNotEmpty() }
-    return roots.lookUp(structure, plugins, prefixedPaths + paths, paths, createInApp = createInApp)
+    return pluginsByPath.filterKeys { it.isNotEmpty() }.map { (relativePath, contextPlugins) ->
+        val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
+        val paths = TemplateRootPaths(projectDir, filename)
+        // An element is looked for under each routing prefix of the request first, the innermost first:
+        val prefixedPaths = if (isElement && structure.hasRoutingPrefixDirectories)
+            routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
+        else
+            emptyList()
+        val plugins = contextPlugins.filterNotNull().distinct()
+        // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
+        // with no directory can do:
+        val createInApp = prefixPlugin == null || plugins.none { roots.plugin(it).isNotEmpty() }
+        roots.lookUp(structure, plugins, prefixedPaths + paths, paths, createInApp = createInApp)
+    }.reduceOrNull { a, b -> a + b }
 }
 
 /**
@@ -245,12 +253,33 @@ fun cellCallResolution(
 }
 
 /**
+ * The path under a templates directory of the relative name [name], which is [path] without its
+ * plugin prefix, given in [calling] when it renders in [context].
+ */
+private fun relativePathOf(
+    name: String,
+    path: String,
+    context: TemplateContext,
+    calling: ViewFile,
+    callingFile: VirtualFile,
+    settings: Settings,
+): String {
+    val key = templateKeysOf(name, context, settings).lastOrNull()
+    if (key?.anchor is TemplateAnchor.ByRootRule) {
+        return dataViewDirectoryOf(callingFile, settings)?.let { key.dataViewKey(it, calling.structure) } ?: key.key
+    }
+    return directoryOf(calling, callingFile, settings) + inflectedTemplateName(path)
+}
+
+private fun dataViewDirectoryOf(callingFile: VirtualFile, settings: Settings): String? =
+    callingFile.parent?.name?.takeIf { it in settings.dataViewExtensions }
+
+/**
  * The directory of [calling] that a relative name is looked for in: the directory of its template
  * key, in the data view subdirectory the file is in, which the key leaves out.
  */
 private fun directoryOf(calling: ViewFile, callingFile: VirtualFile, settings: Settings): String {
-    val dataViewDirectory = callingFile.parent?.name?.takeIf { it in settings.dataViewExtensions }
-        ?: return calling.directory
+    val dataViewDirectory = dataViewDirectoryOf(callingFile, settings) ?: return calling.directory
     return if (calling.directory.endsWith("$dataViewDirectory/")) calling.directory else "${calling.directory}$dataViewDirectory/"
 }
 

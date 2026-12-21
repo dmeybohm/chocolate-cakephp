@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.isAnyCellClass
 import com.daveme.chocolateCakePHP.isAnyControllerClass
@@ -35,9 +36,10 @@ object RenderingControllers {
     )
 
     /**
-     * A controller or cell class that renders a view file, and the plugin it is in, or null for the app.
+     * A controller or cell class that renders a view file, the plugin it is in, or null for the app,
+     * and the name of the controller, or null for a cell.
      */
-    private data class Renderer(val fqn: String, val plugin: String?)
+    data class Renderer(val fqn: String, val plugin: String?, val controllerName: String?)
 
     /**
      * The controllers and cells that render [viewFile], directly or through the files that include it.
@@ -46,12 +48,9 @@ object RenderingControllers {
         renderers(project, viewFile).map { it.fqn }.distinct()
 
     /**
-     * The plugins of the controllers and cells that render [viewFile], with null for the app.
+     * The controllers and cells that render [viewFile], each with its plugin and name.
      */
-    fun pluginsOf(project: Project, viewFile: ViewFile): Set<String?> =
-        renderers(project, viewFile).mapTo(linkedSetOf()) { it.plugin }
-
-    private fun renderers(project: Project, viewFile: ViewFile): List<Renderer> {
+    fun renderers(project: Project, viewFile: ViewFile): List<Renderer> {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
         tracker.ensureArmed()
         val cache = CachedValuesManager.getManager(project).getCachedValue(
@@ -118,7 +117,7 @@ object RenderingControllers {
                     for (phpClass in allControllers(current.structure)) {
                         val plugin = pluginOf(current, phpClass)
                         if (pendingResolve(pending, plugin) && rendersRelativeNames(phpClass, directories)) {
-                            controllers += Renderer(phpClass.fqn, plugin)
+                            controllers += rendererOf(phpClass, plugin)
                         }
                     }
                     continue
@@ -136,7 +135,7 @@ object RenderingControllers {
                             pendingResolve(pending, plugin) &&
                             rendersRelativeNames(phpClass, directories)
                         ) {
-                            controllers += Renderer(phpClass.fqn, plugin)
+                            controllers += rendererOf(phpClass, plugin)
                         }
                         continue
                     }
@@ -166,6 +165,9 @@ object RenderingControllers {
             }
             return controllers.toList()
         }
+
+        private fun rendererOf(phpClass: PhpClass, plugin: String?): Renderer =
+            Renderer(phpClass.fqn, plugin, phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name)
 
         private fun pendingResolve(pending: Set<ViewFile>, plugin: String?): Boolean =
             pending.all { resolution.resolvesTo(plugin, it) }
