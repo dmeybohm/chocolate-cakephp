@@ -100,8 +100,8 @@ class ViewFileResolution(private val project: Project, private val settings: Set
     /**
      * Whether [reference] reaches [viewFile], taken as one hop: an unprefixed name resolves in the
      * plugin of the file it is in, except that a `cell()` name resolves in the app. A name relative
-     * to the template directory reaches it only through a controller or cell with the calling
-     * file's directory, or when nothing is known to render the calling file.
+     * to the template directory reaches it only through a controller or cell that puts the name
+     * there, or when nothing is known to render the calling file.
      */
     fun directlyReaches(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
         val plugin = reference.pluginPrefix
@@ -111,11 +111,14 @@ class ViewFileResolution(private val project: Project, private val settings: Set
 
     private fun reachesRelatively(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
         val calling = viewFileOf(project, settings, reference.file) ?: return true
-        val directory = relativeRenderDirectory(reference, calling, viewFile, settings) ?: return true
-        val controllers = RenderingControllers.of(project, calling)
+        val render = relativeRenderOf(reference, calling, viewFile, settings) ?: return true
+        val renderers = RenderingControllers.renderers(project, calling)
         val phpIndex = PhpIndex.getInstance(project)
-        return controllers.isEmpty() || controllers.any { fqn ->
-            phpIndex.getClassesByFQN(fqn).any { RenderingControllers.rendersRelativeNamesIn(project, it, directory) }
+        return renderers.isEmpty() || renderers.any { renderer ->
+            phpIndex.getClassesByFQN(renderer.fqn).any { phpClass ->
+                phpClass.containingFile?.virtualFile?.let { pluginOf(calling.structure, it) } == renderer.plugin &&
+                    RenderingControllers.reachesByRelativeRender(project, phpClass, renderer.plugin, render)
+            }
         }
     }
 
@@ -131,12 +134,29 @@ class ViewFileResolution(private val project: Project, private val settings: Set
 }
 
 /**
- * The template directory [reference] from [calling] names [viewFile] relative to, when it is a
- * `render()` name in a view file without a leading slash, or null otherwise. The framework looks
- * such a name up in the rendering controller's template directory, which the index takes to be
- * the calling file's.
+ * A relative `render()` in a view file that the index links to the template [templateKey]. Which
+ * template it reaches depends on the controller or cell rendering the calling file.
  */
-fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, viewFile: ViewFile, settings: Settings): String? {
+data class RelativeRender(
+    val calling: ViewFile,
+    val callingFile: VirtualFile,
+    val names: Set<String>,
+    val templateKey: String,
+) {
+    /**
+     * Whether the call reaches the template when the calling file renders in [context].
+     */
+    fun reachesIn(context: TemplateContext, settings: Settings): Boolean =
+        context.defaultPath == calling.directory &&
+            names.any { relativePathOf(it, context, calling, callingFile, settings) == templateKey }
+}
+
+/**
+ * The relative `render()` that [reference] from [calling] is, when it names [viewFile] without a
+ * leading slash, or null otherwise. The index takes such a name to be under the calling file's
+ * directory.
+ */
+fun relativeRenderOf(reference: PsiElementAndPath, calling: ViewFile, viewFile: ViewFile, settings: Settings): RelativeRender? {
     if (reference.elementType != ElementType.METHOD_REFERENCE) {
         return null
     }
@@ -144,13 +164,16 @@ fun relativeRenderDirectory(reference: PsiElementAndPath, calling: ViewFile, vie
     if (!call.name.equals("render", ignoreCase = true)) {
         return null
     }
-    val names = templateNamesFromExpression(call.parameters.firstOrNull())
-        .map { inflectedTemplateName(calling.structure.resolveName(it, settings).first) }
-    if (names.any { it.startsWith("/") && it.substring(1) == viewFile.templateKey }) {
+    val paths = templateNamesFromExpression(call.parameters.firstOrNull())
+        .map { it to calling.structure.resolveName(it, settings) }
+        .filter { (_, resolved) -> resolved.second == reference.pluginPrefix }
+        .map { (name, resolved) -> name to inflectedTemplateName(resolved.first) }
+    if (paths.any { (_, path) -> path.startsWith("/") && path.substring(1) == viewFile.templateKey }) {
         return null
     }
-    val directory = calling.directory
-    return directory.takeIf { names.any { !it.startsWith("/") && "$directory$it" == viewFile.templateKey } }
+    val names = paths.filter { (_, path) -> !path.startsWith("/") && "/${viewFile.templateKey}".endsWith("/$path") }
+        .mapTo(linkedSetOf()) { it.first }
+    return if (names.isEmpty()) null else RelativeRender(calling, reference.file, names, viewFile.templateKey)
 }
 
 /**

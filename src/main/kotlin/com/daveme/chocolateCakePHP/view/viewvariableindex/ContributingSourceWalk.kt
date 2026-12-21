@@ -4,15 +4,19 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.isAnyControllerClass
+import com.daveme.chocolateCakePHP.view.RelativeRender
+import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.view.ViewFileResolution
+import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
+import com.jetbrains.php.lang.psi.elements.PhpClass
 
 /**
  * A bounded walk back through the view file index from one view file to the classes that render it.
@@ -28,16 +32,17 @@ internal class ContributingSourceWalk(
     private val root: ViewFile,
 ) {
     /**
-     * A file reached by the walk, with the files it passed through by unprefixed names.
+     * A file reached by the walk, with the files it passed through by unprefixed names and the
+     * relative `render()` calls it passed through.
      */
-    private data class Node(val viewFile: ViewFile, val pending: Set<ViewFile>)
+    private data class Node(val viewFile: ViewFile, val pending: Set<ViewFile>, val renders: Set<RelativeRender>)
 
     private class Edge(val to: Node, val from: Node, val elementData: ViewVariableSource?, val viewSet: ViewVariableSource?)
 
     private class Step(val reference: PsiElementAndPath, val node: Node)
 
     private val resolution = ViewFileResolution(project, settings)
-    private val rootNode = Node(root, emptySet())
+    private val rootNode = Node(root, emptySet(), emptySet())
     private val edges = mutableListOf<Edge>()
     private val actions = linkedSetOf<ViewVariableSource>()
     private val accepted = mutableSetOf<Node>()
@@ -109,7 +114,17 @@ internal class ContributingSourceWalk(
 
     private fun classReaches(step: Step, plugin: String?): Boolean =
         resolution.resolvesTo(step.reference.pluginPrefix ?: plugin, step.node.viewFile) &&
-            pendingResolve(step.node, plugin)
+            pendingResolve(step.node, plugin) &&
+            rendersReach(step, plugin)
+
+    private fun rendersReach(step: Step, plugin: String?): Boolean {
+        val renders = step.node.renders
+        if (renders.isEmpty()) {
+            return true
+        }
+        val phpClass = PsiTreeUtil.getParentOfType(step.reference.psiElement, PhpClass::class.java, false) ?: return true
+        return renders.all { RenderingControllers.canReachByRelativeRender(project, phpClass, plugin, it) }
+    }
 
     private fun actionKey(reference: PsiElementAndPath): ViewVariablesKey? {
         val psiElement = reference.psiElement ?: return null
@@ -139,7 +154,11 @@ internal class ContributingSourceWalk(
         if (prefix != null && !resolution.resolvesTo(prefix, current.viewFile)) {
             return null
         }
-        val next = Node(including, if (prefix == null) current.pending + current.viewFile else current.pending)
+        val next = Node(
+            including,
+            if (prefix == null) current.pending + current.viewFile else current.pending,
+            relativeRenderOf(reference, including, current.viewFile, settings)?.let { current.renders + it } ?: current.renders,
+        )
         val elementData = if (current == rootNode)
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)
         else

@@ -115,7 +115,7 @@ fun viewCallResolution(
             when {
                 isElement -> elementPrefix + path
                 path.startsWith("/") -> path.substring(1)
-                else -> relativePathOf(name, path, context, calling, callingFile, settings)
+                else -> relativePathOf(name, context, calling, callingFile, settings)
             }
         },
         { context -> prefixPlugin ?: context.plugin }
@@ -253,12 +253,11 @@ fun cellCallResolution(
 }
 
 /**
- * The path under a templates directory of the relative name [name], which is [path] without its
- * plugin prefix, given in [calling] when it renders in [context].
+ * The path under a templates directory of the relative name [name] given in [calling], when it
+ * renders in [context].
  */
-private fun relativePathOf(
+internal fun relativePathOf(
     name: String,
-    path: String,
     context: TemplateContext,
     calling: ViewFile,
     callingFile: VirtualFile,
@@ -268,7 +267,7 @@ private fun relativePathOf(
     if (key?.anchor is TemplateAnchor.ByRootRule) {
         return dataViewDirectoryOf(callingFile, settings)?.let { key.dataViewKey(it, calling.structure) } ?: key.key
     }
-    return directoryOf(calling, callingFile, settings) + inflectedTemplateName(path)
+    return directoryOf(calling, callingFile, settings) + inflectedTemplateName(calling.structure.resolveName(name, settings).first)
 }
 
 private fun dataViewDirectoryOf(callingFile: VirtualFile, settings: Settings): String? =
