@@ -444,3 +444,35 @@ No assumption test was needed. The ones named were already there.
 Step 5 keeps the move of the marker and the toggle action to `templateKeysOf` on this branch,
 over doing it for prefixed names only or on a branch of its own. The step said the marker tests
 guard the labels, which they do not, so tests of the popup's titles and order come before the move.
+
+### Session #7
+
+The plugin code, in the order of the plan's steps:
+
+- **Steps 2, 3, 4, 6 and 7.** `templateKeysOf` gives a `TemplateKey` for every name, with the
+  plugin of its prefix and a `TemplateAnchor` saying how it reached its directory. That decides
+  the data view subdirectory, in `TemplateKey.dataViewKey`. `TemplateContext` has the
+  controller's name. `lookUp` lost `unprefixed`: every name gets the themes and the fallback, a
+  theme's or another plugin's override directory for each plugin comes before it, and
+  `notFallingBackTo` keeps a controller's or cell's own plugin out of a prefixed name's fallback.
+  The index records `pluginPrefix` for the three kinds of call, and is at version 37.
+- **Popup tests.** `ControllerMarkerPopupTest` pins the titles and order of the popup's entries
+  as they were before the move, and passes after it. Some titles lose their underscores, as
+  `other_thing` shows as `otherthing`, since the popup reads an underscore as a mnemonic. That
+  is so on `main` too, and is left alone here.
+- **Step 5.** The collectors return a `MethodTemplateNames`: the action's own name and the names
+  the calls give, each with the template paths of its call. `ClassTemplateLookup.templateKeysOf`
+  puts their keys in the popup's order, and `actionViewFiles` labels them as before. Each anchor
+  says whether its key came from the default path, which gives the action's own template and lets
+  a click on a chained `setTemplatePath()` leave the default path out. Goto declaration takes the
+  same keys. `PluginLookupResult`, `allViewPathsFromPluginTemplate`,
+  `viewFilesFromPluginViewPaths` and `renderedTemplateNamesUnderPaths` are gone, and the marker
+  no longer uses `ActionNames`. `renderedTemplateName` stays, as the cells still use it.
+- **Step 8.** `PluginPrefixedTemplateTest` covers the plan's cases on 3 to 6, and the ones that
+  apply on 2. The collector tests in `ViewBuilderTemplatePathTest` and
+  `ExpandedTemplateNamesTest` check keys now, through `templateKeysIn` in `BaseTestCase`.
+  The toggle action's popup has no test, as the action shows it directly. The toggle is tested
+  going to the plugin's template.
+
+Many test classes have their own copies of the same marker and warning helpers. Moving them
+into `BaseTestCase` is left for a branch of its own.
