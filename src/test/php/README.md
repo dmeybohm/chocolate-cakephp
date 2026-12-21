@@ -78,6 +78,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A theme naming a plugin that is not loaded is found by its directory in `plugins/`, and the plugin is loaded from then on | `testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory` | 4, 5. 5 raises a deprecation |
 | A theme with no plugin directory fails with `MissingPluginException` | `testThemeWithNoPluginDirectoryFails` | 3, 4, 5, 6 |
 | A theme with no directory in `View/Themed` is ignored, and the app's template renders | `testThemeWithoutADirectoryFallsBackToAppTemplate` | 2 |
+| The theme a parent controller sets applies to its subclass | `testThemeOfAParentControllerAppliesToItsSubclass` | 2 |
 | A second directory in `App.paths.templates` is looked in for a template the first does not have | `testSecondAppTemplatesPathIsLookedIn` | 3, 4, 5, 6 |
 | The first directory in `App.paths.templates` wins over the second | `testFirstAppTemplatesPathWinsOverTheSecond` | 3, 4, 5, 6 |
 | A templates directory of the other kind that exists but is not in `App.paths.templates` is not looked in | `testTemplatesDirectoryOfTheOtherKindIsNotLookedIn` | 4, 5, 6: `src/Template` beside `templates`. 3: `templates` beside `src/Template` |
@@ -253,6 +254,7 @@ which names the webroot file.
 | A theme's asset shadows the app's asset of the same name | `testThemeAssetShadowsAppAsset` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/webroot` |
 | A name the theme does not have is the app's asset | `testThemeFallsBackToAppAsset` | Same |
 | `Html->css()` produces the same URL as `Url->css()` | `testHtmlHelperUsesTheSameUrl` | 3, 4, 5, 6 |
+| The Html helper loaded under another alias produces the same URL | `testHtmlHelperUnderAnAliasUsesTheSameUrl` | 2 |
 
 ### `CellTest`
 

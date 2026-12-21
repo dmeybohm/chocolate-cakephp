@@ -52,6 +52,10 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:Widgets/missingtheme', $this->renderedBy('/widgets/missingtheme'));
 	}
 
+	public function testThemeOfAParentControllerAppliesToItsSubclass() {
+		$this->assertSame('theme:Inheriting/only_in_theme', $this->renderedBy('/inheriting/index'));
+	}
+
 	public function testAppControllerRendersPrefixedPluginTemplate() {
 		$this->assertSame('plugin:Widgets/only_in_plugin', $this->renderedBy('/widgets/prefixed'));
 	}
