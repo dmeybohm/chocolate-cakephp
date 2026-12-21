@@ -66,9 +66,14 @@ In `TemplateResolutionTest`:
 
 In `CellTest`: `testSetTemplateNameWithSlashInPluginCellActionIsUnderTheCellDirectory` (3, 4, 5, 6).
 
-In `ViewToViewResolutionTest`, both on every version:
-`testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` and
-`testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot`.
+In `ViewToViewResolutionTest`:
+
+| Test | Versions |
+|---|---|
+| `testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` | Same |
+| `testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot` | Same |
+| `testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot` | Same |
+| `testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory` | 3, 4, 5, 6 |
 
 ### 2. The names
 
@@ -94,10 +99,20 @@ Step 1 found the root rule in view files, so `viewCallResolution` is wrong for a
 when the rendering controller's template path is its own name and either the name has a plugin
 prefix or the controller is in a plugin.
 
-Fix the lookup only. `viewCallResolution` already asks `RenderingControllers` for the plugins of
-the controllers rendering the calling file, so it asks for their names too, and applies the rule
-where a name equals the calling file's directory. Goto declaration, the marker on the call and the
-missing view file inspection all read it, so they follow.
+Fix the lookup only. `viewCallResolution` builds one path for the calling file today, but one
+template can be rendered by more than one controller, and the rule is each controller's own. An
+app's template shared by the app's `JointController` and the plugin's reaches the app's
+`Joint/Sub/viewAll` in one request and the plugin's `Sub/viewAll` in the other
+(`testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot`,
+`testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory`).
+
+So the lookup resolves the name once for each controller `RenderingControllers` gives, with that
+controller's plugin and name, and combines the resolutions with `ViewCallResolution.plus`. The rule
+applies for a controller whose name is the calling file's directory. When no rendering controller
+is known, it resolves once with the calling file's own plugin and directory, as now.
+
+Goto declaration, the marker on the call and the missing view file inspection all read the lookup,
+so they follow. The inspection reports a name only when no controller's target exists.
 
 The index is left as it is. It sees only the calling file, and both conditions depend on the
 controller rendering it. A `render()` in a view file is rare, and one with a slash and a plugin
@@ -114,7 +129,8 @@ have to record.
 Cake5 first, then the other versions: the index, marker, goto and inspection for a plugin's
 controller, with the same name in an app controller unchanged. Also the builder's `setTemplate()`,
 the name after `setTemplatePath()` and under a routing prefix, the name in a plugin's cell, the data
-view of the name, and goto declaration from a view file's `render()`.
+view of the name, and goto declaration from a view file's `render()`. For a template shared by an
+app's controller and a plugin's, one goto declaration test that both targets are reached.
 
 ### 5. Changelog
 
