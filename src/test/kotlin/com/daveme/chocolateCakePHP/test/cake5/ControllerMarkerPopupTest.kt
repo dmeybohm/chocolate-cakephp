@@ -24,9 +24,6 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
         configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
-    private fun blogController(body: String, name: String = "Articles") =
-        controller(name, body = body, namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")
-
     private fun methodMarker(file: PsiFile): LineMarkerInfo<*> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == "index" }
         return calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
@@ -71,7 +68,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create XML View File plugins/Blog/templates/Articles/xml/index.php" to "plugins/Blog/templates/Articles/xml/index.php",
                 "Create XML View File templates/Articles/xml/index.php" to "templates/Articles/xml/index.php",
             ),
-            entries(methodMarker(blogController("echo 1;")))
+            entries(methodMarker(controller("Articles", body = "echo 1;", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")))
         )
     }
 
@@ -168,7 +165,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create XML View File plugins/Blog/templates/Posts/xml/index.php" to "plugins/Blog/templates/Posts/xml/index.php",
                 "Create XML View File templates/Posts/xml/index.php" to "templates/Posts/xml/index.php",
             ),
-            entries(methodMarker(blogController("\$this->render('otherThing');", "Posts")))
+            entries(methodMarker(controller("Posts", body = "\$this->render('otherThing');", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")))
         )
     }
 
@@ -183,7 +180,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create XML View File plugins/Blog/templates/Posts/xml/otherthing.php" to "plugins/Blog/templates/Posts/xml/other_thing.php",
                 "Create XML View File templates/Posts/xml/otherthing.php" to "templates/Posts/xml/other_thing.php",
             ),
-            entries(callMarker(blogController("\$this->render('otherThing');", "Posts")))
+            entries(callMarker(controller("Posts", body = "\$this->render('otherThing');", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")))
         )
     }
 }

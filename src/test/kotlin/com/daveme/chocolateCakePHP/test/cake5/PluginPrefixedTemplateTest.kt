@@ -50,22 +50,6 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
-    private fun pages(body: String) = controller("Pages", body = body)
-
-    private fun adminPages(body: String) =
-        controller("Pages", body = body, namespace = "App\\Controller\\Admin", directory = "$controllerDirectory/Admin")
-
-    private fun blogController(body: String) =
-        controller("Pages", body = body, namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")
-
-    private fun darkTheme() {
-        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
-    }
-
-    private fun darkPlugin() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
-    }
-
     private fun lookedUp(file: PsiFile, name: String): ControllerTemplateName {
         val calls: List<PsiElement> =
             PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
@@ -122,12 +106,12 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     fun `test a name without a slash is under the controller's directory in the plugin then the app`() {
         assertEquals(
             listOf("plugins/Blog/templates/Pages/view_all.php", "templates/Pages/view_all.php"),
-            creates(pages("\$this->render('Blog.viewAll');"), "Blog.viewAll")
+            creates(controller("Pages", body = "\$this->render('Blog.viewAll');"), "Blog.viewAll")
         )
     }
 
     fun `test a name without a slash is under a template path, then the controller's directory`() {
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->viewBuilder()->setTemplate('Blog.viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->viewBuilder()->setTemplate('Blog.viewAll');")
         assertEquals(
             listOf(
                 "plugins/Blog/templates/Gadgets/view_all.php", "templates/Gadgets/view_all.php",
@@ -140,26 +124,26 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     fun `test a name without a slash is under the routing prefix`() {
         assertEquals(
             listOf("plugins/Blog/templates/Admin/Pages/view_all.php", "templates/Admin/Pages/view_all.php"),
-            creates(adminPages("\$this->render('Blog.viewAll');"), "Blog.viewAll")
+            creates(controller("Pages", namespace = "App\\Controller\\Admin", directory = "$controllerDirectory/Admin", body = "\$this->render('Blog.viewAll');"), "Blog.viewAll")
         )
     }
 
     fun `test a name with a slash is under the templates root`() {
         assertEquals(
             listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
-            creates(pages("\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
+            creates(controller("Pages", body = "\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
         )
     }
 
     fun `test a name with a slash given to setTemplate is under the templates root`() {
         assertEquals(
             listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
-            creates(pages("\$this->viewBuilder()->setTemplate('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
+            creates(controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
         )
     }
 
     fun `test a name with a slash is under a template path, then the templates root`() {
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->render('Blog.Sub/viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->render('Blog.Sub/viewAll');")
         assertEquals(
             listOf(
                 "plugins/Blog/templates/Gadgets/Sub/viewAll.php", "templates/Gadgets/Sub/viewAll.php",
@@ -170,7 +154,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a name with a slash under a template path of the controller's name is under the templates root`() {
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Pages');\n\$this->render('Blog.Sub/viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Pages');\n\$this->render('Blog.Sub/viewAll');")
         assertEquals(
             listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
             creates(file, "Blog.Sub/viewAll")
@@ -178,7 +162,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a template path with a trailing slash is not the controller's name`() {
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
         assertEquals(
             listOf(
                 "plugins/Blog/templates/Pages/Sub/viewAll.php", "templates/Pages/Sub/viewAll.php",
@@ -191,7 +175,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     fun `test a name with a slash under a routing prefix is under the prefixed directory`() {
         assertEquals(
             listOf("plugins/Blog/templates/Admin/Pages/Sub/viewAll.php", "templates/Admin/Pages/Sub/viewAll.php"),
-            creates(adminPages("\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
+            creates(controller("Pages", namespace = "App\\Controller\\Admin", directory = "$controllerDirectory/Admin", body = "\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
         )
     }
 
@@ -204,7 +188,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a slash after the prefix is under the templates root whatever the template path`() {
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->render('Blog./Sub/viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->render('Blog./Sub/viewAll');")
         assertEquals(
             listOf("plugins/Blog/templates/Sub/viewAll.php", "templates/Sub/viewAll.php"),
             creates(file, "Blog./Sub/viewAll")
@@ -212,7 +196,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplate defaults to the last template path and render is under the one before it`() {
-        val file = pages("""
+        val file = controller("Pages", body = """
             ${'$'}this->viewBuilder()->setTemplatePath('First');
             ${'$'}this->render('Blog.early');
             ${'$'}this->viewBuilder()->setTemplatePath('Second');
@@ -226,35 +210,35 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
 
     fun `test the marker finds the plugin's template`() {
         template("Pages/other", directory = blog)
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "plugins/Blog/templates/Pages/other.php")
         assertTrue("plugins/Blog/templates/Pages/other.php" in markerTargets(methodMarker(file)))
     }
 
     fun `test the marker finds the app's template when the plugin lacks it`() {
         template("Pages/other")
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "templates/Pages/other.php")
         assertTrue("templates/Pages/other.php" in markerTargets(methodMarker(file)))
     }
 
     fun `test the marker finds the template in the app's override directory`() {
         template("plugin/Blog/Pages/other")
-        val file = pages("\$this->viewBuilder()->setTemplate('Blog.other');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');")
         assertFound(callMarker(file), "templates/plugin/Blog/Pages/other.php")
         assertTrue("templates/plugin/Blog/Pages/other.php" in markerTargets(methodMarker(file)))
     }
 
     fun `test the marker finds a theme's template`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("Pages/other", directory = dark)
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "plugins/Dark/templates/Pages/other.php")
         assertTrue("plugins/Dark/templates/Pages/other.php" in markerTargets(methodMarker(file)))
     }
 
     fun `test the marker of a missing prefixed name offers the plugin and the app`() {
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         val call = callMarker(file)
         assertEquals(AllIcons.Actions.AddFile.toString(), call.icon.toString())
         assertEquals(listOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php"), markerCreates(call))
@@ -264,20 +248,20 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     fun `test the marker of an action with a prefixed and an unprefixed name has the files of both`() {
         template("Pages/other", directory = blog)
         template("Pages/plain")
-        val file = pages("\$this->render(\$wide ? 'Blog.other' : 'plain');")
+        val file = controller("Pages", body = "\$this->render(\$wide ? 'Blog.other' : 'plain');")
         assertEquals(setOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/plain.php"), markerTargets(methodMarker(file)))
     }
 
     fun `test the marker of a template path with a trailing slash goes under it`() {
         template("Pages/Sub/viewAll", directory = blog)
-        val file = pages("\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
+        val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
         assertFound(callMarker(file), "plugins/Blog/templates/Pages/Sub/viewAll.php")
     }
 
     fun `test the marker of a name with a slash under a routing prefix goes under the prefixed directory`() {
         template("Admin/Pages/Sub/viewAll", directory = blog)
         template("Sub/viewAll", directory = blog)
-        assertFound(callMarker(adminPages("\$this->render('Blog.Sub/viewAll');")), "plugins/Blog/templates/Admin/Pages/Sub/viewAll.php")
+        assertFound(callMarker(controller("Pages", namespace = "App\\Controller\\Admin", directory = "$controllerDirectory/Admin", body = "\$this->render('Blog.Sub/viewAll');")), "plugins/Blog/templates/Admin/Pages/Sub/viewAll.php")
     }
 
     fun `test the marker of a name with a slash in a cell goes under the cell's directory`() {
@@ -295,7 +279,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
                 "plugins/Blog/templates/Pages/json/other.php", "templates/Pages/json/other.php",
                 "plugins/Blog/templates/Pages/xml/other.php", "templates/Pages/xml/other.php",
             ),
-            markerDataViews(callMarker(pages("\$this->render('Blog.other');")))
+            markerDataViews(callMarker(controller("Pages", body = "\$this->render('Blog.other');")))
         )
     }
 
@@ -305,17 +289,17 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
                 "plugins/Blog/templates/json/Sub/viewAll.php", "templates/json/Sub/viewAll.php",
                 "plugins/Blog/templates/xml/Sub/viewAll.php", "templates/xml/Sub/viewAll.php",
             ),
-            markerDataViews(callMarker(pages("\$this->render('Blog.Sub/viewAll');")))
+            markerDataViews(callMarker(controller("Pages", body = "\$this->render('Blog.Sub/viewAll');")))
         )
     }
 
     fun `test the popup of a name with a slash after the prefix offers no data views`() {
-        assertEmpty(markerDataViews(callMarker(pages("\$this->render('Blog./Sub/viewAll');"))))
+        assertEmpty(markerDataViews(callMarker(controller("Pages", body = "\$this->render('Blog./Sub/viewAll');"))))
     }
 
     fun `test the plugin's data view is a target of the marker`() {
         template("Pages/json/other", directory = blog)
-        assertFound(callMarker(pages("\$this->render('Blog.other');")), "plugins/Blog/templates/Pages/json/other.php")
+        assertFound(callMarker(controller("Pages", body = "\$this->render('Blog.other');")), "plugins/Blog/templates/Pages/json/other.php")
     }
 
     // The toggle action
@@ -348,7 +332,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     // The inspection
 
     fun `test a missing prefixed name is reported with the plugin and the app in its fix`() {
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertEquals(listOf("'Blog.other'"), warned(file))
         val literal = PsiTreeUtil.findChildrenOfType(file, com.jetbrains.php.lang.psi.elements.StringLiteralExpression::class.java)
             .first { it.contents == "Blog.other" }
@@ -360,37 +344,37 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
 
     fun `test a prefixed name in the plugin is not reported`() {
         template("Pages/other", directory = blog)
-        assertEmpty(warned(pages("\$this->render('Blog.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a prefixed name in the app is not reported`() {
         template("Pages/other")
-        assertEmpty(warned(pages("\$this->render('Blog.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a prefixed name in the app's override directory is not reported`() {
         template("plugin/Blog/Pages/other")
-        assertEmpty(warned(pages("\$this->viewBuilder()->setTemplate('Blog.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');")))
     }
 
     fun `test a prefixed name in a theme is not reported`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("Pages/other", directory = dark)
-        assertEmpty(warned(pages("\$this->render('Blog.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a prefixed name in a theme's override directory is not reported`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("plugin/Blog/Pages/other", directory = dark)
-        assertEmpty(warned(pages("\$this->render('Blog.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a name with an unconfigured prefix is not reported`() {
-        assertEmpty(warned(pages("\$this->render('Nope.other');")))
+        assertEmpty(warned(controller("Pages", body = "\$this->render('Nope.other');")))
     }
 
     fun `test a missing interpolated prefixed name is reported`() {
-        val file = pages("\$plugin = 'Blog';\n\$this->render(\"\$plugin.other\");")
+        val file = controller("Pages", body = "\$plugin = 'Blog';\n\$this->render(\"\$plugin.other\");")
         assertEquals(listOf("\"\$plugin.other\""), warned(file))
     }
 
@@ -402,41 +386,41 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         template("Pages/other")
         assertEquals(
             listOf("templates/plugin/Blog/Pages/other.php", "plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php"),
-            targets(pages("\$this->render('Blog.other');"))
+            targets(controller("Pages", body = "\$this->render('Blog.other');"))
         )
     }
 
     fun `test a theme's override directory for the plugin comes before the theme`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("Pages/other", directory = dark)
         template("plugin/Blog/Pages/other", directory = dark)
         assertEquals(
             listOf("plugins/Dark/templates/plugin/Blog/Pages/other.php", "plugins/Dark/templates/Pages/other.php"),
-            targets(pages("\$this->render('Blog.other');"))
+            targets(controller("Pages", body = "\$this->render('Blog.other');"))
         )
     }
 
     // The fallback to the other plugins
 
     fun `test a prefixed name only a theme in the plugin settings has is found`() {
-        darkPlugin()
+        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Pages/other", directory = dark)
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertEquals(listOf("plugins/Dark/templates/Pages/other.php"), targets(file))
         assertEmpty(warned(file))
     }
 
     fun `test a prefixed name only a theme in the plugin settings has in its override directory is found`() {
-        darkPlugin()
+        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("plugin/Blog/Pages/other", directory = dark)
-        assertEquals(listOf("plugins/Dark/templates/plugin/Blog/Pages/other.php"), targets(pages("\$this->render('Blog.other');")))
+        assertEquals(listOf("plugins/Dark/templates/plugin/Blog/Pages/other.php"), targets(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a prefixed name the plugin has is not looked for in the other plugins`() {
-        darkPlugin()
+        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Pages/other", directory = dark)
         template("Pages/other", directory = blog)
-        val file = pages("\$this->render('Blog.other');")
+        val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertEquals(listOf("plugins/Blog/templates/Pages/other.php"), targets(file))
         assertFalse(creates(file).any { it.startsWith("plugins/Dark") })
     }
@@ -444,7 +428,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     fun `test another plugin's name in a plugin controller is not looked for in the controller's plugin`() {
         configurePlugin(CakeThreePluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
         template("Pages/x", directory = blog)
-        val file = blogController("\$this->render('Other.x');")
+        val file = controller("Pages", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller", body = "\$this->render('Other.x');")
         assertEmpty(targets(file, "Other.x"))
         assertEquals(listOf("'Other.x'"), warned(file))
     }
@@ -459,7 +443,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a prefixed element in a plugin's view file reaches that plugin's override directory for the prefix`() {
-        darkPlugin()
+        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("plugin/Blog/element/sidebar", directory = dark)
         assertEmpty(warned(template("Pages/index", "echo \$this->element('Blog.sidebar');", directory = dark)))
     }
@@ -467,25 +451,25 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     // Themes in a view file
 
     fun `test a prefixed element only a theme has is found`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("element/sidebar", directory = dark)
         assertEmpty(warned(template("Pages/index", "echo \$this->element('Blog.sidebar');")))
     }
 
     fun `test a prefixed element in a theme's override directory for the plugin is found`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("plugin/Blog/element/sidebar", directory = dark)
         assertEmpty(warned(template("Pages/index", "echo \$this->element('Blog.sidebar');")))
     }
 
     fun `test a prefixed render in a view file only a theme has is found`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("Pages/other", directory = dark)
         assertEmpty(warned(template("Pages/index", "echo \$this->render('Blog.other');")))
     }
 
     fun `test a plugin cell's template only a theme has is found`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("cell/Lamp/display", directory = dark)
         val caller = template("Pages/index", "echo \$this->cell('Blog.Lamp');")
         val files = cellCallResolution(project, settings, caller.virtualFile, parseCellName("Blog.Lamp")!!, "cell/Lamp/display")!!
@@ -494,7 +478,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test the plugin's element comes before the theme's`() {
-        darkTheme()
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("element/sidebar", directory = dark)
         template("element/sidebar", directory = blog)
         val caller = template("Pages/index", "echo \$this->element('Blog.sidebar');")
@@ -506,23 +490,23 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     // The index
 
     fun `test the plugin's template is linked to a setTemplate of a prefixed name`() {
-        pages("\$this->viewBuilder()->setTemplate('Blog.other');")
+        controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');")
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Pages/other", directory = blog)))
     }
 
     fun `test the plugin's template is linked to a setTemplate under a template path`() {
-        pages("\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->viewBuilder()->setTemplate('Blog.other');")
+        controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets');\n\$this->viewBuilder()->setTemplate('Blog.other');")
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Gadgets/other", directory = blog)))
     }
 
     fun `test the plugin's template at the root is linked to a name with a slash`() {
-        pages("\$this->render('Blog.Sub/viewAll');")
+        controller("Pages", body = "\$this->render('Blog.Sub/viewAll');")
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Sub/viewAll", directory = blog)))
         assertEmpty(referringPaths(template("Pages/Sub/viewAll", directory = blog)))
     }
 
     fun `test the plugin's template and the app's override of it are both linked`() {
-        pages("\$this->viewBuilder()->setTemplate('Blog.other');\n\$this->render('Blog.another');")
+        controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');\n\$this->render('Blog.another');")
         val pluginOther = template("Pages/other", directory = blog)
         val overrideOther = template("plugin/Blog/Pages/other")
         val pluginAnother = template("Pages/another", directory = blog)
@@ -533,12 +517,12 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a template path with a trailing slash links the template under it`() {
-        pages("\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
+        controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Pages/');\n\$this->render('Blog.Sub/viewAll');")
         assertEquals(setOf("src5/Controller/PagesController.php"), referringPaths(template("Pages/Sub/viewAll", directory = blog)))
     }
 
     fun `test a name with a slash under a routing prefix links the template under the prefixed directory`() {
-        adminPages("\$this->render('Blog.Sub/viewAll');")
+        controller("Pages", namespace = "App\\Controller\\Admin", directory = "$controllerDirectory/Admin", body = "\$this->render('Blog.Sub/viewAll');")
         assertEquals(setOf("src5/Controller/Admin/PagesController.php"), referringPaths(template("Admin/Pages/Sub/viewAll", directory = blog)))
         assertEmpty(referringPaths(template("Sub/viewAll", directory = blog)))
     }

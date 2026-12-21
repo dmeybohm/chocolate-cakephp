@@ -1,5 +1,8 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.view.templateKeysOf
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
@@ -335,6 +338,17 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         val state = settings.state.copy()
         state.block()
         settings.loadState(state)
+    }
+
+    /**
+     * The keys of the template names [names] given in the controller or cell [file], the default
+     * first.
+     */
+    protected fun templateKeysIn(file: PsiFile, names: MethodTemplateNames): List<String> {
+        // A class's templates are looked up only with a templates directory to render from:
+        writeFile("$templatesDirectory/.keep", "")
+        val settings = Settings.getInstance(project)
+        return ClassTemplateLookup.of(project, settings, file)!!.templateKeysOf(names, settings).map { it.key }
     }
 
     /**

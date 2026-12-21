@@ -1,14 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -346,18 +342,10 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
         assertEquals(setOf("Gadgets/edit.php", "Widgets/edit.php"), declarations(controller, "edit"))
     }
 
-    // The keys of [names] in [file], the default first
-    private fun keysOf(file: PsiFile, names: MethodTemplateNames): List<String> {
-        // A class's templates are looked up only with a templates directory to render from:
-        writeFile("$templatesDirectory/.keep", "")
-        val settings = Settings.getInstance(project)
-        return ClassTemplateLookup.of(project, settings, file)!!.templateKeysOf(names, settings).map { it.key }
-    }
-
     // The default template of the setTemplate() call in [file], then the others
     private fun setTemplateNames(file: PsiFile): List<String> {
         val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
-        return keysOf(file, actionNamesFromViewBuilderCall(call)!!)
+        return templateKeysIn(file, actionNamesFromViewBuilderCall(call)!!)
     }
 
     fun `test the last setTemplatePath is the default for a setTemplate`() {
@@ -383,7 +371,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
     // The default template of the method [name] in [file] when it is not an action, then the others
     private fun nonActionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        return keysOf(file, actionNamesFromControllerMethod(method, isAction = false)!!)
+        return templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = false)!!)
     }
 
     fun `test the last setTemplate is the default of a method that is not an action`() {
@@ -419,7 +407,7 @@ class ViewBuilderTemplatePathTest : Cake4BaseTestCase() {
     // The default template of the action [name] in [file], then the others
     private fun actionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        return keysOf(file, actionNamesFromControllerMethod(method, isAction = true)!!)
+        return templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = true)!!)
     }
 
     fun `test an interpolated setTemplatePath adds no path`() {
