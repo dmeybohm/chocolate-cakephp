@@ -163,8 +163,18 @@ change in its list, for every caller:
 
 The themes stay last, for the reasons in `unify-template-lookup`. Its fallback to the other plugins
 applies to a prefixed name too, with each one's override directory for the prefix's plugin first, since
-any of them may be the theme. The calling class's plugin is one of the others there. On 2 there is
-no fallback, as now.
+any of them may be the theme. On 2 there is no fallback, as now.
+
+For a prefixed name in a controller or a cell, the class's own plugin is not one of those others.
+CakePHP never looks there (`testRenderOfOtherPluginDoesNotFallBackToCallingPlugin`,
+`testOtherPluginCellDoesNotFallBackToCallingPlugin`), and a template put in the class's plugin
+under another's prefix is the likely mistake, which the inspection should report. The cost is a
+false report when a theme's own controller renders another plugin's template that only the theme
+has, until `detect-themes`.
+
+A view file's calls keep the file's plugin among the others. A theme's template that calls
+`element('Blog.sidebar')` with the file in the theme's override directory for `Blog` is ordinary,
+and leaving the theme out would report it for any theme known only from the plugin settings.
 
 `ClassTemplateLookup.resolution` takes the plugin of the key. A prefixed name is looked for in the
 plugin of its prefix and not in the class's own
@@ -228,8 +238,17 @@ stops keeping the prefix in the key.
 `indexRenderCalls` also indexes the `render()` calls of view files. Their context has no
 controller name, so those keep their keys. `element()` calls are indexed apart, in `setViewPath`.
 
-The readers of the index need no change. `ViewFileResolution.resolvesTo` already takes a reference
+The readers of the index do not change. `ViewFileResolution.resolvesTo` already takes a reference
 with a `pluginPrefix` to the plugin's file, or to the app's when the plugin has none.
+
+They do not follow the order of the directories between the plugin's file and the app's override
+of it. `viewFileOf` gives both the same key and plugin, so both are linked to the call, though
+CakePHP renders the override (`testAppOverrideWinsForPrefixedRender`). That is so on `main` for
+`render('Blog.other')`, for a plugin controller's unprefixed names, for elements and for view
+variables, and `setTemplate('Blog.other')` joins them. The plugin's file is linked to the
+controller that renders it when the override is gone, so nothing wrong is shown. Telling the two
+apart means a change to `ViewFile`, which the view variable index stores too, so it is left for
+a branch of its own.
 
 `ViewFileIndex` bumps its version, which is 36 now.
 
@@ -266,9 +285,14 @@ Cake5 first, then the other versions:
 - Fallback: a prefixed name that only a theme in the plugin settings has is found, in the theme
   and in its override directory for the plugin. With the file in the plugin too, only the plugin's
   is a target, and no new file is offered in the theme.
+- Fallback: `render('Other.x')` in a `Blog` controller with the file only in `Blog` is reported,
+  and has no target there. The same for a `Blog` cell. A prefixed `element()` in a plugin's view
+  file still reaches that plugin's override directory for the prefix's plugin.
 - Index: the plugin's template is linked to a `setTemplate('Blog.other')`, to one under a template
   path, and to a slash name at the plugin's root. The plugin's `Pages/Sub/viewAll` is not linked
   to `render('Blog.Sub/viewAll')`.
+- Index: with the plugin's template and the app's override of it both there, both are linked to a
+  `setTemplate('Blog.other')` and to a `render('Blog.other')`.
 - Root rule: after `setTemplatePath('Pages/')` in `PagesController`, `render('Blog.Sub/viewAll')` is
   the plugin's `Pages/Sub/viewAll`, in the marker and the index.
 - Routing prefix and cells: a slash name is under the directory, in the marker and the index. On 2
@@ -314,6 +338,8 @@ Each of these has a branch of its own, with a plan in this directory:
 - **`..` and double slashes in the index**
   ([`normalize-view-index-keys`](normalize-view-index-keys.md)). A name with either is keyed as
   written, so its template is not linked back.
+- **The app's override in the links from a template.** The plugin's file is linked to a call as
+  its override is, though the override is the one rendered. Step 6 says why. It has no branch yet.
 - **Goto declaration in a cell class** ([`cell-template-goto`](cell-template-goto.md)). It gives
   nothing for any template name there, prefixed or not.
 
@@ -390,3 +416,17 @@ One rule was wrong. The plan had the data view subdirectory first for every name
 root. A name with a slash right after the prefix has none, which the framework's source says and
 `testPluginRenderNameWithLeadingSlashUnderSubDir` now pins, on all five versions. Step 3 has the
 three cases. The suite passes on every version.
+
+### Session #6
+
+Still no plugin code. Two review comments on the plan:
+
+- The fallback of step 3 reached the calling class's plugin for a prefixed name, which CakePHP
+  never does. A controller's and a cell's prefixed names leave it out now. A view file's calls keep
+  it, for a theme's own templates. Restricting the fallback to the plugins that can be themes
+  waits for `detect-themes`.
+- Step 6 said the readers of the index need no change. They do not change, but they link the
+  plugin's file and the app's override of it alike, on `main` too. The step says so, a test pins
+  it, and it is listed as out of scope.
+
+No assumption test was needed. The ones named were already there.
