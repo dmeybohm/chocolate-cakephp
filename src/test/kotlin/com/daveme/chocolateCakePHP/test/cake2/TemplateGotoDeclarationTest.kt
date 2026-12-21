@@ -101,13 +101,13 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
 
     fun `test render in a template goes to the template in its directory`() {
         configure(template("Movie/index", "echo \$this->render('<caret>filmDirector');"))
-        assertEquals(listOf("app/View/Movie/film_director.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Movie/film_director.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test render with a leading slash in an element goes to the template from the root`() {
         template("Admin/edit")
         configure(template("Elements/box", "echo \$this->render('<caret>/Admin/edit');"))
-        assertEquals(listOf("app/View/Admin/edit.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Admin/edit.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test unslashed render in an element goes nowhere`() {
@@ -117,7 +117,7 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
 
     fun `test render on a ternary branch in a template goes to that branch`() {
         configure(template("Movie/index", "echo \$this->render(\$a ? 'artist' : '<caret>film_director');"))
-        assertEquals(listOf("app/View/Movie/film_director.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Movie/film_director.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test prefixed render in a template goes to the plugin's and falls back to the app's`() {
@@ -125,7 +125,7 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
         configure(template("Movie/index", "echo \$this->render('<caret>Blog.artist');"))
         assertEquals(
             listOf("app/Plugin/Blog/View/Movie/artist.ctp", "app/View/Movie/artist.ctp"),
-            targetPaths()
+            gotoPaths<TemplateGotoDeclarationHandler>()
         )
     }
 
@@ -139,11 +139,8 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
             parent = "\\Cake\\Controller\\Controller",
             namespace = "App\\Controller",
         ))
-        assertEquals(listOf("app/View/Movie/lower.film_director.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Movie/lower.film_director.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
-
-    private fun targetPaths(): List<String> =
-        gotoTargets<TemplateGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake2/") }
 
     fun `test goto declaration on an interpolated render name gives no targets`() {
         configure(controller(action = "artist", body = "\$this->render(\"film<caret>_\$name\");"))

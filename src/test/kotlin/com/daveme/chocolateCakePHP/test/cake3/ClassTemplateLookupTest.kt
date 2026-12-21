@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
-import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.view.MissingViewFile
@@ -24,7 +23,6 @@ import com.intellij.util.indexing.FileContentImpl
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
-import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 /**
  * The templates a controller names are looked for where CakePHP looks for them: in its plugin's
@@ -59,15 +57,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         return controller("Articles", body = body, namespace = "Blog\\Controller", directory = "cake3/plugins/Blog/lib/Controller")
     }
 
-    private fun warned(file: PsiFile): List<String> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text }
-    }
-
-    private fun literal(file: PsiFile, contents: String): StringLiteralExpression =
-        PsiTreeUtil.findChildrenOfType(file, StringLiteralExpression::class.java).first { it.contents == contents }
+    private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
     private fun createPaths(file: PsiFile, name: String): List<String> {
         configure(file)
@@ -79,31 +69,15 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         return calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
     }
 
-    private fun targets(marker: LineMarkerInfo<*>): Set<String> =
-        gotoRelatedItems(marker)
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/src/cake3/") }
-            .toSet()
-
-    private fun popup(marker: LineMarkerInfo<*>) = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
-
-    private fun creates(marker: LineMarkerInfo<*>): List<String> {
-        val paths = popup(marker)
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.fullPath.substringAfter("cake3/") }
-    }
-
     private fun dataViews(marker: LineMarkerInfo<*>): List<Pair<String, String>> =
-        popup(marker).dataViewPaths.map { it.label to it.fullPath.substringAfter("cake3/") }
+        viewPopup(marker).dataViewPaths.map { it.label to it.fullPath.substringAfter("cake3/") }
 
     // The title and path of each data view the popup offers to create:
     private fun dataViewActions(marker: LineMarkerInfo<*>): List<Pair<String, String>> =
-        createViewActionPopupFromAllViewPaths(popup(marker)).childActionsOrStubs
+        createViewActionPopupFromAllViewPaths(viewPopup(marker)).childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
             .filter { it.templatePresentation.text.contains(" View File") && !it.templatePresentation.text.contains("Custom") }
             .map { it.templatePresentation.text.substringBefore(" cake3/") to it.destinationPath.substringAfter("cake3/") }
-
-    private fun gotoTargetPaths(): List<String> =
-        gotoTargets<TemplateGotoDeclarationHandler>()
-            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake3/") }
 
     // The keys the PSI side gives for the calls in [file], and those the index gives:
     private fun psiAndIndexedKeys(file: PsiFile): Pair<Set<String>, Set<String>> {
@@ -153,13 +127,13 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         template("Plugin/Blog/Articles/index")
         template("Articles/index")
         val marker = actionMarker(blogController("echo 1;"))
-        assertEquals(setOf("src/Template/Plugin/Blog/Articles/index.ctp", "src/Template/Articles/index.ctp"), targets(marker))
+        assertEquals(setOf("src/Template/Plugin/Blog/Articles/index.ctp", "src/Template/Articles/index.ctp"), markerTargets(marker).toSet())
     }
 
     fun `test goto declaration in a plugin controller goes to the app's template`() {
         template("Articles/other")
         configure(blogController("\$this->render('<caret>other');"))
-        assertEquals(listOf("src/Template/Articles/other.ctp"), gotoTargetPaths())
+        assertEquals(listOf("src/Template/Articles/other.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test goto declaration in a plugin controller with no templates directory goes to the app's template`() {
@@ -167,13 +141,13 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         template("Orders/other")
         configure(controller("Orders", body = "\$this->render('<caret>other');", namespace = "Shop\\Controller",
             directory = "cake3/plugins/Shop/src/Controller"))
-        assertEquals(listOf("src/Template/Orders/other.ctp"), gotoTargetPaths())
+        assertEquals(listOf("src/Template/Orders/other.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     fun `test goto declaration in an app controller goes to a template only a plugin has`() {
         template("Movie/other", directory = unrelatedTemplates)
         configure(controller("Movie", body = "\$this->render('<caret>other');"))
-        assertEquals(listOf("vendor/test/test_plugin/src/Template/Movie/other.ctp"), gotoTargetPaths())
+        assertEquals(listOf("vendor/test/test_plugin/src/Template/Movie/other.ctp"), gotoPaths<TemplateGotoDeclarationHandler>())
     }
 
     // Creating
@@ -188,21 +162,21 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
     fun `test the marker of a plugin controller's missing template offers the plugin then the app`() {
         val marker = actionMarker(blogController("echo 1;"))
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
-        assertEquals(listOf("plugins/Blog/src/Template/Articles/index.ctp", "src/Template/Articles/index.ctp"), creates(marker))
+        assertEquals(listOf("plugins/Blog/src/Template/Articles/index.ctp", "src/Template/Articles/index.ctp"), markerCreates(marker))
     }
 
     fun `test a template only an unrelated plugin has is not offered there`() {
         template("Movie/index", directory = unrelatedTemplates)
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
-        assertEquals(setOf("vendor/test/test_plugin/src/Template/Movie/index.ctp"), targets(marker))
-        assertEquals(listOf("src/Template/Movie/index.ctp"), creates(marker))
+        assertEquals(setOf("vendor/test/test_plugin/src/Template/Movie/index.ctp"), markerTargets(marker).toSet())
+        assertEquals(listOf("src/Template/Movie/index.ctp"), markerCreates(marker))
     }
 
     fun `test an unrelated plugin's template is not a target beside the app's`() {
         template("Movie/index", directory = unrelatedTemplates)
         template("Movie/index")
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
-        assertEquals(setOf("src/Template/Movie/index.ctp"), targets(marker))
+        assertEquals(setOf("src/Template/Movie/index.ctp"), markerTargets(marker).toSet())
     }
 
     // Themes
@@ -212,14 +186,14 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         template("Movie/index", directory = "cake3/plugins/Dark/src/Template")
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(setOf("plugins/Dark/src/Template/Movie/index.ctp"), targets(marker))
+        assertEquals(setOf("plugins/Dark/src/Template/Movie/index.ctp"), markerTargets(marker).toSet())
     }
 
     fun `test a theme's template is found from a controller with the theme only in the plugin settings`() {
         configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Movie/index", directory = "cake3/plugins/Dark/src/Template")
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
-        assertEquals(setOf("plugins/Dark/src/Template/Movie/index.ctp"), targets(marker))
+        assertEquals(setOf("plugins/Dark/src/Template/Movie/index.ctp"), markerTargets(marker).toSet())
     }
 
     fun `test an element only a theme in the plugin settings has is not reported`() {
@@ -287,7 +261,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
             ),
             dataViewActions(marker)
         )
-        val titles = createViewActionPopupFromAllViewPaths(popup(marker)).childActionsOrStubs
+        val titles = createViewActionPopupFromAllViewPaths(viewPopup(marker)).childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>().map { it.templatePresentation.text }
         assertEquals(titles.size, titles.toSet().size)
     }
@@ -304,6 +278,6 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
     fun `test an existing data view is a target of the marker`() {
         template("Widgets/json/index")
         val marker = actionMarker(controller("Widgets", body = "echo 1;"))
-        assertEquals(setOf("src/Template/Widgets/json/index.ctp"), targets(marker))
+        assertEquals(setOf("src/Template/Widgets/json/index.ctp"), markerTargets(marker).toSet())
     }
 }

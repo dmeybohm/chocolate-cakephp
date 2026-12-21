@@ -8,7 +8,6 @@ import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
@@ -24,13 +23,8 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
         configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
-    private fun methodMarker(file: PsiFile): LineMarkerInfo<*> {
-        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == "index" }
-        return calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
-    }
-
     // The marker on the call whose \$this is the [index]th in the method:
-    private fun callMarker(file: PsiFile, index: Int = 0): LineMarkerInfo<*> {
+    private fun callMarkerAt(file: PsiFile, index: Int): LineMarkerInfo<*> {
         val variable = PsiTreeUtil.findChildrenOfType(file, Variable::class.java).filter { it.name == "this" }[index]
         return calculateLineMarkers(variable.firstChild, ControllerMethodLineMarker::class).single()
     }
@@ -121,7 +115,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create JSON View File" to "templates/Gadgets/json/foo_bar.php",
                 "Create XML View File" to "templates/Gadgets/xml/foo_bar.php",
             ),
-            entries(callMarker(controller("Builder", body = builder), 1))
+            entries(callMarkerAt(controller("Builder", body = builder), 1))
         )
     }
 

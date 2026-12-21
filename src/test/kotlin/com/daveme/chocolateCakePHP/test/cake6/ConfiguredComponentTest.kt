@@ -271,26 +271,22 @@ class ConfiguredComponentTest : Cake6BaseTestCase() {
         ))
     }
 
-    private fun declarationTargets(): List<String> =
-        gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler()).orEmpty()
-            .map { (it as PhpClass).fqn }
-
     fun `test goto declaration on a components property string in a component`() {
         configureDeclaringComponent("['MovieMeta<caret>data', 'Unloaded']")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), declarationTargets())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on a plugin prefixed components property string in a component`() {
         configureDeclaringComponent("['TestPlugin.Inside<caret>Plugin']")
-        assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"), declarationTargets())
+        assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on the alias and className strings of a components property in a component`() {
         configureDeclaringComponent("['Al<caret>ias' => ['className' => 'MovieMetadata']]")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), declarationTargets())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
 
         configureDeclaringComponent("['Alias' => ['className' => 'MovieMeta<caret>data']]")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), declarationTargets())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
     }
 
     private fun configureUnionReceiver(body: String) {

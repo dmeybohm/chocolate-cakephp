@@ -5,7 +5,6 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.directReferencesTo
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -56,11 +55,6 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
     private fun blogAction(variable: String = "blogVar") =
         sourceController(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
 
-    private fun viewFile(file: PsiFile) = viewFileOf(project, settings, file.virtualFile)!!
-
-    private fun variables(file: PsiFile): Set<String> =
-        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, viewFile(file)).keys
-
     private fun exists(file: PsiFile, name: String) =
         ViewVariableIndexService.variableExistsInViewPath(project, settings, viewFile(file), name)
 
@@ -69,9 +63,6 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
             val method = item.element as? Method ?: PsiTreeUtil.getParentOfType(item.element, Method::class.java)
             method?.containingClass?.fqn
         }.toSet()
-
-    private fun referringPaths(file: PsiFile): Set<String> =
-        directReferencesTo(project, settings, viewFile(file)).map { it.path.substringAfter("/cake3/") }.toSet()
 
     private fun elementUsages(file: PsiFile): Set<String> =
         ElementToUsagesGotoRelatedProvider().getItems(file.firstChild)
@@ -83,8 +74,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appTemplate = template("Articles/index")
         val blogTemplate = template("Articles/index", directory = blog)
 
-        assertEquals(setOf("appVar"), variables(appTemplate))
-        assertEquals(setOf("blogVar"), variables(blogTemplate))
+        assertEquals(setOf("appVar"), viewVariablesOf(appTemplate))
+        assertEquals(setOf("blogVar"), viewVariablesOf(blogTemplate))
         assertFalse(exists(appTemplate, "blogVar"))
         assertTrue(exists(blogTemplate, "blogVar"))
     }
@@ -94,7 +85,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         blogAction()
         val appTemplate = template("Articles/index")
 
-        assertEquals(setOf("appVar", "blogVar"), variables(appTemplate))
+        assertEquals(setOf("appVar", "blogVar"), viewVariablesOf(appTemplate))
         assertEquals(setOf("\\App\\Controller\\ArticlesController", "\\Blog\\Controller\\ArticlesController"), relatedOwners(appTemplate))
     }
 
@@ -102,10 +93,10 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         appAction()
         blogAction()
         val appTemplate = template("Articles/index")
-        assertEquals(setOf("appVar", "blogVar"), variables(appTemplate))
+        assertEquals(setOf("appVar", "blogVar"), viewVariablesOf(appTemplate))
 
         template("Articles/index", directory = blog)
-        assertEquals(setOf("appVar"), variables(appTemplate))
+        assertEquals(setOf("appVar"), viewVariablesOf(appTemplate))
         assertEquals(setOf("\\App\\Controller\\ArticlesController"), relatedOwners(appTemplate))
     }
 
@@ -126,14 +117,14 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appTemplate = template("$cell/Widget/display")
         val blogTemplate = template("$cell/Widget/display", directory = blog)
 
-        assertEquals(setOf("appVar"), variables(appTemplate))
-        assertEquals(setOf("blogVar"), variables(blogTemplate))
+        assertEquals(setOf("appVar"), viewVariablesOf(appTemplate))
+        assertEquals(setOf("blogVar"), viewVariablesOf(blogTemplate))
     }
 
     fun `test plugin cell without its own template renders the app's`() {
         widgetCell(appSource, "App", "appVar")
         widgetCell(blogSource, "Blog", "blogVar")
-        assertEquals(setOf("appVar", "blogVar"), variables(template("$cell/Widget/display")))
+        assertEquals(setOf("appVar", "blogVar"), viewVariablesOf(template("$cell/Widget/display")))
     }
 
     fun `test prefixed render links to the plugin template, or the app's without one`() {
@@ -186,7 +177,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         blogAction()
         val overrideTemplate = template("Articles/index", directory = override)
 
-        assertEquals(setOf("blogVar"), variables(overrideTemplate))
+        assertEquals(setOf("blogVar"), viewVariablesOf(overrideTemplate))
         assertEquals(setOf("\\Blog\\Controller\\ArticlesController"), relatedOwners(overrideTemplate))
     }
 
@@ -196,8 +187,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         template("Pages/home", "\$this->element('shared', ['blogData' => 1]);", directory = blog)
         template("Pages/home", "\$this->element('shared', ['appData' => 1]);")
 
-        assertEquals(setOf("appData"), variables(appElement))
-        assertEquals(setOf("blogData"), variables(blogElement))
+        assertEquals(setOf("appData"), viewVariablesOf(appElement))
+        assertEquals(setOf("blogData"), viewVariablesOf(blogElement))
     }
 
     fun `test two calls in one template are told apart by offset`() {
@@ -209,8 +200,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appElement = template("$element/shared")
         val blogElement = template("$element/shared", directory = blog)
 
-        assertEquals(setOf("appVar", "appOnly"), variables(appElement))
-        assertEquals(setOf("blogOnly"), variables(blogElement) - "appVar")
+        assertEquals(setOf("appVar", "appOnly"), viewVariablesOf(appElement))
+        assertEquals(setOf("blogOnly"), viewVariablesOf(blogElement) - "appVar")
     }
 
     fun `test element data past the lookup budget is still read`() {
@@ -218,7 +209,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         for (i in 1..20) {
             template("Pages/page$i", "\$this->element('shared', ['data$i' => 1]);")
         }
-        assertEquals((1..20).map { "data$it" }.toSet(), variables(shared))
+        assertEquals((1..20).map { "data$it" }.toSet(), viewVariablesOf(shared))
     }
 
     fun `test type follows the template's own class`() {
@@ -259,8 +250,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appElement = template("$element/shared")
         val blogElement = template("$element/shared", directory = blog)
 
-        assertEquals(setOf("blogVar"), variables(blogElement))
-        assertEquals(emptySet<String>(), variables(appElement))
+        assertEquals(setOf("blogVar"), viewVariablesOf(blogElement))
+        assertEquals(emptySet<String>(), viewVariablesOf(appElement))
     }
 
     fun `test prefixed hop keeps carried references`() {
@@ -270,8 +261,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appB = template("$element/b")
         val blogB = template("$element/b", directory = blog)
 
-        assertEquals(setOf("appVar"), variables(appB))
-        assertEquals(emptySet<String>(), variables(blogB))
+        assertEquals(setOf("appVar"), viewVariablesOf(appB))
+        assertEquals(emptySet<String>(), viewVariablesOf(blogB))
     }
 
     fun `test set in an including template follows the rendering class`() {
@@ -280,8 +271,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         val appElement = template("$element/shared")
         val blogElement = template("$element/shared", directory = blog)
 
-        assertEquals(setOf("blogVar", "fromTemplate", "passed"), variables(blogElement))
-        assertEquals(emptySet<String>(), variables(appElement))
+        assertEquals(setOf("blogVar", "fromTemplate", "passed"), viewVariablesOf(blogElement))
+        assertEquals(emptySet<String>(), viewVariablesOf(appElement))
     }
 
     fun `test configured vendor plugin is a plugin`() {

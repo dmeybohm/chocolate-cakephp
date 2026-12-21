@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.Method
 
@@ -46,14 +44,6 @@ class CellActionMethodTest : Cake3BaseTestCase() {
         """.trimIndent())
     }
 
-    private fun markers(element: PsiElement) =
-        calculateLineMarkers(element, ControllerMethodLineMarker::class)
-
-    private fun markedTemplates(element: PsiElement): Set<String> =
-        gotoRelatedItems(markers(element).single())
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter(templatesRoot) }
-            .toSet()
-
     private fun cellActionsRelatedTo(file: PsiFile): List<String> =
         navigation.relatedElements(file).filterIsInstance<Method>().map { it.name }
 
@@ -72,7 +62,7 @@ class CellActionMethodTest : Cake3BaseTestCase() {
         val template = template("Cell/Lamp/initialize")
 
         assertEmpty(cellActionsRelatedTo(template))
-        assertEmpty(markers(methodName(cell, "initialize")))
+        assertEmpty(controllerMarkers(methodName(cell, "initialize")))
     }
 
     fun `test a cell method named like a Controller method has its variables`() {

@@ -58,7 +58,7 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
             directory = "cake2/app/Plugin/Blog/Controller")
         configure(template("Articles/index", "echo \$this->element('<caret>breadcrumb');",
             directory = "cake2/app/Plugin/Blog/View"))
-        assertEquals(listOf("app/View/Elements/breadcrumb.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Elements/breadcrumb.ctp"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     fun `test unprefixed element in a plugin template reaches the plugin's element and the app's`() {
@@ -70,7 +70,7 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
             directory = "cake2/app/Plugin/Blog/View"))
         assertEquals(
             listOf("app/Plugin/Blog/View/Elements/breadcrumb.ctp", "app/View/Elements/breadcrumb.ctp"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -79,7 +79,7 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
             directory = "cake2/app/Plugin/Blog/Controller")
         template("Elements/sidebar", directory = "cake2/app/Plugin/Blog/View")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
-        assertEquals(listOf("app/Plugin/Blog/View/Elements/sidebar.ctp"), targetPaths())
+        assertEquals(listOf("app/Plugin/Blog/View/Elements/sidebar.ctp"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     fun `test prefixed element reaches the plugin's and falls back to the app's`() {
@@ -88,7 +88,7 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->element('<caret>Blog.breadcrumb');"))
         assertEquals(
             listOf("app/Plugin/Blog/View/Elements/breadcrumb.ctp", "app/View/Elements/breadcrumb.ctp"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -98,7 +98,7 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->element('<caret>Blog.breadcrumb');"))
         assertEquals(
             listOf("app/View/Plugin/Blog/Elements/breadcrumb.ctp", "app/View/Elements/breadcrumb.ctp"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -106,11 +106,8 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
         template("Elements/sidebar", directory = "cake2/app/Plugin/UnknownPlugin/View")
         template("Elements/UnknownPlugin.sidebar")
         configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
-        assertEquals(listOf("app/View/Elements/UnknownPlugin.sidebar.ctp"), targetPaths())
+        assertEquals(listOf("app/View/Elements/UnknownPlugin.sidebar.ctp"), gotoPaths<ElementGotoDeclarationHandler>())
     }
-
-    private fun targetPaths(): List<String> =
-        gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake2/") }
 
     fun `test goto declaration on an interpolated element name gives no targets`() {
         configure(template("Movie/artist", "echo \$this->element(\"Dir<caret>ector/\$name\");"))

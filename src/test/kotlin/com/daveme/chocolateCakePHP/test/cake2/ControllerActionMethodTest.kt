@@ -1,9 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
 
 class ControllerActionMethodTest : Cake2BaseTestCase() {
 
@@ -12,14 +9,6 @@ class ControllerActionMethodTest : Cake2BaseTestCase() {
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
-
-    private fun markers(element: PsiElement) =
-        calculateLineMarkers(element, ControllerMethodLineMarker::class)
-
-    private fun markedTemplates(element: PsiElement): Set<String> =
-        gotoRelatedItems(markers(element).single())
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake2/app/View/") }
-            .toSet()
 
     fun `test a public framework hook has no default template`() {
         val controller = controller("Widgets", members = """
@@ -30,7 +19,7 @@ class ControllerActionMethodTest : Cake2BaseTestCase() {
         template("Widgets/index")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "beforeRender")))
+        assertEmpty(controllerMarkers(methodName(controller, "beforeRender")))
         assertEquals(setOf("Widgets/index.ctp"), markedTemplates(methodName(controller, "index")))
         assertEmpty(navigation.toggledTemplates(controller, "/$templatesDirectory/"))
     }
@@ -68,7 +57,7 @@ class ControllerActionMethodTest : Cake2BaseTestCase() {
         val hookTemplate = template("Widgets/flash")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "flash")))
+        assertEmpty(controllerMarkers(methodName(controller, "flash")))
     }
 
     fun `test an underscore-prefixed public method is not an action`() {
@@ -78,7 +67,7 @@ class ControllerActionMethodTest : Cake2BaseTestCase() {
         val hookTemplate = template("Widgets/_hidden")
 
         assertEmpty(navigation.related(hookTemplate))
-        assertEmpty(markers(methodName(controller, "_hidden")))
+        assertEmpty(controllerMarkers(methodName(controller, "_hidden")))
     }
 
     fun `test an admin-prefixed public method is an action`() {

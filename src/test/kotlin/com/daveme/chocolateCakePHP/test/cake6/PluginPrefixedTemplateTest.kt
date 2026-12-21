@@ -5,16 +5,13 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.ControllerTemplateName
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.cellCallResolution
-import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.viewCallResolution
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
 import com.intellij.codeInsight.daemon.LineMarkerInfo
@@ -28,9 +25,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
-import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
-import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
  * A template name with a plugin prefix, given in a controller or cell, is looked up where CakePHP
@@ -64,42 +59,14 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
     private fun targets(file: PsiFile, name: String = "Blog.other"): List<String> =
         lookedUp(file, name).files.map { it.virtualFile.path.substringAfter("/cake6/") }
 
-    private fun warned(file: PsiFile): List<String> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text }
-    }
-
-    private fun referringPaths(file: PsiFile): Set<String> =
-        directReferencesTo(project, settings, viewFileOf(project, settings, file.virtualFile)!!)
-            .map { it.path.substringAfter("/cake6/") }.toSet()
-
-    private fun methodMarker(file: PsiFile, action: String = "index"): LineMarkerInfo<*> {
-        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == action }
-        return calculateLineMarkers(method.nameIdentifier!!, ControllerMethodLineMarker::class).single()
-    }
-
-    // The marker on the call that starts with the last \$this in the file:
-    private fun callMarker(file: PsiFile): LineMarkerInfo<*> {
-        val variable = PsiTreeUtil.findChildrenOfType(file, Variable::class.java).last { it.name == "this" }
-        return calculateLineMarkers(variable.firstChild, ControllerMethodLineMarker::class).single()
-    }
-
-    private fun markerTargets(marker: LineMarkerInfo<*>): Set<String> =
-        gotoRelatedItems(marker).mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/cake6/") }.toSet()
-
-    private fun markerCreates(marker: LineMarkerInfo<*>): List<String> {
-        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.fullPath.substringAfter("cake6/") }
-    }
+    private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
     private fun markerDataViews(marker: LineMarkerInfo<*>): List<String> =
         (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths.dataViewPaths.map { it.fullPath.substringAfter("cake6/") }
 
     private fun assertFound(marker: LineMarkerInfo<*>, vararg paths: String) {
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(paths.toSet(), markerTargets(marker))
+        assertEquals(paths.toSet(), markerTargets(marker).toSet())
     }
 
     // The path under a templates directory
@@ -213,21 +180,21 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Pages/other", directory = blog)
         val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "plugins/Blog/templates/Pages/other.php")
-        assertTrue("plugins/Blog/templates/Pages/other.php" in markerTargets(methodMarker(file)))
+        assertTrue("plugins/Blog/templates/Pages/other.php" in markerTargets(methodMarker(file)).toSet())
     }
 
     fun `test the marker finds the app's template when the plugin lacks it`() {
         template("Pages/other")
         val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "templates/Pages/other.php")
-        assertTrue("templates/Pages/other.php" in markerTargets(methodMarker(file)))
+        assertTrue("templates/Pages/other.php" in markerTargets(methodMarker(file)).toSet())
     }
 
     fun `test the marker finds the template in the app's override directory`() {
         template("plugin/Blog/Pages/other")
         val file = controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');")
         assertFound(callMarker(file), "templates/plugin/Blog/Pages/other.php")
-        assertTrue("templates/plugin/Blog/Pages/other.php" in markerTargets(methodMarker(file)))
+        assertTrue("templates/plugin/Blog/Pages/other.php" in markerTargets(methodMarker(file)).toSet())
     }
 
     fun `test the marker finds a theme's template`() {
@@ -235,7 +202,7 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Pages/other", directory = dark)
         val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertFound(callMarker(file), "plugins/Dark/templates/Pages/other.php")
-        assertTrue("plugins/Dark/templates/Pages/other.php" in markerTargets(methodMarker(file)))
+        assertTrue("plugins/Dark/templates/Pages/other.php" in markerTargets(methodMarker(file)).toSet())
     }
 
     fun `test the marker of a missing prefixed name offers the plugin and the app`() {
@@ -250,7 +217,7 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Pages/other", directory = blog)
         template("Pages/plain")
         val file = controller("Pages", body = "\$this->render(\$wide ? 'Blog.other' : 'plain');")
-        assertEquals(setOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/plain.php"), markerTargets(methodMarker(file)))
+        assertEquals(setOf("plugins/Blog/templates/Pages/other.php", "templates/Pages/plain.php"), markerTargets(methodMarker(file)).toSet())
     }
 
     fun `test the marker of a template path with a trailing slash goes under it`() {
@@ -332,20 +299,13 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
 
     // Goto declaration
 
-    private fun declarations(file: PsiFile, literal: String): List<String> {
-        configure(file)
-        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
-        return gotoDeclarationHandlerTargets(TemplateGotoDeclarationHandler()).orEmpty()
-            .mapNotNull { (it as? PsiFile)?.virtualFile?.path?.substringAfter("/cake6/") }
-    }
-
     fun `test goto declaration goes to the plugin's template, its override and the app's`() {
         template("Pages/other", directory = blog)
         template("plugin/Blog/Pages/other")
         template("Pages/other")
         assertEquals(
             listOf("templates/plugin/Blog/Pages/other.php", "plugins/Blog/templates/Pages/other.php", "templates/Pages/other.php"),
-            declarations(controller("Pages", body = "\$this->render('Blog.other');"), "Blog.other")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller("Pages", body = "\$this->render('Blog.other');"), "Blog.other")
         )
     }
 
@@ -354,7 +314,7 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Pages/other", directory = dark)
         assertEquals(
             listOf("plugins/Dark/templates/Pages/other.php"),
-            declarations(controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');"), "Blog.other")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller("Pages", body = "\$this->viewBuilder()->setTemplate('Blog.other');"), "Blog.other")
         )
     }
 
@@ -363,7 +323,7 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Pages/Sub/viewAll", directory = blog)
         assertEquals(
             listOf("plugins/Blog/templates/Sub/viewAll.php"),
-            declarations(controller("Pages", body = "\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
+            gotoPathsAt(TemplateGotoDeclarationHandler(), controller("Pages", body = "\$this->render('Blog.Sub/viewAll');"), "Blog.Sub/viewAll")
         )
     }
 
@@ -371,7 +331,7 @@ class PluginPrefixedTemplateTest : Cake6BaseTestCase() {
         template("Gadgets/other", directory = blog)
         template("Pages/other", directory = blog)
         val file = controller("Pages", body = "\$this->viewBuilder()->setTemplatePath('Gadgets')->setTemplate('Blog.other');")
-        assertEquals(listOf("plugins/Blog/templates/Gadgets/other.php"), declarations(file, "Gadgets"))
+        assertEquals(listOf("plugins/Blog/templates/Gadgets/other.php"), gotoPathsAt(TemplateGotoDeclarationHandler(), file, "Gadgets"))
     }
 
     // The inspection

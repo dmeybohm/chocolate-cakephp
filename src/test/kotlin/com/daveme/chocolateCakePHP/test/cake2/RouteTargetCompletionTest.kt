@@ -19,11 +19,6 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
         )
     }
 
-    private fun completeRoutes(body: String): List<String>? {
-        configure(routes(body))
-        return completionsOrNull()
-    }
-
     private fun completeIn(path: String, body: String): List<String>? {
         configure(writeFile(path, "<?php\n$body"))
         return completionsOrNull()
@@ -40,68 +35,64 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
             }
         """.trimIndent())
 
-    private fun assertNoCompletions(result: List<String>?) {
-        assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
-    }
-
     fun `test controller key in connect offers the app's controllers underscored`() {
-        val result = completeRoutes("""Router::connect('/x', array('controller' => '<caret>', 'action' => 'index'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('controller' => '<caret>', 'action' => 'index'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "articles", "blog_posts", "movie")
         assertDoesntContain(result, "app", "probe", "probe_app", "pages", "Articles", "BlogPosts")
     }
 
     fun `test controller completion shows the class and plugin as type text`() {
-        completeRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
+        completionsInRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
         assertEquals("Probe.ArticlesController", typeTextOf("articles"))
     }
 
     fun `test plugin key offers only the plugin's controllers`() {
-        val result = completeRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('plugin' => 'probe', 'controller' => '<caret>'));""")
         assertSameElements(result!!, "articles", "probe")
     }
 
     fun `test camel cased plugin key offers the plugin's controllers`() {
-        val result = completeRoutes("""Router::connect('/x', array('plugin' => 'Probe', 'controller' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('plugin' => 'Probe', 'controller' => '<caret>'));""")
         assertSameElements(result!!, "articles", "probe")
     }
 
     fun `test action key offers the controller's unprefixed actions`() {
-        val result = completeRoutes("""Router::connect('/x', array('controller' => 'articles', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('controller' => 'articles', 'action' => '<caret>'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "index", "view", "view_all")
         assertDoesntContain(result, "admin_index", "admin_edit", "secret", "_hidden", "make", "redirect", "requestAction", "beforeFilter")
     }
 
     fun `test action key with a camel cased controller key offers the actions`() {
-        val result = completeRoutes("""Router::connect('/x', array('controller' => 'BlogPosts', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('controller' => 'BlogPosts', 'action' => '<caret>'));""")
         assertSameElements(result!!, "index", "add")
     }
 
     fun `test admin flag offers the admin actions without their prefix`() {
-        val result = completeRoutes("""Router::connect('/x', array('admin' => true, 'controller' => 'articles', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('admin' => true, 'controller' => 'articles', 'action' => '<caret>'));""")
         assertSameElements(result!!, "index", "edit")
     }
 
     fun `test prefix key offers the admin actions without their prefix`() {
-        val result = completeRoutes("""Router::connect('/x', array('prefix' => 'admin', 'controller' => 'articles', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('prefix' => 'admin', 'controller' => 'articles', 'action' => '<caret>'));""")
         assertSameElements(result!!, "index", "edit")
     }
 
     fun `test a false admin flag in connect offers the unprefixed actions`() {
-        val result = completeRoutes("""Router::connect('/x', array('admin' => false, 'controller' => 'articles', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('admin' => false, 'controller' => 'articles', 'action' => '<caret>'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "index", "view")
         assertDoesntContain(result, "admin_index", "edit")
     }
 
     fun `test plugin key alone resolves the action in the plugin's own controller`() {
-        val result = completeRoutes("""Router::connect('/x', array('plugin' => 'probe', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('plugin' => 'probe', 'action' => '<caret>'));""")
         assertSameElements(result!!, "index", "status")
     }
 
     fun `test prefix key offers the configured prefix and one another route registers`() {
-        val result = completeRoutes("""
+        val result = completionsInRoutes("""
             Router::connect('/m', array('prefix' => 'manager', 'controller' => 'articles'));
             Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));
         """.trimIndent())
@@ -110,7 +101,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
     private fun prefixesWith(bootstrap: String): List<String>? {
         writeFile("cake2/app/Config/bootstrap.php", "<?php\n$bootstrap")
-        return completeRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
+        return completionsInRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
     }
 
     fun `test prefix key offers the prefixes written in bootstrap`() {
@@ -185,7 +176,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
 
     fun `test prefix key offers the prefixes of the settings`() {
         setRoutingPrefixes("manager, staff,")
-        val result = completeRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('prefix' => '<caret>', 'controller' => 'articles'));""")
         assertSameElements(result!!, "admin", "manager", "staff")
     }
 
@@ -217,7 +208,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
                 public function index() {}
             }
         """.trimIndent())
-        val result = completeRoutes("""Router::connect('/x', array('plugin' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('plugin' => '<caret>'));""")
         assertSameElements(result!!, "probe", "debug_kit")
     }
 
@@ -365,19 +356,19 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     fun `test mapResources offers app controllers and plugin controllers with their plugin`() {
-        val result = completeRoutes("""Router::mapResources('<caret>');""")
+        val result = completionsInRoutes("""Router::mapResources('<caret>');""")
         assertNotNull(result)
         assertContainsElements(result!!, "articles", "blog_posts", "Probe.articles", "Probe.probe")
     }
 
     fun `test mapResources in an array offers controllers`() {
-        val result = completeRoutes("""Router::mapResources(array('articles', '<caret>'));""")
+        val result = completionsInRoutes("""Router::mapResources(array('articles', '<caret>'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "articles", "blog_posts")
     }
 
     fun `test Router redirect offers the controller's actions`() {
-        val result = completeRoutes("""Router::redirect('/old', array('controller' => 'blog_posts', 'action' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::redirect('/old', array('controller' => 'blog_posts', 'action' => '<caret>'));""")
         assertSameElements(result!!, "index", "add")
     }
 
@@ -397,7 +388,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
             <?php
             class ExamplesController extends Controller { public function index() {} }
         """.trimIndent())
-        val result = completeRoutes("""Router::connect('/x', array('controller' => '<caret>'));""")
+        val result = completionsInRoutes("""Router::connect('/x', array('controller' => '<caret>'));""")
         assertNotNull(result)
         assertContainsElements(result!!, "articles")
         assertDoesntContain(result, "tests_apps", "examples")
