@@ -53,7 +53,6 @@ order.
 1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
 2. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md): plugin-prefixed names in controllers, and themes for them.
 3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
-4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
-5. `cell-template-goto` (this plan): goto declaration for template names in a cell class.
-6. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
-7. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
+4. `cell-template-goto` (this plan): goto declaration for template names in a cell class.
+5. [`normalize-view-index-keys`](normalize-view-index-keys.md): `..`, `.` and double slashes in the index.
+6. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
