@@ -91,6 +91,11 @@ it has none for CakePHP 2:
   CakePHP 2 layout forms it is tested with.
 - A parent controller's theme applying to a subclass's render, for step 11.
 
+Added for this pass, both on CakePHP 2:
+
+- `AssetUrlTest::testHtmlHelperUnderAnAliasUsesTheSameUrl`, for step 5
+- `TemplateResolutionTest::testThemeOfAParentControllerAppliesToItsSubclass`, for step 11
+
 ## Out of scope
 
 - `PluginAwareViewKeysTest` (4 against 24) and `PluginPrefixedTemplateTest` (14 against 58).
@@ -102,3 +107,36 @@ it has none for CakePHP 2:
 - `RouteTargetModelTest` and `RouteTargetPatternsTest`, which are unit tests of the model;
   CakePHP 2 covers the behaviour through completion and navigation.
 - The same gaps on CakePHP 3 and 4, which lack several of these files too.
+
+## Implementation Progress
+
+### Session #1
+
+All twelve steps are done, tests only. One ported test failed on CakePHP 2 and is left out; see
+"Found on the way".
+
+- Two helpers went into `BaseTestCase`: `relatedPaths(provider, element)` for steps 1 and 3, and
+  `undefinedVariables(file)` for step 4. The suppression tests echo one variable nothing sets and
+  expect only that one to be reported, so they fail if the inspection does not run.
+- Step 1: "both" and "the grouping" are one test, since each item is compared with its group.
+- Step 2: the "Controllers" group has no test of its own, as every expected item names it.
+- Step 5: the call on a helper other than `Html` is ported. The Html helper can be loaded under
+  another alias on CakePHP 2, and gives the same URL.
+- Step 6: the same name in a plugin, not listed for an unprefixed call and the reverse, was
+  already covered by `test unprefixed call names the app asset` and
+  `test plugin prefixed call names the plugin asset`.
+- Step 10: a layout property assigned in a template was already covered by
+  `test views and elements naming the layout have their own groups`. The case insensitive method is
+  `render()`, the only method that names a layout on CakePHP 2.
+- Step 11: the parent controller's theme is tested with a template only that theme has. On CakePHP 5
+  the render is never highlighted, because the theme may be a plugin the settings do not list. A
+  CakePHP 2 theme is in `View/Themed`, which the lookup reads, so a template no theme has is still
+  highlighted.
+
+### Found on the way
+
+- The view file index does not read `$this->viewPath`, whether it is given a literal or a variable.
+  With `$this->viewPath = 'Shared'; $this->view = 'custom';` in `MovieController`, the index has
+  `Movie/custom` and not `Shared/custom`, so `Shared/custom.ctp` has no link to the action. The
+  step 9 test for `viewPath` is left out for this reason. Proposed
+  fix, on its own branch: read a `viewPath` assignment in the action as `setTemplatePath()` is read.
