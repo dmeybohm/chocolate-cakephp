@@ -414,6 +414,12 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('plugin:json/Sub/viewAll');
     }
 
+    public function testPluginRenderNameWithLeadingSlashUnderSubDir()
+    {
+        $this->get('/widgets/pluginabsoluteundersubdir');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
     public function testThemeTemplateWinsForPrefixedRender()
     {
         $this->get('/widgets/themedprefixed');

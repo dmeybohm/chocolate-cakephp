@@ -129,6 +129,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The same for `$this->view` | `testViewPropertyUnderSubDirIsFoundInTheSubdirectory` | 2 |
 | The same for a `Plugin.name` `render()`, in the plugin: `Widgets/json/sub_dir_target` | `testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin` | Same |
 | Under a `subDir`, a `Plugin.name` name with a slash that is relative to the plugin's templates root | `testPluginRenderNameWithSlashUnderSubDir` | 3, 4, 5, 6: in the subdirectory of the root, the plugin's `json/Sub/viewAll`. 2: the subdirectory is left out, the plugin's `Sub/viewAll` |
+| Under a `subDir`, a name with a slash after the plugin prefix has no subdirectory: `render('Probe./Sub/viewAll')` renders the plugin's `Sub/viewAll`, not its `json/Sub/viewAll` | `testPluginRenderNameWithLeadingSlashUnderSubDir` | Same |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
 | A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |

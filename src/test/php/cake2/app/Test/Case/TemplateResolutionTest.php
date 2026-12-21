@@ -167,6 +167,10 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginsubundersubdir'));
 	}
 
+	public function testPluginRenderNameWithLeadingSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginabsoluteundersubdir'));
+	}
+
 	public function testThemeTemplateWinsForPrefixedRender() {
 		$this->assertSame('theme:Widgets/themed_target', $this->renderedBy('/widgets/themedprefixed'));
 	}

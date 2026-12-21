@@ -165,6 +165,11 @@ class WidgetsController extends AppController {
 		$this->render('Probe.Sub/viewAll');
 	}
 
+	public function pluginabsoluteundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Probe./Sub/viewAll');
+	}
+
 	public function themedprefixed() {
 		$this->theme = 'Skin';
 		$this->render('Probe.themed_target');
