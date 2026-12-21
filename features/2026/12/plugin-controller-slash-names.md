@@ -94,13 +94,20 @@ Step 1 found the root rule in view files, so `viewCallResolution` is wrong for a
 when the rendering controller's template path is its own name and either the name has a plugin
 prefix or the controller is in a plugin.
 
-Both conditions depend on the controller rendering the file. `viewCallResolution` already asks
-`RenderingControllers` for their plugins, so it can ask for their names too, and compare each with
-the calling file's directory. The index sees only the file, so this is still to decide before the
-code is written. The proposal: the index takes the rule to apply when the calling file's directory
-is a single part, which is the controller's name unless a template path was set, and the plugin is
-the prefix's or the calling file's own. That misses an app's template rendered by a plugin's
-controller, which only the lookup can know.
+Fix the lookup only. `viewCallResolution` already asks `RenderingControllers` for the plugins of
+the controllers rendering the calling file, so it asks for their names too, and applies the rule
+where a name equals the calling file's directory. Goto declaration, the marker on the call and the
+missing view file inspection all read it, so they follow.
+
+The index is left as it is. It sees only the calling file, and both conditions depend on the
+controller rendering it. A `render()` in a view file is rare, and one with a slash and a plugin
+rarer, so the index keeps recording the name under the calling file's directory.
+
+Known limitation: a template reached only by such a call has no marker back to the calling
+template, and takes no rendering controllers or view variables from it.
+`testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` and
+`testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot` pin what the index would
+have to record.
 
 ### 4. Tests
 
