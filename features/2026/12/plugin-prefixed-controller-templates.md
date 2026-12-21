@@ -12,11 +12,10 @@ reason. This branch adds them to the one lookup that all of these share.
 It also makes a prefixed name in a view file look in the themes, which the lookup there leaves out.
 
 It builds on [`unify-template-lookup`](unify-template-lookup.md), which gives the
-plugin one function for the names and one for the directories, and is to merge first. The other
-changes it builds on are merged to `main`:
+plugin one function for the names and one for the directories. That and the other changes it
+builds on are merged to `main`:
 
-- The inspection, whose per-name controller lookup (`controllerTemplateNames`) is where the
-  lookup plugs in.
+- The inspection, whose per-name controller lookup is `controllerTemplateNames`.
 - The last `setTemplatePath()` as the default (`features/2026/12/last-template-path-default.md`).
 - Names expanded from known variables (`features/2026/12/expand-interpolated-template-names.md`).
   `"$plugin.other"` with a known `$plugin` arrives here as an ordinary prefixed name.
@@ -56,9 +55,10 @@ catalogue is in `src/test/php/README.md`.
 - **A slash right after the prefix**, `'Blog./Sub/viewAll'`, is under the templates root whatever
   the template path is (`testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot`).
 - **A data view's subdirectory** comes after the template path: `Pages/json/other`
-  (`testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin`). For a name under the
-  templates root it is `json/Sub/viewAll` on 3 to 6, and is left out on 2
-  (`testPluginRenderNameWithSlashUnderSubDir`).
+  (`testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin`). For a name the root rule
+  puts under the templates root it is `json/Sub/viewAll` on 3 to 6, and is left out on 2
+  (`testPluginRenderNameWithSlashUnderSubDir`). A name with a slash right after the prefix has
+  none on any version (`testPluginRenderNameWithLeadingSlashUnderSubDir`).
 - **`$this->view`** on 2 follows the same rules as `render()`
   (`testViewPropertyWithPluginPrefixIsUnderTheControllerDirectoryInThePlugin`,
   `testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot`).
@@ -85,62 +85,77 @@ The calling controller's own plugin is never looked in
 
 ## What the plugin does
 
-This is the code before `unify-template-lookup`, which leaves prefixed names as they are.
+This is the code on `main`, with `unify-template-lookup` merged. That branch moved unprefixed
+names to the one lookup and left prefixed names with the code they had.
 
-- **The names** come from `renderedTemplateNamesUnderPaths` (`cake/CakeController.kt`), which the
-  markers, the inspection and the index of `setTemplate()` share. It leaves a prefixed name as
-  one name, prefix included, and puts it under no path. Its doc comment says that such a name is
-  not under the paths, which is wrong.
-- **The view file index** (`ViewFileDataIndexer`) reads the three kinds of call differently:
-  - `render()` (`setViewPath`) and `$this->view` (`indexViewFieldAssignments`) key the name under
-    the controller's directory, with the plugin kept as `pluginPrefix`. That is right for a name
-    without a slash and with no path set (`PluginAwareViewKeysTest`). A name with a slash gets
-    the controller's directory too, and `render()` ignores a path set before it.
-  - `setTemplate()` (`indexViewBuilderCalls`) keeps the prefix in the key and records no
-    `pluginPrefix`, as in `Pages/Blog.other`, so the plugin's template has no reference to it.
+- **The names** come from `templateKeysOf` (`view/TemplateLookup.kt`), which gives null for a
+  prefixed name. Its `TemplateContext` has the plugin, the template paths and the default path,
+  and no controller name, which the root rule needs.
+- **The directories** come from `TemplateRoots.lookUp` (`view/ViewCallResolution.kt`). For a
+  prefixed name it leaves out the themes and the fallback to the other plugins, and for any name
+  a theme's override directory for a plugin. `ClassTemplateLookup.resolution` looks a key up in
+  the class's own plugin only.
+- **The inspection** leaves the names out, where `controllerTemplateNames` gets the null.
+- **The view file index** (`ViewFileDataIndexer`) reads the three kinds of call in two ways:
+  - `render()` (`indexRenderCalls`) and `$this->view` (`indexViewFieldAssignments`) split the
+    prefix in `templateKeysWithPlugin`, and key the name under the controller's directory, with
+    the plugin as `pluginPrefix`. That is right for a name without a slash and with no path set
+    (`PluginAwareViewKeysTest`). A name with a slash gets the controller's directory too, and a
+    path set before the call is ignored.
+  - `setTemplate()` (`indexViewBuilderCalls`) takes the name from
+    `renderedTemplateNamesUnderPaths`, which keeps the prefix in the key and records no
+    `pluginPrefix`, as in `Pages/Blog.other`. So the plugin's template has no reference to it.
 - **The controller marker** (`ControllerMethodLineMarker`) and the toggle action
-  (`ToggleBetweenControllerAndViewAction`) look for `Pages/Blog.other.php`, through
-  `actionNamesFromControllerMethod` and the functions for a single call. The marker shows the plus
-  for a template that exists, and offers to create that file.
-- **Goto declaration** (`TemplateGotoDeclarationHandler`) looks only at the plugin's templates
-  root, through `templateLookups` and `resolveTemplateViewPaths`. It finds no name without a
-  slash, and does not look under a template path, in the override directory or in the app. A
-  click on the path in `setTemplatePath('Gadgets')->setTemplate('Blog.other')` looks for
-  `Gadgets/Blog.other.php`.
-- **The inspection** leaves the names out in `controllerTemplateNames`.
-- **In a view file**, `viewCallResolution` looks in the themes for an unprefixed name only, and
-  `cellCallResolution` for an app cell only. So a prefixed name whose file only a theme has gets the
-  plus, and the inspection reports an `element()` or `render()` of it. Neither looks in a theme's
-  override directory for a plugin, for any name.
+  (`ToggleBetweenControllerAndViewAction`) do not take their names from `templateKeysOf`. They
+  collect them with `actionNamesFromControllerMethod` and the functions for a single call
+  (`cake/CakeController.kt`), which apply the template paths themselves and keep a prefix in the
+  name. `actionViewFiles` then looks for `Pages/Blog.other.php` in the class's own plugin and
+  the app. The marker shows the plus for a template that exists, and offers to create that file.
+- **Goto declaration** (`TemplateGotoDeclarationHandler`) splits the prefix in `templateLookups`
+  and looks only at the plugin's templates root, through `allViewPathsFromPluginTemplate` and
+  `viewFilesFromPluginViewPaths`. It finds no name without a slash, and does not look under a
+  template path, in the override directory or in the app. A click on the path in
+  `setTemplatePath('Gadgets')->setTemplate('Blog.other')` looks for `Gadgets/Blog.other.php`.
+- **In a view file**, `viewCallResolution` and `cellCallResolution` use the same `lookUp`. So
+  a prefixed name whose file only a theme has gets the plus, and the inspection reports an
+  `element()` or `render()` of it.
+- **Data views** of a name are looked for with `dataViewKeyOf`, which puts the subdirectory
+  before the last part of the key, whatever the name is.
 
 ## Plan
 
 ### 1. Assumption tests
 
-Done, see "Session #1". The rules above are what they found.
+Done, see "Session #1" and "Session #5". The rules above are what they found.
 
 ### 2. The names
 
-The names function of `unify-template-lookup` takes a prefixed name too. It splits the prefix, and
-gives the rest of the name under each template path and then under the controller's own path, as it
-does for an unprefixed name, each with the plugin.
+`templateKeysOf` takes a prefixed name too, and no longer gives null. It splits the prefix, and
+gives the rest of the name under each template path and then under the default path, as it does
+for an unprefixed name. Each key comes with the plugin of its prefix, or none.
 
-The root rule is one condition there. A name with a slash and a plugin is under the templates root
+`TemplateContext` gets the controller's name, which is null for a cell and for a view file. The
+root rule is one condition on it. A name with a slash and a plugin is under the templates root
 for a path equal to the controller's name, and under the path otherwise.
 
-- It is applied to each path on its own.
-- The path is compared with the controller's name as the code gives it, before anything cleans it
-  up. `joinViewPath` drops a trailing slash, so it is called only after the root rule is decided.
+- It is applied to each path on its own, the default path included. That one is the controller's
+  name unless a routing prefix adds a directory, which it does not on 2. So the rule needs no
+  version.
+- A path the code sets is compared with the controller's name as written, before anything cleans
+  it up. `joinViewPath` drops a trailing slash, so it is called only after the rule is decided.
 - A cell's context has no controller name, so the rule never applies there.
 - A slash right after the prefix is the leading slash of any other name.
+
+Each key also says how it got to the templates root, if it did: by the root rule, or by a leading
+slash. The data views of step 3 differ for the two.
 
 The condition takes the plugin of the prefix only. `plugin-controller-slash-names` extends it to the
 plugin of the context.
 
 ### 3. The directories
 
-A prefixed name uses the one list of directories, for the plugin of its prefix. Two things change in
-that list, for every caller:
+`TemplateRoots.lookUp` loses its `unprefixed` parameter, and treats every name alike. Two things
+change in its list, for every caller:
 
 - The themes are looked in for a prefixed name and a plugin's cell. They are left out today.
 - A theme's override directory for the plugin comes before the theme, for any name that resolves in
@@ -148,14 +163,25 @@ that list, for every caller:
 
 The themes stay last, for the reasons in `unify-template-lookup`. Its fallback to the other plugins
 applies to a prefixed name too, with each one's override directory for the prefix's plugin first, since
-any of them may be the theme.
+any of them may be the theme. The calling class's plugin is one of the others there. On 2 there is
+no fallback, as now.
+
+`ClassTemplateLookup.resolution` takes the plugin of the key. A prefixed name is looked for in the
+plugin of its prefix and not in the class's own
+(`testRenderOfOtherPluginDoesNotFallBackToCallingPlugin`).
 
 Places to create a missing template, for a name in a controller or cell: the plugin, then the app,
 for the first path, and then the same for the others. A plugin with no directory offers the app only.
 A view file's calls keep the places they have.
 
-**Data views:** each name in each of `settings.dataViewExtensions` as well, after the template path.
-A name under the templates root has the subdirectory first on 3 to 6 and none on 2. A cell has none.
+**Data views:** each prefixed name in each of `settings.dataViewExtensions` as well, where step 2
+says the subdirectory goes:
+
+- Under a template path, after the path: `Pages/json/other`, `Gadgets/json/Sub/viewAll`.
+- Under the templates root by the root rule, first on 3 to 6, and none on 2.
+- Under the templates root by a leading slash, none.
+
+A cell has none. An unprefixed name keeps `dataViewKeyOf` until `data-view-slash-names`.
 
 ### 4. The inspection
 
@@ -170,29 +196,42 @@ being reported.
 
 ### 5. The marker, the toggle action and goto declaration
 
-They take the names as they come from the lookup, so removing their own handling of a prefix is the
-change:
+**The marker and the toggle action** take their names from `templateKeysOf`, which they do not
+yet. Otherwise the root rule would be written twice.
 
-- The marker and the toggle action stop keeping the prefix in the name. The places to create a
-  prefixed name at are labelled by their full paths, since there are two for one name.
-- `templateLookups` and `resolveTemplateViewPaths` go from `TemplateGotoDeclarationHandler`, and with
-  them `PluginLookupResult` and `allViewPathsFromPluginTemplate`. The test of the latter in
-  `AnchoredPluginPathTest` moves to the lookup's create paths.
+- `actionNamesFromControllerMethod` and the functions for a single call give each name as the code
+  writes it, with the template paths of its call. They stop applying the paths and the prefix.
+- `actionViewFiles` gets the keys of each name from `templateKeysOf`, as `controllerTemplateNames`
+  does, and looks each up with its plugin.
+- `renderedTemplateNamesUnderPaths` and `renderedTemplateName` go once nothing uses them.
+- The labels of an unprefixed name stay as they are. The places to create a prefixed name at are
+  labelled by their full paths, since there are two for one name.
+
+This changes how every name of the marker is collected, so it is a commit of its own, after the
+inspection works. The marker tests that are there now guard the labels.
+
+**Goto declaration** takes the same keys:
+
+- `templateLookups` and the `PluginFound` branch of `filesOf` go from
+  `TemplateGotoDeclarationHandler`, and with them `PluginLookupResult`,
+  `allViewPathsFromPluginTemplate` and `viewFilesFromPluginViewPaths`. The test of
+  `allViewPathsFromPluginTemplate` in `AnchoredPluginPathTest` moves to the lookup's create paths.
 - A click on the path in a chained `setTemplatePath()` looks up the names with that path as the only
   one, whether they have a prefix or not.
 
 ### 6. The index
 
-The three kinds of call take prefixed names from the same function, and all record `pluginPrefix`.
-`setTemplate()` stops keeping the prefix in the key.
+The three kinds of call take prefixed names from `templateKeysOf`, and all record `pluginPrefix`.
+`templateKeysWithPlugin` and the second branch in `indexViewBuilderCalls` go. `setTemplate()`
+stops keeping the prefix in the key.
+
+`indexRenderCalls` also indexes the `render()` calls of view files. Their context has no
+controller name, so those keep their keys. `element()` calls are indexed apart, in `setViewPath`.
 
 The readers of the index need no change. `ViewFileResolution.resolvesTo` already takes a reference
 with a `pluginPrefix` to the plugin's file, or to the app's when the plugin has none.
 
-`setViewPath` also indexes `element()` calls and the `render()` calls of view files. Those keep their
-keys.
-
-`ViewFileIndex` bumps its version.
+`ViewFileIndex` bumps its version, which is 36 now.
 
 ### 7. View files
 
@@ -204,6 +243,8 @@ their own.
 Cake5 first, then the other versions:
 
 - Names: the rules of "The path under a templates directory", each kind of call.
+  `ClassTemplateLookupTest`'s test that the index and the PSI give the same names gets prefixed
+  names, with and without a slash and a template path.
 - Marker: cake icon for the plugin's `Pages/other`, for the app's when the plugin lacks it, for
   the override directory's and for a theme's. Plus with the plugin's and the app's paths when none
   exists. On the method as on the call.
@@ -222,6 +263,9 @@ Cake5 first, then the other versions:
   only the theme has, and one in the theme's override directory for the plugin. The marker has the
   cake icon, and the inspection reports neither of the first two. The plugin's file still comes
   first when both exist.
+- Fallback: a prefixed name that only a theme in the plugin settings has is found, in the theme
+  and in its override directory for the plugin. With the file in the plugin too, only the plugin's
+  is a target, and no new file is offered in the theme.
 - Index: the plugin's template is linked to a `setTemplate('Blog.other')`, to one under a template
   path, and to a slash name at the plugin's root. The plugin's `Pages/Sub/viewAll` is not linked
   to `render('Blog.Sub/viewAll')`.
@@ -229,15 +273,24 @@ Cake5 first, then the other versions:
   the plugin's `Pages/Sub/viewAll`, in the marker and the index.
 - Routing prefix and cells: a slash name is under the directory, in the marker and the index. On 2
   a slash name in an `admin_` action is at the root.
+- Data views: the popup of an action with `render('Blog.other')` offers the plugin's
+  `Pages/json/other`. One with `render('Blog.Sub/viewAll')` offers `json/Sub/viewAll` on 3 to 6
+  and none on 2, and one with `render('Blog./Sub/viewAll')` offers none.
 
 Existing tests that meet the change:
 
-- `ViewBuilderTemplatePathTest` expects `setTemplate('TestPlugin.TestController/index')` after
-  `setTemplatePath('Gadgets')` to reach `TestController/index` at the plugin's root. It still does,
-  as the path that applies when the `setTemplatePath()` is not taken. A case with the plugin's
-  `Gadgets/TestController/index` is added, which comes first.
+- `ViewBuilderTemplatePathTest` has `test setTemplatePath leaves a setTemplate name with a plugin
+  prefix alone`, where `setTemplate('TestPlugin.TestController/index')` after
+  `setTemplatePath('Gadgets')` reaches `TestController/index` at the plugin's root. It still does,
+  as the path that applies when the `setTemplatePath()` is not taken, so only its name is wrong. A
+  case with the plugin's `Gadgets/TestController/index` is added, which comes first.
 - `AnchoredPluginPathTest` expects `render('Blog.Posts/index')` in `PagesController` to reach the
   plugin's `Posts/index`, which is the root rule.
+- `PluginSupportTest` expects a `render()` of a plugin with no template directory to go nowhere.
+  It still does, as the app has no such template either.
+
+As on `unify-template-lookup`, a test that expects a prefixed name not to reach another plugin
+changes only for the fallback of step 3. Any other failure is a regression.
 
 ### 9. Changelog
 
@@ -269,7 +322,7 @@ Each of these has a branch of its own, with a plan in this directory:
 The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
 order.
 
-1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
+1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others. Merged.
 2. `plugin-prefixed-controller-templates` (this plan): plugin-prefixed names in controllers, and themes for them.
 3. [`plugin-controller-slash-names`](plugin-controller-slash-names.md): unprefixed names with a slash in a plugin.
 4. [`detect-themes`](detect-themes.md): themes read from the code that sets them.
@@ -319,3 +372,21 @@ plan had them first, since `MissingCell` reads the order. The rest of "Out of sc
 
 Still no plugin code. The lookup moved to `unify-template-lookup`, so steps 2 to 7 now say what
 prefixed names add to it. The rules, the assumption tests and the cases of step 8 are the same.
+
+### Session #5
+
+Still no plugin code. `unify-template-lookup` is merged, and `main` was merged in. The plan was read
+against the code it left:
+
+- "What the plugin does" describes that code now. Steps 2, 3 and 6 name the functions that change.
+- The marker and the toggle action do not take their names from the lookup, as the plan assumed.
+  Step 5 moves them to it, as a commit of its own.
+- `TemplateContext` came out without the controller's name, which step 2 adds. It needs no
+  `TemplateDirStructure`, since the default path already differs on 2.
+- The index's `render()` calls of view files go through the same function as a controller's, so
+  step 6 says why their keys stay.
+
+One rule was wrong. The plan had the data view subdirectory first for every name under the templates
+root. A name with a slash right after the prefix has none, which the framework's source says and
+`testPluginRenderNameWithLeadingSlashUnderSubDir` now pins, on all five versions. Step 3 has the
+three cases. The suite passes on every version.
