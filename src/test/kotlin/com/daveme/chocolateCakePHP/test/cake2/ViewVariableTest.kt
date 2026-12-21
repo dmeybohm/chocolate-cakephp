@@ -263,4 +263,84 @@ class ViewVariableTest : Cake2BaseTestCase() {
         val element = template("Elements/Director/filmography", "echo \$viaVar; echo \$viaCount; echo \$unknown;")
         assertEquals(listOf("\$unknown"), undefinedVariables(element))
     }
+
+    // ---- element data and set() forms -----------------------
+
+    fun `test compact element data is completed`() {
+        template("Movie/film_director", """
+        ${'$'}crumbs = array('Home');
+        echo ${'$'}this->element('breadcrumb', compact('crumbs', 'movieModel'));
+        """.trimIndent())
+        val result = completionsInView("Elements/breadcrumb", "echo \$<caret>")
+        assertTrue("Compact names missing: $result", result.containsAll(listOf("\$crumbs", "\$movieModel")))
+        val type = typeTextOf("\$crumbs")
+        assertTrue("Expected an array type, got: $type", type == "string[]" || type == "array")
+    }
+
+    fun `test nested element sees data passed to it and set() from the outer element`() {
+        template("Movie/film_director", "echo \$this->element('outer', array('onlyOuter' => 1));")
+        template("Elements/outer", """
+        ${'$'}this->set('shared', 'from outer');
+        echo ${'$'}this->element('inner', array('innerLabel' => 'x'));
+        """.trimIndent())
+        val result = completionsInView("Elements/inner", "echo \$<caret>")
+        assertTrue("Names missing: $result", result.containsAll(listOf("\$innerLabel", "\$shared", "\$movieModel")))
+        // Data passed to the outer element is not view data; CakePHP does not pass it on
+        assertFalse("Outer element data must not leak inward: $result", result.contains("\$onlyOuter"))
+    }
+
+    fun `test ternary element name attaches data to both elements`() {
+        template("Movie/film_director",
+            "echo \$this->element(\$compact ? 'short' : 'long', array('ta' => 1, 'tb' => 2));")
+        for (element in listOf("short", "long")) {
+            val result = completionsInView("Elements/$element", "echo \$<caret>")
+            assertTrue("Data missing in $element: $result", result.containsAll(listOf("\$ta", "\$tb")))
+        }
+    }
+
+    fun `test element call in a layout passes data`() {
+        template("Layouts/default", "echo \$this->element('header', array('siteName' => 'Chocolate', 'year' => 2026));")
+        val result = completionsInView("Elements/header", "echo \$<caret>")
+        assertTrue("Layout data missing: $result", result.containsAll(listOf("\$siteName", "\$year")))
+        assertEquals("int", typeTextOf("\$year"))
+    }
+
+    fun `test passed data and controller variable of the same name union their types`() {
+        controller(action = "listing", body = "\$this->set('total', 'none'); \$this->set('other', 1);")
+        template("Movie/listing", "echo \$this->element('summary', array('total' => 42));")
+        completionsInView("Elements/summary", "echo \$<caret>")
+        assertEquals(setOf("int", "string"), typeTextOf("\$total")!!.split("|").toSet())
+    }
+
+    fun `test elements passing each other variables terminate`() {
+        template("Movie/film_director", "echo \$this->element('cycle_a');")
+        template("Elements/cycle_a", "echo \$this->element('cycle_b', array('x' => \$y, 'fromA' => 1));")
+        // The type of x is the type of y in cycle_a, which is the type of x in cycle_b, and so on
+        val result = completionsInView("Elements/cycle_b", """
+        echo ${'$'}this->element('cycle_a', array('y' => ${'$'}x, 'fromB' => 2));
+        echo ${'$'}<caret>
+        """.trimIndent())
+        assertTrue("Passed names missing: $result", result.containsAll(listOf("\$x", "\$fromA")))
+        typeTextOf("\$x")
+    }
+
+    fun `test controller set with an array variable completes the real variable names`() {
+        controller(action = "listing", body = "\$vars = array('movie' => 'Up', 'year' => 2009); \$this->set(\$vars);")
+        val result = completionsInView("Movie/listing", "echo \$<caret>")
+        assertTrue("Expanded names missing: $result", result.containsAll(listOf("\$movie", "\$year")))
+        assertFalse("The indirection variable is not a view variable: $result", result.contains("\$vars"))
+        assertEquals("string", typeTextOf("\$movie"))
+        assertEquals("int", typeTextOf("\$year"))
+    }
+
+    fun `test controller set with a compact variable completes the real variable names`() {
+        controller(
+            action = "listing",
+            body = "\$genre = 'Drama'; \$rating = 8.8; \$vars = compact('genre', 'rating'); \$this->set(\$vars);"
+        )
+        val result = completionsInView("Movie/listing", "echo \$<caret>")
+        assertTrue("Expanded names missing: $result", result.containsAll(listOf("\$genre", "\$rating")))
+        assertEquals("string", typeTextOf("\$genre"))
+        assertEquals("float", typeTextOf("\$rating"))
+    }
 }
