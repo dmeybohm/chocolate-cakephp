@@ -54,4 +54,7 @@ class NestingController extends AppController {
 	public function themedprefixedrender() {
 		$this->theme = 'Skin';
 	}
+
+	public function prefixedrendersub() {
+	}
 }

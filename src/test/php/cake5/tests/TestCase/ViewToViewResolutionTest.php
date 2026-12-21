@@ -129,4 +129,16 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/themedprefixedrender');
         $this->assertResponseEquals('theme:Nesting/themed_prefixed');
     }
+
+    public function testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/probe/things/nestedrendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/nesting/prefixedrendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
 }

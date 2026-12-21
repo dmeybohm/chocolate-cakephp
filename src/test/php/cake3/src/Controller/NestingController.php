@@ -75,4 +75,8 @@ class NestingController extends AppController
     {
         $this->viewBuilder()->setTheme('Other');
     }
+
+    public function prefixedrendersub()
+    {
+    }
 }

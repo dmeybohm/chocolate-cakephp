@@ -194,4 +194,20 @@ class TemplateResolutionTest extends ControllerTestCase {
 	public function testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot() {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/viewpropertypluginsub'));
 	}
+
+	public function testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot() {
+		$this->assertSame('app:Sub/inApp', $this->renderedBy('/probe/things/rendersubinapp'));
+	}
+
+	public function testAppOverrideWinsForPluginControllerRenderNameWithSlash() {
+		$this->assertSame('override:Sub/overridden', $this->renderedBy('/probe/things/rendersuboverridden'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/rendersubundersubdir'));
+	}
+
+	public function testViewPropertyWithSlashInPluginControllerIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysub'));
+	}
 }
