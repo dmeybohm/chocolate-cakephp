@@ -21,25 +21,54 @@ is the plugin's `Sub/viewAll`, not its `Things/Sub/viewAll`
 An app controller has no plugin, so the same name there is under the controller's directory
 (`testRenderNameWithSlashIsNotUnderscored`).
 
+The rest is as for a prefixed name, and each is pinned by an assumption test in step 1:
+
+- The name is looked for at the plugin's templates root, then the app's, with the app's override
+  directory for the plugin ahead of both.
+- The builder's `setTemplate()` and, on CakePHP 2, `$this->view` follow the same rule.
+- A template path other than the controller's name turns the rule off: after
+  `setTemplatePath('Gadgets')` the name is under `Gadgets/`, and under a routing prefix it is under
+  `Admin/Things/`.
+- Under a data view the subdirectory comes before the whole name, `json/Sub/viewAll`. CakePHP 2
+  leaves the subdirectory out.
+- A cell has no name for its template path to equal, so the name stays under the cell's directory.
+- A view file's own `render()` follows the rule too. In a plugin's template rendered by the plugin's
+  controller, `render('Sub/viewAll')` is the plugin's `Sub/viewAll`, and in an app's template
+  `render('Probe.Sub/viewAll')` is the plugin's `Sub/viewAll`, not a file under the calling
+  template's directory.
+
 ## What the plugin does
 
 The index, the marker, the toggle action, goto declaration and the inspection all put the name under
-the controller's directory, whichever kind of controller it is in.
+the controller's directory, whichever kind of controller it is in. `templateKeysOf` applies the root
+rule only to a name with a plugin prefix.
+
+For a view file's `render()`, `viewCallResolution` puts a name with a slash under the calling file's
+directory, with or without a prefix.
 
 ## Plan
 
 ### 1. Assumption tests
 
-On every version unless noted:
+Written, and passing on every version. "Same" is all five versions.
 
-- The name falls back to the app's templates root, `Sub/inApp`, and the app's override directory
-  for the plugin wins.
-- After `setTemplatePath('Gadgets')` it is under that path, and under a routing prefix it is under
-  the prefixed path (3 to 6).
-- In a plugin's cell it is under the cell's directory (3 to 6).
-- A view file's own `render()` goes through the same framework function. Pin a name with a slash in
-  a plugin's template, and a prefixed one, `render('Probe.Sub/viewAll')`, in an app's template.
-  `viewCallResolution` puts both under the calling file's directory.
+In `TemplateResolutionTest`:
+
+| Test | Versions |
+|---|---|
+| `testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot` | Same |
+| `testAppOverrideWinsForPluginControllerRenderNameWithSlash` | Same |
+| `testPluginControllerRenderNameWithSlashUnderSubDir` | Same. 2 leaves the subdirectory out |
+| `testPluginControllerRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin` | 3, 4, 5, 6 |
+| `testPluginControllerRenderNameWithSlashUnderRoutingPrefix` | 3, 4, 5, 6 |
+| `testBuilderSetTemplateNameWithSlashInPluginControllerIsUnderThePluginTemplatesRoot` | 3, 4, 5, 6 |
+| `testViewPropertyWithSlashInPluginControllerIsUnderThePluginTemplatesRoot` | 2 |
+
+In `CellTest`: `testSetTemplateNameWithSlashInPluginCellActionIsUnderTheCellDirectory` (3, 4, 5, 6).
+
+In `ViewToViewResolutionTest`, both on every version:
+`testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` and
+`testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot`.
 
 ### 2. The names
 
@@ -47,20 +76,38 @@ In the names function, the root rule takes the plugin of the prefix or, without 
 the context. That is what `View::pluginSplit()` does, and is the whole change for controllers and
 cells. The index, the marker, the toggle action, goto declaration and the inspection follow.
 
-The index has to know the plugin from the file being indexed and the settings alone, so check first
-that `TemplateDirStructure.pluginOfClassFile` gives it there. The name keeps no `pluginPrefix` in the
-index, since its readers already take the plugin of the class. `ViewFileIndex` bumps its version.
+`ClassTemplateLookup.context()` already gives the class's plugin. `ViewFileDataIndexer` builds its
+own context with no plugin, in `templateContextOf`, so it takes the plugin from
+`TemplateDirStructure.pluginOfClassFile`, which `ViewVariableASTDataIndexer` already calls while
+indexing. The name keeps no `pluginPrefix` in the index, since its readers already take the plugin of
+the class. `ViewFileIndex` bumps its version.
+
+`TemplateKey.dataViewKey` chooses by whether the name has a prefix, so a key at the root by the rule
+with no prefix would get the subdirectory before its last part. It has to choose by the anchor: a
+key by the root rule is `json/Sub/viewAll`, and has no data view on CakePHP 2
+(`testPluginControllerRenderNameWithSlashUnderSubDir`). The data view of a name with a slash under a
+controller's directory stays with [`data-view-slash-names`](data-view-slash-names.md).
 
 ### 3. View files
 
-If step 1 finds the root rule in view files, the context of their `render()` calls needs the name of
-the controller. That depends on the controller rendering the file, which the index does not know, so
-decide then what the index records.
+Step 1 found the root rule in view files, so `viewCallResolution` is wrong for a name with a slash
+when the rendering controller's template path is its own name and either the name has a plugin
+prefix or the controller is in a plugin.
+
+Both conditions depend on the controller rendering the file. `viewCallResolution` already asks
+`RenderingControllers` for their plugins, so it can ask for their names too, and compare each with
+the calling file's directory. The index sees only the file, so this is still to decide before the
+code is written. The proposal: the index takes the rule to apply when the calling file's directory
+is a single part, which is the controller's name unless a template path was set, and the plugin is
+the prefix's or the calling file's own. That misses an app's template rendered by a plugin's
+controller, which only the lookup can know.
 
 ### 4. Tests
 
 Cake5 first, then the other versions: the index, marker, goto and inspection for a plugin's
-controller, with the same name in an app controller unchanged.
+controller, with the same name in an app controller unchanged. Also the builder's `setTemplate()`,
+the name after `setTemplatePath()` and under a routing prefix, the name in a plugin's cell, the data
+view of the name, and goto declaration from a view file's `render()`.
 
 ### 5. Changelog
 
