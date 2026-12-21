@@ -251,10 +251,13 @@ class ConfigForm implements SearchableConfigurable {
             }
         }
 
+        // The major version is set here but not checked above, so the recorded state catches it:
         if (needsReindex) {
             AllIndexesKt.requestAllIndexesRebuild();
+            AllIndexesKt.rememberIndexedState(project);
+        } else {
+            AllIndexesKt.rebuildIndexesIfStateChanged(project);
         }
-        AllIndexesKt.rememberEnabledWhenIndexed(project);
     }
 
 }

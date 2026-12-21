@@ -9,7 +9,6 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 class MissingViewFileInspectionTest : Cake2BaseTestCase() {
 
@@ -22,23 +21,9 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
-    // The highlighted text and the message of each missing view file warning:
-    private fun warnings(file: PsiFile): List<Pair<String, String>> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WEAK_WARNING)
-            .filter { it.description?.startsWith("View file") == true }
-            .map { it.text to it.description }
-    }
+    private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun warned(file: PsiFile): List<String> = warnings(file).map { it.first }
-
-    private fun applyFix(file: PsiFile, name: String) {
-        configure(file)
-        myFixture.launchAction(myFixture.findSingleIntention(name))
-    }
-
-    private fun literal(file: PsiFile, contents: String): StringLiteralExpression =
-        PsiTreeUtil.findChildrenOfType(file, StringLiteralExpression::class.java).first { it.contents == contents }
 
     private fun movieController(body: String) = controller("Movie", body = body, namespace = null)
 
@@ -64,6 +49,11 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
             listOf("'other'" to "View file 'Movie/other.ctp' not found"),
             warnings(template("Movie/index", "echo \$this->render('other');"))
         )
+    }
+
+    fun `test an existing render in a template is not highlighted`() {
+        template("Movie/other")
+        assertEmpty(warned(template("Movie/index", "echo \$this->render('other');")))
     }
 
     fun `test nothing is highlighted when the plugin is disabled`() {
@@ -186,6 +176,10 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
     }
 
+    fun `test an element with options that are not an array literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), \$options);")))
+    }
+
     fun `test a dotted prefix naming no configured plugin is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('DebugKit.toolbar');")))
     }
@@ -252,6 +246,26 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
     fun `test a render of a template only a data view has is not highlighted`() {
         template("Movie/json/export")
         assertEmpty(warned(movieController("\$this->render('export');")))
+    }
+
+    fun `test a render in an abstract controller is not highlighted`() {
+        assertEmpty(warned(writeFile("$controllerDirectory/BaseController.php", """
+            <?php
+            abstract class BaseController extends AppController
+            {
+                public function index() { ${'$'}this->render('missing'); }
+            }
+        """.trimIndent())))
+    }
+
+    fun `test a render of a template only the theme a parent controller sets has is not highlighted`() {
+        controller("Themed", members = "public \$theme = 'Dark';")
+        template("Movie/other", directory = "$templatesDirectory/Themed/Dark")
+        assertEmpty(warned(controller("Movie", body = "\$this->render('other');", parent = "ThemedController")))
+        assertEquals(
+            listOf("'missing'"),
+            warned(controller("Movie", body = "\$this->render('missing');", parent = "ThemedController"))
+        )
     }
 
     fun `test a render in a controller with subclasses is not highlighted`() {

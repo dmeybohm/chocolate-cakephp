@@ -159,10 +159,17 @@ fun createViewActionPopupFromAllViewPaths(
             onCreated = onCreated,
         )
     )
-    allViewPaths.dataViewPaths.distinctBy { it.label }.map { dataViewPath ->
+    // A label that can be created in several places has an action for each, spelled out in full:
+    val dataViewPaths = allViewPaths.dataViewPaths.distinctBy { it.fullPath }
+    val repeatedLabels = dataViewPaths.groupBy { it.label }.filterValues { it.size > 1 }.keys
+    dataViewPaths.map { dataViewPath ->
+        val title = if (dataViewPath.label in repeatedLabels)
+            "Create ${dataViewPath.label} View File ${dataViewPath.fullPath}"
+        else
+            "Create ${dataViewPath.label} View File"
         defaultActionGroup.add(
             CreateViewFileAction(
-                title = "Create ${dataViewPath.label} View File",
+                title = title,
                 destinationPath = dataViewPath.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,

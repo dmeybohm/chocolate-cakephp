@@ -91,28 +91,14 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val offset = editor.caretModel.offset
         val element = psiFile.findElementAt(offset)
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return
-        val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return
+        val lookup = ClassTemplateLookup.of(project, settings, psiFile) ?: return
 
         val kind = actionOwnerKindOf(settings, virtualFile) ?: return
         val isAction = isActionMethod(method, kind)
         val actionNames = actionNamesFromControllerMethod(method, isAction) ?: return
-        val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, psiFile)
-            ?: return
-        val allTemplatesPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
-            ?: return
-
-        val allViewPaths = allViewPathsFromController(
-            ownerPath,
-            allTemplatesPaths,
-            settings,
-            actionNames,
-            convertDefaultCase = isAction
-        )
-        val files = viewFilesFromAllViewPaths(
-            project = project,
-            allTemplatesPaths = allTemplatesPaths,
-            allViewPaths = allViewPaths
-        )
+        val viewFiles = lookup.actionViewFiles(settings, actionNames) ?: return
+        val files = viewFiles.files
+        val allViewPaths = viewFiles.allViewPaths
 
         when (files.size) {
             0 -> {

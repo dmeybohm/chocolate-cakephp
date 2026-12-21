@@ -26,6 +26,14 @@ class ThingsController extends ProbeAppController {
 	public function appfallback() {
 	}
 
+	public function themedtemplate() {
+		$this->theme = 'Skin';
+	}
+
+	public function themedoverride() {
+		$this->theme = 'Skin';
+	}
+
 	public function crossplugin() {
 		$this->render('Other.in_other');
 	}
@@ -72,5 +80,25 @@ class ThingsController extends ProbeAppController {
 
 	public function rendersub() {
 		$this->render('Sub/viewAll');
+	}
+
+	public function rendersubinapp() {
+		$this->render('Sub/inApp');
+	}
+
+	public function rendersuboverridden() {
+		$this->render('Sub/overridden');
+	}
+
+	public function rendersubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Sub/viewAll');
+	}
+
+	public function nestedrendersub() {
+	}
+
+	public function viewpropertysub() {
+		$this->view = 'Sub/viewAll';
 	}
 }

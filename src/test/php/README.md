@@ -70,6 +70,18 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A `render()` of another plugin does not fall back to the calling plugin | `testRenderOfOtherPluginDoesNotFallBackToCallingPlugin` | Same |
 | The app's override directory wins for a `render()` of another plugin | `testAppOverrideWinsForRenderOfOtherPlugin` | Same |
 | An app controller's unprefixed `render()` does not reach a plugin's template | `testAppControllerDoesNotReachPluginTemplateUnprefixed` | Same |
+| Under a theme, an app controller's template is the theme's, ahead of the app's | `testThemeTemplateWinsOverAppTemplate` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name` |
+| A template the theme does not have is the app's | `testThemeFallsBackToAppTemplate` | Same |
+| Under a theme, a plugin controller's unprefixed template is the theme's, ahead of the app's override directory and the plugin's own | `testThemeTemplateWinsOverPluginControllerTemplate` | Same |
+| The theme's own override directory for the plugin wins over that | `testThemeOverrideOfPluginWinsOverThemeTemplate` | Same. 4, 5, 6: `plugin/Probe/Things` in the theme's templates. 2, 3: `Plugin/Probe/Things` |
+| A theme naming a plugin that is not loaded fails with `MissingPluginException`, though the plugin's directory is in `plugins/` | `testThemeThatIsNotALoadedPluginFails` | 3, 6 |
+| A theme naming a plugin that is not loaded is found by its directory in `plugins/`, and the plugin is loaded from then on | `testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory` | 4, 5. 5 raises a deprecation |
+| A theme with no plugin directory fails with `MissingPluginException` | `testThemeWithNoPluginDirectoryFails` | 3, 4, 5, 6 |
+| A theme with no directory in `View/Themed` is ignored, and the app's template renders | `testThemeWithoutADirectoryFallsBackToAppTemplate` | 2 |
+| The theme a parent controller sets applies to its subclass | `testThemeOfAParentControllerAppliesToItsSubclass` | 2 |
+| A second directory in `App.paths.templates` is looked in for a template the first does not have | `testSecondAppTemplatesPathIsLookedIn` | 3, 4, 5, 6 |
+| The first directory in `App.paths.templates` wins over the second | `testFirstAppTemplatesPathWinsOverTheSecond` | 3, 4, 5, 6 |
+| A templates directory of the other kind that exists but is not in `App.paths.templates` is not looked in | `testTemplatesDirectoryOfTheOtherKindIsNotLookedIn` | 4, 5, 6: `src/Template` beside `templates`. 3: `templates` beside `src/Template` |
 | An app controller's `Plugin.name` `render()` finds the plugin's template | `testAppControllerRendersPrefixedPluginTemplate` | Same |
 | A dotted prefix that is not a loaded plugin is part of the template name, which is underscored whole: `render('Unloaded.viewAll')` in `Widgets` renders the app's `Widgets/unloaded.view_all`, not `Widgets/Unloaded.viewAll` or the `Widgets/view_all` in the `Unloaded` plugin's directory | `testPrefixOfUnloadedPluginIsPartOfTemplateName` | Same |
 | After `setTemplatePath('Gadgets')`, such a name is under that path: `render('Unloaded.viewAll')` renders the app's `Gadgets/unloaded.view_all` | `testPrefixOfUnloadedPluginAfterSetTemplatePathIsUnderThatPath` | 3, 4, 5, 6 |
@@ -85,6 +97,13 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A `Plugin.name` `render()` in a controller under a routing prefix is under the prefixed template path in the plugin: `render('Probe.viewAll')` renders the plugin's `Admin/Widgets/view_all` | `testPluginRenderUnderRoutingPrefixIsUnderThePrefixedPathInThePlugin` | 3, 4, 5, 6 |
 | A slash after the plugin prefix makes the name relative to the plugin's templates root whatever the template path is: `render('Probe./Sub/viewAll')` with the path `Gadgets` renders the plugin's `Sub/viewAll` | `testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot` | Same |
 | A plugin controller's unprefixed `render()` name with a slash is relative to the plugin's templates root, as if it had the prefix: `render('Sub/viewAll')` in `Probe`'s `Things` renders the plugin's `Sub/viewAll`, not its `Things/Sub/viewAll` | `testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot` | Same |
+| Such a name missing from the plugin falls back to the app's templates root: `render('Sub/inApp')` in `Probe`'s `Things` renders the app's `Sub/inApp`, not its `Things/Sub/inApp` | `testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot` | Same |
+| The app's override directory for the plugin wins for such a name: `render('Sub/overridden')` renders the app's `plugin/Probe/Sub/overridden` | `testAppOverrideWinsForPluginControllerRenderNameWithSlash` | Same. 2, 3: `Plugin/Probe/Sub` |
+| The builder's `setTemplate()` of such a name is relative to the plugin's templates root too | `testBuilderSetTemplateNameWithSlashInPluginControllerIsUnderThePluginTemplatesRoot` | 3, 4, 5, 6 |
+| `$this->view = 'Sub/viewAll'` in a plugin controller renders the plugin's `Sub/viewAll`, as for `render()` | `testViewPropertyWithSlashInPluginControllerIsUnderThePluginTemplatesRoot` | 2 |
+| After `setTemplatePath('Gadgets')`, such a name is under that path in the plugin: `render('Sub/viewAll')` renders the plugin's `Gadgets/Sub/viewAll`, not its `Sub/viewAll` | `testPluginControllerRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin` | 3, 4, 5, 6 |
+| In a plugin controller under a routing prefix, such a name is under the prefixed template path: `render('Sub/viewAll')` in `Probe`'s `Admin/Things` renders the plugin's `Admin/Things/Sub/viewAll` | `testPluginControllerRenderNameWithSlashUnderRoutingPrefix` | 3, 4, 5, 6 |
+| Under a `subDir`, a plugin controller's unprefixed name with a slash | `testPluginControllerRenderNameWithSlashUnderSubDir` | 3, 4, 5, 6: in the subdirectory of the root, the plugin's `json/Sub/viewAll`. 2: the subdirectory is left out, the plugin's `Sub/viewAll` |
 | Under a theme, the theme's template wins over the plugin's for a `Plugin.name` `render()`: `render('Probe.themed_target')` renders the theme's `Widgets/themed_target` | `testThemeTemplateWinsForPrefixedRender` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name` |
 | The theme's own override directory for the plugin wins over that | `testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender` | Same. 4, 5, 6: `plugin/Probe/Widgets` in the theme's templates. 2, 3: `Plugin/Probe/Widgets` |
 | A layout named from a template wraps that template | `testLayoutNamedFromTemplateWraps` | Same |
@@ -118,6 +137,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The same for `$this->view` | `testViewPropertyUnderSubDirIsFoundInTheSubdirectory` | 2 |
 | The same for a `Plugin.name` `render()`, in the plugin: `Widgets/json/sub_dir_target` | `testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin` | Same |
 | Under a `subDir`, a `Plugin.name` name with a slash that is relative to the plugin's templates root | `testPluginRenderNameWithSlashUnderSubDir` | 3, 4, 5, 6: in the subdirectory of the root, the plugin's `json/Sub/viewAll`. 2: the subdirectory is left out, the plugin's `Sub/viewAll` |
+| Under a `subDir`, a name with a slash after the plugin prefix has no subdirectory: `render('Probe./Sub/viewAll')` renders the plugin's `Sub/viewAll`, not its `json/Sub/viewAll` | `testPluginRenderNameWithLeadingSlashUnderSubDir` | Same |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
 | A plugin loaded with an explicit `path` outside the app directory renders its own template | `testPluginLoadedWithExplicitPathRendersItsTemplate` | Same. 3: from `{path}/src/Template`. 4, 5, 6: from `{path}/templates` |
@@ -208,6 +228,10 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A camelCase name passed to `render()` from a template is underscored: `render('otherView')` renders `other_view` | `testCamelCaseRenderNameFromTemplateIsUnderscored` | Same |
 | A name with a slash passed to `render()` from a template is not underscored, and is relative to the controller's directory | `testRenderNameWithSlashFromTemplateIsNotUnderscored` | Same |
 | A name with a leading slash passed to `render()` from a template is relative to the templates root | `testRenderNameWithLeadingSlashFromTemplateIsFromTemplatesRoot` | Same |
+| In a plugin's template rendered by the plugin's controller, a name with a slash passed to `render()` is relative to the plugin's templates root: `render('Sub/viewAll')` in `Probe`'s `Things/nestedrendersub` renders the plugin's `Sub/viewAll`, not its `Things/Sub/viewAll` | `testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot` | Same |
+| A `Plugin.name` name with a slash passed to `render()` from an app's template is relative to the plugin's templates root: `render('Probe.Sub/viewAll')` in `Nesting/prefixedrendersub` renders the plugin's `Sub/viewAll`, not its `Nesting/Sub/viewAll` | `testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot` | Same |
+| In an app's template rendered by a plugin's controller, which has no template of its own, a name with a slash passed to `render()` is relative to the plugin's templates root: `render('Sub/viewAll')` in the app's `Joint/rendersub`, rendered by `Probe`'s `Joint`, renders the plugin's `Sub/viewAll` | `testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot` | Same |
+| The same template rendered by the app's controller of that name puts the name under the controller's directory, so one call reaches a different file for each controller: it renders the app's `Joint/Sub/viewAll` | `testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory` | Same. 2 runs it in a separate process, since its two controller classes have one global name |
 | A `render()` from an element finds a template in the controller's directory | `testRenderFromElementResolvesInControllerDirectory` | Same |
 | A `render()` from a plugin controller's template finds the plugin's template | `testRenderFromPluginTemplateFindsPluginTemplate` | Same |
 | A `render()` from a plugin controller's template falls back to the app's template | `testRenderFromPluginTemplateFallsBackToAppTemplate` | Same |
@@ -241,6 +265,7 @@ which names the webroot file.
 | A theme's asset shadows the app's asset of the same name | `testThemeAssetShadowsAppAsset` | Same. 3, 4, 5, 6: the theme is a plugin. 2: the theme's `View/Themed/Name/webroot` |
 | A name the theme does not have is the app's asset | `testThemeFallsBackToAppAsset` | Same |
 | `Html->css()` produces the same URL as `Url->css()` | `testHtmlHelperUsesTheSameUrl` | 3, 4, 5, 6 |
+| The Html helper loaded under another alias produces the same URL | `testHtmlHelperUnderAnAliasUsesTheSameUrl` | 2 |
 
 ### `CellTest`
 
@@ -289,6 +314,7 @@ exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 | A cell action's `setTemplate()` replaces its underscored action template | `testSetTemplateInCellActionReplacesActionTemplate` | Same |
 | A cell action's `Plugin.name` `setTemplate()` is under the cell's directory in the plugin: `setTemplate('Probe.viewAll')` in `Lamp` renders the plugin's `cell/Lamp/view_all` | `testPluginSetTemplateInCellActionIsUnderTheCellDirectoryInThePlugin` | Same |
 | A name with a slash is too, since a cell has no name for its template path to equal: `setTemplate('Probe.Sub/viewAll')` renders the plugin's `cell/Lamp/Sub/viewAll`, not its `Sub/viewAll` | `testPluginSetTemplateNameWithSlashInCellActionIsUnderTheCellDirectoryInThePlugin` | Same |
+| An unprefixed name with a slash in a plugin's cell is under the cell's directory too: `setTemplate('Sub/viewAll')` in `Probe`'s `Gadget` renders the plugin's `cell/Gadget/Sub/viewAll`, not its `Sub/viewAll` | `testSetTemplateNameWithSlashInPluginCellActionIsUnderTheCellDirectory` | Same |
 | A chained `render('name')` on a cell wins over the action's `setTemplate()` | `testCellRenderNameWinsOverSetTemplateInAction` | Same |
 | A cell action's `setTemplatePath('Gadgets')` moves its template out of `cell/Name/`: with `setTemplate('moved_cell')` it renders `Gadgets/moved_cell` | `testSetTemplatePathInCellActionMovesCellTemplate` | Same |
 | A cell action's `setTemplatePath('Gadgets')` alone renders the underscored action name under it: `Lamp::pathOnly` renders `Gadgets/path_only` | `testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |

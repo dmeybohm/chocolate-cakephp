@@ -40,4 +40,9 @@ class GadgetCell extends Cell
     public function helperelement()
     {
     }
+
+    public function sub()
+    {
+        $this->viewBuilder()->setTemplate('Sub/viewAll');
+    }
 }

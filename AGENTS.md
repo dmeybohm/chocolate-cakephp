@@ -153,11 +153,43 @@ candidates, make sure the fixture has more than one (for example,
 more than one view variable). To test the single-candidate case, use
 `insertedCompletion()`.
 
+### Markers, goto declaration and the index
+
+`BaseTestCase` also has helpers that read what a feature produces,
+with paths given from the version's fixture directory, such as
+`templates/Movie/index.php`:
+
+- `controllerMarkers(element)`, `methodMarker(file)` and
+  `callMarker(file)` find controller markers. `markerTargets(marker)`,
+  `markerCreates(marker)`, `labelledCreates(marker)` and
+  `markedTemplates(element)` read where they go and what they offer
+  to create.
+- `gotoPaths<H>()` and `gotoPathsAt(handler, file, literal)` read goto
+  declaration's targets.
+- `highlights(file, severity, prefix)` reads an inspection's warnings,
+  and `applyFix(file, name)` applies a quick fix.
+- `undefinedVariables(file)` reads the variables reported as undefined.
+- `relatedPaths(provider, element)` reads the group and path of each goto
+  related item.
+- `viewVariablesOf(file)` and `referringPaths(file)` read the indexes.
+
 Tests still use `myFixture` for what the helpers don't cover, such as
-copying fixtures in `setUpTestFiles`, highlighting and intentions. See
-`features/2026/11/test-helpers.md` and
-`features/2026/12/test-helpers-2.md` for the rest of the helpers and
+copying fixtures in `setUpTestFiles`. See
+`features/2026/11/test-helpers.md`,
+`features/2026/12/test-helpers-2.md` and
+`features/2026/12/test-helpers-3.md` for the rest of the helpers and
 the reasoning behind them.
+
+### Adding a helper
+
+Prefer a shared helper to a private one. Before writing a helper in
+a test class, look for one in `BaseTestCase` that does the job, or
+that would with a parameter. If none does, and the helper isn't about
+that class's own fixture, add it to `BaseTestCase`, and use the
+version base classes for what differs between versions. A private
+helper gets copied into the same test for every CakePHP version, and
+then into other tests, and the copies drift apart. A shared helper is
+written once, and a fix to it reaches every test that uses it.
 
 ### Assumption tests
 

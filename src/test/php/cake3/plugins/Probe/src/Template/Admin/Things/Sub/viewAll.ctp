@@ -1,0 +1,1 @@
+plugin:Admin/Things/Sub/viewAll

@@ -2,9 +2,6 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.viewFileOf
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
-import com.intellij.psi.PsiFile
 
 class PluginAwareViewKeysTest : Cake2BaseTestCase() {
 
@@ -14,11 +11,6 @@ class PluginAwareViewKeysTest : Cake2BaseTestCase() {
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake2/app/Controller/AppController.php")
     }
-
-    private fun viewFile(file: PsiFile) = viewFileOf(project, settings, file.virtualFile)!!
-
-    private fun variables(file: PsiFile): Set<String> =
-        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, viewFile(file)).keys
 
     private fun appAndPluginControllers() {
         controller("Articles", members = "public function index() { \$this->set('appVar', 1); }")
@@ -30,8 +22,8 @@ class PluginAwareViewKeysTest : Cake2BaseTestCase() {
         controller("Articles", members = "public function index() { \$this->set('blogVar', 1); }", directory = "cake2/app/Plugin/Blog/Controller")
         val appTemplate = template("Articles/index")
         val blogTemplate = template("Articles/index", directory = blog)
-        assertEquals(setOf("appVar"), variables(appTemplate))
-        assertEquals(setOf("blogVar"), variables(blogTemplate))
+        assertEquals(setOf("appVar"), viewVariablesOf(appTemplate))
+        assertEquals(setOf("blogVar"), viewVariablesOf(blogTemplate))
     }
 
     fun `test plugin's element reached through a layout gets only the plugin's controllers`() {

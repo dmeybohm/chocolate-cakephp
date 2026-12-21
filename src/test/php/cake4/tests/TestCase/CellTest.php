@@ -322,4 +322,10 @@ class CellTest extends TestCase
         $this->get('/widgets/themedplugincell');
         $this->assertResponseEquals('theme:cell/Gadget/own');
     }
+
+    public function testSetTemplateNameWithSlashInPluginCellActionIsUnderTheCellDirectory(): void
+    {
+        $this->get('/widgets/showcell?name=Probe.Gadget::sub');
+        $this->assertResponseEquals('plugin:cell/Gadget/Sub/viewAll');
+    }
 }
