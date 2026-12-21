@@ -41,6 +41,16 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
         assertGoesToFilename<ElementGotoDeclarationHandler>("default.ctp")
     }
 
+    fun `test goto declaration on match arm in element`() {
+        configure(template("Movie/artist", """
+        echo ${'$'}this->element(match (${'$'}mode) {
+            'full' => '<caret>Director/filmography',
+            default => 'Flash/default',
+        });
+        """.trimIndent()))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.ctp")
+    }
+
     fun `test goto declaration on ternary condition literal in element does not navigate`() {
         configure(template("Movie/artist", "echo \$this->element((\$mode === 'Director/<caret>filmography') ? 'Flash/default' : 'Flash/default');"))
         assertNoGotoTargets<ElementGotoDeclarationHandler>()

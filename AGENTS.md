@@ -168,6 +168,9 @@ with paths given from the version's fixture directory, such as
   declaration's targets.
 - `highlights(file, severity, prefix)` reads an inspection's warnings,
   and `applyFix(file, name)` applies a quick fix.
+- `undefinedVariables(file)` reads the variables reported as undefined.
+- `relatedPaths(provider, element)` reads the group and path of each goto
+  related item.
 - `viewVariablesOf(file)` and `referringPaths(file)` read the indexes.
 
 Tests still use `myFixture` for what the helpers don't cover, such as

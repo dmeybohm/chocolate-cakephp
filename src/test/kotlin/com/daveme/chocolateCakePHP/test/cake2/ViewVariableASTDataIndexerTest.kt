@@ -1,5 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.viewvariableindex.RawViewVar
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.view.viewvariableindex.elementDataKey
@@ -308,5 +311,56 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
             .flatMap { records -> records.calls.flatMap { it.entries } }
             .map { it.variableName }
         assertEquals(listOf("title"), names)
+    }
+
+    fun `test element call without data is not indexed`() {
+        val index = indexOfViewFile("cake2/app/View/Movie/index.ctp", """
+            <?php
+            echo ${'$'}this->element('breadcrumb');
+        """.trimIndent())
+        assertTrue("No keys expected, got: ${index.keys}", index.isEmpty())
+    }
+
+    fun `test ternary element name attaches data to both elements`() {
+        val index = indexOfViewFile("cake2/app/View/Movie/index.ctp", """
+            <?php
+            echo ${'$'}this->element(${'$'}compact ? 'short' : 'long', array('x' => 1, 'y' => 2));
+        """.trimIndent())
+        assertEquals(setOf(elementDataKey("Elements/short"), elementDataKey("Elements/long")), index.keys)
+        assertEquals(setOf("x", "y"), index[elementDataKey("Elements/short")]!!.keys)
+        assertEquals(setOf("x", "y"), index[elementDataKey("Elements/long")]!!.keys)
+    }
+
+    fun `test two calls to the same element in one file merge their data`() {
+        val index = indexOfViewFile("cake2/app/View/Movie/index.ctp", """
+            <?php
+            echo ${'$'}this->element('breadcrumb', array('a' => 1));
+            echo ${'$'}this->element('breadcrumb', array('b' => 2));
+        """.trimIndent())
+        assertEquals(setOf("a", "b"), index[elementDataKey("Elements/breadcrumb")]!!.keys)
+    }
+
+    fun `test view set key matches the canonical key of the file`() {
+        val settings = Settings.getInstance(project)
+        // A data view subdirectory is stripped by canonicalization, so the indexer must use it too
+        val index = indexOfViewFile("cake2/app/View/Movie/json/index.ctp", """
+            <?php
+            ${'$'}this->set('a', 1);
+        """.trimIndent())
+        val viewFile = myFixture.findFileInTempDir("cake2/app/View/Movie/json/index.ctp")!!
+        val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile)!!
+        val canonical = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, viewFile.path)
+
+        assertEquals(setOf(viewSetKey(canonical)), index.keys)
+        assertEquals(viewSetKey("Movie/index"), index.keys.single())
+    }
+
+    fun `test element and set calls in one element file are both indexed`() {
+        val index = indexOfViewFile("cake2/app/View/Elements/outer.ctp", """
+            <?php
+            ${'$'}this->set('shared', 'x');
+            echo ${'$'}this->element('inner', array('passed' => 1));
+        """.trimIndent())
+        assertEquals(setOf(viewSetKey("Elements/outer"), elementDataKey("Elements/inner")), index.keys)
     }
 }

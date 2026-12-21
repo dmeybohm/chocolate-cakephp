@@ -51,6 +51,11 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         )
     }
 
+    fun `test an existing render in a template is not highlighted`() {
+        template("Movie/other")
+        assertEmpty(warned(template("Movie/index", "echo \$this->render('other');")))
+    }
+
     fun `test nothing is highlighted when the plugin is disabled`() {
         updateSettings {
             autoDetect = false
@@ -171,6 +176,10 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element(\"cards/\$type\");")))
     }
 
+    fun `test an element with options that are not an array literal is not highlighted`() {
+        assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar', array(), \$options);")))
+    }
+
     fun `test a dotted prefix naming no configured plugin is not highlighted`() {
         assertEmpty(warned(template("Movie/index", "echo \$this->element('DebugKit.toolbar');")))
     }
@@ -237,6 +246,26 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
     fun `test a render of a template only a data view has is not highlighted`() {
         template("Movie/json/export")
         assertEmpty(warned(movieController("\$this->render('export');")))
+    }
+
+    fun `test a render in an abstract controller is not highlighted`() {
+        assertEmpty(warned(writeFile("$controllerDirectory/BaseController.php", """
+            <?php
+            abstract class BaseController extends AppController
+            {
+                public function index() { ${'$'}this->render('missing'); }
+            }
+        """.trimIndent())))
+    }
+
+    fun `test a render of a template only the theme a parent controller sets has is not highlighted`() {
+        controller("Themed", members = "public \$theme = 'Dark';")
+        template("Movie/other", directory = "$templatesDirectory/Themed/Dark")
+        assertEmpty(warned(controller("Movie", body = "\$this->render('other');", parent = "ThemedController")))
+        assertEquals(
+            listOf("'missing'"),
+            warned(controller("Movie", body = "\$this->render('missing');", parent = "ThemedController"))
+        )
     }
 
     fun `test a render in a controller with subclasses is not highlighted`() {
