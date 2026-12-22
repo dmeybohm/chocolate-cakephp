@@ -19,7 +19,7 @@ class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>()
         ViewReferenceDataExternalizer
 
     override fun getVersion(): Int {
-        return 41
+        return 42
     }
 
     override fun getInputFilter(): FileBasedIndex.InputFilter {

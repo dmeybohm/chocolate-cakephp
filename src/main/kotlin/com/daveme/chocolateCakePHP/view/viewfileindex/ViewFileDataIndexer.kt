@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.view.viewfileindex
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
@@ -15,6 +16,7 @@ import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
+import com.daveme.chocolateCakePHP.view.endOfRelativeName
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil
@@ -737,7 +739,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val templatePathsByMethod = templatePathSetters.groupBy { it.containingMethodStartOffset }
         val plugin = renderingStructure.pluginOf(virtualFile, projectDir, settings)
 
-        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, renderingStructure, plugin, templatePathsByMethod, settings)
+        indexRenderCalls(result, project, projectDir, astRenderCalls, virtualFile, renderingStructure, plugin, templatePathsByMethod, settings)
         indexElementCalls(result, astElementCalls, templatesDirectoryOfViewFile(project, settings, virtualFile), pluginContext, settings)
         indexViewFieldAssignments(result, projectDir, astViewFieldAssignments, virtualFile, renderingStructure, plugin, templatePathsByMethod, settings)
         indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, renderingStructure, plugin, templatePathsByMethod, settings)
@@ -753,6 +755,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
     private fun indexRenderCalls(
         result: MutableMap<String, List<ViewReferenceData>>,
+        project: Project,
         projectDir: VirtualFile,
         renderCalls: List<MethodCallInfo>,
         virtualFile: VirtualFile,
@@ -768,12 +771,16 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
             ?: return
 
+        val isViewFile = viewFileOf(project, settings, virtualFile) != null
         for (renderCall in renderCalls) {
             // render() renders at once, so a path set after it does not apply to it:
             val paths = pathsOf(templatePathsByMethod[renderCall.containingMethodStartOffset].orEmpty()
                 .filter { setter -> setter.offset < renderCall.offset })
             val context = templateContextOf(virtualFile, structure, plugin, viewPathPrefix, paths)
             for (name in renderCall.firstParameterValues) {
+                if (isViewFile && addRelativeRender(result, renderCall, name, structure, settings)) {
+                    continue
+                }
                 for (key in templateKeysOf(name, context, settings)) {
                     addViewReference(result, key.key, ViewReferenceData(
                         methodName = renderCall.methodName,
@@ -784,6 +791,31 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 }
             }
         }
+    }
+
+    // Adds a view file's render() of the relative name [name], or returns false for any other name:
+    private fun addRelativeRender(
+        result: MutableMap<String, List<ViewReferenceData>>,
+        renderCall: MethodCallInfo,
+        name: String,
+        structure: TemplateDirStructure,
+        settings: Settings
+    ): Boolean {
+        val (path, plugin) = structure.resolveName(name, settings)
+        if (path.startsWith("/") || structure.dotRootedPath(path) != null) {
+            return false
+        }
+        val end = endOfRelativeName(inflectedTemplateName(path))
+        if (end.isNotEmpty()) {
+            addViewReference(result, relativeRenderKey(end), ViewReferenceData(
+                methodName = renderCall.methodName,
+                elementType = ElementType.METHOD_REFERENCE,
+                offset = renderCall.offset,
+                pluginPrefix = plugin,
+                relativeName = name
+            ))
+        }
+        return true
     }
 
     // A view file's context has no controller name:

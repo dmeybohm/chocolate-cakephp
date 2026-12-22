@@ -66,6 +66,8 @@ internal class ContributingSourceWalk(
                 // A cell template renders in its own view, so its callers' variables do not reach it
                 indexedReferencesTo(project, settings, viewFile)
                     .filterNot { it.isCellRender }
+                    // Decided here, so that a call that does not reach the file costs no lookup:
+                    .filter { it.relativeName == null || resolution.relativelyReaches(it, viewFile, acceptsUnreadablePaths = true) }
             }
         }
         referencesTo(root).mapTo(queue) { Step(it, rootNode) }
@@ -126,8 +128,8 @@ internal class ContributingSourceWalk(
         val controllerName = controllerPathFromControllerFile(step.reference.file)?.name
         return templatePathsOf(settings, step.reference, plugin, step.node.viewFile).any { path ->
             when (path) {
-                // A path that can't be read can put the name anywhere:
-                TemplatePath.Unreadable -> true
+                // A path that can't be read may be the directory of the calling file:
+                TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }
                 is TemplatePath.Known -> path.context(root.structure, plugin, controllerName).let { context ->
                     renders.all { it.reachesIn(context, settings) }
                 }
@@ -166,7 +168,7 @@ internal class ContributingSourceWalk(
         val next = Node(
             including,
             if (prefix == null) current.pending + current.viewFile else current.pending,
-            relativeRenderOf(reference, including, current.viewFile, settings)?.let { current.renders + it } ?: current.renders,
+            relativeRenderOf(project, settings, reference, including, current.viewFile)?.let { current.renders + it } ?: current.renders,
         )
         val elementData = if (current == rootNode)
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)

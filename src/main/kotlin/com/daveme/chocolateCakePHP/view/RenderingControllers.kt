@@ -135,7 +135,7 @@ object RenderingControllers {
                     if (prefix != null && !resolution.resolvesTo(prefix, current)) {
                         continue
                     }
-                    val nextRenders = relativeRenderOf(reference, including, current, settings)
+                    val nextRenders = relativeRenderOf(project, settings, reference, including, current)
                         ?.let { renders + it } ?: renders
                     // A cell inherits the helpers of the view calling it, but renders in its own
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:

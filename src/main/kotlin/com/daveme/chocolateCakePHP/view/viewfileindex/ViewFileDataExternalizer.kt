@@ -16,6 +16,8 @@ object ViewReferenceDataExternalizer : DataExternalizer<List<ViewReferenceData>>
             data.pluginPrefix?.let { out.writeUTF(it) }
             out.writeBoolean(data.containingMethod != null)
             data.containingMethod?.let { out.writeUTF(it) }
+            out.writeBoolean(data.relativeName != null)
+            data.relativeName?.let { out.writeUTF(it) }
         }
     }
 
@@ -27,7 +29,8 @@ object ViewReferenceDataExternalizer : DataExternalizer<List<ViewReferenceData>>
                 elementType = ElementType.values()[`in`.readByte().toInt()],
                 offset = `in`.readInt(),
                 pluginPrefix = if (`in`.readBoolean()) `in`.readUTF() else null,
-                containingMethod = if (`in`.readBoolean()) `in`.readUTF() else null
+                containingMethod = if (`in`.readBoolean()) `in`.readUTF() else null,
+                relativeName = if (`in`.readBoolean()) `in`.readUTF() else null
             )
         }
     }
