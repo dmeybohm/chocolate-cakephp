@@ -35,7 +35,6 @@ it renders, so it works as `setTemplatePath()` does. The assumption tests are in
 | A `Plugin.name` is under it in that plugin, with a slash or without | `testPluginPrefixedRenderNameAfterViewPathIsUnderThatPathInThePlugin`, `testPluginPrefixedRenderNameWithSlashAfterViewPathIsUnderThatPathInThePlugin` |
 | A name starting with a dot is not under it, and a `..` in a name is resolved against it | `testRenderNameStartingWithADotIsUnderTheTemplatesRoot`, `testRenderNameWithParentDirectoryAfterNestedTemplatePath` |
 | Set in `beforeFilter()` or declared as a property, it moves the action's template | `testViewPathInBeforeFilterMovesActionTemplate`, `testDeclaredViewPathMovesActionTemplate` |
-
 | Under a `subDir`, the subdirectory goes after it: the action's own template, a name with a slash, a `Plugin.name` with one, and a plugin controller's name with one | `testViewPathAloneUnderSubDirRendersActionTemplateInTheSubdirectoryUnderIt`, `testRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginControllerRenderNameWithSlashAfterViewPathUnderSubDir` |
 
 The tests of the row for a dot came with [`normalize-view-index-keys`](normalize-view-index-keys.md),
@@ -56,14 +55,10 @@ A `$this->viewPath` assignment is one more way to set the template path, so it j
 
 ### 1. Which versions read it
 
-CakePHP 2 and 3 read it, and 4 and later do not. `TemplateDirStructure` cannot say that for a class:
-a controller's or cell's path does not tell CakePHP 3 from a later version, so `ofRenderingFile`
-gives the structure of 4 for both. `readsLayoutProperty` gets by because the layouts of 3 and of 4
-are indexed under different directories, and a template path has no such difference.
+Only CakePHP 2. `TemplateDirStructure` gets `readsViewPathProperty`, true for `CakeTwo` and false
+for the rest, and `ofRenderingFile` gives the structure of a controller's file.
 
-So one function next to `ofRenderingFile` answers it from the structure and the settings: true for
-`CakeTwo`, and otherwise when `settings.cakeMajorVersion` is 3. The major version is already part
-of `indexedStateOf`, so the index is rebuilt when it changes.
+CakePHP 3 is left out, though it still takes the assignment. See "Out of scope".
 
 ### 2. The index
 
@@ -80,13 +75,6 @@ In `ViewFileDataIndexer`:
 - The action's own name under the path is indexed at the assignment, as `indexViewBuilderCalls` does
   for a `setTemplatePath()` call, with the key going through `resolveViewPath` as that one does.
   That entry's reference has to resolve to the assignment's field.
-- `ViewFileIndexService.actionTemplateKeys`, which the marker on a `cell()` call reads, takes an
-  action's default template under a path only from a `VIEW_BUILDER` entry named `setTemplatePath`.
-  It takes the new entry of the `viewPath` assignment too, so the entry has to carry its containing
-  method's name as the view builder's does.
-- A cell class goes through the same code, and on CakePHP 3 that is right, so nothing leaves cells
-  out. `indexViewFieldAssignments` still indexes a cell's `$this->view`, which is the limit
-  [`cell-template-goto`](cell-template-goto.md) recorded and not part of this.
 - Bump the `ViewFileIndex` version.
 
 ### 3. The markers, goto declaration and the inspection
@@ -96,7 +84,7 @@ In `CakeController.kt`:
 - `templatePathsOf`, `templatePathsBefore` and `templatePathsOfContainingMethod` read the
   `viewPath` assignments with the `setTemplatePath()` calls, in the order they run, so the last one is
   the default. They need to know whether the version reads it, which they
-  do not take now. Step 1's function gives it from the element's file.
+  do not take now. The structure of the element's file gives it.
 - `actionNamesFromControllerMethod` and `actionNamesFromViewAssignment` give `$this->view` names with
   no paths. They take the method's paths.
 
@@ -119,21 +107,18 @@ names of an indexed reference again, to check that one of them has that data vie
   `FIELD_ASSIGNMENT` that `actionNamesFromViewAssignment` gives no names for. It takes the names of
   the containing method there, as it does for a `VIEW_BUILDER` reference.
 
-`handleViewFieldAssignment` returns early in a cell, and `templatePathsOfContainingMethod` is what
-goto declaration in a cell reads for `setTemplate()`, so a cell's `viewPath` on CakePHP 3 is read
-there with no change of its own.
-
 ### 4. The missing view file inspection
 
 `MissingViewFile` skips a class that assigns `viewPath` anywhere. Once an assignment in the rendering
 method is read, only the ones the lookup does not read need skipping, as for `setTemplatePath()`: one
-in another method, one whose value is not known, and a declared property.
+in another method, one whose value is not known, and a declared property. That is for CakePHP 2.
+On every other version no assignment is read, so the class is skipped as it is now.
 
 This makes the inspection warn where it is silent now, so it comes last, in its own commit.
 
 ### 5. Tests
 
-CakePHP 2 first, then CakePHP 3, and one test on 4, 5 and 6 that the assignment changes nothing.
+On CakePHP 2, and one test on each of 3, 4, 5 and 6 that the assignment changes nothing in the index.
 
 - The index: each row of the table above but the last, the path from a variable and from a ternary,
   and a `viewPath` in one action not moving a template named in another. The variable is the test
@@ -145,14 +130,12 @@ CakePHP 2 first, then CakePHP 3, and one test on 4, 5 and 6 that the assignment 
   controller's own name.
 - A `Plugin.name` in an app controller after a `viewPath`, with a slash and without.
 - A name with `..` after a nested `viewPath`, and a name with a leading dot after one.
-- On CakePHP 3, a cell action's `viewPath` with a `setTemplate()`, and alone.
-- On CakePHP 3, the marker on a `cell()` call whose action has only a `viewPath` goes to
-  `Gadgets/<action>.ctp`.
 - Data views: the markers and goto declaration offer `Shared/json/custom.ctp` for a name under a
   `viewPath`, and goto related from that file finds the action, for a `$this->view` name, a
   `render()` name and the action's own.
 - The inspection: a missing template under a `viewPath` in the action is highlighted. The existing
-  tests for `beforeFilter()` and the declared property stay as they are.
+  tests for `beforeFilter()` and the declared property stay as they are, and on CakePHP 3 a class
+  that assigns `viewPath` is still skipped.
 
 ### 6. Changelog
 
@@ -160,6 +143,10 @@ One line under "Fixed", in the version it ships in.
 
 ## Out of scope
 
+- CakePHP 3. It still gives the assignment to `setTemplatePath()`, in a controller and in a cell,
+  but the property is a deprecated leftover there. Reading it would need the major version from the
+  settings, since a class's path does not tell 3 from a later version, and would bring in cells and
+  the marker on a `cell()` call. The assumption tests for 3 stay, as the record of what it does.
 - A `viewPath` declared as a property or set in `beforeFilter()`. Both move every action's template,
   which needs the path of a class, or of its parents, and not of a method. `setTemplatePath()` in
   `beforeFilter()` or `initialize()` is not read either, so the two belong in one change.
@@ -191,3 +178,7 @@ view of every name and reads the index back through `templateNamesOf`:
   `actionTemplateKeys` reads only `setTemplatePath` entries. Step 2 and step 5 cover it now.
 - Added the CakePHP 2 assumption tests for a `viewPath` under a `subDir`, which that branch could
   only pin after `setTemplatePath()`. They pass, with every other assumption test on every version.
+
+Then dropped CakePHP 3 from the plan, to keep it simple. That takes out the version check from the
+settings that step 1 had gained, the cells, and the `cell()` call marker the review found. The
+notes above about them are what led there.
