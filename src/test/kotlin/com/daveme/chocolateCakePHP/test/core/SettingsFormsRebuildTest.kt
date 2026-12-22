@@ -61,7 +61,7 @@ class SettingsFormsRebuildTest : BasePlatformTestCase() {
     private fun field(form: Configurable, name: String): Any =
         form.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(form)
 
-    private val forms = listOf("ConfigForm", "PluginForm", "DataViewsForm")
+    private val forms = listOf("ConfigForm", "ui.PluginForm", "ui.DataViewsForm")
 
     fun `test isModified requests no rebuild`() {
         for (name in forms) {
@@ -100,14 +100,14 @@ class SettingsFormsRebuildTest : BasePlatformTestCase() {
     }
 
     fun `test a removed plugin on the plugin form requests one rebuild`() {
-        val form = form("PluginForm")
+        val form = form("ui.PluginForm")
         (field(form, "pluginTableModel") as PluginTableModel).removeRow(0)
         form.apply()
         assertEquals(1, requests)
     }
 
     fun `test a removed data view on the data views form requests one rebuild`() {
-        val form = form("DataViewsForm")
+        val form = form("ui.DataViewsForm")
         (field(form, "dataViewTableModel") as DataViewTableModel).removeRow(0)
         form.apply()
         assertEquals(1, requests)

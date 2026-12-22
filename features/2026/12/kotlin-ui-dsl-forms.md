@@ -64,3 +64,21 @@ For each form:
   a CakePHP 2 plugin, and the duplicate name check.
 - None of the three dialogs has been looked at in a sandbox IDE. `runIde` fails on this branch
   until the Gradle plugin rollback (`rollback-intellij-platform-plugin.md`, #401) is in it.
+
+### Session #3
+
+- Converted `DataViewsForm` and `PluginForm` to the `ui` package, and pointed their
+  `projectConfigurable` entries in `plugin.xml` at it. Their settings ids are unchanged.
+- Each bold heading with a separator under it became a `group(title)`. The intro of each table
+  is a `text(...)`. The `<small>` note under each intro on the plugins page became a
+  `comment(...)`, which is the DSL's smaller grey text.
+- The tables keep their `ToolbarDecorator` code, built through `toolbarFor(table)` in
+  `ui/EditableTables.kt`. A table takes the width of the page and its own preferred height, as
+  it did in the forms.
+- They are still `SearchableConfigurable`s with their own `isModified` and `apply`, since
+  their state is the table models and not bound fields.
+- Editing a theme still opens the dialog titled "Edit Plugin Config", as the form did.
+- Added `tablesIn(component)` to `BaseTestCase`, and `SettingsPagesTest`, which checks the rows
+  each page lists. It passes with `SettingsFormsRebuildTest`, which reaches the two pages in
+  their new package, and the three dialog tests: 22 tests.
+- Neither page has been looked at in a sandbox IDE.

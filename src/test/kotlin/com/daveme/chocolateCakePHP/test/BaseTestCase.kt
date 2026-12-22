@@ -48,6 +48,8 @@ import kotlin.collections.any
 import kotlin.reflect.KClass
 import javax.swing.JComponent
 import javax.swing.JLabel
+import javax.swing.JTable
+import com.intellij.util.ui.UIUtil
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -766,6 +768,16 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun labelled(dialog: DialogWrapper, label: String): JComponent? =
         showingLabels(dialog).firstOrNull { it.text == label }?.labelFor as JComponent?
+
+    /**
+     * The rows of each table in [component], in order, as the text of their cells.
+     */
+    protected fun tablesIn(component: JComponent): List<List<List<String>>> =
+        UIUtil.findComponentsOfType(component, JTable::class.java).map { table ->
+            (0 until table.rowCount).map { row ->
+                (0 until table.columnCount).map { column -> table.getValueAt(row, column).toString() }
+            }
+        }
 
     // A dialog has no content pane in a headless test, so its panel is reached
     // through the component it focuses.
