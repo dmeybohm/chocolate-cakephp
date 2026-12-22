@@ -144,11 +144,19 @@ On a branch of its own. The index changes only for CakePHP 3's older setter.
   directory in it.
 - The data view directory still goes between the template path, or the root rule, and the name, before
   a `..` is resolved: `../../Gadgets/view_all` in `Movie/json/index` is `Gadgets/view_all`. The data
-  view tests of `TemplateNamePathPartsTest` cover it. `TemplateKey.dataViewKey` puts it there for
-  both, so `relativePathOf` calls it where it joins the calling file's directory now, and
-  `directoryOf` goes. The calling file is then needed only for the data view directory it is in,
-  which is all `RelativeRender` keeps of it. On CakePHP 2 the root rule takes no data view
+  view tests of `TemplateNamePathPartsTest` cover it, and stay in this step.
+  `TemplateKey.dataViewKey` puts it there for both, as
+  [`data-view-slash-names`](data-view-slash-names.md) left it: for a key under a path it joins the
+  path, the directory, and what was written after the path, and resolves the `..` only then.
+  `Movie/`, `json` and `../../Gadgets/view_all` make `Movie/json/../../Gadgets/view_all`, which
+  is `Gadgets/view_all`. So `relativePathOf` calls it where it joins the calling file's directory
+  now, and `directoryOf` goes. The calling file is then needed only for the data view directory it
+  is in, which is all `RelativeRender` keeps of it. On CakePHP 2 the root rule takes no data view
   directory, as now.
+- This branch does not have that `dataViewKey` yet. Its own puts the directory before the last
+  part of a resolved key when the name has no plugin prefix, which would give
+  `Gadgets/json/view_all` here, as a review of this plan pointed out. So `main` is merged before
+  step 1 starts.
 - It comes first because C makes more of these callers. Once the plugin's `Sub/viewAll` knows
   `Articles` renders it, a `render('other')` in it is `Articles/other`, not `Sub/other`.
 
