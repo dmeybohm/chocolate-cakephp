@@ -103,6 +103,9 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return null
         }
 
+        // The property names no template in a cell:
+        controllerPathFromControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
+
         return navigateToViews(psiElement, settings, templateNamesOfClickedLiteral(stringLiteral, argument), emptyList())
     }
 
@@ -185,8 +188,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     }
 
     /**
-     * The files of the template names [names] given in a controller, when the view builder can
-     * have any of [paths], or null outside a controller. Only the keys [isLookedUp] accepts are
+     * The files of the template names [names] given in a controller or cell, when the view builder
+     * can have any of [paths], or null outside both. Only the keys [isLookedUp] accepts are
      * looked up.
      */
     private fun navigateToViews(
@@ -197,8 +200,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         isLookedUp: (TemplateKey) -> Boolean = { true },
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
-        // A cell has no templates to go to here:
-        controllerPathFromControllerFile(containingFile.virtualFile ?: return null) ?: return null
         val project = psiElement.project
         val lookup = ClassTemplateLookup.of(project, settings, containingFile) ?: return null
         val context = lookup.context(paths)

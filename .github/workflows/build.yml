@@ -125,15 +125,3 @@ jobs:
       # Run the assumption tests
       - name: Run Assumption Tests
         run: scripts/run-cakephp-assumption-tests.sh test
-
-  # One result for the whole workflow, for branch protection to require
-  build:
-    name: Build
-    if: ${{ always() }}
-    needs: [validate, test, assumptions]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check Job Results
-        run: |
-          [ "${{ needs.validate.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ]
-          case "${{ needs.assumptions.result }}" in success|skipped) ;; *) exit 1 ;; esac

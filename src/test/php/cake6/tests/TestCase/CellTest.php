@@ -262,6 +262,12 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/chosen');
     }
 
+    public function testRenderInCellMethodRendersTheNameUnderTheCellDirectory(): void
+    {
+        $this->get('/widgets/cellmethodrender');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
+
     public function testCellRenderNameWinsOverSetTemplateInAction(): void
     {
         $this->get('/widgets/cellrenderoverride');

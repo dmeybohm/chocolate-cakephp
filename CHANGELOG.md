@@ -27,6 +27,7 @@
 - Complete the names of components, helpers, tables, models and associations in the strings that configure them, such as `loadComponent()`, `$helpers`, `belongsTo()` and `$uses`, and their `className` options
 - Navigate from the names in CakePHP 2 association properties, `bindModel()` and `addAssociations()` to their classes
 - Report `element()`, `render()`, `setTemplate()` and `$this->view` calls naming a view file that does not exist, with a quick fix that creates it
+- Navigate from the template names in a cell class to the templates
 - Give navigation, gutter icons and missing file warnings to template and element names built from a variable whose values are known, as in `element("cards/$type")` or `element('cards/' . $type)`
 
 ### Changed
