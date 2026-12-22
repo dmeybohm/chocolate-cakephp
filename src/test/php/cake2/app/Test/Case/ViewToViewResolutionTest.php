@@ -113,6 +113,14 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:Joint/Sub/viewAll', $this->renderedBy('/joint/rendersub'));
 	}
 
+	public function testRenderNameWithSlashFromTemplateUnderSubDir() {
+		$this->assertSame('app:Widgets/json/Sub/viewAll', $this->renderedBy('/widgets/subdirrendersub'));
+	}
+
+	public function testRenderFromTemplateDeeperInSubDirIsFoundInTheSubdirectoryOfTheTemplatePath() {
+		$this->assertSame('app:Widgets/json/sub_dir_other', $this->renderedBy('/widgets/subdirnestedrender'));
+	}
+
 	public function testPrefixedRenderNameWithParentDirectoryFromTemplate() {
 		$this->assertSame('plugin:Gadgets/view_all', $this->renderedBy('/nesting/prefixedrenderparent'));
 	}

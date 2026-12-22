@@ -518,6 +518,36 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Widgets/view_all');
     }
 
+    public function testRenderNameWithSlashUnderSubDir(): void
+    {
+        $this->get('/widgets/rendersubundersubdir');
+        $this->assertResponseEquals('app:Widgets/json/Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashAfterSetTemplatePathUnderSubDir(): void
+    {
+        $this->get('/widgets/rendersubafterpathundersubdir');
+        $this->assertResponseEquals('app:Gadgets/json/Sub/viewAll');
+    }
+
+    public function testRenderNameWithLeadingSlashUnderSubDir(): void
+    {
+        $this->get('/widgets/absoluteundersubdir');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathUnderSubDir(): void
+    {
+        $this->get('/widgets/pluginsubafterpathundersubdir');
+        $this->assertResponseEquals('plugin:Gadgets/json/Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashAfterSetTemplatePathUnderSubDir(): void
+    {
+        $this->get('/probe/things/rendersubafterpathundersubdir');
+        $this->assertResponseEquals('plugin:Gadgets/json/Sub/viewAll');
+    }
+
     public function testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate(): void
     {
         $this->get('/widgets/renderparent');

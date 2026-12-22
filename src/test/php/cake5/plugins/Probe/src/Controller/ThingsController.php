@@ -157,4 +157,10 @@ class ThingsController extends AppController
     {
         $this->viewBuilder()->setTemplate('Sub/viewAll');
     }
+
+    public function rendersubafterpathundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json')->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
 }

@@ -188,8 +188,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     }
 
     /**
-     * The files of the template names [names] given in a controller or cell, when the view builder
-     * can have any of [paths], or null outside both. Only the keys [isLookedUp] accepts are
+     * The files of the template names [names] given in a controller or cell, then their data views,
+     * when the view builder can have any of [paths], or null outside both. Only the keys [isLookedUp] accepts are
      * looked up.
      */
     private fun navigateToViews(
@@ -203,9 +203,10 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val lookup = ClassTemplateLookup.of(project, settings, containingFile) ?: return null
         val context = lookup.context(paths)
-        return names.flatMap { templateKeysOf(it, context, settings) }
-            .filter(isLookedUp)
-            .flatMap { lookup.resolution(it)?.files(project).orEmpty() }
+        val keys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
+        val resolutions = keys.mapNotNull { lookup.resolution(it) } +
+            keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
+        return resolutions.flatMap { it.files(project) }
             .distinct()
             .toTypedArray()
     }
