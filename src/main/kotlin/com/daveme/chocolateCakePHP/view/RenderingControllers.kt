@@ -26,6 +26,9 @@ object RenderingControllers {
 
     private const val MAX_INCLUDING_FILES = 200
 
+    // Most files that render a common name don't reach the template, so they have a limit of their own:
+    private const val MAX_RELATIVE_RENDERS = 2000
+
     private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<ViewFile, List<Renderer>>>>(
         "com.daveme.chocolateCakePHP.view.RenderingControllers"
     )
@@ -96,7 +99,11 @@ object RenderingControllers {
             val start = Step(viewFile, emptySet(), emptySet())
             val visited = mutableSetOf(start)
             val queue = ArrayDeque(listOf(start))
-            while (queue.isNotEmpty() && visited.size <= MAX_INCLUDING_FILES) {
+            var includingFiles = 1
+            var relativeRenders = 0
+            while (queue.isNotEmpty() && includingFiles <= MAX_INCLUDING_FILES &&
+                visited.size - includingFiles <= MAX_RELATIVE_RENDERS
+            ) {
                 ProgressManager.checkCanceled()
                 val (current, pending, renders, cellPath) = queue.removeFirst()
                 // Any controller of the project may render a layout, so whatever a layout includes gets them
@@ -110,7 +117,11 @@ object RenderingControllers {
                     }
                     continue
                 }
-                for (reference in indexedReferencesTo(project, settings, current)) {
+                val withRelativeRenders = relativeRenders < MAX_RELATIVE_RENDERS
+                for (reference in indexedReferencesTo(project, settings, current, withRelativeRenders)) {
+                    if (reference.relativeName != null) {
+                        relativeRenders += 1
+                    }
                     val element = reference.psiElement ?: continue
                     val phpClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java, false)
                     if (phpClass != null) {
@@ -149,6 +160,9 @@ object RenderingControllers {
                         else -> Step(including, pending, nextRenders, cellPath)
                     }
                     if (visited.add(next)) {
+                        if (next.renders.isEmpty()) {
+                            includingFiles += 1
+                        }
                         queue.add(next)
                     }
                 }

@@ -164,6 +164,15 @@ class RenderBackLinksTest : Cake6BaseTestCase() {
         assertEquals(setOf("fromAction", "fromReal"), viewVariablesOf(template("Reports/other")))
     }
 
+    fun `test many callers that do not reach the template leave the real one linked`() {
+        for (number in 100..349) {
+            template("Decoys/decoy$number", "echo \$this->render('other');")
+        }
+        controller("Reports", body = "\$this->set('fromAction', 1);\n\$this->render('/Zone/outer');")
+        caller("Zone/outer", "other")
+        assertLinked(template("Reports/other"), path("Zone/outer"), reports, "fromAction", "fromCaller")
+    }
+
     // Names with a parent directory
 
     fun `test a name with a parent directory is linked from the data view that reaches it`() {

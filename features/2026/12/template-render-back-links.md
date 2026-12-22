@@ -384,8 +384,8 @@ needs these guards:
   answers that from its cache for each view file, within its own limit of 200 files. The walk can
   call it, where `RenderingControllers` calling itself would recurse. The check at the class stays,
   since it chooses among a caller's controllers.
-- **The candidates checked have a limit of their own**, so a common name such as `index` can't
-  bring in every view file that renders it. Callers in the directory the template needs are checked
+- **The relative calls followed have a limit of their own**, so a common name such as `index` can't
+  use up the one for including files. Callers in the directory the template needs are checked
   first. The calling file's path is known before its PSI is opened, and an entry whose plugin prefix
   does not fit is dropped without opening the file.
 
@@ -634,8 +634,11 @@ version, and `RelativeRenderLinkTest`'s test of the missing link is turned aroun
   `Sub/viewAll`.
 - An element or a layout nothing is known to render has no directory to stand in, so its relative
   `render()` is linked nowhere, as goto declaration goes nowhere from it.
-- At most 100 calls are checked for a template, those beside it first and those with a `..` last. They
-  are sorted before their files are opened.
+- Every candidate is checked, those beside the template first and those with a `..` last. The first
+  version stopped at 100 candidates, and a review pointed out that a common name could fill those
+  with callers that don't reach the template. `RenderingControllers` can't check a caller before
+  following it, so there the relative calls have a limit of 2,000, apart from the 200 for the files
+  that include the template. A test with 250 such callers fails without either change.
 - With the check before the walk's queue taken out, the test of the 15 lookups fails: twenty callers
   that do not reach the template leave it with no variable.
 - On CakePHP 2 a name that starts with a dot keeps its path key, so the `..` tests differ there.
