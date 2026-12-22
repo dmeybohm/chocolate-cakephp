@@ -606,6 +606,10 @@ every version. What the plan did not settle:
   pointed out that they need this as much as the action does.
 - **A path set in a method that is neither a hook nor an action is unknown**, and so is one an action
   sets for a `render()` in a private method, since nothing says which action calls it.
+- **A setter of another object is not the view's.** Any other call of a setter's name is taken as a path
+  that can't be read, unless its receiver is another object's view builder, such as a mailer's, or
+  an object of another class. A receiver of no known class may be the view builder. A review
+  pointed out that a mailer's `setTemplatePath()` made every path of the class unreadable.
 - **A layout does not say which path it renders under**, so the renderers of what it includes have an
   unreadable path. That keeps every controller of the project from being opened to read it, and
   a relative `render()` in such an element gave nothing before either.
