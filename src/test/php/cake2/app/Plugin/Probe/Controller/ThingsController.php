@@ -101,4 +101,15 @@ class ThingsController extends ProbeAppController {
 	public function viewpropertysub() {
 		$this->view = 'Sub/viewAll';
 	}
+
+	public function overriderender() {
+	}
+
+	public function nestedrendersubafterpath() {
+		$this->viewPath = 'Gadgets';
+		$this->render('/Things/nestedrendersub');
+	}
+
+	public function nestedrendervariable() {
+	}
 }

@@ -178,4 +178,69 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/widgets/subdirrenderparent');
         $this->assertResponseEquals('app:Gadgets/view_all');
     }
+
+    public function testRelativeRenderFromAppOverrideOfPluginTemplateResolvesInThePlugin()
+    {
+        $this->get('/probe/things/overriderender');
+        $this->assertResponseEquals('plugin:Things/other');
+    }
+
+    public function testRenderNameWithSlashFromPluginTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/probe/things/nestedrendersubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashFromPluginTemplateUnderRoutingPrefixIsUnderThePrefixedPath()
+    {
+        $this->get('/probe/admin/things/nestedrendersub');
+        $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
+    }
+
+    public function testPrefixedRenderNameWithSlashFromTemplateOutsideThePrefixedControllerDirectoryIsUnderThePrefixedPath()
+    {
+        $this->get('/admin/nesting/outside');
+        $this->assertResponseEquals('plugin:Admin/Nesting/Sub/viewAll');
+    }
+
+    public function testVariableSetInTemplateBeforeRenderReachesTemplateAtThePluginTemplatesRoot()
+    {
+        $this->get('/probe/things/nestedrendervariable');
+        $this->assertResponseEquals('plugin:Sub/showsVariable:set-in-caller');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsTemplatePathSetInInitialize()
+    {
+        $this->get('/path-in-initialize/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsTemplatePathSetInBeforeFilter()
+    {
+        $this->get('/path-in-before-filter/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction()
+    {
+        $this->get('/nesting/pathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+
+        $this->get('/nesting/pathedrendergadgets');
+        $this->assertResponseEquals('app:Gadgets/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsViewPathPropertyAssignedInAction()
+    {
+        $this->get('/nesting/propertypathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsDeclaredViewPathProperty()
+    {
+        $this->deprecated(function () {
+            $this->get('/declared-view-path/relative');
+        });
+        $this->assertResponseEquals('app:Shared/other');
+    }
 }
