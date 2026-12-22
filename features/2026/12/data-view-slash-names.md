@@ -147,6 +147,27 @@ Cake5 first, then the other versions, for a name with a slash with and without a
 
 A "Fixed" entry under 1.2.0: data view templates are found for a name with a slash.
 
+## Implementation Progress
+
+### Session #1
+
+All five steps are done. What differs from the plan:
+
+- The three readers go through `indexedReferencesTo`, which also makes the data view check, so
+  neither `ViewFileResolution.reachesRelatively` nor `RelativeRender.reachesIn` changed. A view
+  file's `render()` is indexed under the directory the file is in, data view directory included, so
+  the data view it reaches has its key as it is. A key with a directory left out never gives a
+  `render()` in a view file that reaches the file, and only a controller's references count there.
+- `ClassTemplateLookup.hasDataView` makes the check, from the names `TemplateKey.dataViewKey` places.
+  The index points a `setTemplate()` reference at the start of its call chain, so its names are read
+  from the whole method.
+- Goto declaration had its own lookup, with no data views for any name. It now goes to the data
+  views after the templates, for a name without a slash too.
+- An action's popup lists the data views of all its names, so each is spelled out by its path when
+  there is more than one for an extension.
+
+The tests are in `DataViewSlashNameTest`, for each version.
+
 ## Related plans
 
 The template lookup branches for 1.2.0, in the order they merge. The first three have merged, and
