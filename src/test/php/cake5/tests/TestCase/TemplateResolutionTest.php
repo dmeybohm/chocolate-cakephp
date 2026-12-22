@@ -517,4 +517,48 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/viewpathassigned');
         $this->assertResponseEquals('app:Widgets/view_all');
     }
+
+    public function testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate(): void
+    {
+        $this->get('/widgets/renderparent');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testBuilderSetTemplateNameWithParentDirectoryRendersTheSiblingDirectoryTemplate(): void
+    {
+        $this->get('/widgets/builderparent');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameWithParentDirectoryAfterNestedTemplatePath(): void
+    {
+        $this->get('/widgets/renderparentafternestedpath');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testRenderNameWithParentDirectoryThroughAMissingDirectoryFails(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('view_all');
+        $this->get('/widgets/renderparentthroughmissingdirectory');
+    }
+
+    public function testRenderNameLeavingTheTemplatesDirectory(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('not within any view template path');
+        $this->get('/widgets/renderoutsidetemplates');
+    }
+
+    public function testRenderNameWithCurrentDirectory(): void
+    {
+        $this->get('/widgets/rendercurrentdirectory');
+        $this->assertResponseEquals('app:Widgets/view_all');
+    }
+
+    public function testRenderNameWithDoubleSlash(): void
+    {
+        $this->get('/widgets/renderdoubleslash');
+        $this->assertResponseEquals('app:Widgets/Sub/viewAll');
+    }
 }

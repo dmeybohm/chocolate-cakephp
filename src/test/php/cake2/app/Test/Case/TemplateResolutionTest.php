@@ -260,4 +260,34 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->setExpectedException('MissingViewException', 'Nowhere/view_all.ctp');
 		$this->renderedBy('/view_paths/replaced');
 	}
+
+	public function testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/widgets/renderparent'));
+	}
+
+	public function testViewPropertyWithParentDirectoryRendersTheSiblingDirectoryTemplate() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/widgets/viewpropertyparent'));
+	}
+
+	public function testRenderNameWithParentDirectoryAfterNestedTemplatePath() {
+		$this->setExpectedException('MissingViewException', 'view_all.ctp');
+		$this->renderedBy('/widgets/renderparentafternestedpath');
+	}
+
+	public function testRenderNameStartingWithADotIsUnderTheTemplatesRoot() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/widgets/renderdotafternestedpath'));
+	}
+
+	public function testRenderNameLeavingTheTemplatesDirectory() {
+		$this->assertSame('outside:escaped', $this->renderedBy('/widgets/renderoutsidetemplates'));
+	}
+
+	public function testRenderNameWithCurrentDirectory() {
+		$this->setExpectedException('MissingViewException', 'iew_all.ctp');
+		$this->renderedBy('/widgets/rendercurrentdirectory');
+	}
+
+	public function testRenderNameWithDoubleSlash() {
+		$this->assertSame('app:Widgets/Sub/viewAll', $this->renderedBy('/widgets/renderdoubleslash'));
+	}
 }

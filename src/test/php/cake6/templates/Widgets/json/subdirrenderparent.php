@@ -1,0 +1,1 @@
+<?= $this->render('../../Gadgets/view_all') ?>

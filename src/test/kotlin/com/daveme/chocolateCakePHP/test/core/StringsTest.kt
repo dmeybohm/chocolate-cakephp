@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.substringOrNull
 import com.daveme.chocolateCakePHP.removeImmediateParentDir
 import com.daveme.chocolateCakePHP.joinViewPath
+import com.daveme.chocolateCakePHP.resolveViewPath
 import com.daveme.chocolateCakePHP.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.entityToTableClass
 import com.daveme.chocolateCakePHP.pathNormalize
@@ -132,5 +133,28 @@ class StringsTest : BaseTestCase() {
     fun `test pathNormalize takes backslashes as path separators`() {
         assertEquals("cake5/composer.json", "cake5\\composer.json".pathNormalize())
         assertEquals("src/app", "src/app".pathNormalize())
+    }
+
+    // resolveViewPath() tests
+
+    fun `test resolveViewPath leaves a plain path as it is`() {
+        assertEquals("Movie/index", resolveViewPath("Movie/index"))
+    }
+
+    fun `test resolveViewPath resolves parent, current and empty parts`() {
+        assertEquals("Gadgets/view_all", resolveViewPath("Movie/../Gadgets/view_all"))
+        assertEquals("Movie/view_all", resolveViewPath("Movie/./view_all"))
+        assertEquals("Movie/Sub/view_all", resolveViewPath("Movie/Sub//view_all"))
+    }
+
+    fun `test resolveViewPath gives nothing above the directory`() {
+        assertNull(resolveViewPath("Movie/../../view_all"))
+        assertNull(resolveViewPath("../Movie/view_all"))
+    }
+
+    fun `test resolveViewPath gives nothing for a path with no file name`() {
+        assertNull(resolveViewPath(""))
+        assertNull(resolveViewPath("Movie/"))
+        assertNull(resolveViewPath("Movie/.."))
     }
 }

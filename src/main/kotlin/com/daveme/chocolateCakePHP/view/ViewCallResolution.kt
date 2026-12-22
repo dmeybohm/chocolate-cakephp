@@ -19,6 +19,7 @@ import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.findRelativeFile
 import com.daveme.chocolateCakePHP.pathRelativeToProjectRoot
+import com.daveme.chocolateCakePHP.resolveViewPath
 import com.daveme.chocolateCakePHP.virtualFilesToPsiFiles
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -101,20 +102,21 @@ fun viewCallResolution(
     }
     val elementPrefix = "${templatesDir.elementDirName}/"
     val isElement = method.equals("element", ignoreCase = true)
+    val isRooted = path.startsWith("/") || structure.dotRootedPath(path) != null
     // A relative name resolves in the rendering controller's directory, which an element or
     // layout does not say:
     val hasNoDirectory = calling.templateKey.startsWith(elementPrefix) || structure.isLayoutKey(calling.templateKey)
-    if (!isElement && (!method.equals("render", ignoreCase = true) || (hasNoDirectory && !path.startsWith("/")))) {
+    if (!isElement && (!method.equals("render", ignoreCase = true) || (hasNoDirectory && !isRooted))) {
         return null
     }
     val contexts = RenderingControllers.renderers(project, calling)
-        .map { TemplateContext(it.plugin, emptyList(), calling.directory, it.controllerName) }
-        .ifEmpty { listOf(TemplateContext(calling.plugin, emptyList(), calling.directory)) }
+        .map { TemplateContext(structure, it.plugin, emptyList(), calling.directory, it.controllerName) }
+        .ifEmpty { listOf(TemplateContext(structure, calling.plugin, emptyList(), calling.directory)) }
     val pluginsByPath = contexts.groupBy(
         { context ->
             when {
-                isElement -> elementPrefix + path
-                path.startsWith("/") -> path.substring(1)
+                isElement -> resolveViewPath(elementPrefix + path)
+                path.startsWith("/") -> resolveViewPath(path.substring(1))
                 else -> relativePathOf(name, context, calling, callingFile, settings)
             }
         },
@@ -122,7 +124,10 @@ fun viewCallResolution(
     )
 
     val roots = TemplateRoots(project, settings, templatesDir)
-    return pluginsByPath.filterKeys { it.isNotEmpty() }.map { (relativePath, contextPlugins) ->
+    return pluginsByPath.mapNotNull { (relativePath, contextPlugins) ->
+        if (relativePath == null) {
+            return@mapNotNull null
+        }
         val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
@@ -254,7 +259,7 @@ fun cellCallResolution(
 
 /**
  * The path under a templates directory of the relative name [name] given in [calling], when it
- * renders in [context].
+ * renders in [context], or null when the name is of no template there.
  */
 internal fun relativePathOf(
     name: String,
@@ -262,12 +267,23 @@ internal fun relativePathOf(
     calling: ViewFile,
     callingFile: VirtualFile,
     settings: Settings,
-): String {
-    val key = templateKeysOf(name, context, settings).lastOrNull()
-    if (key?.anchor is TemplateAnchor.ByRootRule) {
-        return dataViewDirectoryOf(callingFile, settings)?.let { key.dataViewKey(it, calling.structure) } ?: key.key
+): String? {
+    // The anchor decides where the name is, even when its path comes to nothing there:
+    val key = unresolvedTemplateKeysOf(name, context, settings).last()
+    return when (key.anchor) {
+        is TemplateAnchor.ByLeadingDot -> resolveViewPath(key.key)
+        is TemplateAnchor.ByRootRule -> {
+            val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
+            if (dataViewDirectory == null || calling.structure == TemplateDirStructure.CakeTwo)
+                resolveViewPath(key.key)
+            else
+                key.dataViewKey(dataViewDirectory, calling.structure)
+        }
+        else -> {
+            val path = calling.structure.resolveName(name, settings).first
+            resolveViewPath(directoryOf(calling, callingFile, settings) + inflectedTemplateName(path))
+        }
     }
-    return directoryOf(calling, callingFile, settings) + inflectedTemplateName(calling.structure.resolveName(name, settings).first)
 }
 
 private fun dataViewDirectoryOf(callingFile: VirtualFile, settings: Settings): String? =
