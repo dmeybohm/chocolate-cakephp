@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP;
 
 import com.daveme.chocolateCakePHP.ui.DataViewTableModel;
+import com.daveme.chocolateCakePHP.ui.EditEntryDialog;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.ToolbarDecorator;
