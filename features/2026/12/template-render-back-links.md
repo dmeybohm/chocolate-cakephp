@@ -232,7 +232,7 @@ So the check is made for the reference that ends a walk, and not for its class:
   the action are settled by the assumption tests written for this plan: `initialize()` and
   `beforeFilter()` apply to every action, as does the `$viewPath` property on CakePHP 2.
 - **On CakePHP 2 the path set in an action is a `$this->viewPath` assignment.**
-  [`cake2-view-path`](cake2-view-path.md) lands before this plan, and collects it with the
+  [`cake2-view-path`](cake2-view-path.md) has landed, and collects it with the
   `setTemplatePath()` calls as one kind of record, in `CakeController.kt` and in the indexer. The
   reading here takes the records and does not pick the assignment out itself. The index then has
   an action's templates under its `viewPath`, so a view file under that path leads back to the
@@ -277,7 +277,7 @@ directory to be the controller's. Lifting that in this step must not bring one i
 
 A path set in `initialize()` or `beforeFilter()`, or declared as `$viewPath` on CakePHP 2, applies to
 every action. No reader of a class takes them: the index and the lookup from a class read
-`setTemplatePath()` in the action only, and [`cake2-view-path`](cake2-view-path.md) leaves
+the path set in the action only, and [`cake2-view-path`](cake2-view-path.md) leaves
 `beforeFilter()` and the declared property out of scope. A review of this plan pointed out that
 `Renderer` would then have them as unknown on CakePHP 2, though the assumption tests show both move
 a calling template's `render()`. So step 1 reads them itself, for the path of a `Renderer` only:
@@ -346,8 +346,8 @@ Three places are left that go by the name, from reading the code:
 - `TemplateGotoDeclarationHandler` and `KnownTemplateValues` read the path argument itself, and
   take the older name beside `setTemplatePath`.
 - `VIEW_BUILDER_SETTERS` in `MissingViewFile.kt` has `templatePath`, so the inspection skips a
-  class that calls it. The name comes out of there, and the class is skipped only for a setter
-  that is not read, as for `setTemplatePath()`.
+  class that calls it. The name moves from there to `TEMPLATE_PATH_SETTERS`, so the class is
+  skipped only for a setter that is not read, as for `setTemplatePath()`.
 
 The version of the index goes up for this. A test comes first of what the inspection reports for
 `render('view_all')` after `templatePath('Gadgets')` when only `Gadgets/view_all` exists.
@@ -584,7 +584,7 @@ and a `set()` in a calling template is still read from the right place after an 
   the declared `$viewPath`, for `Renderer` only. The index and the lookup from a class do not take
   them in this plan.
 - **`viewPath` is read on CakePHP 2 only**, through the records of
-  [`cake2-view-path`](cake2-view-path.md), which lands first and leaves CakePHP 3 out too.
+  [`cake2-view-path`](cake2-view-path.md), which landed first and leaves CakePHP 3 out too.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
 - **The variable walk runs for each variable**, so step 3 caches its sources.
