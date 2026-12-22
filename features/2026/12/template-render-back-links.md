@@ -2,7 +2,7 @@
 
 Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. The
 recommendation is two steps: the way there first, on a branch of its own, then C. Nothing is
-implemented on this branch, and the open questions at the end come first.
+implemented on this branch, and two scheduling questions are left at the end.
 
 ## Goal
 
@@ -138,10 +138,17 @@ On a branch of its own, with no change to the index.
 - It comes first because C makes more of these callers. Once the plugin's `Sub/viewAll` knows
   `Articles` renders it, a `render('other')` in it is `Articles/other`, not `Sub/other`.
 
-From reading the code, and not yet from a test: with `Shared/outer` rendered by `Nesting`, the
-inspection looks for `Shared/other`, so it reports `other` as missing when `Nesting/other` exists.
-The step starts with a test that shows this. If it holds, it is a wrong report from an inspection
-that is new in 1.2.0, and the step belongs in 1.2.0.
+A throwaway test on CakePHP 5 showed the wrong results, with `Shared/outer` rendered by `Nesting`
+and calling `render('other')`:
+
+| Files | Inspection | Goto declaration |
+|---|---|---|
+| `Nesting/other` only | Reports `Shared/other.php` as not found | Nothing |
+| `Nesting/other` and `Shared/other` | Nothing | `Shared/other`, which CakePHP does not render |
+| `render('other')` in an element `Shared/index` includes, with `Shared/other` | Nothing | Nothing |
+
+The first row is a wrong report from an inspection that is new in 1.2.0, so the step belongs in
+1.2.0. The step starts by keeping these as tests.
 
 ### 2. C, for the links back
 
@@ -172,14 +179,19 @@ the key is the name and the entry can say that it is a relative `render()`.
 B, D and E are dropped. B is left only if callers outside the controller's directory are not worth
 supporting, and step 1 supports them on the way there already.
 
-### To check before step 2
+### The variable walk runs for each variable
 
-Whether the variable walk runs for each variable in a template.
-`lookupVariableTypeFromViewPathInSmartReadAction` takes one variable name and builds a new
-`ContributingSourceWalk` for it, and a walk caches its lookups only for its own run. If the callers ask for each variable of a template in turn, the extra
-name lookups of C are repeated for each one. `RenderingControllers` caches its result for each view
-file, and the walk may need the same, or a cache of the name lookups shared between walks. Nothing
-here has been measured.
+Checked by reading the callers. Nothing caches the result of a walk, and every lookup builds a new
+`ContributingSourceWalk`:
+
+- `ViewVariableTypeProvider.complete` runs one for each variable whose type is asked for.
+- `UndefinedViewVariableInspectionSuppressor` runs one, through `variableExistsInViewPath`, for each
+  variable PhpStorm would report as undefined.
+- Completion runs one for each popup, through `lookupVariablesFromViewPathInSmartReadAction`.
+
+So the extra name lookups of C would be repeated for each variable of a template. Step 2 caches
+the sources of a walk for each view file, with the trackers `RenderingControllers` uses for its
+cache. The cost has still not been measured.
 
 ## Tests to plan for
 
@@ -211,9 +223,18 @@ the literal template path above: `Shared/other` gets the variables, and `Nesting
 
 ## Open questions
 
-1. Does step 1 go on a branch of its own, ahead of 1.2.0? That depends on the test of the wrong
-   report.
-2. Does step 2 wait for [`normalize-view-index-keys`](normalize-view-index-keys.md) and
-   [`data-view-slash-names`](data-view-slash-names.md), and for 1.2.0? It is not one of the template
-   lookup branches 1.2.0 is waiting for.
-3. Is the variable walk checked against a literal template path, as above?
+Answered:
+
+- **Is step 1 wanted ahead of 1.2.0?** The throwaway test shows the wrong report, so yes on the
+  evidence. It adds a branch to the ones 1.2.0 waits for, which is question 1 below.
+- **Does the variable walk run for each variable?** Yes. Step 2 caches its sources.
+- **Is the variable walk checked against a literal template path?** Yes. CakePHP follows the path:
+  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins that a view file's
+  `render('other')` is under the path the controller set.
+
+Left to decide:
+
+1. Step 1 becomes a branch 1.2.0 waits for.
+2. Step 2 waits until after 1.2.0, and after
+   [`normalize-view-index-keys`](normalize-view-index-keys.md) and
+   [`data-view-slash-names`](data-view-slash-names.md).
