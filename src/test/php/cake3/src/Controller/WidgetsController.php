@@ -422,6 +422,11 @@ class WidgetsController extends AppController
         $this->render('viewAll');
     }
 
+    public function viewpathonly()
+    {
+        $this->viewPath = 'Gadgets';
+    }
+
     public function renderparent()
     {
         $this->render('../Gadgets/view_all');

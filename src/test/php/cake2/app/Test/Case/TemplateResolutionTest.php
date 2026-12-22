@@ -261,6 +261,18 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->renderedBy('/view_paths/replaced');
 	}
 
+	public function testPluginPrefixedRenderNameAfterViewPathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/view_all', $this->renderedBy('/view_paths/pluginprefixed'));
+	}
+
+	public function testPluginPrefixedRenderNameWithSlashAfterViewPathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/Sub/viewAll', $this->renderedBy('/view_paths/pluginprefixedslash'));
+	}
+
+	public function testViewPropertyWithSlashInPluginControllerAfterViewPathOfItsOwnNameIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysubafterownpath'));
+	}
+
 	public function testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate() {
 		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/widgets/renderparent'));
 	}

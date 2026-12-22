@@ -57,4 +57,14 @@ class ViewPathsController extends AppController {
 		$this->view = 'Sub/viewAll';
 	}
 
+	public function pluginprefixed() {
+		$this->viewPath = 'Gadgets';
+		$this->render('Probe.viewAll');
+	}
+
+	public function pluginprefixedslash() {
+		$this->viewPath = 'Gadgets';
+		$this->render('Probe.Sub/viewAll');
+	}
+
 }

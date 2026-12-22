@@ -518,6 +518,14 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/view_all');
     }
 
+    public function testViewPathAloneRendersActionTemplateUnderIt()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/viewpathonly');
+        });
+        $this->assertResponseEquals('app:Gadgets/viewpathonly');
+    }
+
     public function testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate()
     {
         $this->get('/widgets/renderparent');
