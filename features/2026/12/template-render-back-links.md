@@ -241,6 +241,38 @@ In the last row the calling file's directory happens to be the controller's name
 path is not. None of the three gives a wrong link back, as `reachesIn` requires the calling file's
 directory to be the controller's. Lifting that in this step must not bring one in.
 
+#### Paths set for the whole class
+
+A path set in `initialize()` or `beforeFilter()`, or declared as `$viewPath` on CakePHP 2, applies to
+every action. No reader of a class takes them: the index and the lookup from a class read
+`setTemplatePath()` in the action only, and [`cake2-view-path`](cake2-view-path.md) leaves
+`beforeFilter()` and the declared property out of scope. A review of this plan pointed out that
+`Renderer` would then have them as unknown on CakePHP 2, though the assumption tests show both move
+a calling template's `render()`. So step 1 reads them itself, for the path of a `Renderer` only:
+
+- **The order is the order they run in.** A path in the action comes first. With none there, it is
+  the one in `beforeFilter()`, then the one in `initialize()`, then on CakePHP 2 the declared
+  `$viewPath`, and with none of those the directory of the class.
+- **Each method is read as an action is**, by the helpers of `CakeController.kt`: `setTemplatePath()`
+  and CakePHP 3's older setter, and `$this->viewPath` on CakePHP 2. The declared property is read
+  from its default value. As in an action, branches are not followed.
+- **The class comes before its parents.** Each of the three is looked for in the class and then in
+  its parents inside the project, nearest first, as `setsViewOutsideOf` in `MissingViewFile` walks
+  them.
+- **Anything else is unknown**: a value that can't be read in any of them, and a path set in a
+  method that is none of them, such as `beforeRender()`. `overridesTemplatePath` rejects those
+  now, and they stay rejected.
+
+One function gives the path of an action from these, next to the helpers it uses, and `Renderer` is
+its only caller in this plan.
+
+The index does not change for them. An action's own template, and a `render()` of a name with no
+leading slash, stay under the directory of the class when the path is set for the whole class. So
+a view file under such a path leads back to its action only when the class names it with a leading
+slash, as the assumption tests do. Reading these paths for the index and the lookup from a class is
+the change `cake2-view-path` names in its "Out of scope", for every version, and the function
+above is what it would call.
+
 ### 2. C, for the links back
 
 After [`normalize-view-index-keys`](normalize-view-index-keys.md) and
@@ -414,6 +446,22 @@ For the older setter in step 1, on CakePHP 3: with `templatePath('Shared')` in t
 `Shared/other` gets the controller, leads back by "Go to related" and the toggle action, and goto
 declaration on `other` in the calling template gives `Shared/other`.
 
+For the paths of the whole class in step 1, on CakePHP 2: a controller sets `$this->viewPath =
+'Shared'` in `beforeFilter()`, its action renders `/Nesting/pathed`, and that template calls
+`render('other')`. Goto declaration on `other` gives `Shared/other`. `Shared/other` gets the
+controller, leads back by "Go to related" and the toggle action, and gets the action's variable,
+and `Nesting/other` gets none of them. The same with `public $viewPath = 'Shared'` in place of
+`beforeFilter()`. Then one test each for:
+
+- a parent class that sets the path in `beforeFilter()`, and one that declares it;
+- a `viewPath` in the action winning over both;
+- `beforeFilter()` winning over the declared property;
+- a `viewPath` in `beforeFilter()` whose value can't be read, and one set in `beforeRender()`,
+  each giving no controller.
+
+On CakePHP 5, the first test with `setTemplatePath('Shared')` in `initialize()` and in
+`beforeFilter()`, and `beforeFilter()` winning over `initialize()`.
+
 For the two actions in step 1: `Shared/other` gets `$fromOne` and not `$fromTwo`, has `Reports` as
 its controller, and goto declaration on `other` in `Shared/summary` gives both templates. In step 2,
 `Nesting/other` gets `$fromTwo` and not `$fromOne`.
@@ -455,6 +503,9 @@ and a `set()` in a calling template is still read from the right place after an 
 - **CakePHP 3's older `templatePath()` setter is read as a path**, by step 1 for a view file's
   `render()`, and by the indexer and the readers of its `setTemplatePath` entries from step 2.
 - **The template path is kept with the action**, through the walk back, and not with the class.
+- **Step 1 reads the paths set for the whole class itself**, in `beforeFilter()`, `initialize()` and
+  the declared `$viewPath`, for `Renderer` only. The index and the lookup from a class do not take
+  them in this plan.
 - **`viewPath` is read on CakePHP 2 only**, through the helpers of
   [`cake2-view-path`](cake2-view-path.md), which lands first and leaves CakePHP 3 out too.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
