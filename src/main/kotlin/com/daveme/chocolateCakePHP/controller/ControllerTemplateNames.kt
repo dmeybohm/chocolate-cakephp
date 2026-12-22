@@ -71,7 +71,7 @@ private fun templateExpressionOf(call: PsiElement): Pair<PsiElement?, List<Strin
         call is MethodReference && call.name == "setTemplate" && isCalledOnViewBuilder(call) ->
             call.parameters.firstOrNull() to templatePathsOfContainingMethod(call)
         call is AssignmentExpression && isViewFieldOfThis(call.variable) ->
-            call.value to emptyList()
+            call.value to templatePathsOfContainingMethod(call)
         else -> null
     }
 

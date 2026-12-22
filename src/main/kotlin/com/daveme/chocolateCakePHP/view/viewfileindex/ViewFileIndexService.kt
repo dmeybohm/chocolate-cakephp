@@ -29,7 +29,8 @@ enum class ElementType {
     FIELD_ASSIGNMENT,
     VIEW_BUILDER,
     FIELD,
-    CELL_RENDER
+    CELL_RENDER,
+    TEMPLATE_PATH
 }
 
 data class ViewReferenceData(
@@ -200,6 +201,8 @@ object ViewFileIndexService {
                         ElementType.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
                         ElementType.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
                         ElementType.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+                        ElementType.TEMPLATE_PATH ->
+                            PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
                     } ?: continue
                     result += PsiElementAndPath(indexedFile.path, indexedFile, spm.createSmartPsiElementPointer(element), data.offset, data.elementType, data.pluginPrefix)
                 }
@@ -212,10 +215,10 @@ object ViewFileIndexService {
 
     /**
      * The template keys the view file index gives the action [action] of the class [classFqn]:
-     * the templates its `setTemplate()` calls name, then its default template under each path
-     * its `setTemplatePath()` calls set, then its default template. Within each, a template
-     * under a path comes ahead of one in the class's own directory. Empty when the class or the
-     * action is not found.
+     * the templates its `setTemplate()` calls name, then its default template under each
+     * template path it sets, then its default template. Within each, a template under a path
+     * comes ahead of one in the class's own directory. Empty when the class or the action is
+     * not found.
      */
     fun actionTemplateKeys(project: Project, classFqn: String, action: String): List<String> {
         val fileIndex = FileBasedIndex.getInstance()
@@ -229,13 +232,12 @@ object ViewFileIndexService {
         val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
         val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })
-        fun builderKeys(methodName: String): List<String> = keysWhere {
-            it.elementType == ElementType.VIEW_BUILDER && it.methodName == methodName &&
-                it.containingMethod.equals(action, ignoreCase = true)
+        fun keysOfAction(elementType: ElementType): List<String> = keysWhere {
+            it.elementType == elementType && it.containingMethod.equals(action, ignoreCase = true)
         }.sortedWith(order)
-        val chosen = builderKeys("setTemplate")
-        val defaultUnderPath = builderKeys("setTemplatePath")
-        return (chosen + defaultUnderPath + default.sortedWith(order)).distinct()
+        val named = keysOfAction(ElementType.VIEW_BUILDER)
+        val defaultUnderPath = keysOfAction(ElementType.TEMPLATE_PATH)
+        return (named + defaultUnderPath + default.sortedWith(order)).distinct()
     }
 
 }

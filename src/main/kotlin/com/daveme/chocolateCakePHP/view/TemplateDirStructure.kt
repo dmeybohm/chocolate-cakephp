@@ -57,6 +57,11 @@ sealed class TemplateDirStructure(val id: Char) {
     abstract val readsLayoutProperty: Boolean
 
     /**
+     * Whether a `viewPath` property assigned in a controller sets its template path.
+     */
+    open val readsViewPathProperty: Boolean = false
+
+    /**
      * Whether a layout named from a cell's template wraps the cell's output.
      */
     open val cellTemplatesNameLayouts: Boolean = false
@@ -140,6 +145,8 @@ sealed class TemplateDirStructure(val id: Char) {
         override val layoutDirectory = "Layouts"
 
         override val readsLayoutProperty = true
+
+        override val readsViewPathProperty = true
 
         override val layoutSetters = emptySet<String>()
 

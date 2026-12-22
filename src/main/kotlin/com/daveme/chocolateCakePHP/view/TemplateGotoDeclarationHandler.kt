@@ -106,7 +106,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // The property names no template in a cell:
         controllerPathFromControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
 
-        return navigateToViews(psiElement, settings, templateNamesOfClickedLiteral(stringLiteral, argument), emptyList())
+        return navigateToViews(psiElement, settings, templateNamesOfClickedLiteral(stringLiteral, argument),
+            templatePathsOfContainingMethod(assignment))
     }
 
     private fun handleViewBuilderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
