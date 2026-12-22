@@ -411,4 +411,49 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setTheme('Other');
     }
+
+    public function renderparent()
+    {
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function builderparent()
+    {
+        $this->viewBuilder()->setTemplate('../Gadgets/view_all');
+    }
+
+    public function renderparentafternestedpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets/Sub');
+        $this->render('../view_all');
+    }
+
+    public function renderparentthroughmissingdirectory()
+    {
+        $this->viewBuilder()->setTemplatePath('Nowhere');
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function renderoutsidetemplates()
+    {
+        $this->render('../../outside/escaped');
+    }
+
+    public function rendercurrentdirectory()
+    {
+        $this->render('./view_all');
+    }
+
+    public function renderdoubleslash()
+    {
+        $this->render('Sub//viewAll');
+    }
+
+    public function parentelement()
+    {
+    }
+
+    public function outsideelement()
+    {
+    }
 }

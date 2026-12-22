@@ -63,4 +63,8 @@ class LayoutResolutionTest extends ControllerTestCase {
 	public function testPrefixOfUnloadedPluginIsPartOfLayoutName() {
 		$this->assertSame('dotted-layout:body', $this->renderedBy('/framed/unloadedprefixlayout'));
 	}
+
+	public function testLayoutNameWithParentDirectory() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/framed/parentlayout'));
+	}
 }

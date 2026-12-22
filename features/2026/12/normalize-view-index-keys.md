@@ -5,16 +5,31 @@
 Link a template back to the code that names it when the name has `..`, `.` or a double slash, as in
 `setTemplate('../Gadgets/view_all')`.
 
-It builds on [`unify-template-lookup`](unify-template-lookup.md), and is to merge
-after it.
+It builds on [`unify-template-lookup`](unify-template-lookup.md), which has merged, as have the two
+plans after it in the list below.
 
 ## What CakePHP does
 
-It joins the name to the template path and lets the file system resolve it. From `_checkFilePath()`
-on 3 to 6, a path with `..` is allowed as long as the file is within a templates directory. On 2 a
-name that starts with a dot and has a slash loses its first three characters and is looked for from
-the templates root, so `'../Gadgets/view_all'` is `Gadgets/view_all` whatever the template path is.
-None of this is pinned yet.
+Pinned by the assumption tests of step 1.
+
+- **3 to 6** join the name to the template path and let the file system resolve it.
+  `render('../Gadgets/view_all')` in `Widgets` is `Widgets/../Gadgets/view_all`, and
+  `render('../view_all')` under the path `Gadgets/Sub` is `Gadgets/view_all`. `'./view_all'` is
+  `Widgets/view_all`. A name with `..` or `.` has a slash, so it is not underscored.
+- **2** does not join a name that starts with a dot and has a slash. It drops the first three
+  characters and looks from the templates root, whatever the template path is. So
+  `'../Gadgets/view_all'` is `Gadgets/view_all` under any path, `'../view_all'` under `Gadgets/Sub`
+  is `view_all` at the root, and `'./view_all'` is `iew_all` at the root.
+- **A double slash** is one slash on every version: `'Sub//viewAll'` is `Widgets/Sub/viewAll`.
+- **Leaving the templates directory** fails on 3 to 6 with `InvalidArgumentException`
+  (`_checkFilePath()`). 2 has no check and renders the file.
+- **Elements and layouts** are joined to their own directory, so `element('../Gadgets/view_all')`
+  renders the template `Gadgets/view_all` on every version. The check differs by version: an element
+  is not checked on 2 and 3, and a layout on 3 has to stay within the layout directory, so the
+  layout `'../Gadgets/view_all'` fails there.
+- **A `..` through a directory that does not exist** fails on Linux, though the path it comes to is
+  a template: `'../Gadgets/view_all'` under the path `Nowhere`. The file system decides this, not
+  CakePHP, so it does not fail on Windows.
 
 ## What the plugin does
 
@@ -34,33 +49,60 @@ None of this is pinned yet.
 
 ### 1. Assumption tests
 
-- `'../Gadgets/view_all'` from `render()`, `setTemplate()` and an `element()`, on each version it
-  applies to.
-- The same under a nested template path, where 2 differs.
-- A name whose `..` leaves the templates directory fails.
-- `'Sub//viewAll'` renders `Sub/viewAll`.
+Written, and passing on every version. Each has a row in the catalogue of `src/test/php/README.md`.
+
+In `TemplateResolutionTest`:
+
+- `testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate`
+- `testBuilderSetTemplateNameWithParentDirectoryRendersTheSiblingDirectoryTemplate` (3 to 6)
+- `testViewPropertyWithParentDirectoryRendersTheSiblingDirectoryTemplate` (2)
+- `testRenderNameWithParentDirectoryAfterNestedTemplatePath`
+- `testRenderNameStartingWithADotIsUnderTheTemplatesRoot` (2)
+- `testRenderNameWithParentDirectoryThroughAMissingDirectoryFails` (3 to 6)
+- `testRenderNameLeavingTheTemplatesDirectory`
+- `testRenderNameWithCurrentDirectory`
+- `testRenderNameWithDoubleSlash`
+
+In `ElementResolutionTest`, `testElementNameWithParentDirectory` and
+`testElementNameLeavingTheTemplatesDirectory`. In `LayoutResolutionTest`,
+`testLayoutNameWithParentDirectory`.
 
 ### 2. The names
 
-Resolve `.`, `..` and empty parts as the last step of the names function. The index, the marker, goto
-declaration, the inspection and the paths offered for a missing file then all have the same path. A
-name whose `..` goes above the templates directory gives nothing.
+Resolve `.`, `..` and empty parts as the last step of `templateKeysOf` (`TemplateLookup.kt`). The
+index, the marker, goto declaration, the inspection and the paths offered for a missing file then all
+have the same path. A name whose `..` goes above the templates directory gives nothing, on 2 as well,
+since a file out there is not a template the plugin knows.
+
+On 2, a name that starts with a dot and has a slash loses its first three characters and is at the
+templates root, before that step. `templateKeysOf` is not told the version today, so the context
+has to say that the CakePHP 2 rule applies.
+
+A `TemplateKey` keeps its anchor, and `dataViewKey` and `labelOf` take the anchor's path off the
+front of the key. A key that `..` has moved out of that path no longer starts with it, so those two
+must not assume it does.
+
+The parts are resolved as text. A `..` through a directory that does not exist then finds a
+template that CakePHP on Linux does not, which is accepted: it is what CakePHP does on Windows, and
+the lookup of files stops depending on which directories exist.
 
 It has to be the last step. CakePHP compares the template path with the controller's name as written
 (`plugin-prefixed-controller-templates`, step 2), so a path must not be cleaned up before that.
 
 Elements and layouts do not go through that function, so their keys are resolved by the same helper
-where the index adds them. `ViewVariableIndex` keys element data by name as well, so check whether it
+where the index adds them (`setViewPath`, with the element or layout directory in front). An element
+name can then come to a template outside the element directory, as it does in CakePHP. The checks
+that differ by version, for an element on 2 and 3 and a layout on 3, are not modelled. `ViewVariableIndex` keys element data by name as well, so check whether it
 needs the same.
 
 `ViewFileIndex` bumps its version.
 
-`isReported` stops reading a leading `..` as a prefix.
+`isReported` stops reading a leading `..` or `.` part as a prefix.
 
 ### 3. Tests
 
 Cake5 first, then the other versions: the index, and the link back from the template, for each form
-in step 1. The marker and goto for a name with `..`, which pass already. The inspection reports a
+in step 1. On 2, the forms where it differs: a name under a nested path, and `'./view_all'`. The marker and goto for a name with `..`, which pass already. The inspection reports a
 missing `'../Gadgets/nowhere'`, and offers the resolved path.
 
 ### 4. Changelog
@@ -79,3 +121,17 @@ order.
 4. [`cell-template-goto`](cell-template-goto.md): goto declaration for template names in a cell class.
 5. `normalize-view-index-keys` (this plan): `..`, `.` and double slashes in the index.
 6. [`data-view-slash-names`](data-view-slash-names.md): data views of names with a slash.
+
+## Implementation Progress
+
+### Session #1
+
+Merged `main`, which has the first three plans of the list above. Reviewed the plan against the code
+there and against the CakePHP sources, and wrote the assumption tests of step 1. No plugin code yet.
+
+What the tests changed in the plan:
+
+- 2 has no check on where a file is, and its rule for a leading dot applies to `'./name'` too.
+- 3 checks a file against the one directory it was found in, so a layout cannot leave the layout
+  directory there, and it does not check an element at all.
+- A `..` through a missing directory fails on Linux.

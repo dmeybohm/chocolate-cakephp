@@ -144,6 +144,15 @@ Relied on by view navigation, the controller action line marker and view file cr
 | A plugin whose only copy is in another plugin's `vendor` directory is not found by name, even when that directory has its own `cakephp-plugins.php` | `testPluginInsideAnotherPluginsVendorDirectoryIsNotFound` | 3, 4, 5, 6 |
 | A plugin installed by Composer is found at `ROOT/vendor/{vendor}/{package}/` through `vendor/cakephp-plugins.php`, whose paths are built from the directory holding `composer.json` | `testComposerInstalledPluginIsFoundUnderTheComposerJsonDirectory` | 3, 4, 5, 6 |
 | A plugin directory under `ROOT/plugins/` is found by name when the Composer manifest has no entry for it, through `App.paths.plugins` | `testPluginsDirectoryPluginIsFoundByNameWithoutAManifestEntry` | 3, 4, 5, 6 |
+| A name with `..` is joined to the template directory and resolved by the file system: `render('../Gadgets/view_all')` in `Widgets` renders `Gadgets/view_all` | `testRenderNameWithParentDirectoryRendersTheSiblingDirectoryTemplate` | Same. 2: by another rule, see `testRenderNameStartingWithADotIsUnderTheTemplatesRoot` |
+| The builder's `setTemplate('../Gadgets/view_all')` renders `Gadgets/view_all` too | `testBuilderSetTemplateNameWithParentDirectoryRendersTheSiblingDirectoryTemplate` | 3, 4, 5, 6 |
+| `$this->view = '../Gadgets/view_all'` renders `Gadgets/view_all` | `testViewPropertyWithParentDirectoryRendersTheSiblingDirectoryTemplate` | 2 |
+| `render('../view_all')` under the nested template path `Gadgets/Sub` | `testRenderNameWithParentDirectoryAfterNestedTemplatePath` | 3, 4, 5, 6: one directory up from the path, `Gadgets/view_all`. 2: `MissingViewException`, as it looks for `view_all` at the templates root |
+| A name that starts with a dot and has a slash loses its first three characters and is at the templates root, whatever the template path: with the path `Gadgets/Sub`, `render('../Gadgets/view_all')` renders `Gadgets/view_all` | `testRenderNameStartingWithADotIsUnderTheTemplatesRoot` | 2 |
+| A `..` through a directory that does not exist fails with `MissingTemplateException`, though the path it comes to is a template: after `setTemplatePath('Nowhere')`, `render('../Gadgets/view_all')`. The file system decides this, so it holds where the tests run, on Linux | `testRenderNameWithParentDirectoryThroughAMissingDirectoryFails` | 3, 4, 5, 6 |
+| A name whose `..` leaves the templates directory, to a file that exists: `render('../../outside/escaped')` | `testRenderNameLeavingTheTemplatesDirectory` | 3, 4, 5, 6: `InvalidArgumentException`. 2: renders the file, as nothing checks where it is |
+| `render('./view_all')` | `testRenderNameWithCurrentDirectory` | 3, 4, 5, 6: renders `Widgets/view_all`. 2: `MissingViewException`, as it looks for `iew_all` at the templates root |
+| A double slash in a name is one slash: `render('Sub//viewAll')` in `Widgets` renders `Widgets/Sub/viewAll` | `testRenderNameWithDoubleSlash` | Same |
 
 ### `LayoutResolutionTest`
 
@@ -174,6 +183,7 @@ Relied on by layout navigation.
 | A layout named in a cell class has no effect | `testLayoutNamedInCellClassHasNoEffect` | 3, 4, 5, 6 |
 | A layout named in a cell template has no effect | `testLayoutNamedInCellTemplateHasNoEffect` | 4, 5, 6 |
 | A layout named in a cell template wraps the cell | `testLayoutNamedInCellTemplateWraps` | 3 |
+| A layout name with `..`: the layout `'../Gadgets/view_all'` | `testLayoutNameWithParentDirectory` | 2, 4, 5, 6: the template `Gadgets/view_all` is the layout. 3: `InvalidArgumentException`, as a layout has to be within the layout directory it was found in |
 
 ### `ElementResolutionTest`
 
@@ -216,6 +226,8 @@ Relied on by element navigation and element related usages.
 | `'plugin' => false` skips the controller's plugin for an unprefixed name: in a plugin controller's template, `element('shared', [], ['plugin' => false])` renders the app's element, not the plugin's | `testElementPluginOptionFalseSkipsTheControllerPlugin` | 3, 4, 5, 6 |
 | An element does not read the view's `subDir`: under `JsonView`, `element('app_only')` renders `element/app_only` | `testElementIgnoresSubDir` | Same |
 | Under `JsonView`, an element only in `element/json` is not found | `testElementInSubDirOfElementDirectoryIsNotFound` | 3, 4, 5, 6: `MissingElementException`. 2: a notice |
+| An element name with `..` is resolved from the element directory, and can name a file that is not an element: `element('../Gadgets/view_all')` renders the template `Gadgets/view_all` | `testElementNameWithParentDirectory` | Same |
+| An element name whose `..` leaves the templates directory, to a file that exists: `element('../../outside/escaped')` | `testElementNameLeavingTheTemplatesDirectory` | 4, 5, 6: `InvalidArgumentException`. 2, 3: renders the file, as nothing checks where an element is |
 
 ### `ViewToViewResolutionTest`
 

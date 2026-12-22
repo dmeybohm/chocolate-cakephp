@@ -215,4 +215,16 @@ class ElementResolutionTest extends TestCase
         $this->get('/widgets/themedoverrideelement');
         $this->assertResponseEquals('themeoverride:element/themed_override');
     }
+
+    public function testElementNameWithParentDirectory()
+    {
+        $this->get('/widgets/parentelement');
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testElementNameLeavingTheTemplatesDirectory()
+    {
+        $this->get('/widgets/outsideelement');
+        $this->assertResponseEquals('outside:escaped');
+    }
 }

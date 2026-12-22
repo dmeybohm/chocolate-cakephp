@@ -96,4 +96,10 @@ class FramedController extends AppController
         $this->viewBuilder()->setLayout('Unloaded.frame');
         $this->render('body');
     }
+
+    public function parentlayout()
+    {
+        $this->viewBuilder()->enableAutoLayout(true);
+        $this->render('body', '../Gadgets/view_all');
+    }
 }
