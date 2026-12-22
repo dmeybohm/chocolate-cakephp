@@ -1,6 +1,7 @@
 # Links back from a template another template renders
 
-Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. Nothing is
+Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. The
+recommendation is two steps: the way there first, on a branch of its own, then C. Nothing is
 implemented on this branch, and the open questions at the end come first.
 
 ## Goal
@@ -115,10 +116,70 @@ scan all keys for that ending.
 
 ## Recommendation
 
-C. The check it needs is in place, and it closes every row, including the gap that is already pinned.
-It costs more than B in the lookups and in lifting the directory requirement, so B is the choice if
-callers outside the controller's directory are not worth that, or if the extra lookups turn out to
-matter.
+Two steps: the way there first, then C for the way back.
+
+CakePHP puts a view file's relative `render()` under the template path of the controller rendering
+it, never under the calling file's directory. The index and `relativePathOf` both use the calling
+file's directory in its place. That is right only when the caller is in its controller's own
+directory, and every row of the first table is a case where it is not.
+
+### 1. Look the name up under the controller's template path
+
+On a branch of its own, with no change to the index.
+
+- `Renderer` carries the template path of its class. `viewCallResolution` builds its contexts from
+  that instead of `calling.directory`, and `relativePathOf` puts the name under the context's path.
+- Corrects goto declaration and the missing view file inspection for a caller outside its
+  controller's directory. A relative `render()` in an element, which `viewCallResolution` gives
+  nothing for now, can be looked up the same way.
+- `reachesIn` stops requiring the calling file's directory, which C would otherwise have to lift.
+  The links stay as they are until step 2, since the index key still has the calling file's
+  directory in it.
+- It comes first because C makes more of these callers. Once the plugin's `Sub/viewAll` knows
+  `Articles` renders it, a `render('other')` in it is `Articles/other`, not `Sub/other`.
+
+From reading the code, and not yet from a test: with `Shared/outer` rendered by `Nesting`, the
+inspection looks for `Shared/other`, so it reports `other` as missing when `Nesting/other` exists.
+The step starts with a test that shows this. If it holds, it is a wrong report from an inspection
+that is new in 1.2.0, and the step belongs in 1.2.0.
+
+### 2. C, for the links back
+
+After [`normalize-view-index-keys`](normalize-view-index-keys.md) and
+[`data-view-slash-names`](data-view-slash-names.md). A name key needs the same handling of `..`,
+double slashes and data view directories as a path key, so it is easier once they have settled it.
+
+C closes every row, and with step 1 done it no longer has to change the lookup of the name. It
+needs these guards:
+
+- **A literal template path is checked.** `canReachByRelativeRender`, which the variable walk uses,
+  accepts any class that overrides its template path, without looking at the path. The directory in
+  the key keeps that narrow today. With a name key, a controller that calls
+  `setTemplatePath('Shared')` and renders `Shared/summary`, which calls `render('other')`, would
+  give its variables to `Nesting/other` and `Articles/other` as well as `Shared/other`. The index
+  already records a literal path for each action, so the check compares against it. A path that
+  can't be read keeps the lenient answer, and only for a caller in the directory the template needs.
+  `RenderingControllers` already rejects such a class, and stays as it is.
+- **Callers in the directory the template needs go first.** A common name such as `index` brings in
+  every view file that renders it. The calling file's path is known before its PSI is opened, so
+  those callers are queued first, and an entry whose plugin prefix does not fit is dropped without
+  opening the file.
+- **A rejected candidate does not count** against the 15 lookups of `ContributingSourceWalk`.
+
+C also lets `relativeRenderOf` stop reading the name back out of the call's PSI at every hop, since
+the key is the name and the entry can say that it is a relative `render()`.
+
+B, D and E are dropped. B is left only if callers outside the controller's directory are not worth
+supporting, and step 1 supports them on the way there already.
+
+### To check before step 2
+
+Whether the variable walk runs for each variable in a template.
+`lookupVariableTypeFromViewPathInSmartReadAction` takes one variable name and builds a new
+`ContributingSourceWalk` for it, and a walk caches its lookups only for its own run. If the callers ask for each variable of a template in turn, the extra
+name lookups of C are repeated for each one. `RenderingControllers` caches its result for each view
+file, and the walk may need the same, or a cache of the name lookups shared between walks. Nothing
+here has been measured.
 
 ## Tests to plan for
 
@@ -138,18 +199,21 @@ To write first:
 - That a variable set in the calling template before `render()` reaches the template it renders, for a
   name at the templates root.
 
-In the plugin, one test for each row of the first table, checking the linked files, the controllers
-and the view variables of the template reached. `PluginControllerSlashNameTest` already covers the
-templates that are not reached, and has to keep passing. Two templates that render each other should
-also be covered. `test the template actually reached does not learn the calling file` turns around
-with C.
+For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
+`Nesting` renders it, and for a relative `render()` in an element.
+
+For step 2, in the plugin, one test for each row of the first table, checking the linked files, the
+controllers and the view variables of the template reached. `PluginControllerSlashNameTest` already
+covers the templates that are not reached, and has to keep passing, as do the decoy tests of
+`RelativeRenderLinkTest`. Two templates that render each other should also be covered, and so should
+the literal template path above: `Shared/other` gets the variables, and `Nesting/other` does not.
+`test the template actually reached does not learn the calling file` turns around with C.
 
 ## Open questions
 
-1. Is C worth it over B, for callers outside the controller's directory?
-2. Should C also correct goto declaration for a caller outside the controller's directory, or is that
-   a branch of its own?
-3. Does this wait until after 1.2.0? It is not one of the template lookup branches 1.2.0 is waiting
-   for, and [`normalize-view-index-keys`](normalize-view-index-keys.md) and
-   [`data-view-slash-names`](data-view-slash-names.md) change the same index keys, so it is easier
-   after them.
+1. Does step 1 go on a branch of its own, ahead of 1.2.0? That depends on the test of the wrong
+   report.
+2. Does step 2 wait for [`normalize-view-index-keys`](normalize-view-index-keys.md) and
+   [`data-view-slash-names`](data-view-slash-names.md), and for 1.2.0? It is not one of the template
+   lookup branches 1.2.0 is waiting for.
+3. Is the variable walk checked against a literal template path, as above?
