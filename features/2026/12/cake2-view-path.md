@@ -36,8 +36,11 @@ it renders, so it works as `setTemplatePath()` does. The assumption tests are in
 | A name starting with a dot is not under it, and a `..` in a name is resolved against it | `testRenderNameStartingWithADotIsUnderTheTemplatesRoot`, `testRenderNameWithParentDirectoryAfterNestedTemplatePath` |
 | Set in `beforeFilter()` or declared as a property, it moves the action's template | `testViewPathInBeforeFilterMovesActionTemplate`, `testDeclaredViewPathMovesActionTemplate` |
 
-The last row's tests came with [`normalize-view-index-keys`](normalize-view-index-keys.md), whose
-CakePHP 2 actions set the path with `viewPath`.
+| Under a `subDir`, the subdirectory goes after it: the action's own template, a name with a slash, a `Plugin.name` with one, and a plugin controller's name with one | `testViewPathAloneUnderSubDirRendersActionTemplateInTheSubdirectoryUnderIt`, `testRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginControllerRenderNameWithSlashAfterViewPathUnderSubDir` |
+
+The tests of the row for a dot came with [`normalize-view-index-keys`](normalize-view-index-keys.md),
+whose CakePHP 2 actions set the path with `viewPath`. The `subDir` row is what
+[`data-view-slash-names`](data-view-slash-names.md) pinned after `setTemplatePath()` on 3 and later.
 
 CakePHP 3 still takes the assignment, with a deprecation, and gives it to `setTemplatePath()`
 (`testViewPathAssignmentSetsTheTemplatePath`), so alone in an action it moves the action's own
@@ -101,6 +104,17 @@ equal to the controller's name, so passing it the path is enough for a name with
 a `Plugin.name`. It also keeps a name with a leading slash or dot out from under the path, and
 resolves a `..` against it.
 
+A data view needs nothing of its own going out from the controller: `dataViewKey` puts the
+extension after the path of a key that is under one, which is where CakePHP 2 puts it after a
+`viewPath`. Coming back from the data view file, `templateNamesOf` in `ViewFile.kt` works out the
+names of an indexed reference again, to check that one of them has that data view:
+
+- For a `$this->view` reference it calls `actionNamesFromViewAssignment`, which gets the method's
+  paths above.
+- The action's own name under a `viewPath` is indexed at the `viewPath` assignment, a
+  `FIELD_ASSIGNMENT` that `actionNamesFromViewAssignment` gives no names for. It takes the names of
+  the containing method there, as it does for a `VIEW_BUILDER` reference.
+
 `handleViewFieldAssignment` returns early in a cell, and `templatePathsOfContainingMethod` is what
 goto declaration in a cell reads for `setTemplate()`, so a cell's `viewPath` on CakePHP 3 is read
 there with no change of its own.
@@ -128,6 +142,9 @@ CakePHP 2 first, then CakePHP 3, and one test on 4, 5 and 6 that the assignment 
 - A `Plugin.name` in an app controller after a `viewPath`, with a slash and without.
 - A name with `..` after a nested `viewPath`, and a name with a leading dot after one.
 - On CakePHP 3, a cell action's `viewPath` with a `setTemplate()`, and alone.
+- Data views: the markers and goto declaration offer `Shared/json/custom.ctp` for a name under a
+  `viewPath`, and goto related from that file finds the action, for a `$this->view` name, a
+  `render()` name and the action's own.
 - The inspection: a missing template under a `viewPath` in the action is highlighted. The existing
   tests for `beforeFilter()` and the declared property stay as they are.
 
@@ -158,3 +175,11 @@ and the resolved index keys, and went over the plan against them:
 - Added the assumption tests for a `viewPath` equal to a plugin controller's own name, for a
   `Plugin.name` after a `viewPath`, for `viewPath` alone on CakePHP 3, and for the cell. They pass,
   with the rest of `TemplateResolutionTest` and `CellTest`, on every version.
+
+Merged `main` again for [`data-view-slash-names`](data-view-slash-names.md), which finds the data
+view of every name and reads the index back through `templateNamesOf`:
+
+- Step 3 has the `viewPath` reference `templateNamesOf` has to give names for, and step 5 the data
+  view tests.
+- Added the CakePHP 2 assumption tests for a `viewPath` under a `subDir`, which that branch could
+  only pin after `setTemplatePath()`. They pass, with every other assumption test on every version.

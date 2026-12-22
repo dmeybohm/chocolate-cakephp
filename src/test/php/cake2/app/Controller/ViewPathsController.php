@@ -67,4 +67,21 @@ class ViewPathsController extends AppController {
 		$this->render('Probe.Sub/viewAll');
 	}
 
+	public function pathonlyundersubdir() {
+		$this->viewClass = 'Json';
+		$this->viewPath = 'Gadgets';
+	}
+
+	public function rendersubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->viewPath = 'Gadgets';
+		$this->render('Sub/viewAll');
+	}
+
+	public function pluginsubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->viewPath = 'Gadgets';
+		$this->render('Probe.Sub/viewAll');
+	}
+
 }

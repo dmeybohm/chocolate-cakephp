@@ -111,4 +111,10 @@ class ThingsController extends ProbeAppController {
 		$this->viewPath = 'Things';
 		$this->view = 'Sub/viewAll';
 	}
+
+	public function rendersubafterpathundersubdir() {
+		$this->viewClass = 'Json';
+		$this->viewPath = 'Gadgets';
+		$this->render('Sub/viewAll');
+	}
 }

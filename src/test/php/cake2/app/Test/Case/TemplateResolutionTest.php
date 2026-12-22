@@ -273,6 +273,22 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysubafterownpath'));
 	}
 
+	public function testViewPathAloneUnderSubDirRendersActionTemplateInTheSubdirectoryUnderIt() {
+		$this->assertSame('app:Gadgets/json/pathonlyundersubdir', $this->renderedBy('/view_paths/pathonlyundersubdir'));
+	}
+
+	public function testRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('app:Gadgets/json/Sub/viewAll', $this->renderedBy('/view_paths/rendersubundersubdir'));
+	}
+
+	public function testPluginRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('plugin:Gadgets/json/Sub/viewAll', $this->renderedBy('/view_paths/pluginsubundersubdir'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('plugin:Gadgets/json/Sub/viewAll', $this->renderedBy('/probe/things/rendersubafterpathundersubdir'));
+	}
+
 	public function testRenderNameWithSlashUnderSubDir() {
 		$this->assertSame('app:Widgets/json/Sub/viewAll', $this->renderedBy('/widgets/rendersubundersubdir'));
 	}
