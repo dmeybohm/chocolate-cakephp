@@ -243,12 +243,10 @@ fun ownDirectoryContext(project: Project, settings: Settings, calling: ViewFile,
 fun endOfRelativeName(path: String): String =
     path.split('/').takeLastWhile { it != ".." }.filter { it.isNotEmpty() && it != "." }.joinToString("/")
 
-private const val MAX_RELATIVE_RENDERS = 100
-
 /**
  * The relative `render()` calls in view files whose name can be of [viewFile], those beside it
- * first and those that go through a parent directory last. Only the calls returned have their files
- * opened, and there is a limit to them, as many files can render a common name.
+ * first and those that go through a parent directory last. Many files can render a common name, so
+ * most of them may not reach it.
  */
 private fun relativeRendersTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
     val parts = viewFile.templateKey.split('/')
@@ -266,21 +264,27 @@ private fun relativeRendersTo(project: Project, settings: Settings, viewFile: Vi
             Triple(order, file, data)
         }
         .sortedWith(compareBy({ it.first }, { it.second.path }, { it.third.offset }))
-        .take(MAX_RELATIVE_RENDERS)
         .mapNotNull { (_, file, data) -> ViewFileIndexService.referencingElement(project, file, data) }
 }
 
 /**
  * The references the index has for [viewFile]: those to its own key, those in a controller to a
- * template it is the data view of, and the relative `render()` calls whose name can be of it.
+ * template it is the data view of, and, unless [withRelativeRenders] is false, the relative
+ * `render()` calls whose name can be of it.
  */
-fun indexedReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
+fun indexedReferencesTo(
+    project: Project,
+    settings: Settings,
+    viewFile: ViewFile,
+    withRelativeRenders: Boolean = true,
+): List<PsiElementAndPath> {
     val direct = ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
         .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(project, it) }
         .filter { hasDataView(project, settings, it, viewFile) }
-    return (direct + throughDataView + relativeRendersTo(project, settings, viewFile))
+    val relative = if (withRelativeRenders) relativeRendersTo(project, settings, viewFile) else emptyList()
+    return (direct + throughDataView + relative)
         .distinctBy { listOf(it.path, it.offset, it.elementType, it.pluginPrefix, it.relativeName) }
 }
 
