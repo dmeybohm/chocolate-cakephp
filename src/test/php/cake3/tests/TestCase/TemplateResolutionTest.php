@@ -518,6 +518,14 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('app:Gadgets/view_all');
     }
 
+    public function testViewPropertyAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/viewpropertyafterpath');
+        });
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
     public function testViewPathAloneRendersActionTemplateUnderIt()
     {
         $this->deprecated(function () {

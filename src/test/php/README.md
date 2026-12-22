@@ -142,6 +142,7 @@ Relied on by view navigation, the controller action line marker and view file cr
 | `render('Probe.Sub/viewAll')` after it renders the plugin's `Gadgets/Sub/viewAll`, not its `Sub/viewAll` | `testPluginPrefixedRenderNameWithSlashAfterViewPathIsUnderThatPathInThePlugin` | 2 |
 | A `viewPath` set in `beforeFilter()`, or declared as a property, moves the action's template | `testViewPathInBeforeFilterMovesActionTemplate`, `testDeclaredViewPathMovesActionTemplate` | 2 |
 | `$this->viewPath = 'Gadgets'` sets the view builder's template path | `testViewPathAssignmentSetsTheTemplatePath` | 3, deprecated |
+| `$this->view = 'viewAll'` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testViewPropertyAfterSetTemplatePathIsUnderThatPath` | 3, deprecated |
 | `$this->viewPath = 'Gadgets'` has no effect | `testViewPathAssignmentHasNoEffect` | 4, 5, 6 |
 | A `render()` written in a base controller renders from the directory of the controller that runs it: `render('from_base')` in `RoutedBaseController` renders `Routed/from_base`, not `RoutedBase/from_base` | `testRenderInInheritedActionUsesSubclassDirectory` | Same |
 | Under a view with a `subDir`, such as `JsonView`'s `json`, a `render()` in a controller finds the template in that subdirectory, with the usual extension: `Widgets/json/sub_dir_target`, not `Widgets/sub_dir_target` | `testTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
