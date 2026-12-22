@@ -92,10 +92,19 @@ It has to be the last step. CakePHP compares the template path with the controll
 Elements and layouts do not go through that function, so their keys are resolved by the same helper
 where the index adds them (`setViewPath`, with the element or layout directory in front). An element
 name can then come to a template outside the element directory, as it does in CakePHP. The checks
-that differ by version, for an element on 2 and 3 and a layout on 3, are not modelled. `ViewVariableIndex` keys element data by name as well, so check whether it
-needs the same.
+that differ by version, for an element on 2 and 3 and a layout on 3, are not modelled. Calls in a view file do not go through it either. `viewCallResolution` builds the path of an
+`element()` from the element directory and the name, and the path of a `render()` from the calling
+file's directory and the name (`relativePathOf`), using `templateKeysOf` only for the root rule. The
+file is found today, because the lookup follows `..`, but the path offered for a missing
+`element('../Gadgets/nowhere')` has `element/../` in it. Those paths are resolved by the same
+helper, and a `render()` there follows the CakePHP 2 rule as well.
 
-`ViewFileIndex` bumps its version.
+`ViewVariableIndex` keys the data of an element call by the name as written
+(`ViewVariableASTDataIndexer`), and `ContributingSourceWalk` reads it by the key of the file. Once
+`element('../Gadgets/view_all', ['x' => 1])` links back, the template would still not have `$x`.
+The key is resolved by the same helper there.
+
+`ViewFileIndex` and `ViewVariableIndex` bump their versions.
 
 `isReported` stops reading a leading `..` or `.` part as a prefix.
 
@@ -103,7 +112,9 @@ needs the same.
 
 Cake5 first, then the other versions: the index, and the link back from the template, for each form
 in step 1. On 2, the forms where it differs: a name under a nested path, and `'./view_all'`. The marker and goto for a name with `..`, which pass already. The inspection reports a
-missing `'../Gadgets/nowhere'`, and offers the resolved path.
+missing `'../Gadgets/nowhere'`, and offers the resolved path, from a controller and from an
+`element()` and a `render()` in a view file. A template reached by
+`element('../Gadgets/view_all', ['x' => 1])` has `$x`.
 
 ### 4. Changelog
 
@@ -135,3 +146,7 @@ What the tests changed in the plan:
 - 3 checks a file against the one directory it was found in, so a layout cannot leave the layout
   directory there, and it does not check an element at all.
 - A `..` through a missing directory fails on Linux.
+
+A review of the plan added two places that step 2 had missed: the paths `viewCallResolution` builds
+for calls in a view file, and the element data keys of `ViewVariableIndex`, which was an open
+question before.
