@@ -1,8 +1,9 @@
 # Links back from a template another template renders
 
 Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. The
-recommendation is two steps: the way there first, on a branch of its own, then C. Nothing is
-implemented on this branch, and two scheduling questions are left at the end.
+recommendation is three steps: the way there first, on a branch of its own, then C, then a cache
+for the variable walk. Nothing is implemented on this branch, and two scheduling questions are left
+at the end.
 
 ## Goal
 
@@ -116,7 +117,7 @@ scan all keys for that ending.
 
 ## Recommendation
 
-Two steps: the way there first, then C for the way back.
+Three steps: the way there first, then C for the way back, then a cache for the variable walk.
 
 CakePHP puts a view file's relative `render()` under the template path of the controller rendering
 it, never under the calling file's directory. The index and `relativePathOf` both use the calling
@@ -179,19 +180,30 @@ the key is the name and the entry can say that it is a relative `render()`.
 B, D and E are dropped. B is left only if callers outside the controller's directory are not worth
 supporting, and step 1 supports them on the way there already.
 
-### The variable walk runs for each variable
+### 3. Cache the sources of the variable walk
 
-Checked by reading the callers. Nothing caches the result of a walk, and every lookup builds a new
-`ContributingSourceWalk`:
+Nothing caches the result of a walk, and every lookup builds a new `ContributingSourceWalk`.
+Checked by reading the callers:
 
 - `ViewVariableTypeProvider.complete` runs one for each variable whose type is asked for.
 - `UndefinedViewVariableInspectionSuppressor` runs one, through `variableExistsInViewPath`, for each
   variable PhpStorm would report as undefined.
 - Completion runs one for each popup, through `lookupVariablesFromViewPathInSmartReadAction`.
 
-So the extra name lookups of C would be repeated for each variable of a template. Step 2 caches
-the sources of a walk for each view file, with the trackers `RenderingControllers` uses for its
-cache. The cost has still not been measured.
+So the extra name lookups of C are repeated for each variable of a template. This step keeps the
+sources of a walk for each view file:
+
+- `forEachContributingSource` reads them from a cache keyed by the view file, with the trackers
+  `RenderingControllers` uses for its cache. Every caller goes through it, so none of them changes.
+- Only the list of sources is kept. The variables and their types are still read from each source
+  on every lookup, so the guard against recursion in `lookupVariableTypeFromViewPathInSmartReadAction`
+  stays as it is.
+- A source holds a file and an offset in it. An edit to a PHP file drops the cache, which is what
+  keeps the offsets right, and a test should cover an edit above the `render()` call.
+
+It does not depend on C, and the walk is repeated for each variable today. It is third because C is
+what makes the walk dearer, but it can go ahead of step 2 if the walk turns out to cost enough
+already. Neither has been measured.
 
 ## Tests to plan for
 
@@ -221,13 +233,17 @@ covers the templates that are not reached, and has to keep passing, as do the de
 the literal template path above: `Shared/other` gets the variables, and `Nesting/other` does not.
 `test the template actually reached does not learn the calling file` turns around with C.
 
+For step 3, in the plugin: a variable set in an action is still found after the action is edited,
+and a `set()` in a calling template is still read from the right place after an edit above its
+`render()` call.
+
 ## Open questions
 
 Answered:
 
 - **Is step 1 wanted ahead of 1.2.0?** The throwaway test shows the wrong report, so yes on the
   evidence. It adds a branch to the ones 1.2.0 waits for, which is question 1 below.
-- **Does the variable walk run for each variable?** Yes. Step 2 caches its sources.
+- **Does the variable walk run for each variable?** Yes. Step 3 caches its sources.
 - **Is the variable walk checked against a literal template path?** Yes. CakePHP follows the path:
   `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins that a view file's
   `render('other')` is under the path the controller set.
