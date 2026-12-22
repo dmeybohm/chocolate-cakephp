@@ -1,0 +1,1 @@
+<?= $this->render('sub_dir_other') ?>

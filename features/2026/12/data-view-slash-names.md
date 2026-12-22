@@ -22,6 +22,9 @@ assumption test in step 1:
 - A name with a leading slash has no subdirectory: `render('/Shared/other')` is `Shared/other`.
 - A view file's own `render('Sub/viewAll')` follows the same rule, and is
   `Widgets/json/Sub/viewAll`.
+- A `render()` in a view file deeper in the subdirectory is under the template path's subdirectory,
+  not the calling file's directory: `render('sub_dir_other')` in `Widgets/json/Sub/nestedrender` is
+  `Widgets/json/sub_dir_other`.
 
 A name at the plugin's templates root by the root rule is `json/Sub/viewAll` on 3 to 6, and has no
 subdirectory on 2 (`testPluginRenderNameWithSlashUnderSubDir`,
@@ -42,7 +45,8 @@ subdirectory on 2 (`testPluginRenderNameWithSlashUnderSubDir`,
   `Widgets/json/Sub/viewAll` and `json/Sub/viewAll` keep it in their keys, and have no link back.
 - For a view file's `render()`, `relativePathOf` reads the data view directory from the calling
   file's own directory. A call in `Widgets/json/index` is right, `Widgets/json/Sub/viewAll`. A
-  calling file deeper in the subdirectory is not seen as a data view.
+  calling file deeper in the subdirectory is not seen as a data view, and the name is put under the
+  calling file's directory, as it is for any view file outside its controller's directory.
 
 ## Plan
 
@@ -60,7 +64,8 @@ In `TemplateResolutionTest`:
 | `testPluginRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
 | `testPluginControllerRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
 
-In `ViewToViewResolutionTest`: `testRenderNameWithSlashFromTemplateUnderSubDir` (Same).
+In `ViewToViewResolutionTest`, both Same: `testRenderNameWithSlashFromTemplateUnderSubDir` and
+`testRenderFromTemplateDeeperInSubDirIsFoundInTheSubdirectoryOfTheTemplatePath`.
 
 ### 2. The lookup
 
@@ -82,8 +87,11 @@ also be an ordinary one, and the file's path does not say which. Looking a file 
 is safer than changing its key: the key it has now, and the key without each directory of its path
 that is named for a data view extension, one at a time.
 
-`relativePathOf` finds the data view directory of a calling file the same way, so a `render()` in
-`Widgets/json/Sub/viewAll` is looked up as in a data view.
+Known limitation: a `render()` in a view file deeper in the subdirectory, such as
+`Widgets/json/Sub/viewAll`, is still looked up under the calling file's directory. CakePHP puts it
+under the template path's subdirectory, which the calling file's path does not give. That is the
+same gap a view file outside its controller's directory has without a data view, and is left for a
+plan of its own.
 
 ### 4. Tests
 

@@ -213,4 +213,9 @@ class WidgetsController extends AppController {
 	public function subdirrendersub() {
 		$this->viewClass = 'Json';
 	}
+
+	public function subdirnestedrender() {
+		$this->viewClass = 'Json';
+		$this->render('Sub/nestedrender');
+	}
 }

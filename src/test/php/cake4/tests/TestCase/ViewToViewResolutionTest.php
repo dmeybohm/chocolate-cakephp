@@ -159,4 +159,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/widgets/subdirrendersub');
         $this->assertResponseEquals('app:Widgets/json/Sub/viewAll');
     }
+
+    public function testRenderFromTemplateDeeperInSubDirIsFoundInTheSubdirectoryOfTheTemplatePath(): void
+    {
+        $this->get('/widgets/subdirnestedrender');
+        $this->assertResponseEquals('app:Widgets/json/sub_dir_other');
+    }
 }

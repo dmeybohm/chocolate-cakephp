@@ -251,6 +251,7 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A `render()` in a template naming a template no file exists for fails | `testRenderOfMissingTemplateFromTemplateFails` | 3, 4, 5, 6: `MissingTemplateException`. 2: `MissingViewException` |
 | Under a view with a `subDir`, a `render()` in a template finds the template in the subdirectory once, where the calling template is: `render('sub_dir_other')` in `Widgets/json/subdirrender` renders `Widgets/json/sub_dir_other` | `testRenderFromTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
 | The same for a name with a slash, with the subdirectory before the whole name: `render('Sub/viewAll')` in `Widgets/json/subdirrendersub` renders `Widgets/json/Sub/viewAll` | `testRenderNameWithSlashFromTemplateUnderSubDir` | Same |
+| A `render()` in a template deeper in the subdirectory is still under the template path's subdirectory, not the calling template's directory: `render('sub_dir_other')` in `Widgets/json/Sub/nestedrender` renders `Widgets/json/sub_dir_other`, not `Widgets/json/Sub/sub_dir_other` or `Widgets/sub_dir_other` | `testRenderFromTemplateDeeperInSubDirIsFoundInTheSubdirectoryOfTheTemplatePath` | Same |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`

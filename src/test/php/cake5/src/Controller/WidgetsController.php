@@ -441,4 +441,10 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setClassName('Json');
     }
+
+    public function subdirnestedrender(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Sub/nestedrender');
+    }
 }
