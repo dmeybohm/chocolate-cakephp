@@ -107,7 +107,7 @@ data class TemplateKey(
      */
     fun dataViewKey(extension: String, structure: TemplateDirStructure): String? =
         when {
-            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else "$extension/$key"
+            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else resolveViewPath("$extension/$written")
             anchor is TemplateAnchor.ByLeadingDot -> null
             plugin == null -> dataViewKeyOf(key, extension)
             anchor is TemplateAnchor.UnderPath ->
@@ -124,12 +124,20 @@ data class TemplateKey(
  * for a template path equal to the controller's name, compared as written. The parts of each path are
  * resolved after that, and a path above the templates directory is left out.
  */
-fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
+fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> =
+    unresolvedTemplateKeysOf(name, context, settings)
+        .mapNotNull { key -> resolveViewPath(key.key)?.let { key.copy(key = it) } }
+
+/**
+ * The keys [templateKeysOf] gives, before the parts of their paths are resolved, with those that
+ * are above the templates directory.
+ */
+internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
     val prefix = settings.pluginPrefixOf(name)
     val plugin = prefix?.pluginName
     val rest = prefix?.rest ?: name
     val dotRooted = context.structure.dotRootedPath(rest)
-    val keys = if (dotRooted != null) {
+    return if (dotRooted != null) {
         listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
     } else if (rest.startsWith('/')) {
         listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
@@ -148,7 +156,6 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
         else
             TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
     }
-    return keys.mapNotNull { key -> resolveViewPath(key.key)?.let { key.copy(key = it) } }
 }
 
 /**

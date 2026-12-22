@@ -187,3 +187,23 @@ A name with a plugin prefix and a slash is at the plugin's templates root for th
 template path, so `render('Blog.../Gadgets/view_all')` is above it, and gives nothing.
 
 The tests are in `TemplateNamePathPartsTest`, for each version.
+
+### Session #3
+
+A review of the PR found that `render('Blog.../Gadgets/view_all')` in `Movie/index`, rendered by
+`MovieController`, went to the plugin's `Gadgets/view_all`, which linked back. CakePHP looks above the
+plugin's templates directory, and fails. `templateKeysOf` had dropped the key, so `relativePathOf` did
+not know that the root rule applied, and put the name under the calling file's directory.
+
+`relativePathOf` now reads the anchor from `unresolvedTemplateKeysOf`, and resolves the path last. The
+data view directory goes in front of the name before that, for the root rule too, since a `..` can
+leave it: the same call in `Movie/json/index` is the plugin's `Gadgets/view_all`.
+
+The index still has the call under `Gadgets/view_all`, as it does not know what renders a view file.
+`RelativeRender.reachesIn` leaves it out when the link is read. For the call in `Movie/json/index` the
+index has `Movie/Gadgets/view_all`, so the template it renders has no link back.
+
+`ViewToViewResolutionTest` pins the three calls:
+`testPrefixedRenderNameWithParentDirectoryFromTemplate`,
+`testPrefixedRenderNameWithParentDirectoryFromTemplateUnderSubDir` and
+`testRenderNameWithTwoParentDirectoriesFromTemplateUnderSubDir` (3 to 6).

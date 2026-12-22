@@ -268,18 +268,22 @@ internal fun relativePathOf(
     callingFile: VirtualFile,
     settings: Settings,
 ): String? {
-    val key = templateKeysOf(name, context, settings).lastOrNull()
-    if (key?.anchor is TemplateAnchor.ByLeadingDot) {
-        return key.key
+    // The anchor decides where the name is, even when its path comes to nothing there:
+    val key = unresolvedTemplateKeysOf(name, context, settings).last()
+    return when (key.anchor) {
+        is TemplateAnchor.ByLeadingDot -> resolveViewPath(key.key)
+        is TemplateAnchor.ByRootRule -> {
+            val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
+            if (dataViewDirectory == null || calling.structure == TemplateDirStructure.CakeTwo)
+                resolveViewPath(key.key)
+            else
+                key.dataViewKey(dataViewDirectory, calling.structure)
+        }
+        else -> {
+            val path = calling.structure.resolveName(name, settings).first
+            resolveViewPath(directoryOf(calling, callingFile, settings) + inflectedTemplateName(path))
+        }
     }
-    if (key?.anchor is TemplateAnchor.ByRootRule) {
-        return dataViewDirectoryOf(callingFile, settings)?.let { key.dataViewKey(it, calling.structure) } ?: key.key
-    }
-    val path = calling.structure.resolveName(name, settings).first
-    if (calling.structure.dotRootedPath(path) != null) {
-        return null
-    }
-    return resolveViewPath(directoryOf(calling, callingFile, settings) + inflectedTemplateName(path))
 }
 
 private fun dataViewDirectoryOf(callingFile: VirtualFile, settings: Settings): String? =

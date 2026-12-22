@@ -235,4 +235,8 @@ class WidgetsController extends AppController {
 
 	public function outsideelement() {
 	}
+
+	public function subdirprefixedrenderparent() {
+		$this->viewClass = 'Json';
+	}
 }

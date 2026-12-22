@@ -1,9 +1,11 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile
 
@@ -13,12 +15,21 @@ import com.intellij.psi.PsiFile
 class TemplateNamePathPartsTest : Cake4BaseTestCase() {
 
     private val movieController = "src4/Controller/MovieController.php"
+    private val blog = "cake4/plugins/Blog/templates"
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         myFixture.enableInspections(MissingViewFileInspection())
     }
+
+    private fun configureBlog() {
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        writeFile("$blog/.keep", "")
+    }
+
+    private fun renderResolution(file: PsiFile, name: String) =
+        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", name)
 
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
@@ -115,13 +126,45 @@ class TemplateNamePathPartsTest : Cake4BaseTestCase() {
     }
 
     fun `test the data view directory comes before a parent directory in a name in a plugin`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
-        writeFile("cake4/plugins/Blog/templates/.keep", "")
+        configureBlog()
         val marker = callMarker(controller(
             body = "\$this->viewBuilder()->setTemplatePath('Shelf');\n\$this->render('Blog.../Gadgets/view_all');"
         ))
         assertEquals("plugins/Blog/templates/Gadgets/view_all.php", markerCreates(marker).first())
         assertEquals("plugins/Blog/templates/Shelf/Gadgets/view_all.php", fixturePath(viewPopup(marker).dataViewPaths.first().fullPath))
+    }
+
+    // A render() in a view file of a name in a plugin, which is at the plugin's templates root
+
+    fun `test render in a view file of a name above the plugin's templates directory is of no template`() {
+        configureBlog()
+        controller(body = "\$this->set('x', 1);")
+        val target = template("Gadgets/view_all", directory = blog)
+        val file = template("Movie/index", "echo \$this->render('Blog.../Gadgets/view_all');")
+        assertNull(renderResolution(file, "Blog.../Gadgets/view_all"))
+        assertEmpty(referringPaths(target))
+        assertEmpty(viewVariablesOf(target))
+    }
+
+    fun `test render in a data view takes a parent directory from the data view directory`() {
+        configureBlog()
+        controller(body = "")
+        template("Gadgets/view_all", directory = blog)
+        val file = template("Movie/json/index", "echo \$this->render('Blog.../Gadgets/view_all');")
+        assertEquals(
+            listOf("plugins/Blog/templates/Gadgets/view_all.php"),
+            renderResolution(file, "Blog.../Gadgets/view_all")!!.files(project).map { fixturePathOf(it) }
+        )
+    }
+
+    fun `test render in a data view of a name with two parent directories is from the templates root`() {
+        controller(body = "")
+        template("Gadgets/view_all")
+        val file = template("Movie/json/index", "echo \$this->render('../../Gadgets/view_all');")
+        assertEquals(
+            listOf("templates/Gadgets/view_all.php"),
+            renderResolution(file, "../../Gadgets/view_all")!!.files(project).map { fixturePathOf(it) }
+        )
     }
 
     // The inspection

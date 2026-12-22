@@ -464,4 +464,14 @@ class WidgetsController extends AppController
     public function cellrenderparent()
     {
     }
+
+    public function subdirprefixedrenderparent()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirrenderparent()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
 }

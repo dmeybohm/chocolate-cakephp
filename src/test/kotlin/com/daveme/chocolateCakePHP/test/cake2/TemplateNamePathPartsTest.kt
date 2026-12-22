@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.lang.annotation.HighlightSeverity
@@ -64,6 +65,14 @@ class TemplateNamePathPartsTest : Cake2BaseTestCase() {
         template("Deep/Shared/outer", "echo \$this->render('../view_all');")
         assertEquals(setOf("app/View/Deep/Shared/outer.ctp"), referringPaths(template("view_all")))
         assertEmpty(referringPaths(template("Deep/view_all")))
+    }
+
+    fun `test render in a view file of a name in a plugin links back from the plugin's templates root`() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
+        controller(body = "")
+        template("Movie/index", "echo \$this->render('Blog.../Gadgets/view_all');")
+        val target = template("Gadgets/view_all", directory = "cake2/app/Plugin/Blog/View")
+        assertEquals(setOf("app/View/Movie/index.ctp"), referringPaths(target))
     }
 
     fun `test a layout with a parent directory links back`() {
