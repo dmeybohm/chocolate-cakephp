@@ -80,6 +80,10 @@ In `ViewFileDataIndexer`:
 - The action's own name under the path is indexed at the assignment, as `indexViewBuilderCalls` does
   for a `setTemplatePath()` call, with the key going through `resolveViewPath` as that one does.
   That entry's reference has to resolve to the assignment's field.
+- `ViewFileIndexService.actionTemplateKeys`, which the marker on a `cell()` call reads, takes an
+  action's default template under a path only from a `VIEW_BUILDER` entry named `setTemplatePath`.
+  It takes the new entry of the `viewPath` assignment too, so the entry has to carry its containing
+  method's name as the view builder's does.
 - A cell class goes through the same code, and on CakePHP 3 that is right, so nothing leaves cells
   out. `indexViewFieldAssignments` still indexes a cell's `$this->view`, which is the limit
   [`cell-template-goto`](cell-template-goto.md) recorded and not part of this.
@@ -142,6 +146,8 @@ CakePHP 2 first, then CakePHP 3, and one test on 4, 5 and 6 that the assignment 
 - A `Plugin.name` in an app controller after a `viewPath`, with a slash and without.
 - A name with `..` after a nested `viewPath`, and a name with a leading dot after one.
 - On CakePHP 3, a cell action's `viewPath` with a `setTemplate()`, and alone.
+- On CakePHP 3, the marker on a `cell()` call whose action has only a `viewPath` goes to
+  `Gadgets/<action>.ctp`.
 - Data views: the markers and goto declaration offer `Shared/json/custom.ctp` for a name under a
   `viewPath`, and goto related from that file finds the action, for a `$this->view` name, a
   `render()` name and the action's own.
@@ -181,5 +187,7 @@ view of every name and reads the index back through `templateNamesOf`:
 
 - Step 3 has the `viewPath` reference `templateNamesOf` has to give names for, and step 5 the data
   view tests.
+- A review found that the marker on a `cell()` call would miss a cell action's `viewPath`:
+  `actionTemplateKeys` reads only `setTemplatePath` entries. Step 2 and step 5 cover it now.
 - Added the CakePHP 2 assumption tests for a `viewPath` under a `subDir`, which that branch could
   only pin after `setTemplatePath()`. They pass, with every other assumption test on every version.
