@@ -129,6 +129,13 @@ For each form:
   form, and moved to `AllIndexesRebuildTest`.
 - The seven classes pass: 45 tests.
 
+### Session #6
+
+- CI's CakePHP 2 job failed on `ConfigFormRoutingPrefixesTest`, which loaded `ConfigForm` by
+  its old class name through reflection. It was missed because only the core tests were run
+  locally. It now uses `ConfigForm` directly and reads the page through `labelled` and
+  `labelsOf`, and passes. No other test loads a form by name.
+
 ## Follow-ups
 
 - The build still runs `instrumentCode`, which only existed for the forms. Turning it off is a
