@@ -72,8 +72,10 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create Default" to "templates/Render/index.php",
                 "Create otherthing" to "templates/Render/other_thing.php",
                 "Create Custom View File" to "templates/Render/index.php",
-                "Create JSON View File" to "templates/Render/json/index.php",
-                "Create XML View File" to "templates/Render/xml/index.php",
+                "Create JSON View File templates/Render/json/index.php" to "templates/Render/json/index.php",
+                "Create JSON View File templates/Render/json/otherthing.php" to "templates/Render/json/other_thing.php",
+                "Create XML View File templates/Render/xml/index.php" to "templates/Render/xml/index.php",
+                "Create XML View File templates/Render/xml/otherthing.php" to "templates/Render/xml/other_thing.php",
             ),
             entries(methodMarker(controller("Render", body = "\$this->render('otherThing');")))
         )
@@ -99,8 +101,14 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create foobar" to "templates/Builder/foo_bar.php",
                 "Create /Gadgets/index" to "templates/Gadgets/index.php",
                 "Create Custom View File" to "templates/Builder/index.php",
-                "Create JSON View File" to "templates/Builder/json/index.php",
-                "Create XML View File" to "templates/Builder/xml/index.php",
+                "Create JSON View File templates/Builder/json/index.php" to "templates/Builder/json/index.php",
+                "Create JSON View File templates/Gadgets/json/foobar.php" to "templates/Gadgets/json/foo_bar.php",
+                "Create JSON View File templates/Builder/json/foobar.php" to "templates/Builder/json/foo_bar.php",
+                "Create JSON View File templates/Gadgets/json/index.php" to "templates/Gadgets/json/index.php",
+                "Create XML View File templates/Builder/xml/index.php" to "templates/Builder/xml/index.php",
+                "Create XML View File templates/Gadgets/xml/foobar.php" to "templates/Gadgets/xml/foo_bar.php",
+                "Create XML View File templates/Builder/xml/foobar.php" to "templates/Builder/xml/foo_bar.php",
+                "Create XML View File templates/Gadgets/xml/index.php" to "templates/Gadgets/xml/index.php",
             ),
             entries(methodMarker(controller("Builder", body = builder)))
         )
@@ -112,8 +120,10 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create /Gadgets/foobar" to "templates/Gadgets/foo_bar.php",
                 "Create foobar" to "templates/Builder/foo_bar.php",
                 "Create Custom View File" to "templates/Gadgets/foo_bar.php",
-                "Create JSON View File" to "templates/Gadgets/json/foo_bar.php",
-                "Create XML View File" to "templates/Gadgets/xml/foo_bar.php",
+                "Create JSON View File templates/Gadgets/json/foobar.php" to "templates/Gadgets/json/foo_bar.php",
+                "Create JSON View File templates/Builder/json/foobar.php" to "templates/Builder/json/foo_bar.php",
+                "Create XML View File templates/Gadgets/xml/foobar.php" to "templates/Gadgets/xml/foo_bar.php",
+                "Create XML View File templates/Builder/xml/foobar.php" to "templates/Builder/xml/foo_bar.php",
             ),
             entries(callMarkerAt(controller("Builder", body = builder), 1))
         )
@@ -126,8 +136,12 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create wide" to "templates/Two/wide.php",
                 "Create narrow" to "templates/Two/narrow.php",
                 "Create Custom View File" to "templates/Two/index.php",
-                "Create JSON View File" to "templates/Two/json/index.php",
-                "Create XML View File" to "templates/Two/xml/index.php",
+                "Create JSON View File templates/Two/json/index.php" to "templates/Two/json/index.php",
+                "Create JSON View File templates/Two/json/wide.php" to "templates/Two/json/wide.php",
+                "Create JSON View File templates/Two/json/narrow.php" to "templates/Two/json/narrow.php",
+                "Create XML View File templates/Two/xml/index.php" to "templates/Two/xml/index.php",
+                "Create XML View File templates/Two/xml/wide.php" to "templates/Two/xml/wide.php",
+                "Create XML View File templates/Two/xml/narrow.php" to "templates/Two/xml/narrow.php",
             ),
             entries(methodMarker(controller("Two", body = "\$this->render(\$wide ? 'wide' : 'narrow');")))
         )
@@ -139,8 +153,10 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create wide" to "templates/Two/wide.php",
                 "Create narrow" to "templates/Two/narrow.php",
                 "Create Custom View File" to "templates/Two/wide.php",
-                "Create JSON View File" to "templates/Two/json/wide.php",
-                "Create XML View File" to "templates/Two/xml/wide.php",
+                "Create JSON View File templates/Two/json/wide.php" to "templates/Two/json/wide.php",
+                "Create JSON View File templates/Two/json/narrow.php" to "templates/Two/json/narrow.php",
+                "Create XML View File templates/Two/xml/wide.php" to "templates/Two/xml/wide.php",
+                "Create XML View File templates/Two/xml/narrow.php" to "templates/Two/xml/narrow.php",
             ),
             entries(callMarker(controller("Two", body = "\$this->render(\$wide ? 'wide' : 'narrow');")))
         )
@@ -156,8 +172,12 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
                 "Create Custom View File" to "plugins/Blog/templates/Posts/index.php",
                 "Create JSON View File plugins/Blog/templates/Posts/json/index.php" to "plugins/Blog/templates/Posts/json/index.php",
                 "Create JSON View File templates/Posts/json/index.php" to "templates/Posts/json/index.php",
+                "Create JSON View File plugins/Blog/templates/Posts/json/otherthing.php" to "plugins/Blog/templates/Posts/json/other_thing.php",
+                "Create JSON View File templates/Posts/json/otherthing.php" to "templates/Posts/json/other_thing.php",
                 "Create XML View File plugins/Blog/templates/Posts/xml/index.php" to "plugins/Blog/templates/Posts/xml/index.php",
                 "Create XML View File templates/Posts/xml/index.php" to "templates/Posts/xml/index.php",
+                "Create XML View File plugins/Blog/templates/Posts/xml/otherthing.php" to "plugins/Blog/templates/Posts/xml/other_thing.php",
+                "Create XML View File templates/Posts/xml/otherthing.php" to "templates/Posts/xml/other_thing.php",
             ),
             entries(methodMarker(controller("Posts", body = "\$this->render('otherThing');", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")))
         )

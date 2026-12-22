@@ -200,6 +200,25 @@ class WidgetsController extends AppController {
 		$this->theme = 'Skin';
 	}
 
+	public function rendersubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Sub/viewAll');
+	}
+
+	public function absoluteundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('/Shared/other');
+	}
+
+	public function subdirrendersub() {
+		$this->viewClass = 'Json';
+	}
+
+	public function subdirnestedrender() {
+		$this->viewClass = 'Json';
+		$this->render('Sub/nestedrender');
+	}
+
 	public function renderparent() {
 		$this->render('../Gadgets/view_all');
 	}

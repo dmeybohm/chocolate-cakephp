@@ -153,10 +153,9 @@ On a branch of its own. The index changes only for CakePHP 3's older setter.
   now, and `directoryOf` goes. The calling file is then needed only for the data view directory it
   is in, which is all `RelativeRender` keeps of it. On CakePHP 2 the root rule takes no data view
   directory, as now.
-- This branch does not have that `dataViewKey` yet. Its own puts the directory before the last
+- The `dataViewKey` this branch had before `main` was merged put the directory before the last
   part of a resolved key when the name has no plugin prefix, which would give
-  `Gadgets/json/view_all` here, as a review of this plan pointed out. So `main` is merged before
-  step 1 starts.
+  `Gadgets/json/view_all` here, as a review of this plan pointed out.
 - It comes first because C makes more of these callers. Once the plugin's `Sub/viewAll` knows
   `Articles` renders it, a `render('other')` in it is `Articles/other`, not `Sub/other`.
 

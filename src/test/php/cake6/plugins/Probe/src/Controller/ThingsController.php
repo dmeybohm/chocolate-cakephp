@@ -171,4 +171,10 @@ class ThingsController extends AppController
     public function nestedrendervariable(): void
     {
     }
+
+    public function rendersubafterpathundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json')->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
 }

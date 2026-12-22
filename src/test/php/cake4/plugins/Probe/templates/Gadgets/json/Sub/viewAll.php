@@ -1,0 +1,1 @@
+plugin:Gadgets/json/Sub/viewAll
