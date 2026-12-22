@@ -3,10 +3,13 @@ package com.daveme.chocolateCakePHP.test
 import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
+import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.allIndexesRebuildRequester
 import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFile
@@ -14,6 +17,7 @@ import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
 import com.intellij.codeInsight.daemon.LineMarkerInfo
+import com.intellij.ide.util.PropertiesComponent
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
@@ -25,6 +29,7 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.openapi.util.Disposer
@@ -45,6 +50,10 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 import kotlin.collections.any
 import kotlin.reflect.KClass
+import javax.swing.JComponent
+import javax.swing.JLabel
+import javax.swing.JTable
+import com.intellij.util.ui.UIUtil
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -743,6 +752,82 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         configure(controller(name, body = body))
         insertedCompletion()
     }
+
+    /**
+     * Disposes of [dialog] when the test ends.
+     */
+    protected fun <D : DialogWrapper> disposing(dialog: D): D {
+        Disposer.register(testRootDisposable, dialog.disposable)
+        return dialog
+    }
+
+    /**
+     * The number of rebuilds of all the indexes that [action] requests, starting from indexes
+     * built for the current settings.
+     */
+    protected fun rebuildRequestsOf(action: () -> Unit): Int {
+        val requester = allIndexesRebuildRequester
+        var requests = 0
+        allIndexesRebuildRequester = { requests++ }
+        rememberIndexedState(project)
+        try {
+            action()
+        } finally {
+            allIndexesRebuildRequester = requester
+            PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
+        }
+        return requests
+    }
+
+    /**
+     * The labels showing in [dialog], in order.
+     */
+    protected fun labelsOf(dialog: DialogWrapper): List<String> =
+        labelsOf(panelOf(dialog))
+
+    /**
+     * The labels showing in [panel], in order.
+     */
+    protected fun labelsOf(panel: JComponent): List<String> =
+        showingLabels(panel).map { it.text }
+
+    /**
+     * The component that [label] labels in [dialog], or null if the label isn't showing.
+     */
+    protected fun labelled(dialog: DialogWrapper, label: String): JComponent? =
+        labelled(panelOf(dialog), label)
+
+    /**
+     * The component that [label] labels in [panel], or null if the label isn't showing.
+     */
+    protected fun labelled(panel: JComponent, label: String): JComponent? =
+        showingLabels(panel).firstOrNull { it.text == label }?.labelFor as JComponent?
+
+    /**
+     * The components of [type] showing in [component], in order.
+     */
+    protected fun <T : JComponent> componentsIn(component: JComponent, type: Class<T>): List<T> =
+        UIUtil.findComponentsOfType(component, type).filter { it.isVisible }
+
+    /**
+     * The rows of each table in [component], in order, as the text of their cells.
+     */
+    protected fun tablesIn(component: JComponent): List<List<List<String>>> =
+        componentsIn(component, JTable::class.java).map { table ->
+            (0 until table.rowCount).map { row ->
+                (0 until table.columnCount).map { column -> table.getValueAt(row, column).toString() }
+            }
+        }
+
+    // A dialog has no content pane in a headless test, so its panel is reached
+    // through the component it focuses.
+    private fun panelOf(dialog: DialogWrapper): JComponent =
+        dialog.preferredFocusedComponent!!.parent as JComponent
+
+    private fun showingLabels(panel: JComponent): List<JLabel> =
+        panel.components
+            .filterIsInstance<JLabel>()
+            .filter { it.isVisible }
 
     /**
      * Opens [file] in the editor, placing the caret at its `<caret>` marker.

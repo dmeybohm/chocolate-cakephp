@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.ENABLED_WHEN_INDEXED_KEY
 import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.allIndexesRebuildRequester
 import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
 import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.intellij.ide.util.PropertiesComponent
@@ -156,5 +157,21 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
         sync()
 
         assertEquals(0, rebuilds)
+    }
+
+    fun `test loading the state of a copy requests no rebuild`() {
+        setEnabled(true)
+        rememberIndexedState(project)
+        val requester = allIndexesRebuildRequester
+        var requests = 0
+        allIndexesRebuildRequester = { requests++ }
+        try {
+            val copy = Settings.fromSettings(Settings.getInstance(project))
+            copy.loadState(copy.state.copy(appNamespace = "\\Other"))
+        } finally {
+            allIndexesRebuildRequester = requester
+        }
+
+        assertEquals(0, requests)
     }
 }

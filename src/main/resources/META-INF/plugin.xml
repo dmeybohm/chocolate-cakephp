@@ -17,19 +17,19 @@
                              displayName="Chocolate CakePHP"
                              nonDefaultProject="false"
                              id="chocolatecakephp.ConfigForm"
-                             instance="com.daveme.chocolateCakePHP.ConfigForm" />
+                             instance="com.daveme.chocolateCakePHP.ui.ConfigForm" />
 
         <projectConfigurable parentId="chocolatecakephp.ConfigForm"
                              displayName="Plugins"
                              nonDefaultProject="false"
                              id="chocolatecakephp.PluginForm"
-                             instance="com.daveme.chocolateCakePHP.PluginForm" />
+                             instance="com.daveme.chocolateCakePHP.ui.PluginForm" />
 
         <projectConfigurable parentId="chocolatecakephp.ConfigForm"
                              displayName="Data Views"
                              nonDefaultProject="false"
                              id="chocolatecakephp.DataViewsForm"
-                             instance="com.daveme.chocolateCakePHP.DataViewsForm" />
+                             instance="com.daveme.chocolateCakePHP.ui.DataViewsForm" />
 
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerModelOrTableCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerComponentCompletionContributor" />
