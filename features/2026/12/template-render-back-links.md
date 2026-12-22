@@ -127,8 +127,14 @@ directory, and every row of the first table is a case where it is not.
 
 On a branch of its own, with no change to the index.
 
-- `Renderer` carries the template path of its class. `viewCallResolution` builds its contexts from
-  that instead of `calling.directory`, and `relativePathOf` puts the name under the context's path.
+- `Renderer` carries the template path its class renders the calling file under: a literal
+  `setTemplatePath()` when there is one, the directory of the class otherwise, and unknown when the
+  path is set and can't be read. `viewCallResolution` builds its contexts from that instead of
+  `calling.directory`, and `relativePathOf` puts the name under the context's path.
+- Every reader goes by that one path: the lookup of the name, `RenderingControllers`,
+  `directlyReaches` behind "Go to related" and the toggle action, and the variable walk. They differ
+  only for an unknown path. The first three reject it, as they reject every class that overrides its
+  path now, and the variable walk keeps its lenient answer.
 - Corrects goto declaration and the missing view file inspection for a caller outside its
   controller's directory. A relative `render()` in an element, which `viewCallResolution` gives
   nothing for now, can be looked up the same way.
@@ -152,6 +158,22 @@ and calling `render('other')`:
 
 The first row is a wrong report from an inspection that is new in 1.2.0. The step starts by keeping
 these as tests.
+
+A literal template path loses links that are right, since `reachesByRelativeRender` rejects every
+class that overrides its path. A throwaway test on CakePHP 5 showed it, with `Reports::summary()`
+calling `setTemplatePath('Shared')` and `set('total', 42)`, and `Shared/summary` calling
+`render('other')`. CakePHP renders `Shared/other`, which a review of this plan pointed out has no
+controller:
+
+| Asked of `Shared/other` | Now |
+|---|---|
+| Rendering controllers | None |
+| "Go to related" | Nothing |
+| The toggle action | Nothing |
+| Completion of variables | Offers `$total` |
+
+The variable walk links the template and the other readers do not. With the path on `Renderer`,
+all four give `Reports`.
 
 The root rule goes wrong the same way, in both directions, since it compares the calling file's
 directory with the controller's name where CakePHP compares the template path. A review of
@@ -177,19 +199,26 @@ double slashes and data view directories as a path key, so it is easier once the
 C closes every row, and with step 1 done it no longer has to change the lookup of the name. It
 needs these guards:
 
-- **A literal template path is checked.** `canReachByRelativeRender`, which the variable walk uses,
-  accepts any class that overrides its template path, without looking at the path. The directory in
-  the key keeps that narrow today. With a name key, a controller that calls
-  `setTemplatePath('Shared')` and renders `Shared/summary`, which calls `render('other')`, would
-  give its variables to `Nesting/other` and `Articles/other` as well as `Shared/other`. The index
-  already records a literal path for each action, so the check compares against it. A path that
-  can't be read keeps the lenient answer, and only for a caller in the directory the template needs.
-  `RenderingControllers` already rejects such a class, and stays as it is.
-- **Callers in the directory the template needs go first.** A common name such as `index` brings in
-  every view file that renders it. The calling file's path is known before its PSI is opened, so
-  those callers are queued first, and an entry whose plugin prefix does not fit is dropped without
-  opening the file.
-- **A rejected candidate does not count** against the 15 lookups of `ContributingSourceWalk`.
+- **A template path that can't be read is lenient only beside the template.** The variable walk
+  accepts a class whose path is unknown, and the directory in the key keeps that narrow today. With
+  a name key it would give that class's variables to every template ending in the name. So the
+  lenient answer is kept only for a caller in the directory the template needs. A literal path is
+  compared, by step 1: `setTemplatePath('Shared')` gives its variables to `Shared/other`, and not
+  to `Nesting/other` or `Articles/other`.
+- **A candidate is decided before it enters the variable walk.** `ContributingSourceWalk` spends
+  one of its 15 lookups on each step, and learns whether a caller's controller reaches the template
+  only when it comes to the class. So a caller that is rejected has been paid for by then, and
+  fifteen of them leave the real caller past the budget, without its `set()` source or its
+  controller's actions. A review of this plan pointed this out. A caller found by a name key is
+  queued only when a controller rendering it puts the name at the template, by the path of step 1,
+  or when nothing renders it and its own directory stands in. `RenderingControllers.renderers`
+  answers that from its cache for each view file, within its own limit of 200 files. The walk can
+  call it, where `RenderingControllers` calling itself would recurse. The check at the class stays,
+  since it chooses among a caller's controllers.
+- **The candidates checked have a limit of their own**, so a common name such as `index` can't
+  bring in every view file that renders it. Callers in the directory the template needs are checked
+  first. The calling file's path is known before its PSI is opened, and an entry whose plugin prefix
+  does not fit is dropped without opening the file.
 
 #### Names with `..`
 
@@ -204,7 +233,7 @@ change for a name with `..`:
   controller's template path by `relativePathOf`, resolved, and compared with the template's key. So
   the entry has to keep the full name, or the check has to read it from the call.
 - **There is no directory the template needs**, which two of the guards go by. These callers are
-  queued after the others, and a template path that can't be read never gets the lenient answer.
+  checked after the others, and a template path that can't be read never gets the lenient answer.
 
 On CakePHP 2 a name that starts with a dot and has a slash is at the templates root whatever renders
 the caller. It keeps its path key, and gets no name key.
@@ -269,16 +298,32 @@ To write first:
   two rows of the root rule table in step 1 follow from tests that exist.
 - That a variable set in the calling template before `render()` reaches the template it renders, for a
   name at the templates root.
+- A view file's relative `render()` after the template path is set outside the action: in
+  `initialize()`, in `beforeFilter()`, and by the `$viewPath` property where the version has it.
+  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` covers a path set in the action.
+  These say which calls give `Renderer` a path for an action.
 
 For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
 `Nesting` renders it, and for a relative `render()` in an element. Also for each row of the root rule
 table, with no link back from the template that is looked up now.
 
+Also for step 1, the literal template path: `Shared/other` gets `Reports` as its controller, leads
+back by "Go to related" and the toggle action, and still gets `$total`. A path that can't be read
+gives no controller, as now. `test setTemplatePath in the action carries no relative hop` and its
+`initialize()` form in `RelativeRenderLinkTest` keep passing, since the template they ask about is
+not the one the path leads to.
+
 For step 2, in the plugin, one test for each row of the first table, checking the linked files, the
 controllers and the view variables of the template reached. `PluginControllerSlashNameTest` already
 covers the templates that are not reached, and has to keep passing, as do the decoy tests of
 `RelativeRenderLinkTest`. Two templates that render each other should also be covered, and so should
-the literal template path above: `Shared/other` gets the variables, and `Nesting/other` does not.
+the literal template path above: `Shared/other` gets the variables and the controller, and
+`Nesting/other` gets neither.
+
+For the budget in step 2: more than fifteen callers of `render('other')` in the directory the
+template needs, each rendered only by another controller, and the real caller written last. The
+template gets the real caller's `set()` variable and its action's variable. The test has to fail
+before the change, so the order the index gives the callers in is checked when it is written.
 `test the template actually reached does not learn the calling file` turns around with C.
 
 For names with `..` in step 2: `Blog.../Gadgets/view_all` in `Movie/json/index` links back from the
@@ -299,7 +344,9 @@ and a `set()` in a calling template is still read from the right place after an 
   is new in 1.2.0.
 - **Step 2 follows** [`normalize-view-index-keys`](normalize-view-index-keys.md) and
   [`data-view-slash-names`](data-view-slash-names.md), which settle how a key is normalized.
-- **The variable walk is checked against a literal template path.** CakePHP follows the path:
-  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins that a view file's
-  `render('other')` is under the path the controller set.
+- **Every reader is checked against a literal template path**, in step 1, and not the variable walk
+  alone. CakePHP follows the path: `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins
+  that a view file's `render('other')` is under the path the controller set.
+- **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
+  go to callers that reach the template.
 - **The variable walk runs for each variable**, so step 3 caches its sources.
