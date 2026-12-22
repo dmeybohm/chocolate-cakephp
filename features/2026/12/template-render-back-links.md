@@ -127,9 +127,10 @@ directory, and every row of the first table is a case where it is not.
 
 On a branch of its own, with no change to the index.
 
-- `Renderer` carries the template path its class renders the calling file under: a literal
+- `Renderer` carries the template path its action renders the calling file under: a literal
   `setTemplatePath()` when there is one, the directory of the class otherwise, and unknown when the
-  path is set and can't be read. `viewCallResolution` builds its contexts from that instead of
+  path is set and can't be read. The path belongs to the action and not to the class, so a class
+  that renders the file from two actions under two paths gives two renderers. `viewCallResolution` builds its contexts from that instead of
   `calling.directory`, and `relativePathOf` puts the name under the context's path.
 - Every reader goes by that one path: the lookup of the name, `RenderingControllers`,
   `directlyReaches` behind "Go to related" and the toggle action, and the variable walk. They differ
@@ -174,6 +175,34 @@ controller:
 
 The variable walk links the template and the other readers do not. With the path on `Renderer`,
 all four give `Reports`.
+
+#### The path stays with the action
+
+Two actions of one class can render the same file under different paths, and a view file's
+`render()` then reaches a different template for each. A review of this plan pointed out that a
+check by class would mix them, and a throwaway test on CakePHP 5 showed that the variable walk does
+so now. `Reports::one()` sets the path to `Shared` and `$fromOne`, `Reports::two()` sets the path to
+`Nesting` and `$fromTwo`, both render `/Shared/summary`, and it calls `render('other')`:
+
+| Template | Variables offered now | CakePHP |
+|---|---|---|
+| `Shared/other` | `$fromOne` and `$fromTwo` | `$fromOne` |
+| `Nesting/other` | None | `$fromTwo` |
+
+So the check is made for the reference that ends a walk, and not for its class:
+
+- **The path is read for the reference**, from the action it is in, by the rule the indexer has for
+  a `render()` in a class: the `setTemplatePath()` calls before it in the same action. The paths
+  set outside the action come from the assumption tests under "To write first".
+- **`ContributingSourceWalk`** already adds the action of the reference it stops at. `rendersReach`
+  asks the class, and asks the reference instead. So `Shared/other` gets `one()` and not `two()`.
+- **`RenderingControllers.Search`** checks each reference with its own path. A class is given when
+  any of its references reaches the template, and `relativeOwners` has the path in its key.
+- **The lookup of the name** gets a context for each renderer, so `other` in `Shared/summary` goes
+  to `Shared/other` and to `Nesting/other`. Each is reached by one of the actions.
+
+The second row gets its link in step 2, since the index has the call under `Shared/other` until
+then. Step 1 takes `$fromTwo` away from the first.
 
 The root rule goes wrong the same way, in both directions, since it compares the calling file's
 directory with the controller's name where CakePHP compares the template path. A review of
@@ -302,6 +331,8 @@ To write first:
   `initialize()`, in `beforeFilter()`, and by the `$viewPath` property where the version has it.
   `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` covers a path set in the action.
   These say which calls give `Renderer` a path for an action.
+- Two actions of one controller that render the same template under different template paths, with a
+  relative `render()` in it. Each request should reach the template under its own action's path.
 
 For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
 `Nesting` renders it, and for a relative `render()` in an element. Also for each row of the root rule
@@ -312,6 +343,10 @@ back by "Go to related" and the toggle action, and still gets `$total`. A path t
 gives no controller, as now. `test setTemplatePath in the action carries no relative hop` and its
 `initialize()` form in `RelativeRenderLinkTest` keep passing, since the template they ask about is
 not the one the path leads to.
+
+For the two actions in step 1: `Shared/other` gets `$fromOne` and not `$fromTwo`, has `Reports` as
+its controller, and goto declaration on `other` in `Shared/summary` gives both templates. In step 2,
+`Nesting/other` gets `$fromTwo` and not `$fromOne`.
 
 For step 2, in the plugin, one test for each row of the first table, checking the linked files, the
 controllers and the view variables of the template reached. `PluginControllerSlashNameTest` already
@@ -347,6 +382,7 @@ and a `set()` in a calling template is still read from the right place after an 
 - **Every reader is checked against a literal template path**, in step 1, and not the variable walk
   alone. CakePHP follows the path: `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins
   that a view file's `render('other')` is under the path the controller set.
+- **The template path is kept with the action**, through the walk back, and not with the class.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
 - **The variable walk runs for each variable**, so step 3 caches its sources.
