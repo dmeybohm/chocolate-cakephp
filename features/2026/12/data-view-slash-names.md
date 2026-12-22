@@ -87,18 +87,49 @@ also be an ordinary one, and the file's path does not say which. Looking a file 
 is safer than changing its key: the key it has now, and the key without each directory of its path
 that is named for a data view extension, one at a time.
 
-Known limitation: a `render()` in a view file deeper in the subdirectory, such as
-`Widgets/json/Sub/viewAll`, is still looked up under the calling file's directory. CakePHP puts it
-under the template path's subdirectory, which the calling file's path does not give. That is the
-same gap a view file outside its controller's directory has without a data view, and is left for a
-plan of its own.
+Three readers ask the index for a view file's key, and all of them have to ask for every key, or a
+data view such as `Widgets/json/Sub/viewAll` gets a link back and no controller or view variables:
+
+- `directReferencesTo`, behind the link back and goto related.
+- `RenderingControllers`, which finds the controllers rendering the file.
+- `ContributingSourceWalk`, which finds its view variables.
+
+So one function gives the index keys of a view file, and the three read through it.
+
+A reference found under a key with a directory left out counts only when the name it gives has the
+file as its data view. `Admin/json/Widgets/index` has the key `Admin/Widgets/index` that way, but
+the `Admin/Widgets` controller's data view is `Admin/Widgets/json/index`. For a controller's
+reference `TemplateKey.dataViewKey` says where the data view is, and for a view file's `render()`
+`RelativeRender.reachesIn` already compares the path with the file's own key.
+
+Known limitations:
+
+- A `render()` in a view file deeper in the subdirectory, such as `Widgets/json/Sub/nestedrender`,
+  is still indexed and looked up under the calling file's directory. CakePHP puts it under the
+  template path's subdirectory, `Widgets/json/`
+  (`testRenderFromTemplateDeeperInSubDirIsFoundInTheSubdirectoryOfTheTemplatePath`), which the
+  calling file's path does not give. `RelativeRender.reachesIn` rejects the call, since the
+  controller's path is not the calling file's directory, and that is right: the template the index
+  links it to is not the one it reaches. It is the same gap a view file outside its controller's
+  directory has without a data view, and is left for a plan of its own.
+- A data view directory that is the file's own is still dropped from its key without the check, so
+  `Widgets/Sub/json/viewAll` keeps its link back from `render('Sub/viewAll')`, though the lookup no
+  longer reaches it from there.
 
 ### 4. Tests
 
-Cake5 first, then the other versions: the marker, the toggle action, goto declaration, the
-inspection and the link back from the template, for a name with a slash with and without a template
-path. Also that a name with a leading slash has no data view, and a view file's `render()` of a name
-with a slash from a data view.
+Cake5 first, then the other versions, for a name with a slash with and without a template path:
+
+- The marker, the toggle action, goto declaration and the inspection in the controller.
+- From the data view `Widgets/json/Sub/viewAll`: the link back, the controllers
+  `RenderingControllers` finds, and completion of the view variables the action sets.
+- A name with a leading slash has no data view.
+- A directory named for a data view that is not the name's data view, such as
+  `Admin/json/Widgets/index`, gets no link back.
+- A view file's `render('Sub/viewAll')` in `Widgets/json/`: goto declaration, and the link back
+  from `Widgets/json/Sub/viewAll` through the call.
+- A `render()` in a view file deeper in the subdirectory links nothing to the template under the
+  calling file's directory.
 
 ### 5. Changelog
 
