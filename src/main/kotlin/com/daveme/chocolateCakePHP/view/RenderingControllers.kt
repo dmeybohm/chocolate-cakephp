@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.CakePhpFilesModificationTracker
-import com.daveme.chocolateCakePHP.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.isAnyCellClass
@@ -9,16 +7,10 @@ import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.roots.ProjectRootManager
-import com.intellij.openapi.util.Key
-import com.intellij.psi.util.CachedValue
-import com.intellij.psi.util.CachedValueProvider
-import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import org.jetbrains.annotations.VisibleForTesting
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The controllers and cells that render a view file.
@@ -30,9 +22,7 @@ object RenderingControllers {
     // Most files that render a common name don't reach the template, so they have a limit of their own:
     private const val MAX_RELATIVE_RENDERS = 2000
 
-    private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<ViewFile, List<Renderer>>>>(
-        "com.daveme.chocolateCakePHP.view.RenderingControllers"
-    )
+    private val cache = ViewFileCache<List<Renderer>>("com.daveme.chocolateCakePHP.view.RenderingControllers")
 
     /**
      * A controller or cell class that renders a view file, the plugin it is in, or null for the app,
@@ -56,25 +46,8 @@ object RenderingControllers {
      * The controllers and cells that render [viewFile], each with its plugin and name, once for each
      * template path it renders the file under.
      */
-    fun renderers(project: Project, viewFile: ViewFile): List<Renderer> {
-        val tracker = project.getService(PhpFilesModificationTracker::class.java)
-        tracker.ensureArmed()
-        val cache = CachedValuesManager.getManager(project).getCachedValue(
-            project,
-            CACHE_KEY,
-            {
-                CachedValueProvider.Result.create(
-                    ConcurrentHashMap<ViewFile, List<Renderer>>(),
-                    tracker,
-                    ProjectRootManager.getInstance(project),
-                    project.getService(CakePhpFilesModificationTracker::class.java),
-                    Settings.getInstance(project).modificationTracker,
-                )
-            },
-            false
-        )
-        return cache.getOrPut(viewFile) { find(project, viewFile) }
-    }
+    fun renderers(project: Project, viewFile: ViewFile): List<Renderer> =
+        cache.get(project, viewFile) { find(project, viewFile) }
 
     /**
      * The same as [renderers], found anew, following at most [maxRelativeRenders] relative

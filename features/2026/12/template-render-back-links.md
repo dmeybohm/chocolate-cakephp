@@ -2,8 +2,8 @@
 
 Status: planned for 1.2.0, in three steps, each on a branch of its own: the way there first
 (`render-name-template-path`), then C, then a cache for the variable walk. Option A is done, in
-`plugin-controller-slash-names`. Steps 1 and 2 (`render-back-links-by-name`) are done. See
-"Implementation Progress".
+`plugin-controller-slash-names`. Step 2 is on `render-back-links-by-name`, and step 3 on
+`cache-variable-walk-sources`. All three are done. See "Implementation Progress".
 
 ## Goal
 
@@ -645,3 +645,16 @@ version, and `RelativeRenderLinkTest`'s test of the missing link is turned aroun
 - With the check before the walk's queue taken out, the test of the 15 lookups fails: twenty callers
   that do not reach the template leave it with no variable.
 - On CakePHP 2 a name that starts with a dot keeps its path key, so the `..` tests differ there.
+
+### Session #3
+
+Step 3, on `cache-variable-walk-sources`. `ViewVariableSourcesCacheTest` has its tests on every version.
+
+- `ViewFileCache` is the cache `RenderingControllers` had, now shared with the variable walk.
+- The trackers of `RenderingControllers` were not enough. They follow saved files, and the variable
+  index follows unsaved edits too, so the offsets of the sources were wrong while a file was being
+  edited. The walk's cache also has the PSI modification tracker for PHP. Without it, three of the
+  four tests fail.
+- The controllers rendering a caller still come from saved files, as before.
+- Measured with a throwaway test on CakePHP 5, for a template ten others render: a lookup of a variable
+  that is not there took about 3.7 ms without the cache, and 0.09 ms with it.
