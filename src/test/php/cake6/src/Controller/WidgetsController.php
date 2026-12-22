@@ -457,4 +457,8 @@ class WidgetsController extends AppController
     public function outsideelement(): void
     {
     }
+
+    public function cellrenderparent(): void
+    {
+    }
 }

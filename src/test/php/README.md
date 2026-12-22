@@ -307,6 +307,7 @@ exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 | A controller's helper reaches an element in that cell's template | `testControllerHelperReachesElementInCellTemplate` | Same |
 | A cell template lacks a helper its caller's controller did not add | `testCellTemplateHasNoHelperItsCallerLacks` | Same |
 | A cell's `render('viewAll')` renders `view_all` | `testCellRenderNameIsUnderscored` | Same |
+| A cell's `render()` name with `..` is joined to the cell's template directory and resolved by the file system: `cell('Lamp::own')->render('../Sconce/own')` renders `cell/Sconce/own` | `testCellRenderNameWithParentDirectoryRendersTheSiblingCellTemplate` | Same |
 | A `cell()` with no action renders the `display` template | `testCellWithoutActionRendersDisplayTemplate` | Same |
 | A cell has no check like `Controller::isAction()`: `cell('Lamp::initialize')` invokes the framework's own `initialize()` and renders `initialize` | `testCellInvokesAFrameworkMethodNamedAsItsAction` | Same |
 | A cell method named like a `Controller` method is an ordinary action: `cell('Lamp::redirect')` renders `redirect` | `testCellMethodNamedLikeAControllerMethodIsAnAction` | Same |

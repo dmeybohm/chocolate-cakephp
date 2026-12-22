@@ -65,7 +65,8 @@ In `TemplateResolutionTest`:
 
 In `ElementResolutionTest`, `testElementNameWithParentDirectory` and
 `testElementNameLeavingTheTemplatesDirectory`. In `LayoutResolutionTest`,
-`testLayoutNameWithParentDirectory`.
+`testLayoutNameWithParentDirectory`. In `CellTest`,
+`testCellRenderNameWithParentDirectoryRendersTheSiblingCellTemplate` (3 to 6).
 
 ### 2. The names
 
@@ -99,6 +100,13 @@ file is found today, because the lookup follows `..`, but the path offered for a
 `element('../Gadgets/nowhere')` has `element/../` in it. Those paths are resolved by the same
 helper, and a `render()` there follows the CakePHP 2 rule as well.
 
+A name given to a cell's `render()` from where the cell is called has its own route. CakePHP
+passes it to the view builder, so it is joined to the cell's template directory like any other
+name: `cell('Lamp::own')->render('../Sconce/own')` renders `cell/Sconce/own`. The index
+(`indexCellReferences`) and `cellRenderTemplateKey`, which goto declaration and the marker use,
+put the name after the cell's directory as written, so the key is `cell/Lamp/../Sconce/own`. Both
+are resolved by the same helper.
+
 `ViewVariableIndex` keys the data of an element call by the name as written
 (`ViewVariableASTDataIndexer`), and `ContributingSourceWalk` reads it by the key of the file. Once
 `element('../Gadgets/view_all', ['x' => 1])` links back, the template would still not have `$x`.
@@ -114,7 +122,8 @@ Cake5 first, then the other versions: the index, and the link back from the temp
 in step 1. On 2, the forms where it differs: a name under a nested path, and `'./view_all'`. The marker and goto for a name with `..`, which pass already. The inspection reports a
 missing `'../Gadgets/nowhere'`, and offers the resolved path, from a controller and from an
 `element()` and a `render()` in a view file. A template reached by
-`element('../Gadgets/view_all', ['x' => 1])` has `$x`.
+`element('../Gadgets/view_all', ['x' => 1])` has `$x`. The cell template `cell/Sconce/own` links
+back to `cell('Lamp::own')->render('../Sconce/own')`.
 
 ### 4. Changelog
 
@@ -149,4 +158,5 @@ What the tests changed in the plan:
 
 A review of the plan added two places that step 2 had missed: the paths `viewCallResolution` builds
 for calls in a view file, and the element data keys of `ViewVariableIndex`, which was an open
-question before.
+question before. A second review added the name given to a cell's `render()` where the cell is
+called, with its assumption test.
