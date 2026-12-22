@@ -97,7 +97,7 @@ data view such as `Widgets/json/Sub/viewAll` gets a link back and no controller 
 So one function gives the index keys of a view file, and the three read through it.
 
 A reference found under a key with a directory left out counts only when the name it gives has the
-file as its data view. `Admin/json/Widgets/index` has the key `Admin/Widgets/index` that way, but
+file as its data view, for each of the three readers. `Admin/json/Widgets/index` has the key `Admin/Widgets/index` that way, but
 the `Admin/Widgets` controller's data view is `Admin/Widgets/json/index`. For a controller's
 reference `TemplateKey.dataViewKey` says where the data view is, and for a view file's `render()`
 `RelativeRender.reachesIn` already compares the path with the file's own key.
@@ -132,7 +132,9 @@ Cake5 first, then the other versions, for a name with a slash with and without a
   `RenderingControllers` finds, and completion of the view variables the action sets.
 - A name with a leading slash has no data view.
 - A directory named for a data view that is not the name's data view, such as
-  `Admin/json/Widgets/index`, gets no link back.
+  `Admin/json/Widgets/index` beside the `Admin/Widgets` controller's `index` action, gets no link
+  back, no controller from `RenderingControllers`, and none of the action's view variables in
+  completion.
 - A view file's `render('Sub/viewAll')` in `Widgets/json/`: goto declaration, and the link back
   from `Widgets/json/Sub/viewAll` through the call.
 - A `render('Sub/viewAll')` in a `Widgets/index` that no controller renders gives
