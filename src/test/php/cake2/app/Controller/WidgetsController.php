@@ -218,4 +218,44 @@ class WidgetsController extends AppController {
 		$this->viewClass = 'Json';
 		$this->render('Sub/nestedrender');
 	}
+
+	public function renderparent() {
+		$this->render('../Gadgets/view_all');
+	}
+
+	public function viewpropertyparent() {
+		$this->view = '../Gadgets/view_all';
+	}
+
+	public function renderparentafternestedpath() {
+		$this->viewPath = 'Gadgets/Sub';
+		$this->render('../view_all');
+	}
+
+	public function renderdotafternestedpath() {
+		$this->viewPath = 'Gadgets/Sub';
+		$this->render('../Gadgets/view_all');
+	}
+
+	public function renderoutsidetemplates() {
+		$this->render('../../outside/escaped');
+	}
+
+	public function rendercurrentdirectory() {
+		$this->render('./view_all');
+	}
+
+	public function renderdoubleslash() {
+		$this->render('Sub//viewAll');
+	}
+
+	public function parentelement() {
+	}
+
+	public function outsideelement() {
+	}
+
+	public function subdirprefixedrenderparent() {
+		$this->viewClass = 'Json';
+	}
 }

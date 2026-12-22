@@ -55,6 +55,7 @@
 - Find a template name with a slash in a plugin's controller, such as `render('Sub/view')`, from the plugin's templates directory
 - Find the data view templates, such as those in `json/`, of a template name with a slash, and link them back to the controller
 - Go to a template's data views from its name in a controller
+- Link a template named with `..`, `.` or a double slash, such as `render('../Gadgets/view_all')`, back to the code that names it
 
 ## [1.1.0] - 2026-04-09
 

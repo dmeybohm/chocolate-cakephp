@@ -147,4 +147,11 @@ class LayoutResolutionTest extends TestCase
         $this->get('/framed/unloadedprefixlayout');
         $this->assertResponseEquals('dotted-layout:body');
     }
+
+    public function testLayoutNameWithParentDirectory()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('not within any view template path');
+        $this->get('/framed/parentlayout');
+    }
 }

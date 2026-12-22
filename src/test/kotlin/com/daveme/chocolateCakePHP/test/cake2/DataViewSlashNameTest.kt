@@ -59,6 +59,10 @@ class DataViewSlashNameTest : Cake2BaseTestCase() {
         )
     }
 
+    fun `test a name starting with a dot has no data view`() {
+        assertEmpty(dataViews(callMarker(controller("Widgets", body = "\$this->render('../Gadgets/view_all');"))))
+    }
+
     fun `test the action's marker offers the data views of every name`() {
         assertEquals(
             listOf(

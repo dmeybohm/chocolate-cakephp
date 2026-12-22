@@ -70,6 +70,13 @@ class DataViewSlashNameTest : Cake3BaseTestCase() {
         )
     }
 
+    fun `test the data view of a name with a parent directory is found from the subdirectory`() {
+        template("Widgets/Gadgets/view_all")
+        val file = controller("Widgets", body = "\$this->render('../Gadgets/view_all');")
+        assertEquals(listOf(path("Widgets/Gadgets/view_all")), dataViews(callMarker(file)).distinct())
+        assertEquals(listOf(path("Widgets/Gadgets/view_all")), markerTargets(callMarker(file)))
+    }
+
     fun `test the action's marker offers the data views of every name`() {
         assertEquals(
             listOf(

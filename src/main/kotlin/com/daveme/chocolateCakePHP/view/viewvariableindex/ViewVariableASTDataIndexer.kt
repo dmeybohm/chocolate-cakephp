@@ -131,7 +131,8 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             if (renderPath.path.isEmpty()) {
                 continue
             }
-            addAll(result, elementDataKey(fullExplicitViewPath(elementPrefix, renderPath)), call.node.startOffset, vars)
+            val key = resolveViewPath(fullExplicitViewPath(elementPrefix, renderPath)) ?: continue
+            addAll(result, elementDataKey(key), call.node.startOffset, vars)
         }
     }
 

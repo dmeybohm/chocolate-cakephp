@@ -166,6 +166,11 @@ All five steps are done. What differs from the plan:
 - An action's popup lists the data views of all its names, so each is spelled out by its path when
   there is more than one for an extension.
 
+- [`normalize-view-index-keys`](normalize-view-index-keys.md) merged first, so `dataViewKey` puts the
+  subdirectory in front of the key as written, before its `..` parts are resolved. The data view of
+  `render('../Gadgets/view_all')` in `Widgets` is `Widgets/Gadgets/view_all`, with no data view
+  directory left in its path, so the lookup finds it and it has no link back.
+
 The tests are in `DataViewSlashNameTest`, for each version.
 
 ## Related plans

@@ -15,6 +15,7 @@ import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.resolveViewPath
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -189,14 +190,20 @@ fun relativeRenderOf(reference: PsiElementAndPath, calling: ViewFile, viewFile: 
     val paths = templateNamesFromExpression(call.parameters.firstOrNull())
         .map { it to calling.structure.resolveName(it, settings) }
         .filter { (_, resolved) -> resolved.second == reference.pluginPrefix }
-        .map { (name, resolved) -> name to inflectedTemplateName(resolved.first) }
-    if (paths.any { (_, path) -> path.startsWith("/") && path.substring(1) == viewFile.templateKey }) {
+        .map { (name, resolved) ->
+            name to (calling.structure.dotRootedPath(resolved.first)?.let { "/$it" } ?: inflectedTemplateName(resolved.first))
+        }
+    if (paths.any { (_, path) -> path.startsWith("/") && resolveViewPath(path.substring(1)) == viewFile.templateKey }) {
         return null
     }
-    val names = paths.filter { (_, path) -> !path.startsWith("/") && "/${viewFile.templateKey}".endsWith("/$path") }
+    val names = paths.filter { (_, path) -> !path.startsWith("/") && "/${viewFile.templateKey}".endsWith("/${endOf(path)}") }
         .mapTo(linkedSetOf()) { it.first }
     return if (names.isEmpty()) null else RelativeRender(calling, reference.file, names, viewFile.templateKey)
 }
+
+// The part of a template name after its last `..`, which the key of its template always ends with:
+private fun endOf(path: String): String =
+    path.split('/').takeLastWhile { it != ".." }.filter { it.isNotEmpty() && it != "." }.joinToString("/")
 
 /**
  * The references the index has for [viewFile]: those to its own key, and those in a controller to a
