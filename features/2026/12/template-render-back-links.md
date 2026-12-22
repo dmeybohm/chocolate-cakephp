@@ -197,6 +197,13 @@ So the check is made for the reference that ends a walk, and not for its class:
   set outside the action are settled by the assumption tests written for this plan:
   `initialize()` and `beforeFilter()` apply to every action, as does the `$viewPath` property on
   CakePHP 2 and 3.
+- **CakePHP 3's older setter is a path too.** `viewBuilder()->templatePath('Shared')` moves a view
+  file's relative `render()` as `setTemplatePath()` does
+  (`testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter`). `overridesTemplatePath` knows the
+  call, but `viewBuilderMethods` in the indexer does not have it, so a review of this plan pointed
+  out that its path would stay unknown and the links would stay missing. The path is read from the
+  action here and not from the index, so the reading takes the older setter when it has an argument,
+  on CakePHP 3 only, since 4 has dropped it.
 - **`ContributingSourceWalk`** already adds the action of the reference it stops at. `rendersReach`
   asks the class, and asks the reference instead. So `Shared/other` gets `one()` and not `two()`.
 - **`RenderingControllers.Search`** checks each reference with its own path. A class is given when
@@ -273,6 +280,14 @@ the caller. It keeps its path key, and gets no name key.
 This closes a link that [`normalize-view-index-keys`](normalize-view-index-keys.md) leaves missing.
 `render('Blog.../Gadgets/view_all')` in `Movie/json/index` renders the plugin's `Gadgets/view_all`,
 and the index has it under `Movie/Gadgets/view_all`.
+
+#### The older setter in the index
+
+The indexer keys a class's own `render()` and its action's default template under the paths of
+`setTemplatePath()` only. After CakePHP 3's `templatePath('Gadgets')` they are keyed under the
+directory of the class, so those templates have no link back either. Step 1 does not change the
+index. This step raises its version, so `templatePath` with an argument joins `viewBuilderMethods`
+here, with a CakePHP 3 test for a controller's `render()` after it.
 
 #### What it simplifies
 
@@ -355,6 +370,10 @@ gives no controller, as now. `test setTemplatePath in the action carries no rela
 `initialize()` form in `RelativeRenderLinkTest` keep passing, since the template they ask about is
 not the one the path leads to.
 
+For the older setter in step 1, on CakePHP 3: with `templatePath('Shared')` in the action,
+`Shared/other` gets the controller, leads back by "Go to related" and the toggle action, and goto
+declaration on `other` in the calling template gives `Shared/other`.
+
 For the two actions in step 1: `Shared/other` gets `$fromOne` and not `$fromTwo`, has `Reports` as
 its controller, and goto declaration on `other` in `Shared/summary` gives both templates. In step 2,
 `Nesting/other` gets `$fromTwo` and not `$fromOne`.
@@ -393,6 +412,8 @@ and a `set()` in a calling template is still read from the right place after an 
 - **Every reader is checked against a literal template path**, in step 1, and not the variable walk
   alone. CakePHP follows the path: `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins
   that a view file's `render('other')` is under the path the controller set.
+- **CakePHP 3's older `templatePath()` setter is read as a path**, by step 1 for a view file's
+  `render()`, and by the indexer from step 2.
 - **The template path is kept with the action**, through the walk back, and not with the class.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
