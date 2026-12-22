@@ -100,7 +100,11 @@ For each form:
 - The settings of each version are a `rowsRange`, shown when the version is auto-detected or
   forced. The CakePHP 3 rows that can only be edited when forced are disabled as whole rows,
   which greys their labels and comments as well as the field and its Default button.
-- The text fields are `COLUMNS_LARGE` wide, where the form capped them at 525 pixels.
+- The text fields are `COLUMNS_LARGE` wide, where the form capped them at 525 pixels. The
+  routing prefixes field is an `ExpandableTextField`, whose monospaced font made the same
+  number of columns narrower, so it is set to the proportional font of the other fields.
+  Neither `AlignX.FILL` nor a preferred size widened it: the cells after a row's label are
+  laid out apart from the other rows, and its preferred size was not taken up.
 - It is still a `SearchableConfigurable` with its own `isModified` and `apply`, to keep the
   namespace fix-up and the rebuild decisions in `apply` as they were.
 - Gave `labelsOf` and `labelled` forms that take a panel, and added `componentsIn`, to

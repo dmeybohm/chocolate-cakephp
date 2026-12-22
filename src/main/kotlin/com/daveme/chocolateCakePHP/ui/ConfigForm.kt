@@ -50,7 +50,10 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
     private val cake2RoutingPrefixesTextField = ExpandableTextField(
         { text -> StringUtil.split(text, ",").map { it.trim() } },
         { lines -> lines.joinToString(", ") },
-    )
+    ).apply {
+        // The same font as the other fields, so the same number of columns is as wide:
+        setMonospaced(false)
+    }
     private val cake2RoutingPrefixesDetectedLabel = JBLabel()
 
     private lateinit var cake3Rows: RowsRange
