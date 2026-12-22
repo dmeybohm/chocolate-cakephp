@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view.viewvariableindex
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.view.ViewFile
+import com.daveme.chocolateCakePHP.view.ViewFileCache
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.project.Project
@@ -11,8 +12,10 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.util.PsiModificationTracker
 import com.intellij.util.indexing.FileBasedIndex
 import com.intellij.util.indexing.ID
+import com.jetbrains.php.lang.PhpLanguage
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.FunctionReference
@@ -444,6 +447,11 @@ sealed class ViewVariableSource {
 
 object ViewVariableIndexService {
 
+    // A source has an offset in a file, which an edit moves before the file is saved:
+    private val sourcesCache = ViewFileCache<List<ViewVariableSource>>(
+        "com.daveme.chocolateCakePHP.view.viewvariableindex.ContributingSourceWalk"
+    ) { project -> listOf(PsiModificationTracker.getInstance(project).forLanguage(PhpLanguage.INSTANCE)) }
+
     /** Kinds whose entry names an indirection variable (`set($vars)`), not a view variable. */
     private val DYNAMIC_KINDS = setOf(
         VarKind.VARIABLE_ARRAY,
@@ -521,7 +529,8 @@ object ViewVariableIndexService {
         viewFile: ViewFile,
         process: (ViewVariableSource) -> Boolean
     ) {
-        for (source in ContributingSourceWalk(project, settings, viewFile).sources()) {
+        val sources = sourcesCache.get(project, viewFile) { ContributingSourceWalk(project, settings, viewFile).sources() }
+        for (source in sources) {
             if (!process(source)) return
         }
     }
