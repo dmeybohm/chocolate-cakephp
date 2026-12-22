@@ -141,6 +141,14 @@ On CakePHP 2, and one test on each of 3, 4, 5 and 6 that the assignment changes 
 
 One line under "Fixed", in the version it ships in.
 
+## Related
+
+[`template-render-back-links`](template-render-back-links.md) reads the template path of an action
+for a view file's relative `render()`. Its step 1 goes through the helpers of step 3 here, so a
+`viewPath` in the action is picked out in one place. Until it lands, `overridesTemplatePath` in
+`RenderingControllers` keeps refusing a relative `render()` from a class that assigns `viewPath`,
+and nothing here changes that.
+
 ## Out of scope
 
 - CakePHP 3. It still gives the assignment to `setTemplatePath()`, in a controller and in a cell,
