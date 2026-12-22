@@ -135,6 +135,9 @@ On a branch of its own, with no change to the index.
 - `reachesIn` stops requiring the calling file's directory, which C would otherwise have to lift.
   The links stay as they are until step 2, since the index key still has the calling file's
   directory in it.
+- The data view directory still goes between the template path, or the root rule, and the name, before
+  a `..` is resolved: `../../Gadgets/view_all` in `Movie/json/index` is `Gadgets/view_all`. The data
+  view tests of `TemplateNamePathPartsTest` cover it.
 - It comes first because C makes more of these callers. Once the plugin's `Sub/viewAll` knows
   `Articles` renders it, a `render('other')` in it is `Articles/other`, not `Sub/other`.
 
@@ -173,8 +176,33 @@ needs these guards:
   opening the file.
 - **A rejected candidate does not count** against the 15 lookups of `ContributingSourceWalk`.
 
+#### Names with `..`
+
+A template's key never ends with a name such as `../Gadgets/view_all`, so the rules above need a
+change for a name with `..`:
+
+- **The key is the part after the last `..`**, here `Gadgets/view_all`, with `.` and empty parts
+  dropped. `endOf` in `ViewFile.kt` gives it.
+- **What is left in front does not give the controller's directory.** With `../Gadgets/view_all` in
+  `Movie/index`, nothing is left in front of `Gadgets/view_all`, but the name goes through `Movie/`
+  and not by the root rule. The check goes forward instead: the full name is put under the
+  controller's template path by `relativePathOf`, resolved, and compared with the template's key. So
+  the entry has to keep the full name, or the check has to read it from the call.
+- **There is no directory the template needs**, which two of the guards go by. These callers are
+  queued after the others, and a template path that can't be read never gets the lenient answer.
+
+On CakePHP 2 a name that starts with a dot and has a slash is at the templates root whatever renders
+the caller. It keeps its path key, and gets no name key.
+
+This closes a link that [`normalize-view-index-keys`](normalize-view-index-keys.md) leaves missing.
+`render('Blog.../Gadgets/view_all')` in `Movie/json/index` renders the plugin's `Gadgets/view_all`,
+and the index has it under `Movie/Gadgets/view_all`.
+
+#### What it simplifies
+
 C also lets `relativeRenderOf` stop reading the name back out of the call's PSI at every hop, since
-the key is the name and the entry can say that it is a relative `render()`.
+the key is the name and the entry can say that it is a relative `render()`. A name with `..` is the
+exception, unless the entry keeps the full name.
 
 B, D and E are dropped. B is left only if callers outside the controller's directory are not worth
 supporting, and step 1 supports them on the way there already.
@@ -231,6 +259,13 @@ covers the templates that are not reached, and has to keep passing, as do the de
 `RelativeRenderLinkTest`. Two templates that render each other should also be covered, and so should
 the literal template path above: `Shared/other` gets the variables, and `Nesting/other` does not.
 `test the template actually reached does not learn the calling file` turns around with C.
+
+For names with `..` in step 2: `Blog.../Gadgets/view_all` in `Movie/json/index` links back from the
+plugin's `Gadgets/view_all`, and the same call in `Movie/index` does not, since CakePHP looks above the
+plugin's templates directory. `../Gadgets/view_all` in `Movie/index` still links back from the app's
+`Gadgets/view_all`. `testPrefixedRenderNameWithParentDirectoryFromTemplate` and
+`testPrefixedRenderNameWithParentDirectoryFromTemplateUnderSubDir` pin the first two. They come with
+`normalize-view-index-keys`.
 
 For step 3, in the plugin: a variable set in an action is still found after the action is edited,
 and a `set()` in a calling template is still read from the right place after an edit above its
