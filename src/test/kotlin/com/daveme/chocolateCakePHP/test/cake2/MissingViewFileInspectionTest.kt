@@ -274,6 +274,34 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEmpty(warned(base))
     }
 
+    fun `test a missing template under a view path set in the action is highlighted`() {
+        for (naming in listOf("\$this->view = 'missing';", "\$this->render('missing');")) {
+            assertEquals(
+                listOf("'missing'" to "View file 'Shared/missing.ctp' not found"),
+                warnings(movieController("\$this->viewPath = 'Shared';\n$naming"))
+            )
+        }
+    }
+
+    fun `test an existing template under a view path set in the action is not highlighted`() {
+        template("Shared/other")
+        assertEmpty(warned(movieController("\$this->viewPath = 'Shared';\n\$this->view = 'other';")))
+    }
+
+    fun `test a template name after a view path that is not known is not highlighted`() {
+        for (path in listOf("= \$this->directory();", "= \$this->isAdmin() ? 'Admin' : \$this->directory();", ".= '/Sub';")) {
+            assertEmpty(warned(movieController("\$this->viewPath $path\n\$this->view = 'missing';")))
+        }
+    }
+
+    fun `test a render in a controller setting its view path in another method is not highlighted`() {
+        val file = controller("Movie", namespace = null, members = """
+            private function share() { ${'$'}this->viewPath = 'Shared'; }
+            public function index() { ${'$'}this->share(); ${'$'}this->viewPath = 'Other'; ${'$'}this->render('missing'); }
+        """.trimIndent())
+        assertEmpty(warned(file))
+    }
+
     fun `test a render in a controller setting its view path in beforeFilter is not highlighted`() {
         val file = controller("Movie", namespace = null, members = """
             public function beforeFilter() { ${'$'}this->viewPath = 'Shared'; }

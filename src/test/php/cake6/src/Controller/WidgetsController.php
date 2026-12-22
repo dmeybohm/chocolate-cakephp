@@ -6,6 +6,7 @@ namespace App\Controller;
 /**
  * An application controller, outside any plugin.
  */
+#[\AllowDynamicProperties]
 class WidgetsController extends AppController
 {
     public function templatelayout(): void
@@ -415,6 +416,12 @@ class WidgetsController extends AppController
     public function themedplugincell(): void
     {
         $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function viewpathassigned(): void
+    {
+        $this->viewPath = 'Gadgets';
+        $this->render('viewAll');
     }
 
     public function rendersubundersubdir(): void

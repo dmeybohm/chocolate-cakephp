@@ -49,6 +49,15 @@ class ViewBuilderTemplatePathTest : Cake6BaseTestCase() {
         )
     }
 
+    fun `test a viewPath assignment does not move the action's template`() {
+        val controller = controller("Widgets", body = "\$this->viewPath = 'Gadgets';")
+        val unmoved = template("Widgets/index")
+
+        assertEmpty(navigation.related(template("Gadgets/index")))
+        assertEquals(setOf("Controllers: WidgetsController::index()"), navigation.related(unmoved))
+        assertEquals(setOf("Widgets/index.php"), markedTemplates(methodName(controller, "index")))
+    }
+
     fun `test setTemplatePath after setTemplate applies to it`() {
         val controller = controller("Widgets", members = """
             public function index() {

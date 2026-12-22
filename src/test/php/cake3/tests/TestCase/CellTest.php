@@ -279,6 +279,14 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/viewproperty');
     }
 
+    public function testViewPathInCellActionMovesCellTemplate()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/showcell?name=Lamp::viewpath');
+        });
+        $this->assertResponseEquals('app:Gadgets/viewpath');
+    }
+
     public function testCellRenderNameWinsOverSetTemplateInAction()
     {
         $this->get('/widgets/cellrenderoverride');

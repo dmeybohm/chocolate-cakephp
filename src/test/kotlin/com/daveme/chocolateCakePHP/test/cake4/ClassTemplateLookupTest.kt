@@ -203,7 +203,8 @@ class ClassTemplateLookupTest : Cake4BaseTestCase() {
             .flatMap { name -> name.createPaths.map { it.pathWithoutTemplate.substringBeforeLast('.') } }
             .toSet()
         assertEquals(
-            setOf("Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path", "Movie/view_name"),
+            setOf("Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path",
+                "Shared/view_name", "Movie/view_name"),
             psiKeys
         )
         assertEquals(psiKeys, indexed)

@@ -417,6 +417,12 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTheme('Other');
     }
 
+    public function viewpathassigned(): void
+    {
+        $this->viewPath = 'Gadgets';
+        $this->render('viewAll');
+    }
+
     public function rendersubundersubdir(): void
     {
         $this->viewBuilder()->setClassName('Json');

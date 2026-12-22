@@ -131,6 +131,19 @@ Relied on by view navigation, the controller action line marker and view file cr
 | `$this->view = 'Probe.only_in_plugin'` renders the plugin's `Widgets/only_in_plugin` | `testViewPropertyWithPluginPrefixIsUnderTheControllerDirectoryInThePlugin` | 2 |
 | `$this->view = 'Probe.Sub/viewAll'` renders the plugin's `Sub/viewAll`, as for `render()` | `testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot` | 2 |
 | `$this->view` naming a template no file exists for fails with `MissingViewException` | `testViewPropertyOfMissingTemplateFails` | 2 |
+| `$this->viewPath = 'Gadgets'` alone in an action renders the underscored action name under it: `pathonly` renders `Gadgets/pathonly` | `testViewPathAloneRendersActionTemplateUnderIt` | 2, 3. 3: `viewpathonly` renders `Gadgets/viewpathonly`, with a deprecation |
+| `$this->view = 'viewAll'` renders `Gadgets/view_all` with `$this->viewPath = 'Gadgets'` before it or after it | `testViewPropertyAfterViewPathIsUnderThatPath`, `testViewPathAfterViewPropertyStillApplies` | 2 |
+| `render('viewAll')` after `$this->viewPath = 'Gadgets'` renders `Gadgets/view_all`, and before it the controller's own `ViewPaths/view_all` | `testRenderNameAfterViewPathIsUnderThatPath`, `testViewPathAfterRenderDoesNotApplyToIt` | 2 |
+| A later `viewPath` replaces an earlier one, which is not looked in, and nor is the controller's directory | `testLaterViewPathReplacesAnEarlierOne`, `testReplacedViewPathIsNotLookedIn` | 2 |
+| `$this->view = 'Sub/viewAll'` after `$this->viewPath = 'Gadgets'` renders `Gadgets/Sub/viewAll` | `testViewPropertyWithSlashAfterViewPathIsUnderThatPath` | 2 |
+| The same in a plugin's controller renders the plugin's `Gadgets/Sub/viewAll`, not its `Sub/viewAll` | `testViewPropertyWithSlashInPluginControllerAfterViewPathIsUnderThatPathInThePlugin` | 2 |
+| With `viewPath` set to the plugin controller's own name, `Things`, it is the plugin's `Sub/viewAll` again | `testViewPropertyWithSlashInPluginControllerAfterViewPathOfItsOwnNameIsUnderThePluginTemplatesRoot` | 2 |
+| `render('Probe.viewAll')` after `$this->viewPath = 'Gadgets'` in an app controller renders the plugin's `Gadgets/view_all` | `testPluginPrefixedRenderNameAfterViewPathIsUnderThatPathInThePlugin` | 2 |
+| `render('Probe.Sub/viewAll')` after it renders the plugin's `Gadgets/Sub/viewAll`, not its `Sub/viewAll` | `testPluginPrefixedRenderNameWithSlashAfterViewPathIsUnderThatPathInThePlugin` | 2 |
+| A `viewPath` set in `beforeFilter()`, or declared as a property, moves the action's template | `testViewPathInBeforeFilterMovesActionTemplate`, `testDeclaredViewPathMovesActionTemplate` | 2 |
+| `$this->viewPath = 'Gadgets'` sets the view builder's template path | `testViewPathAssignmentSetsTheTemplatePath` | 3, deprecated |
+| `$this->view = 'viewAll'` after `setTemplatePath('Gadgets')` renders `Gadgets/view_all` | `testViewPropertyAfterSetTemplatePathIsUnderThatPath` | 3, deprecated |
+| `$this->viewPath = 'Gadgets'` has no effect | `testViewPathAssignmentHasNoEffect` | 4, 5, 6 |
 | A `render()` written in a base controller renders from the directory of the controller that runs it: `render('from_base')` in `RoutedBaseController` renders `Routed/from_base`, not `RoutedBase/from_base` | `testRenderInInheritedActionUsesSubclassDirectory` | Same |
 | Under a view with a `subDir`, such as `JsonView`'s `json`, a `render()` in a controller finds the template in that subdirectory, with the usual extension: `Widgets/json/sub_dir_target`, not `Widgets/sub_dir_target` | `testTemplateUnderSubDirIsFoundInTheSubdirectory` | Same |
 | The same for the builder's `setTemplate()` | `testBuilderSetTemplateUnderSubDirIsFoundInTheSubdirectory` | 3, 4, 5, 6 |
@@ -142,6 +155,8 @@ Relied on by view navigation, the controller action line marker and view file cr
 | The same after `setTemplatePath('Gadgets')`: `Gadgets/json/Sub/viewAll` | `testRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
 | The same for a `Plugin.name` name after `setTemplatePath('Gadgets')`, in the plugin: `render('Probe.Sub/viewAll')` renders the plugin's `Gadgets/json/Sub/viewAll` | `testPluginRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
 | The same for a plugin controller's unprefixed name after `setTemplatePath('Gadgets')`: `render('Sub/viewAll')` in `Probe`'s `Things` renders the plugin's `Gadgets/json/Sub/viewAll` | `testPluginControllerRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
+| The same after `$this->viewPath = 'Gadgets'`, for each of the three: the app's `Gadgets/json/Sub/viewAll`, and the plugin's | `testRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginRenderNameWithSlashAfterViewPathUnderSubDir`, `testPluginControllerRenderNameWithSlashAfterViewPathUnderSubDir` | 2 |
+| `$this->viewPath = 'Gadgets'` alone under a `subDir` renders the action's template in the subdirectory under it: `Gadgets/json/pathonlyundersubdir` | `testViewPathAloneUnderSubDirRendersActionTemplateInTheSubdirectoryUnderIt` | 2 |
 | Under a `subDir`, a name with a leading slash has no subdirectory: `render('/Shared/other')` renders `Shared/other` | `testRenderNameWithLeadingSlashUnderSubDir` | Same |
 | A routing prefix selects its own template | `testRoutingPrefixResolvesToPrefixTemplate` | 3, 4, 5, 6: `Admin/Widgets/index`. 2: `Widgets/admin_index`, with no subdirectory |
 | A plugin in the `plugins` directory beside the app directory is found, and renders its own template | `testRootPluginsDirectoryPluginRendersItsTemplate` | 2 only |
@@ -345,6 +360,7 @@ exist on CakePHP 2, so "Same" here means 3, 4, 5 and 6.
 | A cell action's `setTemplatePath('Gadgets')` alone renders the underscored action name under it: `Lamp::pathOnly` renders `Gadgets/path_only` | `testSetTemplatePathAloneInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
 | A cell action's `setTemplatePath('Gadgets')` with a `setTemplate()` in a branch that is not taken renders the underscored action name under it | `testSetTemplatePathWithUntakenSetTemplateInCellActionRendersActionTemplateUnderIt` | 3, 4, 5, 6 |
 | A cell action's `setTemplatePath('Gadgets')` after `setTemplate('moved_cell')` still applies: it renders `Gadgets/moved_cell` | `testSetTemplatePathAfterSetTemplateInCellActionStillApplies` | 3, 4, 5, 6 |
+| A cell action's `$this->viewPath = 'Gadgets'` moves its template as `setTemplatePath()` does, with a deprecation: `Lamp::viewpath` renders `Gadgets/viewpath` | `testViewPathInCellActionMovesCellTemplate` | 3 |
 | Under a theme, the theme's cell template wins over the app's | `testThemedCellTemplateWinsOverAppCellTemplate` | Same |
 | Under a theme, the theme's cell template wins over a plugin cell's own | `testThemedCellTemplateWinsOverPluginCellTemplate` | Same |
 

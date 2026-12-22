@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
+import com.daveme.chocolateCakePHP.cake.templatePathSettersOf
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.isConcatenation
@@ -237,9 +238,7 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
         }
 
         private fun hasUnreadTemplatePath(method: Method): Boolean =
-            PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java).any {
-                it.name == "setTemplatePath" && isCalledOnViewBuilder(it) && !isKnownValue(it.parameters.firstOrNull())
-            }
+            templatePathSettersOf(method).any { !isKnownValue(it.value) }
 
         private fun setsViewOutsideOf(phpClass: PhpClass, method: Method?): Boolean {
             if (VIEW_FIELDS.any { phpClass.findOwnFieldByName(it, false) != null }) {
@@ -252,9 +251,11 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
                         (name in TEMPLATE_PATH_SETTERS && PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
                     )
             }
+            // The `viewPath` assignments of the method are among these on the versions that read them:
+            val readSetters = method?.let { templatePathSettersOf(it) }.orEmpty().map { it.element }
             return builderCalls || PsiTreeUtil.findChildrenOfType(phpClass, FieldReference::class.java).any {
                 it.name in VIEW_FIELDS && (it.classReference as? Variable)?.name == "this" &&
-                    (it.parent as? AssignmentExpression)?.variable == it
+                    (it.parent as? AssignmentExpression)?.variable == it && it !in readSetters
             }
         }
 
