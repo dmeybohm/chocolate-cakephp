@@ -206,7 +206,8 @@ class ClassTemplateLookupTest : Cake5BaseTestCase() {
             .toSet()
         assertEquals(
             setOf(
-                "Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path", "Movie/view_name",
+                "Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path",
+                "Shared/view_name", "Movie/view_name",
                 "Shared/other_thing", "Movie/other_thing", "Shared/Sub/thing", "Sub/thing",
             ),
             psiKeys

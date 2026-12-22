@@ -382,6 +382,10 @@ class MissingViewFileInspectionTest : Cake3BaseTestCase() {
         assertEmpty(warned(file))
     }
 
+    fun `test a render in a controller assigning viewPath in the action is not highlighted`() {
+        assertEmpty(warned(movieController("\$this->viewPath = 'Shared';\n\$this->render('missing');")))
+    }
+
     fun `test a render in a controller whose parent sets the theme is not highlighted`() {
         controller("Themed", members = "public function beforeRender(\\Cake\\Event\\EventInterface \$event) { \$this->viewBuilder()->setTheme('Dark'); }",
             parent = "AppController")

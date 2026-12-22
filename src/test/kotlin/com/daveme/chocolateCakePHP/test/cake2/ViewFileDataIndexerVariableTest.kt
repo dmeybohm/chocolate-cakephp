@@ -36,6 +36,15 @@ class ViewFileDataIndexerVariableTest : Cake2BaseTestCase() {
         assertEquals(setOf("Movie/index", "Movie/artist"), keys)
     }
 
+    fun `test variable assigned a literal resolves in view path property`() {
+        val keys = keysOfAction("""
+            ${'$'}path = 'Shared';
+            ${'$'}this->viewPath = ${'$'}path;
+            ${'$'}this->view = 'artist';
+        """)
+        assertEquals(setOf("Movie/index", "Shared/index", "Movie/artist", "Shared/artist"), keys)
+    }
+
     fun `test assignments in both branches of an if else are collected`() {
         val keys = keysOfAction("""
             if (${'$'}this->request->is('ajax')) {

@@ -99,6 +99,11 @@ class LampCell extends Cell
         $this->view = 'chosen';
     }
 
+    public function viewpath()
+    {
+        $this->viewPath = 'Gadgets';
+    }
+
     public function buildermissing()
     {
         $this->viewBuilder()->setTemplate('nowhere');

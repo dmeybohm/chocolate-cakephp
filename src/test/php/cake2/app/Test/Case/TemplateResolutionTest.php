@@ -215,6 +215,80 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysub'));
 	}
 
+	public function testViewPathAloneRendersActionTemplateUnderIt() {
+		$this->assertSame('app:Gadgets/pathonly', $this->renderedBy('/view_paths/pathonly'));
+	}
+
+	public function testViewPropertyAfterViewPathIsUnderThatPath() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/view_paths/viewafterpath'));
+	}
+
+	public function testViewPathAfterViewPropertyStillApplies() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/view_paths/viewbeforepath'));
+	}
+
+	public function testRenderNameAfterViewPathIsUnderThatPath() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/view_paths/renderafterpath'));
+	}
+
+	public function testViewPathAfterRenderDoesNotApplyToIt() {
+		$this->assertSame('app:ViewPaths/view_all', $this->renderedBy('/view_paths/renderbeforepath'));
+	}
+
+	public function testLaterViewPathReplacesAnEarlierOne() {
+		$this->assertSame('app:Trinkets/view_all', $this->renderedBy('/view_paths/twice'));
+	}
+
+	public function testViewPropertyWithSlashAfterViewPathIsUnderThatPath() {
+		$this->assertSame('app:Gadgets/Sub/viewAll', $this->renderedBy('/view_paths/slash'));
+	}
+
+	public function testViewPropertyWithSlashInPluginControllerAfterViewPathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysubafterpath'));
+	}
+
+	public function testViewPathInBeforeFilterMovesActionTemplate() {
+		$rendered = $this->testAction('/view_paths/index', array('method' => 'get', 'data' => array('path' => 1), 'return' => 'contents'));
+		$this->assertSame('app:Gadgets/index', $rendered);
+	}
+
+	public function testDeclaredViewPathMovesActionTemplate() {
+		$this->assertSame('app:Gadgets/index', $this->renderedBy('/declared_path/index'));
+	}
+
+	public function testReplacedViewPathIsNotLookedIn() {
+		$this->setExpectedException('MissingViewException', 'Nowhere/view_all.ctp');
+		$this->renderedBy('/view_paths/replaced');
+	}
+
+	public function testPluginPrefixedRenderNameAfterViewPathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/view_all', $this->renderedBy('/view_paths/pluginprefixed'));
+	}
+
+	public function testPluginPrefixedRenderNameWithSlashAfterViewPathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/Sub/viewAll', $this->renderedBy('/view_paths/pluginprefixedslash'));
+	}
+
+	public function testViewPropertyWithSlashInPluginControllerAfterViewPathOfItsOwnNameIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysubafterownpath'));
+	}
+
+	public function testViewPathAloneUnderSubDirRendersActionTemplateInTheSubdirectoryUnderIt() {
+		$this->assertSame('app:Gadgets/json/pathonlyundersubdir', $this->renderedBy('/view_paths/pathonlyundersubdir'));
+	}
+
+	public function testRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('app:Gadgets/json/Sub/viewAll', $this->renderedBy('/view_paths/rendersubundersubdir'));
+	}
+
+	public function testPluginRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('plugin:Gadgets/json/Sub/viewAll', $this->renderedBy('/view_paths/pluginsubundersubdir'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashAfterViewPathUnderSubDir() {
+		$this->assertSame('plugin:Gadgets/json/Sub/viewAll', $this->renderedBy('/probe/things/rendersubafterpathundersubdir'));
+	}
+
 	public function testRenderNameWithSlashUnderSubDir() {
 		$this->assertSame('app:Widgets/json/Sub/viewAll', $this->renderedBy('/widgets/rendersubundersubdir'));
 	}

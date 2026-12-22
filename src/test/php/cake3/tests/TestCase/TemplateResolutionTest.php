@@ -510,6 +510,30 @@ class TemplateResolutionTest extends TestCase
         $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
     }
 
+    public function testViewPathAssignmentSetsTheTemplatePath()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/viewpathassigned');
+        });
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testViewPropertyAfterSetTemplatePathIsUnderThatPath()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/viewpropertyafterpath');
+        });
+        $this->assertResponseEquals('app:Gadgets/view_all');
+    }
+
+    public function testViewPathAloneRendersActionTemplateUnderIt()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/viewpathonly');
+        });
+        $this->assertResponseEquals('app:Gadgets/viewpathonly');
+    }
+
     public function testRenderNameWithSlashUnderSubDir()
     {
         $this->get('/widgets/rendersubundersubdir');
