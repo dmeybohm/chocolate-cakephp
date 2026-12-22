@@ -213,3 +213,17 @@ assignment and the call are one kind of record now, in step 2 and step 3, where 
 assignment added beside each reading of `setTemplatePath`. The action's own template under a path
 gets the element type `TEMPLATE_PATH`, which takes out the case `templateNamesOf` needed for a
 `viewPath` reference.
+
+### Session #2
+
+All six steps are in.
+
+- `TemplatePathSetter` holds the expression giving the path beside the literals found in it. A
+  ternary with one known branch has a literal, but its value is not known, and the inspection skips
+  a class that sets one.
+- A compound assignment, `$this->viewPath .= '/Sub'`, gives a setter with no paths.
+- `$this->view` takes the `setTemplatePath()` paths of its method too, on CakePHP 3 and later. That
+  is right on 3, which gives the property to the view builder. The assumption test for it is
+  `testViewPropertyAfterSetTemplatePathIsUnderThatPath`. On 4 and later the property has no effect,
+  and the plugin still reads it there as it did before.
+- The tests are in `ViewPathTest`, and the ones for the inspection in `MissingViewFileInspectionTest`.

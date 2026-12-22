@@ -56,6 +56,7 @@
 - Find the data view templates, such as those in `json/`, of a template name with a slash, and link them back to the controller
 - Go to a template's data views from its name in a controller
 - Link a template named with `..`, `.` or a double slash, such as `render('../Gadgets/view_all')`, back to the code that names it
+- Look for a CakePHP 2 action's templates under the directory it sets with `$this->viewPath`
 
 ## [1.1.0] - 2026-04-09
 
