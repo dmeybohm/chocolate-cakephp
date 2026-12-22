@@ -9,6 +9,13 @@ updates:
     target-branch: "main"
     schedule:
       interval: "quarterly"
+    # The versions below don't support IntelliJ 2023.2, the oldest IDE the
+    # plugin supports. See features/2026/12/rollback-intellij-platform-plugin.md.
+    ignore:
+      - dependency-name: "org.jetbrains.intellij.platform"
+        versions: ["[2.14.0,)"]
+      - dependency-name: "org.jetbrains.kotlin.jvm"
+        versions: ["[2.3.0,)"]
   # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
