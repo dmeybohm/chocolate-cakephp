@@ -2,7 +2,8 @@
 
 Status: planned for 1.2.0, in three steps, each on a branch of its own: the way there first
 (`render-name-template-path`), then C, then a cache for the variable walk. Option A is done, in
-`plugin-controller-slash-names`. Step 1 is done. See "Implementation Progress".
+`plugin-controller-slash-names`. Steps 1 and 2 (`render-back-links-by-name`) are done. See
+"Implementation Progress".
 
 ## Goal
 
@@ -612,3 +613,22 @@ every version. What the plan did not settle:
   there. Goto declaration still goes to what the others reach.
 - **A `$viewPath` declared as `null` on CakePHP 2** sets no path.
 - A hook in a trait is not read.
+
+### Session #2
+
+Step 2, on `render-back-links-by-name`, as planned. `RenderBackLinksTest` has its tests on every
+version, and `RelativeRenderLinkTest`'s test of the missing link is turned around. In detail:
+
+- The key is `render:` and the end of the name, from `relativeRenderKey`. The entry has the name as
+  written, so `relativeRenderOf` no longer reads the call.
+- Each name of a call is an entry of its own, so a `RelativeRender` has one name.
+- A call is taken in the plugin of the controller rendering the caller, and not of the calling file,
+  in the check of one hop too. The app's `Joint/index` needs this to reach the plugin's
+  `Sub/viewAll`.
+- An element or a layout nothing is known to render has no directory to stand in, so its relative
+  `render()` is linked nowhere, as goto declaration goes nowhere from it.
+- At most 100 calls are checked for a template, those beside it first and those with a `..` last. They
+  are sorted before their files are opened.
+- With the check before the walk's queue taken out, the test of the 15 lookups fails: twenty callers
+  that do not reach the template leave it with no variable.
+- On CakePHP 2 a name that starts with a dot keeps its path key, so the `..` tests differ there.
