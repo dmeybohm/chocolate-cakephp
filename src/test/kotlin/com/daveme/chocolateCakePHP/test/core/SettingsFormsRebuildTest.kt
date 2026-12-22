@@ -15,7 +15,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import javax.swing.JComboBox
 import javax.swing.JTextField
 
-// ConfigForm is package-private, so the forms and their fields are reached by reflection.
+// The forms' fields are private, so they are reached by reflection.
 class SettingsFormsRebuildTest : BasePlatformTestCase() {
 
     private var requests = 0
@@ -51,7 +51,7 @@ class SettingsFormsRebuildTest : BasePlatformTestCase() {
     }
 
     private fun form(name: String): Configurable {
-        val cls = Class.forName("com.daveme.chocolateCakePHP.$name")
+        val cls = Class.forName("com.daveme.chocolateCakePHP.ui.$name")
         val ctor = cls.getDeclaredConstructor(Project::class.java).apply { isAccessible = true }
         val form = ctor.newInstance(project) as Configurable
         assertNotNull(form.createComponent())
@@ -61,7 +61,7 @@ class SettingsFormsRebuildTest : BasePlatformTestCase() {
     private fun field(form: Configurable, name: String): Any =
         form.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(form)
 
-    private val forms = listOf("ConfigForm", "ui.PluginForm", "ui.DataViewsForm")
+    private val forms = listOf("ConfigForm", "PluginForm", "DataViewsForm")
 
     fun `test isModified requests no rebuild`() {
         for (name in forms) {
@@ -100,14 +100,14 @@ class SettingsFormsRebuildTest : BasePlatformTestCase() {
     }
 
     fun `test a removed plugin on the plugin form requests one rebuild`() {
-        val form = form("ui.PluginForm")
+        val form = form("PluginForm")
         (field(form, "pluginTableModel") as PluginTableModel).removeRow(0)
         form.apply()
         assertEquals(1, requests)
     }
 
     fun `test a removed data view on the data views form requests one rebuild`() {
-        val form = form("ui.DataViewsForm")
+        val form = form("DataViewsForm")
         (field(form, "dataViewTableModel") as DataViewTableModel).removeRow(0)
         form.apply()
         assertEquals(1, requests)

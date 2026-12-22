@@ -17,7 +17,7 @@
                              displayName="Chocolate CakePHP"
                              nonDefaultProject="false"
                              id="chocolatecakephp.ConfigForm"
-                             instance="com.daveme.chocolateCakePHP.ConfigForm" />
+                             instance="com.daveme.chocolateCakePHP.ui.ConfigForm" />
 
         <projectConfigurable parentId="chocolatecakephp.ConfigForm"
                              displayName="Plugins"

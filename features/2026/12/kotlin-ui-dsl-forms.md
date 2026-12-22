@@ -83,3 +83,31 @@ For each form:
   each page lists. It passes with `SettingsFormsRebuildTest`, which reaches the two pages in
   their new package, and the three dialog tests: 22 tests.
 - Neither page has been looked at in a sandbox IDE.
+
+### Session #4
+
+- Converted `ConfigForm`, the last form, to `ui/ConfigForm.kt`, and pointed its
+  `projectConfigurable` entry at it. `src/main/java` is gone: the plugin is all Kotlin.
+- Each description beside a field became that field's `comment(...)`, without its `<html>`
+  wrapper. The `<code>` and `<b>` tags in them carried over.
+- The "CakePHP 3+" and "CakePHP 2" headings are `group`s. A group's title is only text, so the
+  "Detected: ..." label that sat beside each heading is now the first row under it.
+- The settings of each version are a `rowsRange`, shown when the version is auto-detected or
+  forced. The CakePHP 3 rows that can only be edited when forced are disabled as whole rows,
+  which greys their labels and comments as well as the field and its Default button.
+- The text fields are `COLUMNS_LARGE` wide, where the form capped them at 525 pixels.
+- It is still a `SearchableConfigurable` with its own `isModified` and `apply`, to keep the
+  namespace fix-up and the rebuild decisions in `apply` as they were.
+- Gave `labelsOf` and `labelled` forms that take a panel, and added `componentsIn`, to
+  `BaseTestCase`.
+- Added `ConfigFormTest`: the values shown, which rows show and can be edited for each
+  combination of auto-detect and the two force checkboxes, and a Default button.
+  `SettingsFormsRebuildTest` finds all three pages in `ui`. With the other form tests, 29
+  tests pass.
+- Removed the Swing UI Designer prerequisite from the README, as no `.form` is left.
+- The page has not been looked at in a sandbox IDE.
+
+## Follow-ups
+
+- The build still runs `instrumentCode`, which only existed for the forms. Turning it off is a
+  separate change.

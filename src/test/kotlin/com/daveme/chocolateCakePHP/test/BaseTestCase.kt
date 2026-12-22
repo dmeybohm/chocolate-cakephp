@@ -761,19 +761,37 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The labels showing in [dialog], in order.
      */
     protected fun labelsOf(dialog: DialogWrapper): List<String> =
-        showingLabels(dialog).map { it.text }
+        labelsOf(panelOf(dialog))
+
+    /**
+     * The labels showing in [panel], in order.
+     */
+    protected fun labelsOf(panel: JComponent): List<String> =
+        showingLabels(panel).map { it.text }
 
     /**
      * The component that [label] labels in [dialog], or null if the label isn't showing.
      */
     protected fun labelled(dialog: DialogWrapper, label: String): JComponent? =
-        showingLabels(dialog).firstOrNull { it.text == label }?.labelFor as JComponent?
+        labelled(panelOf(dialog), label)
+
+    /**
+     * The component that [label] labels in [panel], or null if the label isn't showing.
+     */
+    protected fun labelled(panel: JComponent, label: String): JComponent? =
+        showingLabels(panel).firstOrNull { it.text == label }?.labelFor as JComponent?
+
+    /**
+     * The components of [type] showing in [component], in order.
+     */
+    protected fun <T : JComponent> componentsIn(component: JComponent, type: Class<T>): List<T> =
+        UIUtil.findComponentsOfType(component, type).filter { it.isVisible }
 
     /**
      * The rows of each table in [component], in order, as the text of their cells.
      */
     protected fun tablesIn(component: JComponent): List<List<List<String>>> =
-        UIUtil.findComponentsOfType(component, JTable::class.java).map { table ->
+        componentsIn(component, JTable::class.java).map { table ->
             (0 until table.rowCount).map { row ->
                 (0 until table.columnCount).map { column -> table.getValueAt(row, column).toString() }
             }
@@ -781,8 +799,11 @@ abstract class BaseTestCase : BasePlatformTestCase() {
 
     // A dialog has no content pane in a headless test, so its panel is reached
     // through the component it focuses.
-    private fun showingLabels(dialog: DialogWrapper): List<JLabel> =
-        dialog.preferredFocusedComponent!!.parent.components
+    private fun panelOf(dialog: DialogWrapper): JComponent =
+        dialog.preferredFocusedComponent!!.parent as JComponent
+
+    private fun showingLabels(panel: JComponent): List<JLabel> =
+        panel.components
             .filterIsInstance<JLabel>()
             .filter { it.isVisible }
 
