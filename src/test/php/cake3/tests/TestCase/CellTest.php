@@ -265,6 +265,20 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/chosen');
     }
 
+    public function testRenderInCellMethodRendersTheNameUnderTheCellDirectory()
+    {
+        $this->get('/widgets/cellmethodrender');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
+
+    public function testViewPropertyInCellActionDoesNotChangeItsTemplate()
+    {
+        $this->deprecated(function () {
+            $this->get('/widgets/showcell?name=Lamp::viewproperty');
+        });
+        $this->assertResponseEquals('app:cell/Lamp/viewproperty');
+    }
+
     public function testCellRenderNameWinsOverSetTemplateInAction()
     {
         $this->get('/widgets/cellrenderoverride');
