@@ -7,10 +7,11 @@ import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
 import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
 import com.intellij.icons.AllIcons
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
+import com.intellij.openapi.util.Computable
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.JBLabel
@@ -190,9 +191,9 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         cake2TemplateExtensionTextField.text = settings.cake2TemplateExtension
         cake2AppDirectoryTextField.text = settings.cake2AppDirectory
         cake2RoutingPrefixesTextField.text = settings.state.cake2RoutingPrefixes
-        val detectedPrefixes = ReadAction.compute<Set<String>, RuntimeException> {
+        val detectedPrefixes = ApplicationManager.getApplication().runReadAction(Computable {
             detectedCakeTwoRoutingPrefixes(project, settings)
-        }
+        })
         cake2RoutingPrefixesDetectedLabel.text =
             "Detected: " + if (detectedPrefixes.isEmpty()) "none" else detectedPrefixes.joinToString(", ")
     }
