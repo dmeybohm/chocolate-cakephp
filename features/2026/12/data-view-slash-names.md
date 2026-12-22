@@ -102,6 +102,13 @@ the `Admin/Widgets` controller's data view is `Admin/Widgets/json/index`. For a 
 reference `TemplateKey.dataViewKey` says where the data view is, and for a view file's `render()`
 `RelativeRender.reachesIn` already compares the path with the file's own key.
 
+`ViewFileResolution.reachesRelatively` skips that comparison when no controller is known to render
+the calling file, and accepts the reference. Under a key with a directory left out that would link
+`Widgets/json/Sub/viewAll` back to a `render('Sub/viewAll')` in an unrendered `Widgets/index`, which
+reaches `Widgets/Sub/viewAll`. So for such a key it compares the path in the calling file's own
+context, the one `viewCallResolution` falls back to. A call in `Widgets/json/` still reaches the
+data view that way.
+
 Known limitations:
 
 - A `render()` in a view file deeper in the subdirectory, such as `Widgets/json/Sub/nestedrender`,
@@ -128,6 +135,9 @@ Cake5 first, then the other versions, for a name with a slash with and without a
   `Admin/json/Widgets/index`, gets no link back.
 - A view file's `render('Sub/viewAll')` in `Widgets/json/`: goto declaration, and the link back
   from `Widgets/json/Sub/viewAll` through the call.
+- A `render('Sub/viewAll')` in a `Widgets/index` that no controller renders gives
+  `Widgets/json/Sub/viewAll` no link back, and the same call in a `Widgets/json/` file that no
+  controller renders does.
 - A `render()` in a view file deeper in the subdirectory links nothing to the template under the
   calling file's directory.
 
