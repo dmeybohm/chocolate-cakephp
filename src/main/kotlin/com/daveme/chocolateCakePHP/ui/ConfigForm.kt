@@ -162,7 +162,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
     private fun Panel.heading(title: String, detectedLabel: JLabel) {
         row {
             label(title).bold()
-            cell(detectedLabel).applyToComponent { border = JBUI.Borders.emptyLeft(16) }
+            cell(detectedLabel).applyToComponent { border = JBUI.Borders.emptyLeft(64) }
         }.layout(RowLayout.INDEPENDENT).topGap(TopGap.MEDIUM)
         separator()
     }
