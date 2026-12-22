@@ -64,10 +64,10 @@ internal class ContributingSourceWalk(
             }
             return references.getOrPut(viewFile.templateKey) {
                 // A cell template renders in its own view, so its callers' variables do not reach it
-                indexedReferencesTo(project, settings, viewFile)
-                    .filterNot { it.isCellRender }
+                indexedReferencesTo(project, settings, viewFile) { file, call ->
                     // Decided here, so that a call that does not reach the file costs no lookup:
-                    .filter { it.relativeName == null || resolution.relativelyReaches(it, viewFile, acceptsUnreadablePaths = true) }
+                    resolution.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
+                }.filterNot { it.isCellRender }
             }
         }
         referencesTo(root).mapTo(queue) { Step(it, rootNode) }
@@ -168,7 +168,8 @@ internal class ContributingSourceWalk(
         val next = Node(
             including,
             if (prefix == null) current.pending + current.viewFile else current.pending,
-            relativeRenderOf(project, settings, reference, including, current.viewFile)?.let { current.renders + it } ?: current.renders,
+            relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
+                ?.let { current.renders + it } ?: current.renders,
         )
         val elementData = if (current == rootNode)
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)

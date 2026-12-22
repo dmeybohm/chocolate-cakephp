@@ -15,6 +15,7 @@ import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.viewfileindex.ViewReferenceData
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -121,33 +122,35 @@ class ViewFileResolution(private val project: Project, private val settings: Set
     /**
      * Whether [reference] reaches [viewFile], taken as one hop: an unprefixed name resolves in the
      * plugin of the file it is in, except that a `cell()` name resolves in the app. A view file's
-     * relative `render()` reaches it only through what [relativelyReaches] accepts.
+     * relative `render()` is for [relativelyReaches] to decide.
      */
     fun directlyReaches(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
-        if (reference.relativeName != null) {
-            return relativelyReaches(reference, viewFile, acceptsUnreadablePaths = false)
-        }
         val plugin = reference.pluginPrefix
             ?: if (reference.isCellRender) null else pluginOf(viewFile.structure, reference.file)
         return resolvesTo(plugin, viewFile)
     }
 
     /**
-     * Whether a controller or cell rendering the calling file puts the relative `render()`
-     * [reference] at [viewFile], or the calling file's own directory does when nothing is known to
-     * render it. With [acceptsUnreadablePaths], one whose template path can't be read does so for a
-     * call beside the template.
+     * Whether a controller or cell rendering [callingFile] puts its relative `render()` [call] at
+     * [viewFile], or the calling file's own directory does when nothing is known to render it. With
+     * [acceptsUnreadablePaths], one whose template path can't be read does so for a call beside the
+     * template.
      */
-    fun relativelyReaches(reference: PsiElementAndPath, viewFile: ViewFile, acceptsUnreadablePaths: Boolean): Boolean {
-        val calling = viewFileOf(project, settings, reference.file) ?: return false
-        val render = relativeRenderOf(project, settings, reference, calling, viewFile) ?: return false
+    fun relativelyReaches(
+        callingFile: VirtualFile,
+        call: ViewReferenceData,
+        viewFile: ViewFile,
+        acceptsUnreadablePaths: Boolean,
+    ): Boolean {
+        val calling = viewFileOf(project, settings, callingFile) ?: return false
+        val render = relativeRenderOf(project, settings, callingFile, call.relativeName, calling, viewFile) ?: return false
         val renderers = RenderingControllers.renderers(project, calling)
         if (renderers.isEmpty()) {
-            return resolvesTo(reference.pluginPrefix ?: calling.plugin, viewFile) &&
-                ownDirectoryContext(project, settings, calling, reference.file)?.let { render.reachesIn(it, settings) } == true
+            return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
+                ownDirectoryContext(project, settings, calling, callingFile)?.let { render.reachesIn(it, settings) } == true
         }
         return renderers.any { renderer ->
-            resolvesTo(reference.pluginPrefix ?: renderer.plugin, viewFile) &&
+            resolvesTo(call.pluginPrefix ?: renderer.plugin, viewFile) &&
                 (renderer.context(calling.structure)?.let { render.reachesIn(it, settings) }
                     ?: (acceptsUnreadablePaths && render.isBesideTemplate))
         }
@@ -189,21 +192,23 @@ data class RelativeRender(
 }
 
 /**
- * The relative `render()` that [reference] from [calling] is, or null when it is another reference.
+ * The relative `render()` of [relativeName] in [calling], the view file [callingFile], or null when
+ * there is no such name.
  */
 fun relativeRenderOf(
     project: Project,
     settings: Settings,
-    reference: PsiElementAndPath,
+    callingFile: VirtualFile,
+    relativeName: String?,
     calling: ViewFile,
     viewFile: ViewFile,
 ): RelativeRender? {
-    val name = reference.relativeName ?: return null
+    val name = relativeName ?: return null
     return RelativeRender(
-        dataViewDirectoryOf(reference.file, settings),
+        dataViewDirectoryOf(callingFile, settings),
         name,
         viewFile.templateKey,
-        isBeside(project, settings, reference.file, calling, name, viewFile),
+        isBeside(project, settings, callingFile, calling, name, viewFile),
     )
 }
 
@@ -246,9 +251,14 @@ fun endOfRelativeName(path: String): String =
 /**
  * The relative `render()` calls in view files whose name can be of [viewFile], those beside it
  * first and those that go through a parent directory last. Many files can render a common name, so
- * most of them may not reach it.
+ * most of them may not reach it, and only the files of the calls [accepts] takes are opened.
  */
-private fun relativeRendersTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
+private fun relativeRendersTo(
+    project: Project,
+    settings: Settings,
+    viewFile: ViewFile,
+    accepts: (VirtualFile, ViewReferenceData) -> Boolean,
+): List<PsiElementAndPath> {
     val parts = viewFile.templateKey.split('/')
     return parts.indices
         .flatMap { ViewFileIndexService.relativeRenders(project, parts.drop(it).joinToString("/")) }
@@ -264,27 +274,27 @@ private fun relativeRendersTo(project: Project, settings: Settings, viewFile: Vi
             Triple(order, file, data)
         }
         .sortedWith(compareBy({ it.first }, { it.second.path }, { it.third.offset }))
+        .filter { (_, file, data) -> accepts(file, data) }
         .mapNotNull { (_, file, data) -> ViewFileIndexService.referencingElement(project, file, data) }
 }
 
 /**
  * The references the index has for [viewFile]: those to its own key, those in a controller to a
- * template it is the data view of, and, unless [withRelativeRenders] is false, the relative
- * `render()` calls whose name can be of it.
+ * template it is the data view of, and the relative `render()` calls whose name can be of it and
+ * which [acceptsRelative] takes, given the calling file and the call before the file is opened.
  */
 fun indexedReferencesTo(
     project: Project,
     settings: Settings,
     viewFile: ViewFile,
-    withRelativeRenders: Boolean = true,
+    acceptsRelative: (VirtualFile, ViewReferenceData) -> Boolean,
 ): List<PsiElementAndPath> {
     val direct = ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
         .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(project, it) }
         .filter { hasDataView(project, settings, it, viewFile) }
-    val relative = if (withRelativeRenders) relativeRendersTo(project, settings, viewFile) else emptyList()
-    return (direct + throughDataView + relative)
+    return (direct + throughDataView + relativeRendersTo(project, settings, viewFile, acceptsRelative))
         .distinctBy { listOf(it.path, it.offset, it.elementType, it.pluginPrefix, it.relativeName) }
 }
 
@@ -340,6 +350,7 @@ fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: St
  */
 fun directReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
     val resolution = ViewFileResolution(project, settings)
-    return indexedReferencesTo(project, settings, viewFile)
-        .filter { resolution.directlyReaches(it, viewFile) }
+    return indexedReferencesTo(project, settings, viewFile) { file, call ->
+        resolution.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = false)
+    }.filter { it.relativeName != null || resolution.directlyReaches(it, viewFile) }
 }

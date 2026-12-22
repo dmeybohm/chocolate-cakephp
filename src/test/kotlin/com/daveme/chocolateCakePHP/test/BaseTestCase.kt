@@ -27,9 +27,11 @@ import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
+import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
+import com.intellij.psi.impl.PsiManagerEx
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
@@ -672,6 +674,23 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         val existing = myFixture.findFileInTempDir(path) ?: return myFixture.addFileToProject(path, text)
         myFixture.saveText(existing, text)
         return PsiManager.getInstance(project).findFile(existing)!!
+    }
+
+    /**
+     * The paths of the project files whose PSI is parsed while [action] runs. A file parsed before
+     * then is not among them.
+     */
+    protected fun filesParsedBy(action: () -> Unit): Set<String> {
+        val parsed = mutableSetOf<String>()
+        val scope = Disposer.newDisposable()
+        val manager = PsiManagerEx.getInstanceEx(project)
+        try {
+            manager.setAssertOnFileLoadingFilter({ parsed += fixturePath(it.path); false }, scope)
+            action()
+        } finally {
+            Disposer.dispose(scope)
+        }
+        return parsed
     }
 
     /**
