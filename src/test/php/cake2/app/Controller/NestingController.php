@@ -50,4 +50,11 @@ class NestingController extends AppController {
 
 	public function rendermissing() {
 	}
+
+	public function themedprefixedrender() {
+		$this->theme = 'Skin';
+	}
+
+	public function prefixedrendersub() {
+	}
 }

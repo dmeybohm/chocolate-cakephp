@@ -2,6 +2,8 @@ import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.net.URI
 import java.security.MessageDigest
 
@@ -38,9 +40,6 @@ dependencies {
         plugins(properties("platformPlugins").get()
             .split(',').map(String::trim).filter(String::isNotEmpty))
 
-        // Required for instrumentation
-        instrumentationTools()
-
         // Required for testing
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Plugin.Java)
@@ -57,6 +56,11 @@ dependencies {
 // Set the JVM language level used to build the project. Use Java 11 for 2020.3+, and Java 17 for 2022.2+.
 kotlin {
     jvmToolchain(17)
+    // Kotlin 1.8.20 is the stdlib of the oldest supported IDE (since-build 232)
+    compilerOptions {
+        apiVersion.set(KotlinVersion.KOTLIN_1_8)
+        languageVersion.set(KotlinVersion.KOTLIN_1_8)
+    }
 }
 
 // Configure IntelliJ Platform Gradle Plugin 2.x - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
@@ -136,11 +140,11 @@ tasks {
     }
 
     compileKotlin {
-        kotlinOptions.jvmTarget = properties("kotlinJvmTarget").get()
+        compilerOptions.jvmTarget.set(JvmTarget.fromTarget(properties("kotlinJvmTarget").get()))
     }
 
     compileTestKotlin {
-        kotlinOptions.jvmTarget = properties("kotlinJvmTarget").get()
+        compilerOptions.jvmTarget.set(JvmTarget.fromTarget(properties("kotlinJvmTarget").get()))
     }
 
     // The tests run against these pinned CakePHP releases, attached to the test project as a library

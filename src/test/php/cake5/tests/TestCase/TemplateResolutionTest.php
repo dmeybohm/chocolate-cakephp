@@ -7,6 +7,7 @@ use App\Application;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Exception\MissingPluginException;
+use Cake\Core\Plugin;
 use Cake\Core\PluginCollection;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -54,6 +55,78 @@ class TemplateResolutionTest extends TestCase
         $this->expectException(MissingTemplateException::class);
         $this->expectExceptionMessage('only_in_plugin');
         $this->get('/widgets/unprefixed');
+    }
+
+    public function testThemeTemplateWinsOverAppTemplate(): void
+    {
+        $this->get('/widgets/themedtemplate');
+        $this->assertResponseEquals('theme:Widgets/themedtemplate');
+    }
+
+    public function testThemeFallsBackToAppTemplate(): void
+    {
+        $this->get('/widgets/themedapptemplate');
+        $this->assertResponseEquals('app:Widgets/themedapptemplate');
+    }
+
+    public function testThemeTemplateWinsOverPluginControllerTemplate(): void
+    {
+        $this->get('/probe/things/themedtemplate');
+        $this->assertResponseEquals('theme:Things/themedtemplate');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplate(): void
+    {
+        $this->get('/probe/things/themedoverride');
+        $this->assertResponseEquals('themeoverride:Things/themedoverride');
+    }
+
+    public function testThemeThatIsNotALoadedPluginIsFoundInThePluginsDirectory(): void
+    {
+        try {
+            $this->deprecated(function (): void {
+                $this->get('/widgets/unloadedtheme');
+            });
+        } finally {
+            Plugin::getCollection()->remove('Unloaded');
+        }
+        $this->assertResponseEquals('unloaded:Widgets/unloadedtheme');
+    }
+
+    public function testThemeWithNoPluginDirectoryFails(): void
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/nowheretheme');
+    }
+
+    public function testSecondAppTemplatesPathIsLookedIn(): void
+    {
+        $this->getWithSecondTemplatesPath('/widgets/secondpath');
+        $this->assertResponseEquals('second:Widgets/secondpath');
+    }
+
+    public function testFirstAppTemplatesPathWinsOverTheSecond(): void
+    {
+        $this->getWithSecondTemplatesPath('/widgets/bothpaths');
+        $this->assertResponseEquals('app:Widgets/bothpaths');
+    }
+
+    public function testTemplatesDirectoryOfTheOtherKindIsNotLookedIn(): void
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('otherkindonly');
+        $this->get('/widgets/otherkindonly');
+    }
+
+    private function getWithSecondTemplatesPath(string $url): void
+    {
+        $paths = Configure::read('App.paths.templates');
+        Configure::write('App.paths.templates', array_merge($paths, [ROOT . '/alt_templates/']));
+        try {
+            $this->get($url);
+        } finally {
+            Configure::write('App.paths.templates', $paths);
+        }
     }
 
     public function testAppControllerRendersPrefixedPluginTemplate(): void
@@ -317,5 +390,125 @@ class TemplateResolutionTest extends TestCase
     {
         $this->get('/widgets/subdirbuilder');
         $this->assertResponseEquals('app:Widgets/json/sub_dir_target');
+    }
+
+    public function testPluginRenderNameWithSlashFallsBackToTheAppTemplatesRoot(): void
+    {
+        $this->get('/widgets/pluginsubinapp');
+        $this->assertResponseEquals('app:Sub/inApp');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/widgets/pluginabsolute');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin(): void
+    {
+        $this->get('/widgets/pluginsubdir');
+        $this->assertResponseEquals('plugin:Widgets/json/sub_dir_target');
+    }
+
+    public function testPluginRenderNameWithSlashUnderSubDir(): void
+    {
+        $this->get('/widgets/pluginsubundersubdir');
+        $this->assertResponseEquals('plugin:json/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashUnderSubDir(): void
+    {
+        $this->get('/widgets/pluginabsoluteundersubdir');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testThemeTemplateWinsForPrefixedRender(): void
+    {
+        $this->get('/widgets/themedprefixed');
+        $this->assertResponseEquals('theme:Widgets/themed_target');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender(): void
+    {
+        $this->get('/widgets/themedprefixedoverride');
+        $this->assertResponseEquals('themeoverride:Widgets/themed_override');
+    }
+
+    public function testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/probe/things/rendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashUnderRoutingPrefix(): void
+    {
+        $this->get('/admin/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Admin/Widgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateNameWithSlashIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/widgets/builderpluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/widgets/pluginsubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/widgets/pluginsubafterownpath');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderRoutingPrefixIsUnderThePrefixedPathInThePlugin(): void
+    {
+        $this->get('/admin/widgets/plugincamel');
+        $this->assertResponseEquals('plugin:Admin/Widgets/view_all');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameWithATrailingSlashIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/widgets/pluginsubafterslashedpath');
+        $this->assertResponseEquals('plugin:Widgets/Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot(): void
+    {
+        $this->get('/probe/things/rendersubinapp');
+        $this->assertResponseEquals('app:Sub/inApp');
+    }
+
+    public function testAppOverrideWinsForPluginControllerRenderNameWithSlash(): void
+    {
+        $this->get('/probe/things/rendersuboverridden');
+        $this->assertResponseEquals('override:Sub/overridden');
+    }
+
+    public function testPluginControllerRenderNameWithSlashUnderSubDir(): void
+    {
+        $this->get('/probe/things/rendersubundersubdir');
+        $this->assertResponseEquals('plugin:json/Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/probe/things/rendersubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testBuilderSetTemplateNameWithSlashInPluginControllerIsUnderThePluginTemplatesRoot(): void
+    {
+        $this->get('/probe/things/buildersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashUnderRoutingPrefix(): void
+    {
+        $this->get('/probe/admin/things/rendersub');
+        $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
     }
 }

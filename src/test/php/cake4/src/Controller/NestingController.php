@@ -64,4 +64,13 @@ class NestingController extends AppController
     public function rendermissing(): void
     {
     }
+
+    public function themedprefixedrender(): void
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function prefixedrendersub(): void
+    {
+    }
 }

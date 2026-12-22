@@ -57,6 +57,72 @@ class TemplateResolutionTest extends TestCase
         $this->get('/widgets/unprefixed');
     }
 
+    public function testThemeTemplateWinsOverAppTemplate()
+    {
+        $this->get('/widgets/themedtemplate');
+        $this->assertResponseEquals('theme:Widgets/themedtemplate');
+    }
+
+    public function testThemeFallsBackToAppTemplate()
+    {
+        $this->get('/widgets/themedapptemplate');
+        $this->assertResponseEquals('app:Widgets/themedapptemplate');
+    }
+
+    public function testThemeTemplateWinsOverPluginControllerTemplate()
+    {
+        $this->get('/probe/things/themedtemplate');
+        $this->assertResponseEquals('theme:Things/themedtemplate');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplate()
+    {
+        $this->get('/probe/things/themedoverride');
+        $this->assertResponseEquals('themeoverride:Things/themedoverride');
+    }
+
+    public function testThemeThatIsNotALoadedPluginFails()
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/unloadedtheme');
+    }
+
+    public function testThemeWithNoPluginDirectoryFails()
+    {
+        $this->expectException(MissingPluginException::class);
+        $this->get('/widgets/nowheretheme');
+    }
+
+    public function testSecondAppTemplatesPathIsLookedIn()
+    {
+        $this->getWithSecondTemplatesPath('/widgets/secondpath');
+        $this->assertResponseEquals('second:Widgets/secondpath');
+    }
+
+    public function testFirstAppTemplatesPathWinsOverTheSecond()
+    {
+        $this->getWithSecondTemplatesPath('/widgets/bothpaths');
+        $this->assertResponseEquals('app:Widgets/bothpaths');
+    }
+
+    public function testTemplatesDirectoryOfTheOtherKindIsNotLookedIn()
+    {
+        $this->expectException(MissingTemplateException::class);
+        $this->expectExceptionMessage('otherkindonly');
+        $this->get('/widgets/otherkindonly');
+    }
+
+    private function getWithSecondTemplatesPath($url)
+    {
+        $paths = Configure::read('App.paths.templates');
+        Configure::write('App.paths.templates', array_merge($paths, [ROOT . '/alt_templates/']));
+        try {
+            $this->get($url);
+        } finally {
+            Configure::write('App.paths.templates', $paths);
+        }
+    }
+
     public function testAppControllerRendersPrefixedPluginTemplate()
     {
         $this->get('/widgets/prefixed');
@@ -322,5 +388,125 @@ class TemplateResolutionTest extends TestCase
     {
         $this->get('/widgets/subdirbuilder');
         $this->assertResponseEquals('app:Widgets/json/sub_dir_target');
+    }
+
+    public function testPluginRenderNameWithSlashFallsBackToTheAppTemplatesRoot()
+    {
+        $this->get('/widgets/pluginsubinapp');
+        $this->assertResponseEquals('app:Sub/inApp');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/pluginabsolute');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderSubDirIsFoundInTheSubdirectoryInThePlugin()
+    {
+        $this->get('/widgets/pluginsubdir');
+        $this->assertResponseEquals('plugin:Widgets/json/sub_dir_target');
+    }
+
+    public function testPluginRenderNameWithSlashUnderSubDir()
+    {
+        $this->get('/widgets/pluginsubundersubdir');
+        $this->assertResponseEquals('plugin:json/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithLeadingSlashUnderSubDir()
+    {
+        $this->get('/widgets/pluginabsoluteundersubdir');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testThemeTemplateWinsForPrefixedRender()
+    {
+        $this->get('/widgets/themedprefixed');
+        $this->assertResponseEquals('theme:Widgets/themed_target');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeTemplateForPrefixedRender()
+    {
+        $this->get('/widgets/themedprefixedoverride');
+        $this->assertResponseEquals('themeoverride:Widgets/themed_override');
+    }
+
+    public function testPluginControllerRenderNameWithSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/things/rendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashUnderRoutingPrefix()
+    {
+        $this->get('/admin/widgets/pluginsub');
+        $this->assertResponseEquals('plugin:Admin/Widgets/Sub/viewAll');
+    }
+
+    public function testBuilderPluginSetTemplateNameWithSlashIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/builderpluginsub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/pluginsubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/widgets/pluginsubafterownpath');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginRenderUnderRoutingPrefixIsUnderThePrefixedPathInThePlugin()
+    {
+        $this->get('/admin/widgets/plugincamel');
+        $this->assertResponseEquals('plugin:Admin/Widgets/view_all');
+    }
+
+    public function testPluginRenderNameWithSlashAfterSetTemplatePathOfTheControllerNameWithATrailingSlashIsUnderThatPathInThePlugin()
+    {
+        $this->get('/widgets/pluginsubafterslashedpath');
+        $this->assertResponseEquals('plugin:Widgets/Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot()
+    {
+        $this->get('/probe/things/rendersubinapp');
+        $this->assertResponseEquals('app:Sub/inApp');
+    }
+
+    public function testAppOverrideWinsForPluginControllerRenderNameWithSlash()
+    {
+        $this->get('/probe/things/rendersuboverridden');
+        $this->assertResponseEquals('override:Sub/overridden');
+    }
+
+    public function testPluginControllerRenderNameWithSlashUnderSubDir()
+    {
+        $this->get('/probe/things/rendersubundersubdir');
+        $this->assertResponseEquals('plugin:json/Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashAfterSetTemplatePathIsUnderThatPathInThePlugin()
+    {
+        $this->get('/probe/things/rendersubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testBuilderSetTemplateNameWithSlashInPluginControllerIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/things/buildersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPluginControllerRenderNameWithSlashUnderRoutingPrefix()
+    {
+        $this->get('/probe/admin/things/rendersub');
+        $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
     }
 }

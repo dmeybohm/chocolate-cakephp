@@ -1,0 +1,1 @@
+plugin:Widgets/json/sub_dir_target

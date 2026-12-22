@@ -94,4 +94,14 @@ class LampCell extends Cell
     {
         $this->viewBuilder()->setTemplate('nowhere');
     }
+
+    public function prefixed(): void
+    {
+        $this->viewBuilder()->setTemplate('Probe.viewAll');
+    }
+
+    public function prefixedsub(): void
+    {
+        $this->viewBuilder()->setTemplate('Probe.Sub/viewAll');
+    }
 }

@@ -1,10 +1,20 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.view.templateKeysOf
+import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
+import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
+import com.daveme.chocolateCakePHP.view.ViewFile
+import com.daveme.chocolateCakePHP.view.directReferencesTo
+import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
 import com.intellij.codeInsight.daemon.LineMarkerInfo
+import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
@@ -13,6 +23,7 @@ import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.lookup.LookupElementRenderer
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
+import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
@@ -23,9 +34,13 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
+import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
+import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
+import com.jetbrains.php.lang.psi.elements.Variable
 import kotlin.collections.any
 import kotlin.reflect.KClass
 import org.junit.runner.RunWith
@@ -338,6 +353,182 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     }
 
     /**
+     * The keys of the template names [names] given in the controller or cell [file], the default
+     * first.
+     */
+    protected fun templateKeysIn(file: PsiFile, names: MethodTemplateNames): List<String> {
+        // A class's templates are looked up only with a templates directory to render from:
+        writeFile("$templatesDirectory/.keep", "")
+        val settings = Settings.getInstance(project)
+        return ClassTemplateLookup.of(project, settings, file)!!.templateKeysOf(names, settings).map { it.key }
+    }
+
+    /**
+     * The part of [path] after the version's fixture directory, such as `templates/Movie/index.php`.
+     */
+    protected fun fixturePath(path: String): String = path.substringAfter("cake$cakeMajorVersion/")
+
+    /**
+     * The fixture path of the file [element] is in, or null if it is not in a file on disk.
+     */
+    protected fun fixturePathOf(element: PsiElement?): String? =
+        element?.containingFile?.virtualFile?.path?.let { fixturePath(it) }
+
+    /**
+     * The controller markers on [element].
+     */
+    protected fun controllerMarkers(element: PsiElement): List<LineMarkerInfo<*>> =
+        calculateLineMarkers(element, ControllerMethodLineMarker::class)
+
+    /**
+     * The controller marker on the name of the method [action] in [file].
+     */
+    protected fun methodMarker(file: PsiFile, action: String = "index"): LineMarkerInfo<*> {
+        val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == action }
+        return controllerMarkers(method.nameIdentifier!!).single()
+    }
+
+    /**
+     * The controller marker on the call that starts with the last `$this` in [file].
+     */
+    protected fun callMarker(file: PsiFile): LineMarkerInfo<*> {
+        val variable = PsiTreeUtil.findChildrenOfType(file, Variable::class.java).last { it.name == "this" }
+        return controllerMarkers(variable.firstChild).single()
+    }
+
+    /**
+     * The fixture paths of the files [marker] goes to.
+     */
+    protected fun markerTargets(marker: LineMarkerInfo<*>): List<String> =
+        gotoRelatedItems(marker).mapNotNull { (it.element as? PsiFile)?.let { file -> fixturePathOf(file) } }
+
+    /**
+     * The templates, under the templates directory, that the single controller marker on [element]
+     * goes to.
+     */
+    protected fun markedTemplates(element: PsiElement): Set<String> =
+        gotoRelatedItems(controllerMarkers(element).single())
+            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/$templatesDirectory/") }
+            .toSet()
+
+    /**
+     * The view files of the popup [marker] opens.
+     */
+    protected fun viewPopup(marker: LineMarkerInfo<*>) =
+        (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
+
+    /**
+     * The fixture paths the popup of [marker] offers to create, the defaults first.
+     */
+    protected fun markerCreates(marker: LineMarkerInfo<*>): List<String> {
+        val paths = viewPopup(marker)
+        return (paths.defaultViewPaths + paths.otherViewPaths).map { fixturePath(it.fullPath) }
+    }
+
+    /**
+     * The entries the popup of [marker] offers to create, as label and fixture path, the defaults
+     * first.
+     */
+    protected fun labelledCreates(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
+        val paths = viewPopup(marker)
+        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to fixturePath(it.fullPath) }
+    }
+
+    /**
+     * The fixture paths of the files the goto declaration handler [H] goes to from the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> gotoPaths(): List<String> =
+        gotoTargets<H>().mapNotNull { fixturePathOf(it) }
+
+    /**
+     * The fixture paths of the files [handler] goes to from the quoted string [literal] in [file],
+     * opening [file].
+     */
+    protected fun gotoPathsAt(handler: GotoDeclarationHandler, file: PsiFile, literal: String): List<String> {
+        configure(file)
+        myFixture.editor.caretModel.moveToOffset(myFixture.file.text.indexOf("'$literal'") + 1)
+        return gotoDeclarationHandlerTargets(handler).orEmpty().mapNotNull { (it as? PsiFile)?.let { f -> fixturePathOf(f) } }
+    }
+
+    /**
+     * The fully qualified names of the classes the goto declaration handler [H] goes to from the caret.
+     */
+    protected inline fun <reified H : GotoDeclarationHandler> gotoClassNames(): List<String> =
+        gotoTargets<H>().map { (it as PhpClass).fqn }
+
+    /**
+     * The text and description of each highlight of [severity] in [file] whose description starts
+     * with [prefix], opening [file].
+     */
+    protected fun highlights(file: PsiFile, severity: HighlightSeverity, prefix: String): List<Pair<String, String?>> {
+        configure(file)
+        return myFixture.doHighlighting(severity)
+            .filter { it.description?.startsWith(prefix) == true }
+            .map { it.text to it.description }
+    }
+
+    /**
+     * Opens [file] and applies its intention named [name].
+     */
+    protected fun applyFix(file: PsiFile, name: String) {
+        configure(file)
+        myFixture.launchAction(myFixture.findSingleIntention(name))
+    }
+
+    /**
+     * The first string literal in [file] whose contents are [contents].
+     */
+    protected fun literal(file: PsiFile, contents: String): StringLiteralExpression =
+        PsiTreeUtil.findChildrenOfType(file, StringLiteralExpression::class.java).first { it.contents == contents }
+
+    /**
+     * The leaf of the `$this` that the first call to [methodName] in [file] starts with, or the first
+     * whose argument is the quoted [literal].
+     */
+    protected fun thisOf(file: PsiFile, methodName: String, literal: String? = null): PsiElement {
+        var receiver: PsiElement? = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java)
+            .first { it.name == methodName && (literal == null || it.parameterList?.text == "'$literal'") }
+        while (receiver is MethodReference) {
+            receiver = receiver.classReference
+        }
+        return (receiver as Variable).firstChild
+    }
+
+    /**
+     * The view file of the template [file].
+     */
+    protected fun viewFile(file: PsiFile): ViewFile =
+        viewFileOf(project, Settings.getInstance(project), file.virtualFile)!!
+
+    /**
+     * The names of the view variables the index has for the template [file].
+     */
+    protected fun viewVariablesOf(file: PsiFile): Set<String> =
+        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
+            project, Settings.getInstance(project), viewFile(file)
+        ).keys
+
+    /**
+     * The fixture paths of the files the index links to the template [file].
+     */
+    protected fun referringPaths(file: PsiFile): Set<String> =
+        directReferencesTo(project, Settings.getInstance(project), viewFile(file)).map { fixturePath(it.path) }.toSet()
+
+    /**
+     * The group and fixture path of each item [provider] relates to [element].
+     */
+    protected fun relatedPaths(provider: GotoRelatedProvider, element: PsiElement): List<Pair<String, String?>> =
+        provider.getItems(element).map { it.group to fixturePathOf(it.element) }
+
+    /**
+     * The variables in [file] that are reported as undefined, opening [file].
+     */
+    protected fun undefinedVariables(file: PsiFile): List<String> {
+        myFixture.enableInspections(PhpUndefinedVariableInspection::class.java)
+        return highlights(file, HighlightSeverity.WARNING, "Undefined variable").map { (text, _) -> text }
+    }
+
+    /**
      * Adds [config] to the configured plugins.
      */
     protected fun configurePlugin(config: PluginConfig) {
@@ -489,6 +680,22 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     protected fun completionsInView(path: String, code: String): List<String> {
         configure(template(path, code))
         return completions()
+    }
+
+    /**
+     * Writes the routes file with [body], opens it, and returns the completions at its caret, or null
+     * if no popup appears.
+     */
+    protected fun completionsInRoutes(body: String): List<String>? {
+        configure(routes(body))
+        return completionsOrNull()
+    }
+
+    /**
+     * Asserts the completion [result] offers nothing.
+     */
+    protected fun assertNoCompletions(result: List<String>?) {
+        assertTrue("Expected no completions, got $result", result.isNullOrEmpty())
     }
 
     /**

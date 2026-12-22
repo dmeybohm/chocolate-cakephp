@@ -81,6 +81,9 @@ Router::prefix('admin', function ($routes) {
     $routes->fallbacks();
 });
 Router::plugin('Probe', ['path' => '/probe'], function ($routes) {
+    $routes->prefix('admin', function ($routes) {
+        $routes->fallbacks();
+    });
     $routes->fallbacks();
 });
 Router::plugin('Pathed', ['path' => '/pathed'], function ($routes) {

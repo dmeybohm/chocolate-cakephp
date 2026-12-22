@@ -203,4 +203,16 @@ class ElementResolutionTest extends TestCase
         $this->expectExceptionMessage('sub_dir_only');
         $this->get('/widgets/subdirelement');
     }
+
+    public function testThemeElementWinsForPrefixedElement()
+    {
+        $this->get('/widgets/themedprefixedelement');
+        $this->assertResponseEquals('theme:element/themed_box');
+    }
+
+    public function testThemeOverrideOfPluginWinsOverThemeElementForPrefixedElement()
+    {
+        $this->get('/widgets/themedoverrideelement');
+        $this->assertResponseEquals('themeoverride:element/themed_override');
+    }
 }

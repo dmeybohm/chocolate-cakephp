@@ -2,16 +2,16 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ActionNames
-import com.daveme.chocolateCakePHP.cake.actionNameFromPath
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
-import com.daveme.chocolateCakePHP.cake.allViewPathsFromPluginTemplate
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
+import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
+import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class AnchoredPluginPathTest : Cake6BaseTestCase() {
 
@@ -122,14 +122,9 @@ class AnchoredPluginPathTest : Cake6BaseTestCase() {
     fun `test path for creating a configured plugin view is project relative`() {
         pluginTemplate("cake6/vendor/acme/blog")
         writeFile("cake6/templates/Pages/home.php", "<?php echo 1;")
-        val controller = writeFile("cake6/src6/Controller/PagesController.php", "<?php").virtualFile
-        val allViewPaths = allViewPathsFromPluginTemplate(
-            allTemplatePaths(controller),
-            settings,
-            ActionNames(defaultActionName = actionNameFromPath("Posts/missing")),
-            blog,
-            convertDefaultCase = false,
-        )!!
-        assertEquals("cake6/vendor/acme/blog/templates/Posts/missing.php", allViewPaths.defaultViewPath.fullPath)
+        val controller = controller("Pages", body = "\$this->render('Blog.Posts/missing');", parent = "\\Cake\\Controller\\Controller")
+        val call = PsiTreeUtil.findChildrenOfType(controller, MethodReference::class.java).single { it.name == "render" }
+        val names = controllerTemplateNames(project, settings, call).single()
+        assertEquals("cake6/vendor/acme/blog/templates/Posts/missing.php", names.createPaths.first().fullPath)
     }
 }

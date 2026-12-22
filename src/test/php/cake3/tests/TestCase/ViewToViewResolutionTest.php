@@ -129,4 +129,34 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/widgets/subdirrender');
         $this->assertResponseEquals('app:Widgets/json/sub_dir_other');
     }
+
+    public function testPrefixedRenderFromTemplateFindsThemeTemplate()
+    {
+        $this->get('/nesting/themedprefixedrender');
+        $this->assertResponseEquals('theme:Nesting/themed_prefixed');
+    }
+
+    public function testRenderNameWithSlashFromPluginTemplateIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/things/nestedrendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testPrefixedRenderNameWithSlashFromTemplateIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/nesting/prefixedrendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashFromAppTemplateRenderedByPluginControllerIsUnderThePluginTemplatesRoot()
+    {
+        $this->get('/probe/joint/rendersub');
+        $this->assertResponseEquals('plugin:Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashFromTheSameAppTemplateRenderedByAppControllerIsUnderTheControllerDirectory()
+    {
+        $this->get('/joint/rendersub');
+        $this->assertResponseEquals('app:Joint/Sub/viewAll');
+    }
 }

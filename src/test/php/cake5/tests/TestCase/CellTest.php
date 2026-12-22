@@ -304,4 +304,28 @@ class CellTest extends TestCase
         $this->expectExceptionMessage('nowhere');
         $this->get('/widgets/showcell?name=Lamp::buildermissing');
     }
+
+    public function testPluginSetTemplateInCellActionIsUnderTheCellDirectoryInThePlugin(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::prefixed');
+        $this->assertResponseEquals('plugin:cell/Lamp/view_all');
+    }
+
+    public function testPluginSetTemplateNameWithSlashInCellActionIsUnderTheCellDirectoryInThePlugin(): void
+    {
+        $this->get('/widgets/showcell?name=Lamp::prefixedsub');
+        $this->assertResponseEquals('plugin:cell/Lamp/Sub/viewAll');
+    }
+
+    public function testThemedCellTemplateWinsOverPluginCellTemplate(): void
+    {
+        $this->get('/widgets/themedplugincell');
+        $this->assertResponseEquals('theme:cell/Gadget/own');
+    }
+
+    public function testSetTemplateNameWithSlashInPluginCellActionIsUnderTheCellDirectory(): void
+    {
+        $this->get('/widgets/showcell?name=Probe.Gadget::sub');
+        $this->assertResponseEquals('plugin:cell/Gadget/Sub/viewAll');
+    }
 }

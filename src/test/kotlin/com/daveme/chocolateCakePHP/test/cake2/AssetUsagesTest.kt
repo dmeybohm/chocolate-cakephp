@@ -91,4 +91,53 @@ class AssetUsagesTest : Cake2BaseTestCase() {
         val outside = writeFile("cake2/assets/x.css", "").virtualFile
         assertNull(webrootOfFile(settings, outside))
     }
+
+    fun `test no users`() {
+        addView("app/View/Movie/index.ctp", "\$this->Html->css('other');")
+        assertEmpty(usagesOf("app/webroot/css/shared.css"))
+    }
+
+    fun `test several users in one file and across files`() {
+        addView("app/View/Layouts/default.ctp", """
+            ${'$'}this->Html->css('shared');
+            ${'$'}this->Html->css('shared');
+        """.trimIndent())
+        addView("app/View/Movie/index.ctp", "\$this->Html->css('shared');")
+        assertSameElements(
+            usagesOf("app/webroot/css/shared.css"),
+            "default.ctp:shared", "default.ctp:shared", "index.ctp:shared"
+        )
+    }
+
+    fun `test array argument`() {
+        addView("app/View/Movie/index.ctp", "\$this->Html->css(array('other', 'shared'));")
+        assertEquals(listOf("index.ctp:shared"), usagesOf("app/webroot/css/shared.css"))
+    }
+
+    fun `test subdirectory`() {
+        writeFile("cake2/app/webroot/css/admin/forms.css", "")
+        addView("app/View/Movie/index.ctp", "\$this->Html->css('admin/forms');")
+        assertEquals(listOf("index.ctp:admin/forms"), usagesOf("app/webroot/css/admin/forms.css"))
+    }
+
+    fun `test dotted file name that is not a plugin`() {
+        writeFile("cake2/app/webroot/js/jquery.min.js", "")
+        addView("app/View/Movie/index.ctp", "\$this->Html->script('jquery.min');")
+        assertEquals(listOf("index.ctp:jquery.min"), usagesOf("app/webroot/js/jquery.min.js"))
+    }
+
+    fun `test interpolated and non literal names are not listed`() {
+        addView("app/View/Movie/index.ctp", """
+            ${'$'}name = 'shared';
+            ${'$'}this->Html->css(${'$'}name);
+            ${'$'}this->Html->css("${'$'}name");
+        """.trimIndent())
+        assertEmpty(usagesOf("app/webroot/css/shared.css"))
+    }
+
+    fun `test file outside any webroot has no users`() {
+        writeFile("cake2/assets/shared.css", "")
+        addView("app/View/Movie/index.ctp", "\$this->Html->css('shared');")
+        assertEmpty(usagesOf("assets/shared.css"))
+    }
 }

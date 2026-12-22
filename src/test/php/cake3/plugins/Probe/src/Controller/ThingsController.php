@@ -34,6 +34,16 @@ class ThingsController extends AppController
     {
     }
 
+    public function themedtemplate()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function themedoverride()
+    {
+        $this->viewBuilder()->setTheme('Other');
+    }
+
     public function showcell()
     {
         $this->set('name', $this->getRequest()->getQuery('name'));
@@ -109,5 +119,41 @@ class ThingsController extends AppController
 
     public function pluginfalseelement()
     {
+    }
+
+    public function rendersub()
+    {
+        $this->render('Sub/viewAll');
+    }
+
+    public function rendersubinapp()
+    {
+        $this->render('Sub/inApp');
+    }
+
+    public function rendersuboverridden()
+    {
+        $this->render('Sub/overridden');
+    }
+
+    public function rendersubundersubdir()
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Sub/viewAll');
+    }
+
+    public function nestedrendersub()
+    {
+    }
+
+    public function rendersubafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
+
+    public function buildersub()
+    {
+        $this->viewBuilder()->setTemplate('Sub/viewAll');
     }
 }

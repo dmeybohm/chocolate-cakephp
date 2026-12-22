@@ -1,12 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
-import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class LayoutNavigationTest : Cake3BaseTestCase() {
@@ -24,12 +20,6 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
 
     private fun blogController(name: String, members: String) =
         controller(name, members = members, directory = "cake3/plugins/Blog/src/Controller")
-
-    private fun variables(file: PsiFile): Set<String> {
-        val settings = Settings.getInstance(project)
-        val viewFile = viewFileOf(project, settings, file.virtualFile)!!
-        return ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, viewFile).keys
-    }
 
     fun `test related items list the controller forms naming the layout`() {
         controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
@@ -178,8 +168,8 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
         val layout = template("$layouts/admin", "echo \$this->element('shared', ['passed' => 1]);")
         val element = template("$elements/shared")
 
-        assertEquals(emptySet<String>(), variables(layout))
-        assertEquals(setOf("passed"), variables(element))
+        assertEquals(emptySet<String>(), viewVariablesOf(layout))
+        assertEquals(setOf("passed"), viewVariablesOf(element))
     }
 
     fun `test controller indexed before the template directory exists reaches its layout`() {

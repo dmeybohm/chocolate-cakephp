@@ -3,17 +3,12 @@ package com.daveme.chocolateCakePHP.test.cake6
 import com.daveme.chocolateCakePHP.CakeThreePluginConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileContentImpl
-import com.jetbrains.php.lang.psi.elements.MethodReference
-import com.jetbrains.php.lang.psi.elements.Variable
 
 class ViewFileLineMarkerTest : Cake6BaseTestCase() {
 
@@ -24,27 +19,11 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
-    private fun thisOf(file: PsiFile, methodName: String): PsiElement {
-        val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == methodName }
-        return (call.classReference as Variable).firstChild
-    }
-
     private fun markers(file: PsiFile, methodName: String): List<LineMarkerInfo<*>> =
         calculateLineMarkers(thisOf(file, methodName), ViewFileLineMarker::class)
 
     private fun marker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         markers(file, methodName).single()
-
-    private fun targets(marker: LineMarkerInfo<*>): Set<String> =
-        gotoRelatedItems(marker)
-            .mapNotNull { (it.element as? PsiFile)?.virtualFile?.path?.substringAfter("/src/cake6/") }
-            .toSet()
-
-    // The create popup's entries, as label and path:
-    private fun creates(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
-        val paths = (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to it.fullPath.substringAfter("cake6/") }
-    }
 
     private fun blogController(name: String = "Articles", action: String = "index") =
         controller(name, members = "public function $action() {}", namespace = "Blog\\Controller",
@@ -55,7 +34,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(setOf("templates/element/sidebar.php"), targets(marker))
+        assertEquals(setOf("templates/element/sidebar.php"), markerTargets(marker).toSet())
     }
 
     fun `test an element in the framework's templates gets the cake icon`() {
@@ -63,7 +42,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         val file = template("Movie/index", "echo \$this->element('plugin_class_error');")
         val marker = marker(file, "element")
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(setOf("vendor/cakephp/cakephp/templates/element/plugin_class_error.php"), targets(marker))
+        assertEquals(setOf("vendor/cakephp/cakephp/templates/element/plugin_class_error.php"), markerTargets(marker).toSet())
     }
 
     fun `test an element under the routing prefix gets the cake icon targeting it`() {
@@ -72,7 +51,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         val file = template("Admin/Widgets/index", "echo \$this->element('box');")
         assertEquals(
             setOf("templates/Admin/element/box.php", "templates/element/box.php"),
-            targets(marker(file, "element"))
+            markerTargets(marker(file, "element")).toSet()
         )
     }
 
@@ -84,41 +63,41 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         val file = template("element/wrapper", "echo \$this->element('box');")
         val marker = marker(file, "element")
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())
-        assertEquals(setOf("templates/Admin/element/box.php"), targets(marker))
+        assertEquals(setOf("templates/Admin/element/box.php"), markerTargets(marker).toSet())
     }
 
     fun `test a missing element under a routing prefix offers only the element directory`() {
         val file = template("Admin/Widgets/index", "echo \$this->element('box');")
-        assertEquals(listOf("element/box.php" to "templates/element/box.php"), creates(marker(file, "element")))
+        assertEquals(listOf("element/box.php" to "templates/element/box.php"), labelledCreates(marker(file, "element")))
     }
 
     fun `test a missing element gets the plus offering its path`() {
         val file = template("Movie/index", "echo \$this->element('sidebar');")
         val marker = marker(file, "element")
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
-        assertEmpty(targets(marker))
-        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+        assertEmpty(markerTargets(marker).toSet())
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), labelledCreates(marker))
     }
 
     fun `test a prefixed element targets the plugin's and offers the plugin's path`() {
         template("element/sidebar", directory = blog)
         val file = template("Movie/index", "echo \$this->element('Blog.sidebar');")
         val marker = marker(file, "element")
-        assertEquals(setOf("plugins/Blog/templates/element/sidebar.php"), targets(marker))
-        assertEquals(listOf("element/sidebar.php" to "plugins/Blog/templates/element/sidebar.php"), creates(marker))
+        assertEquals(setOf("plugins/Blog/templates/element/sidebar.php"), markerTargets(marker).toSet())
+        assertEquals(listOf("element/sidebar.php" to "plugins/Blog/templates/element/sidebar.php"), labelledCreates(marker))
     }
 
     fun `test render in a template targets the template's directory`() {
         template("Movie/other_view")
         val file = template("Movie/index", "echo \$this->render('otherView');")
-        assertEquals(setOf("templates/Movie/other_view.php"), targets(marker(file, "render")))
+        assertEquals(setOf("templates/Movie/other_view.php"), markerTargets(marker(file, "render")).toSet())
     }
 
     fun `test render in a data view template targets the template beside it`() {
         template("Movie/json/other_view")
         template("Movie/other_view")
         val file = template("Movie/json/index", "echo \$this->render('otherView');")
-        assertEquals(setOf("templates/Movie/json/other_view.php"), targets(marker(file, "render")))
+        assertEquals(setOf("templates/Movie/json/other_view.php"), markerTargets(marker(file, "render")).toSet())
     }
 
     fun `test an unslashed render in an element gets no marker`() {
@@ -135,18 +114,29 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         template("element/full")
         val file = template("Movie/index", "echo \$this->element(\$compact ? 'compact' : 'full');")
         val marker = marker(file, "element")
-        assertEquals(setOf("templates/element/full.php"), targets(marker))
+        assertEquals(setOf("templates/element/full.php"), markerTargets(marker).toSet())
         assertEquals(
             listOf("element/compact.php" to "templates/element/compact.php", "element/full.php" to "templates/element/full.php"),
-            creates(marker)
+            labelledCreates(marker)
         )
     }
 
-    fun `test an unrelated plugin's element is not a target`() {
+    // One of the other plugins may be the theme:
+    fun `test an unrelated plugin's element is a target when nothing else has it`() {
         template("element/sidebar", directory = "cake6/vendor/test/test_plugin/templates")
         val file = template("Movie/index", "echo \$this->element('sidebar');")
-        val marker = marker(file, "element")
-        assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
+        val targets = markerTargets(marker(file, "element")).toSet()
+        assertEquals(1, targets.size)
+        assertTrue(targets.single().endsWith("test_plugin/templates/element/sidebar.php"))
+    }
+
+    fun `test an unrelated plugin's element is not a target beside the app's`() {
+        template("element/sidebar", directory = "cake6/vendor/test/test_plugin/templates")
+        template("element/sidebar")
+        val file = template("Movie/index", "echo \$this->element('sidebar');")
+        val targets = markerTargets(marker(file, "element")).toSet()
+        assertEquals(1, targets.size)
+        assertFalse(targets.single().contains("test_plugin"))
     }
 
     fun `test a missing element in a plugin template its controller renders offers the plugin and the app`() {
@@ -157,7 +147,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
                 "cake6/plugins/Blog/templates/element/sidebar.php" to "plugins/Blog/templates/element/sidebar.php",
                 "cake6/templates/element/sidebar.php" to "templates/element/sidebar.php",
             ),
-            creates(marker(file, "element"))
+            labelledCreates(marker(file, "element"))
         )
     }
 
@@ -165,7 +155,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         controller("Movie", members = "public function index() {}")
         template("Movie/index", "echo \$this->element('Blog.card');")
         val file = template("element/card", "echo \$this->element('sidebar');", directory = blog)
-        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker(file, "element")))
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), labelledCreates(marker(file, "element")))
     }
 
     fun `test a missing element in an app template a plugin controller falls back to offers that plugin too`() {
@@ -176,7 +166,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
                 "cake6/plugins/Blog/templates/element/sidebar.php" to "plugins/Blog/templates/element/sidebar.php",
                 "cake6/templates/element/sidebar.php" to "templates/element/sidebar.php",
             ),
-            creates(marker(file, "element"))
+            labelledCreates(marker(file, "element"))
         )
     }
 
@@ -192,7 +182,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         template("element/sidebar")
         template("element/UnknownPlugin.sidebar")
         val file = template("Movie/index", "echo \$this->element('UnknownPlugin.sidebar');")
-        assertEquals(setOf("templates/element/UnknownPlugin.sidebar.php"), targets(marker(file, "element")))
+        assertEquals(setOf("templates/element/UnknownPlugin.sidebar.php"), markerTargets(marker(file, "element")).toSet())
     }
 
     fun `test a ternary with an unknown plugin branch marks both branches by name`() {
@@ -202,7 +192,7 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
                 "element/UnknownPlugin.sidebar.php" to "templates/element/UnknownPlugin.sidebar.php",
                 "element/box.php" to "templates/element/box.php",
             ),
-            creates(marker(file, "element"))
+            labelledCreates(marker(file, "element"))
         )
     }
 
@@ -210,15 +200,15 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
         template("element/sidebar")
         val file = template("Movie/index", "echo \$this->element('TestPlugin.sidebar');")
         val marker = marker(file, "element")
-        assertEquals(setOf("templates/element/sidebar.php"), targets(marker))
-        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+        assertEquals(setOf("templates/element/sidebar.php"), markerTargets(marker).toSet())
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), labelledCreates(marker))
     }
 
     fun `test a configured plugin with no directory offers the app's path`() {
         val file = template("Movie/index", "echo \$this->element('TestPlugin.sidebar');")
         val marker = marker(file, "element")
         assertEquals(AllIcons.Actions.AddFile.toString(), marker.icon.toString())
-        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), creates(marker))
+        assertEquals(listOf("element/sidebar.php" to "templates/element/sidebar.php"), labelledCreates(marker))
     }
 
     fun `test an interpolated element name gets no marker`() {
@@ -233,20 +223,20 @@ class ViewFileLineMarkerTest : Cake6BaseTestCase() {
 
     fun `test a ternary with an interpolated branch marks the other branch`() {
         val file = template("Movie/index", "echo \$this->element(\$wide ? \"cards/\$type\" : 'card');")
-        assertEquals(listOf("element/card.php" to "templates/element/card.php"), creates(marker(file, "element")))
+        assertEquals(listOf("element/card.php" to "templates/element/card.php"), labelledCreates(marker(file, "element")))
     }
 
     fun `test a double-quoted name with no interpolation gets a marker`() {
         template("element/sidebar")
         val file = template("Movie/index", "echo \$this->element(\"sidebar\");")
-        assertEquals(setOf("templates/element/sidebar.php"), targets(marker(file, "element")))
+        assertEquals(setOf("templates/element/sidebar.php"), markerTargets(marker(file, "element")).toSet())
     }
 
     fun `test a name with an escape reads the same in the marker and the index`() {
         val file = template("Movie/index", "echo \$this->element(\"cards\\x2Fcard\");")
         assertEquals(
             listOf("element/cards\\x2Fcard.php" to "templates/element/cards\\x2Fcard.php"),
-            creates(marker(file, "element"))
+            labelledCreates(marker(file, "element"))
         )
         val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project))
         assertTrue(indexed.containsKey("element/cards\\x2Fcard"))

@@ -4,6 +4,7 @@ lib/
 out/
 build/
 .gradle/
+.kotlin/
 .idea
 /worktree/
 /release/
