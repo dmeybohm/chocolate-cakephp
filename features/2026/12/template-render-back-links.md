@@ -196,14 +196,19 @@ So the check is made for the reference that ends a walk, and not for its class:
   a `render()` in a class: the `setTemplatePath()` calls before it in the same action. The paths
   set outside the action are settled by the assumption tests written for this plan:
   `initialize()` and `beforeFilter()` apply to every action, as does the `$viewPath` property on
-  CakePHP 2 and 3.
+  CakePHP 2.
 - **On CakePHP 2 the path set in an action is a `$this->viewPath` assignment.**
   [`cake2-view-path`](cake2-view-path.md) lands before this plan, and reads it where
   `setTemplatePath()` is read from a class: `templatePathsBefore` and its neighbours in
   `CakeController.kt`, and the indexer. The reading here goes through those helpers and does not
   pick the assignment out itself. The index then has an action's templates under its `viewPath`,
   so a view file under that path leads back to the action. The helpers read the assignment on
-  CakePHP 2 only, so reading it on CakePHP 3 would be an addition of this plan's own.
+  CakePHP 2 only.
+- **On CakePHP 3 a `viewPath` is a path that can't be read**, assigned or declared. It is a
+  deprecated leftover there, and a class's path does not tell CakePHP 3 from a later version, so
+  reading it would need the major version from the settings. `overridesTemplatePath` already
+  takes it that way on every version: the first three readers reject the class, and the variable
+  walk keeps its lenient answer.
 - **CakePHP 3's older setter is a path too.** `viewBuilder()->templatePath('Shared')` moves a view
   file's relative `render()` as `setTemplatePath()` does
   (`testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter`). `overridesTemplatePath` knows the
@@ -390,8 +395,9 @@ What they settle for the plan:
 - **A path set in `initialize()` or `beforeFilter()` applies to every action** of the class, so
   `Renderer` reads those as well as the action. On CakePHP 2 there is no `initialize()`, and the path
   is `$this->viewPath`.
-- **CakePHP 3 still reads `$viewPath`**, declared or assigned, though it raises a deprecation. So the
-  property counts as a literal path on 2 and 3, and not on 4 to 6, where a controller has none.
+- **CakePHP 3 still reads `$viewPath`**, declared or assigned, though it raises a deprecation. The
+  plan does not follow it there: the property counts as a literal path on 2 only, and as a path
+  that can't be read on 3. The two tests stay as the record of what 3 does.
 - **A routing prefix adds no directory on CakePHP 2**, so the two prefix rows are not tested there.
 
 For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
@@ -449,6 +455,8 @@ and a `set()` in a calling template is still read from the right place after an 
 - **CakePHP 3's older `templatePath()` setter is read as a path**, by step 1 for a view file's
   `render()`, and by the indexer and the readers of its `setTemplatePath` entries from step 2.
 - **The template path is kept with the action**, through the walk back, and not with the class.
+- **`viewPath` is read on CakePHP 2 only**, through the helpers of
+  [`cake2-view-path`](cake2-view-path.md), which lands first and leaves CakePHP 3 out too.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
 - **The variable walk runs for each variable**, so step 3 caches its sources.
