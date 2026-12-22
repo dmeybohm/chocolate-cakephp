@@ -197,6 +197,14 @@ So the check is made for the reference that ends a walk, and not for its class:
   set outside the action are settled by the assumption tests written for this plan:
   `initialize()` and `beforeFilter()` apply to every action, as does the `$viewPath` property on
   CakePHP 2 and 3.
+- **On CakePHP 2 the path set in an action is a `$this->viewPath` assignment.**
+  [`cake2-view-path`](cake2-view-path.md) reads it where `setTemplatePath()` is read from a class:
+  `templatePathsBefore` and its neighbours in `CakeController.kt`, and the indexer. The reading here
+  goes through those helpers, so that only one place picks the assignment out, whichever of the two
+  plans lands first. Until that one lands, the index has an action's templates under the directory
+  of the class whatever its `viewPath`, so on CakePHP 2 a literal path reaches a view file only
+  through a name with a leading slash, as in
+  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath`.
 - **CakePHP 3's older setter is a path too.** `viewBuilder()->templatePath('Shared')` moves a view
   file's relative `render()` as `setTemplatePath()` does
   (`testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter`). `overridesTemplatePath` knows the
