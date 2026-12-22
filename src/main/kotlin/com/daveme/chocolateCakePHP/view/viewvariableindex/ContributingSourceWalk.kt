@@ -64,8 +64,10 @@ internal class ContributingSourceWalk(
             }
             return references.getOrPut(viewFile.templateKey) {
                 // A cell template renders in its own view, so its callers' variables do not reach it
-                indexedReferencesTo(project, settings, viewFile)
-                    .filterNot { it.isCellRender }
+                indexedReferencesTo(project, settings, viewFile) { file, call ->
+                    // Decided here, so that a call that does not reach the file costs no lookup:
+                    resolution.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
+                }.filterNot { it.isCellRender }
             }
         }
         referencesTo(root).mapTo(queue) { Step(it, rootNode) }
@@ -126,8 +128,8 @@ internal class ContributingSourceWalk(
         val controllerName = controllerPathFromControllerFile(step.reference.file)?.name
         return templatePathsOf(settings, step.reference, plugin, step.node.viewFile).any { path ->
             when (path) {
-                // A path that can't be read can put the name anywhere:
-                TemplatePath.Unreadable -> true
+                // A path that can't be read may be the directory of the calling file:
+                TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }
                 is TemplatePath.Known -> path.context(root.structure, plugin, controllerName).let { context ->
                     renders.all { it.reachesIn(context, settings) }
                 }
@@ -166,7 +168,8 @@ internal class ContributingSourceWalk(
         val next = Node(
             including,
             if (prefix == null) current.pending + current.viewFile else current.pending,
-            relativeRenderOf(reference, including, current.viewFile, settings)?.let { current.renders + it } ?: current.renders,
+            relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
+                ?.let { current.renders + it } ?: current.renders,
         )
         val elementData = if (current == rootNode)
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)

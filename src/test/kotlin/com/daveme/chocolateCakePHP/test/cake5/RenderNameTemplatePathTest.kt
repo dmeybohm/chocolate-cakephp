@@ -177,7 +177,7 @@ class RenderNameTemplatePathTest : Cake5BaseTestCase() {
         val reached = template("Sub/viewAll", directory = blog)
         val outer = template("Deep/Shared/outer", "echo \$this->render('Blog.Sub/viewAll');", directory = blog)
         assertEquals(listOf(blogPath("Sub/viewAll")), goto(outer, "Blog.Sub/viewAll"))
-        assertEmpty(controllers(reached))
+        assertEquals(listOf("\\Blog\\Controller\\NestingController"), controllers(reached))
     }
 
     fun `test a name with a slash is under the path of a prefixed controller`() {

@@ -59,6 +59,7 @@
 - Look for a CakePHP 2 action's templates under the directory it sets with `$this->viewPath`
 - Look for a CakePHP 3 action's templates under the directory it sets with `viewBuilder()->templatePath()`
 - Look for a template that a view file or an element renders, as with `$this->render('other')`, under the template path of the controller rendering it
+- Link a template that a view file renders back to that view file, its controllers and its view variables wherever the view file is, such as in another controller's directory
 
 ## [1.1.0] - 2026-04-09
 

@@ -117,15 +117,12 @@ fun viewCallResolution(
     val pluginsByPath = if (rootedPath != null) {
         mapOf(resolveViewPath(rootedPath) to renderers.map { it.plugin }.ifEmpty { listOf(calling.plugin) })
     } else {
-        // Any controller can render a layout, and nothing says where a name in an element is when no
-        // controller is known to render it:
-        val hasNoDirectory = structure.isLayoutKey(calling.templateKey) ||
-            (renderers.isEmpty() && calling.templateKey.startsWith(elementPrefix))
-        if (hasNoDirectory) {
+        // Any controller can render a layout:
+        if (structure.isLayoutKey(calling.templateKey)) {
             return null
         }
         val contexts = if (renderers.isEmpty())
-            listOf(TemplateContext(structure, calling.plugin, emptyList(), calling.directory))
+            listOf(ownDirectoryContext(project, settings, calling, callingFile) ?: return null)
         else
             renderers.mapNotNull { it.context(structure) }
         val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)

@@ -114,14 +114,12 @@ class RelativeRenderLinkTest : Cake5BaseTestCase() {
         assertEquals(emptyList<String>(), controllers(other))
     }
 
-    // The framework reaches Nesting/other here, but finding that would need the index keyed by bare
-    // name, so the link is missing on purpose. Turn this around when the reverse direction is done.
-    fun `test the template actually reached does not learn the calling file`() {
+    fun `test the template actually reached learns the calling file`() {
         controller("Nesting", members = "public function index() { \$this->render('/Shared/outer'); }")
         template("Shared/outer", "echo \$this->render('other');")
         val reached = template("Nesting/other")
 
-        assertFalse(controllers(reached).contains(nesting))
-        assertFalse(navigation.related(reached).contains("Views: outer.php"))
+        assertEquals(listOf(nesting), controllers(reached))
+        assertEquals(setOf("Views: outer.php"), navigation.related(reached))
     }
 }

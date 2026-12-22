@@ -38,7 +38,8 @@ data class ViewReferenceData(
     val elementType: ElementType,
     val offset: Int,
     val pluginPrefix: String? = null,
-    val containingMethod: String? = null
+    val containingMethod: String? = null,
+    val relativeName: String? = null    // The name as written, of a view file's relative render()
 )
 
 data class PsiElementAndPath(
@@ -47,7 +48,11 @@ data class PsiElementAndPath(
     val elementPointer: SmartPsiElementPointer<PsiElement>,
     val offset: Int,
     val elementType: ElementType,
-    val pluginPrefix: String? = null
+    val pluginPrefix: String? = null,
+    /**
+     * The name as written of a view file's relative `render()`, or null for any other reference.
+     */
+    val relativeName: String? = null
 ) {
     val nameWithoutExtension: String by lazy { File(path).nameWithoutExtension }
     val cellName: String? by lazy { cellNameFromPath(path) }
@@ -152,6 +157,13 @@ private fun isCakeTwoPluginDirectory(directory: VirtualFile, settings: Settings)
     return configuredCakeTwoPluginOfDirectory(directory, settings) != null
 }
 
+/**
+ * The index key of the relative `render()` calls in view files whose name ends with [end], apart from
+ * the paths under a templates directory. What the name is relative to depends on the controller
+ * rendering the file.
+ */
+fun relativeRenderKey(end: String): String = "render:$end"
+
 object ViewFileIndexService {
     fun canonicalizeFilenameToKey(
         templatesDirectory: TemplatesDir,
@@ -183,34 +195,52 @@ object ViewFileIndexService {
         filenameKey: String
     ): List<PsiElementAndPath> {
         val result = mutableListOf<PsiElementAndPath>()
-        val fileIndex = FileBasedIndex.getInstance()
-        val scope = GlobalSearchScope.projectScope(project)
-        val spm = SmartPointerManager.getInstance(project)
-
-        fileIndex.processValues(VIEW_FILE_INDEX_KEY, filenameKey, null,
+        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, filenameKey, null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
-                val psiFile = PsiManager.getInstance(project).findFile(indexedFile) ?: return@processValues true
-                for (data in referenceDataList) {
-                    ProgressManager.checkCanceled()
-                    val leaf = psiFile.findElementAt(data.offset) ?: continue
-                    val element = when (data.elementType) {
-                        ElementType.METHOD_REFERENCE -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-                        ElementType.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
-                        ElementType.FIELD_ASSIGNMENT -> PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
-                        ElementType.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-                        ElementType.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
-                        ElementType.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-                        ElementType.TEMPLATE_PATH ->
-                            PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
-                    } ?: continue
-                    result += PsiElementAndPath(indexedFile.path, indexedFile, spm.createSmartPsiElementPointer(element), data.offset, data.elementType, data.pluginPrefix)
-                }
+                referenceDataList.mapNotNullTo(result) { referencingElement(project, indexedFile, it) }
                 true
             },
-            scope
+            GlobalSearchScope.projectScope(project)
         )
         return result
+    }
+
+    /**
+     * The entries of the relative `render()` calls in view files whose name ends with [end], each
+     * with its file, without opening the files.
+     */
+    fun relativeRenders(project: Project, end: String): List<Pair<VirtualFile, ViewReferenceData>> {
+        val result = mutableListOf<Pair<VirtualFile, ViewReferenceData>>()
+        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, relativeRenderKey(end), null,
+            { indexedFile, referenceDataList ->
+                ProgressManager.checkCanceled()
+                referenceDataList.mapTo(result) { indexedFile to it }
+                true
+            },
+            GlobalSearchScope.projectScope(project)
+        )
+        return result
+    }
+
+    /**
+     * The element the entry [data] of [file] refers to, or null when it is not there.
+     */
+    fun referencingElement(project: Project, file: VirtualFile, data: ViewReferenceData): PsiElementAndPath? {
+        ProgressManager.checkCanceled()
+        val leaf = PsiManager.getInstance(project).findFile(file)?.findElementAt(data.offset) ?: return null
+        val element = when (data.elementType) {
+            ElementType.METHOD_REFERENCE -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ElementType.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
+            ElementType.FIELD_ASSIGNMENT -> PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
+            ElementType.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ElementType.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
+            ElementType.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ElementType.TEMPLATE_PATH ->
+                PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
+        } ?: return null
+        val pointer = SmartPointerManager.getInstance(project).createSmartPsiElementPointer<PsiElement>(element)
+        return PsiElementAndPath(file.path, file, pointer, data.offset, data.elementType, data.pluginPrefix, data.relativeName)
     }
 
     /**
