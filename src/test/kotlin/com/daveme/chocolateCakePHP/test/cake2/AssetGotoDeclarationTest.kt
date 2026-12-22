@@ -1,5 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 
 class AssetGotoDeclarationTest : Cake2BaseTestCase() {
@@ -67,5 +69,55 @@ class AssetGotoDeclarationTest : Cake2BaseTestCase() {
         writeFile("cake2/app/webroot/css/movie\$x.css", "")
         configure(template("Movie/artist", "\$this->Html->css(\"mo<caret>vie\$x\");"))
         assertNoGotoTargets<AssetGotoDeclarationHandler>()
+    }
+
+    private fun targetsIn(call: String, directory: String = templatesDirectory): List<String> {
+        configure(template("Movie/artist", call, directory))
+        return gotoPaths<AssetGotoDeclarationHandler>()
+    }
+
+    fun `test name with its extension already present`() {
+        assertEquals(listOf("app/webroot/css/movie.css"), targetsIn("\$this->Html->css('<caret>movie.css');"))
+    }
+
+    fun `test query string is not part of the file name`() {
+        assertEquals(listOf("app/webroot/css/movie.css"), targetsIn("\$this->Html->css('<caret>movie.css?v=1');"))
+        assertEquals(listOf("app/webroot/img/pluginIcon.svg"), targetsIn("\$this->Html->image('<caret>pluginIcon.svg?v=1');"))
+    }
+
+    fun `test query string stops the extension being added`() {
+        assertEmpty(targetsIn("\$this->Html->css('<caret>movie?v=1');"))
+    }
+
+    fun `test leading slash is relative to the webroot`() {
+        writeFile("cake2/app/webroot/vendor/x.css", "")
+        assertEquals(listOf("app/webroot/vendor/x.css"), targetsIn("\$this->Html->css('<caret>/vendor/x');"))
+    }
+
+    fun `test external url resolves to nothing`() {
+        assertEmpty(targetsIn("\$this->Html->css('<caret>https://example.com/movie');"))
+        assertEmpty(targetsIn("\$this->Html->css('<caret>//example.com/movie');"))
+    }
+
+    fun `test unprefixed name in a plugin view is the app asset`() {
+        configurePlugin(CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "app/Plugin/Blog"))
+        writeFile("cake2/app/Plugin/Blog/webroot/css/movie.css", "")
+        assertEquals(
+            listOf("app/webroot/css/movie.css"),
+            targetsIn("\$this->Html->css('<caret>movie');", directory = "cake2/app/Plugin/Blog/View")
+        )
+    }
+
+    fun `test name a theme shadows offers both files`() {
+        updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "app/View/Themed/MyTheme")) }
+        writeFile("cake2/app/View/Themed/MyTheme/webroot/css/movie.css", "")
+        assertSameElements(
+            targetsIn("\$this->Html->css('<caret>movie');"),
+            "app/webroot/css/movie.css", "app/View/Themed/MyTheme/webroot/css/movie.css"
+        )
+    }
+
+    fun `test call on a helper other than Html`() {
+        assertEquals(listOf("app/webroot/css/movie.css"), targetsIn("\$this->MyHtml->css('<caret>movie');"))
     }
 }

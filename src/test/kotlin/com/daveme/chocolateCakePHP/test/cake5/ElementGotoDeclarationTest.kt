@@ -55,10 +55,18 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
-    fun `test unprefixed element in an app template does not reach an unrelated plugin's element`() {
+    // One of the other plugins may be the theme:
+    fun `test unprefixed element in an app template reaches an unrelated plugin's element when nothing else has it`() {
         writeFile("cake5/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
-        assertNoGotoTargets<ElementGotoDeclarationHandler>()
+        assertEquals(listOf("vendor/test/test_plugin/templates/element/sidebar.php"), gotoPaths<ElementGotoDeclarationHandler>())
+    }
+
+    fun `test unprefixed element in an app template does not reach an unrelated plugin's element beside the app's`() {
+        writeFile("cake5/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")
+        template("element/sidebar")
+        configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
+        assertEquals(listOf("templates/element/sidebar.php"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     // A plugin has its own source directory, named like the app's, so the app's
@@ -69,7 +77,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
             directory = "cake5/plugins/Blog/src5/Controller")
         configure(template("Articles/index", "echo \$this->element('<caret>breadcrumb');",
             directory = "cake5/plugins/Blog/templates"))
-        assertEquals(listOf("templates/element/breadcrumb.php"), targetPaths())
+        assertEquals(listOf("templates/element/breadcrumb.php"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     fun `test unprefixed element in a plugin template reaches the plugin's element and the app's`() {
@@ -81,7 +89,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
             directory = "cake5/plugins/Blog/templates"))
         assertEquals(
             listOf("plugins/Blog/templates/element/breadcrumb.php", "templates/element/breadcrumb.php"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -90,7 +98,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
             directory = "cake5/plugins/Blog/src5/Controller")
         template("element/sidebar", directory = "cake5/plugins/Blog/templates")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))
-        assertEquals(listOf("plugins/Blog/templates/element/sidebar.php"), targetPaths())
+        assertEquals(listOf("plugins/Blog/templates/element/sidebar.php"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     fun `test prefixed element reaches the plugin's and falls back to the app's`() {
@@ -99,7 +107,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
         assertEquals(
             listOf("vendor/test/test_plugin/templates/element/breadcrumb.php", "templates/element/breadcrumb.php"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -109,7 +117,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->element('<caret>TestPlugin.breadcrumb');"))
         assertEquals(
             listOf("templates/plugin/TestPlugin/element/breadcrumb.php", "templates/element/breadcrumb.php"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -123,7 +131,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         template("element/sidebar", directory = "cake5/plugins/UnknownPlugin/templates")
         template("element/UnknownPlugin.sidebar")
         configure(template("Movie/artist", "echo \$this->element('<caret>UnknownPlugin.sidebar');"))
-        assertEquals(listOf("templates/element/UnknownPlugin.sidebar.php"), targetPaths())
+        assertEquals(listOf("templates/element/UnknownPlugin.sidebar.php"), gotoPaths<ElementGotoDeclarationHandler>())
     }
 
     fun `test element with a vendor-namespaced prefix reaches the configured plugin's element`() {
@@ -132,7 +140,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->element('<caret>Acme/Vendored.breadcrumb');"))
         assertEquals(
             listOf("plugins/Vendored/templates/element/breadcrumb.php", "templates/element/breadcrumb.php"),
-            targetPaths()
+            gotoPaths<ElementGotoDeclarationHandler>()
         )
     }
 
@@ -140,11 +148,8 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         template("element/breadcrumb", directory = "cake5/vendor/test/test_plugin/templates")
         template("element/testPlugin.breadcrumb")
         configure(template("Movie/artist", "echo \$this->element('<caret>testPlugin.breadcrumb');"))
-        assertEquals(listOf("templates/element/testPlugin.breadcrumb.php"), targetPaths())
+        assertEquals(listOf("templates/element/testPlugin.breadcrumb.php"), gotoPaths<ElementGotoDeclarationHandler>())
     }
-
-    private fun targetPaths(): List<String> =
-        gotoTargets<ElementGotoDeclarationHandler>().map { it.containingFile.virtualFile.path.substringAfter("/src/cake5/") }
 
     fun `test goto declaration on an interpolated element name gives no targets`() {
         configure(template("Movie/artist", "echo \$this->element(\"Dir<caret>ector/\$name\");"))

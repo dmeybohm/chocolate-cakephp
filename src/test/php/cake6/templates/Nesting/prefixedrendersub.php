@@ -1,0 +1,1 @@
+<?= $this->render('Probe.Sub/viewAll') ?>

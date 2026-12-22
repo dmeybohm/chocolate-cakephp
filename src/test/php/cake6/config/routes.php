@@ -81,6 +81,9 @@ return static function (RouteBuilder $routes): void {
         $builder->fallbacks();
     });
     $routes->plugin('Probe', static function (RouteBuilder $builder): void {
+        $builder->prefix('Admin', static function (RouteBuilder $builder): void {
+            $builder->fallbacks();
+        });
         $builder->fallbacks();
     }, ['path' => '/probe']);
     $routes->plugin('Pathed', static function (RouteBuilder $builder): void {

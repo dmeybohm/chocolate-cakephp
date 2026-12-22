@@ -32,6 +32,30 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->renderedBy('/widgets/unprefixed');
 	}
 
+	public function testThemeTemplateWinsOverAppTemplate() {
+		$this->assertSame('theme:Widgets/themedtemplate', $this->renderedBy('/widgets/themedtemplate'));
+	}
+
+	public function testThemeFallsBackToAppTemplate() {
+		$this->assertSame('app:Widgets/themedapptemplate', $this->renderedBy('/widgets/themedapptemplate'));
+	}
+
+	public function testThemeTemplateWinsOverPluginControllerTemplate() {
+		$this->assertSame('theme:Things/themedtemplate', $this->renderedBy('/probe/things/themedtemplate'));
+	}
+
+	public function testThemeOverrideOfPluginWinsOverThemeTemplate() {
+		$this->assertSame('themeoverride:Things/themedoverride', $this->renderedBy('/probe/things/themedoverride'));
+	}
+
+	public function testThemeWithoutADirectoryFallsBackToAppTemplate() {
+		$this->assertSame('app:Widgets/missingtheme', $this->renderedBy('/widgets/missingtheme'));
+	}
+
+	public function testThemeOfAParentControllerAppliesToItsSubclass() {
+		$this->assertSame('theme:Inheriting/only_in_theme', $this->renderedBy('/inheriting/index'));
+	}
+
 	public function testAppControllerRendersPrefixedPluginTemplate() {
 		$this->assertSame('plugin:Widgets/only_in_plugin', $this->renderedBy('/widgets/prefixed'));
 	}
@@ -147,6 +171,10 @@ class TemplateResolutionTest extends ControllerTestCase {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginsubundersubdir'));
 	}
 
+	public function testPluginRenderNameWithLeadingSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/pluginabsoluteundersubdir'));
+	}
+
 	public function testThemeTemplateWinsForPrefixedRender() {
 		$this->assertSame('theme:Widgets/themed_target', $this->renderedBy('/widgets/themedprefixed'));
 	}
@@ -169,5 +197,21 @@ class TemplateResolutionTest extends ControllerTestCase {
 
 	public function testViewPropertyWithPluginPrefixAndSlashIsUnderThePluginTemplatesRoot() {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/widgets/viewpropertypluginsub'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashFallsBackToTheAppTemplatesRoot() {
+		$this->assertSame('app:Sub/inApp', $this->renderedBy('/probe/things/rendersubinapp'));
+	}
+
+	public function testAppOverrideWinsForPluginControllerRenderNameWithSlash() {
+		$this->assertSame('override:Sub/overridden', $this->renderedBy('/probe/things/rendersuboverridden'));
+	}
+
+	public function testPluginControllerRenderNameWithSlashUnderSubDir() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/rendersubundersubdir'));
+	}
+
+	public function testViewPropertyWithSlashInPluginControllerIsUnderThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysub'));
 	}
 }

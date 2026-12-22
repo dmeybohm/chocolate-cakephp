@@ -27,11 +27,6 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         }
     }
 
-    private fun applyFix(file: PsiFile, name: String) {
-        configure(file)
-        myFixture.launchAction(myFixture.findSingleIntention(name))
-    }
-
     private val gadgetClass = """
         <?php
 
@@ -47,13 +42,7 @@ class MissingCellInspectionTest : Cake3BaseTestCase() {
         }
     """.trimIndent()
 
-    // The highlighted text and the message of each missing cell warning:
-    private fun warnings(file: PsiFile): List<Pair<String, String>> {
-        configure(file)
-        return myFixture.doHighlighting(HighlightSeverity.WARNING)
-            .filter { it.description?.startsWith("Cell class") == true }
-            .map { it.text to it.description }
-    }
+    private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WARNING, "Cell class")
 
     fun `test a missing app cell is highlighted`() {
         assertEquals(
