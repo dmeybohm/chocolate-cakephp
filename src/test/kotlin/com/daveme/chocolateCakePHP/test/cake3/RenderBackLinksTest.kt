@@ -173,6 +173,39 @@ class RenderBackLinksTest : Cake3BaseTestCase() {
         assertLinked(template("Reports/other"), path("Zone/outer"), reports, "fromAction", "fromCaller")
     }
 
+    private fun addDecoys() {
+        for (number in 10..29) {
+            template("Decoys/decoy$number", "echo \$this->render('other');")
+        }
+    }
+
+    fun `test a caller beside the template is kept past the limit on relative renders`() {
+        addDecoys()
+        controller("Reports", body = "echo 1;")
+        caller("Reports/index", "other")
+        val reached = viewFile(template("Reports/other"))
+        assertEquals(listOf(reports), RenderingControllers.find(project, reached, maxRelativeRenders = 3).map { it.fqn })
+    }
+
+    fun `test the search opens no more callers than the limit on relative renders`() {
+        addDecoys()
+        val reached = viewFile(template("Reports/other"))
+        val parsed = filesParsedBy { RenderingControllers.find(project, reached, maxRelativeRenders = 3) }
+        assertEquals(3, parsed.count { "/Decoys/" in it })
+    }
+
+    fun `test callers that do not reach the template are not opened for its links and variables`() {
+        addDecoys()
+        controller("Reports", body = "\$this->render('/Zone/outer');")
+        caller("Zone/outer", "other")
+        val reached = template("Reports/other")
+        val parsed = filesParsedBy {
+            assertEquals(setOf(path("Zone/outer")), referringPaths(reached))
+            assertEquals(setOf("fromCaller"), viewVariablesOf(reached))
+        }
+        assertEmpty(parsed.filter { "/Decoys/" in it })
+    }
+
     // Names with a parent directory
 
     fun `test a name with a parent directory is linked from the data view that reaches it`() {

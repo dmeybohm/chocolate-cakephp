@@ -639,6 +639,9 @@ version, and `RelativeRenderLinkTest`'s test of the missing link is turned aroun
   with callers that don't reach the template. `RenderingControllers` can't check a caller before
   following it, so there the relative calls have a limit of 2,000, apart from the 200 for the files
   that include the template. A test with 250 such callers fails without either change.
+- A call is checked, or counted against the limit, before its file is opened. A review pointed out
+  that the limit came after every file had been opened. Past it, the search also stopped before
+  following any caller, even one beside the template. Now it follows those within the limit.
 - With the check before the walk's queue taken out, the test of the 15 lookups fails: twenty callers
   that do not reach the template leave it with no variable.
 - On CakePHP 2 a name that starts with a dot keeps its path key, so the `..` tests differ there.

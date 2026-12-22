@@ -10,6 +10,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.PhpClass
+import org.jetbrains.annotations.VisibleForTesting
 
 /**
  * The controllers and cells that render a view file.
@@ -46,9 +47,17 @@ object RenderingControllers {
      * template path it renders the file under.
      */
     fun renderers(project: Project, viewFile: ViewFile): List<Renderer> =
-        cache.get(project, viewFile) { Search(project).find(viewFile) }
+        cache.get(project, viewFile) { find(project, viewFile) }
 
-    private class Search(private val project: Project) {
+    /**
+     * The same as [renderers], found anew, following at most [maxRelativeRenders] relative
+     * `render()` calls.
+     */
+    @VisibleForTesting
+    fun find(project: Project, viewFile: ViewFile, maxRelativeRenders: Int = MAX_RELATIVE_RENDERS): List<Renderer> =
+        Search(project, maxRelativeRenders).find(viewFile)
+
+    private class Search(private val project: Project, private val maxRelativeRenders: Int) {
         private val settings = Settings.getInstance(project)
         private val phpIndex = PhpIndex.getInstance(project)
         private val resolution = ViewFileResolution(project, settings)
@@ -74,9 +83,8 @@ object RenderingControllers {
             val queue = ArrayDeque(listOf(start))
             var includingFiles = 1
             var relativeRenders = 0
-            while (queue.isNotEmpty() && includingFiles <= MAX_INCLUDING_FILES &&
-                visited.size - includingFiles <= MAX_RELATIVE_RENDERS
-            ) {
+            var filesIncludingCallers = 0
+            while (queue.isNotEmpty() && includingFiles <= MAX_INCLUDING_FILES) {
                 ProgressManager.checkCanceled()
                 val (current, pending, renders, cellPath) = queue.removeFirst()
                 // Any controller of the project may render a layout, so whatever a layout includes gets them
@@ -90,11 +98,8 @@ object RenderingControllers {
                     }
                     continue
                 }
-                val withRelativeRenders = relativeRenders < MAX_RELATIVE_RENDERS
-                for (reference in indexedReferencesTo(project, settings, current, withRelativeRenders)) {
-                    if (reference.relativeName != null) {
-                        relativeRenders += 1
-                    }
+                val references = indexedReferencesTo(project, settings, current) { _, _ -> relativeRenders++ < maxRelativeRenders }
+                for (reference in references) {
                     val element = reference.psiElement ?: continue
                     val phpClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java, false)
                     if (phpClass != null) {
@@ -119,7 +124,7 @@ object RenderingControllers {
                     if (prefix != null && !resolution.resolvesTo(prefix, current)) {
                         continue
                     }
-                    val nextRenders = relativeRenderOf(project, settings, reference, including, current)
+                    val nextRenders = relativeRenderOf(project, settings, includingFile, reference.relativeName, including, current)
                         ?.let { renders + it } ?: renders
                     // A cell inherits the helpers of the view calling it, but renders in its own
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:
@@ -132,12 +137,15 @@ object RenderingControllers {
                         prefix == null -> Step(including, pending + current, nextRenders, cellPath)
                         else -> Step(including, pending, nextRenders, cellPath)
                     }
-                    if (visited.add(next)) {
-                        if (next.renders.isEmpty()) {
-                            includingFiles += 1
-                        }
-                        queue.add(next)
+                    if (!visited.add(next)) {
+                        continue
                     }
+                    if (next.renders.isEmpty()) {
+                        includingFiles += 1
+                    } else if (reference.relativeName == null && ++filesIncludingCallers > maxRelativeRenders) {
+                        continue
+                    }
+                    queue.add(next)
                 }
             }
             return controllers.toList()
