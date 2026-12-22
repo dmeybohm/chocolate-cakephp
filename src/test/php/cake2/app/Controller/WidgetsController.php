@@ -199,4 +199,18 @@ class WidgetsController extends AppController {
 	public function themedoverrideelement() {
 		$this->theme = 'Skin';
 	}
+
+	public function rendersubundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('Sub/viewAll');
+	}
+
+	public function absoluteundersubdir() {
+		$this->viewClass = 'Json';
+		$this->render('/Shared/other');
+	}
+
+	public function subdirrendersub() {
+		$this->viewClass = 'Json';
+	}
 }

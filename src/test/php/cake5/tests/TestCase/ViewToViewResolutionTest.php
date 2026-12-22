@@ -153,4 +153,10 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/joint/rendersub');
         $this->assertResponseEquals('app:Joint/Sub/viewAll');
     }
+
+    public function testRenderNameWithSlashFromTemplateUnderSubDir(): void
+    {
+        $this->get('/widgets/subdirrendersub');
+        $this->assertResponseEquals('app:Widgets/json/Sub/viewAll');
+    }
 }

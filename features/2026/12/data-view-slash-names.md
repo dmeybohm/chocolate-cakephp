@@ -5,58 +5,92 @@
 Find the data view templates, such as `json/`, of a template name with a slash, and link them back
 to the code that renders them.
 
-It builds on [`unify-template-lookup`](unify-template-lookup.md) and
-[`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md), and is to merge
-after them.
-The second places the subdirectory for a prefixed name.
+It builds on [`unify-template-lookup`](unify-template-lookup.md),
+[`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md) and
+[`plugin-controller-slash-names`](plugin-controller-slash-names.md), which have all merged. The
+last two place the subdirectory for a name in a plugin, and this plan does the same for the rest.
 
 ## What CakePHP does
 
 From `View::_getTemplateFileName()`. The subdirectory goes after the template path and before the
 whole name, so `render('Sub/viewAll')` in `Widgets` under `JsonView` reads as
-`Widgets/json/Sub/viewAll`. No test pins that yet.
+`Widgets/json/Sub/viewAll` (`testRenderNameWithSlashUnderSubDir`). Each of these is pinned by an
+assumption test in step 1:
 
-A prefixed name under the plugin's templates root is `json/Sub/viewAll` on 3 to 6, and has no
-subdirectory on 2 (`testPluginRenderNameWithSlashUnderSubDir`).
+- After `setTemplatePath('Gadgets')` the name is `Gadgets/json/Sub/viewAll`, with or without a
+  plugin prefix, and in a plugin's controller.
+- A name with a leading slash has no subdirectory: `render('/Shared/other')` is `Shared/other`.
+- A view file's own `render('Sub/viewAll')` follows the same rule, and is
+  `Widgets/json/Sub/viewAll`.
+
+A name at the plugin's templates root by the root rule is `json/Sub/viewAll` on 3 to 6, and has no
+subdirectory on 2 (`testPluginRenderNameWithSlashUnderSubDir`,
+`testPluginControllerRenderNameWithSlashUnderSubDir`).
 
 ## What the plugin does
 
-This is the code before `unify-template-lookup`, which is to keep the same results.
-
-- `allViewPathsFromController` builds the data view paths from the last part of the name. It looks
-  for `Widgets/json/viewAll`, leaving `Sub/` out. For an absolute name, which a name under a
-  template path is, it looks for `Gadgets/Sub/json/viewAll`.
-- It gives data view paths for the default name only, and not for the others of a call.
+- `TemplateKey.dataViewKey` places the subdirectory. A key by the root rule, and a key under a
+  template path of a name with a plugin prefix, already have it where CakePHP does. A key of a name
+  with no prefix has it before the last part, through `dataViewKeyOf`: `Widgets/Sub/json/viewAll`.
+  That covers a plugin's controller after `setTemplatePath()` too.
+- A name with a leading slash and no prefix gets a data view, `Shared/json/other`, where CakePHP
+  has none.
+- `actionViewFiles`, behind the marker and the toggle action, gives data view paths for the default
+  name only. `controllerTemplateNames`, behind goto declaration and the inspection, gives them for
+  every name.
 - `canonicalizeFilenameToKey` drops a data view's directory only when it is the file's own. So
   `Widgets/json/Sub/viewAll` and `json/Sub/viewAll` keep it in their keys, and have no link back.
+- For a view file's `render()`, `relativePathOf` reads the data view directory from the calling
+  file's own directory. A call in `Widgets/json/index` is right, `Widgets/json/Sub/viewAll`. A
+  calling file deeper in the subdirectory is not seen as a data view.
 
 ## Plan
 
 ### 1. Assumption tests
 
-On every version unless noted:
+Written, and passing on every version. "Same" is all five versions.
 
-- `render('Sub/viewAll')` under `JsonView` is `Widgets/json/Sub/viewAll`.
-- The same after `setTemplatePath('Gadgets')`: `Gadgets/json/Sub/viewAll` (3 to 6).
-- `render('/Shared/outer')` under `JsonView`. The source reads that an absolute name has no
-  subdirectory.
+In `TemplateResolutionTest`:
+
+| Test | Versions |
+|---|---|
+| `testRenderNameWithSlashUnderSubDir` | Same |
+| `testRenderNameWithLeadingSlashUnderSubDir` | Same |
+| `testRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
+| `testPluginRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
+| `testPluginControllerRenderNameWithSlashAfterSetTemplatePathUnderSubDir` | 3, 4, 5, 6 |
+
+In `ViewToViewResolutionTest`: `testRenderNameWithSlashFromTemplateUnderSubDir` (Same).
 
 ### 2. The lookup
 
-The names function applies the template path, so it knows where the path ends. It gives each name's
-template path and the rest of the name apart, and the subdirectory goes between them. An unprefixed
-name then follows the rule a prefixed one has, for every name of a call and not only the default.
+`TemplateKey.dataViewKey` chooses by the anchor alone, whether or not the name has a prefix:
+
+- Under a template path, the subdirectory goes after the path and before the rest of the key.
+- By the root rule, before the whole key, and none on CakePHP 2, as now.
+- By a leading slash, none.
+
+`dataViewKeyOf` goes with the branch that used it. A name with no slash is unchanged, since the
+rest of its key is its last part.
+
+`actionViewFiles` gives the data view paths of every name of a call, and not only the default.
 
 ### 3. The keys
 
 A template key has to lose the subdirectory wherever it is. A directory named `json` or `xml` may
 also be an ordinary one, and the file's path does not say which. Looking a file up under both keys
-is safer than changing its key.
+is safer than changing its key: the key it has now, and the key without each directory of its path
+that is named for a data view extension, one at a time.
+
+`relativePathOf` finds the data view directory of a calling file the same way, so a `render()` in
+`Widgets/json/Sub/viewAll` is looked up as in a data view.
 
 ### 4. Tests
 
-Cake5 first, then the other versions: the marker, the toggle action and the link back from the
-template, for a name with a slash with and without a template path.
+Cake5 first, then the other versions: the marker, the toggle action, goto declaration, the
+inspection and the link back from the template, for a name with a slash with and without a template
+path. Also that a name with a leading slash has no data view, and a view file's `render()` of a name
+with a slash from a data view.
 
 ### 5. Changelog
 
@@ -64,8 +98,8 @@ A "Fixed" entry under 1.2.0: data view templates are found for a name with a sla
 
 ## Related plans
 
-The template lookup branches for 1.2.0, in the order they merge. The last three can merge in any
-order.
+The template lookup branches for 1.2.0, in the order they merge. The first three have merged, and
+the last three can merge in any order.
 
 1. [`unify-template-lookup`](unify-template-lookup.md): one lookup for template names, used by all the others.
 2. [`plugin-prefixed-controller-templates`](plugin-prefixed-controller-templates.md): plugin-prefixed names in controllers, and themes for them.

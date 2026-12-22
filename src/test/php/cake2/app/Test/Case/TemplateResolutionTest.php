@@ -214,4 +214,12 @@ class TemplateResolutionTest extends ControllerTestCase {
 	public function testViewPropertyWithSlashInPluginControllerIsUnderThePluginTemplatesRoot() {
 		$this->assertSame('plugin:Sub/viewAll', $this->renderedBy('/probe/things/viewpropertysub'));
 	}
+
+	public function testRenderNameWithSlashUnderSubDir() {
+		$this->assertSame('app:Widgets/json/Sub/viewAll', $this->renderedBy('/widgets/rendersubundersubdir'));
+	}
+
+	public function testRenderNameWithLeadingSlashUnderSubDir() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/widgets/absoluteundersubdir'));
+	}
 }
