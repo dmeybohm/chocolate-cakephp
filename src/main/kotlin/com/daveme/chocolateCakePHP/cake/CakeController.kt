@@ -411,12 +411,18 @@ private fun templatePathsBefore(setters: List<TemplatePathSetter>, offset: Int):
     templatePathsOf(setters.filter { it.element.textRange.startOffset < offset })
 
 /**
- * The template paths a view can have when [element], in a controller or cell class, renders it: those
- * of the last place that sets one, then, back to the first that is not in a branch, those of each
- * place before it in the method, and last those of the whole class.
+ * A place that sets the template path in the course of a request. [offset] is where it runs in its
+ * method, and [isConditional] whether it is in a branch that may not run.
  */
-fun templatePathCandidatesAt(element: PsiElement): List<List<TemplatePath>> {
-    val unreadable = listOf(listOf(TemplatePath.Unreadable))
+private data class TemplatePathStep(val setter: TemplatePathSetter, val offset: Int, val isConditional: Boolean)
+
+/**
+ * The template paths a view can have when [element], in a controller or cell class, renders it, the
+ * last one set first. The property, the hooks and the method are read in the order they run. A
+ * path set in a branch leaves those before it possible, and one that is always set does not.
+ */
+fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
+    val unreadable = listOf(TemplatePath.Unreadable)
     val phpClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java, false) ?: return unreadable
     val project = element.project
     val settings = Settings.getInstance(project)
@@ -433,32 +439,31 @@ fun templatePathCandidatesAt(element: PsiElement): List<List<TemplatePath>> {
         other != method && hooks.none { it.equals(other.name, ignoreCase = true) } &&
             !(isEntryPoint && isActionMethod(other, kind)) && allTemplatePathSettersOf(other).isNotEmpty()
     }
-    if (setsPathElsewhere || hookPathSetters(phpClass, "beforeRender").isNotEmpty()) {
+    if (setsPathElsewhere || hookPathSteps(phpClass, "beforeRender").isNotEmpty()) {
         return unreadable
     }
 
     val hooksBefore = if (hook >= 0) hooks.take(hook) else hooks
-    val classSetters = listOfNotNull(declaredViewPath(phpClass, readsProperty)) +
-        hooksBefore.flatMap { hookPathSetters(phpClass, it) }
-    val methodSetters = method?.let { if (hook >= 0) pathSettersWithParentCalls(phpClass, it) else allTemplatePathSettersOf(it) }.orEmpty()
+    val methodSteps = method?.let { if (hook >= 0) pathStepsWithParentCalls(phpClass, it) else pathStepsOf(it) }.orEmpty()
     // A render() renders at once, so only the paths before it apply:
     val rendersAtOnce = (element as? MethodReference)?.name.equals("render", ignoreCase = true)
-    val before = if (rendersAtOnce)
-        methodSetters.filter { it.element.containingFile != element.containingFile || it.element.textRange.startOffset < element.textRange.startOffset }
-    else
-        methodSetters
-    val always = before.indexOfLast { !isInBranch(it) }
-    if (always >= 0) {
-        return before.drop(always).asReversed().map { pathsSetBy(it) }
-    }
-    val ownPath = listOf(TemplatePath.Known(ownerPath.viewPath.removeSuffix("/")))
-    return before.asReversed().map { pathsSetBy(it) } + listOf(classSetters.lastOrNull()?.let { pathsSetBy(it) } ?: ownPath)
+    val steps = listOfNotNull(declaredViewPath(phpClass, readsProperty)?.let { TemplatePathStep(it, 0, isConditional = false) }) +
+        hooksBefore.flatMap { hookPathSteps(phpClass, it) } +
+        methodSteps.filter { !rendersAtOnce || it.offset < element.textRange.startOffset }
+
+    val always = steps.indexOfLast { !it.isConditional }
+    val paths = steps.drop(maxOf(always, 0)).asReversed().flatMap { pathsSetBy(it.setter) }
+    val ownPath = TemplatePath.Known(ownerPath.viewPath.removeSuffix("/"))
+    return (if (always >= 0) paths else paths + ownPath).distinct()
 }
 
-private fun isInBranch(setter: TemplatePathSetter): Boolean {
-    val statement = PsiTreeUtil.getParentOfType(setter.element, Statement::class.java)
+private fun isInBranch(element: PsiElement): Boolean {
+    val statement = PsiTreeUtil.getParentOfType(element, Statement::class.java)
     return (statement?.parent as? GroupStatement)?.parent !is Method
 }
+
+private fun pathStepsOf(method: Method): List<TemplatePathStep> =
+    allTemplatePathSettersOf(method).map { TemplatePathStep(it, it.element.textRange.startOffset, isInBranch(it.element)) }
 
 private fun pathsSetBy(setter: TemplatePathSetter): List<TemplatePath> =
     if (setter.paths.isEmpty() || !isKnownValue(setter.value))
@@ -491,24 +496,25 @@ private fun declaredViewPath(phpClass: PhpClass, readsProperty: Boolean): Templa
     }
 }
 
-// The setters that run in the hook [name] of the class, which it can inherit:
-private fun hookPathSetters(phpClass: PhpClass?, name: String): List<TemplatePathSetter> {
+// The steps of the hook [name] of the class, which it can inherit:
+private fun hookPathSteps(phpClass: PhpClass?, name: String): List<TemplatePathStep> {
     val (owner, method) = projectClassesFrom(phpClass)
         .firstNotNullOfOrNull { owner -> owner.findOwnMethodByName(name)?.let { owner to it } }
         ?: return emptyList()
-    return pathSettersWithParentCalls(owner, method)
+    return pathStepsWithParentCalls(owner, method)
 }
 
-private fun pathSettersWithParentCalls(owner: PhpClass, method: Method): List<TemplatePathSetter> {
+// The parent's steps run where the method calls it, and only if the call does:
+private fun pathStepsWithParentCalls(owner: PhpClass, method: Method): List<TemplatePathStep> {
     val parentCalls = PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java).filter {
         it.name.equals(method.name, ignoreCase = true) &&
             (it.classReference as? ClassReference)?.name.equals("parent", ignoreCase = true)
     }
-    val parentSetters = if (parentCalls.isEmpty()) emptyList() else hookPathSetters(owner.superClass, method.name)
-    return (allTemplatePathSettersOf(method).map { it.element.textRange.endOffset to listOf(it) } +
-        parentCalls.map { it.textRange.endOffset to parentSetters })
-        .sortedBy { it.first }
-        .flatMap { it.second }
+    val parentSteps = if (parentCalls.isEmpty()) emptyList() else hookPathSteps(owner.superClass, method.name)
+    return (pathStepsOf(method) + parentCalls.flatMap { call ->
+        val callIsConditional = isInBranch(call)
+        parentSteps.map { TemplatePathStep(it.setter, call.textRange.startOffset, it.isConditional || callIsConditional) }
+    }).sortedBy { it.offset }
 }
 
 // The class and its parents, up to the first outside the project:

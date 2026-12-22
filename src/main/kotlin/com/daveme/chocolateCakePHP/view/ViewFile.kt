@@ -308,19 +308,18 @@ private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): M
 
 /**
  * The template paths a view can have when [reference], in a controller or cell class of [plugin] or
- * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or the
- * last one set when none does, as for a name with a leading slash.
+ * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
+ * of them when none does, as for a name with a leading slash.
  */
 fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: String?, viewFile: ViewFile): List<TemplatePath> {
     val element = reference.psiElement ?: return listOf(TemplatePath.Unreadable)
     val candidates = templatePathCandidatesAt(element)
-    val last = candidates.first()
-    if (TemplatePath.Unreadable in last) {
-        return listOf(TemplatePath.Unreadable)
+    if (candidates.size == 1) {
+        return candidates
     }
     val names = templateNamesOf(settings, reference)?.let { listOfNotNull(it.actionName) + it.names }.orEmpty()
     val controllerName = controllerPathFromControllerFile(reference.file)?.name
-    val reaching = candidates.flatten().distinct().filterIsInstance<TemplatePath.Known>().filter { path ->
+    val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
         val context = path.context(viewFile.structure, plugin, controllerName)
         names.any { name ->
             val key = templateKeysOf(name.name, context, settings).firstOrNull()
@@ -329,7 +328,7 @@ fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: St
                     settings.dataViewExtensions.any { key.dataViewKey(it, viewFile.structure) == viewFile.templateKey })
         }
     }
-    return reaching.ifEmpty { last }
+    return reaching.ifEmpty { candidates }
 }
 
 /**
