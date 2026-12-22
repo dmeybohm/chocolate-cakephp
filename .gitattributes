@@ -1,2 +1,5 @@
 # Ensure gradlew.bat uses CRLF line endings on all platforms
 gradlew.bat text eol=crlf
+
+# Templates without a PHP tag are otherwise counted as Hack
+*.php linguist-language=PHP
