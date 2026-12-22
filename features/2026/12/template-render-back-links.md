@@ -130,8 +130,9 @@ On a branch of its own, with no change to the index.
 - `Renderer` carries the template path its action renders the calling file under: a literal
   `setTemplatePath()` when there is one, the directory of the class otherwise, and unknown when the
   path is set and can't be read. The path belongs to the action and not to the class, so a class
-  that renders the file from two actions under two paths gives two renderers. `viewCallResolution` builds its contexts from that instead of
-  `calling.directory`, and `relativePathOf` puts the name under the context's path.
+  that renders the file from two actions under two paths gives two renderers. `viewCallResolution`
+  builds its contexts from that instead of `calling.directory`, and `relativePathOf` puts the name
+  under the context's path.
 - Every reader goes by that one path: the lookup of the name, `RenderingControllers`,
   `directlyReaches` behind "Go to related" and the toggle action, and the variable walk. They differ
   only for an unknown path. The first three reject it, as they reject every class that overrides its
@@ -193,7 +194,9 @@ So the check is made for the reference that ends a walk, and not for its class:
 
 - **The path is read for the reference**, from the action it is in, by the rule the indexer has for
   a `render()` in a class: the `setTemplatePath()` calls before it in the same action. The paths
-  set outside the action come from the assumption tests under "To write first".
+  set outside the action are settled by the assumption tests written for this plan:
+  `initialize()` and `beforeFilter()` apply to every action, as does the `$viewPath` property on
+  CakePHP 2 and 3.
 - **`ContributingSourceWalk`** already adds the action of the reference it stops at. `rendersReach`
   asks the class, and asks the reference instead. So `Shared/other` gets `one()` and not `two()`.
 - **`RenderingControllers.Search`** checks each reference with its own path. A class is given when
@@ -316,23 +319,31 @@ These assumption tests already exist in `ViewToViewResolutionTest`:
 - `testRenderFromTemplateOutsideControllerDirectoryResolvesInControllerDirectory`
 - `testRenderFromElementResolvesInControllerDirectory`
 
-To write first:
+Written for this plan, and passing on every version they apply to. Each has a row in the catalogue
+of `src/test/php/README.md`. None gave an unexpected result:
 
-- A relative `render()` in the app's override of a plugin's template.
-- A name with a slash in a plugin's template after `setTemplatePath()`, and under a routing prefix.
-- A name with a plugin prefix and a slash in a template outside the directory of the controller
-  rendering it, when that controller is under a routing prefix and the template is in the directory of
-  its name without the prefix: `render('Probe.Sub/viewAll')` in `Nesting/index`, rendered by
-  `Admin/Nesting`. It should be under `Admin/Nesting`, by reading `View.php` only so far. The other
-  two rows of the root rule table in step 1 follow from tests that exist.
-- That a variable set in the calling template before `render()` reaches the template it renders, for a
-  name at the templates root.
-- A view file's relative `render()` after the template path is set outside the action: in
-  `initialize()`, in `beforeFilter()`, and by the `$viewPath` property where the version has it.
-  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` covers a path set in the action.
-  These say which calls give `Renderer` a path for an action.
-- Two actions of one controller that render the same template under different template paths, with a
-  relative `render()` in it. Each request should reach the template under its own action's path.
+| Behavior | Test method | Versions |
+|---|---|---|
+| A relative `render()` in the app's override of a plugin's template is in the plugin | `testRelativeRenderFromAppOverrideOfPluginTemplateResolvesInThePlugin` | Same |
+| A name with a slash in a plugin's template, after its controller sets the template path, is under that path | `testRenderNameWithSlashFromPluginTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin` | Same |
+| The same under a routing prefix is under the prefixed path | `testRenderNameWithSlashFromPluginTemplateUnderRoutingPrefixIsUnderThePrefixedPath` | 3, 4, 5, 6 |
+| `render('Probe.Sub/viewAll')` in `Nesting/prefixedrendersub`, rendered by `Admin/Nesting`, is the plugin's `Admin/Nesting/Sub/viewAll` | `testPrefixedRenderNameWithSlashFromTemplateOutsideThePrefixedControllerDirectoryIsUnderThePrefixedPath` | 3, 4, 5, 6 |
+| A variable set in the calling template reaches a template at the plugin's templates root | `testVariableSetInTemplateBeforeRenderReachesTemplateAtThePluginTemplatesRoot` | Same |
+| A relative `render()` follows a path set in `initialize()` | `testRelativeRenderFromTemplateFollowsTemplatePathSetInInitialize` | 3, 4, 5, 6 |
+| And in `beforeFilter()` | `testRelativeRenderFromTemplateFollowsTemplatePathSetInBeforeFilter` | Same |
+| And a `$viewPath` property the controller declares | `testRelativeRenderFromTemplateFollowsDeclaredViewPathProperty` | 2, 3 |
+| And `$this->viewPath` assigned in the action | `testRelativeRenderFromTemplateFollowsViewPathPropertyAssignedInAction` | 3 |
+| Two actions that render one template under different paths each reach their own | `testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction` | Same |
+
+What they settle for the plan:
+
+- **The last row of the root rule table in step 1 holds.** It had been read from `View.php` only.
+- **A path set in `initialize()` or `beforeFilter()` applies to every action** of the class, so
+  `Renderer` reads those as well as the action. On CakePHP 2 there is no `initialize()`, and the path
+  is `$this->viewPath`.
+- **CakePHP 3 still reads `$viewPath`**, declared or assigned, though it raises a deprecation. So the
+  property counts as a literal path on 2 and 3, and not on 4 to 6, where a controller has none.
+- **A routing prefix adds no directory on CakePHP 2**, so the two prefix rows are not tested there.
 
 For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
 `Nesting` renders it, and for a relative `render()` in an element. Also for each row of the root rule
