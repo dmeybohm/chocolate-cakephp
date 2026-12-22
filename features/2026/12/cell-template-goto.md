@@ -105,3 +105,12 @@ Merged main, which has the three branches this one builds on, and reviewed the p
   is CakePHP 2's and later versions never read it.
 
 No plugin code has changed yet.
+
+### Session #2
+
+Implemented steps 2 to 4.
+
+- `navigateToViews` no longer checks for a controller, and `handleViewFieldAssignment` does. Without
+  the second check, the test for a `$this->view` assignment fails.
+- `CellTemplateGotoDeclarationTest` is on 3, 4, 5 and 6. A theme's template is a target after the app's,
+  as the shared lookup keeps the themes last.
