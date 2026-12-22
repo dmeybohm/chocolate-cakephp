@@ -191,8 +191,8 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
                 return false
             }
             val name = literal.name
-            val dot = name.indexOf('.')
-            val hasDottedPrefix = dot >= 0 && (name.indexOf('/') < 0 || dot < name.indexOf('/'))
+            val firstPart = name.substringBefore('/')
+            val hasDottedPrefix = firstPart.contains('.') && firstPart != "." && firstPart != ".."
             return !hasDottedPrefix || settings.pluginPrefixOf(name) != null
         }
 

@@ -1,0 +1,1 @@
+<?php echo $this->element('../Gadgets/view_all');

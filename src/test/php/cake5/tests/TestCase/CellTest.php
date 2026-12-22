@@ -334,4 +334,10 @@ class CellTest extends TestCase
         $this->get('/widgets/showcell?name=Probe.Gadget::sub');
         $this->assertResponseEquals('plugin:cell/Gadget/Sub/viewAll');
     }
+
+    public function testCellRenderNameWithParentDirectoryRendersTheSiblingCellTemplate(): void
+    {
+        $this->get('/widgets/cellrenderparent');
+        $this->assertResponseEquals('app:cell/Sconce/own');
+    }
 }

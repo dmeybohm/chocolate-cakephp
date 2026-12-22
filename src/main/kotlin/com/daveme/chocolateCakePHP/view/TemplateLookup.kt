@@ -20,6 +20,7 @@ import com.daveme.chocolateCakePHP.controller.allTemplatePathsOfSourceFile
 import com.daveme.chocolateCakePHP.findRelativeFile
 import com.daveme.chocolateCakePHP.joinViewPath
 import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.resolveViewPath
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
@@ -29,6 +30,10 @@ import com.intellij.psi.PsiFile
  * What a view knows, when it renders, of where a template name it is given is.
  */
 data class TemplateContext(
+    /**
+     * The conventions of the class or view file the name is given in.
+     */
+    val structure: TemplateDirStructure,
     /**
      * The plugin of the class or view file, or null for the app.
      */
@@ -74,13 +79,26 @@ sealed interface TemplateAnchor {
     object ByLeadingSlash : TemplateAnchor {
         override val fromDefaultPath = false
     }
+
+    /**
+     * At the templates root, because the name starts with a dot.
+     */
+    object ByLeadingDot : TemplateAnchor {
+        override val fromDefaultPath = false
+    }
 }
 
 /**
  * A path under a templates directory, without the extension, that a template name can have, with
- * the plugin its prefix names.
+ * the plugin its prefix names. [written] is the key before its `.`, `..` and empty parts were
+ * resolved.
  */
-data class TemplateKey(val key: String, val plugin: String?, val anchor: TemplateAnchor) {
+data class TemplateKey(
+    val key: String,
+    val plugin: String?,
+    val anchor: TemplateAnchor,
+    val written: String = key,
+) {
 
     /**
      * The key of the data view file of this template for [extension], or null when it has none.
@@ -89,9 +107,11 @@ data class TemplateKey(val key: String, val plugin: String?, val anchor: Templat
      */
     fun dataViewKey(extension: String, structure: TemplateDirStructure): String? =
         when {
-            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else "$extension/$key"
+            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else resolveViewPath("$extension/$written")
+            anchor is TemplateAnchor.ByLeadingDot -> null
             plugin == null -> dataViewKeyOf(key, extension)
-            anchor is TemplateAnchor.UnderPath -> anchor.path + extension + "/" + key.removePrefix(anchor.path)
+            anchor is TemplateAnchor.UnderPath ->
+                resolveViewPath(anchor.path + extension + "/" + written.removePrefix(anchor.path))
             else -> null
         }
 }
@@ -101,13 +121,25 @@ data class TemplateKey(val key: String, val plugin: String?, val anchor: Templat
  * [context], the default last.
  *
  * A name with a slash that is in a plugin, by its prefix or by the context, is at the templates root
- * for a template path equal to the controller's name, compared as written.
+ * for a template path equal to the controller's name, compared as written. The parts of each path are
+ * resolved after that, and a path above the templates directory is left out.
  */
-fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
+fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> =
+    unresolvedTemplateKeysOf(name, context, settings)
+        .mapNotNull { key -> resolveViewPath(key.key)?.let { key.copy(key = it) } }
+
+/**
+ * The keys [templateKeysOf] gives, before the parts of their paths are resolved, with those that
+ * are above the templates directory.
+ */
+internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
     val prefix = settings.pluginPrefixOf(name)
     val plugin = prefix?.pluginName
     val rest = prefix?.rest ?: name
-    val keys = if (rest.startsWith('/')) {
+    val dotRooted = context.structure.dotRootedPath(rest)
+    return if (dotRooted != null) {
+        listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
+    } else if (rest.startsWith('/')) {
         listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
     } else {
         val inflected = inflectedTemplateName(rest)
@@ -124,7 +156,6 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
         else
             TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
     }
-    return keys.filter { it.key.isNotEmpty() && !it.key.endsWith('/') }
 }
 
 /**
@@ -145,6 +176,7 @@ class ClassTemplateLookup private constructor(
     val project: Project,
     private val settings: Settings,
     private val projectDir: VirtualFile,
+    private val structure: TemplateDirStructure,
     private val plugin: String?,
     private val kinds: List<TemplatesDir>,
     val ownerPath: ViewOwnerPath,
@@ -154,7 +186,7 @@ class ClassTemplateLookup private constructor(
      * [templatePaths].
      */
     fun context(templatePaths: List<String> = emptyList()): TemplateContext =
-        TemplateContext(plugin, templatePaths, ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
+        TemplateContext(structure, plugin, templatePaths, ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
 
     /**
      * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
@@ -197,8 +229,9 @@ class ClassTemplateLookup private constructor(
             val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
                 ?.mainTemplatePaths?.map { it.templatesDir }
                 ?: return null
-            val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
-            return ClassTemplateLookup(project, settings, projectDir, plugin, kinds, ownerPath)
+            val structure = TemplateDirStructure.ofRenderingFile(project, settings, virtualFile)
+            val plugin = structure.pluginOf(virtualFile, projectDir, settings)
+            return ClassTemplateLookup(project, settings, projectDir, structure, plugin, kinds, ownerPath)
         }
     }
 }
@@ -219,9 +252,10 @@ fun outsideViewResolution(
     val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
         ?.mainTemplatePaths?.map { it.templatesDir }
         ?: return null
-    return kinds.map { kind ->
+    return kinds.mapNotNull { kind ->
+        val key = resolveViewPath(keyOf(kind)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, kind)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, keyOf(kind), settings, convertCase = false))
+        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
         roots.lookUp(TemplateDirStructure.of(kind), listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
 }
@@ -283,7 +317,10 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
 // A key under the default path by its name there, and any other by its path from the templates root:
 private fun labelOf(key: TemplateKey): String {
     val anchor = key.anchor
-    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath) key.key.removePrefix(anchor.path) else "/" + key.key
+    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path))
+        key.key.removePrefix(anchor.path)
+    else
+        "/" + key.key
 }
 
 // The template's name, or the full path when one name can be created in several places:

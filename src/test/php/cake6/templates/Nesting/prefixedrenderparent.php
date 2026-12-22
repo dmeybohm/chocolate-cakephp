@@ -1,0 +1,1 @@
+<?= $this->render('Probe.../Gadgets/view_all') ?>

@@ -416,4 +416,63 @@ class WidgetsController extends AppController
     {
         $this->viewBuilder()->setTheme('Other');
     }
+
+    public function renderparent(): void
+    {
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function builderparent(): void
+    {
+        $this->viewBuilder()->setTemplate('../Gadgets/view_all');
+    }
+
+    public function renderparentafternestedpath(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets/Sub');
+        $this->render('../view_all');
+    }
+
+    public function renderparentthroughmissingdirectory(): void
+    {
+        $this->viewBuilder()->setTemplatePath('Nowhere');
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function renderoutsidetemplates(): void
+    {
+        $this->render('../../outside/escaped');
+    }
+
+    public function rendercurrentdirectory(): void
+    {
+        $this->render('./view_all');
+    }
+
+    public function renderdoubleslash(): void
+    {
+        $this->render('Sub//viewAll');
+    }
+
+    public function parentelement(): void
+    {
+    }
+
+    public function outsideelement(): void
+    {
+    }
+
+    public function cellrenderparent(): void
+    {
+    }
+
+    public function subdirprefixedrenderparent(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirrenderparent(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
 }
