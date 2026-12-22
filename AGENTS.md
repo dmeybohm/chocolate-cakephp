@@ -2,7 +2,7 @@
 
 This project is a PhpStorm plugin called Chocolate CakePHP. It is a
 framework integration plugin for PhpStorm adding support for
-CakePHP APIs. It supports CakePHP versions 5, 4, 3, and 2.
+CakePHP APIs. It supports CakePHP versions 6, 5, 4, 3, and 2.
 
 ## Git
 
@@ -47,9 +47,7 @@ the code is not clear.
 
 ## Testing
 
-You can run the tests with `gradlew` as per usual for a Java
-project, and find relevant JDKs based on the platform you're
-running on in the typical locations for those.
+Run the tests with `./gradlew test`.
 
 ### Test layout
 
@@ -220,16 +218,3 @@ commit pin.
 
 See `src/test/php/README.md` for how to add one, and for the
 catalogue each new test needs a row in.
-
-## Debugging
-
-If you get stuck (for example would like to run some code in a debugger),
-don't be afraid to ask for help. The developers have access to more
-sophisticated debug tools than you do.
-
-**Adding Debug Output:**
-
-For quick debugging without a full debugger, you can use:
-```kotlin
-com.intellij.openapi.diagnostic.thisLogger().warn("Debug: variable = ${value}")
-```
