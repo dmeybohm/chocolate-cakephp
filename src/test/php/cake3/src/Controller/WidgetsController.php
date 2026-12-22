@@ -205,6 +205,10 @@ class WidgetsController extends AppController
     {
     }
 
+    public function cellmethodrender()
+    {
+    }
+
     public function prefixedoverrideelement()
     {
     }
@@ -410,5 +414,64 @@ class WidgetsController extends AppController
     public function themedplugincell()
     {
         $this->viewBuilder()->setTheme('Other');
+    }
+
+    public function renderparent()
+    {
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function builderparent()
+    {
+        $this->viewBuilder()->setTemplate('../Gadgets/view_all');
+    }
+
+    public function renderparentafternestedpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets/Sub');
+        $this->render('../view_all');
+    }
+
+    public function renderparentthroughmissingdirectory()
+    {
+        $this->viewBuilder()->setTemplatePath('Nowhere');
+        $this->render('../Gadgets/view_all');
+    }
+
+    public function renderoutsidetemplates()
+    {
+        $this->render('../../outside/escaped');
+    }
+
+    public function rendercurrentdirectory()
+    {
+        $this->render('./view_all');
+    }
+
+    public function renderdoubleslash()
+    {
+        $this->render('Sub//viewAll');
+    }
+
+    public function parentelement()
+    {
+    }
+
+    public function outsideelement()
+    {
+    }
+
+    public function cellrenderparent()
+    {
+    }
+
+    public function subdirprefixedrenderparent()
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirrenderparent()
+    {
+        $this->viewBuilder()->setClassName('Json');
     }
 }

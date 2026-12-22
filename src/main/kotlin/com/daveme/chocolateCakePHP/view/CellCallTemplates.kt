@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.resolveViewPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.laterUsesOfAssignedVariable
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -18,7 +19,7 @@ fun cellRenderTemplateKey(cellDirectory: String, cellName: CellName, name: Strin
     if (template.isEmpty() || template.startsWith("/")) {
         return null
     }
-    return "$cellDirectory/${cellName.name}/$template"
+    return resolveViewPath("$cellDirectory/${cellName.name}/$template")
 }
 
 /**

@@ -70,4 +70,11 @@ class AssetUrlTest extends CakeTestCase {
 		$this->assertSame('/css/app_only.css', $this->_css($this->_viewIn(null, 'Skin'), 'app_only'));
 	}
 
+	public function testHtmlHelperUnderAnAliasUsesTheSameUrl() {
+		$view = $this->_viewIn(null);
+		$view->helpers = array('MyHtml' => array('className' => 'Html'));
+		$view->loadHelpers();
+		$this->assertContains('href="/css/shared.css"', $view->MyHtml->css('shared'));
+	}
+
 }

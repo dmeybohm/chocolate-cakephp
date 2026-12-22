@@ -107,4 +107,24 @@ class LayoutNavigationTest : Cake2BaseTestCase() {
         assertEquals(emptySet<String>(), variables(layout))
         assertEquals(setOf("passed"), variables(element))
     }
+
+    fun `test method names are case insensitive`() {
+        controller("Articles", members = "public function custom() { \$this->RENDER('view', 'admin'); }")
+        val layout = template("Layouts/admin")
+
+        assertEquals(setOf("Controllers: ArticlesController::custom()"), navigation.related(layout))
+    }
+
+    fun `test receivers other than this name no layout`() {
+        controller("Articles", members = """
+            public function index(${'$'}email, ${'$'}view) {
+                ${'$'}email->layout = 'admin';
+                ${'$'}view->render('x', 'admin');
+            }
+        """.trimIndent())
+        template("Articles/other", "\$other->layout = 'admin';")
+        val layout = template("Layouts/admin")
+
+        assertEquals(emptySet<String>(), navigation.related(layout))
+    }
 }

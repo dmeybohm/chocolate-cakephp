@@ -140,4 +140,12 @@ class ElementResolutionTest extends ControllerTestCase {
 	public function testThemeOverrideOfPluginWinsOverThemeElementForPrefixedElement() {
 		$this->assertSame('themeoverride:element/themed_override', $this->renderedBy('/widgets/themedoverrideelement'));
 	}
+
+	public function testElementNameWithParentDirectory() {
+		$this->assertSame('app:Gadgets/view_all', $this->renderedBy('/widgets/parentelement'));
+	}
+
+	public function testElementNameLeavingTheTemplatesDirectory() {
+		$this->assertSame('outside:escaped', $this->renderedBy('/widgets/outsideelement'));
+	}
 }

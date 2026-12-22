@@ -262,6 +262,12 @@ class CellTest extends TestCase
         $this->assertResponseEquals('app:cell/Lamp/chosen');
     }
 
+    public function testRenderInCellMethodRendersTheNameUnderTheCellDirectory(): void
+    {
+        $this->get('/widgets/cellmethodrender');
+        $this->assertResponseEquals('app:cell/Lamp/explicit');
+    }
+
     public function testCellRenderNameWinsOverSetTemplateInAction(): void
     {
         $this->get('/widgets/cellrenderoverride');
@@ -327,5 +333,11 @@ class CellTest extends TestCase
     {
         $this->get('/widgets/showcell?name=Probe.Gadget::sub');
         $this->assertResponseEquals('plugin:cell/Gadget/Sub/viewAll');
+    }
+
+    public function testCellRenderNameWithParentDirectoryRendersTheSiblingCellTemplate(): void
+    {
+        $this->get('/widgets/cellrenderparent');
+        $this->assertResponseEquals('app:cell/Sconce/own');
     }
 }

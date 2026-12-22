@@ -702,12 +702,13 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
         val templatePathCalls = templatePathCallsByMethod(astViewBuilderCalls)
 
-        val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
+        val renderingStructure = TemplateDirStructure.ofRenderingFile(project, settings, virtualFile)
+        val plugin = renderingStructure.pluginOf(virtualFile, projectDir, settings)
 
-        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, plugin, templatePathCalls, settings)
+        indexRenderCalls(result, projectDir, astRenderCalls, virtualFile, renderingStructure, plugin, templatePathCalls, settings)
         indexElementCalls(result, astElementCalls, templatesDirectoryOfViewFile(project, settings, virtualFile), pluginContext, settings)
-        indexViewFieldAssignments(result, projectDir, astViewFieldAssignments, virtualFile, plugin, settings)
-        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, plugin, templatePathCalls, astMethods, settings)
+        indexViewFieldAssignments(result, projectDir, astViewFieldAssignments, virtualFile, renderingStructure, plugin, settings)
+        indexViewBuilderCalls(result, projectDir, astViewBuilderCalls, virtualFile, renderingStructure, plugin, templatePathCalls, astMethods, settings)
         indexCellReferences(result, projectDir, astCellReferences, virtualFile, settings)
 
         if (isController) {
@@ -722,6 +723,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         projectDir: VirtualFile,
         renderCalls: List<MethodCallInfo>,
         virtualFile: VirtualFile,
+        structure: TemplateDirStructure,
         plugin: String?,
         templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>,
         settings: Settings
@@ -737,7 +739,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             // render() renders at once, so a path set after it does not apply to it:
             val paths = pathsOf(templatePathCalls[renderCall.containingMethodStartOffset].orEmpty()
                 .filter { call -> call.offset < renderCall.offset })
-            val context = templateContextOf(virtualFile, plugin, viewPathPrefix, paths)
+            val context = templateContextOf(virtualFile, structure, plugin, viewPathPrefix, paths)
             for (name in renderCall.firstParameterValues) {
                 for (key in templateKeysOf(name, context, settings)) {
                     addViewReference(result, key.key, ViewReferenceData(
@@ -752,8 +754,14 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
     }
 
     // A view file's context has no controller name:
-    private fun templateContextOf(file: VirtualFile, plugin: String?, viewPathPrefix: ViewPathPrefix, paths: List<String>) =
-        TemplateContext(plugin = plugin, templatePaths = paths, defaultPath = viewPathPrefix.prefix,
+    private fun templateContextOf(
+        file: VirtualFile,
+        structure: TemplateDirStructure,
+        plugin: String?,
+        viewPathPrefix: ViewPathPrefix,
+        paths: List<String>,
+    ) =
+        TemplateContext(structure = structure, plugin = plugin, templatePaths = paths, defaultPath = viewPathPrefix.prefix,
             controllerName = controllerPathFromControllerFile(file)?.name)
 
     // The setTemplatePath() calls in each method, by the method's start offset:
@@ -784,6 +792,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         projectDir: VirtualFile,
         fieldAssignments: List<FieldAssignmentInfo>,
         virtualFile: VirtualFile,
+        structure: TemplateDirStructure,
         plugin: String?,
         settings: Settings
     ) {
@@ -794,7 +803,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
             ?: return
 
-        val context = templateContextOf(virtualFile, plugin, viewPathPrefix, emptyList())
+        val context = templateContextOf(virtualFile, structure, plugin, viewPathPrefix, emptyList())
         for (assignment in fieldAssignments) {
             for (assignedValue in assignment.assignedValues) {
                 for (key in templateKeysOf(assignedValue, context, settings)) {
@@ -814,6 +823,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         projectDir: VirtualFile,
         builderCalls: List<ViewBuilderCallInfo>,
         virtualFile: VirtualFile,
+        structure: TemplateDirStructure,
         plugin: String?,
         templatePathCalls: Map<Int, List<ViewBuilderCallInfo>>,
         renderingMethods: List<MethodInfo>,
@@ -843,7 +853,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         // came first, so every path in the method applies to every template in it:
         for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
             val paths = pathsOf(templatePathCalls[call.containingMethodStartOffset].orEmpty())
-            val context = templateContextOf(virtualFile, plugin, viewPathPrefix, paths)
+            val context = templateContextOf(virtualFile, structure, plugin, viewPathPrefix, paths)
             for (name in call.parameterValues) {
                 templateKeysOf(name, context, settings).forEach { add(call, "/" + it.key, it.plugin) }
             }
@@ -856,7 +866,10 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             if (call.containingMethodStartOffset !in renderingMethodOffsets) {
                 continue
             }
-            call.parameterValues.forEach { add(call, "/" + joinViewPath(it, methodName.camelCaseToUnderscore())) }
+            for (path in call.parameterValues) {
+                val key = resolveViewPath(joinViewPath(path, methodName.camelCaseToUnderscore())) ?: continue
+                add(call, "/$key")
+            }
         }
     }
 
@@ -883,7 +896,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     if (template.isEmpty() || template.startsWith("/")) {
                         continue
                     }
-                    addViewReference(result, "${cellDirName}/${cellName.name}/${template}", ViewReferenceData(
+                    val key = resolveViewPath("${cellDirName}/${cellName.name}/${template}") ?: continue
+                    addViewReference(result, key, ViewReferenceData(
                         methodName = reference.methodName,
                         elementType = ElementType.CELL_RENDER,
                         offset = reference.offset,
@@ -948,7 +962,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 else
                     templateNamesUnderPaths(name, paths).map { RenderPath(it) }
                 for (content in contents) {
-                    addViewReference(result, fullExplicitViewPath(viewPathPrefix, content), ViewReferenceData(
+                    val key = resolveViewPath(fullExplicitViewPath(viewPathPrefix, content)) ?: continue
+                    addViewReference(result, key, ViewReferenceData(
                         methodName = methodCall.methodName,
                         elementType = ElementType.METHOD_REFERENCE,
                         offset = methodCall.offset,
@@ -985,7 +1000,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         fun addLayout(name: String, data: (String?) -> ViewReferenceData) {
             val (layoutName, pluginPrefix) = structure.resolveName(name, settings)
             if (layoutName.isNotEmpty() && !layoutName.startsWith("/")) {
-                addViewReference(result, "$layoutDirectory/$layoutName", data(pluginPrefix))
+                val key = resolveViewPath("$layoutDirectory/$layoutName") ?: return
+                addViewReference(result, key, data(pluginPrefix))
             }
         }
         for (call in renderCalls) {

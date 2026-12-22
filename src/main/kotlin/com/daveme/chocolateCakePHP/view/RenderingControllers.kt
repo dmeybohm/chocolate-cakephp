@@ -89,7 +89,7 @@ object RenderingControllers {
         val file = phpClass.containingFile?.virtualFile ?: return false
         val settings = Settings.getInstance(project)
         val ownerPath = viewOwnerPathFromFile(project, settings, file) ?: return false
-        val context = TemplateContext(plugin, emptyList(), ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
+        val context = TemplateContext(render.calling.structure, plugin, emptyList(), ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
         return render.reachesIn(context, settings)
     }
 
@@ -193,7 +193,7 @@ object RenderingControllers {
             }
 
         private fun cellContext(cellTemplate: ViewFile): TemplateContext =
-            TemplateContext(cellTemplate.plugin, emptyList(), cellTemplate.directory)
+            TemplateContext(cellTemplate.structure, cellTemplate.plugin, emptyList(), cellTemplate.directory)
 
         private fun pluginOf(viewFile: ViewFile, phpClass: PhpClass): String? =
             phpClass.containingFile?.virtualFile?.let { resolution.pluginOf(viewFile.structure, it) }

@@ -57,4 +57,7 @@ class NestingController extends AppController {
 
 	public function prefixedrendersub() {
 	}
+
+	public function prefixedrenderparent() {
+	}
 }
