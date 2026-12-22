@@ -243,4 +243,16 @@ class ViewToViewResolutionTest extends TestCase
         });
         $this->assertResponseEquals('app:Shared/other');
     }
+
+    public function testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize()
+    {
+        $this->get('/path-order/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsActionOverBeforeFilter()
+    {
+        $this->get('/path-order/inaction');
+        $this->assertResponseEquals('app:Gadgets/other');
+    }
 }

@@ -252,13 +252,18 @@ a calling template's `render()`. So step 1 reads them itself, for the path of a 
 
 - **The order is the order they run in.** A path in the action comes first. With none there, it is
   the one in `beforeFilter()`, then the one in `initialize()`, then on CakePHP 2 the declared
-  `$viewPath`, and with none of those the directory of the class.
+  `$viewPath`, and with none of those the directory of the class. The assumption tests pin it:
+  `testRelativeRenderFromTemplateFollowsActionOverBeforeFilter`,
+  `testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize` and
+  `testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty`.
 - **Each method is read as an action is**, by the helpers of `CakeController.kt`: `setTemplatePath()`
   and CakePHP 3's older setter, and `$this->viewPath` on CakePHP 2. The declared property is read
   from its default value. As in an action, branches are not followed.
-- **The class comes before its parents.** Each of the three is looked for in the class and then in
-  its parents inside the project, nearest first, as `setsViewOutsideOf` in `MissingViewFile` walks
-  them.
+- **The class comes before its parents, within each of the three.** Each is looked for in the class
+  and then in its parents inside the project, nearest first, as `setsViewOutsideOf` in
+  `MissingViewFile` walks them. The order above still holds across classes: a parent's
+  `beforeFilter()` wins over a property the child declares
+  (`testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty`).
 - **Anything else is unknown**: a value that can't be read in any of them, and a path set in a
   method that is none of them, such as `beforeRender()`. `overridesTemplatePath` rejects those
   now, and they stay rejected.
@@ -420,6 +425,9 @@ of `src/test/php/README.md`. None gave an unexpected result:
 | And a `$viewPath` property the controller declares | `testRelativeRenderFromTemplateFollowsDeclaredViewPathProperty` | 2, 3 |
 | And `$this->viewPath` assigned in the action | `testRelativeRenderFromTemplateFollowsViewPathPropertyAssignedInAction` | 3 |
 | Two actions that render one template under different paths each reach their own | `testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction` | Same |
+| A path set in `beforeFilter()` wins over one set in `initialize()` | `testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize` | 3, 4, 5, 6 |
+| A `viewPath` set in `beforeFilter()` wins over a declared `$viewPath`, the parent's `beforeFilter()` too | `testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty`, `testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty` | 2 |
+| A path set in the action wins over all of them | `testRelativeRenderFromTemplateFollowsActionOverBeforeFilter` | Same |
 
 What they settle for the plan:
 
@@ -454,6 +462,7 @@ and `Nesting/other` gets none of them. The same with `public $viewPath = 'Shared
 `beforeFilter()`. Then one test each for:
 
 - a parent class that sets the path in `beforeFilter()`, and one that declares it;
+- a parent's `beforeFilter()` winning over a property the child declares;
 - a `viewPath` in the action winning over both;
 - `beforeFilter()` winning over the declared property;
 - a `viewPath` in `beforeFilter()` whose value can't be read, and one set in `beforeRender()`,

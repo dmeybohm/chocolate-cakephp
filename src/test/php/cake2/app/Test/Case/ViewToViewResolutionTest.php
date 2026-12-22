@@ -145,4 +145,16 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 		$this->assertSame('app:Shared/other', $this->renderedBy('/nesting/pathedrender'));
 		$this->assertSame('app:Gadgets/other', $this->renderedBy('/nesting/pathedrendergadgets'));
 	}
+
+	public function testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/path_order/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsActionOverBeforeFilter() {
+		$this->assertSame('app:Gadgets/other', $this->renderedBy('/path_order/inaction'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/inherited_path_order/relative'));
+	}
 }

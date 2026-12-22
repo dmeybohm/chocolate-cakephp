@@ -270,6 +270,10 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | Two actions of one controller that render the same template under different template paths each reach their own: `render('other')` in `Nesting/pathed_rendering` renders `Shared/other` for one action and `Gadgets/other` for the other | `testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction` | Same |
 | A relative `render()` from a template follows a `$viewPath` property the controller declares | `testRelativeRenderFromTemplateFollowsDeclaredViewPathProperty` | 2, 3. 3 raises a deprecation when the action renders |
 | The same for `$this->viewPath` assigned in the action | `testRelativeRenderFromTemplateFollowsViewPathPropertyAssignedInAction` | 3, where it raises a deprecation. 2 has it as `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` |
+| A path set in `beforeFilter()` wins over one set in `initialize()`: `PathOrder::relative` renders `Shared/other`, not `Nesting/other` | `testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize` | 3, 4, 5, 6 |
+| A `viewPath` set in `beforeFilter()` wins over a declared `$viewPath` property | `testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty` | 2 |
+| So does one set in a parent's `beforeFilter()`, over a property the child declares | `testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty` | 2 |
+| A path set in the action wins over all of them: `PathOrder::inaction` renders `Gadgets/other` | `testRelativeRenderFromTemplateFollowsActionOverBeforeFilter` | Same |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`

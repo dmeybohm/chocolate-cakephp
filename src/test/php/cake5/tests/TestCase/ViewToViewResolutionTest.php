@@ -223,4 +223,16 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/nesting/pathedrendergadgets');
         $this->assertResponseEquals('app:Gadgets/other');
     }
+
+    public function testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize(): void
+    {
+        $this->get('/path-order/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsActionOverBeforeFilter(): void
+    {
+        $this->get('/path-order/inaction');
+        $this->assertResponseEquals('app:Gadgets/other');
+    }
 }
