@@ -35,7 +35,9 @@ For each form:
   `.comment(...)` for the description of a field. Both take HTML and wrap by themselves. The
   `<small>` notes in `PluginForm` need a visual check.
 - A core test covers what the form shows and what it passes back. A dialog has no content pane
-  in a headless test, so the tests reach the panel through the component the dialog focuses.
+  in a headless test, so the `BaseTestCase` helpers `labelsOf(dialog)` and
+  `labelled(dialog, label)` reach its panel through the component the dialog focuses.
+  `disposing(dialog)` disposes of the dialog when the test ends.
 - Layout is not covered by tests. Each form needs a look in a sandbox IDE (`./gradlew runIde`).
 
 ## Implementation Progress
@@ -46,3 +48,19 @@ For each form:
   `setAction`, so `DataViewsForm` only gained an import.
 - Added `EditEntryDialogTest`, which passes. The dialog has not been looked at in a sandbox IDE
   yet.
+
+### Session #2
+
+- Converted `EditThemeEntryDialog` and `EditPluginEntryDialog` to the `ui` package. Both keep
+  their constructors and `setAction`, so `PluginForm` only gained two imports. The unused
+  `getContentPane()` of each is gone.
+- `EditPluginEntryDialog` hides the namespace and source path rows for CakePHP 2 with
+  `Row.visible`, in place of hiding each label and field.
+- Both panels keep the 600 pixel preferred width of the forms.
+- Added `disposing`, `labelsOf` and `labelled` to `BaseTestCase`, and moved
+  `EditEntryDialogTest` onto them.
+- `EditThemeEntryDialogTest` and `EditPluginEntryDialogTest` pass, with `EditEntryDialogTest`:
+  13 tests. The plugin dialog's tests cover the version switch, the name taken from the path of
+  a CakePHP 2 plugin, and the duplicate name check.
+- None of the three dialogs has been looked at in a sandbox IDE. `runIde` fails on this branch
+  until the Gradle plugin rollback (`rollback-intellij-platform-plugin.md`, #401) is in it.

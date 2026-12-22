@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP;
 
 import com.daveme.chocolateCakePHP.cake.PluginEntry;
 import com.daveme.chocolateCakePHP.cake.ThemeEntry;
+import com.daveme.chocolateCakePHP.ui.EditPluginEntryDialog;
+import com.daveme.chocolateCakePHP.ui.EditThemeEntryDialog;
 import com.daveme.chocolateCakePHP.ui.PluginTableModel;
 import com.daveme.chocolateCakePHP.ui.ThemeTableModel;
 import com.intellij.openapi.options.ConfigurationException;

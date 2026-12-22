@@ -25,6 +25,7 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.openapi.util.Disposer
@@ -45,6 +46,8 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 import kotlin.collections.any
 import kotlin.reflect.KClass
+import javax.swing.JComponent
+import javax.swing.JLabel
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -743,6 +746,33 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         configure(controller(name, body = body))
         insertedCompletion()
     }
+
+    /**
+     * Disposes of [dialog] when the test ends.
+     */
+    protected fun <D : DialogWrapper> disposing(dialog: D): D {
+        Disposer.register(testRootDisposable, dialog.disposable)
+        return dialog
+    }
+
+    /**
+     * The labels showing in [dialog], in order.
+     */
+    protected fun labelsOf(dialog: DialogWrapper): List<String> =
+        showingLabels(dialog).map { it.text }
+
+    /**
+     * The component that [label] labels in [dialog], or null if the label isn't showing.
+     */
+    protected fun labelled(dialog: DialogWrapper, label: String): JComponent? =
+        showingLabels(dialog).firstOrNull { it.text == label }?.labelFor as JComponent?
+
+    // A dialog has no content pane in a headless test, so its panel is reached
+    // through the component it focuses.
+    private fun showingLabels(dialog: DialogWrapper): List<JLabel> =
+        dialog.preferredFocusedComponent!!.parent.components
+            .filterIsInstance<JLabel>()
+            .filter { it.isVisible }
 
     /**
      * Opens [file] in the editor, placing the caret at its `<caret>` marker.
