@@ -1,6 +1,13 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.GivenTemplateName
+import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
+import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.cake.actionNamesFromRenderCall
+import com.daveme.chocolateCakePHP.cake.actionNamesFromViewAssignment
+import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
@@ -16,7 +23,10 @@ import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
@@ -35,6 +45,18 @@ data class ViewFile(val structure: TemplateDirStructure, val templateKey: String
      */
     fun encode(separator: Char): String =
         "${structure.id}$templateKey$separator${plugin.orEmpty()}"
+
+    /**
+     * The keys this view file's template has when the view file is a data view: its own key without
+     * each directory named for a data view extension, one at a time.
+     */
+    fun dataViewSourceKeys(settings: Settings): List<String> {
+        val parts = templateKey.split('/')
+        return parts.dropLast(1).indices
+            .filter { parts[it] in settings.dataViewExtensions }
+            .map { index -> parts.filterIndexed { i, _ -> i != index }.joinToString("/") }
+            .distinct()
+    }
 
     companion object {
         /**
@@ -184,10 +206,46 @@ private fun endOf(path: String): String =
     path.split('/').takeLastWhile { it != ".." }.filter { it.isNotEmpty() && it != "." }.joinToString("/")
 
 /**
+ * The references the index has for [viewFile]: those to its own key, and those in a controller to a
+ * template it is the data view of.
+ */
+fun indexedReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
+    val direct = ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
+    // A view file's own render() is indexed under the data view directory it is in, so only a
+    // controller's names are found under a key without it:
+    val throughDataView = viewFile.dataViewSourceKeys(settings)
+        .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(project, it) }
+        .filter { hasDataView(project, settings, it, viewFile) }
+    return (direct + throughDataView).distinctBy { listOf(it.path, it.offset, it.elementType, it.pluginPrefix) }
+}
+
+private fun hasDataView(project: Project, settings: Settings, reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
+    val names = templateNamesOf(settings, reference) ?: return false
+    val file = reference.psiElement?.containingFile ?: return false
+    return ClassTemplateLookup.of(project, settings, file)
+        ?.hasDataView(names, reference.pluginPrefix, viewFile.templateKey, viewFile.structure) == true
+}
+
+// The template names a reference in a controller or cell class gives, or null for any other reference:
+private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): MethodTemplateNames? {
+    val kind = actionOwnerKindOf(settings, reference.file) ?: return null
+    val element = reference.psiElement ?: return null
+    return when (reference.elementType) {
+        ElementType.METHOD -> (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
+        ElementType.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromRenderCall(it) }
+        ElementType.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromViewAssignment(it) }
+        // The reference is to the start of the call chain, which the calls of the chain share:
+        ElementType.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(element, Method::class.java)
+            ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
+        ElementType.FIELD, ElementType.CELL_RENDER -> null
+    }
+}
+
+/**
  * The references that reach [viewFile], each taken as one hop.
  */
 fun directReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
     val resolution = ViewFileResolution(project, settings)
-    return ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
+    return indexedReferencesTo(project, settings, viewFile)
         .filter { resolution.directlyReaches(it, viewFile) }
 }

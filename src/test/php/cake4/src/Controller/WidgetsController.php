@@ -417,6 +417,41 @@ class WidgetsController extends AppController
         $this->viewBuilder()->setTheme('Other');
     }
 
+    public function rendersubundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Sub/viewAll');
+    }
+
+    public function rendersubafterpathundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json')->setTemplatePath('Gadgets');
+        $this->render('Sub/viewAll');
+    }
+
+    public function absoluteundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('/Shared/other');
+    }
+
+    public function pluginsubafterpathundersubdir(): void
+    {
+        $this->viewBuilder()->setClassName('Json')->setTemplatePath('Gadgets');
+        $this->render('Probe.Sub/viewAll');
+    }
+
+    public function subdirrendersub(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+    }
+
+    public function subdirnestedrender(): void
+    {
+        $this->viewBuilder()->setClassName('Json');
+        $this->render('Sub/nestedrender');
+    }
+
     public function renderparent(): void
     {
         $this->render('../Gadgets/view_all');
