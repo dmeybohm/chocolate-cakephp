@@ -160,3 +160,30 @@ A review of the plan added two places that step 2 had missed: the paths `viewCal
 for calls in a view file, and the element data keys of `ViewVariableIndex`, which was an open
 question before. A second review added the name given to a cell's `render()` where the cell is
 called, with its assumption test.
+
+### Session #2
+
+Merged `main`, which now has `cell-template-goto`, and did steps 2 to 4.
+
+- `resolveViewPath` (`Strings.kt`) is the one helper. It gives nothing for a path that goes above the
+  templates directory, or whose last part names no file.
+- `TemplateContext` has the `TemplateDirStructure` of the code giving the name, and
+  `dotRootedPath` there is the CakePHP 2 rule. Its keys have an anchor of their own, `ByLeadingDot`,
+  and no data view.
+- `TemplateKey.written` keeps the key as it was before its parts were resolved. The data view of a
+  name in a plugin needs it, since CakePHP puts the subdirectory in front of the `..`:
+  `Shelf/json/../Gadgets/view_all`. A name with no plugin prefix still goes through `dataViewKeyOf`,
+  which [`data-view-slash-names`](data-view-slash-names.md) replaces, and should use `written` too.
+
+Three things the plan did not have:
+
+- `relativeRenderOf` matched the name against the end of the template's key, which a name with `..`
+  never is. The call then counted as reaching the template whatever renders the calling file. It
+  compares the part after the last `..` now.
+- A path given to `setTemplatePath()` is resolved too, for the action's own template under it.
+- `outsideViewResolution`, for calls outside a view file such as in a helper, resolves its paths.
+
+A name with a plugin prefix and a slash is at the plugin's templates root for the controller's own
+template path, so `render('Blog.../Gadgets/view_all')` is above it, and gives nothing.
+
+The tests are in `TemplateNamePathPartsTest`, for each version.
