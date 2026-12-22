@@ -90,8 +90,11 @@ For each form:
   `projectConfigurable` entry at it. `src/main/java` is gone: the plugin is all Kotlin.
 - Each description beside a field became that field's `comment(...)`, without its `<html>`
   wrapper. The `<code>` and `<b>` tags in them carried over.
-- The "CakePHP 3+" and "CakePHP 2" headings are `group`s. A group's title is only text, so the
-  "Detected: ..." label that sat beside each heading is now the first row under it.
+- The "CakePHP 3+" and "CakePHP 2" headings are each a row with the bold title and its
+  "Detected: ..." label beside it, over a `separator()`, as in the form. A `group` could not do
+  this, since its title is only text. The row is `RowLayout.INDEPENDENT`, so the label sits
+  right after the title and not in the fields' column. The settings under a heading are not
+  indented, which the form didn't do either.
 - The settings of each version are a `rowsRange`, shown when the version is auto-detected or
   forced. The CakePHP 3 rows that can only be edited when forced are disabled as whole rows,
   which greys their labels and comments as well as the field and its Default button.

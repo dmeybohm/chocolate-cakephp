@@ -17,8 +17,12 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.components.fields.ExpandableTextField
 import com.intellij.ui.dsl.builder.COLUMNS_LARGE
+import com.intellij.ui.dsl.builder.Panel
+import com.intellij.ui.dsl.builder.RightGap
 import com.intellij.ui.dsl.builder.Row
+import com.intellij.ui.dsl.builder.RowLayout
 import com.intellij.ui.dsl.builder.RowsRange
+import com.intellij.ui.dsl.builder.TopGap
 import com.intellij.ui.dsl.builder.columns
 import com.intellij.ui.dsl.builder.panel
 import javax.swing.JComponent
@@ -77,72 +81,64 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                 cell(enableAutoDetectCheckBox)
             }
 
-            group("CakePHP 3+") {
-                row {
-                    cell(cake3DetectedLabel)
+            heading("CakePHP 3+", cake3DetectedLabel)
+            row {
+                cell(forceEnableCakePHP3CheckBox)
+            }
+            cake3Rows = rowsRange {
+                val namespaceRow = row("App Namespace") {
+                    cell(appNamespaceTextField)
+                        .columns(COLUMNS_LARGE)
+                        .comment(
+                            "Classes under this namespace will be available for autocomplete. " +
+                                "This is auto-detected. Force enable Cake 3 support to edit."
+                        )
+                    defaultButton(appNamespaceTextField, defaults.appNamespace)
                 }
-                row {
-                    cell(forceEnableCakePHP3CheckBox)
+                val directoryRow = row("App Directory") {
+                    cell(appDirectoryTextField)
+                        .columns(COLUMNS_LARGE)
+                        .comment("This is the top-level directory where your source code is located.")
+                    defaultButton(appDirectoryTextField, defaults.appDirectory)
                 }
-                cake3Rows = rowsRange {
-                    val namespaceRow = row("App Namespace") {
-                        cell(appNamespaceTextField)
-                            .columns(COLUMNS_LARGE)
-                            .comment(
-                                "Classes under this namespace will be available for autocomplete. " +
-                                    "This is auto-detected. Force enable Cake 3 support to edit."
-                            )
-                        defaultButton(appNamespaceTextField, defaults.appNamespace)
-                    }
-                    val directoryRow = row("App Directory") {
-                        cell(appDirectoryTextField)
-                            .columns(COLUMNS_LARGE)
-                            .comment("This is the top-level directory where your source code is located.")
-                        defaultButton(appDirectoryTextField, defaults.appDirectory)
-                    }
-                    val extensionRow = row("Template Extension") {
-                        cell(templateExtensionTextField)
-                            .columns(COLUMNS_LARGE)
-                            .comment(
-                                "This is the extension used for view files. By default this is " +
-                                    "<b>ctp</b>. <b>NOTE:</b> this is only for CakePHP 3. For CakePHP 4+, " +
-                                    "<b>php</b> extension is used."
-                            )
-                        defaultButton(templateExtensionTextField, defaults.cakeTemplateExtension)
-                    }
-                    cake3EditableRows = listOf(namespaceRow, directoryRow, extensionRow)
-                    row("CakePHP Version") {
-                        cell(cakeVersionComboBox)
-                            .comment(
-                                "The major version to assume when composer.json does not give one. " +
-                                    "Routing prefixes are read case-sensitively from CakePHP 5 on."
-                            )
-                    }
+                val extensionRow = row("Template Extension") {
+                    cell(templateExtensionTextField)
+                        .columns(COLUMNS_LARGE)
+                        .comment(
+                            "This is the extension used for view files. By default this is " +
+                                "<b>ctp</b>. <b>NOTE:</b> this is only for CakePHP 3. For CakePHP 4+, " +
+                                "<b>php</b> extension is used."
+                        )
+                    defaultButton(templateExtensionTextField, defaults.cakeTemplateExtension)
+                }
+                cake3EditableRows = listOf(namespaceRow, directoryRow, extensionRow)
+                row("CakePHP Version") {
+                    cell(cakeVersionComboBox)
+                        .comment(
+                            "The major version to assume when composer.json does not give one. " +
+                                "Routing prefixes are read case-sensitively from CakePHP 5 on."
+                        )
                 }
             }
 
-            group("CakePHP 2") {
-                row {
-                    cell(cake2DetectedLabel)
+            heading("CakePHP 2", cake2DetectedLabel)
+            row {
+                cell(enableCake2SupportCheckBox)
+            }
+            cake2Rows = rowsRange {
+                row("App Directory") {
+                    cell(cake2AppDirectoryTextField).columns(COLUMNS_LARGE)
+                    defaultButton(cake2AppDirectoryTextField, defaults.cake2AppDirectory)
                 }
-                row {
-                    cell(enableCake2SupportCheckBox)
+                row("Template Extension") {
+                    cell(cake2TemplateExtensionTextField).columns(COLUMNS_LARGE)
+                    defaultButton(cake2TemplateExtensionTextField, defaults.cake2TemplateExtension)
                 }
-                cake2Rows = rowsRange {
-                    row("App Directory") {
-                        cell(cake2AppDirectoryTextField).columns(COLUMNS_LARGE)
-                        defaultButton(cake2AppDirectoryTextField, defaults.cake2AppDirectory)
-                    }
-                    row("Template Extension") {
-                        cell(cake2TemplateExtensionTextField).columns(COLUMNS_LARGE)
-                        defaultButton(cake2TemplateExtensionTextField, defaults.cake2TemplateExtension)
-                    }
-                    row(JBLabel("Routing Prefixes").apply { toolTipText = ROUTING_PREFIXES_TOOLTIP }) {
-                        cell(cake2RoutingPrefixesTextField).columns(COLUMNS_LARGE)
-                    }
-                    row("") {
-                        cell(cake2RoutingPrefixesDetectedLabel)
-                    }
+                row(JBLabel("Routing Prefixes").apply { toolTipText = ROUTING_PREFIXES_TOOLTIP }) {
+                    cell(cake2RoutingPrefixesTextField).columns(COLUMNS_LARGE)
+                }
+                row("") {
+                    cell(cake2RoutingPrefixesDetectedLabel)
                 }
             }
         }
@@ -161,6 +157,14 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         enableCake2SupportCheckBox.addActionListener { updateCake2SettingsVisibility() }
 
         return panel
+    }
+
+    private fun Panel.heading(title: String, detectedLabel: JLabel) {
+        row {
+            label(title).bold().gap(RightGap.SMALL)
+            cell(detectedLabel)
+        }.layout(RowLayout.INDEPENDENT).topGap(TopGap.MEDIUM)
+        separator()
     }
 
     private fun Row.defaultButton(field: JTextField, default: String) {
