@@ -41,6 +41,12 @@ sealed class TemplateDirStructure(val id: Char) {
     }
 
     /**
+     * The path from the templates root of the template name [path], which has no plugin prefix, when
+     * its leading dot puts it there whatever the template path is, or null when it does not.
+     */
+    open fun dotRootedPath(path: String): String? = null
+
+    /**
      * The directory layouts are in, under the templates directory, when layouts are tracked.
      */
     open val layoutDirectory: String? = null
@@ -118,6 +124,10 @@ sealed class TemplateDirStructure(val id: Char) {
 
         override fun overridePrefix(plugin: String) = "Plugin/$plugin/"
 
+        // The framework drops three characters, taking them to be `../`:
+        override fun dotRootedPath(path: String): String? =
+            if (path.startsWith('.') && path.contains('/')) path.drop(3) else null
+
         // The controller's helpers replace the view's own:
         override fun viewClassReceivers(settings: Settings) = emptyList<String>()
 
@@ -184,21 +194,23 @@ sealed class TemplateDirStructure(val id: Char) {
          * The plugin of a controller or cell class file, or null for the app.
          */
         fun pluginOfClassFile(project: Project, settings: Settings, file: VirtualFile): String? =
-            ofSourceFile(project, settings, file, isController = true)
-                ?.pluginOf(file, project.guessProjectDir(), settings)
+            ofRenderingFile(project, settings, file).pluginOf(file, project.guessProjectDir(), settings)
+
+        /**
+         * The structure of a file that renders templates: a view file, or a controller or cell class.
+         */
+        fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): TemplateDirStructure =
+            templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
+                ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFour
 
         /**
          * The structure of a file that refers to views: a view file, or a controller.
          */
         fun ofSourceFile(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): TemplateDirStructure? {
-            templatesDirectoryOfViewFile(project, settings, file)?.let { return of(it) }
-            if (!isController) {
-                return null
+            if (isController) {
+                return ofRenderingFile(project, settings, file)
             }
-            return if (isCakeTwoControllerFile(settings, file))
-                CakeTwo
-            else
-                cakeFour
+            return templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
         }
 
         /**
