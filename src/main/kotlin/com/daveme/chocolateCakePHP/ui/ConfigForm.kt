@@ -18,13 +18,12 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.ui.components.fields.ExpandableTextField
 import com.intellij.ui.dsl.builder.COLUMNS_LARGE
 import com.intellij.ui.dsl.builder.Panel
-import com.intellij.ui.dsl.builder.RightGap
 import com.intellij.ui.dsl.builder.Row
-import com.intellij.ui.dsl.builder.RowLayout
 import com.intellij.ui.dsl.builder.RowsRange
 import com.intellij.ui.dsl.builder.TopGap
 import com.intellij.ui.dsl.builder.columns
 import com.intellij.ui.dsl.builder.panel
+import com.intellij.util.ui.JBFont
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JTextField
@@ -160,10 +159,9 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
     }
 
     private fun Panel.heading(title: String, detectedLabel: JLabel) {
-        row {
-            label(title).bold().gap(RightGap.COLUMNS)
+        row(JBLabel(title).apply { font = JBFont.label().asBold() }) {
             cell(detectedLabel)
-        }.layout(RowLayout.INDEPENDENT).topGap(TopGap.MEDIUM)
+        }.topGap(TopGap.MEDIUM)
         separator()
     }
 
