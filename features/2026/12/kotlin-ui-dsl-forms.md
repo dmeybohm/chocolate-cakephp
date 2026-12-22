@@ -77,7 +77,8 @@ For each form:
   it did in the forms.
 - They are still `SearchableConfigurable`s with their own `isModified` and `apply`, since
   their state is the table models and not bound fields.
-- Editing a theme still opens the dialog titled "Edit Plugin Config", as the form did.
+- Editing a theme opens the dialog titled "Edit Theme Config". The form titled it "Edit Plugin
+  Config".
 - Added `tablesIn(component)` to `BaseTestCase`, and `SettingsPagesTest`, which checks the rows
   each page lists. It passes with `SettingsFormsRebuildTest`, which reaches the two pages in
   their new package, and the three dialog tests: 22 tests.

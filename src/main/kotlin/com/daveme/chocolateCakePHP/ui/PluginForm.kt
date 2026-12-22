@@ -114,7 +114,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
         decorator.setEditAction {
             val selected = themeTableView.selectedObject ?: return@setEditAction
             val selectedRow = themeTableView.selectedRow
-            val dialog = EditThemeEntryDialog(project, EDIT_PLUGIN_CONFIG_TITLE, selected.toThemeConfig())
+            val dialog = EditThemeEntryDialog(project, EDIT_THEME_CONFIG_TITLE, selected.toThemeConfig())
             dialog.action = Consumer { setThemeConfig(it, selectedRow) }
             dialog.show()
         }
