@@ -55,14 +55,16 @@ null outside a controller or a cell, and for a cell on CakePHP 2, which has none
 
 A `$this->render()` in a cell goes to its template after that, as CakePHP renders it.
 
-A `$this->view` assignment names no template in a cell, so it keeps no target there: that handler
-asks for a controller itself.
+A `$this->view` assignment names no template in a cell, so it is to keep no target there. It goes
+through `navigateToViews` too, so it would get one once the check is gone. Add a check for a
+controller to `handleViewFieldAssignment` itself.
 
 ### 3. Tests
 
 Cake5 first, then 3, 4 and 6, in a `CellTemplateGotoDeclarationTest`: a name, a name under a
 `setTemplatePath()`, a click on that path, a plugin's cell, a nested cell, a prefixed name, a name
-with a slash, a theme's template, a `$this->render()`, and no target for a `$this->view` assignment.
+with a slash, a theme's template, a `$this->render()`, and no target for a `$this->view` assignment when both the template it names
+and the action's own exist.
 
 ### 4. Changelog
 
