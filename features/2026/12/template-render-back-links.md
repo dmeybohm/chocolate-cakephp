@@ -198,13 +198,12 @@ So the check is made for the reference that ends a walk, and not for its class:
   `initialize()` and `beforeFilter()` apply to every action, as does the `$viewPath` property on
   CakePHP 2 and 3.
 - **On CakePHP 2 the path set in an action is a `$this->viewPath` assignment.**
-  [`cake2-view-path`](cake2-view-path.md) reads it where `setTemplatePath()` is read from a class:
-  `templatePathsBefore` and its neighbours in `CakeController.kt`, and the indexer. The reading here
-  goes through those helpers, so that only one place picks the assignment out, whichever of the two
-  plans lands first. Until that one lands, the index has an action's templates under the directory
-  of the class whatever its `viewPath`, so on CakePHP 2 a literal path reaches a view file only
-  through a name with a leading slash, as in
-  `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath`.
+  [`cake2-view-path`](cake2-view-path.md) lands before this plan, and reads it where
+  `setTemplatePath()` is read from a class: `templatePathsBefore` and its neighbours in
+  `CakeController.kt`, and the indexer. The reading here goes through those helpers and does not
+  pick the assignment out itself. The index then has an action's templates under its `viewPath`,
+  so a view file under that path leads back to the action. The helpers read the assignment on
+  CakePHP 2 only, so reading it on CakePHP 3 would be an addition of this plan's own.
 - **CakePHP 3's older setter is a path too.** `viewBuilder()->templatePath('Shared')` moves a view
   file's relative `render()` as `setTemplatePath()` does
   (`testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter`). `overridesTemplatePath` knows the
