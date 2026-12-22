@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
 import com.daveme.chocolateCakePHP.StringPart
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.isConcatenation
 import com.daveme.chocolateCakePHP.isInterpolatedString
 import com.daveme.chocolateCakePHP.joinedParts
@@ -143,7 +144,7 @@ private fun takesNamesByValue(call: PsiElement?): Boolean {
 
 private val VIEW_NAME_METHODS = setOf("element", "render")
 
-private val BUILDER_NAME_METHODS = setOf("setTemplate", "setTemplatePath")
+private val BUILDER_NAME_METHODS = templatePathSetterMethods + "setTemplate"
 
 private fun isOtherWrite(occurrence: Variable): Boolean {
     val parent = occurrence.parent

@@ -2,13 +2,18 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
+import com.daveme.chocolateCakePHP.view.TemplatePath
+import com.daveme.chocolateCakePHP.view.isKnownValue
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.psi.elements.ClassReference
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Function
+import com.jetbrains.php.lang.psi.elements.GroupStatement
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
@@ -16,6 +21,7 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.PhpMatchArm
 import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
 import com.jetbrains.php.lang.psi.elements.SelfAssignmentExpression
+import com.jetbrains.php.lang.psi.elements.Statement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.TernaryExpression
 import com.jetbrains.php.lang.psi.elements.Variable
@@ -347,12 +353,18 @@ private fun findSetTemplateCalls(element: PsiElement): List<SetTemplateCall> =
         .sortedBy { it.endOffset }
 
 /**
- * The places [method] sets the template path, in the order they run: its setTemplatePath() calls,
- * and its `$this->viewPath` assignments on the versions that read them.
+ * The view builder methods that set the template path, the second on CakePHP 3 only, where it is a
+ * getter without an argument.
+ */
+val templatePathSetterMethods = setOf("setTemplatePath", "templatePath")
+
+/**
+ * The places [method] sets the template path, in the order they run: its calls of
+ * [templatePathSetterMethods], and its `$this->viewPath` assignments on the versions that read them.
  */
 fun templatePathSettersOf(method: Method): List<TemplatePathSetter> {
     val calls = PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java)
-        .filter { it.name == "setTemplatePath" && isCalledOnViewBuilder(it) }
+        .filter { it.name in templatePathSetterMethods && it.parameters.isNotEmpty() && isCalledOnViewBuilder(it) }
         .map { it to it.parameterList?.getParameter(0) }
     val assignments = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java)
         .filter { isFieldOfThis(it.variable, "viewPath") }
@@ -397,6 +409,120 @@ fun templatePathsBefore(element: PsiElement): List<String> {
 
 private fun templatePathsBefore(setters: List<TemplatePathSetter>, offset: Int): List<String> =
     templatePathsOf(setters.filter { it.element.textRange.startOffset < offset })
+
+/**
+ * The template paths a view can have when [element], in a controller or cell class, renders it: those
+ * of the last place that sets one, then, back to the first that is not in a branch, those of each
+ * place before it in the method, and last those of the whole class.
+ */
+fun templatePathCandidatesAt(element: PsiElement): List<List<TemplatePath>> {
+    val unreadable = listOf(listOf(TemplatePath.Unreadable))
+    val phpClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java, false) ?: return unreadable
+    val project = element.project
+    val settings = Settings.getInstance(project)
+    val file = phpClass.containingFile?.originalFile?.virtualFile ?: return unreadable
+    val ownerPath = viewOwnerPathFromFile(project, settings, file) ?: return unreadable
+    val kind = actionOwnerKindOf(settings, file) ?: return unreadable
+    val readsProperty = readsViewPathProperty(phpClass)
+    val hooks = if (readsProperty) listOf("beforeFilter") else listOf("initialize", "beforeFilter")
+
+    val method = PsiTreeUtil.getParentOfType(element, Method::class.java, false)
+    val hook = hooks.indexOfFirst { it.equals(method?.name, ignoreCase = true) }
+    val isEntryPoint = method == null || hook >= 0 || isActionMethod(method, kind)
+    val setsPathElsewhere = phpClass.ownMethods.any { other ->
+        other != method && hooks.none { it.equals(other.name, ignoreCase = true) } &&
+            !(isEntryPoint && isActionMethod(other, kind)) && allTemplatePathSettersOf(other).isNotEmpty()
+    }
+    if (setsPathElsewhere || hookPathSetters(phpClass, "beforeRender").isNotEmpty()) {
+        return unreadable
+    }
+
+    val hooksBefore = if (hook >= 0) hooks.take(hook) else hooks
+    val classSetters = listOfNotNull(declaredViewPath(phpClass, readsProperty)) +
+        hooksBefore.flatMap { hookPathSetters(phpClass, it) }
+    val methodSetters = method?.let { if (hook >= 0) pathSettersWithParentCalls(phpClass, it) else allTemplatePathSettersOf(it) }.orEmpty()
+    // A render() renders at once, so only the paths before it apply:
+    val rendersAtOnce = (element as? MethodReference)?.name.equals("render", ignoreCase = true)
+    val before = if (rendersAtOnce)
+        methodSetters.filter { it.element.containingFile != element.containingFile || it.element.textRange.startOffset < element.textRange.startOffset }
+    else
+        methodSetters
+    val always = before.indexOfLast { !isInBranch(it) }
+    if (always >= 0) {
+        return before.drop(always).asReversed().map { pathsSetBy(it) }
+    }
+    val ownPath = listOf(TemplatePath.Known(ownerPath.viewPath.removeSuffix("/")))
+    return before.asReversed().map { pathsSetBy(it) } + listOf(classSetters.lastOrNull()?.let { pathsSetBy(it) } ?: ownPath)
+}
+
+private fun isInBranch(setter: TemplatePathSetter): Boolean {
+    val statement = PsiTreeUtil.getParentOfType(setter.element, Statement::class.java)
+    return (statement?.parent as? GroupStatement)?.parent !is Method
+}
+
+private fun pathsSetBy(setter: TemplatePathSetter): List<TemplatePath> =
+    if (setter.paths.isEmpty() || !isKnownValue(setter.value))
+        listOf(TemplatePath.Unreadable)
+    else
+        setter.paths.map { TemplatePath.Known(it) }
+
+// The setters templatePathSettersOf() reads, with those it does not, which have no value here:
+private fun allTemplatePathSettersOf(method: Method): List<TemplatePathSetter> {
+    val read = templatePathSettersOf(method)
+    val readElements = read.map { it.element }.toSet()
+    val calls = PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java).filter { call ->
+        call.parameters.isNotEmpty() && templatePathSetterMethods.any { it.equals(call.name, ignoreCase = true) }
+    }
+    val fields = PsiTreeUtil.findChildrenOfType(method, FieldReference::class.java).filter {
+        it.name == "viewPath" && (it.parent as? AssignmentExpression)?.variable == it
+    }
+    val unread = (calls + fields).filter { it !in readElements }.map { TemplatePathSetter(it, null, emptyList()) }
+    return (read + unread).sortedBy { it.element.textRange.endOffset }
+}
+
+// The property the class or its nearest parent declares, when it says anything of the path:
+private fun declaredViewPath(phpClass: PhpClass, readsProperty: Boolean): TemplatePathSetter? {
+    val field = projectClassesFrom(phpClass).firstNotNullOfOrNull { it.findOwnFieldByName("viewPath", false) } ?: return null
+    val value = field.defaultValue
+    return when {
+        !readsProperty -> TemplatePathSetter(field, null, emptyList())
+        value == null || value.text.equals("null", ignoreCase = true) -> null
+        else -> TemplatePathSetter(field, value, templateNamesFromExpression(value))
+    }
+}
+
+// The setters that run in the hook [name] of the class, which it can inherit:
+private fun hookPathSetters(phpClass: PhpClass?, name: String): List<TemplatePathSetter> {
+    val (owner, method) = projectClassesFrom(phpClass)
+        .firstNotNullOfOrNull { owner -> owner.findOwnMethodByName(name)?.let { owner to it } }
+        ?: return emptyList()
+    return pathSettersWithParentCalls(owner, method)
+}
+
+private fun pathSettersWithParentCalls(owner: PhpClass, method: Method): List<TemplatePathSetter> {
+    val parentCalls = PsiTreeUtil.findChildrenOfType(method, MethodReference::class.java).filter {
+        it.name.equals(method.name, ignoreCase = true) &&
+            (it.classReference as? ClassReference)?.name.equals("parent", ignoreCase = true)
+    }
+    val parentSetters = if (parentCalls.isEmpty()) emptyList() else hookPathSetters(owner.superClass, method.name)
+    return (allTemplatePathSettersOf(method).map { it.element.textRange.endOffset to listOf(it) } +
+        parentCalls.map { it.textRange.endOffset to parentSetters })
+        .sortedBy { it.first }
+        .flatMap { it.second }
+}
+
+// The class and its parents, up to the first outside the project:
+private fun projectClassesFrom(phpClass: PhpClass?): Sequence<PhpClass> {
+    val project = phpClass?.project ?: return emptySequence()
+    val settings = Settings.getInstance(project)
+    val fileIndex = ProjectFileIndex.getInstance(project)
+    val visited = mutableSetOf<PhpClass>()
+    return generateSequence(phpClass) { it.superClass }.takeWhile { cls ->
+        visited.add(cls) && cls.containingFile?.originalFile?.virtualFile?.let {
+            fileIndex.isInContent(it) || isInConfiguredPlugin(it, settings)
+        } == true
+    }
+}
 
 /**
  * The templates a template name with no plugin prefix can name when the view builder can have

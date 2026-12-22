@@ -5,19 +5,19 @@ import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.view.RelativeRender
-import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
+import com.daveme.chocolateCakePHP.view.TemplatePath
 import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.view.ViewFileResolution
 import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
+import com.daveme.chocolateCakePHP.view.templatePathsOf
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
-import com.jetbrains.php.lang.psi.elements.PhpClass
 
 /**
  * A bounded walk back through the view file index from one view file to the classes that render it.
@@ -123,8 +123,16 @@ internal class ContributingSourceWalk(
         if (renders.isEmpty()) {
             return true
         }
-        val phpClass = PsiTreeUtil.getParentOfType(step.reference.psiElement, PhpClass::class.java, false) ?: return true
-        return renders.all { RenderingControllers.canReachByRelativeRender(project, phpClass, plugin, it) }
+        val controllerName = controllerPathFromControllerFile(step.reference.file)?.name
+        return templatePathsOf(settings, step.reference, plugin, step.node.viewFile).any { path ->
+            when (path) {
+                // A path that can't be read can put the name anywhere:
+                TemplatePath.Unreadable -> true
+                is TemplatePath.Known -> path.context(root.structure, plugin, controllerName).let { context ->
+                    renders.all { it.reachesIn(context, settings) }
+                }
+            }
+        }
     }
 
     private fun actionKey(reference: PsiElementAndPath): ViewVariablesKey? {

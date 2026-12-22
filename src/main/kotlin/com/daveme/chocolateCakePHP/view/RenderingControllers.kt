@@ -3,9 +3,7 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.isAnyCellClass
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
@@ -18,9 +16,6 @@ import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
-import com.jetbrains.php.lang.psi.elements.AssignmentExpression
-import com.jetbrains.php.lang.psi.elements.FieldReference
-import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import java.util.concurrent.ConcurrentHashMap
 
@@ -37,9 +32,15 @@ object RenderingControllers {
 
     /**
      * A controller or cell class that renders a view file, the plugin it is in, or null for the app,
-     * and the name of the controller, or null for a cell.
+     * the name of the controller, or null for a cell, and the template path the file renders under.
      */
-    data class Renderer(val fqn: String, val plugin: String?, val controllerName: String?)
+    data class Renderer(val fqn: String, val plugin: String?, val controllerName: String?, val path: TemplatePath) {
+        /**
+         * The context of a name in the view file, or null when the template path can't be read.
+         */
+        fun context(structure: TemplateDirStructure): TemplateContext? =
+            (path as? TemplatePath.Known)?.context(structure, plugin, controllerName)
+    }
 
     /**
      * The controllers and cells that render [viewFile], directly or through the files that include it.
@@ -48,7 +49,8 @@ object RenderingControllers {
         renderers(project, viewFile).map { it.fqn }.distinct()
 
     /**
-     * The controllers and cells that render [viewFile], each with its plugin and name.
+     * The controllers and cells that render [viewFile], each with its plugin and name, once for each
+     * template path it renders the file under.
      */
     fun renderers(project: Project, viewFile: ViewFile): List<Renderer> {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
@@ -70,50 +72,23 @@ object RenderingControllers {
         return cache.getOrPut(viewFile) { Search(project).find(viewFile) }
     }
 
-    /**
-     * Whether [render] reaches its template when [phpClass], in [plugin] or in the app when null,
-     * renders the calling file, and nothing in the class overrides its template path.
-     */
-    fun reachesByRelativeRender(project: Project, phpClass: PhpClass, plugin: String?, render: RelativeRender): Boolean =
-        !overridesTemplatePath(phpClass) && reachesFromOwnPath(project, phpClass, plugin, render)
-
-    /**
-     * Whether [render] can reach its template when [phpClass], in [plugin] or in the app when null,
-     * renders the calling file. A class that overrides its template path can reach any.
-     */
-    fun canReachByRelativeRender(project: Project, phpClass: PhpClass, plugin: String?, render: RelativeRender): Boolean =
-        reachesFromOwnPath(project, phpClass, plugin, render) || overridesTemplatePath(phpClass)
-
-    private fun reachesFromOwnPath(project: Project, phpClass: PhpClass, plugin: String?, render: RelativeRender): Boolean {
-        val file = phpClass.containingFile?.virtualFile ?: return false
-        val settings = Settings.getInstance(project)
-        val ownerPath = viewOwnerPathFromFile(project, settings, file) ?: return false
-        val context = TemplateContext(render.calling.structure, plugin, emptyList(), ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
-        return render.reachesIn(context, settings)
-    }
-
-    private fun overridesTemplatePath(phpClass: PhpClass): Boolean =
-        phpClass.findOwnFieldByName("viewPath", false) != null ||
-            PsiTreeUtil.findChildrenOfType(phpClass, MethodReference::class.java).any {
-                it.name.equals("setTemplatePath", ignoreCase = true) ||
-                    (it.name.equals("templatePath", ignoreCase = true) && it.parameters.isNotEmpty())
-            } ||
-            PsiTreeUtil.findChildrenOfType(phpClass, FieldReference::class.java).any {
-                it.name == "viewPath" && (it.parent as? AssignmentExpression)?.variable == it
-            }
-
     private class Search(private val project: Project) {
         private val settings = Settings.getInstance(project)
         private val phpIndex = PhpIndex.getInstance(project)
         private val resolution = ViewFileResolution(project, settings)
-        private val relativeOwners = HashMap<Triple<String, String?, RelativeRender>, Boolean>()
 
         /**
          * A file the walk has reached, with the files it passed through by unprefixed names, which
          * resolve in the plugin of the rendering controller, and the relative `render()` calls it
-         * passed through, which must reach their templates from the rendering controller.
+         * passed through, which must reach their templates from the rendering controller. A file a
+         * cell renders is under the cell's path [cellPath], whatever renders the view calling it.
          */
-        private data class Step(val viewFile: ViewFile, val pending: Set<ViewFile>, val renders: Set<RelativeRender>)
+        private data class Step(
+            val viewFile: ViewFile,
+            val pending: Set<ViewFile>,
+            val renders: Set<RelativeRender>,
+            val cellPath: TemplatePath? = null,
+        )
 
         // An element renders in the including view, so walk back through the files that include it:
         fun find(viewFile: ViewFile): List<Renderer> {
@@ -123,13 +98,14 @@ object RenderingControllers {
             val queue = ArrayDeque(listOf(start))
             while (queue.isNotEmpty() && visited.size <= MAX_INCLUDING_FILES) {
                 ProgressManager.checkCanceled()
-                val (current, pending, renders) = queue.removeFirst()
-                // Any controller of the project may render a layout, so whatever a layout includes gets them all:
+                val (current, pending, renders, cellPath) = queue.removeFirst()
+                // Any controller of the project may render a layout, so whatever a layout includes gets them
+                // all, and nothing says which path they render it under:
                 if (current.structure.isLayoutKey(current.templateKey)) {
                     for (phpClass in allControllers(current.structure)) {
                         val plugin = pluginOf(current, phpClass)
-                        if (pendingResolve(pending, plugin) && reachesByRenders(phpClass, plugin, renders)) {
-                            controllers += rendererOf(phpClass, plugin)
+                        if (pendingResolve(pending, plugin) && renders.isEmpty()) {
+                            controllers += rendererOf(phpClass, plugin, cellPath ?: TemplatePath.Unreadable)
                         }
                     }
                     continue
@@ -144,10 +120,12 @@ object RenderingControllers {
                         val plugin = pluginOf(current, phpClass)
                         if ((phpClass.fqn.isAnyControllerClass() || phpClass.fqn.isAnyCellClass()) &&
                             resolution.resolvesTo(reference.pluginPrefix ?: plugin, current) &&
-                            pendingResolve(pending, plugin) &&
-                            reachesByRenders(phpClass, plugin, renders)
+                            pendingResolve(pending, plugin)
                         ) {
-                            controllers += rendererOf(phpClass, plugin)
+                            templatePathsOf(settings, reference, plugin, current)
+                                .map { rendererOf(phpClass, plugin, it) }
+                                .filter { reachesByRenders(it, current.structure, renders) }
+                                .mapTo(controllers) { if (cellPath != null) it.copy(path = cellPath) else it }
                         }
                         continue
                     }
@@ -164,11 +142,11 @@ object RenderingControllers {
                     val next = when {
                         reference.isCellRender ->
                             if (resolution.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) })
-                                Step(including, emptySet(), emptySet())
+                                Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
                             else
                                 continue
-                        prefix == null -> Step(including, pending + current, nextRenders)
-                        else -> Step(including, pending, nextRenders)
+                        prefix == null -> Step(including, pending + current, nextRenders, cellPath)
+                        else -> Step(including, pending, nextRenders, cellPath)
                     }
                     if (visited.add(next)) {
                         queue.add(next)
@@ -178,21 +156,21 @@ object RenderingControllers {
             return controllers.toList()
         }
 
-        private fun rendererOf(phpClass: PhpClass, plugin: String?): Renderer =
-            Renderer(phpClass.fqn, plugin, phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name)
+        private fun rendererOf(phpClass: PhpClass, plugin: String?, path: TemplatePath): Renderer =
+            Renderer(phpClass.fqn, plugin, phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name, path)
 
         private fun pendingResolve(pending: Set<ViewFile>, plugin: String?): Boolean =
             pending.all { resolution.resolvesTo(plugin, it) }
 
-        private fun reachesByRenders(phpClass: PhpClass, plugin: String?, renders: Set<RelativeRender>): Boolean =
-            renders.all { render ->
-                relativeOwners.getOrPut(Triple(phpClass.fqn, plugin, render)) {
-                    reachesByRelativeRender(project, phpClass, plugin, render)
-                }
-            }
+        private fun reachesByRenders(renderer: Renderer, structure: TemplateDirStructure, renders: Set<RelativeRender>): Boolean =
+            renders.isEmpty() ||
+                renderer.context(structure)?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
+
+        private fun cellPathOf(cellTemplate: ViewFile): TemplatePath.Known =
+            TemplatePath.Known(cellTemplate.directory.removeSuffix("/"))
 
         private fun cellContext(cellTemplate: ViewFile): TemplateContext =
-            TemplateContext(cellTemplate.structure, cellTemplate.plugin, emptyList(), cellTemplate.directory)
+            cellPathOf(cellTemplate).context(cellTemplate.structure, cellTemplate.plugin, controllerName = null)
 
         private fun pluginOf(viewFile: ViewFile, phpClass: PhpClass): String? =
             phpClass.containingFile?.virtualFile?.let { resolution.pluginOf(viewFile.structure, it) }

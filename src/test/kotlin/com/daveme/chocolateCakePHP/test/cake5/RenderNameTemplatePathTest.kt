@@ -1,0 +1,303 @@
+package com.daveme.chocolateCakePHP.test.cake5
+
+import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.test.ViewNavigation
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.RenderingControllers
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.psi.PsiFile
+
+/**
+ * A view file's relative render() is under the template path of the controller rendering it.
+ */
+class RenderNameTemplatePathTest : Cake5BaseTestCase() {
+
+    private val blog = "cake5/plugins/Blog/templates"
+    private val reports = "\\App\\Controller\\ReportsController"
+    private val renderOther = "echo \$this->render('other');"
+    private val renderOuter = "\$this->render('/Shared/outer');"
+    private val underShared = "\$this->viewBuilder()->setTemplatePath('Shared');"
+    private val underNesting = "\$this->viewBuilder()->setTemplatePath('Nesting');"
+    private val navigation by lazy { ViewNavigation(myFixture) }
+
+    override fun setUpTestFiles() {
+        myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
+        writeFile("$templatesDirectory/.keep", "")
+        writeFile("$blog/.keep", "")
+        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        myFixture.enableInspections(MissingViewFileInspection())
+    }
+
+    private fun path(template: String): String = fixturePath("$templatesDirectory/$template.$templateExtension")
+
+    private fun blogPath(template: String): String = fixturePath("$blog/$template.$templateExtension")
+
+    private fun goto(file: PsiFile, name: String = "other") = gotoPathsAt(TemplateGotoDeclarationHandler(), file, name)
+
+    private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.second }
+
+    private fun controllers(file: PsiFile): List<String> = RenderingControllers.of(project, viewFile(file))
+
+    private fun outerRenderedBy(members: String): PsiFile {
+        controller("Reports", members = members)
+        return template("Shared/outer", renderOther)
+    }
+
+    private fun assertLooksIn(directory: String, outer: PsiFile) {
+        listOf("Shared", "Nesting", "Gadgets", "Reports").forEach { template("$it/other") }
+        assertEquals(listOf(path("$directory/other")), goto(outer))
+    }
+
+    private fun assertLooksNowhere(outer: PsiFile) {
+        listOf("Shared", "Nesting", "Gadgets", "Reports").forEach { template("$it/other") }
+        assertEmpty(goto(outer))
+        assertEmpty(warned(outer))
+    }
+
+    // The directory of the controller
+
+    fun `test a name in a template outside the controller directory is in the controller directory`() {
+        assertLooksIn("Reports", outerRenderedBy("public function index() { $renderOuter }"))
+    }
+
+    fun `test the inspection finds the template in the controller directory`() {
+        template("Reports/other")
+        assertEmpty(warned(outerRenderedBy("public function index() { $renderOuter }")))
+    }
+
+    fun `test the inspection reports the template of the calling file's directory as missing`() {
+        template("Shared/other")
+        assertEquals(
+            listOf("View file 'Reports/other.php' not found"),
+            warned(outerRenderedBy("public function index() { $renderOuter }"))
+        )
+    }
+
+    fun `test a name in an element is in the controller directory`() {
+        controller("Reports", members = "public function index() {}")
+        template("Reports/index", "echo \$this->element('box');")
+        template("Reports/other")
+        val box = template("element/box", renderOther)
+        assertEquals(listOf(path("Reports/other")), goto(box))
+        assertEmpty(warned(box))
+    }
+
+    fun `test a name in an element nothing renders is looked for nowhere`() {
+        template("element/other")
+        val box = template("element/box", renderOther)
+        assertEmpty(goto(box))
+        assertEmpty(warned(box))
+    }
+
+    fun `test a name in a cell's template is in the directory of the cell`() {
+        controller("Reports", members = "public function index() {}")
+        cell("Lamp", "public function display() {}")
+        template("Reports/index", "echo \$this->cell('Lamp');")
+        template("Reports/other")
+        template("cell/Lamp/other")
+        assertEquals(listOf(path("cell/Lamp/other")), goto(template("cell/Lamp/display", renderOther)))
+    }
+
+    // A literal template path
+
+    fun `test every reader follows a literal template path`() {
+        controller("Reports", members = "public function summary() { $underShared \$this->set('total', 42); }")
+        template("Shared/summary", renderOther)
+        val other = template("Shared/other")
+        assertEquals(listOf(reports), controllers(other))
+        assertEquals(setOf("Views: summary.php"), navigation.related(other))
+        assertEquals("summary.php", navigation.toggle(other).openedFile)
+        assertEquals(setOf("total"), viewVariablesOf(other))
+    }
+
+    fun `test a path that can't be read gives no controller`() {
+        val outer = outerRenderedBy("public function index(\$path) { \$this->viewBuilder()->setTemplatePath(\$path); $renderOuter }")
+        assertEmpty(controllers(template("Shared/other")))
+        assertLooksNowhere(outer)
+    }
+
+    fun `test an action's own template is under the class's directory when the path is set in a branch`() {
+        controller("Reports", members = "public function index(\$ajax) { if (\$ajax) { $underShared } }")
+        template("Shared/index", renderOther)
+        template("Reports/other")
+        template("Shared/other")
+        assertEquals(listOf(path("Reports/other")), goto(template("Reports/index", renderOther)))
+        assertEquals(listOf(path("Shared/other")), goto(template("Shared/index", renderOther)))
+    }
+
+    fun `test nothing is reported when another action's path can't be read`() {
+        assertEmpty(warned(outerRenderedBy("""
+            public function index() { $renderOuter }
+            public function show(${'$'}path) { ${'$'}this->viewBuilder()->setTemplatePath(${'$'}path); $renderOuter }
+        """)))
+    }
+
+    // The path stays with the action
+
+    private fun twoActions(): PsiFile = controller("Reports", members = """
+        public function one() { $underShared ${'$'}this->set('fromOne', 1); ${'$'}this->render('/Shared/summary'); }
+        public function two() { $underNesting ${'$'}this->set('fromTwo', 2); ${'$'}this->render('/Shared/summary'); }
+    """)
+
+    fun `test two actions under different paths each look in their own`() {
+        twoActions()
+        template("Shared/other")
+        template("Nesting/other")
+        val summary = template("Shared/summary", renderOther)
+        assertEquals(setOf(path("Shared/other"), path("Nesting/other")), goto(summary).toSet())
+    }
+
+    fun `test a template gets the variables of the action whose path reaches it`() {
+        twoActions()
+        template("Shared/summary", renderOther)
+        val other = template("Shared/other")
+        assertEquals(setOf("fromOne"), viewVariablesOf(other))
+        assertEquals(listOf(reports), controllers(other))
+    }
+
+    // The root rule
+
+    private fun nesting(caller: String) {
+        controller("Nesting", members = "public function index() { \$this->render('/$caller'); }",
+            namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller")
+    }
+
+    fun `test a name above the plugin's templates directory by the root rule is looked for nowhere`() {
+        nesting("Deep/Shared/outer")
+        template("Deep/Gadgets/view_all", directory = blog)
+        template("Gadgets/view_all", directory = blog)
+        val outer = template("Deep/Shared/outer", "echo \$this->render('Blog.../Gadgets/view_all');", directory = blog)
+        assertEmpty(goto(outer, "Blog.../Gadgets/view_all"))
+    }
+
+    fun `test a name with a slash is at the plugin's templates root whatever directory the caller is in`() {
+        nesting("Deep/Shared/outer")
+        template("Deep/Shared/Sub/viewAll", directory = blog)
+        val reached = template("Sub/viewAll", directory = blog)
+        val outer = template("Deep/Shared/outer", "echo \$this->render('Blog.Sub/viewAll');", directory = blog)
+        assertEquals(listOf(blogPath("Sub/viewAll")), goto(outer, "Blog.Sub/viewAll"))
+        assertEmpty(controllers(reached))
+    }
+
+    fun `test a name with a slash is under the path of a prefixed controller`() {
+        controller("Nesting", members = "public function index() { \$this->render('/Nesting/index'); }",
+            namespace = "Blog\\Controller\\Admin", directory = "cake5/plugins/Blog/src/Controller/Admin",
+            parent = "\\App\\Controller\\AppController")
+        val decoy = template("Sub/viewAll", directory = blog)
+        template("Admin/Nesting/Sub/viewAll", directory = blog)
+        val index = template("Nesting/index", "echo \$this->render('Blog.Sub/viewAll');", directory = blog)
+        assertEquals(listOf(blogPath("Admin/Nesting/Sub/viewAll")), goto(index, "Blog.Sub/viewAll"))
+        assertEmpty(controllers(decoy))
+    }
+
+    // Paths set for the whole class
+
+    fun `test a path set in initialize applies to every action`() {
+        val outer = outerRenderedBy("public function initialize(): void { $underNesting }\npublic function index() { $renderOuter }")
+        assertEmpty(controllers(template("Shared/other")))
+        assertEmpty(viewVariablesOf(template("Shared/other")))
+        assertLooksIn("Nesting", outer)
+    }
+
+    fun `test a path set in beforeFilter applies to every action`() {
+        assertLooksIn("Nesting", outerRenderedBy("""
+            public function beforeFilter(${'$'}event) { $underNesting }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test the inspection follows the path of the class`() {
+        template("Shared/other")
+        assertEquals(
+            listOf("View file 'Nesting/other.php' not found"),
+            warned(outerRenderedBy("public function initialize(): void { $underNesting }\npublic function index() { $renderOuter }"))
+        )
+    }
+
+    fun `test beforeFilter wins over initialize`() {
+        assertLooksIn("Nesting", outerRenderedBy("""
+            public function beforeFilter(${'$'}event) { $underNesting }
+            public function initialize(): void { ${'$'}this->viewBuilder()->setTemplatePath('Gadgets'); }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test the action wins over beforeFilter`() {
+        assertLooksIn("Nesting", outerRenderedBy("""
+            public function beforeFilter(${'$'}event) { ${'$'}this->viewBuilder()->setTemplatePath('Gadgets'); }
+            public function index() { $underNesting $renderOuter }
+        """))
+    }
+
+    private fun parentSets(path: String) {
+        sourceClass("Controller/BaseController",
+            "public function initialize(): void { \$this->viewBuilder()->setTemplatePath('$path'); }", "AppController")
+    }
+
+    private fun childRenders(members: String): PsiFile {
+        controller("Reports", members = "$members\npublic function index() { $renderOuter }", parent = "BaseController")
+        return template("Shared/outer", renderOther)
+    }
+
+    fun `test a hook the class inherits sets the path`() {
+        parentSets("Gadgets")
+        assertLooksIn("Gadgets", childRenders(""))
+    }
+
+    fun `test a hook that does not call the parent's leaves its path out`() {
+        parentSets("Gadgets")
+        assertLooksIn("Reports", childRenders("public function initialize(): void {}"))
+    }
+
+    fun `test a hook that calls the parent's has its path`() {
+        parentSets("Gadgets")
+        assertLooksIn("Gadgets", childRenders("public function initialize(): void { parent::initialize(); }"))
+    }
+
+    fun `test a path set before the parent's hook is called is replaced`() {
+        parentSets("Gadgets")
+        assertLooksIn("Gadgets", childRenders("public function initialize(): void { $underNesting parent::initialize(); }"))
+    }
+
+    fun `test a path set after the parent's hook is called wins`() {
+        parentSets("Gadgets")
+        assertLooksIn("Nesting", childRenders("public function initialize(): void { parent::initialize(); $underNesting }"))
+    }
+
+    fun `test a hook whose path can't be read gives no target`() {
+        assertLooksNowhere(outerRenderedBy("""
+            public function beforeFilter(${'$'}event) { ${'$'}this->viewBuilder()->setTemplatePath(${'$'}this->path()); }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a path set in beforeRender gives no target`() {
+        assertLooksNowhere(outerRenderedBy("""
+            public function beforeRender(${'$'}event) { $underNesting }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a path set in a private method gives no target`() {
+        assertLooksNowhere(outerRenderedBy("""
+            private function move() { $underNesting }
+            public function index() { ${'$'}this->move(); $renderOuter }
+        """))
+    }
+
+    fun `test a render in a private method gives no target when an action sets a path`() {
+        assertLooksNowhere(outerRenderedBy("""
+            private function show() { $renderOuter }
+            public function index() { $underNesting ${'$'}this->show(); }
+        """))
+    }
+
+    // Data views
+
+    fun `test a name in a data view is in the subdirectory under the path`() {
+        controller("Reports", members = "public function index() { $underNesting $renderOuter }")
+        template("Nesting/json/other")
+        assertEquals(listOf(path("Nesting/json/other")), goto(template("Shared/json/outer", renderOther)))
+    }
+}
