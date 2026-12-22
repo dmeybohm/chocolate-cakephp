@@ -153,6 +153,21 @@ and calling `render('other')`:
 The first row is a wrong report from an inspection that is new in 1.2.0. The step starts by keeping
 these as tests.
 
+The root rule goes wrong the same way, in both directions, since it compares the calling file's
+directory with the controller's name where CakePHP compares the template path. A review of
+[`normalize-view-index-keys`](normalize-view-index-keys.md) found the first of these, and a throwaway
+test on CakePHP 5 showed all three. The paths are under the templates directory of the plugin `Blog`:
+
+| Controller and caller | Name | Looked up now | CakePHP |
+|---|---|---|---|
+| `Nesting`, `Deep/Shared/outer` | `Blog.../Gadgets/view_all` | `Deep/Gadgets/view_all` | Above the templates directory, so it fails |
+| `Nesting`, `Deep/Shared/outer` | `Blog.Sub/viewAll` | `Deep/Shared/Sub/viewAll` | `Sub/viewAll` |
+| `Admin/Nesting`, `Nesting/index` | `Blog.Sub/viewAll` | `Sub/viewAll` | `Admin/Nesting/Sub/viewAll` |
+
+In the last row the calling file's directory happens to be the controller's name, and the template
+path is not. None of the three gives a wrong link back, as `reachesIn` requires the calling file's
+directory to be the controller's. Lifting that in this step must not bring one in.
+
 ### 2. C, for the links back
 
 After [`normalize-view-index-keys`](normalize-view-index-keys.md) and
@@ -247,11 +262,17 @@ To write first:
 
 - A relative `render()` in the app's override of a plugin's template.
 - A name with a slash in a plugin's template after `setTemplatePath()`, and under a routing prefix.
+- A name with a plugin prefix and a slash in a template outside the directory of the controller
+  rendering it, when that controller is under a routing prefix and the template is in the directory of
+  its name without the prefix: `render('Probe.Sub/viewAll')` in `Nesting/index`, rendered by
+  `Admin/Nesting`. It should be under `Admin/Nesting`, by reading `View.php` only so far. The other
+  two rows of the root rule table in step 1 follow from tests that exist.
 - That a variable set in the calling template before `render()` reaches the template it renders, for a
   name at the templates root.
 
 For step 1, in the plugin: goto declaration and the inspection for `other` in `Shared/outer` when
-`Nesting` renders it, and for a relative `render()` in an element.
+`Nesting` renders it, and for a relative `render()` in an element. Also for each row of the root rule
+table, with no link back from the template that is looked up now.
 
 For step 2, in the plugin, one test for each row of the first table, checking the linked files, the
 controllers and the view variables of the template reached. `PluginControllerSlashNameTest` already
