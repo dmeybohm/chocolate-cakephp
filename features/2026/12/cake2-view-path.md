@@ -53,6 +53,13 @@ effect (`testViewPathAssignmentHasNoEffect`).
 A `$this->viewPath` assignment is one more way to set the template path, so it joins the
 `setTemplatePath()` calls where they are collected, and everything after that stays as it is.
 
+The two are collected as one kind of record, a place where code sets the template path. What reads
+a path reads the records, and no longer picks `setTemplatePath` out by name, which about nine
+places do now. Each of them would otherwise need the assignment beside the call. The records are
+`TemplatePathSetter` in `CakeController.kt`, and `TemplatePathSetterInfo` in the indexer, which
+works on the AST. [`template-render-back-links`](template-render-back-links.md) adds CakePHP 3's
+older `templatePath()` setter to the same two collectors.
+
 ### 1. Which versions read it
 
 Only CakePHP 2. `TemplateDirStructure` gets `readsViewPathProperty`, true for `CakeTwo` and false
@@ -68,23 +75,30 @@ In `ViewFileDataIndexer`:
   which method it is in, so it gets `containingMethodStartOffset` and `containingMethodName`, filled
   in as `findViewBuilderCallsRecursive` fills them in.
 - Add them to the paths `templatePathCallsByMethod` groups by method. `indexRenderCalls` keeps taking
-  only the paths before the call. The map holds `ViewBuilderCallInfo` now, so it needs a type both
-  kinds of path fit.
+  only the paths before the call. The map holds `ViewBuilderCallInfo` now, and holds
+  `TemplatePathSetterInfo` instead: the values, the offset, and the offset and name of the
+  containing method, for a call and an assignment alike.
 - `indexViewFieldAssignments` passes no paths to `templateContextOf` today. It takes every path in
   its method, as `setTemplate()` does.
-- The action's own name under the path is indexed at the assignment, as `indexViewBuilderCalls` does
-  for a `setTemplatePath()` call, with the key going through `resolveViewPath` as that one does.
-  That entry's reference has to resolve to the assignment's field.
+- The action's own name under each path is indexed at the setter, from the records, with the key
+  going through `resolveViewPath` as now. The entry gets an element type of its own,
+  `TEMPLATE_PATH`, for a call and an assignment alike, in place of `VIEW_BUILDER` with the method
+  name `setTemplatePath`. Its reference resolves to the call, or to the assignment's field.
+- `ViewFileIndexService.actionTemplateKeys` is the only reader that picks that entry out by its
+  method name. It reads it by the type.
 - Bump the `ViewFileIndex` version.
 
 ### 3. The markers, goto declaration and the inspection
 
 In `CakeController.kt`:
 
-- `templatePathsOf`, `templatePathsBefore` and `templatePathsOfContainingMethod` read the
-  `viewPath` assignments with the `setTemplatePath()` calls, in the order they run, so the last one is
-  the default. They need to know whether the version reads it, which they
-  do not take now. The structure of the element's file gives it.
+- One function collects the `TemplatePathSetter` records of a method, the `viewPath` assignments
+  with the `setTemplatePath()` calls, in the order they run. `templatePathsOf`,
+  `templatePathsBefore` and `templatePathsOfContainingMethod` read from it, so the last one is the
+  default. It needs to know whether the version reads the assignment, which they do not take now.
+  The structure of the element's file gives it.
+- A setter whose value is not known gets a record with no values, so that the inspection can ask
+  the records for it.
 - `actionNamesFromControllerMethod` and `actionNamesFromViewAssignment` give `$this->view` names with
   no paths. They take the method's paths.
 
@@ -103,15 +117,17 @@ names of an indexed reference again, to check that one of them has that data vie
 
 - For a `$this->view` reference it calls `actionNamesFromViewAssignment`, which gets the method's
   paths above.
-- The action's own name under a `viewPath` is indexed at the `viewPath` assignment, a
-  `FIELD_ASSIGNMENT` that `actionNamesFromViewAssignment` gives no names for. It takes the names of
-  the containing method there, as it does for a `VIEW_BUILDER` reference.
+- The action's own name under a `viewPath` is a `TEMPLATE_PATH` reference. It takes the names of
+  the containing method, as a `VIEW_BUILDER` reference does. A `FIELD_ASSIGNMENT` reference stays
+  as it is.
 
 ### 4. The missing view file inspection
 
 `MissingViewFile` skips a class that assigns `viewPath` anywhere. Once an assignment in the rendering
 method is read, only the ones the lookup does not read need skipping, as for `setTemplatePath()`: one
-in another method, one whose value is not known, and a declared property. That is for CakePHP 2.
+in another method, one whose value is not known, and a declared property. `hasUnreadTemplatePath`
+asks the records for the second, and no longer looks for `setTemplatePath` itself. That is for
+CakePHP 2.
 On every other version no assignment is read, so the class is skipped as it is now.
 
 This makes the inspection warn where it is silent now, so it comes last, in its own commit.
@@ -144,10 +160,11 @@ One line under "Fixed", in the version it ships in.
 ## Related
 
 [`template-render-back-links`](template-render-back-links.md) reads the template path of an action
-for a view file's relative `render()`. This plan lands first, and that one's step 1 goes through
-the helpers of step 3 here, so a `viewPath` in the action is picked out in one place. Until it
-lands, `overridesTemplatePath` in `RenderingControllers` keeps refusing a relative `render()` from
-a class that assigns `viewPath`, and nothing here changes that.
+for a view file's relative `render()`. This plan lands first, and that one's step 1 reads the
+records of step 3 here, so a `viewPath` in the action is picked out in one place. It also adds
+CakePHP 3's older `templatePath()` setter to the two collectors. Until it lands,
+`overridesTemplatePath` in `RenderingControllers` keeps refusing a relative `render()` from a
+class that assigns `viewPath`, and nothing here changes that.
 
 ## Out of scope
 
@@ -190,3 +207,9 @@ view of every name and reads the index back through `templateNamesOf`:
 Then dropped CakePHP 3 from the plan, to keep it simple. That takes out the version check from the
 settings that step 1 had gained, the cells, and the `cell()` call marker the review found. The
 notes above about them are what led there.
+
+Then went over this plan with `template-render-back-links`, which reads the same paths. The
+assignment and the call are one kind of record now, in step 2 and step 3, where the plan had the
+assignment added beside each reading of `setTemplatePath`. The action's own template under a path
+gets the element type `TEMPLATE_PATH`, which takes out the case `templateNamesOf` needed for a
+`viewPath` reference.
