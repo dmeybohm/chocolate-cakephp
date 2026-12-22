@@ -60,4 +60,9 @@ class NestingController extends AppController {
 
 	public function prefixedrenderparent() {
 	}
+
+	public function pathedrendergadgets() {
+		$this->viewPath = 'Gadgets';
+		$this->render('/Nesting/pathed_rendering');
+	}
 }

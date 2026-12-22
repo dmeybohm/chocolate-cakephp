@@ -7,10 +7,12 @@ import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.actionNamesFromRenderCall
 import com.daveme.chocolateCakePHP.cake.actionNamesFromViewAssignment
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templatePathCandidatesAt
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
@@ -24,7 +26,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -136,12 +137,8 @@ class ViewFileResolution(private val project: Project, private val settings: Set
         val calling = viewFileOf(project, settings, reference.file) ?: return true
         val render = relativeRenderOf(reference, calling, viewFile, settings) ?: return true
         val renderers = RenderingControllers.renderers(project, calling)
-        val phpIndex = PhpIndex.getInstance(project)
         return renderers.isEmpty() || renderers.any { renderer ->
-            phpIndex.getClassesByFQN(renderer.fqn).any { phpClass ->
-                phpClass.containingFile?.virtualFile?.let { pluginOf(calling.structure, it) } == renderer.plugin &&
-                    RenderingControllers.reachesByRelativeRender(project, phpClass, renderer.plugin, render)
-            }
+            renderer.context(calling.structure)?.let { render.reachesIn(it, settings) } == true
         }
     }
 
@@ -161,8 +158,10 @@ class ViewFileResolution(private val project: Project, private val settings: Set
  * template it reaches depends on the controller or cell rendering the calling file.
  */
 data class RelativeRender(
-    val calling: ViewFile,
-    val callingFile: VirtualFile,
+    /**
+     * The data view subdirectory the calling file is in, or null when it is in none.
+     */
+    val dataViewDirectory: String?,
     val names: Set<String>,
     val templateKey: String,
 ) {
@@ -170,8 +169,7 @@ data class RelativeRender(
      * Whether the call reaches the template when the calling file renders in [context].
      */
     fun reachesIn(context: TemplateContext, settings: Settings): Boolean =
-        context.defaultPath == calling.directory &&
-            names.any { relativePathOf(it, context, calling, callingFile, settings) == templateKey }
+        names.any { relativePathOf(it, context, dataViewDirectory, settings) == templateKey }
 }
 
 /**
@@ -198,7 +196,7 @@ fun relativeRenderOf(reference: PsiElementAndPath, calling: ViewFile, viewFile: 
     }
     val names = paths.filter { (_, path) -> !path.startsWith("/") && "/${viewFile.templateKey}".endsWith("/${endOf(path)}") }
         .mapTo(linkedSetOf()) { it.first }
-    return if (names.isEmpty()) null else RelativeRender(calling, reference.file, names, viewFile.templateKey)
+    return if (names.isEmpty()) null else RelativeRender(dataViewDirectoryOf(reference.file, settings), names, viewFile.templateKey)
 }
 
 // The part of a template name after its last `..`, which the key of its template always ends with:
@@ -239,6 +237,31 @@ private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): M
             ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
         ElementType.FIELD, ElementType.CELL_RENDER -> null
     }
+}
+
+/**
+ * The template paths a view can have when [reference], in a controller or cell class of [plugin] or
+ * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
+ * of them when none does, as for a name with a leading slash.
+ */
+fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: String?, viewFile: ViewFile): List<TemplatePath> {
+    val element = reference.psiElement ?: return listOf(TemplatePath.Unreadable)
+    val candidates = templatePathCandidatesAt(element)
+    if (candidates.size == 1) {
+        return candidates
+    }
+    val names = templateNamesOf(settings, reference)?.let { listOfNotNull(it.actionName) + it.names }.orEmpty()
+    val controllerName = controllerPathFromControllerFile(reference.file)?.name
+    val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
+        val context = path.context(viewFile.structure, plugin, controllerName)
+        names.any { name ->
+            val key = templateKeysOf(name.name, context, settings).firstOrNull()
+            (key?.anchor is TemplateAnchor.UnderPath || key?.anchor is TemplateAnchor.ByRootRule) &&
+                (key.key == viewFile.templateKey ||
+                    settings.dataViewExtensions.any { key.dataViewKey(it, viewFile.structure) == viewFile.templateKey })
+        }
+    }
+    return reaching.ifEmpty { candidates }
 }
 
 /**

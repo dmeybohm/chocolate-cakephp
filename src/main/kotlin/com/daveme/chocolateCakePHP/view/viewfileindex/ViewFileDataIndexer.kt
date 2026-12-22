@@ -7,6 +7,7 @@ import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.view.TemplateContext
@@ -29,7 +30,7 @@ import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
-private val viewBuilderMethods = setOf("setTemplate", "setTemplatePath", "setLayout", "layout")
+private val viewBuilderMethods = templatePathSetterMethods + setOf("setTemplate", "setLayout", "layout")
 
 // Data structures for AST-level parsing
 data class MethodCallInfo(
@@ -800,7 +801,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         builderCalls: List<ViewBuilderCallInfo>,
         viewPathAssignments: List<FieldAssignmentInfo>
     ): List<TemplatePathSetterInfo> {
-        val calls = builderCalls.filter { it.methodName == "setTemplatePath" }.map {
+        val calls = builderCalls.filter { it.methodName in templatePathSetterMethods }.map {
             TemplatePathSetterInfo(it.methodName, it.parameterValues, it.offset, it.containingMethodStartOffset, it.containingMethodName)
         }
         val assignments = viewPathAssignments.map {

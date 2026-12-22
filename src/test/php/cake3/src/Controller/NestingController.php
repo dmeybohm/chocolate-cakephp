@@ -83,4 +83,17 @@ class NestingController extends AppController
     public function prefixedrenderparent()
     {
     }
+
+    public function pathedrendergadgets()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('/Nesting/pathed_rendering');
+    }
+
+    public function propertypathedrender()
+    {
+        // Deprecated since 3.1, so the notice is silenced:
+        @$this->viewPath = 'Shared';
+        $this->render('/Nesting/pathed_rendering');
+    }
 }

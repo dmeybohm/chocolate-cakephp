@@ -12,4 +12,8 @@ class ThingsController extends AppController
     {
         $this->render('Sub/viewAll');
     }
+
+    public function nestedrendersub()
+    {
+    }
 }

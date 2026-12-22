@@ -184,4 +184,85 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/widgets/subdirrenderparent');
         $this->assertResponseEquals('app:Gadgets/view_all');
     }
+
+    public function testRelativeRenderFromAppOverrideOfPluginTemplateResolvesInThePlugin(): void
+    {
+        $this->get('/probe/things/overriderender');
+        $this->assertResponseEquals('plugin:Things/other');
+    }
+
+    public function testRenderNameWithSlashFromPluginTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin(): void
+    {
+        $this->get('/probe/things/nestedrendersubafterpath');
+        $this->assertResponseEquals('plugin:Gadgets/Sub/viewAll');
+    }
+
+    public function testRenderNameWithSlashFromPluginTemplateUnderRoutingPrefixIsUnderThePrefixedPath(): void
+    {
+        $this->get('/probe/admin/things/nestedrendersub');
+        $this->assertResponseEquals('plugin:Admin/Things/Sub/viewAll');
+    }
+
+    public function testPrefixedRenderNameWithSlashFromTemplateOutsideThePrefixedControllerDirectoryIsUnderThePrefixedPath(): void
+    {
+        $this->get('/admin/nesting/outside');
+        $this->assertResponseEquals('plugin:Admin/Nesting/Sub/viewAll');
+    }
+
+    public function testVariableSetInTemplateBeforeRenderReachesTemplateAtThePluginTemplatesRoot(): void
+    {
+        $this->get('/probe/things/nestedrendervariable');
+        $this->assertResponseEquals('plugin:Sub/showsVariable:set-in-caller');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsTemplatePathSetInInitialize(): void
+    {
+        $this->get('/path-in-initialize/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsTemplatePathSetInBeforeFilter(): void
+    {
+        $this->get('/path-in-before-filter/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction(): void
+    {
+        $this->get('/nesting/pathedrender');
+        $this->assertResponseEquals('app:Shared/other');
+
+        $this->get('/nesting/pathedrendergadgets');
+        $this->assertResponseEquals('app:Gadgets/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize(): void
+    {
+        $this->get('/path-order/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsActionOverBeforeFilter(): void
+    {
+        $this->get('/path-order/inaction');
+        $this->assertResponseEquals('app:Gadgets/other');
+    }
+
+    public function testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall(): void
+    {
+        $this->get('/silent-hook/relative');
+        $this->assertResponseEquals('app:SilentHook/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls(): void
+    {
+        $this->get('/calling-hook/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath(): void
+    {
+        $this->get('/late-parent-hook/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
 }

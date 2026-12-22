@@ -128,4 +128,53 @@ class ViewToViewResolutionTest extends ControllerTestCase {
 	public function testPrefixedRenderNameWithParentDirectoryFromTemplateUnderSubDir() {
 		$this->assertSame('plugin:Gadgets/view_all', $this->renderedBy('/widgets/subdirprefixedrenderparent'));
 	}
+
+	public function testRelativeRenderFromAppOverrideOfPluginTemplateResolvesInThePlugin() {
+		$this->assertSame('plugin:Things/other', $this->renderedBy('/probe/things/overriderender'));
+	}
+
+	public function testRenderNameWithSlashFromPluginTemplateAfterSetTemplatePathIsUnderThatPathInThePlugin() {
+		$this->assertSame('plugin:Gadgets/Sub/viewAll', $this->renderedBy('/probe/things/nestedrendersubafterpath'));
+	}
+
+	public function testVariableSetInTemplateBeforeRenderReachesTemplateAtThePluginTemplatesRoot() {
+		$this->assertSame('plugin:Sub/showsVariable:set-in-caller', $this->renderedBy('/probe/things/nestedrendervariable'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsTemplatePathSetInBeforeFilter() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/path_in_before_filter/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsDeclaredViewPathProperty() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/declared_view_path/relative'));
+	}
+
+	public function testRelativeRenderFromOneTemplateFollowsTheTemplatePathOfEachAction() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/nesting/pathedrender'));
+		$this->assertSame('app:Gadgets/other', $this->renderedBy('/nesting/pathedrendergadgets'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/path_order/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsActionOverBeforeFilter() {
+		$this->assertSame('app:Gadgets/other', $this->renderedBy('/path_order/inaction'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/inherited_path_order/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall() {
+		$this->assertSame('app:SilentHook/other', $this->renderedBy('/silent_hook/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/calling_hook/relative'));
+	}
+
+	public function testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath() {
+		$this->assertSame('app:Shared/other', $this->renderedBy('/late_parent_hook/relative'));
+	}
 }

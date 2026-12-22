@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatePathSettersOf
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
@@ -78,7 +79,7 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
                 }
                 viewCallNames(project, settings, file, method, call as MethodReference)
                     .filter { isReported(it.literal) }
-                    .filter { it.resolution.files(project).isEmpty() }
+                    .filter { !it.resolution.isPartlyUnknown && it.resolution.files(project).isEmpty() }
                     .map { it.literal to it.resolution.createPaths }
             } else {
                 if (rendersFromUnreadPaths(call)) {
@@ -248,7 +249,7 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
                 val name = reference.name ?: return@any false
                 isCalledOnViewBuilder(reference) && reference.parameters.isNotEmpty() && (
                     name in VIEW_BUILDER_SETTERS ||
-                        (name in TEMPLATE_PATH_SETTERS && PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
+                        (name in templatePathSetterMethods && PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
                     )
             }
             // The `viewPath` assignments of the method are among these on the versions that read them:
@@ -263,11 +264,8 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
 
         private const val MAX_ASSIGNMENT_CHAIN = 10
 
-        // Read from the method that renders, and so only unread elsewhere:
-        private val TEMPLATE_PATH_SETTERS = setOf("setTemplatePath")
-
         private val VIEW_BUILDER_SETTERS =
-            setOf("templatePath", "setPlugin", "plugin", "setTheme", "theme", "setClassName", "className")
+            setOf("setPlugin", "plugin", "setTheme", "theme", "setClassName", "className")
 
         // The CakePHP 2 controller fields that move its templates:
         private val VIEW_FIELDS = setOf("viewPath", "plugin")

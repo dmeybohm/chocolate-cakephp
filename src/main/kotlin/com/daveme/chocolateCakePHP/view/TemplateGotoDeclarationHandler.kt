@@ -123,7 +123,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
         // Check if this is a setTemplate or setTemplatePath call
         val methodName = methodRef.name
-        if (methodName != "setTemplate" && methodName != "setTemplatePath") {
+        if (methodName != "setTemplate" && methodName !in templatePathSetterMethods) {
             return null
         }
 
@@ -131,7 +131,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val receiverMethodName = receiverMethodRef.name
 
         // Handle setTemplatePath in a chain (user clicked on the path)
-        if (methodName == "setTemplatePath" && receiverMethodName == "viewBuilder") {
+        if (methodName in templatePathSetterMethods && receiverMethodName == "viewBuilder") {
             val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
             if (receiverVariable.name != "this") return null
 

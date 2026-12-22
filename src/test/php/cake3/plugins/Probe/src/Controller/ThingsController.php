@@ -157,6 +157,20 @@ class ThingsController extends AppController
         $this->viewBuilder()->setTemplate('Sub/viewAll');
     }
 
+    public function overriderender()
+    {
+    }
+
+    public function nestedrendersubafterpath()
+    {
+        $this->viewBuilder()->setTemplatePath('Gadgets');
+        $this->render('/Things/nestedrendersub');
+    }
+
+    public function nestedrendervariable()
+    {
+    }
+
     public function rendersubafterpathundersubdir()
     {
         $this->viewBuilder()->setClassName('Json')->setTemplatePath('Gadgets');
