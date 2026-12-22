@@ -116,6 +116,19 @@ For each form:
 - Removed the Swing UI Designer prerequisite from the README, as no `.form` is left.
 - The page has not been looked at in a sandbox IDE.
 
+### Session #5
+
+- Regrouped the settings pages' tests into one class per form: `ConfigFormTest`,
+  `PluginFormTest` and `DataViewsFormTest`. They replace `SettingsPagesTest` and
+  `SettingsFormsRebuildTest`, whose tests of the index rebuilds each page requests moved in
+  with the form they are about.
+- Those tests reach a page's fields by label and its table models through its tables, in place
+  of the reflection `SettingsFormsRebuildTest` used. `rebuildRequestsOf(action)` in
+  `BaseTestCase` counts the rebuilds requested.
+- The test that loading the state of a copy of the settings requests no rebuild is not about a
+  form, and moved to `AllIndexesRebuildTest`.
+- The seven classes pass: 45 tests.
+
 ## Follow-ups
 
 - The build still runs `instrumentCode`, which only existed for the forms. Turning it off is a

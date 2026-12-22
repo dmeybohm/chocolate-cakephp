@@ -104,4 +104,40 @@ class ConfigFormTest : BaseTestCase() {
 
         assertEquals(DEFAULT_COMPOSER_JSON_PATH, page.field("composer.json").text)
     }
+
+    fun `test isModified requests no rebuild`() {
+        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        val form = ConfigForm(project)
+        form.createComponent()
+
+        assertEquals(0, rebuildRequestsOf { assertFalse(form.isModified) })
+    }
+
+    fun `test apply with nothing changed requests no rebuild`() {
+        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        val form = ConfigForm(project)
+        form.createComponent()
+
+        assertEquals(0, rebuildRequestsOf { form.apply() })
+    }
+
+    fun `test a changed namespace requests one rebuild`() {
+        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        val form = ConfigForm(project)
+        val page = form.createComponent()
+
+        page.field("App Namespace").text = "\\Other"
+
+        assertEquals(1, rebuildRequestsOf { form.apply() })
+    }
+
+    fun `test a changed major version requests one rebuild`() {
+        resetSettings { autoDetect = false; cake3ForceEnabled = true; cakeMajorVersion = 5 }
+        val form = ConfigForm(project)
+        val page = form.createComponent()
+
+        (labelled(page, "CakePHP Version") as JComboBox<*>).selectedItem = 4
+
+        assertEquals(1, rebuildRequestsOf { form.apply() })
+    }
 }

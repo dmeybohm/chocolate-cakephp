@@ -3,10 +3,13 @@ package com.daveme.chocolateCakePHP.test
 import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
+import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.allIndexesRebuildRequester
 import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFile
@@ -14,6 +17,7 @@ import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
 import com.intellij.codeInsight.daemon.LineMarkerInfo
+import com.intellij.ide.util.PropertiesComponent
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
@@ -755,6 +759,24 @@ abstract class BaseTestCase : BasePlatformTestCase() {
     protected fun <D : DialogWrapper> disposing(dialog: D): D {
         Disposer.register(testRootDisposable, dialog.disposable)
         return dialog
+    }
+
+    /**
+     * The number of rebuilds of all the indexes that [action] requests, starting from indexes
+     * built for the current settings.
+     */
+    protected fun rebuildRequestsOf(action: () -> Unit): Int {
+        val requester = allIndexesRebuildRequester
+        var requests = 0
+        allIndexesRebuildRequester = { requests++ }
+        rememberIndexedState(project)
+        try {
+            action()
+        } finally {
+            allIndexesRebuildRequester = requester
+            PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
+        }
+        return requests
     }
 
     /**
