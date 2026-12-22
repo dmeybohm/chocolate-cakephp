@@ -1,9 +1,8 @@
 # Links back from a template another template renders
 
-Status: options for discussion. Option A is done, in `plugin-controller-slash-names`. The
-recommendation is three steps: the way there first, on a branch of its own, then C, then a cache
-for the variable walk. Nothing is implemented on this branch, and two scheduling questions are left
-at the end.
+Status: planned for 1.2.0, in three steps: the way there first, on a branch of its own, then C,
+then a cache for the variable walk. Option A is done, in `plugin-controller-slash-names`. Nothing
+is implemented on this branch.
 
 ## Goal
 
@@ -148,8 +147,8 @@ and calling `render('other')`:
 | `Nesting/other` and `Shared/other` | Nothing | `Shared/other`, which CakePHP does not render |
 | `render('other')` in an element `Shared/index` includes, with `Shared/other` | Nothing | Nothing |
 
-The first row is a wrong report from an inspection that is new in 1.2.0, so the step belongs in
-1.2.0. The step starts by keeping these as tests.
+The first row is a wrong report from an inspection that is new in 1.2.0. The step starts by keeping
+these as tests.
 
 ### 2. C, for the links back
 
@@ -237,20 +236,14 @@ For step 3, in the plugin: a variable set in an action is still found after the 
 and a `set()` in a calling template is still read from the right place after an edit above its
 `render()` call.
 
-## Open questions
+## Decisions
 
-Answered:
-
-- **Is step 1 wanted ahead of 1.2.0?** The throwaway test shows the wrong report, so yes on the
-  evidence. It adds a branch to the ones 1.2.0 waits for, which is question 1 below.
-- **Does the variable walk run for each variable?** Yes. Step 3 caches its sources.
-- **Is the variable walk checked against a literal template path?** Yes. CakePHP follows the path:
+- **All three steps are in 1.2.0**, which waits for them. Their changelog entries go under 1.2.0.
+- **Step 1 goes first.** A throwaway test showed the wrong report it fixes, in an inspection that
+  is new in 1.2.0.
+- **Step 2 follows** [`normalize-view-index-keys`](normalize-view-index-keys.md) and
+  [`data-view-slash-names`](data-view-slash-names.md), which settle how a key is normalized.
+- **The variable walk is checked against a literal template path.** CakePHP follows the path:
   `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins that a view file's
   `render('other')` is under the path the controller set.
-
-Left to decide:
-
-1. Step 1 becomes a branch 1.2.0 waits for.
-2. Step 2 waits until after 1.2.0, and after
-   [`normalize-view-index-keys`](normalize-view-index-keys.md) and
-   [`data-view-slash-names`](data-view-slash-names.md).
+- **The variable walk runs for each variable**, so step 3 caches its sources.
