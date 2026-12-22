@@ -289,6 +289,19 @@ class RenderNameTemplatePathTest : Cake2BaseTestCase() {
         """))
     }
 
+    // Setters of other objects
+
+    private fun assertSetterIsIgnored(statements: String) {
+        assertLooksIn("Reports", outerRenderedBy("""
+            private function send(\Acme\Mailer ${'$'}typed) { $statements }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a viewPath of another object is not the controller's`() {
+        assertSetterIsIgnored("\$typed->viewPath = 'mail';")
+    }
+
     // Data views
 
     fun `test a name in a data view is in the subdirectory under the path`() {

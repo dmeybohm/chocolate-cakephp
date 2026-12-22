@@ -340,6 +340,53 @@ class RenderNameTemplatePathTest : Cake4BaseTestCase() {
         """))
     }
 
+    // Setters of other objects
+
+    private fun assertSetterIsIgnored(statements: String) {
+        assertLooksIn("Reports", outerRenderedBy("""
+            private function send(\Acme\Mailer ${'$'}typed) { $statements }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a setter of a new object is not the view's`() {
+        assertSetterIsIgnored("\$mailer = new \\Acme\\Mailer(); \$mailer->setTemplatePath('mail');")
+    }
+
+    fun `test a setter of a parameter of another class is not the view's`() {
+        assertSetterIsIgnored("\$typed->setTemplatePath('mail');")
+    }
+
+    fun `test a setter of another object's view builder is not the view's`() {
+        assertSetterIsIgnored("\$typed->viewBuilder()->setTemplatePath('mail');")
+    }
+
+    fun `test a setter of a property's view builder is not the view's`() {
+        assertSetterIsIgnored("\$this->mailer->viewBuilder()->setTemplatePath('mail');")
+    }
+
+    fun `test a setter of another object's view builder in a variable is not the view's`() {
+        assertSetterIsIgnored("\$builder = \$typed->viewBuilder(); \$builder->setTemplatePath('mail');")
+    }
+
+    fun `test a viewPath of another object is not the controller's`() {
+        assertSetterIsIgnored("\$typed->viewPath = 'mail';")
+    }
+
+    fun `test a setter of the view builder in a variable gives no target`() {
+        assertLooksNowhere(outerRenderedBy("""
+            private function move() { ${'$'}builder = ${'$'}this->viewBuilder(); ${'$'}builder->setTemplatePath('Nesting'); }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a setter of an object of no known class gives no target`() {
+        assertLooksNowhere(outerRenderedBy("""
+            private function move(${'$'}builder) { ${'$'}builder->setTemplatePath('Nesting'); }
+            public function index() { $renderOuter }
+        """))
+    }
+
     // Data views
 
     fun `test a name in a data view is in the subdirectory under the path`() {

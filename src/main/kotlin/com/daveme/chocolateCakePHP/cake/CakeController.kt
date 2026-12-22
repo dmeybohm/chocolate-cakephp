@@ -20,11 +20,13 @@ import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.PhpMatchArm
 import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
+import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.SelfAssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Statement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.TernaryExpression
 import com.jetbrains.php.lang.psi.elements.Variable
+import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
 data class ActionName(
     val name: String,
@@ -479,10 +481,47 @@ private fun allTemplatePathSettersOf(method: Method): List<TemplatePathSetter> {
         call.parameters.isNotEmpty() && templatePathSetterMethods.any { it.equals(call.name, ignoreCase = true) }
     }
     val fields = PsiTreeUtil.findChildrenOfType(method, FieldReference::class.java).filter {
-        it.name == "viewPath" && (it.parent as? AssignmentExpression)?.variable == it
+        isFieldOfThis(it, "viewPath") && (it.parent as? AssignmentExpression)?.variable == it
     }
     val unread = (calls + fields).filter { it !in readElements }.map { TemplatePathSetter(it, null, emptyList()) }
-    return (read + unread).sortedBy { it.element.textRange.endOffset }
+    return (read + unread)
+        .filterNot { (it.element as? MethodReference)?.let { call -> isOfAnotherObject(call.classReference) } == true }
+        .sortedBy { it.element.textRange.endOffset }
+}
+
+/**
+ * Whether [receiver] is known to be something other than the view builder of `$this`: the view
+ * builder of another object, or an object of another class.
+ */
+private fun isOfAnotherObject(receiver: PsiElement?, visited: MutableSet<PsiElement> = mutableSetOf()): Boolean {
+    if (receiver == null || !visited.add(receiver)) {
+        return false
+    }
+    val builderCall = generateSequence(receiver as? MethodReference) { it.classReference as? MethodReference }
+        .firstOrNull { it.name.equals("viewBuilder", ignoreCase = true) }
+    if (builderCall != null) {
+        return (builderCall.classReference as? Variable)?.name != "this"
+    }
+    if (receiver is Variable) {
+        if (receiver.name == "this") {
+            return false
+        }
+        val values = precedingAssignments(receiver).map { it.value }
+        if (values.isNotEmpty() && values.all { isOfAnotherObject(it, visited) }) {
+            return true
+        }
+    }
+    val classes = (receiver as? PhpTypedElement)?.type?.lookupCompleteType(receiver.project, null)?.types.orEmpty()
+        .filter { it.startsWith("\\") && !PhpType.isPrimitiveType(it) }
+    return classes.isNotEmpty() && classes.none { isViewBuilderClass(receiver.project, it) }
+}
+
+private fun isViewBuilderClass(project: Project, fqn: String): Boolean {
+    val viewBuilder = "\\Cake\\View\\ViewBuilder"
+    return fqn.equals(viewBuilder, ignoreCase = true) ||
+        PhpIndex.getInstance(project).getClassesByFQN(fqn).any { phpClass ->
+            generateSequence(phpClass) { it.superClass }.take(20).any { it.fqn.equals(viewBuilder, ignoreCase = true) }
+        }
 }
 
 // The property the class or its nearest parent declares, when it says anything of the path:
