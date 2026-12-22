@@ -9,6 +9,7 @@ import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.view.ViewFileResolution
+import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
@@ -63,7 +64,7 @@ internal class ContributingSourceWalk(
             }
             return references.getOrPut(viewFile.templateKey) {
                 // A cell template renders in its own view, so its callers' variables do not reach it
-                ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
+                indexedReferencesTo(project, settings, viewFile)
                     .filterNot { it.isCellRender }
             }
         }

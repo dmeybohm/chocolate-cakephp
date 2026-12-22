@@ -84,15 +84,13 @@ data class TemplateKey(val key: String, val plugin: String?, val anchor: Templat
 
     /**
      * The key of the data view file of this template for [extension], or null when it has none.
-     * A key by the root rule puts the subdirectory before the whole key, and any other key of a
-     * name with no plugin prefix before its last part.
+     * The subdirectory goes after the template path, or before the whole key by the root rule.
      */
     fun dataViewKey(extension: String, structure: TemplateDirStructure): String? =
-        when {
-            anchor is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else "$extension/$key"
-            plugin == null -> dataViewKeyOf(key, extension)
-            anchor is TemplateAnchor.UnderPath -> anchor.path + extension + "/" + key.removePrefix(anchor.path)
-            else -> null
+        when (anchor) {
+            is TemplateAnchor.UnderPath -> anchor.path + extension + "/" + key.removePrefix(anchor.path)
+            is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else "$extension/$key"
+            TemplateAnchor.ByLeadingSlash -> null
         }
 }
 
@@ -125,16 +123,6 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
             TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
     }
     return keys.filter { it.key.isNotEmpty() && !it.key.endsWith('/') }
-}
-
-/**
- * The key of the data view file for [extension] of the template [key], in a subdirectory of the
- * template's directory named for the extension.
- */
-fun dataViewKeyOf(key: String, extension: String): String {
-    val directory = key.substringBeforeLast('/', "")
-    val name = key.substringAfterLast('/')
-    return listOf(directory, extension, name).filter { it.isNotEmpty() }.joinToString("/")
 }
 
 /**
@@ -176,6 +164,15 @@ class ClassTemplateLookup private constructor(
                     key.dataViewKey(extension, TemplateDirStructure.of(kind))?.let { resolution(kind, it, key.plugin) }
                 }.reduceOrNull { a, b -> a + b }?.let { extension to it }
             }
+
+    /**
+     * Whether one of the template names [names] with the plugin prefix [prefix], or with none when
+     * null, has the data view [dataViewKey], by the conventions of [structure].
+     */
+    fun hasDataView(names: MethodTemplateNames, prefix: String?, dataViewKey: String, structure: TemplateDirStructure): Boolean =
+        ownerPath !is CellPath && templateKeysOf(names, settings).any { key ->
+            key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, structure) == dataViewKey }
+        }
 
     private fun resolution(kind: TemplatesDir, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(project, settings, kind)
@@ -253,8 +250,7 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
 
 /**
  * The files the template names [names] reach and where each can be created: the default name,
- * the others, and for a controller the data view of the default name for each data view
- * extension. An action's own template is the default, and under each template path after the
+ * the others, and for a controller the data view of each name for each data view extension. An action's own template is the default, and under each template path after the
  * other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
@@ -262,7 +258,10 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
     val defaultKey = keys.firstOrNull() ?: return null
     val defaultResolution = resolution(defaultKey) ?: return null
     val others = keys.drop(1).mapNotNull { key -> resolution(key)?.let { key to it } }
-    val dataViews = dataViewResolutions(defaultKey)
+    val dataViews = keys.flatMap { dataViewResolutions(it) }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, resolutions) -> resolutions.reduce { a, b -> a + b } }
+        .toList()
 
     val defaultLabel = names.actionName?.name ?: labelOf(defaultKey)
     val defaultPaths = labelled(defaultResolution, "Default", defaultLabel)
