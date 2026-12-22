@@ -272,6 +272,53 @@ class RenderNameTemplatePathTest : Cake4BaseTestCase() {
         """))
     }
 
+    private fun assertLooksInBoth(first: String, second: String, outer: PsiFile) {
+        template("Gadgets/other")
+        assertEquals(1, warned(outer).size)
+        template("$second/other")
+        assertEmpty(warned(outer))
+        template("$first/other")
+        assertEquals(setOf(path("$first/other"), path("$second/other")), goto(outer).toSet())
+    }
+
+    fun `test a path set in a branch of a hook leaves the controller directory possible`() {
+        assertLooksInBoth("Nesting", "Reports", outerRenderedBy("""
+            public function initialize(): void { if (${'$'}this->ajax) { $underNesting } }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a path set in a branch of a hook does not move the action's own template`() {
+        controller("Reports", members = """
+            public function initialize(): void { if (${'$'}this->ajax) { $underNesting } }
+            public function index() {}
+        """)
+        template("Nesting/other")
+        template("Reports/other")
+        assertEquals(listOf(path("Reports/other")), goto(template("Reports/index", renderOther)))
+    }
+
+    fun `test a path set in a branch of a hook leaves the one of the hook before it possible`() {
+        assertLooksInBoth("Nesting", "Shared", outerRenderedBy("""
+            public function initialize(): void { $underShared }
+            public function beforeFilter(${'$'}event) { if (${'$'}this->ajax) { $underNesting } }
+            public function index() { $renderOuter }
+        """))
+    }
+
+    fun `test a path set in a branch of the action leaves the one of the hook possible`() {
+        assertLooksInBoth("Nesting", "Shared", outerRenderedBy("""
+            public function initialize(): void { $underShared }
+            public function index() { if (${'$'}this->ajax) { $underNesting } $renderOuter }
+        """))
+    }
+
+    fun `test a parent's hook called in a branch leaves the controller directory possible`() {
+        parentSets("Nesting")
+        assertLooksInBoth("Nesting", "Reports",
+            childRenders("public function initialize(): void { if (\$this->ajax) { parent::initialize(); } }"))
+    }
+
     fun `test a path set in beforeRender gives no target`() {
         assertLooksNowhere(outerRenderedBy("""
             public function beforeRender(${'$'}event) { $underNesting }

@@ -598,9 +598,12 @@ every version. What the plan did not settle:
 
 - **A path set in a branch does not hide the others.** With `if ($ajax) { setTemplatePath('A'); }` in
   an action, taking the last path set would look for a `render('other')` in the action's default
-  template under `A`, and report it as missing there. So `templatePathCandidatesAt` gives the
-  setters back to the last one outside a branch, and `templatePathsOf` takes those that put the name
-  the class gives at the template. A name with a leading slash fits any path, and takes the last one.
+  template under `A`, and report it as missing there. So `templatePathCandidatesAt` puts the
+  property, the hooks and the action in the order they run, and gives the paths back to the last one
+  outside a branch, with the directory of the class when all are in one. `templatePathsOf` takes
+  those that put the name the class gives at the template. A name with a leading slash fits any path,
+  and takes them all. A review of the first version, which kept only the last path of the hooks,
+  pointed out that they need this as much as the action does.
 - **A path set in a method that is neither a hook nor an action is unknown**, and so is one an action
   sets for a `render()` in a private method, since nothing says which action calls it.
 - **A layout does not say which path it renders under**, so the renderers of what it includes have an
