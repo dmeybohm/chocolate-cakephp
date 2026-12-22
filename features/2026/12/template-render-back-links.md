@@ -286,8 +286,35 @@ and the index has it under `Movie/Gadgets/view_all`.
 The indexer keys a class's own `render()` and its action's default template under the paths of
 `setTemplatePath()` only. After CakePHP 3's `templatePath('Gadgets')` they are keyed under the
 directory of the class, so those templates have no link back either. Step 1 does not change the
-index. This step raises its version, so `templatePath` with an argument joins `viewBuilderMethods`
-here, with a CakePHP 3 test for a controller's `render()` after it.
+index. This step raises its version, so the older setter is indexed here.
+
+Adding `templatePath` to `viewBuilderMethods` is not enough, as a review of this plan pointed out.
+Three readers pick out `setTemplatePath` by name:
+
+- `templatePathCallsByMethod` in the indexer, which gives a `render()` and a `setTemplate()` the
+  paths set in their action.
+- `indexViewBuilderCalls`, which keys an action's default template under each path.
+- `ViewFileIndexService.actionTemplateKeys`, which reads those keys back for the marker and the
+  toggle action.
+
+So `parseViewBuilderCall` records the older setter as `setTemplatePath`, when it has an argument,
+and the three follow with no change of their own. What else reads the method name of an entry is
+checked first. If something needs the name as written, the three readers take both names instead.
+
+The lookup from a class reads the call's PSI and not the index, and it picks out `setTemplatePath`
+by name too: `CakeController.kt` for the names of a class's templates, `KnownTemplateValues.kt`,
+`TemplateGotoDeclarationHandler` for the path argument itself, and `TEMPLATE_PATH_SETTERS` in
+`MissingViewFile.kt`. So goto declaration, the marker and the inspection would still look in the
+directory of the class while the index says `Gadgets`. They take the older setter in the same
+change, so that both directions agree. This is from reading the code. A test comes first of
+whether the inspection reports `render('view_all')` after `templatePath('Gadgets')` as missing
+when only `Gadgets/view_all` exists. If it does, that wrong report goes with step 1 instead.
+
+Tests on CakePHP 3, after `templatePath('Gadgets')` in the action: goto declaration on `view_all`
+gives `Gadgets/view_all`, and the inspection reports nothing. In the index, `render('view_all')`
+links back from `Gadgets/view_all` and not from the template in the directory of the class, and an
+action with no `render()` links back from its default template under `Gadgets`, with the marker
+and the toggle action going there.
 
 #### What it simplifies
 
@@ -413,7 +440,7 @@ and a `set()` in a calling template is still read from the right place after an 
   alone. CakePHP follows the path: `testRelativeRenderFromTemplateFollowsOverriddenTemplatePath` pins
   that a view file's `render('other')` is under the path the controller set.
 - **CakePHP 3's older `templatePath()` setter is read as a path**, by step 1 for a view file's
-  `render()`, and by the indexer from step 2.
+  `render()`, and by the indexer and the readers of its `setTemplatePath` entries from step 2.
 - **The template path is kept with the action**, through the walk back, and not with the class.
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
