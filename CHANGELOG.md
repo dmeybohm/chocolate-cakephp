@@ -57,6 +57,8 @@
 - Go to a template's data views from its name in a controller
 - Link a template named with `..`, `.` or a double slash, such as `render('../Gadgets/view_all')`, back to the code that names it
 - Look for a CakePHP 2 action's templates under the directory it sets with `$this->viewPath`
+- Look for a CakePHP 3 action's templates under the directory it sets with `viewBuilder()->templatePath()`
+- Look for a template that a view file or an element renders, as with `$this->render('other')`, under the template path of the controller rendering it
 
 ## [1.1.0] - 2026-04-09
 

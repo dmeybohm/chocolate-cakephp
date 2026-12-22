@@ -1,8 +1,8 @@
 # Links back from a template another template renders
 
-Status: planned for 1.2.0, in three steps: the way there first, on a branch of its own, then C,
-then a cache for the variable walk. Option A is done, in `plugin-controller-slash-names`. Nothing
-is implemented on this branch.
+Status: planned for 1.2.0, in three steps, each on a branch of its own: the way there first
+(`render-name-template-path`), then C, then a cache for the variable walk. Option A is done, in
+`plugin-controller-slash-names`. Step 1 is done. See "Implementation Progress".
 
 ## Goal
 
@@ -588,3 +588,27 @@ and a `set()` in a calling template is still read from the right place after an 
 - **A caller found by a name key is decided before the variable walk queues it**, so the 15 lookups
   go to callers that reach the template.
 - **The variable walk runs for each variable**, so step 3 caches its sources.
+
+## Implementation Progress
+
+### Session #1
+
+Step 1, on `render-name-template-path`, as planned. `RenderNameTemplatePathTest` has its tests on
+every version. What the plan did not settle:
+
+- **A path set in a branch does not hide the others.** With `if ($ajax) { setTemplatePath('A'); }` in
+  an action, taking the last path set would look for a `render('other')` in the action's default
+  template under `A`, and report it as missing there. So `templatePathCandidatesAt` gives the
+  setters back to the last one outside a branch, and `templatePathsOf` takes those that put the name
+  the class gives at the template. A name with a leading slash fits any path, and takes the last one.
+- **A path set in a method that is neither a hook nor an action is unknown**, and so is one an action
+  sets for a `render()` in a private method, since nothing says which action calls it.
+- **A layout does not say which path it renders under**, so the renderers of what it includes have an
+  unreadable path. That keeps every controller of the project from being opened to read it, and
+  a relative `render()` in such an element gave nothing before either.
+- **A cell's template is under the cell's path**, also for the controllers of the view that calls the
+  cell, which are among its renderers for their helpers.
+- **The inspection reports nothing when one renderer's path can't be read**, as the file may be
+  there. Goto declaration still goes to what the others reach.
+- **A `$viewPath` declared as `null` on CakePHP 2** sets no path.
+- A hook in a trait is not read.
