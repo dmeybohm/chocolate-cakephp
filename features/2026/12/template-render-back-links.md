@@ -259,10 +259,25 @@ a calling template's `render()`. So step 1 reads them itself, for the path of a 
 - **Each method is read as an action is**, by the helpers of `CakeController.kt`: `setTemplatePath()`
   and CakePHP 3's older setter, and `$this->viewPath` on CakePHP 2. The declared property is read
   from its default value. As in an action, branches are not followed.
-- **The class comes before its parents, within each of the three.** Each is looked for in the class
-  and then in its parents inside the project, nearest first, as `setsViewOutsideOf` in
-  `MissingViewFile` walks them. The order above still holds across classes: a parent's
-  `beforeFilter()` wins over a property the child declares
+- **A hook is the one PHP runs**: the `beforeFilter()` or `initialize()` of the nearest class that
+  has one, going up through the parents inside the project. A parent's hook runs only where that
+  one calls it, so the parent's is read in the place of the `parent::` call, by the same rule, and
+  the last path set in that order is the hook's. A review of this plan pointed out that taking the
+  nearest class that sets a path would get these wrong, and the assumption tests pin them for
+  `beforeFilter()`:
+
+  | The child's hook | Path | Test |
+  |---|---|---|
+  | Does not call the parent's, and sets none | None from the hook, whatever the parent's sets | `testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall` |
+  | Calls the parent's, and sets none | The parent's | `testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls` |
+  | Sets one, then calls the parent's, which sets one | The parent's | `testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath` |
+
+  A path set after the parent call, or with no parent call, is the child's, which is the single
+  class the earlier tests have. `initialize()` is overridden the same way and is read the same way,
+  with no test of its own. A `parent::` call in a branch is taken as made, as branches are not
+  followed.
+- **The declared property is the nearest class's**, as PHP has it. The order above holds across
+  classes: a parent's `beforeFilter()` wins over a property the child declares
   (`testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty`).
 - **Anything else is unknown**: a value that can't be read in any of them, and a path set in a
   method that is none of them, such as `beforeRender()`. `overridesTemplatePath` rejects those
@@ -428,6 +443,7 @@ of `src/test/php/README.md`. None gave an unexpected result:
 | A path set in `beforeFilter()` wins over one set in `initialize()` | `testRelativeRenderFromTemplateFollowsBeforeFilterOverInitialize` | 3, 4, 5, 6 |
 | A `viewPath` set in `beforeFilter()` wins over a declared `$viewPath`, the parent's `beforeFilter()` too | `testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty`, `testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty` | 2 |
 | A path set in the action wins over all of them | `testRelativeRenderFromTemplateFollowsActionOverBeforeFilter` | Same |
+| A parent's `beforeFilter()` sets the path only when the child's calls it, and wins when it is called after the child sets one | `testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall`, `testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls`, `testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath` | Same |
 
 What they settle for the plan:
 
@@ -456,20 +472,35 @@ declaration on `other` in the calling template gives `Shared/other`.
 
 For the paths of the whole class in step 1, on CakePHP 2: a controller sets `$this->viewPath =
 'Shared'` in `beforeFilter()`, its action renders `/Nesting/pathed`, and that template calls
-`render('other')`. Goto declaration on `other` gives `Shared/other`. `Shared/other` gets the
-controller, leads back by "Go to related" and the toggle action, and gets the action's variable,
-and `Nesting/other` gets none of them. The same with `public $viewPath = 'Shared'` in place of
-`beforeFilter()`. Then one test each for:
+`render('other')`. Step 1 does not change the index, which has that call under `Nesting/other`, as
+a review of this plan pointed out. So the test is in two parts:
+
+- In step 1, the way there: goto declaration on `other` gives `Shared/other` and not
+  `Nesting/other`, and the inspection reports `other` when only `Nesting/other` exists.
+  `Nesting/other` gets no controller and no variable of the action, since the path it is indexed
+  under is not the one the controller renders it by.
+- In step 2, the way back: `Shared/other` gets the controller, leads back by "Go to related" and
+  the toggle action, and gets the action's variable.
+
+The way back can be tested in step 1 where the calling file is already under the path, as for the
+literal path above: the action renders `/Shared/summary`, which calls `render('other')`, and
+`Shared/other` gets the controller and the variable.
+
+The same with `public $viewPath = 'Shared'` in place of `beforeFilter()`. Then one test each of the
+way there, in step 1, for:
 
 - a parent class that sets the path in `beforeFilter()`, and one that declares it;
 - a parent's `beforeFilter()` winning over a property the child declares;
+- each row of the table of hooks in step 1: a child's `beforeFilter()` that does not call the
+  parent's, one that calls it, and one that sets a path and then calls it;
 - a `viewPath` in the action winning over both;
 - `beforeFilter()` winning over the declared property;
 - a `viewPath` in `beforeFilter()` whose value can't be read, and one set in `beforeRender()`,
-  each giving no controller.
+  each giving no target.
 
 On CakePHP 5, the first test with `setTemplatePath('Shared')` in `initialize()` and in
-`beforeFilter()`, and `beforeFilter()` winning over `initialize()`.
+`beforeFilter()`, `beforeFilter()` winning over `initialize()`, and a child's `initialize()` that
+does not call the parent's.
 
 For the two actions in step 1: `Shared/other` gets `$fromOne` and not `$fromTwo`, has `Reports` as
 its controller, and goto declaration on `other` in `Shared/summary` gives both templates. In step 2,

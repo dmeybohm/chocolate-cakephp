@@ -235,4 +235,22 @@ class ViewToViewResolutionTest extends TestCase
         $this->get('/path-order/inaction');
         $this->assertResponseEquals('app:Gadgets/other');
     }
+
+    public function testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall(): void
+    {
+        $this->get('/silent-hook/relative');
+        $this->assertResponseEquals('app:SilentHook/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls(): void
+    {
+        $this->get('/calling-hook/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
+
+    public function testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath(): void
+    {
+        $this->get('/late-parent-hook/relative');
+        $this->assertResponseEquals('app:Shared/other');
+    }
 }

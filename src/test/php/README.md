@@ -274,6 +274,9 @@ Relied on by view file line markers, and by navigation from `render()` in a view
 | A `viewPath` set in `beforeFilter()` wins over a declared `$viewPath` property | `testRelativeRenderFromTemplateFollowsBeforeFilterOverDeclaredViewPathProperty` | 2 |
 | So does one set in a parent's `beforeFilter()`, over a property the child declares | `testRelativeRenderFromTemplateFollowsParentBeforeFilterOverDeclaredViewPathProperty` | 2 |
 | A path set in the action wins over all of them: `PathOrder::inaction` renders `Gadgets/other` | `testRelativeRenderFromTemplateFollowsActionOverBeforeFilter` | Same |
+| A child's `beforeFilter()` that does not call its parent's leaves out the path the parent's sets: `SilentHook::relative` renders `SilentHook/other` | `testRelativeRenderFromTemplateIgnoresParentBeforeFilterTheChildDoesNotCall` | Same |
+| One that calls its parent's takes that path: `Shared/other` | `testRelativeRenderFromTemplateFollowsParentBeforeFilterTheChildCalls` | Same |
+| One that sets a path and then calls its parent's ends with the parent's: `Shared/other`, not `Gadgets/other` | `testRelativeRenderFromTemplateFollowsParentBeforeFilterCalledAfterTheChildSetsThePath` | Same |
 | CakePHP 3's older `viewBuilder()->templatePath('X')` setter moves a relative `render()` from a template the same way | `testRelativeRenderFromTemplateFollowsOlderTemplatePathSetter` | 3 only; the setter is gone in 4 |
 
 ### `AssetUrlTest`
