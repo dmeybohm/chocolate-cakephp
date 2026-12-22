@@ -18,8 +18,15 @@ passing on 2.20.1, because only some tasks check the version, so CI did not catc
 Pin the Gradle plugin to 2.13.1, the last release that supports 2023.2. It needs Gradle 9.0 or
 later, which the 9.9.4 wrapper satisfies.
 
-Moving past 2.13.1 means raising `platformVersion` and `pluginSinceBuild` to 233. Dependabot
-will offer the newer versions again until then.
+Stop Dependabot from offering the versions that can't build for 2023.2, with `ignore` rules in
+`.github/dependabot.yml`:
+
+- `org.jetbrains.intellij.platform` 2.14.0 and later.
+- `org.jetbrains.kotlin.jvm` 2.3.0 and later, which reject the `languageVersion` 1.8 that
+  since-build 232 needs (`gradle-wrapper-9.9.4.md`).
+
+Releases below those versions are still offered. Moving past either one means raising
+`platformVersion` and `pluginSinceBuild` to 233, and removing its rule.
 
 ## Implementation Progress
 
@@ -29,3 +36,5 @@ will offer the newer versions again until then.
 - `./gradlew runIde` failed with the error above on 2.20.1. On 2.13.1 it starts the 2023.2 IDE.
   It was run without a display, so the IDE stopped at "Unable to detect graphics environment".
 - `InflectorTest` passes on 2.13.1. The full suite has not been run.
+- Added the two `ignore` rules to the Gradle updates in `.github/dependabot.yml`. Dependabot
+  only reads the file from `main`, so the rules are untested until this merges.
