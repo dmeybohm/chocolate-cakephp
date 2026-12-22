@@ -93,7 +93,9 @@ For each form:
 - The "CakePHP 3+" and "CakePHP 2" headings are each a row with the bold title and its
   "Detected: ..." label beside it, over a `separator()`, as in the form. A `group` could not do
   this, since its title is only text. The row is `RowLayout.INDEPENDENT`, so the label sits
-  right after the title and not in the fields' column. The settings under a heading are not
+  after the title and not in the fields' column, with `RightGap.COLUMNS` between them. Padding
+  the label with a border does not move it: the DSL lays a component out by its contents, so
+  a border's insets are taken back off its position. The settings under a heading are not
   indented, which the form didn't do either.
 - The settings of each version are a `rowsRange`, shown when the version is auto-detected or
   forced. The CakePHP 3 rows that can only be edited when forced are disabled as whole rows,
