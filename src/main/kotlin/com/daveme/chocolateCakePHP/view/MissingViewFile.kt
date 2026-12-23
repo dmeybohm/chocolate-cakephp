@@ -8,8 +8,8 @@ import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatePathSettersOf
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
-import com.daveme.chocolateCakePHP.isConcatenation
-import com.daveme.chocolateCakePHP.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.isConcatenation
+import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement

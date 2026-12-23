@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.test.core
 
+import com.daveme.chocolateCakePHP.cake.Inflector
+import com.daveme.chocolateCakePHP.cake.pluralize
+import com.daveme.chocolateCakePHP.cake.singularize
 import com.daveme.chocolateCakePHP.test.BaseTestCase
-import com.daveme.chocolateCakePHP.Inflector
-import com.daveme.chocolateCakePHP.pluralize
-import com.daveme.chocolateCakePHP.singularize
 
 class InflectorTest : BaseTestCase() {
 

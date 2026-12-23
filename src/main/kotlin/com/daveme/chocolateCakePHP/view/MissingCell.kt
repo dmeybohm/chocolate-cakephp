@@ -11,10 +11,10 @@ import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
 import com.daveme.chocolateCakePHP.findPluginConfigByName
-import com.daveme.chocolateCakePHP.findRelativeFile
-import com.daveme.chocolateCakePHP.isInterpolatedString
-import com.daveme.chocolateCakePHP.pathRelativeToProjectRoot
+import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

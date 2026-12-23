@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.test
 
+import com.daveme.chocolateCakePHP.index.INDEXED_STATE_KEY
+import com.daveme.chocolateCakePHP.index.allIndexesRebuildRequester
+import com.daveme.chocolateCakePHP.index.rememberIndexedState
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
-import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.allIndexesRebuildRequester
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFile

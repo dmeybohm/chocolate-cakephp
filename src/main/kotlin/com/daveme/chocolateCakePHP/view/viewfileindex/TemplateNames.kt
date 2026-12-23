@@ -1,6 +1,21 @@
 package com.daveme.chocolateCakePHP.view.viewfileindex
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.cake.expandNames
+import com.daveme.chocolateCakePHP.php.StringPart
+import com.daveme.chocolateCakePHP.php.isAssignmentExpression
+import com.daveme.chocolateCakePHP.php.isConcatenation
+import com.daveme.chocolateCakePHP.php.isDefaultMatchArm
+import com.daveme.chocolateCakePHP.php.isHeredoc
+import com.daveme.chocolateCakePHP.php.isMatchArm
+import com.daveme.chocolateCakePHP.php.isMatchExpression
+import com.daveme.chocolateCakePHP.php.isParenthesizedExpression
+import com.daveme.chocolateCakePHP.php.isScopeNode
+import com.daveme.chocolateCakePHP.php.isString
+import com.daveme.chocolateCakePHP.php.isTernaryExpression
+import com.daveme.chocolateCakePHP.php.isVariable
+import com.daveme.chocolateCakePHP.php.joinedParts
+import com.daveme.chocolateCakePHP.php.plainStringValue
+import com.daveme.chocolateCakePHP.php.plainVariableName
 import com.intellij.lang.ASTNode
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 

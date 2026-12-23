@@ -1,6 +1,16 @@
 package com.daveme.chocolateCakePHP.configuredmemberindex
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.php.MethodCallParts
+import com.daveme.chocolateCakePHP.php.getStaticClassRefOrNull
+import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.php.isArrayValue
+import com.daveme.chocolateCakePHP.php.isClass
+import com.daveme.chocolateCakePHP.php.isClassMethod
+import com.daveme.chocolateCakePHP.php.isHashArrayElement
+import com.daveme.chocolateCakePHP.php.isString
+import com.daveme.chocolateCakePHP.php.readMethodCall
+import com.daveme.chocolateCakePHP.php.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableArgumentParser
 import com.intellij.lang.ASTNode
 import com.intellij.psi.util.PsiTreeUtil

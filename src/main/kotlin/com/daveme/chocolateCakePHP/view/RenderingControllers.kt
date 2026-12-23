@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.isAnyCellClass
-import com.daveme.chocolateCakePHP.isAnyControllerClass
-import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.cake.isAnyCellClass
+import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
+import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil

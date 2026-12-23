@@ -1,9 +1,13 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
+import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
+import com.daveme.chocolateCakePHP.php.substringOrNull
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

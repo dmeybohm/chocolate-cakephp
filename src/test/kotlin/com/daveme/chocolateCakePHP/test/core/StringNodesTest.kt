@@ -1,16 +1,16 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.StringPart
-import com.daveme.chocolateCakePHP.concatenationOperands
-import com.daveme.chocolateCakePHP.isConcatenation
-import com.daveme.chocolateCakePHP.isHeredoc
-import com.daveme.chocolateCakePHP.isInterpolatedString
-import com.daveme.chocolateCakePHP.isString
-import com.daveme.chocolateCakePHP.isTernaryExpression
-import com.daveme.chocolateCakePHP.joinedParts
-import com.daveme.chocolateCakePHP.plainStringValue
-import com.daveme.chocolateCakePHP.stringLiteralValue
-import com.daveme.chocolateCakePHP.stringParts
+import com.daveme.chocolateCakePHP.php.StringPart
+import com.daveme.chocolateCakePHP.php.concatenationOperands
+import com.daveme.chocolateCakePHP.php.isConcatenation
+import com.daveme.chocolateCakePHP.php.isHeredoc
+import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.isString
+import com.daveme.chocolateCakePHP.php.isTernaryExpression
+import com.daveme.chocolateCakePHP.php.joinedParts
+import com.daveme.chocolateCakePHP.php.plainStringValue
+import com.daveme.chocolateCakePHP.php.stringLiteralValue
+import com.daveme.chocolateCakePHP.php.stringParts
 import com.intellij.lang.ASTNode
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase

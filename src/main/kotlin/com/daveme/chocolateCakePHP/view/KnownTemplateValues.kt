@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
-import com.daveme.chocolateCakePHP.StringPart
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
-import com.daveme.chocolateCakePHP.isConcatenation
-import com.daveme.chocolateCakePHP.isInterpolatedString
-import com.daveme.chocolateCakePHP.joinedParts
+import com.daveme.chocolateCakePHP.php.StringPart
+import com.daveme.chocolateCakePHP.php.isConcatenation
+import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.joinedParts
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression

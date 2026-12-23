@@ -157,18 +157,34 @@ Also in this step: `mneumonicEscape` becomes `mnemonicEscape`.
 
 ### Step 3: the root package
 
-Leave `Settings` and the plugin's wiring in the root, and move the rest:
+Leave `Settings` and the plugin's wiring in the root, and move the rest to packages named for
+what the code is about. There is no `util`, `helpers` or `common` package, and no file named for
+the type its functions extend, as `Strings.kt` is. Such a name says nothing about what belongs
+there, so anything can be added. A function goes with its subject, or beside its caller when it
+has one.
 
-| File | Goes to |
+| Package | Subject | Holds |
+|---|---|---|
+| `php` | reading PHP code through PhpStorm | `ASTNodes`; `PhpTypes` (`lookupCompleteType`); `TypeSignatures` (`keyChar`, `substringOrNull`, which only slices signatures); `PhpNames` (`absoluteClassName`, `startsWithUppercaseCharacter`, `removeFromStart`, `removeFromEnd`); `PhpClasses`, the half of `Classes` that knows nothing of CakePHP (`getAllSubclassesRecursively`, `phpClassesFromType`, `findElementAt`, ...) |
+| `cake` | CakePHP's own conventions | the rest of `Classes`; `Inflector`, with the case conversions and `singularize` and `pluralize` beside it; `CakeClassNames` (`isAnyTableClass`, `tableToEntityClass`, ...); `CakeTypes` (`isProbablyControllerClass`, ...); `ViewPaths` (`joinViewPath`, `resolveViewPath`); `ExpandedNames` |
+| `composer` | reading `composer.json` | `ComposerJson`, `JsonScanner` |
+| `files` | finding and creating the project's files | `Files`, renamed `ProjectFiles` |
+| `completion` | adding completions | `Completion` |
+| `navigation` | going to a target | `ViewNavigationPopup`, beside the file already there |
+| `index` | what the indexes share | `AllIndexes`, the two modification trackers |
+
+Beside their callers:
+
+| Function | Goes to |
 |---|---|
-| `ASTNodes`, `PhpType`, `SignatureKeys`, `Files`, `JsonScanner`, `ExpandedNames`, `Completion` | a package for PSI and PHP helpers |
-| `Classes` | `cake`, as the lookup of CakePHP classes |
-| `Inflector`, and the CakePHP half of `Strings` (`isAnyTableClass`, `tableToEntityClass`, `hasFetchTableMethodCall`, ...) | `cake` |
-| the generic half of `Strings` (`removeFromEnd`, `substringOrNull`, ...) | the helpers package |
-| `ViewNavigationPopup` | `navigation`, which has one file |
-| `AllIndexes`, the two modification trackers | a package for the indexes' shared plumbing |
+| `pathNormalize` | `ui`, whose forms are its only users |
+| `mnemonicEscape` | `CreateViewFileAction` |
+| `removeImmediateParentDir` | `ViewFileIndexService` |
+| `conditionalCamelCaseToUnderscore` | `CakeController` |
+| `ChocolateCakeSpecificTypes` | `model` |
 
-The name of the helpers package is to be decided in this step.
+`removeFromStart` and `removeFromEnd` are the loosest fit. Most calls strip a suffix such as
+`Helper` from a class name, but a few strip a file extension or a directory.
 
 ### Step 4: dependency direction
 
@@ -313,3 +329,15 @@ its PR. A step is a pure move when its diff outside import lines, package lines 
   it for every chain that is not CakePHP 2's, so it now says 3 or later.
 - `PluginConfigSerializationTest` checks that settings saved before the rename load, and that
   they are still written under the same names.
+
+#### Step 3: `code-organization-root-package`
+
+- Moved as the tables say. Outside the import and package lines, only the class name in
+  `plugin.xml` differs.
+- `pathNormalize` is in `ui/SettingsPaths.kt`. `underscoreToCamelCaseViewFile` is in
+  `cake/ViewPaths.kt`.
+- The case conversions are in `Inflector.kt` itself, after the object.
+- A first version put the helpers in a `util` package. It was dropped before it was committed,
+  for the reason the step gives.
+- `completion/Completion.kt` still imports `MemberTypeResult` from `configuredmemberindex`, and
+  `cake/Classes.kt` imports `MemberKind` from it. Step 4 covers both.

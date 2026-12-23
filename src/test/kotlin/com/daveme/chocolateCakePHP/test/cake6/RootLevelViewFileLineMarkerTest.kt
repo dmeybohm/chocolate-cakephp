@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil

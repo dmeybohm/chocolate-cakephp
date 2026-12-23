@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.isAnyTableClass
-import com.daveme.chocolateCakePHP.isProbablyQueryObject
-import com.daveme.chocolateCakePHP.isProbablyTableClass
-import com.daveme.chocolateCakePHP.isQueryObject
-import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.cake.isAnyTableClass
+import com.daveme.chocolateCakePHP.cake.isProbablyQueryObject
+import com.daveme.chocolateCakePHP.cake.isProbablyTableClass
+import com.daveme.chocolateCakePHP.cake.isQueryObject
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PatternCondition
 import com.intellij.patterns.PlatformPatterns.psiElement

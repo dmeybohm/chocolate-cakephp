@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.files
 
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

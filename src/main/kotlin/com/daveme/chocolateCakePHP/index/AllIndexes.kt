@@ -1,5 +1,6 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.index
 
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmemberindex.CONFIGURED_MEMBER_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.assetusageindex.ASSET_USAGE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.viewfileindex.VIEW_FILE_INDEX_KEY

@@ -1,6 +1,9 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.files.configuredDirectory
+import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VfsUtil

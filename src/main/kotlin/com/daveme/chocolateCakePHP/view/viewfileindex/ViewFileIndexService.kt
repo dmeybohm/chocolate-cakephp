@@ -2,13 +2,16 @@ package com.daveme.chocolateCakePHP.view.viewfileindex
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.php.findElementAt
+import com.daveme.chocolateCakePHP.php.removeFromEnd
+import com.daveme.chocolateCakePHP.php.removeFromStart
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
-import com.intellij.psi.SmartPsiElementPointer
 import com.intellij.psi.SmartPointerManager
+import com.intellij.psi.SmartPsiElementPointer
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileBasedIndex
@@ -342,4 +345,16 @@ fun fullImplicitViewPath(
 ): String {
     val viewPath = methodName.camelCaseToUnderscore()
     return "${viewPathPrefix.prefix}${viewPath}"
+}
+
+fun String.removeImmediateParentDir(dirName: String): String {
+    val parts = this.split('/')
+    if (parts.size < 2) {
+        return this
+    }
+    val filename = parts.last()
+    if (parts[parts.size - 2] != dirName) {
+        return this
+    }
+    return parts.dropLast(2).joinToString("/") + "/$filename"
 }

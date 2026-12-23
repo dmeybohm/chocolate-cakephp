@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.absoluteClassName
-import com.daveme.chocolateCakePHP.getStringifiedClassOrNull
+import com.daveme.chocolateCakePHP.php.absoluteClassName
+import com.daveme.chocolateCakePHP.php.getStringifiedClassOrNull
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.MethodReference

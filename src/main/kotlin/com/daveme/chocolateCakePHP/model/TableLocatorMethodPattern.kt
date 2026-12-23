@@ -1,6 +1,10 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.cake.isProbablyCellClass
+import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
+import com.daveme.chocolateCakePHP.cake.isProbablyTableLocatorClass
+import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
 import com.intellij.patterns.PatternCondition
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference

@@ -1,6 +1,14 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.php.StringPart
+import com.daveme.chocolateCakePHP.php.findFirstMethodWithName
+import com.daveme.chocolateCakePHP.php.isConcatenation
+import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.joinedParts
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
+import com.daveme.chocolateCakePHP.php.phpClassesFromType
+import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.TemplatePath
 import com.daveme.chocolateCakePHP.view.isKnownValue
@@ -769,3 +777,9 @@ fun findNavigableControllerMethod(
         return method
     }
 }
+
+fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
+    if (convert)
+        this.camelCaseToUnderscore()
+    else
+        this

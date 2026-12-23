@@ -2,8 +2,15 @@ package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
+import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
+import com.daveme.chocolateCakePHP.cake.isAnyCellClass
+import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
+import com.daveme.chocolateCakePHP.cake.isAnyTableClass
+import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
+import com.daveme.chocolateCakePHP.cake.tableToEntityClass
 import com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

@@ -1,8 +1,7 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.isAnyTableClass
-import com.daveme.chocolateCakePHP.lookupCompleteType
-import com.daveme.chocolateCakePHP.unwrapFromPluginSpecificTypeForQueryBuilder
+import com.daveme.chocolateCakePHP.cake.isAnyTableClass
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.MethodReference
 

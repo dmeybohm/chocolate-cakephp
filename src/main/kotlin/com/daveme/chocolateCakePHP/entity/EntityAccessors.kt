@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.entity
 
-import com.daveme.chocolateCakePHP.PhpFilesModificationTracker
-import com.daveme.chocolateCakePHP.camelCaseToUnderscore
-import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.util.CachedValue

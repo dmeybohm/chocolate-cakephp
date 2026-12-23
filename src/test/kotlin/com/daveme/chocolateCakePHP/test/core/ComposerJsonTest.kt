@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.ComposerInfo
-import com.daveme.chocolateCakePHP.constraintMajorVersions
-import com.daveme.chocolateCakePHP.constraintSpecificMajorVersion
-import com.daveme.chocolateCakePHP.hasUnversionedAlternative
-import com.daveme.chocolateCakePHP.parseComposerJson
+import com.daveme.chocolateCakePHP.composer.ComposerInfo
+import com.daveme.chocolateCakePHP.composer.constraintMajorVersions
+import com.daveme.chocolateCakePHP.composer.constraintSpecificMajorVersion
+import com.daveme.chocolateCakePHP.composer.hasUnversionedAlternative
+import com.daveme.chocolateCakePHP.composer.parseComposerJson
 import junit.framework.TestCase
 
 class ComposerJsonTest : TestCase() {

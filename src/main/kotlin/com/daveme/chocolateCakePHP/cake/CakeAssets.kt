@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.cake
 
+import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeOrPluginConfig
-import com.daveme.chocolateCakePHP.findRelativeFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile

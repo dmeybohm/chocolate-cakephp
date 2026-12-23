@@ -1,5 +1,6 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.index
 
+import com.daveme.chocolateCakePHP.Settings
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project

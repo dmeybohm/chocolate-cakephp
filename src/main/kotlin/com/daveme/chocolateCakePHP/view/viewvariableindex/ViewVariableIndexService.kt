@@ -2,6 +2,9 @@ package com.daveme.chocolateCakePHP.view.viewvariableindex
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.ControllerPath
+import com.daveme.chocolateCakePHP.php.PRIMITIVE_TYPES
+import com.daveme.chocolateCakePHP.php.findElementAt
+import com.daveme.chocolateCakePHP.php.plainContents
 import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.view.ViewFileCache
 import com.daveme.chocolateCakePHP.view.viewFileOf

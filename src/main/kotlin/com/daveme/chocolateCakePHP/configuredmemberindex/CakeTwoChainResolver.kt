@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.configuredmemberindex
 
-import com.daveme.chocolateCakePHP.Inflector
+import com.daveme.chocolateCakePHP.cake.Inflector
 import com.jetbrains.php.PhpIndex
 
 /**

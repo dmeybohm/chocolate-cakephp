@@ -1,6 +1,7 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.completion
 
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
+import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertHandler
 import com.intellij.codeInsight.completion.InsertionContext

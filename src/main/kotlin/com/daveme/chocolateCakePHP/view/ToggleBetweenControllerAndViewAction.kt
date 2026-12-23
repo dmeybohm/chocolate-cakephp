@@ -2,10 +2,12 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
-import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
-import com.daveme.chocolateCakePHP.getScreenPoint
-import com.daveme.chocolateCakePHP.showPsiElementPopupFromEditor
-import com.daveme.chocolateCakePHP.showPsiFilePopupFromEditor
+import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.navigation.getScreenPoint
+import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
+import com.daveme.chocolateCakePHP.navigation.showPsiElementPopupFromEditor
+import com.daveme.chocolateCakePHP.navigation.showPsiFilePopupFromEditor
+import com.daveme.chocolateCakePHP.php.findElementAt
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -34,7 +36,6 @@ import com.jetbrains.php.lang.psi.elements.Method
 import java.awt.Point
 import java.awt.event.MouseEvent
 import kotlin.math.max
-
 
 class ToggleBetweenControllerAndViewAction : AnAction() {
 

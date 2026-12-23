@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.GivenTemplateName
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
@@ -13,6 +12,7 @@ import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.templatePathCandidatesAt
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
 import com.daveme.chocolateCakePHP.view.viewfileindex.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService

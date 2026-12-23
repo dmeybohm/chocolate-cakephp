@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.configuredmemberindex
 
-import com.daveme.chocolateCakePHP.getStaticClassRefOrNull
+import com.daveme.chocolateCakePHP.php.getStaticClassRefOrNull
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.ArrayHashElement
