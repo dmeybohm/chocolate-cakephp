@@ -1,0 +1,321 @@
+# View and template vocabulary
+
+## Status
+
+Planned 2026-12-23. Nothing is implemented. This follows
+[code-organization](code-organization.md) and
+[code-organization-view-split](code-organization-view-split.md), which settled where the files
+and packages are and left the declarations' names alone. It is a plan for a series of small
+changes, each its own branch and PR, stacked in the order of the steps. See
+[Implementation Progress](#implementation-progress).
+
+## The problem
+
+Figures are from `main` at c60fe479, where the main source is 22,760 lines of Kotlin in 173
+files.
+
+The code that finds a template from a name, and the names back from a view file, is spread over
+`cake/CakePaths.kt`, `cake/CakeView.kt`, `cake/ViewPaths.kt`, `cake/TemplatePath.kt`,
+`cake/TemplateDirStructure.kt` and `view/template`. It was written in layers, and each layer
+brought words of its own. The newer layer (`TemplateContext`, `TemplatePath`, `TemplateAnchor`,
+`TemplateRoots`, `ViewFile`) has doc comments that use its words consistently. The older one
+(`AllTemplatePaths`, `ViewPath`, `ViewPathPrefix`, `RenderPath`) is still underneath it, with
+the same words meaning other things.
+
+1. **"Template path" means three things.**
+
+   | Meaning | Where |
+   |---|---|
+   | The framework's: the directory under a templates directory that a relative name is rendered from, which `setTemplatePath()` and CakePHP 2's `$viewPath` set | `TemplatePath`, `TemplateContext.templatePaths`, `TemplatePathSetter`, `templatePathsOf` |
+   | A templates directory | `AllTemplatePaths`, `mainTemplatePaths`, `PluginAndThemeTemplatePaths`, `PluginTemplatePaths`, `allTemplatePathsFromTopSourceDirectory`, `allTemplatePathsOfSourceFile`, `appTemplatePaths` |
+   | The path of a templates directory from the project root, as text | `TemplatesDirWithPath.templatesPath`, `ViewPath.templatePath` |
+
+2. **"View path" means four things**, and a fifth in the framework.
+
+   | Meaning | Where |
+   |---|---|
+   | Where a view file is, or can be created, with the labels a popup shows for it | `ViewPath`, `AllViewPaths`, `ViewCandidate.viewPath`, `createPaths` |
+   | The template path a controller or cell has by default, such as `Movie/` | `ViewOwnerPath.viewPath`, which is what `TemplateContext.defaultPath` is given |
+   | The same default template path, in the indexer | `ViewPathPrefix`, `viewPathPrefixFromSourceFile`, `fullExplicitViewPath`, `fullImplicitViewPath` |
+   | A template key, as text to join or to resolve the `..` of | `joinViewPath`, `resolveViewPath` |
+   | CakePHP 2's `$viewPath` property, which is a template path | `readsViewPathProperty`, `declaredViewPath` |
+
+3. **`TemplateDirStructure` is not the structure of a directory.** Its doc comment says what it
+   is: "the conventions one CakePHP version uses for view files". It has three instances, and
+   it answers for layouts, cells, helpers and controller classes as well as directories.
+   `ClassConventions` and `RouteRules` are the same kind of thing and say so. The name is in 54
+   places in 11 files, and the property that holds one is called `structure` in 30 places in 10.
+
+4. **A templates directory has a type for each version, which mirrors the conventions.**
+   `CakeTwoTemplatesDir`, `CakeThreeTemplatesDir` and `CakeFourAndLaterTemplatesDir` map one to
+   one onto the three instances of `TemplateDirStructure`, through `TemplateDirStructure.of()`
+   (7 calls in 5 files). The code asks which class a directory is in 36 places in 9 files, in
+   14 `when` blocks. Three symptoms:
+
+   - `TemplateRoot.kind`, `TemplateRoots.kind` and `ClassTemplateLookup.kinds` hold a
+     `TemplatesDir` for its class alone. The directory in it is not read.
+   - `layoutDirectory` and `cellDirectory` are on the conventions, and `elementDirName` is on
+     the directory.
+   - The extension of a view file is worked out twice with the same `when`, in
+     `addViewFilenameExtension` and `ViewFileIndexService.canonicalizeFilenameToKey`.
+
+5. **The project's templates directories are worked out twice.**
+   `allTemplatePathsFromTopSourceDirectory` is the older, and gives `AllTemplatePaths`.
+   `TemplateRoots` is the newer, and gives the app's, a plugin's, the themes' and the
+   framework's. The main source reads one thing from the older: the kinds of the main
+   directories, `mainTemplatePaths.map { it.templatesDir }`, twice in `TemplateLookup.kt`. Its
+   plugin and theme half runs on every call, under a `todo: optimize the filesystem traversals`
+   comment, and only three tests read the result: `AnchoredPluginPathTest` for 5 and 6, and
+   `ConfiguredPluginTest` for 2. With it go `TemplatesDirWithPath`,
+   `PluginAndThemeTemplatePaths`, `PluginTemplatePaths` and `AppRootDirectory`.
+
+6. **"Resolution" names two opposite directions.** `ViewCallResolution` is where a name is
+   looked for. `ViewFileResolution` is whether a reference reaches a view file, which its own
+   methods call reaching: `directlyReaches`, `relativelyReaches`.
+
+7. **A controller or cell has three names**: `ViewOwnerPath`, `ActionOwnerKind`, and
+   `RenderingControllers.Renderer`.
+
+8. **The index's reference types are named for what they are made of.** `PsiElementAndPath` is a
+   reference to a view file, found from a stored `ViewReferenceData`. `ElementType` is the kind
+   of reference. `TemplateNameContext`, in `php`, holds the assignments of each scope of a file
+   and nothing about templates, and is one word away from `TemplateContext`, which is
+   unrelated.
+
+9. **Some of it is no longer used.**
+
+   | Declaration | State |
+   |---|---|
+   | `viewFilenameToActionName`, `ActionName`, `ActionNames`, `getControllerClassesOfPotentialControllerName`, `controllerMethodFromViewFilename`, `findNavigableControllerMethod` in `cake/CakeController.kt` | Reached only from each other. The earlier plan found this and left it, as removing it was not a move |
+   | `underscoreToCamelCaseViewFile` in `cake/ViewPaths.kt` | No caller |
+   | `AllTemplatePaths.allPaths` | No reader |
+   | `findNestedChild` in `cake/CakePaths.kt` | Calls `findRelativeFile` with the same arguments, for one caller |
+   | `TopSourceDirectory` and `AppOrSrcDirectory` | Two sealed interfaces with the same two implementations. The second is only the return type of a private function |
+   | `ControllerInfo`, `lookupControllerFileInfo` | Wrap one Boolean for one caller, and for `AnchoredPluginPathTest` for 2 |
+   | `ViewFilePathInfo`, `viewFilePathInfoFromPath` | Split a path at its last slash for one caller |
+   | `isCakeViewFile` | `if (x != null) true else false` |
+
+10. **Four files do not hold what their names say.** `cake/CakeView.kt` holds
+    `ViewOwnerPath`, `ControllerPath`, `TemplatesDirWithPath`, `AllViewPaths` and `ViewPath`,
+    and nothing about the view class. `cake/ViewPaths.kt` holds how a template name is
+    inflected. `view/template/ViewFile.kt` is 386 lines, of which `ViewFile` and `viewFileOf`
+    are the first 120 and the rest is the references back to a view file.
+    `cake/CakePaths.kt` is 434 lines of app directories and templates directories.
+
+## The vocabulary
+
+One word for each thing, and one thing for each word. The words are the framework's where it
+has one, and the plugin's user-facing one otherwise.
+
+| Word | Means | In code |
+|---|---|---|
+| view file | A file under a templates directory. It is the word the inspection, the file template and the toggle action show | `ViewFile` |
+| templates directory | A directory view files are under: `templates`, `src/Template`, `View`, or a CakePHP 2 theme's | `TemplatesDir` |
+| template name | What the code writes: the argument of `render()`, `setTemplate()`, `element()` | `TemplateNameLiteral`, `GivenTemplateName` |
+| template path | The directory under a templates directory that a relative name is rendered from. Nothing else | `TemplatePath` |
+| template key | A view file's path under its templates directory, without the extension. It is what the index is keyed by | `ViewFile.templateKey` |
+| location | Where a view file is or can be created, as a path from the project root | `ViewFileLocation`, now `ViewPath` |
+| conventions | What one CakePHP version does | `ClassConventions`, `ViewConventions`, now `TemplateDirStructure` |
+| action owner | A controller or a cell | `ActionOwnerKind`, `ActionOwnerPath`, now `ViewOwnerPath` |
+| looked for, reaches | A name is looked for in places. A reference reaches a view file | `ViewCallResolution`, `ViewFileReach`, now `ViewFileResolution` |
+
+"View" on its own is the framework's view class, as in `viewClassReceivers` and
+`isCalledOnViewBuilder`.
+
+## Scope
+
+In scope: what the declarations of the template lookup are called, the removal of the ones
+nothing uses, and the two places in problems 4 and 5 where one concept has two representations.
+
+Out of scope:
+
+- Any change in behaviour. The existing tests are the check that nothing changed. No step
+  depends on anything the framework does that the code does not already depend on, so the plan
+  names no assumption tests.
+- Persisted names: the ids of the indexes and the actions, the names `ViewFileCache` and
+  `VIEW_FILE_KEY` are created with, the inspections' short names, the file templates' names and
+  the class names `plugin.xml` registers. `ViewFileIndex`, `ViewFileIndexService` and
+  `ViewFileDataIndexer` keep their names.
+- The layout of the tests and the fixtures. Their imports and the names they use follow.
+- The types whose names already fit the vocabulary: `ViewFile`, `TemplatePath`,
+  `TemplateContext`, `TemplateAnchor`, `ViewCandidate`, `ClassTemplateLookup`,
+  `TemplateNameLiteral`, `GivenTemplateName`, `MethodTemplateNames`, `RelativeRender`,
+  `ViewReferenceData`.
+
+## Plan
+
+The steps are ordered so that the ones that only delete or rename come before the two that
+change a representation, and each of those two has the name it needs from a step before it.
+Each can merge on its own.
+
+### Step 1: remove what nothing uses (`view-vocabulary-unused`)
+
+- Delete the six dead declarations of `cake/CakeController.kt`. What is left is
+  `conditionalCamelCaseToUnderscore`, which `cake/ViewPaths.kt` uses and which moves there, so
+  the file goes.
+- Delete `underscoreToCamelCaseViewFile` and `AllTemplatePaths.allPaths`.
+- Replace `findNestedChild` with the `findRelativeFile` call it makes.
+- Keep `TopSourceDirectory` and make `AppDirectory` and `SrcDirectory` implement it directly,
+  without `AppOrSrcDirectory`.
+- Replace `lookupControllerFileInfo(file, settings).isCakeTwo` with the private
+  `isCakeTwoController` it wraps, made internal, and delete `ControllerInfo`. The 2 test follows.
+- Give `isCakeViewFile` the expression as its body.
+
+`ViewFilePathInfo` stays until step 5, which renames what is around it.
+
+Check with a search of `src/main` and `src/test` that each deleted name has no other use
+before deleting it, since the figures above are from one commit.
+
+### Step 2: `ViewConventions` (`view-vocabulary-conventions`)
+
+A rename and nothing else.
+
+| Now | Becomes |
+|---|---|
+| `TemplateDirStructure` | `ViewConventions` |
+| `TemplateDirStructure.CakeTwo`, `.CakeThreeAndLater` | `ViewConventions.CakeTwo`, `.CakeThreeAndLater` |
+| `ViewFile.structure`, `TemplateContext.structure`, `ReferencePluginContext.structure` and the parameters and locals called `structure` | `conventions` |
+| `ofRenderingFile`, `ofSourceFile`, `ofId`, `pluginOfClassFile` | unchanged |
+| `layoutStructuresOf` | `layoutConventionsOf` |
+| `cake/TemplateDirStructure.kt` | `cake/ViewConventions.kt` |
+
+The `id` characters `'2'`, `'3'` and `'4'` that `ViewFile.encode` writes into a type signature
+are unchanged. `ViewVariableCallsTest` for each version uses the type by name and follows.
+
+### Step 3: one type for a templates directory (`view-vocabulary-templates-dir`)
+
+Not a rename: the three classes become one, and the version is read from the conventions.
+
+- `TemplatesDir` becomes `data class TemplatesDir(val directory: VirtualFile, val conventions:
+  ViewConventions)`, and `CakeTwoTemplatesDir`, `CakeThreeTemplatesDir` and
+  `CakeFourAndLaterTemplatesDir` go. The 19 places that construct one pass the conventions
+  instead. The two instances for 3 and for 4 and later are private to the companion now, and
+  become internal.
+- `ViewConventions.of(templatesDir)` goes, for `templatesDir.conventions`.
+- `elementDirName` becomes `ViewConventions.elementDirectory`, beside `layoutDirectory` and
+  `cellDirectory`.
+- The extension becomes one member, `ViewConventions.templateExtension(settings)`, which
+  `addViewFilenameExtension` and `canonicalizeFilenameToKey` both read.
+- `pluginRootDirectoryFromTemplatesDir` becomes a member too: how many directories up the
+  plugin's root is.
+- `TemplateRoot.kind`, `TemplateRoots.kind` and `ClassTemplateLookup.kinds` hold a
+  `ViewConventions`. Each `when (kind)` in `TemplateRoots` that picks a directory name by
+  version stays a `when`, over the conventions. Moving those names onto the conventions is a
+  further step, and is left until the `when` blocks can be counted again.
+
+Two things to check, since equality is used: `ViewCandidate` is a data class holding a
+`TemplatesDir`, and the lookups call `distinct()` on candidates. A directory is equal to another
+of the same class and directory now, and of the same conventions and directory after. The
+conventions are three single instances, so the two are the same as long as nothing constructs a
+fourth. Make the constructor of `CakeThreeAndLater` private to hold that.
+
+### Step 4: one list of the project's templates directories (`view-vocabulary-template-roots`)
+
+Not a rename, and the one step that moves what three tests are about.
+
+- `allTemplatePathsFromTopSourceDirectory` becomes `mainTemplatesDirs(project, settings,
+  topDir): List<TemplatesDir>`, with the first half of its body. `allTemplatePathsOfSourceFile`
+  and `appTemplatePaths` in `TemplateLookup.kt` become `mainTemplatesDirsOfSourceFile` and
+  `appTemplatesDirs`.
+- `AllTemplatePaths`, `PluginAndThemeTemplatePaths`, `PluginTemplatePaths`,
+  `TemplatesDirWithPath`, `AppRootDirectory` and the private `pluginAndThemeTemplatePaths()`
+  go.
+- `appRootDirectoryFromViewFile`, whose one caller is `AssetCompletionContributor`, returns the
+  directory itself. `PluginRootDirectory` goes the same way.
+- `AnchoredPluginPathTest` for 5 and 6 and `ConfiguredPluginTest` for 2 assert which plugin
+  templates directories are found. They move to `TemplateRoots.plugin()`, which is what the
+  lookups read. If one of their cases fails there, it is a finding about `TemplateRoots` and
+  stops the step: the old code is then not dead weight but the only correct copy.
+
+After this, "template path" in a name means the framework's template path and nothing else.
+
+### Step 5: "view path" by its four meanings (`view-vocabulary-view-path`)
+
+A rename and nothing else.
+
+| Now | Becomes |
+|---|---|
+| `ViewPath` | `ViewFileLocation` |
+| `ViewPath.templatePath` | `templatesDirPath` |
+| `ViewPath.pathWithoutTemplate` | `pathInTemplatesDir` |
+| `ViewPath.prefix`, `relativePath`, `fullPath`, `label`, `altLabel` | unchanged |
+| `AllViewPaths`, `defaultViewPaths`, `otherViewPaths`, `dataViewPaths`, `defaultViewPath` | `ViewFileLocations`, `defaults`, `others`, `dataViews`, `default` |
+| `ViewCandidate.viewPath`, `TemplateRootPaths.viewPath()` | `location`, `location()` |
+| `ViewCallResolution.createPaths`, `MissingViewFile.createPaths`, `ControllerTemplateName.createPaths` | `createLocations` |
+| `ViewOwnerPath` | `ActionOwnerPath` |
+| `ViewOwnerPath.viewPath` | `defaultTemplatePath` |
+| `viewOwnerPathFromFile` | `actionOwnerPathFromFile` |
+| `joinViewPath`, `resolveViewPath` | `joinTemplateKey`, `resolveTemplateKey` |
+| `ViewPathPrefix` | goes: a `String` called `defaultTemplatePath` |
+| `viewPathPrefixFromSourceFile`, `viewPathToTemplatesDirRoot`, `elementPathPrefix` | `defaultTemplatePathOf`, `directoryInTemplatesDir`, and `conventions.elementDirectory + "/"` |
+| `RenderPath` | goes: a template name, with `startsWith("/")` where `isAbsolute` was read |
+| `fullExplicitViewPath`, `fullImplicitViewPath` | `templateKeyOfName`, `templateKeyOfAction` |
+| `filenameKey` parameters, `canonicalizeFilenameToKey` | `templateKey`, `templateKeyOfPath` |
+| `ViewFilePathInfo`, `viewFilePathInfoFromPath` | go: `substringBeforeLast('/')` and `substringAfterLast('/')` at the one caller, which keeps the null for a path with no slash |
+
+`ControllerPath` and `CellPath` keep their names. `readsViewPathProperty` and
+`declaredViewPath` keep theirs, as `viewPath` there is the property's own name.
+`StringsTest` uses `joinViewPath` and `resolveViewPath` in 35 places and
+`ClassTemplateLookupTest` uses `pathWithoutTemplate`, and both follow.
+
+The indexer's `templateKeyOfName` and the lookup's `templateKeysOf` both turn a name into a
+key, by rules that overlap. Whether the first can be the second is a question of behaviour, and
+is not this plan.
+
+### Step 6: the references and the last words (`view-vocabulary-references`)
+
+A rename and nothing else.
+
+| Now | Becomes |
+|---|---|
+| `PsiElementAndPath` | `ViewReference` |
+| `ElementType` | `ViewReferenceKind`, with its constants and their order unchanged |
+| `ViewReferenceData.elementType`, `ViewReference.elementType` | `kind` |
+| `ViewFileResolution` | `ViewFileReach` |
+| `TemplateNameContext` | `ScopeAssignments` |
+
+`ViewReferenceDataExternalizer` writes the kind by its ordinal, so the rename does not change
+what is stored, and the index's version stays. `ElementType` is in 38 places in 12 test files,
+which follow.
+
+### Step 7: files named for what they hold (`view-vocabulary-files`)
+
+A move and nothing else, as the steps of the earlier plans were.
+
+| File | Holds |
+|---|---|
+| `cake/AppDirectories.kt` | `TopSourceDirectory`, `AppDirectory`, `SrcDirectory`, `topSourceDirectoryFromSourceFile` and the `matches...AppDirectory` functions, from `CakePaths.kt` |
+| `cake/TemplatesDir.kt` | `TemplatesDir`, `mainTemplatesDirs`, `templatesDirectoryOfViewFile`, `isCakeViewFile` and the plugin root functions, from `CakePaths.kt`, which goes |
+| `cake/ActionOwnerPath.kt` | `ActionOwnerPath`, `ControllerPath` and the functions that find them, from `CakeView.kt`, which goes. `CellPath` stays in `CakeCell.kt` |
+| `cake/TemplateNames.kt` | `renderedTemplateName`, `inflectedTemplateName`, `templateNamesUnderPaths`, `addViewFilenameExtension`, `joinTemplateKey` and `resolveTemplateKey`, from `ViewPaths.kt`, which goes |
+| `view/template/ViewFileLocation.kt` | `ViewFileLocation` and `ViewFileLocations`, from `CakeView.kt`. Nothing in `cake` uses them |
+| `view/template/ViewFileReferences.kt` | `ViewFileReach`, `RelativeRender` and the `...ReferencesTo` functions, from `ViewFile.kt`, which keeps `ViewFile` and `viewFileOf` |
+| `view/template/TemplateRoots.kt` | `TemplateRoot`, `TemplateRoots` and `TemplateRootPaths`, from `ViewCallResolution.kt` |
+
+Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, so the move keeps
+`cake` from importing `view`. `isCakeControllerFile` goes to `CakeActions.kt`, beside
+`isCakeTwoControllerFile`.
+
+## Open questions
+
+- **`TemplateKey`.** A template key is a string everywhere but in this class, which is a key
+  with the plugin its prefix names and the anchor that placed it, so its uses read `key.key`.
+  `AnchoredTemplateKey` would say what it adds. It is in 14 places in 2 files and its doc
+  comment is clear, so it is the weakest case here and is left out of the steps.
+- **`ViewCallResolution`.** It is also what a controller's, a cell's and a helper's lookups
+  return, through `ClassTemplateLookup.resolution`, `cellCallResolution` and
+  `outsideViewResolution`, so "view call" is narrower than its use. Step 6 removes the clash by
+  renaming the other `Resolution`. A name such as `TemplateCandidates` would fit better and
+  costs five test classes named for it.
+- **`ViewConventions` or `TemplateConventions`.** The type answers for helpers, layouts, cells
+  and controller classes as well as templates directories, which is why the plan has the first.
+- **`RenderingControllers`.** It finds cells too, and its `Renderer` is a third name for an
+  action owner. It is left, since a renderer is an action owner that is known to render one
+  file, which is more than its kind.
+
+## Implementation Progress
+
+### Session #1
+
+- Wrote this plan, on the branch `view-vocabulary` in the worktree `worktree/view-vocabulary`.
+  No source file is changed.
