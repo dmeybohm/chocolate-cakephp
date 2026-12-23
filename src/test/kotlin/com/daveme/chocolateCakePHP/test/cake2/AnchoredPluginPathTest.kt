@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
+import com.daveme.chocolateCakePHP.cake.isCakeTwoController
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.lookupControllerFileInfo
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.guessProjectDir
@@ -35,7 +35,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         assertEquals("Shop", viewFileOf(project, settings, view)?.plugin)
         assertTrue(isInConfiguredPlugin(view, settings))
         val controller = controller("Posts", directory = "$pluginDir/Controller").virtualFile
-        assertTrue(lookupControllerFileInfo(controller, settings).isCakeTwo)
+        assertTrue(isCakeTwoController(controller, settings))
     }
 
     fun `test configured plugin under the root is recognised`() {
@@ -49,7 +49,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         assertNull(templatesDirectoryOfViewFile(project, settings, view))
         assertNull(cakeTwoPluginName(view, projectDir, settings))
         assertFalse(isInConfiguredPlugin(view, settings))
-        assertFalse(lookupControllerFileInfo(controller, settings).isCakeTwo)
+        assertFalse(isCakeTwoController(controller, settings))
         assertFalse(isInConfiguredPlugin(controller, settings))
     }
 
