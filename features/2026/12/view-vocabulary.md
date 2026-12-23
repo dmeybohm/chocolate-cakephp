@@ -30,13 +30,14 @@ the same words meaning other things.
    | A templates directory | `AllTemplatePaths`, `mainTemplatePaths`, `PluginAndThemeTemplatePaths`, `PluginTemplatePaths`, `allTemplatePathsFromTopSourceDirectory`, `allTemplatePathsOfSourceFile`, `appTemplatePaths` |
    | The path of a templates directory from the project root, as text | `TemplatesDirWithPath.templatesPath`, `ViewPath.templatePath` |
 
-2. **"View path" means four things**, and a fifth in the framework.
+2. **"View path" means five things**, and a sixth in the framework.
 
    | Meaning | Where |
    |---|---|
    | Where a view file is, or can be created, with the labels a popup shows for it | `ViewPath`, `AllViewPaths`, `ViewCandidate.viewPath`, `createPaths` |
    | The template path a controller or cell has by default, such as `Movie/` | `ViewOwnerPath.viewPath`, which is what `TemplateContext.defaultPath` is given |
-   | The same default template path, in the indexer | `ViewPathPrefix`, `viewPathPrefixFromSourceFile`, `fullExplicitViewPath`, `fullImplicitViewPath` |
+   | The directory a name in a file is put under when no template path is set: a controller's or cell's default template path, or for a view file its own directory under the templates directory, such as `Element/` for `templates/Element/card.php` | `viewPathPrefixFromSourceFile`, which gives a `ViewPathPrefix`. `TemplateContext` calls the same thing `defaultPath` |
+   | The element directory, as the directory an element's name is put under | `elementPathPrefix`, which gives a `ViewPathPrefix` too |
    | A template key, as text to join or to resolve the `..` of | `joinViewPath`, `resolveViewPath` |
    | CakePHP 2's `$viewPath` property, which is a template path | `readsViewPathProperty`, `declaredViewPath` |
 
@@ -117,6 +118,8 @@ has one, and the plugin's user-facing one otherwise.
 | template name | What the code writes: the argument of `render()`, `setTemplate()`, `element()` | `TemplateNameLiteral`, `GivenTemplateName` |
 | template path | The directory under a templates directory that a relative name is rendered from. Nothing else | `TemplatePath` |
 | template key | A view file's path under its templates directory, without the extension. It is what the index is keyed by | `ViewFile.templateKey` |
+| default template path | The template path the framework gives a controller or cell that sets none, such as `Movie/` | `ActionOwnerPath.defaultTemplatePath`, now `ViewOwnerPath.viewPath` |
+| default path | The directory a relative name in a file is put under when no template path is known: the default template path in a controller or cell, and a view file's own directory in a view file | `TemplateContext.defaultPath`, `defaultPathOfSourceFile`, now `viewPathPrefixFromSourceFile` |
 | location | Where a view file is or can be created, as a path from the project root | `ViewFileLocation`, now `ViewPath` |
 | conventions | What one CakePHP version does | `ClassConventions`, `ViewConventions`, now `TemplateDirStructure` |
 | action owner | A controller or a cell | `ActionOwnerKind`, `ActionOwnerPath`, now `ViewOwnerPath` |
@@ -226,13 +229,38 @@ Not a rename, and the one step that moves what three tests are about.
 - `appRootDirectoryFromViewFile`, whose one caller is `AssetCompletionContributor`, returns the
   directory itself. `PluginRootDirectory` goes the same way.
 - `AnchoredPluginPathTest` for 5 and 6 and `ConfiguredPluginTest` for 2 assert which plugin
-  templates directories are found. They move to `TemplateRoots.plugin()`, which is what the
-  lookups read. If one of their cases fails there, it is a finding about `TemplateRoots` and
-  stops the step: the old code is then not dead weight but the only correct copy.
+  templates directories are found. They move to `TemplateRoots`, which is what the lookups
+  read. If one of their cases fails there, it is a finding about `TemplateRoots` and stops the
+  step: the old code is then not dead weight but the only correct copy.
+
+The two do not answer the same question, so the tests cannot move call for call:
+
+| | `AllTemplatePaths` | `TemplateRoots.plugin()` |
+|---|---|---|
+| Gives | The templates directories that exist | A `TemplateRoot` for each directory the plugin can be in, whether or not it has a templates directory. `TemplateRoot.templatesDir()` is the check that it exists |
+| Asked by | A plugin's config, or for every plugin and theme at once | A plugin's name, for one kind of templates directory |
+| Looks in | The configured path | The configured path and `plugins/Name` under the root, and for 2 the plugin's `CakeTwoUnit` |
+
+A root that does not exist is not a mistake in `TemplateRoots`: `lookUp` takes the first root of
+a plugin as where its view file is created, which has to work before the directory is there. So
+the moved tests assert two things apart:
+
+- **The directories that exist**: `plugin(name).mapNotNull { it.templatesDir() }`, with the path
+  of each from `TemplateRoot.path()`. This is what the three tests assert now. For
+  `ConfiguredPluginTest` it is asked for each plugin, as there is no list of them all: `Shop`
+  has `cake2/lib/Shop/View`, and `Blog`, which is configured as a CakePHP 3 plugin, has none.
+- **The roots**, for the two cases with no templates directory. A plugin with a blank path, the
+  `Legacy` of `AnchoredPluginPathTest`, has no root at all, and the app's templates directory
+  is not taken for one. A plugin whose configured directory exists and has no templates
+  directory has a root and no directory that exists. This second case is new: neither test
+  has it now, and it is the one that tells a root from a directory.
+
+The assertions go in one helper in `BaseTestCase`, since three test classes need it, which
+gives the paths of a plugin's templates directories that exist for a kind.
 
 After this, "template path" in a name means the framework's template path and nothing else.
 
-### Step 5: "view path" by its four meanings (`view-vocabulary-view-path`)
+### Step 5: "view path" by its five meanings (`view-vocabulary-view-path`)
 
 A rename and nothing else.
 
@@ -249,10 +277,14 @@ A rename and nothing else.
 | `ViewOwnerPath.viewPath` | `defaultTemplatePath` |
 | `viewOwnerPathFromFile` | `actionOwnerPathFromFile` |
 | `joinViewPath`, `resolveViewPath` | `joinTemplateKey`, `resolveTemplateKey` |
-| `ViewPathPrefix` | goes: a `String` called `defaultTemplatePath` |
-| `viewPathPrefixFromSourceFile`, `viewPathToTemplatesDirRoot`, `elementPathPrefix` | `defaultTemplatePathOf`, `directoryInTemplatesDir`, and `conventions.elementDirectory + "/"` |
+| `ViewPathPrefix` | goes: a `String`, called `defaultPath` where it is the file's and `elementDirectory` where it is the element directory |
+| `viewPathPrefixFromSourceFile` | `defaultPathOfSourceFile` |
+| `viewPathToTemplatesDirRoot` | `directoryInTemplatesDir` |
+| `elementPathPrefix` | goes: `conventions.elementDirectory + "/"` at its two callers |
 | `RenderPath` | goes: a template name, with `startsWith("/")` where `isAbsolute` was read |
-| `fullExplicitViewPath`, `fullImplicitViewPath` | `templateKeyOfName`, `templateKeyOfAction` |
+| `fullExplicitViewPath(viewPathPrefix, renderPath)` | `templateKeyOfName(directory, name)`, as it is given a default path at some calls and the element directory at others |
+| The private `setViewPath` of `ViewFileDataIndexer`, which adds the references of `render()` and `element()` calls | `addCallReferences` |
+| `fullImplicitViewPath(viewPathPrefix, methodName)` | `templateKeyOfAction(defaultPath, action)` |
 | `filenameKey` parameters, `canonicalizeFilenameToKey` | `templateKey`, `templateKeyOfPath` |
 | `ViewFilePathInfo`, `viewFilePathInfoFromPath` | go: `substringBeforeLast('/')` and `substringAfterLast('/')` at the one caller, which keeps the null for a path with no slash |
 
@@ -261,9 +293,24 @@ A rename and nothing else.
 `StringsTest` uses `joinViewPath` and `resolveViewPath` in 35 places and
 `ClassTemplateLookupTest` uses `pathWithoutTemplate`, and both follow.
 
-The indexer's `templateKeyOfName` and the lookup's `templateKeysOf` both turn a name into a
-key, by rules that overlap. Whether the first can be the second is a question of behaviour, and
-is not this plan.
+`defaultPathOfSourceFile` is not called `defaultTemplatePathOf`, which the first draft of
+this plan had. It has three branches: a controller's default template path, a cell's, and for any
+other file the directory it is in under the templates directory. The third is not a template
+path. It is where the plugin puts a relative name when it knows of nothing that renders the
+file, which is what `TemplateContext.defaultPath` already means and what `ownDirectoryContext`
+gives it for a view file. The function keeps its three branches, and takes the name of what
+they have in common.
+
+Three pairs now turn out to do overlapping work by rules that are not quite the same. Whether
+one of each pair can be the other is a question of behaviour, and is not this plan:
+
+- The indexer's `templateKeyOfName` and the lookup's `templateKeysOf` both turn a name into a
+  key.
+- `directoryInTemplatesDir` walks up to a directory called `templates`, `Template` or `View`,
+  and `ViewFile.directory` is read from the template key, which has no data view directory and
+  no override prefix.
+- The first two branches of `defaultPathOfSourceFile` are `actionOwnerPathFromFile` without its
+  check that CakePHP 3 or later is enabled before a file is taken for a cell.
 
 ### Step 6: the references and the last words (`view-vocabulary-references`)
 
@@ -326,3 +373,8 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
 
 - Wrote this plan, on the branch `view-vocabulary` in the worktree `worktree/view-vocabulary`.
   No source file is changed.
+- Changed two steps after review. Step 4 said the three tests move to `TemplateRoots.plugin()`,
+  which also gives roots that do not exist, so it now says which assertions are about the
+  directories that exist and adds the case of a plugin with no templates directory. Step 5
+  named the indexer's prefix a default template path, which it is not for a view file, so the
+  function is `defaultPathOfSourceFile` and the element directory has its own name.
