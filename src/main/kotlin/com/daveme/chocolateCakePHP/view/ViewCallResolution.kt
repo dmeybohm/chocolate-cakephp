@@ -6,7 +6,10 @@ import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension

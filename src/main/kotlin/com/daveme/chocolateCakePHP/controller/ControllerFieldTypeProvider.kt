@@ -2,12 +2,12 @@ package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
-import com.daveme.chocolateCakePHP.cake.controllerConventionType
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
+import com.daveme.chocolateCakePHP.configuredmemberindex.controllerConventionType
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.php.substringOrNull

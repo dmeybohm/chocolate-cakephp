@@ -1,6 +1,9 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass

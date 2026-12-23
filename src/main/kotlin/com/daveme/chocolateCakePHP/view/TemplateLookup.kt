@@ -7,6 +7,8 @@ import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
@@ -18,40 +20,12 @@ import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.joinViewPath
 import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
-import com.daveme.chocolateCakePHP.controller.allTemplatePathsOfSourceFile
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
-
-/**
- * What a view knows, when it renders, of where a template name it is given is.
- */
-data class TemplateContext(
-    /**
-     * The conventions of the class or view file the name is given in.
-     */
-    val structure: TemplateDirStructure,
-    /**
-     * The plugin of the class or view file, or null for the app.
-     */
-    val plugin: String?,
-    /**
-     * The template paths the code can have set, as written, the last one first.
-     */
-    val templatePaths: List<String>,
-    /**
-     * The path a relative name is under when no template path is set, such as `Movie/`.
-     */
-    val defaultPath: String,
-    /**
-     * The name of the controller, which a template path is compared with, or null outside a
-     * controller.
-     */
-    val controllerName: String? = null,
-)
 
 /**
  * Where a template key is under a templates directory.

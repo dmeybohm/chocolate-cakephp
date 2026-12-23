@@ -11,7 +11,8 @@ import com.daveme.chocolateCakePHP.php.isHashArrayElement
 import com.daveme.chocolateCakePHP.php.isString
 import com.daveme.chocolateCakePHP.php.readMethodCall
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableArgumentParser
+import com.daveme.chocolateCakePHP.php.hashElementKey
+import com.daveme.chocolateCakePHP.php.hashElementValueNode
 import com.intellij.lang.ASTNode
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.DataIndexer
@@ -194,8 +195,8 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
         var child = arrayNode.firstChildNode
         while (child != null) {
             if (child.isHashArrayElement()) {
-                val key = ViewVariableArgumentParser.hashElementKey(child)
-                val value = ViewVariableArgumentParser.hashElementValueNode(child)
+                val key = hashElementKey(child)
+                val value = hashElementValueNode(child)
                 val typeKey = typeKeys.firstOrNull { it.equals(key, ignoreCase = true) }
                 if (typeKey != null && value != null && value.isArrayCreationExpression()) {
                     // bindModel() adds to the model's association property of the same name:
@@ -237,8 +238,8 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
                         isComplete = false
                     }
                 } else if (child.isHashArrayElement()) {
-                    val loadedName = ViewVariableArgumentParser.hashElementKey(child)
-                    val options = ViewVariableArgumentParser.hashElementValueNode(child)
+                    val loadedName = hashElementKey(child)
+                    val options = hashElementValueNode(child)
                     if (loadedName != null && loadedName.isNotEmpty() &&
                         options != null && options.isArrayCreationExpression()
                     ) {
@@ -285,7 +286,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
             var child = arrayNode.firstChildNode
             while (child != null) {
                 if (child.isHashArrayElement()) {
-                    return ViewVariableArgumentParser.hashElementKey(child)?.takeIf { it.isNotEmpty() }
+                    return hashElementKey(child)?.takeIf { it.isNotEmpty() }
                 }
                 if (child.isArrayValue()) {
                     return null
@@ -335,8 +336,8 @@ private fun optionValue(options: ASTNode, key: String): ASTNode? {
     }
     var child = options.firstChildNode
     while (child != null) {
-        if (child.isHashArrayElement() && ViewVariableArgumentParser.hashElementKey(child) == key) {
-            return ViewVariableArgumentParser.hashElementValueNode(child)
+        if (child.isHashArrayElement() && hashElementKey(child) == key) {
+            return hashElementValueNode(child)
         }
         child = child.treeNext
     }

@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
-import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.CreateViewFileAction
+import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.createViewActionPopupFromAllViewPaths
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.AnAction

@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn

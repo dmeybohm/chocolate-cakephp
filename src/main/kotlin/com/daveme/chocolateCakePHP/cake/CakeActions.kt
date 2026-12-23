@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.viewfileindex.lookupControllerFileInfo
 import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.lang.psi.elements.Method
 
@@ -95,3 +94,50 @@ fun actionOwnerKindOf(settings: Settings, file: VirtualFile): ActionOwnerKind? =
         settings.cakeThreeOrLaterEnabled && isCakeCellFile(file) -> ActionOwnerKind.Cell
         else -> null
     }
+
+data class ControllerInfo(
+    val virtualFile: VirtualFile,
+    val isCakeTwo: Boolean
+)
+
+fun lookupControllerFileInfo(controllerFile: VirtualFile, settings: Settings): ControllerInfo {
+    return ControllerInfo(
+        controllerFile,
+        isCakeTwoController(controllerFile, settings)
+    )
+}
+
+private fun isCakeTwoController(
+    controllerFile: VirtualFile,
+    settings: Settings
+): Boolean {
+    var controllerDir: VirtualFile? = controllerFile.parent
+    while (controllerDir != null && controllerDir.name != "Controller") {
+        controllerDir = controllerDir.parent
+    }
+    if (controllerDir == null) {
+        return false
+    }
+    val topSourceDir = controllerDir.parent ?: return false
+    if (isCakeTwoPluginDirectory(topSourceDir, settings)) {
+        return true
+    }
+    if (!matchesCakeTwoAppDirectory(topSourceDir, settings)) {
+        return false
+    }
+    // Both settings match by trailing components, so when one nests the other the longer one names the directory:
+    return !matchesAppDirectory(topSourceDir, settings) ||
+        pathComponentCount(settings.cakeTwoAppDirectory) > pathComponentCount(settings.appDirectory)
+}
+
+private fun pathComponentCount(path: String): Int = path.split("/").size
+
+// CakePHP 3+ plugins have `src` between the plugin and its `Controller` directory, so they don't match:
+private fun isCakeTwoPluginDirectory(directory: VirtualFile, settings: Settings): Boolean {
+    val pluginsDir = directory.parent
+    if (pluginsDir != null && pluginsDir.name in cakeTwoPluginDirectoryNames &&
+        pluginsDir.parent?.let { matchesCakeTwoAppDirectory(it, settings) } == true) {
+        return true
+    }
+    return configuredCakeTwoPluginOfDirectory(directory, settings) != null
+}

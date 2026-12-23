@@ -1,9 +1,10 @@
 package com.daveme.chocolateCakePHP.view.viewvariableindex
 
+import com.daveme.chocolateCakePHP.php.firstChildWhere
+import com.daveme.chocolateCakePHP.php.hashElementKey
+import com.daveme.chocolateCakePHP.php.hashElementValueNode
 import com.daveme.chocolateCakePHP.php.isArrayAccessExpression
 import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
-import com.daveme.chocolateCakePHP.php.isArrayKey
-import com.daveme.chocolateCakePHP.php.isArrayValue
 import com.daveme.chocolateCakePHP.php.isCompactCall
 import com.daveme.chocolateCakePHP.php.isFieldReference
 import com.daveme.chocolateCakePHP.php.isFunctionCall
@@ -119,24 +120,5 @@ object ViewVariableArgumentParser {
             valueNode.text.matches(Regex("\\d+")) -> SourceKind.LITERAL
             else -> SourceKind.UNKNOWN
         }
-    }
-
-    /** The string key of a `'key' => value` hash element, or null when the key is not a literal. */
-    internal fun hashElementKey(hashElement: ASTNode): String? =
-        firstChildWhere(hashElement) { it.isArrayKey() }?.stringLiteralValue()
-
-    /** The value expression node of a `'key' => value` hash element. */
-    internal fun hashElementValueNode(hashElement: ASTNode): ASTNode? =
-        firstChildWhere(hashElement) { it.isArrayValue() }?.firstChildNode
-
-    private fun firstChildWhere(node: ASTNode, predicate: (ASTNode) -> Boolean): ASTNode? {
-        var child = node.firstChildNode
-        while (child != null) {
-            if (predicate(child)) {
-                return child
-            }
-            child = child.treeNext
-        }
-        return null
     }
 }

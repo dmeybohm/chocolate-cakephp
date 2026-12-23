@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.controller
+package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
@@ -10,9 +10,6 @@ import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatePathsBefore
 import com.daveme.chocolateCakePHP.cake.templatePathsOfContainingMethod
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
-import com.daveme.chocolateCakePHP.view.RenderMethodPattern
-import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile

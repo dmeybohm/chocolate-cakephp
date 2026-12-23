@@ -1,12 +1,8 @@
 package com.daveme.chocolateCakePHP.navigation
 
-import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
-import com.daveme.chocolateCakePHP.controller.ViewFileCreatedHandler
 import com.intellij.codeInsight.navigation.PsiTargetNavigator
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
-import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
@@ -24,7 +20,6 @@ import java.awt.Point
 import java.awt.event.MouseEvent
 import javax.swing.Icon
 import javax.swing.SwingUtilities
-
 
 fun showErrorDialog(error: String, dialogTitle: String) {
     ApplicationManager.getApplication().invokeLater {
@@ -120,63 +115,6 @@ fun openNavigationTargets(
             }
         }
     }
-}
-
-fun createViewActionPopupFromAllViewPaths(
-    allViewPaths: AllViewPaths,
-    useAltLabel: Boolean = false,
-    onCreated: ViewFileCreatedHandler? = null,
-): DefaultActionGroup {
-    val defaultActionGroup = DefaultActionGroup()
-    val defaultOptionTitle = if (useAltLabel)
-        "Create ${allViewPaths.defaultViewPath.altLabel}"
-    else
-        "Create ${allViewPaths.defaultViewPath.label}"
-    defaultActionGroup.add(
-        CreateViewFileAction(
-            title = defaultOptionTitle,
-            destinationPath = allViewPaths.defaultViewPath.fullPath,
-            allowEdit = false,
-            onCreated = onCreated,
-        )
-    )
-    allViewPaths.otherViewPaths.distinctBy { it.label }.map { otherViewPath ->
-        defaultActionGroup.add(
-            CreateViewFileAction(
-                title = "Create ${otherViewPath.label}",
-                destinationPath = otherViewPath.fullPath,
-                allowEdit = false,
-                onCreated = onCreated,
-            )
-        )
-    }
-    defaultActionGroup.addSeparator()
-    defaultActionGroup.add(
-        CreateViewFileAction(
-            title = "Create Custom View File",
-            destinationPath = allViewPaths.defaultViewPath.fullPath,
-            allowEdit = true,
-            onCreated = onCreated,
-        )
-    )
-    // A label that can be created in several places has an action for each, spelled out in full:
-    val dataViewPaths = allViewPaths.dataViewPaths.distinctBy { it.fullPath }
-    val repeatedLabels = dataViewPaths.groupBy { it.label }.filterValues { it.size > 1 }.keys
-    dataViewPaths.map { dataViewPath ->
-        val title = if (dataViewPath.label in repeatedLabels)
-            "Create ${dataViewPath.label} View File ${dataViewPath.fullPath}"
-        else
-            "Create ${dataViewPath.label} View File"
-        defaultActionGroup.add(
-            CreateViewFileAction(
-                title = title,
-                destinationPath = dataViewPath.fullPath,
-                allowEdit = false,
-                onCreated = onCreated,
-            )
-        )
-    }
-    return defaultActionGroup
 }
 
 class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiElement>() {

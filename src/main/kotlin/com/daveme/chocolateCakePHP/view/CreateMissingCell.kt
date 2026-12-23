@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.controller.createProjectFile
-import com.daveme.chocolateCakePHP.controller.createViewFile
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.command.WriteCommandAction

@@ -1,14 +1,6 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
-import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
-import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
-import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.cakeThreeAndLaterPluginName
-import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

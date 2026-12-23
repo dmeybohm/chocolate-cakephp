@@ -1,7 +1,6 @@
-package com.daveme.chocolateCakePHP.controller
+package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
-import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.navigation.showPsiFilePopup
 import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.hints.presentation.MouseButton

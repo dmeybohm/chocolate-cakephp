@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.controller.createViewFile
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
 import com.intellij.codeInspection.LocalQuickFix
 import com.intellij.codeInspection.ProblemDescriptor

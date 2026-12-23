@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Method
@@ -171,24 +170,6 @@ fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType 
         for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result = result.add("${pluginConfig.namespace}\\View\\Helper\\${fieldName}Helper")
         }
-    }
-    return result
-}
-
-/**
- * The type a controller field has by convention, leaving out [excludedKinds]. Only CakePHP 2
- * configuration rules kinds out, and its classes are global.
- */
-fun controllerConventionType(settings: Settings, fieldName: String, excludedKinds: Set<MemberKind>): PhpType {
-    if (excludedKinds.isEmpty()) {
-        return componentOrModelTypeFromFieldName(settings, fieldName)
-    }
-    val result = PhpType()
-    if (MemberKind.COMPONENT !in excludedKinds) {
-        result.add("\\${fieldName}Component")
-    }
-    if (MemberKind.TABLE !in excludedKinds) {
-        result.add("\\$fieldName")
     }
     return result
 }

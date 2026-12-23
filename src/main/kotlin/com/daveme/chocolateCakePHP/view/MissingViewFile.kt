@@ -4,10 +4,10 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
+import com.daveme.chocolateCakePHP.cake.isKnownValue
+import com.daveme.chocolateCakePHP.cake.knownLiterals
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatePathSettersOf
-import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
-import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.daveme.chocolateCakePHP.pluginPrefixOf

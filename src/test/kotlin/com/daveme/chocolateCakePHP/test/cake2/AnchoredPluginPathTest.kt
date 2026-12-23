@@ -4,9 +4,9 @@ import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
+import com.daveme.chocolateCakePHP.cake.lookupControllerFileInfo
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.viewFileOf
-import com.daveme.chocolateCakePHP.view.viewfileindex.lookupControllerFileInfo
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 

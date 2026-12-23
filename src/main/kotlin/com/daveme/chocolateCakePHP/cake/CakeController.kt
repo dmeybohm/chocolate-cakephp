@@ -9,9 +9,6 @@ import com.daveme.chocolateCakePHP.php.joinedParts
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.phpClassesFromType
 import com.daveme.chocolateCakePHP.php.removeFromEnd
-import com.daveme.chocolateCakePHP.view.TemplateDirStructure
-import com.daveme.chocolateCakePHP.view.TemplatePath
-import com.daveme.chocolateCakePHP.view.isKnownValue
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
