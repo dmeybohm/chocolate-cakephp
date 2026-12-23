@@ -12,7 +12,6 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
-import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -95,11 +94,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         if (assignment.value != argument) {
             return null
         }
-        val fieldRef = assignment.variable as? FieldReference ?: return null
-
-        // Check it's $this->view
-        val variable = fieldRef.classReference as? Variable ?: return null
-        if (variable.name != "this" || fieldRef.name != "view") {
+        if (!isFieldOfThis(assignment.variable, "view")) {
             return null
         }
 

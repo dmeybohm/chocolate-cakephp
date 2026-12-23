@@ -24,6 +24,7 @@ import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 
 /**
@@ -293,6 +294,39 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
 }
 
 // A key under the default path by its name there, and any other by its path from the templates root:
+/**
+ * A template name a controller or cell gives, with the files it reaches and the places it can
+ * be created at, the default first.
+ */
+data class ControllerTemplateName(
+    val literal: TemplateNameLiteral,
+    val files: List<PsiFile>,
+    val createPaths: List<ViewPath>,
+)
+
+/**
+ * The template names [call] gives in a controller or cell, each looked up on its own: a
+ * `$this->render()` call, a `setTemplate()` call on the view builder, or a `$this->view`
+ * assignment.
+ */
+fun controllerTemplateNames(project: Project, settings: Settings, call: PsiElement): List<ControllerTemplateName> {
+    val file = call.containingFile?.originalFile ?: return emptyList()
+    val lookup = ClassTemplateLookup.of(project, settings, file) ?: return emptyList()
+    val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
+    val context = lookup.context(paths)
+    return templateNameLiterals(expression).mapNotNull { literal ->
+        val keys = templateKeysOf(literal.name, context, settings)
+        val resolutions = keys.mapNotNull { lookup.resolution(it) }.ifEmpty { null } ?: return@mapNotNull null
+        // A data view of the name renders in its place:
+        val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
+        ControllerTemplateName(
+            literal,
+            (resolutions + dataViews).flatMap { it.files(project) }.distinct(),
+            resolutions.flatMap { it.createPaths }.distinctBy { it.fullPath },
+        )
+    }
+}
+
 private fun labelOf(key: TemplateKey): String {
     val anchor = key.anchor
     return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path))

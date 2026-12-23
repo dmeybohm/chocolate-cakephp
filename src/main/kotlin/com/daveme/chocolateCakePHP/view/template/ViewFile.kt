@@ -341,8 +341,8 @@ private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): M
     val element = reference.psiElement ?: return null
     return when (reference.elementType) {
         ElementType.METHOD -> (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
-        ElementType.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromRenderCall(it) }
-        ElementType.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromViewAssignment(it) }
+        ElementType.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
+        ElementType.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
         // The reference is to the start of the call chain, which the calls of the chain share:
         ElementType.VIEW_BUILDER, ElementType.TEMPLATE_PATH -> PsiTreeUtil.getParentOfType(element, Method::class.java)
             ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
