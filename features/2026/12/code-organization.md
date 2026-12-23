@@ -83,9 +83,10 @@ moving it.
 
 A name says which versions it covers. A version alone means that version only, and a rule that
 holds from a version on says `AndLater`: `CakeThreeAndLater`, `CakeFourAndLater`.
-`TemplateDirStructure.CakeThreeAndLater` and `cake3OrLaterPresent` already do. Most names with
-`CakeThree` in them mean 3 and later and do not say so, and `CakeFour` always means 4 and
-later.
+A test of whether one thing is of such a version says `OrLater` instead:
+`hasCakeThreeOrLater`. `TemplateDirStructure.CakeThreeAndLater` and `cake3OrLaterPresent`
+already follow this. Most names with `CakeThree` in them mean 3 and later and do not say so,
+and `CakeFour` always means 4 and later.
 
 Renamed, as they cover 3 and later:
 
@@ -97,7 +98,7 @@ Renamed, as they cover 3 and later:
 | `cakeThreePluginName`, `cakeThreeTemplateDirectoryNames` in `CakePlugins.kt` | `cakeThreeAndLaterPluginName`, `cakeThreeAndLaterTemplateDirectoryNames` |
 | `getCakeThreeClasses` and `cakeThreeClasses` in `ControllerFieldTypeProvider` | `getCakeThreeAndLaterClasses`, `cakeThreeAndLaterClasses` |
 | `cakeThreeNames` in `ConfiguredNameCompletionContributor` | `cakeThreeAndLaterNames` |
-| `hasCakeThree` where it is `settings.cake3Enabled`, in `CakePaths.kt` | `hasCakeThreeAndLater` |
+| `hasCakeThree` where it is `settings.cake3Enabled`, in `CakePaths.kt` | `hasCakeThreeOrLater` |
 | `cakeThree` in `EditPluginEntryDialog` | `cakeThreeAndLater` |
 | `InitializeChainResolver`, the sibling of `CakeTwoChainResolver` | `CakeThreeAndLaterChainResolver` |
 
@@ -110,7 +111,7 @@ Renamed, as they cover 4 and later:
 |---|---|
 | `CakeFourTemplatesDir` | `CakeFourAndLaterTemplatesDir` |
 | `cakeFour` in `TemplateDirStructure` | `cakeFourAndLater` |
-| `cakeFourViewDir`, `cake4Path`, `hasCakeFour` in `CakePaths.kt` | `cakeFourAndLaterViewDir`, `cakeFourAndLaterPath`, `hasCakeFourAndLater` |
+| `cakeFourViewDir`, `cake4Path`, `hasCakeFour` in `CakePaths.kt` | `cakeFourAndLaterViewDir`, `cakeFourAndLaterPath`, `hasCakeFourOrLater` |
 
 Kept, as they are about CakePHP 3 alone, beside a 4-and-later sibling: `CakeThreeTemplatesDir`,
 `cakeThree` in `TemplateDirStructure`, and `cakeThreeViewDir`, `cake3Path` and the
