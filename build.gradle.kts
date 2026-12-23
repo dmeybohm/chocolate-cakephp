@@ -30,6 +30,8 @@ repositories {
     }
 }
 
+val ktlint: Configuration = configurations.create("ktlint")
+
 // Dependencies are managed with Gradle version catalog - read more: https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog
 dependencies {
     intellijPlatform {
@@ -51,6 +53,12 @@ dependencies {
     // For ForkSandboxListener (LauncherSessionListener), which gives each Gradle
     // test fork its own IDE sandbox so forks can run in parallel.
     testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
+
+    ktlint(libs.ktlint.cli) {
+        attributes {
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        }
+    }
 }
 
 // Set the JVM language level used to build the project. Use Java 11 for 2020.3+, and Java 17 for 2022.2+.
@@ -237,6 +245,24 @@ tasks {
         testLogging {
             events("passed", "skipped", "failed")
         }
+    }
+
+    // ktlint runs only the import rules that .editorconfig turns on. The scripts are named rather
+    // than matched by a pattern, which could reach the checkouts under worktree/.
+    val ktlintFiles = listOf("src/**/*.kt", "build.gradle.kts", "settings.gradle.kts")
+    register<JavaExec>("ktlintCheck") {
+        group = "verification"
+        description = "Checks the order of the imports, and that none is a wildcard"
+        classpath = ktlint
+        mainClass = "io.github.ktlint.core.Main"
+        args(ktlintFiles)
+    }
+    register<JavaExec>("ktlintFormat") {
+        group = "formatting"
+        description = "Puts the imports in order"
+        classpath = ktlint
+        mainClass = "io.github.ktlint.core.Main"
+        args(listOf("--format") + ktlintFiles)
     }
 
     // Note: patchPluginXml is now configured via intellijPlatform.pluginConfiguration block

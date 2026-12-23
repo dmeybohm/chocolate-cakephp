@@ -8,10 +8,8 @@ import com.daveme.chocolateCakePHP.php.isParameterList
 import com.daveme.chocolateCakePHP.php.isString
 import com.daveme.chocolateCakePHP.php.isVariable
 import com.intellij.lang.ASTNode
-import com.intellij.psi.tree.TokenSet
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jetbrains.php.lang.PhpFileType
-import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
 /**
  * Test cases for AST-based parsing functions to replace PSI operations in indexers.

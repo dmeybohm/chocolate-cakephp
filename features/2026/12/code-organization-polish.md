@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. This follows [code-organization](code-organization.md),
+Planned 2026-12-23, and implemented the same day in nine stacked PRs, #449 to #457. This follows [code-organization](code-organization.md),
 [code-organization-view-split](code-organization-view-split.md),
 [view-vocabulary](view-vocabulary.md) and
 [code-organization-loose-ends](code-organization-loose-ends.md), whose steps are merged. It is a
@@ -285,7 +285,9 @@ ktlint, with only its import rules on, run from Gradle and once in CI.
   main source by hand, and this step the three in `ASTParsingTest.kt` and `StringsTest.kt`.
 - **The tests.** `ktlintFormat` puts the imports of the 21 test files in order. The wildcards
   of the 5 are replaced by hand, as in step 2.
-- **CI.** The `validate` job sets up Java and Gradle and runs `./gradlew ktlintCheck`.
+- **CI.** The `validate` job sets up Java 17, the version the project builds with, and Gradle, and
+  runs `./gradlew ktlintCheck`. It runs beside the test jobs and is shorter than any of them, so
+  the build takes no longer.
   `ktlintCheck` is not made part of `check`, which CI runs five times, once for each CakePHP
   version.
 - **`AGENTS.md`.** A short section with the rule and the two tasks.
@@ -377,3 +379,8 @@ Each step's PR is based on the branch of the step before it.
   `addCallReferences` had one caller, which passed two of its parameters nothing of use, so it went
   into `indexElementCalls`. `templateNamesUnderPaths` had no other use, and went with it.
 - Step 8, `code-organization-pattern-names`: done, as planned.
+- Step 9, `code-organization-import-check`: done, with ktlint 2.0.0. With a wildcard import of a
+  package of the project in one file and `java.util.*` in another, `ktlintCheck` failed and named
+  both, and it read no file of a nested worktree.
+- Changed after review: the `validate` job uses Java 17. Running the check in the CakePHP 2 job
+  was tried and undone: `validate` took 1m8s with it, less than the test jobs beside it.

@@ -19,6 +19,14 @@ Be wary of rebasing to undo a mistake. You can amend the previous
 commit, but if you have to go back further in the history, prefer
 to make a new commit instead.
 
+## Imports
+
+Every import names one declaration, with no wildcards, and the imports
+are in one block in the order `.editorconfig` gives. CI checks this with
+`./gradlew ktlintCheck`. `./gradlew ktlintFormat` puts the imports in
+order, but a wildcard has to be replaced by hand. Neither reports an
+unused import.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans

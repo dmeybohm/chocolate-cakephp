@@ -8,7 +8,6 @@ import com.daveme.chocolateCakePHP.ui.pathNormalize
 import com.daveme.chocolateCakePHP.view.template.index.removeImmediateParentDir
 import com.daveme.chocolateCakePHP.view.template.joinTemplateKey
 import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
-import junit.framework.TestCase
 
 class StringsTest : BaseTestCase() {
 

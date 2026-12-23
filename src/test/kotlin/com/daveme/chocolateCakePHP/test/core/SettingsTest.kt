@@ -6,8 +6,8 @@ import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.PluginConfig
-import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.StoredPluginConfig
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName

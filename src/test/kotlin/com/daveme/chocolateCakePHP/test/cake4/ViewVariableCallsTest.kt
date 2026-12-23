@@ -3,9 +3,19 @@ package com.daveme.chocolateCakePHP.test.cake4
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.view.template.ViewFile
-import com.daveme.chocolateCakePHP.view.variable.index.*
+import com.daveme.chocolateCakePHP.view.variable.index.RawViewVar
+import com.daveme.chocolateCakePHP.view.variable.index.SourceKind
+import com.daveme.chocolateCakePHP.view.variable.index.VarHandle
+import com.daveme.chocolateCakePHP.view.variable.index.VarKind
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableCall
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableRawVarsExternalizer
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariablesWithRawVars
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
-import java.io.*
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 
 class ViewVariableCallsTest : Cake4BaseTestCase() {
 

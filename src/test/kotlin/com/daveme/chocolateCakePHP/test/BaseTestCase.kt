@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.index.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.index.allIndexesRebuildRequester
@@ -12,6 +11,7 @@ import com.daveme.chocolateCakePHP.index.rememberIndexedState
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames
 import com.daveme.chocolateCakePHP.view.template.TemplateRoots
 import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
@@ -19,8 +19,6 @@ import com.daveme.chocolateCakePHP.view.template.templateKeysOf
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
 import com.intellij.codeInsight.daemon.LineMarkerInfo
-import com.intellij.ide.util.PropertiesComponent
-import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
@@ -28,14 +26,16 @@ import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.lookup.LookupElementRenderer
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
+import com.intellij.ide.util.PropertiesComponent
+import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
-import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
@@ -44,6 +44,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.util.ui.UIUtil
 import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
@@ -51,14 +52,13 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
-import kotlin.collections.any
-import kotlin.reflect.KClass
+import org.junit.runner.RunWith
+import java.io.File
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JTable
-import com.intellij.util.ui.UIUtil
-import org.junit.runner.RunWith
-import java.io.File
+import kotlin.collections.any
+import kotlin.reflect.KClass
 
 @RunWith(AssumptionAwareJUnit38Runner::class)
 abstract class BaseTestCase : BasePlatformTestCase() {

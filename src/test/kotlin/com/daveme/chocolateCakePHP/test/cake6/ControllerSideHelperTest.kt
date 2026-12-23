@@ -6,12 +6,12 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.helper.ViewHelperGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
-import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.roots.ProjectFileIndex
-import com.intellij.testFramework.PsiTestUtil
+import com.intellij.openapi.util.Disposer
 import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.FieldReference
+import com.intellij.testFramework.PsiTestUtil
 import com.jetbrains.php.PhpIndex
+import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ControllerSideHelperTest : Cake6BaseTestCase() {
