@@ -114,20 +114,43 @@ Renamed, as they cover 4 and later:
 | `cakeFourViewDir`, `cake4Path`, `hasCakeFour` in `CakePaths.kt` | `cakeFourAndLaterViewDir`, `cakeFourAndLaterPath`, `hasCakeFourOrLater` |
 
 Kept, as they are about CakePHP 3 alone, beside a 4-and-later sibling: `CakeThreeTemplatesDir`,
-`cakeThree` in `TemplateDirStructure`, and `cakeThreeViewDir`, `cake3Path` and the
-`hasCakeThree` that tests the template extension in `CakePaths.kt`.
+`cakeThree` in `TemplateDirStructure`, and `cakeThreeViewDir`, `cake3Path` (`cakeThreePath`
+once spelled out) and the `hasCakeThree` that tests the template extension in `CakePaths.kt`.
 
 Before renaming one, check from its body that it covers what its new name says.
 
-Still to decide in this step:
+#### Words, not digits
 
-- Words or digits. `CakeTwo`, `cake2` and `Cake2` are all in use, sometimes in one file:
-  `cakeTwoViewDir` next to `cake2Path`, `matchesCake2AppDirectory` next to
-  `isCakeTwoController`. The tables above use words.
-- The settings' `cake3Enabled`, `cake3Detected`, `cake3ForceEnabled` and
-  `cake3DetectedMajorVersion`, which mean 3 and later too. `cake3Enabled` is read in 41 files,
-  and `SettingsState.cake3ForceEnabled` is saved under its name, so it would need an
-  `@OptionTag` to be renamed.
+A version in an identifier is spelled as a word: `CakeTwo`, `CakeThree`, `CakeFour`, and
+`CAKE_TWO` in a constant. Both spellings are in use now, sometimes in one file: `cakeTwoViewDir`
+next to `cake2Path`, `matchesCake2AppDirectory` next to `isCakeTwoController`. Every digit
+spelling in the main source changes, with the `AndLater` and `OrLater` rule applied on the way:
+
+| Now | Becomes |
+|---|---|
+| `cake2Enabled`, `cake2ForceEnabled`, `cake2Detected`, `cake2Present` | `cakeTwoEnabled`, `cakeTwoForceEnabled`, `cakeTwoDetected`, `cakeTwoPresent` |
+| `cake2AppDirectory`, `cake2TemplateExtension`, `cake2RoutingPrefixes` | `cakeTwoAppDirectory`, `cakeTwoTemplateExtension`, `cakeTwoRoutingPrefixes` |
+| `cake3Enabled`, `cake3ForceEnabled`, `cake3Detected` | `cakeThreeOrLaterEnabled`, `cakeThreeOrLaterForceEnabled`, `cakeThreeOrLaterDetected` |
+| `cake3DetectedMajorVersion`, `cake3OrLaterPresent`, `cake3OrLaterMajorVersion` | `cakeThreeOrLaterDetectedMajorVersion`, `cakeThreeOrLaterPresent`, `cakeThreeOrLaterMajorVersion` |
+| `matchesCake2AppDirectory`, `cake2HelperBlackList` | `matchesCakeTwoAppDirectory`, `cakeTwoHelperBlackList` |
+| `cake2Path`, `cake3Path` | `cakeTwoPath`, `cakeThreePath` |
+| `VIEW_HELPER_CAKE2_PARENT_CLASS`, `MODEL_CAKE2_PARENT_CLASS`, `COMPONENT_CAKE2_PARENT_CLASS`, `COMPONENT_CAKE2_BASE_CLASS` | `..._CAKE_TWO_...` |
+| `VIEW_HELPER_CAKE3_PARENT_CLASS`, `MODEL_CAKE3_PARENT_CLASS`, `COMPONENT_CAKE3_PARENT_CLASS` | `..._CAKE_THREE_AND_LATER_...` |
+| `DEFAULT_CAKE3_TEMPLATE_EXTENSION`, which is CakePHP 3's alone | `DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION` |
+| `DEFAULT_CAKE3_MAJOR_VERSION` | `DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION` |
+| `ConfigForm`'s `cake2...` and `cake3...` fields, `updateCake2SettingsVisibility`, `updateCake3SettingsVisibility`, `updateCake3SettingEditability` and its `wasCake...` and `oldCake2...` locals | the same, with `CakeTwo` and `CakeThreeOrLater` |
+
+`cake3Enabled` is the widest of these, read 65 times in 41 files.
+
+Saved settings keep their names. `SettingsState`'s `cake2AppDirectory`,
+`cake2TemplateExtension`, `cake2RoutingPrefixes` and `cake3ForceEnabled` are saved under their
+property names, so each gets an `@OptionTag` with the name it has now when it is renamed. The
+tags already there, `cake2Enabled` and `cake3Enabled`, stay as they are. A test that settings
+saved before the rename still load belongs with this step.
+
+Digits stay where they are not an identifier of the main source: the tests' packages, base
+classes and fixture directories (`cake5`, `Cake5BaseTestCase`), which are out of scope, and
+`cakeMajorVersion`, which has no version in its name.
 
 Also in this step: `mneumonicEscape` becomes `mnemonicEscape`.
 
