@@ -135,7 +135,7 @@ class ClassTemplateLookup private constructor(
     private val projectDir: VirtualFile,
     private val conventions: ViewConventions,
     private val plugin: String?,
-    private val kinds: List<ViewConventions>,
+    private val templatesDirConventions: List<ViewConventions>,
     val ownerPath: ActionOwnerPath,
 ) {
     /**
@@ -150,7 +150,8 @@ class ClassTemplateLookup private constructor(
      * plugin is looked for in that plugin, and never in the class's own.
      */
     fun resolution(key: TemplateKey): ViewCallResolution? =
-        kinds.mapNotNull { kind -> resolution(kind, key.key, key.plugin) }.reduceOrNull { a, b -> a + b }
+        templatesDirConventions.mapNotNull { dirConventions -> resolution(dirConventions, key.key, key.plugin) }
+            .reduceOrNull { a, b -> a + b }
 
     /**
      * Where the data views of the template [key] are looked for, one for each data view extension,
@@ -161,8 +162,8 @@ class ClassTemplateLookup private constructor(
             emptyList()
         else
             settings.dataViewExtensions.mapNotNull { extension ->
-                kinds.mapNotNull { kind ->
-                    key.dataViewKey(extension, kind)?.let { resolution(kind, it, key.plugin) }
+                templatesDirConventions.mapNotNull { dirConventions ->
+                    key.dataViewKey(extension, dirConventions)?.let { resolution(dirConventions, it, key.plugin) }
                 }.reduceOrNull { a, b -> a + b }?.let { extension to it }
             }
 
@@ -175,10 +176,10 @@ class ClassTemplateLookup private constructor(
             key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, conventions) == dataViewKey }
         }
 
-    private fun resolution(kind: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
-        val roots = TemplateRoots(project, settings, kind)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
-        return roots.lookUp(kind, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
+    private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
+        val roots = TemplateRoots(project, settings, dirConventions)
+        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        return roots.lookUp(dirConventions, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
             createInApp = true, notFallingBackTo = listOfNotNull(plugin))
     }
 
@@ -192,12 +193,12 @@ class ClassTemplateLookup private constructor(
             val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             // A plugin with no templates directory of its own still renders from the app's:
-            val kinds = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
+            val templatesDirConventions = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
                 .map { it.conventions }
                 .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
-            return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, kinds, ownerPath)
+            return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, templatesDirConventions, ownerPath)
         }
     }
 }
@@ -205,7 +206,7 @@ class ClassTemplateLookup private constructor(
 /**
  * Where a template is looked for from code outside a view file, such as a helper: in [plugin]
  * when the name's prefix names one, then the app, in each kind of templates directory [file]
- * can render from. [keyOf] gives the template's path under a templates directory of each kind's
+ * can render from. [keyOf] gives the template's path under a templates directory, by its
  * conventions.
  */
 fun outsideViewResolution(
@@ -216,21 +217,21 @@ fun outsideViewResolution(
     keyOf: (ViewConventions) -> String,
 ): ViewCallResolution? {
     val projectDir = project.guessProjectDir() ?: return null
-    val kinds = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
+    val templatesDirConventions = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
         .map { it.conventions }
         .ifEmpty { return null }
-    return kinds.mapNotNull { kind ->
-        val key = resolveTemplateKey(keyOf(kind)) ?: return@mapNotNull null
-        val roots = TemplateRoots(project, settings, kind)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
-        roots.lookUp(kind, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
+    return templatesDirConventions.mapNotNull { dirConventions ->
+        val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
+        val roots = TemplateRoots(project, settings, dirConventions)
+        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
 }
 
 /**
  * The templates directories of the app that a controller or cell in [file] belongs to.
  */
-fun mainTemplatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
+private fun mainTemplatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
     val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return emptyList()
     return mainTemplatesDirs(settings, topSourceDirectory)
 }

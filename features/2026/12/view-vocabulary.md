@@ -440,3 +440,8 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   the same set. `ViewFileLocation` and `ViewFileLocations` changed package, to `view.template`,
   and nothing in `cake` imports `view`. The three files that came from `CakePaths.kt` and
   `CakeView.kt` import `Settings` by name where those imported the root package whole.
+- Two cleanups from review, on `view-vocabulary-cleanups`. `TemplateRoot.kind` and
+  `TemplateRoots.kind` are `conventions`, as #439 has `kind` for a `ViewReferenceKind`.
+  `ClassTemplateLookup` already has the `conventions` of the class's own file, so its `kinds`
+  is `templatesDirConventions`, and one of them is `dirConventions`.
+  `mainTemplatesDirsOfSourceFile` is private, as only `TemplateLookup.kt` calls it.
