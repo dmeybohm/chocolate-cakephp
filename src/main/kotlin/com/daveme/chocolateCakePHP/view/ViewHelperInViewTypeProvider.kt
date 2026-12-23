@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
@@ -57,22 +56,13 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         if (!classReference.textMatches("\$this")) {
             return null
         }
-        if (!isCakeViewFile(psiElement.project, settings, psiElement.containingFile)) {
-            return null
-        }
+        val viewFile = viewFileOf(psiElement.project, settings, psiElement.containingFile) ?: return null
         // A view's helpers can depend on what renders it, so the signature carries the view
         // file for complete() to find its receivers:
-        val viewFile = psiElement.containingFile.originalFile.virtualFile?.let {
-            viewFileOf(psiElement.project, settings, it)
-        }
-        if (viewFile != null) {
-            return PhpType().add(
-                "#" + getKey() + VIEW_FILE_MARKER + viewFile.encode(getKey()) +
-                        getKey() + fieldReferenceName
-            )
-        }
-        // Defer lookup to complete() to consult the helpers the view loads.
-        return PhpType().add("#" + getKey() + fieldReferenceName)
+        return PhpType().add(
+            "#" + getKey() + VIEW_FILE_MARKER + viewFile.encode(getKey()) +
+                    getKey() + fieldReferenceName
+        )
     }
 
     override fun getBySignature(s: String, set: Set<String>, i: Int, project: Project): Collection<PhpNamedElement>? {

@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.GivenTemplateName
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
@@ -19,10 +20,17 @@ import com.daveme.chocolateCakePHP.view.viewfileindex.ViewReferenceData
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex
+import com.intellij.openapi.roots.ProjectRootManager
+import com.intellij.openapi.util.Key
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.psi.PsiFile
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.util.CachedValue
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
@@ -85,6 +93,31 @@ fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFil
     val plugin = structure.pluginOf(file, project.guessProjectDir(), settings)
         ?: return ViewFile(structure, key, null)
     return ViewFile(structure, key.removePrefix(structure.overridePrefix(plugin)), plugin)
+}
+
+private val VIEW_FILE_KEY = Key.create<CachedValue<ViewFile?>>("com.daveme.chocolateCakePHP.view.ViewFile")
+
+/**
+ * [file] as a view file, when it is one, kept until a file is moved or renamed, or the roots or
+ * the settings change.
+ */
+fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
+    val original = file.originalFile
+    val virtualFile = original.virtualFile ?: return null
+    return CachedValuesManager.getManager(project).getCachedValue(
+        original,
+        VIEW_FILE_KEY,
+        {
+            CachedValueProvider.Result.create(
+                viewFileOf(project, settings, virtualFile),
+                VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS,
+                ProjectRootManager.getInstance(project),
+                settings.modificationTracker,
+                project.getService(CakePhpFilesModificationTracker::class.java),
+            )
+        },
+        false
+    )
 }
 
 /**

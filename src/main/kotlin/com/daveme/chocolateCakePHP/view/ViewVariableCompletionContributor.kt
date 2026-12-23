@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.PRIMITIVE_TYPES
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.lookupCompleteType
@@ -69,12 +70,8 @@ class ViewVariableCompletionContributor : CompletionContributor() {
             val phpIndex = PhpIndex.getInstance(project)
             viewVarValues.forEach { (viewVarName, viewVarType) ->
                 // For primitive types, don't try to look them up - they're not classes
-                val primitiveTypes = setOf("int", "float", "string", "bool", "array", "object",
-                                           "callable", "iterable", "void", "mixed", "null",
-                                           "integer", "boolean", "double")
-
                 val isPrimitive = viewVarType.phpType.types.all { type ->
-                    primitiveTypes.contains(type.lowercase())
+                    PRIMITIVE_TYPES.contains(type.lowercase())
                 }
 
                 val phpType = if (isPrimitive) {
