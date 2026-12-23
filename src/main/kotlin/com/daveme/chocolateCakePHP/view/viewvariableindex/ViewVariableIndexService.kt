@@ -847,11 +847,11 @@ object ViewVariableIndexService {
         names: MutableSet<ViewVariableName>
     ) {
         for ((file, records) in lookupRawVars(project, source)) {
-            val (dynamic, static) = records.calls.flatMap { it.entries }.partition { it.varKind in DYNAMIC_KINDS }
-            static.mapTo(names) { it.variableName }
-            if (dynamic.isNotEmpty()) {
+            val (indirect, direct) = records.calls.flatMap { it.entries }.partition { it.varKind in DYNAMIC_KINDS }
+            direct.mapTo(names) { it.variableName }
+            if (indirect.isNotEmpty()) {
                 val psiFile = PsiManager.getInstance(project).findFile(file)
-                dynamic.flatMap { concreteEntries(it, psiFile) }.mapTo(names) { it.variableName }
+                indirect.flatMap { concreteEntries(it, psiFile) }.mapTo(names) { it.variableName }
             }
         }
     }
