@@ -1,21 +1,10 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP.view.template
 
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
-
-/**
- * The templates a template name with no plugin prefix can name when the view builder can have
- * any of [paths], or none of them: the name under each path, then the name itself. An absolute
- * name is kept as it is.
- */
-fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
-    if (paths.isEmpty() || name.startsWith('/'))
-        listOf(name)
-    else
-        paths.map { "/" + joinViewPath(it, name) } + name
 
 /**
  * A template name as the code gives it, with the template paths the view builder can have when

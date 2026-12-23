@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.cell.CellCallTemplates
 import com.daveme.chocolateCakePHP.view.cell.CellMethodPattern
 import com.daveme.chocolateCakePHP.view.cell.CreateCellAction

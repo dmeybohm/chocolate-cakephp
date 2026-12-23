@@ -1,7 +1,14 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.TemplatePath
+import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.isActionMethod
+import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
+import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
+import com.daveme.chocolateCakePHP.php.precedingAssignments
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement

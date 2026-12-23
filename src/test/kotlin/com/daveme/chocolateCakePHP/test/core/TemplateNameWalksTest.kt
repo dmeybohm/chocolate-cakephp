@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.template.index.TemplateNameContext
 import com.daveme.chocolateCakePHP.view.template.index.extractTemplateNames
 import com.intellij.psi.util.PsiTreeUtil

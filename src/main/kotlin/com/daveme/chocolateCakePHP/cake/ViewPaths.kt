@@ -1,5 +1,8 @@
 package com.daveme.chocolateCakePHP.cake
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.pluginPrefixOf
+
 fun String.underscoreToCamelCaseViewFile(cakeVersion: Int): String =
     if (cakeVersion > 2)
         this.underscoreToCamelCase()
@@ -52,3 +55,48 @@ fun resolveViewPath(path: String): String? {
     }
     return resolved.joinToString("/")
 }
+
+fun addViewFilenameExtension(
+    templatesDirectory: TemplatesDir,
+    name: String,
+    settings: Settings,
+    convertCase: Boolean
+): String {
+    return when (templatesDirectory) {
+        is CakeFourAndLaterTemplatesDir ->
+            "${name.conditionalCamelCaseToUnderscore(convertCase)}.php" // cake 4+
+        is CakeThreeTemplatesDir ->
+            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTemplateExtension}"
+        is CakeTwoTemplatesDir ->
+            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTwoTemplateExtension}"
+    }
+
+}
+
+/**
+ * The template name CakePHP looks up for a name given in code. The part after a plugin prefix
+ * is underscored when it has no slash and used as written otherwise. A dotted prefix that names
+ * no configured plugin is part of the name.
+ */
+fun renderedTemplateName(name: String, settings: Settings): String {
+    val prefix = settings.pluginPrefixOf(name) ?: return inflectedTemplateName(name)
+    return name.substring(0, name.length - prefix.rest.length) + inflectedTemplateName(prefix.rest)
+}
+
+/**
+ * The template name CakePHP looks up for a name without a plugin prefix: underscored when it
+ * has no slash, and as written otherwise.
+ */
+fun inflectedTemplateName(name: String): String =
+    if (name.contains('/')) name else name.camelCaseToUnderscore()
+
+/**
+ * The templates a template name with no plugin prefix can name when the view builder can have
+ * any of [paths], or none of them: the name under each path, then the name itself. An absolute
+ * name is kept as it is.
+ */
+fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
+    if (paths.isEmpty() || name.startsWith('/'))
+        listOf(name)
+    else
+        paths.map { "/" + joinViewPath(it, name) } + name

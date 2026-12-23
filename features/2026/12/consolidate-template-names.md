@@ -147,7 +147,7 @@ functions about a variable's assignments share private helpers with the walk, so
 `php` now would not be a move.
 
 `cake` then depends on `files`, `php` and the settings, as before, and drops to about 2,450
-lines. `view/template` has 18 files and about 3,150 lines.
+lines. `view/template` has 18 files and about 3,100 lines.
 
 A subpackage, `view/template/names`, was considered, since the index depends on this code and
 not the other way. It was left out: the files go where their callers are, and `view/template`
@@ -247,4 +247,21 @@ does and not what CakePHP does.
 - Added `core/TemplateNameWalksTest`. It runs both walks on the argument of a `probe()` call. Its
   first test holds the 54 expressions they agree on, and its second the two short ternaries
   they do not, with what each reads today.
-- No step of the plan is started.
+- A subpackage for step 1 was dropped for `view/template` itself, before the step started.
+
+#### Step 1: `template-names-move`
+
+- Moved as the table says. `cake` is 19 files and 2,460 lines, and imports nothing from `view`.
+  `view/template` is 18 files and 3,115 lines.
+- The sorted declarations of the main source are the same before and after. No member changed
+  from private to internal.
+- The moved files import what they had from `cake` by being in it: `TemplatePathSetters.kt`
+  imports `TemplateDirStructure`, `TemplatePath`, `viewOwnerPathFromFile`, `actionOwnerKindOf`,
+  `isActionMethod` and `isInConfiguredPlugin`. The others need nothing from it.
+- Four files that import `cake.*` used moved declarations through it, and now import them by
+  name from `view/template`: `ControllerMethodLineMarker`, `CellGotoDeclarationHandler`,
+  `ElementGotoDeclarationHandler` and `ToggleBetweenControllerAndViewAction`.
+- Twelve test files follow the moves in their imports and change nothing else.
+- Ran the targeted tests of the plan, with `ElementGotoDeclarationTest` and
+  `CellGotoDeclarationTest` of cake5 and `ExpandedTemplateNamesTest` of cake2: 356 tests pass.
+  The full suite was not run.

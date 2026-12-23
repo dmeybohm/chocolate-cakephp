@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.cell
 
 import com.daveme.chocolateCakePHP.cake.CELL_TRAIT
-import com.daveme.chocolateCakePHP.cake.precedingAssignments
+import com.daveme.chocolateCakePHP.php.precedingAssignments
 import com.intellij.psi.PsiElement
 import com.intellij.patterns.PatternCondition
 import com.intellij.psi.util.PsiTreeUtil

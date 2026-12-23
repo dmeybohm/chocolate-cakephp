@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
+import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.index.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.index.allIndexesRebuildRequester

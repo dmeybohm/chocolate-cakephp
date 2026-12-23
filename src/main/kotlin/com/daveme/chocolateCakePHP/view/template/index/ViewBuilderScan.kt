@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
+import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isMethodReference
 import com.daveme.chocolateCakePHP.php.isParameterList

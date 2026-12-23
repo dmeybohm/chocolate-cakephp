@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.GivenTemplateName
-import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.AppDirectory
@@ -19,6 +17,7 @@ import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.joinViewPath
 import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
@@ -227,6 +226,14 @@ fun outsideViewResolution(
         val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
         roots.lookUp(TemplateDirStructure.of(kind), listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
+}
+
+/**
+ * The template directories a controller or cell in [file] renders from.
+ */
+fun allTemplatePathsOfSourceFile(project: Project, settings: Settings, file: PsiFile): AllTemplatePaths? {
+    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return null
+    return allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
 }
 
 private fun appTemplatePaths(project: Project, settings: Settings): AllTemplatePaths? {

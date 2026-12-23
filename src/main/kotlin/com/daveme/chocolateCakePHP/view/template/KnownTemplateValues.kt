@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.php.StringPart
 import com.daveme.chocolateCakePHP.php.isConcatenation

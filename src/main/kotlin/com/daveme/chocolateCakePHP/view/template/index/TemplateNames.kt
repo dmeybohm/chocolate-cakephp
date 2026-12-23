@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.cake.expandNames
+import com.daveme.chocolateCakePHP.view.template.expandNames
 import com.daveme.chocolateCakePHP.php.StringPart
 import com.daveme.chocolateCakePHP.php.isAssignmentExpression
 import com.daveme.chocolateCakePHP.php.isConcatenation
