@@ -30,8 +30,10 @@ it to stdout.
 ### Step 1: one set of names per view file
 
 `ViewVariableIndexService.variableExistsInViewPath` reads a `ViewFileCache<Set<String>>` holding
-the names of every variable the view file's sources give it. The set is computed once per view
-file, and each suppression check is a lookup in it. Like the cache of the sources, it also depends
+the names of every variable the view file's sources give it. Once the set is stored, each
+suppression check is a lookup in it. Threads that ask for it at the same time, before it is
+stored, may each compute it: the cache does not hold a lock while it reads the index and the PSI,
+as the platform's cached values do not. Like the cache of the sources, it also depends
 on the PSI modification count of PHP, because the names come from the index and from the PSI of
 the sources, and both follow unsaved edits. `ViewVariableCache` is removed.
 
@@ -54,8 +56,9 @@ The indexers and the other callers keep the uncached function.
 
 `Settings.pluginConfigs` built its list on every read. It now keeps the list it built for the
 stored list it was built from. The state can be changed without `loadState`, so the list is not
-built there: it is rebuilt when the stored list or the legacy namespaces are replaced, and, when
-there is a legacy entry, when what classifies it changes.
+built there: it is rebuilt when the stored list or the legacy namespaces no longer equal the
+copies kept of them, whether they were replaced or edited in place, and, when there is a legacy
+entry, when what classifies it changes.
 
 ### Step 5: one set of primitive types
 
@@ -83,3 +86,12 @@ suppression.
 - Step 3 done. `ViewHelperInViewTypeProvider.getType` no longer has a branch for a view file
   without a `ViewFile`: a file with a templates directory always has one.
 - Step 4 and step 5 done.
+
+### Session #2
+
+After #408 merged, from review comments on this document:
+
+- `Settings.pluginConfigs` compared the stored lists by identity, so a list edited in place kept
+  its old result. It compares them with copies by content. `SettingsTest` covers both lists.
+- Step 1 said the names are computed once per view file, which concurrent first reads do not
+  keep to. The wording is corrected and the cache is left as it is.
