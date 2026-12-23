@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.php
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiComment

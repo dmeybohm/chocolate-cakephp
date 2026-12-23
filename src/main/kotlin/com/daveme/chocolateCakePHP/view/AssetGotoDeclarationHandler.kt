@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.AssetKind
 import com.daveme.chocolateCakePHP.cake.resolveAssetFiles
-import com.daveme.chocolateCakePHP.plainContents
-import com.daveme.chocolateCakePHP.virtualFilesToPsiFiles
+import com.daveme.chocolateCakePHP.files.virtualFilesToPsiFiles
+import com.daveme.chocolateCakePHP.php.plainContents
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

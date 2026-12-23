@@ -1,6 +1,19 @@
 package com.daveme.chocolateCakePHP.view.viewvariableindex
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.php.isArrayAccessExpression
+import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.php.isArrayKey
+import com.daveme.chocolateCakePHP.php.isArrayValue
+import com.daveme.chocolateCakePHP.php.isCompactCall
+import com.daveme.chocolateCakePHP.php.isFieldReference
+import com.daveme.chocolateCakePHP.php.isFunctionCall
+import com.daveme.chocolateCakePHP.php.isHashArrayElement
+import com.daveme.chocolateCakePHP.php.isMethodReference
+import com.daveme.chocolateCakePHP.php.isParameterList
+import com.daveme.chocolateCakePHP.php.isString
+import com.daveme.chocolateCakePHP.php.isVariable
+import com.daveme.chocolateCakePHP.php.parameterNodes
+import com.daveme.chocolateCakePHP.php.stringLiteralValue
 import com.intellij.lang.ASTNode
 
 /**

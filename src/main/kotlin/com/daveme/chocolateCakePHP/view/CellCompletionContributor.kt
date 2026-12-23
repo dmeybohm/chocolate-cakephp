@@ -4,8 +4,8 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNamespaces
+import com.daveme.chocolateCakePHP.cake.getCellSubclasses
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.getCellSubclasses
 import com.daveme.chocolateCakePHP.cake.cellActions
 import com.intellij.codeInsight.completion.*
 import com.intellij.codeInsight.lookup.LookupElementBuilder

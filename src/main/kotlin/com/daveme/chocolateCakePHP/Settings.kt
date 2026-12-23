@@ -2,6 +2,11 @@ package com.daveme.chocolateCakePHP
 
 import com.daveme.chocolateCakePHP.cake.PluginEntry
 import com.daveme.chocolateCakePHP.cake.ThemeEntry
+import com.daveme.chocolateCakePHP.composer.parseComposerJson
+import com.daveme.chocolateCakePHP.files.configuredDirectory
+import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.php.absoluteClassName
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.*
 import com.intellij.openapi.project.Project
@@ -18,7 +23,6 @@ import com.intellij.util.xmlb.annotations.Property
 import com.intellij.util.xmlb.annotations.Tag
 import com.intellij.util.xmlb.annotations.XCollection
 import java.nio.charset.StandardCharsets
-
 
 private const val DEFAULT_NAMESPACE = "\\App"
 

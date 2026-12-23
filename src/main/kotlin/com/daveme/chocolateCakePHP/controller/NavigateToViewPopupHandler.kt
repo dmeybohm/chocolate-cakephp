@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
-import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
-import com.daveme.chocolateCakePHP.showPsiFilePopup
+import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.navigation.showPsiFilePopup
 import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.hints.presentation.MouseButton
 import com.intellij.codeInsight.hints.presentation.mouseButton
@@ -17,7 +17,6 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.ui.awt.RelativePoint
 import java.awt.event.MouseEvent
-
 
 class NavigateToViewPopupHandler(
     val allViewPaths: AllViewPaths,

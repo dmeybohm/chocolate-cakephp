@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.MethodReference

@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.entity
 
-import com.daveme.chocolateCakePHP.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.cake.entityToTableClass
+import com.daveme.chocolateCakePHP.cake.singularize
+import com.daveme.chocolateCakePHP.cake.tableToEntityClass
 import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberLoad
 import com.daveme.chocolateCakePHP.configuredmemberindex.TableAssociationLoad
-import com.daveme.chocolateCakePHP.entityToTableClass
-import com.daveme.chocolateCakePHP.singularize
-import com.daveme.chocolateCakePHP.tableToEntityClass
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex

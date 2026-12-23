@@ -1,27 +1,12 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
-import com.intellij.openapi.progress.ProgressManager
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.patterns.PlatformPatterns
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiManager
+import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
 import com.jetbrains.php.PhpIndex
-import com.jetbrains.php.lang.PhpLangUtil
-import com.jetbrains.php.lang.psi.elements.ClassConstantReference
-import com.jetbrains.php.lang.psi.elements.ClassReference
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
-import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
-
-val PRIMITIVE_TYPES: Set<String> = setOf(
-    "int", "float", "string", "bool", "array", "object",
-    "callable", "iterable", "void", "mixed", "null",
-    "integer", "boolean", "double"
-)
 
 const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
 
@@ -47,33 +32,6 @@ private val cakeTwoHelperBlackList = hashSetOf(
     "NumberHelperTestObject",
     "TextHelperTestObject"
 )
-
-fun PhpIndex.getAllSubclassesRecursively(
-    fqn: String
-): Collection<PhpClass> {
-    val result = mutableSetOf<PhpClass>()
-    val queue = ArrayDeque<String>()
-    queue.add(fqn)
-    val visited = mutableSetOf<String>()
-
-    while (queue.isNotEmpty()) {
-        ProgressManager.checkCanceled()
-
-        val currentFqn = queue.removeFirst()
-        if (!visited.add(currentFqn)) continue
-
-        val directSubclasses = getDirectSubclasses(currentFqn)
-        for (subclass in directSubclasses) {
-            ProgressManager.checkCanceled()
-
-            if (result.add(subclass)) {
-                queue.add(subclass.fqn)
-            }
-        }
-    }
-
-    return result
-}
 
 fun PhpIndex.getViewHelperSubclasses(settings: Settings): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
@@ -134,36 +92,6 @@ fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
         !it.isAbstract && it.name != "AppController" && it.name.endsWith("Controller") &&
             !it.fqn.startsWith("\\Cake\\", ignoreCase = true)
     }
-}
-
-fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
-    val result = ArrayList<PhpClass>()
-    classes.map {
-        val directClasses = getClassesByFQN(it)
-
-        //
-        // Add parent classes, traits, and interfaces:
-        //
-        val superClasses = ArrayList<PhpClass>()
-        directClasses.map directSubclasses@  {
-            val superClass = it.superClass ?: return@directSubclasses
-            superClasses.add(superClass)
-        }
-
-        val interfaces = ArrayList<PhpClass>()
-        directClasses.map {
-            interfaces += it.implementedInterfaces
-        }
-
-        val traits = ArrayList<PhpClass>()
-        directClasses.map {
-            traits += it.traits
-        }
-
-        result += directClasses + superClasses + traits
-    }
-
-    return result
 }
 
 fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> {
@@ -230,21 +158,6 @@ fun PhpIndex.modelFieldClassesFromFieldName(settings: Settings, fieldName: Strin
         }
     }
     return result
-}
-
-fun PhpIndex.phpClassesFromType(type: PhpType): Collection<PhpClass> {
-    return type.types.asSequence()
-        .map { klass ->
-            this.getClassesByFQN(klass).asSequence()
-        }
-        .flatMap { it -> it }
-        .toList()
-}
-
-fun Collection<PhpClass>.findFirstMethodWithName(methodName: String): Method? {
-    return this.asSequence()
-        .mapNotNull { it.findMethodByName(methodName) }
-        .firstOrNull()
 }
 
 fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType {
@@ -326,37 +239,4 @@ fun viewType(settings: Settings): PhpType {
         result = result.add("${settings.appNamespace}\\View\\AppView")
     }
     return result
-}
-
-fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiElement? {
-    var iterationElement = element
-    while (true) {
-        val parent = iterationElement.parent ?: break
-        if (PlatformPatterns.psiElement(clazz).accepts(parent)) {
-            return parent
-        }
-        iterationElement = parent
-    }
-    return null
-}
-
-// Get the literal string contents, or ::class reference.
-fun PsiElement.getStringifiedClassOrNull(): String? = when (this) {
-    is StringLiteralExpression -> this.contents.absoluteClassName()
-    is ClassConstantReference -> this.getStaticClassRefOrNull()
-    else -> null
-}
-
-// If the constant is ::class, resolve it, and otherwise null.
-fun ClassConstantReference.getStaticClassRefOrNull(): String? {
-    if (!PhpLangUtil.equalsClassConstantNames(this.name, "class")) {
-        return null
-    }
-    val reference = this.classReference as? ClassReference ?: return null
-    return reference.fqn
-}
-
-fun VirtualFile.findElementAt(project: Project, offset: Int): PsiElement? {
-    val psiFile = PsiManager.getInstance(project).findFile(this) ?: return null
-    return psiFile.findElementAt(offset)
 }

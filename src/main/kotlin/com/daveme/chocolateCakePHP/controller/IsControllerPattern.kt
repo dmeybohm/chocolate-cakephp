@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.isProbablyControllerClass
+import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.intellij.patterns.PatternCondition
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.FieldReference

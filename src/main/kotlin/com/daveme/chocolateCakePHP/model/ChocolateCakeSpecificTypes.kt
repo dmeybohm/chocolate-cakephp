@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.model
 
 // This is used for augmenting some types with metainformation
 // by attaching unused types and encoding the meta information in

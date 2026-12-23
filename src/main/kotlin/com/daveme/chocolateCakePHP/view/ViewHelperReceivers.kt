@@ -1,14 +1,14 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.isAnyCellClass
+import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.HELPERS_PROPERTY
 import com.daveme.chocolateCakePHP.configuredmemberindex.LoadedMembers
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
-import com.daveme.chocolateCakePHP.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.util.CachedValue

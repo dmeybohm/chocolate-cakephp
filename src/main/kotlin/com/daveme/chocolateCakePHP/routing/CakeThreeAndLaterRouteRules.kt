@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.routing
 
-import com.daveme.chocolateCakePHP.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.getControllerSubclasses
+import com.daveme.chocolateCakePHP.cake.isAnyCellClass
+import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
+import com.daveme.chocolateCakePHP.cake.latinCapitalize
+import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
-import com.daveme.chocolateCakePHP.getControllerSubclasses
-import com.daveme.chocolateCakePHP.isAnyCellClass
-import com.daveme.chocolateCakePHP.isAnyControllerClass
-import com.daveme.chocolateCakePHP.latinCapitalize
-import com.daveme.chocolateCakePHP.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project

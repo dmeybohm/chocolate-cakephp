@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.findRelativeFile
+import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.DialogWrapper

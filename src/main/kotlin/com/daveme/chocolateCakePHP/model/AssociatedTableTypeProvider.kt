@@ -2,11 +2,18 @@ package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
+import com.daveme.chocolateCakePHP.cake.hasFetchTableMethodCall
+import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
+import com.daveme.chocolateCakePHP.cake.hasTableRegistryGetCall
+import com.daveme.chocolateCakePHP.cake.isAnyTableClass
+import com.daveme.chocolateCakePHP.cake.isDefinitelyTableClass
+import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
-import com.daveme.chocolateCakePHP.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.substringOrNull
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
+import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
+import com.daveme.chocolateCakePHP.php.substringOrNull
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

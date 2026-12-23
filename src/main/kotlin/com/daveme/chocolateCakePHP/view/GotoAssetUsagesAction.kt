@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isRecognizedAsset
 import com.daveme.chocolateCakePHP.cake.webrootOfFile
-import com.daveme.chocolateCakePHP.getScreenPoint
-import com.daveme.chocolateCakePHP.openNavigationTargets
+import com.daveme.chocolateCakePHP.navigation.getScreenPoint
+import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent

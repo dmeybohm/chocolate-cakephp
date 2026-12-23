@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.ENABLED_WHEN_INDEXED_KEY
-import com.daveme.chocolateCakePHP.INDEXED_STATE_KEY
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.allIndexesRebuildRequester
-import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
-import com.daveme.chocolateCakePHP.rememberIndexedState
+import com.daveme.chocolateCakePHP.index.ENABLED_WHEN_INDEXED_KEY
+import com.daveme.chocolateCakePHP.index.INDEXED_STATE_KEY
+import com.daveme.chocolateCakePHP.index.allIndexesRebuildRequester
+import com.daveme.chocolateCakePHP.index.rebuildIndexesIfStateChanged
+import com.daveme.chocolateCakePHP.index.rememberIndexedState
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 

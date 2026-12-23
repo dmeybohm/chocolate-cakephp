@@ -15,12 +15,12 @@ import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.ViewOwnerPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
+import com.daveme.chocolateCakePHP.cake.joinViewPath
+import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.controller.allTemplatePathsOfSourceFile
-import com.daveme.chocolateCakePHP.findRelativeFile
-import com.daveme.chocolateCakePHP.joinViewPath
+import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
-import com.daveme.chocolateCakePHP.resolveViewPath
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile

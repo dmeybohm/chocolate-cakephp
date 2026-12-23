@@ -7,7 +7,7 @@ import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
-import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler

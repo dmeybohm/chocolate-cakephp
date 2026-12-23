@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.navigation.createViewActionPopupFromAllViewPaths
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil

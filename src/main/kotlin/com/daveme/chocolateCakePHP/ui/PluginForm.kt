@@ -7,7 +7,7 @@ import com.daveme.chocolateCakePHP.cake.PluginEntry
 import com.daveme.chocolateCakePHP.cake.ThemeEntry
 import com.daveme.chocolateCakePHP.defaultPluginConfig
 import com.daveme.chocolateCakePHP.defaultThemeConfig
-import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
+import com.daveme.chocolateCakePHP.index.requestAllIndexesRebuild
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project
 import com.intellij.ui.ToolbarDecorator

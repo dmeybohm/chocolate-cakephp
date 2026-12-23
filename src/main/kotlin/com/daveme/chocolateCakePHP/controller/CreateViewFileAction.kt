@@ -1,10 +1,9 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.createDirectoriesIfMissing
 import com.daveme.chocolateCakePHP.cake.viewFilePathInfoFromPath
-import com.daveme.chocolateCakePHP.mnemonicEscape
-import com.daveme.chocolateCakePHP.showErrorDialog
+import com.daveme.chocolateCakePHP.files.createDirectoriesIfMissing
+import com.daveme.chocolateCakePHP.navigation.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
@@ -134,3 +133,6 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
     CodeStyleManager.getInstance(project).reformat(psiFile)
     return parentPsiDir.add(psiFile) as? PsiFile
 }
+
+fun String.mnemonicEscape(): String =
+    this.replace("_", "__")

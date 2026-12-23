@@ -1,7 +1,5 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.cake
 
-import com.intellij.openapi.project.Project
-import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
 // Guesses for incomplete types:
@@ -52,26 +50,3 @@ fun PhpType.isProbablyQueryObject(): Boolean =
         this.types.any { it.isQueryObject() }
     else
         this.types.any { it.contains("Query", ignoreCase = true) }
-
-fun PhpType.lookupCompleteType(
-    project: Project,
-    phpIndex: PhpIndex,
-    visited: Set<String>?
-): PhpType {
-    return if (this.isComplete)
-        this
-    else
-        phpIndex.completeType(project, this, visited)
-}
-
-fun PhpType.lookupCompleteType(
-    project: Project,
-    visited: Set<String>?
-): PhpType {
-    return if (this.isComplete)
-        this
-    else {
-        val phpIndex = PhpIndex.getInstance(project)
-        return lookupCompleteType(project, phpIndex, visited)
-    }
-}

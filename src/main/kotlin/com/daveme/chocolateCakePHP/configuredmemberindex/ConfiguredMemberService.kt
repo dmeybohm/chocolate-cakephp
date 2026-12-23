@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.configuredmemberindex
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.absoluteClassName
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
+import com.daveme.chocolateCakePHP.php.absoluteClassName
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project

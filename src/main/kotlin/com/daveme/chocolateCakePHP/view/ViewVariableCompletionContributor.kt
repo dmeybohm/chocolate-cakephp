@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.PRIMITIVE_TYPES
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.lookupCompleteType
+import com.daveme.chocolateCakePHP.php.PRIMITIVE_TYPES
+import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
 import com.intellij.codeInsight.completion.*

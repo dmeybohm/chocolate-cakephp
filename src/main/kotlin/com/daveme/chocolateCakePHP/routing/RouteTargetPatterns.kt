@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.isAnyControllerClass
-import com.daveme.chocolateCakePHP.isProbablyControllerClass
+import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
+import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PatternCondition
 import com.intellij.patterns.PlatformPatterns.psiElement

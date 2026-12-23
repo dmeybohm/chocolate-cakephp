@@ -8,7 +8,9 @@
  * Licensed under The MIT License
  * Redistributions of files must retain the above copyright notice.
  */
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.cake
+
+import java.util.Locale
 
 object Inflector {
 
@@ -227,4 +229,41 @@ object Inflector {
         return singular
     }
 
+}
+
+val matchUpperCase = Regex("([A-Z])")
+
+fun String.camelCaseToUnderscore(): String {
+    val removeFirst = this.isNotEmpty() && this[0].isUpperCase()
+    val result = matchUpperCase.replace(this, "_$1")
+    return if (removeFirst)
+        result.substring(1).lowercase()
+    else
+        result.lowercase()
+}
+
+fun String.latinCapitalize(): String {
+    return replaceFirstChar {
+        if (it.isLowerCase())
+            it.titlecase(Locale.US)
+        else
+            it.toString()
+    }
+}
+
+fun String.underscoreToCamelCase(): String {
+    return this.split('_')
+        .mapIndexed { index, s ->
+            if (index == 0) s
+            else s.latinCapitalize()
+        }
+        .joinToString("")
+}
+
+fun String.singularize(): String {
+    return Inflector.singularize(this)
+}
+
+fun String.pluralize(): String {
+    return Inflector.pluralize(this)
 }

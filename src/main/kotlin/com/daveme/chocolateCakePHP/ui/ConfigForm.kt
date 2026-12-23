@@ -1,11 +1,10 @@
 package com.daveme.chocolateCakePHP.ui
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.index.rebuildIndexesIfStateChanged
+import com.daveme.chocolateCakePHP.index.rememberIndexedState
+import com.daveme.chocolateCakePHP.index.requestAllIndexesRebuild
 import com.daveme.chocolateCakePHP.routing.CakeTwoRouteRules
-import com.daveme.chocolateCakePHP.pathNormalize
-import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
-import com.daveme.chocolateCakePHP.rememberIndexedState
-import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.SearchableConfigurable

@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.cake.AssetKind
 import com.daveme.chocolateCakePHP.cake.appWebrootOfViewFile
 import com.daveme.chocolateCakePHP.cake.appRootDirectoryFromViewFile
-import com.daveme.chocolateCakePHP.findRelativeFile
+import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.intellij.codeInsight.completion.*
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.psi.util.PsiTreeUtil

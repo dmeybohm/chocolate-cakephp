@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.completeFromClasses
-import com.daveme.chocolateCakePHP.completeFromLoadedMembers
+import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
+import com.daveme.chocolateCakePHP.completion.completeFromClasses
+import com.daveme.chocolateCakePHP.completion.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
-import com.daveme.chocolateCakePHP.getViewHelperSubclasses
-import com.daveme.chocolateCakePHP.removeFromEnd
+import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.intellij.codeInsight.completion.*
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns

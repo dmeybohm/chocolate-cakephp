@@ -8,7 +8,16 @@ import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
+import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.php.MethodCallParts
+import com.daveme.chocolateCakePHP.php.collectMethodCalls
+import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.php.isArrayValue
+import com.daveme.chocolateCakePHP.php.isClassMethod
+import com.daveme.chocolateCakePHP.php.isModifierList
+import com.daveme.chocolateCakePHP.php.isVariable
+import com.daveme.chocolateCakePHP.php.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.viewfileindex.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.viewfileindex.RenderPath

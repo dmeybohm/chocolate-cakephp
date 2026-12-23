@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.joinViewPath
+import com.daveme.chocolateCakePHP.cake.joinViewPath
 
 /**
  * The path under a templates directory that a view renders relative names from.
