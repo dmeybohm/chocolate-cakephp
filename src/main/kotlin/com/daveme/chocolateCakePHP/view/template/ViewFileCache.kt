@@ -25,7 +25,6 @@ class ViewFileCache<T : Any>(name: String, private val otherTrackers: (Project) 
      */
     fun get(project: Project, viewFile: ViewFile, compute: () -> T): T {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
-        tracker.ensureArmed()
         val values = CachedValuesManager.getManager(project).getCachedValue(
             project,
             key,

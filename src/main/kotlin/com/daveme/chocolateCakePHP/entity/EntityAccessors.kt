@@ -42,7 +42,6 @@ object EntityAccessors {
 
     fun tableOf(project: Project, phpClass: PhpClass): EntityAccessorTable {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
-        tracker.ensureArmed()
         val cache = CachedValuesManager.getManager(project).getCachedValue(
             project,
             CACHE_KEY,
