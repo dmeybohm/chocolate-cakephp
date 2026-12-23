@@ -16,12 +16,12 @@ are under [Not planned](#not-planned), with the reason each was given. What is l
 
 1. **A few declarations have no users.** Seven are named once in the main source and never in
    the tests. Two more are named only in the tests.
-2. **Five files of `cake` belong elsewhere**, and `Settings` imports from `cake` while `cake`
+2. **Six files of `cake` belong elsewhere**, and `Settings` imports from `cake` while `cake`
    imports `Settings`. `PluginEntry` and `ThemeEntry` are the rows of the settings forms.
    `CakeIcons` is the plugin's own icons. `CakeAssets.kt` is used by `view/asset` and its index
-   and by nothing else, and `TemplatePath.kt` by `view/template`, its index and
-   `view/variable/index`. `Settings.classConventions` is the one member of `Settings` that needs
-   a type of `cake`.
+   and by nothing else. `TemplatePath.kt` is used only from `view`, and it is the one user
+   `TemplateNames.kt` has in `cake`. `Settings.classConventions` is the one member of `Settings`
+   that needs a type of `cake`.
 3. **The file names of `cake` do not say what sets them apart.** `Classes.kt`,
    `CakeClassNames.kt`, `CakeTypes.kt` and `ClassConventions.kt` sit side by side. Eight files
    carry a `Cake` prefix the package already gives, and eleven do not. The earlier plan left the
@@ -86,6 +86,7 @@ before starting, and add what it finds.
 | `Settings.classConventions` | `cake/ClassConventions.kt`, as `internal val Settings.classConventions` | It reads two public properties of `Settings`. All ten of its uses are in `cake/Classes.kt` |
 | `cake/CakeAssets.kt` | `view/asset/AssetFiles.kt` | Its only users are five files of `view/asset` and two of its index. It holds the webroots and the asset files in them, beside `AssetUsages.kt` and `AssetMethodPatterns.kt` |
 | `cake/TemplatePath.kt` | `view/template/TemplatePath.kt` | Nothing in `cake` uses `TemplatePath` or `TemplateContext` now. Five files of `view/template` do, with `ViewFileDataIndexer` in its index and `ContributingSourceWalk` in `view/variable/index` |
+| `cake/TemplateNames.kt` | `view/template/TemplateNames.kt` | `TemplatePath.kt` is its one user in `cake`, and moves. The rest are two files of `view/template`, one of its index, two of `view/cell` and one of `view/variable/index` |
 | `cake/CakeIcons.kt` | the root package | It is the plugin's wiring, which the first plan left in the root. `plugin.xml` names it twice and follows |
 | `navigation/ViewNavigationPopup.kt` | `navigation/NavigationPopup.kt` | `view/asset` shows its usages with it, so it is not about views. The name is also what makes the package read as a second `view/navigation` |
 | `model/ChocolateCakeSpecificTypes.kt` | `model/QueryBuilderTypes.kt` | It holds the type that marks which table a query was built from, and nothing else |
@@ -104,10 +105,18 @@ property. Its callers read `settings.classConventions` as before.
 feature and its own index are one unit, as the view split plan has it. `AssetUsagesTest` for
 cake2, cake3 and cake4 imports `webrootOfFile` and `isRecognizedAsset` and follows.
 
-`TemplatePath.kt` imports `ViewConventions` and `joinTemplateKey` from `cake` once it has moved.
-The first plan moved it down into `cake` because `cake/CakeController.kt` read it, and that file
-is gone. Both packages that import it from outside `view/template` import from `view/template`
-already, so no direction changes. No test names either type.
+`TemplatePath.kt` imports `ViewConventions` from `cake` once it has moved. The first plan moved
+it down into `cake` because `cake/CakeController.kt` read it, and that file is gone. Both
+packages that import it from outside `view/template` import from `view/template` already, so no
+direction changes. No test names either type.
+
+`TemplateNames.kt` holds how a name in the code becomes a template key, which is the subject the
+view split plan gave `view/template`. It imports `ViewConventions` and `camelCaseToUnderscore`
+from `cake` once it has moved. `view/cell` reads `renderedTemplateName` and `resolveTemplateKey`
+from it, beside the eleven imports it has from `view/template` already. Putting the file directly
+in `view` was considered and left out: the split plan keeps nothing there, and `view/template`
+would import from its parent. `StringsTest` imports `joinTemplateKey` and `resolveTemplateKey`
+and follows.
 
 `showErrorDialog` stays in `navigation/NavigationPopup.kt`. `CreateViewFileAction` calls it, which
 is the one import `view/template` has from `navigation`, but so does `openNavigationTargets`
@@ -200,17 +209,14 @@ The review also raised these. Each was decided before, or is decided here.
   unit.
 - **`model` using `ControllerFieldTypeProvider`, and `ConfigForm` using
   `CakeTwoRouteRules.detectedPrefixes`.** Both go one way.
-- **Splitting `cake` in two.** With `CakeAssets.kt` and `TemplatePath.kt` gone in step 2, seven
-  of its files are used only from `view`, apart from one import in `controller`:
-  `ActionOwnerPath`, `AppDirectories`, `CakeActions`, `CakeCell`, `TemplateNames`, `TemplatesDir`
-  and `ViewConventions`. They could be a package under `view`. Other files of `cake` use six of
-  them, so those cannot follow the two on their own. `CakeCell.kt` is also imported by
-  `view/template`, which imports from no other subpackage of `view`. The seventh is
-  `TemplateNames.kt`: `TemplatePath.kt` is its one user in `cake`, so once that has moved it is in
-  the same position, used by `view/template`, its index, `view/cell` and `view/variable/index`. It
-  is left where it is until that is asked for. The first plan moved the
+- **Splitting `cake` in two.** With `CakeAssets.kt`, `TemplatePath.kt` and `TemplateNames.kt`
+  gone in step 2, six of its files are used only from `view`, apart from one import in
+  `controller`: `ActionOwnerPath`, `AppDirectories`, `CakeActions`, `CakeCell`, `TemplatesDir` and
+  `ViewConventions`. They could be a package under `view`. Other files of `cake` use each of
+  them, so none can follow those three on its own. `CakeCell.kt` is also imported by
+  `view/template`, which imports from no other subpackage of `view`. The first plan moved the
   template path types down into `cake` so that `cake` sits below every feature, and a split would
-  undo that for about 100 import lines. After steps 2 and 3 `cake` is 14 files whose names say
+  undo that for about 90 import lines. After steps 2 and 3 `cake` is 13 files whose names say
   what they hold.
 - **The one-file packages `completion` and `files`.** The first plan made them, each for one
   subject. A package is not wrong for being small.
@@ -236,7 +242,7 @@ touch none of those files. Step 4 adds a final newline to the two `model` files
 still open.
 
 Step 1 goes first so that the later steps do not move or comment what is about to be deleted.
-Step 2 goes before step 3 because it takes five files out of `cake`. Step 4 goes last, on the
+Step 2 goes before step 3 because it takes six files out of `cake`. Step 4 goes last, on the
 final file names.
 
 ## Verification
@@ -251,7 +257,8 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
   cake5 `ViewFileLineMarkerTest` and `AssetToUsagesGotoRelatedTest`, which reach the icons and
   the popup, and `AssetCompletionTest`, `AssetGotoDeclarationTest`, `AssetUsagesTest` and
   `GotoAssetUsagesActionTest` for the assets, and `TemplateNamePathPartsTest`,
-  `ViewBuilderTemplatePathTest` and `RenderBackLinksTest` for the template path.
+  `ViewBuilderTemplatePathTest` and `RenderBackLinksTest` for the template path, and `StringsTest`,
+  `TemplateNameCaseTest` and `CellTemplateGotoDeclarationTest` for the template names.
 - Step 3: `git diff --stat -M` shows seven renames at 100% and nothing else.
 - Step 4: the diff has only comment lines, blank lines and `ThemeEntry.kt`'s indentation. The
   main source compiles.
@@ -265,4 +272,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Wrote this plan, on the branch `code-organization-loose-ends` in the worktree
   `worktree/code-organization-loose-ends`.
 - Changed step 2 after review: `CakeAssets.kt` moves to `view/asset`, where the first draft
-  renamed it in `cake` in step 3, and `TemplatePath.kt` moves to `view/template`.
+  renamed it in `cake` in step 3, and `TemplatePath.kt` and `TemplateNames.kt` move to
+  `view/template`.
