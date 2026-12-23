@@ -30,7 +30,7 @@ class AssetToUsagesGotoRelatedProvider : GotoRelatedProvider() {
             val virtualFile = callingFile.virtualFile
             val viewFile = viewFileOf(project, settings, virtualFile)
             val group = when {
-                viewFile != null && viewFile.structure.isLayoutKey(viewFile.templateKey) -> "Layouts"
+                viewFile != null && viewFile.conventions.isLayoutKey(viewFile.templateKey) -> "Layouts"
                 isElementFile(callingFile, settings) -> "Elements"
                 else -> "Views"
             }

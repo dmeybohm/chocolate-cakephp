@@ -18,8 +18,8 @@ sealed interface TemplatePath {
          * The context of a name rendered from this path, by the controller [controllerName] in
          * [plugin], or by a cell or in the app when null.
          */
-        fun context(structure: TemplateDirStructure, plugin: String?, controllerName: String?): TemplateContext =
-            TemplateContext(structure, plugin, listOf(path), directory, controllerName)
+        fun context(conventions: ViewConventions, plugin: String?, controllerName: String?): TemplateContext =
+            TemplateContext(conventions, plugin, listOf(path), directory, controllerName)
     }
 
     /**
@@ -35,7 +35,7 @@ data class TemplateContext(
     /**
      * The conventions of the class or view file the name is given in.
      */
-    val structure: TemplateDirStructure,
+    val conventions: ViewConventions,
     /**
      * The plugin of the class or view file, or null for the app.
      */

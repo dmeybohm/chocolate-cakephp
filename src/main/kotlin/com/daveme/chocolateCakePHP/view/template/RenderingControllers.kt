@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateContext
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
@@ -35,8 +35,8 @@ object RenderingControllers {
         /**
          * The context of a name in the view file, or null when the template path can't be read.
          */
-        fun context(structure: TemplateDirStructure): TemplateContext? =
-            (path as? TemplatePath.Known)?.context(structure, plugin, controllerName)
+        fun context(conventions: ViewConventions): TemplateContext? =
+            (path as? TemplatePath.Known)?.context(conventions, plugin, controllerName)
     }
 
     /**
@@ -92,8 +92,8 @@ object RenderingControllers {
                 val (current, pending, renders, cellPath) = queue.removeFirst()
                 // Any controller of the project may render a layout, so whatever a layout includes gets them
                 // all, and nothing says which path they render it under:
-                if (current.structure.isLayoutKey(current.templateKey)) {
-                    for (phpClass in allControllers(current.structure)) {
+                if (current.conventions.isLayoutKey(current.templateKey)) {
+                    for (phpClass in allControllers(current.conventions)) {
                         val plugin = pluginOf(current, phpClass)
                         if (pendingResolve(pending, plugin) && renders.isEmpty()) {
                             controllers += rendererOf(phpClass, plugin, cellPath ?: TemplatePath.Unreadable)
@@ -116,7 +116,7 @@ object RenderingControllers {
                         ) {
                             templatePathsOf(settings, reference, plugin, current)
                                 .map { rendererOf(phpClass, plugin, it) }
-                                .filter { reachesByRenders(it, current.structure, renders) }
+                                .filter { reachesByRenders(it, current.conventions, renders) }
                                 .mapTo(controllers) { if (cellPath != null) it.copy(path = cellPath) else it }
                         }
                         continue
@@ -160,25 +160,25 @@ object RenderingControllers {
         private fun pendingResolve(pending: Set<ViewFile>, plugin: String?): Boolean =
             pending.all { resolution.resolvesTo(plugin, it) }
 
-        private fun reachesByRenders(renderer: Renderer, structure: TemplateDirStructure, renders: Set<RelativeRender>): Boolean =
+        private fun reachesByRenders(renderer: Renderer, conventions: ViewConventions, renders: Set<RelativeRender>): Boolean =
             renders.isEmpty() ||
-                renderer.context(structure)?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
+                renderer.context(conventions)?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
 
         private fun cellPathOf(cellTemplate: ViewFile): TemplatePath.Known =
             TemplatePath.Known(cellTemplate.directory.removeSuffix("/"))
 
         private fun cellContext(cellTemplate: ViewFile): TemplateContext =
-            cellPathOf(cellTemplate).context(cellTemplate.structure, cellTemplate.plugin, controllerName = null)
+            cellPathOf(cellTemplate).context(cellTemplate.conventions, cellTemplate.plugin, controllerName = null)
 
         private fun pluginOf(viewFile: ViewFile, phpClass: PhpClass): String? =
-            phpClass.containingFile?.virtualFile?.let { resolution.pluginOf(viewFile.structure, it) }
+            phpClass.containingFile?.virtualFile?.let { resolution.pluginOf(viewFile.conventions, it) }
 
         private fun isProjectController(phpClass: PhpClass): Boolean =
             phpClass.containingFile?.virtualFile?.let { resolution.isProjectFile(it) } == true
 
-        private fun allControllers(structure: TemplateDirStructure): List<PhpClass> {
-            val framework = structure.frameworkControllerClass?.let { phpIndex.getAllSubclassesRecursively(it) }.orEmpty()
-            val app = structure.appControllerClass?.let {
+        private fun allControllers(conventions: ViewConventions): List<PhpClass> {
+            val framework = conventions.frameworkControllerClass?.let { phpIndex.getAllSubclassesRecursively(it) }.orEmpty()
+            val app = conventions.appControllerClass?.let {
                 phpIndex.getClassesByFQN(it) + phpIndex.getAllSubclassesRecursively(it)
             }.orEmpty()
             return (framework + app).filter { isProjectController(it) }.distinctBy { it.fqn }

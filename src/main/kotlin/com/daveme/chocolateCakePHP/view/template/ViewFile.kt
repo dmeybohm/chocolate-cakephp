@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateContext
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
@@ -34,10 +34,10 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
- * A view file, by the conventions of its structure: its template key, and the plugin it belongs
- * to, or null for the app.
+ * A view file, by its conventions: its template key, and the plugin it belongs to, or null for
+ * the app.
  */
-data class ViewFile(val structure: TemplateDirStructure, val templateKey: String, val plugin: String?) {
+data class ViewFile(val conventions: ViewConventions, val templateKey: String, val plugin: String?) {
 
     /**
      * The directory of this view file's template key, with a trailing slash, or empty at the root.
@@ -48,7 +48,7 @@ data class ViewFile(val structure: TemplateDirStructure, val templateKey: String
      * This view file as text for a type signature, its parts separated by [separator].
      */
     fun encode(separator: Char): String =
-        "${structure.id}$templateKey$separator${plugin.orEmpty()}"
+        "${conventions.id}$templateKey$separator${plugin.orEmpty()}"
 
     /**
      * The keys this view file's template has when the view file is a data view: its own key without
@@ -67,13 +67,13 @@ data class ViewFile(val structure: TemplateDirStructure, val templateKey: String
          * The view file [encode] gave [text].
          */
         fun decode(text: String, separator: Char): ViewFile? {
-            val structure = text.firstOrNull()?.let { TemplateDirStructure.ofId(it) } ?: return null
+            val conventions = text.firstOrNull()?.let { ViewConventions.ofId(it) } ?: return null
             val templateKey = text.substring(1).substringBefore(separator)
             if (templateKey.isEmpty()) {
                 return null
             }
             val plugin = text.substringAfter(separator, "").ifEmpty { null }
-            return ViewFile(structure, templateKey, plugin)
+            return ViewFile(conventions, templateKey, plugin)
         }
     }
 }
@@ -84,12 +84,12 @@ data class ViewFile(val structure: TemplateDirStructure, val templateKey: String
  */
 fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFile? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
-    val structure = TemplateDirStructure.of(templatesDir)
+    val conventions = ViewConventions.of(templatesDir)
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
     val key = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, relativePath)
-    val plugin = structure.pluginOf(file, project.guessProjectDir(), settings)
-        ?: return ViewFile(structure, key, null)
-    return ViewFile(structure, key.removePrefix(structure.overridePrefix(plugin)), plugin)
+    val plugin = conventions.pluginOf(file, project.guessProjectDir(), settings)
+        ?: return ViewFile(conventions, key, null)
+    return ViewFile(conventions, key.removePrefix(conventions.overridePrefix(plugin)), plugin)
 }
 
 private val VIEW_FILE_KEY = Key.create<CachedValue<ViewFile?>>("com.daveme.chocolateCakePHP.view.ViewFile")
@@ -126,10 +126,10 @@ class ViewFileResolution(private val project: Project, private val settings: Set
     private val existing = HashMap<ViewFile, Boolean>()
 
     /**
-     * The plugin [file] belongs to, by the conventions of [structure].
+     * The plugin [file] belongs to, by [conventions].
      */
-    fun pluginOf(structure: TemplateDirStructure, file: VirtualFile): String? =
-        structure.pluginOf(file, projectDir, settings)
+    fun pluginOf(conventions: ViewConventions, file: VirtualFile): String? =
+        conventions.pluginOf(file, projectDir, settings)
 
     /**
      * Whether [file] belongs to the project rather than to one of its libraries: it is in project
@@ -156,7 +156,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
      */
     fun directlyReaches(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
         val plugin = reference.pluginPrefix
-            ?: if (reference.isCellRender) null else pluginOf(viewFile.structure, reference.file)
+            ?: if (reference.isCellRender) null else pluginOf(viewFile.conventions, reference.file)
         return resolvesTo(plugin, viewFile)
     }
 
@@ -181,7 +181,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
         }
         return renderers.any { renderer ->
             resolvesTo(call.pluginPrefix ?: renderer.plugin, viewFile) &&
-                (renderer.context(calling.structure)?.let { render.reachesIn(it, settings) }
+                (renderer.context(calling.conventions)?.let { render.reachesIn(it, settings) }
                     ?: (acceptsUnreadablePaths && render.isBesideTemplate))
         }
     }
@@ -251,7 +251,7 @@ private fun isBeside(
     name: String,
     viewFile: ViewFile,
 ): Boolean {
-    if (".." in calling.structure.resolveName(name, settings).first.split('/')) {
+    if (".." in calling.conventions.resolveName(name, settings).first.split('/')) {
         return false
     }
     val context = ownDirectoryContext(project, settings, calling, callingFile) ?: return false
@@ -265,10 +265,10 @@ private fun isBeside(
  */
 fun ownDirectoryContext(project: Project, settings: Settings, calling: ViewFile, callingFile: VirtualFile): TemplateContext? {
     val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)?.let { "${it.elementDirName}/" } ?: return null
-    if (calling.structure.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
+    if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
         return null
     }
-    return TemplateContext(calling.structure, calling.plugin, emptyList(), calling.directory)
+    return TemplateContext(calling.conventions, calling.plugin, emptyList(), calling.directory)
 }
 
 /**
@@ -332,7 +332,7 @@ private fun hasDataView(project: Project, settings: Settings, reference: PsiElem
     val names = templateNamesOf(settings, reference) ?: return false
     val file = reference.psiElement?.containingFile ?: return false
     return ClassTemplateLookup.of(project, settings, file)
-        ?.hasDataView(names, reference.pluginPrefix, viewFile.templateKey, viewFile.structure) == true
+        ?.hasDataView(names, reference.pluginPrefix, viewFile.templateKey, viewFile.conventions) == true
 }
 
 // The template names a reference in a controller or cell class gives, or null for any other reference:
@@ -364,12 +364,12 @@ fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: St
     val names = templateNamesOf(settings, reference)?.let { listOfNotNull(it.actionName) + it.names }.orEmpty()
     val controllerName = controllerPathFromControllerFile(reference.file)?.name
     val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
-        val context = path.context(viewFile.structure, plugin, controllerName)
+        val context = path.context(viewFile.conventions, plugin, controllerName)
         names.any { name ->
             val key = templateKeysOf(name.name, context, settings).firstOrNull()
             (key?.anchor is TemplateAnchor.UnderPath || key?.anchor is TemplateAnchor.ByRootRule) &&
                 (key.key == viewFile.templateKey ||
-                    settings.dataViewExtensions.any { key.dataViewKey(it, viewFile.structure) == viewFile.templateKey })
+                    settings.dataViewExtensions.any { key.dataViewKey(it, viewFile.conventions) == viewFile.templateKey })
         }
     }
     return reaching.ifEmpty { candidates }

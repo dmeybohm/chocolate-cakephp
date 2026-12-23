@@ -10,7 +10,7 @@ import com.intellij.openapi.vfs.VirtualFile
  * The conventions one CakePHP version uses for view files: which plugin a file belongs to, how
  * view names resolve to plugins, and which classes supply a view's helpers.
  */
-sealed class TemplateDirStructure(val id: Char) {
+sealed class ViewConventions(val id: Char) {
 
     /**
      * The plugin [file] belongs to, or null for a file of the app.
@@ -115,7 +115,7 @@ sealed class TemplateDirStructure(val id: Char) {
      */
     abstract val fallbackReceivers: List<String>
 
-    object CakeTwo : TemplateDirStructure('2') {
+    object CakeTwo : ViewConventions('2') {
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
             cakeTwoPluginName(file, projectDir, settings)
 
@@ -158,7 +158,7 @@ sealed class TemplateDirStructure(val id: Char) {
         override val readsLayoutProperty: Boolean,
         override val layoutSetters: Set<String>,
         override val cellTemplatesNameLayouts: Boolean,
-    ) : TemplateDirStructure(id) {
+    ) : ViewConventions(id) {
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
             cakeThreeAndLaterPluginName(file, projectDir, settings, overrideDirectory)
 
@@ -181,13 +181,13 @@ sealed class TemplateDirStructure(val id: Char) {
             readsHelpersProperty = false, readsLayoutProperty = false, layoutSetters = setOf("setLayout"),
             cellTemplatesNameLayouts = false)
 
-        fun of(templatesDir: TemplatesDir): TemplateDirStructure = when (templatesDir) {
+        fun of(templatesDir: TemplatesDir): ViewConventions = when (templatesDir) {
             is CakeTwoTemplatesDir -> CakeTwo
             is CakeThreeTemplatesDir -> cakeThree
             is CakeFourAndLaterTemplatesDir -> cakeFourAndLater
         }
 
-        fun ofId(id: Char): TemplateDirStructure? = listOf(CakeTwo, cakeThree, cakeFourAndLater).firstOrNull { it.id == id }
+        fun ofId(id: Char): ViewConventions? = listOf(CakeTwo, cakeThree, cakeFourAndLater).firstOrNull { it.id == id }
 
         /**
          * The plugin of a controller or cell class file, or null for the app.
@@ -196,16 +196,16 @@ sealed class TemplateDirStructure(val id: Char) {
             ofRenderingFile(project, settings, file).pluginOf(file, project.guessProjectDir(), settings)
 
         /**
-         * The structure of a file that renders templates: a view file, or a controller or cell class.
+         * The conventions of a file that renders templates: a view file, or a controller or cell class.
          */
-        fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): TemplateDirStructure =
+        fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): ViewConventions =
             templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
                 ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
 
         /**
-         * The structure of a file that refers to views: a view file, or a controller.
+         * The conventions of a file that refers to views: a view file, or a controller.
          */
-        fun ofSourceFile(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): TemplateDirStructure? {
+        fun ofSourceFile(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): ViewConventions? {
             if (isController) {
                 return ofRenderingFile(project, settings, file)
             }
@@ -213,10 +213,10 @@ sealed class TemplateDirStructure(val id: Char) {
         }
 
         /**
-         * The structures whose layouts a file that refers to views can name. A file's path does not
+         * The conventions whose layouts a file that refers to views can name. A file's path does not
          * tell a CakePHP 3 controller from a later one, so such a controller can name the layouts of both.
          */
-        fun layoutStructuresOf(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): List<TemplateDirStructure> {
+        fun layoutConventionsOf(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): List<ViewConventions> {
             templatesDirectoryOfViewFile(project, settings, file)?.let { return listOf(of(it)) }
             return when (ofSourceFile(project, settings, file, isController)) {
                 null -> emptyList()

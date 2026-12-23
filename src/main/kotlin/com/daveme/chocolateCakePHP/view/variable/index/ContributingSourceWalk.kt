@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
@@ -83,7 +83,7 @@ internal class ContributingSourceWalk(
         val nodes = mutableSetOf(rootNode)
         val references = HashMap<String, List<PsiElementAndPath>>()
         fun referencesTo(viewFile: ViewFile): List<PsiElementAndPath> {
-            if (viewFile.structure.isLayoutKey(viewFile.templateKey)) {
+            if (viewFile.conventions.isLayoutKey(viewFile.templateKey)) {
                 return emptyList()
             }
             return references.getOrPut(viewFile.templateKey) {
@@ -115,7 +115,7 @@ internal class ContributingSourceWalk(
         }
         queue.forEach { step ->
             if (isClass(step.reference)) {
-                val plugin = resolution.pluginOf(root.structure, step.reference.file)
+                val plugin = resolution.pluginOf(root.conventions, step.reference.file)
                 if (classReaches(step, plugin)) {
                     acceptedPastBudget += step.node
                 }
@@ -131,7 +131,7 @@ internal class ContributingSourceWalk(
             (settings.cakeThreeOrLaterEnabled && reference.cellName != null)
 
     private fun visitClass(step: Step) {
-        val plugin = resolution.pluginOf(root.structure, step.reference.file)
+        val plugin = resolution.pluginOf(root.conventions, step.reference.file)
         if (!classReaches(step, plugin)) {
             return
         }
@@ -154,7 +154,7 @@ internal class ContributingSourceWalk(
             when (path) {
                 // A path that can't be read may be the directory of the calling file:
                 TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }
-                is TemplatePath.Known -> path.context(root.structure, plugin, controllerName).let { context ->
+                is TemplatePath.Known -> path.context(root.conventions, plugin, controllerName).let { context ->
                     renders.all { it.reachesIn(context, settings) }
                 }
             }
@@ -167,7 +167,7 @@ internal class ContributingSourceWalk(
         if (method == null || !method.isValid) {
             return null
         }
-        val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, reference.file)
+        val plugin = ViewConventions.pluginOfClassFile(project, settings, reference.file)
         val cellName = reference.cellName
         return if (!reference.nameWithoutExtension.isAnyControllerClass() && cellName != null) {
             cellActionKey(cellName, method.name, plugin)

@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
@@ -93,7 +93,7 @@ fun templatePathSettersOf(method: Method): List<TemplatePathSetter> {
 private fun readsViewPathProperty(element: PsiElement): Boolean {
     val file = element.containingFile?.originalFile?.virtualFile ?: return false
     val project = element.project
-    return TemplateDirStructure.ofRenderingFile(project, Settings.getInstance(project), file).readsViewPathProperty
+    return ViewConventions.ofRenderingFile(project, Settings.getInstance(project), file).readsViewPathProperty
 }
 
 /**

@@ -52,17 +52,17 @@ object ViewHelperReceivers {
     }
 
     /**
-     * The receivers of [viewFile]: its structure's view classes, and the controllers and cells
-     * that render it when the structure uses them.
+     * The receivers of [viewFile]: the view classes of its conventions, and the controllers and
+     * cells that render it when the conventions use them.
      */
     fun of(project: Project, viewFile: ViewFile): List<String> {
         val settings = Settings.getInstance(project)
-        val structure = viewFile.structure
-        if (!structure.usesRenderingControllers) {
-            return structure.viewClassReceivers(settings)
+        val conventions = viewFile.conventions
+        if (!conventions.usesRenderingControllers) {
+            return conventions.viewClassReceivers(settings)
         }
-        val controllers = RenderingControllers.of(project, viewFile).ifEmpty { structure.fallbackReceivers }
-        return structure.viewClassReceivers(settings) + controllers
+        val controllers = RenderingControllers.of(project, viewFile).ifEmpty { conventions.fallbackReceivers }
+        return conventions.viewClassReceivers(settings) + controllers
     }
 
     /**
@@ -84,7 +84,7 @@ object ViewHelperReceivers {
      */
     fun helperMemberType(project: Project, viewFile: ViewFile, fieldName: String): MemberTypeResult? {
         val settings = Settings.getInstance(project)
-        val viewClasses = viewFile.structure.viewClassReceivers(settings)
+        val viewClasses = viewFile.conventions.viewClassReceivers(settings)
         val ignored = ignoredProperties(viewFile)
         val viewClassType = helperType(project, viewClasses, fieldName, ignored)
         // View::initialize() runs after the controller's helpers reach the view, so its load wins:
@@ -96,7 +96,7 @@ object ViewHelperReceivers {
         }
         val cells = perReceiver.filterKeys { it.isAnyCellClass() }
         val controllers = (perReceiver - cells.keys).values
-        val isCellTemplate = viewFile.structure.isCellKey(viewFile.templateKey)
+        val isCellTemplate = viewFile.conventions.isCellKey(viewFile.templateKey)
         val callersDetermine = isCellTemplate && controllers.isNotEmpty() && controllers.all { it.determinesHelper() }
         // The caller's helpers reach a cell's builder after its initialize() has run, so they win:
         val cellFqns = if (callersDetermine)
@@ -134,7 +134,7 @@ object ViewHelperReceivers {
             ?.takeIf { it.classFqns.isNotEmpty() }
 
     private fun ignoredProperties(viewFile: ViewFile): (String) -> Set<String> {
-        val ignored = if (viewFile.structure.readsHelpersProperty) emptySet() else helpersProperty
+        val ignored = if (viewFile.conventions.readsHelpersProperty) emptySet() else helpersProperty
         return { ignored }
     }
 }

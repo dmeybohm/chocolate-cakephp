@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.daveme.chocolateCakePHP.view.variable.index.*
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
@@ -22,7 +22,7 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
     // The PHP plugin namespaces primitives and can retain an unknown marker alongside inferred types.
     private fun PhpType.concreteTypeNames() = types.map { it.removePrefix("\\") }.filterNot { it == "?" }.toSet()
 
-    private fun view(key: String) = ViewFile(TemplateDirStructure.ofId('4')!!, key, null)
+    private fun view(key: String) = ViewFile(ViewConventions.ofId('4')!!, key, null)
     private fun caller(code: String) = writeFile("$root/Movie/review.$extension", "<?php " + code)
     private fun variables(key: String = elementKey) =
         ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, view(key))

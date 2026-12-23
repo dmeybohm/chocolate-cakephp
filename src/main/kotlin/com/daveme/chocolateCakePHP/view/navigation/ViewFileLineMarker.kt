@@ -103,7 +103,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         call: MethodReference,
         names: List<String>,
     ): List<Pair<CellName, ViewCallResolution>> {
-        val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory ?: return emptyList()
+        val cellDirectory = viewFileOf(project, settings, file)?.conventions?.cellDirectory ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
             val actionTemplateKeys = {

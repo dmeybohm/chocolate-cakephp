@@ -7,9 +7,9 @@ import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.TemplateContext
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
@@ -99,8 +99,8 @@ fun viewCallResolution(
     val calling = viewFileOf(project, settings, callingFile) ?: return null
     val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
     val projectDir = project.guessProjectDir() ?: return null
-    val structure = calling.structure
-    val (path, prefixPlugin) = structure.resolveName(name, settings)
+    val conventions = calling.conventions
+    val (path, prefixPlugin) = conventions.resolveName(name, settings)
     if (path.isEmpty()) {
         return null
     }
@@ -113,19 +113,19 @@ fun viewCallResolution(
     val rootedPath = when {
         isElement -> elementPrefix + path
         path.startsWith("/") -> path.substring(1)
-        else -> structure.dotRootedPath(path)
+        else -> conventions.dotRootedPath(path)
     }
     val pluginsByPath = if (rootedPath != null) {
         mapOf(resolveViewPath(rootedPath) to renderers.map { it.plugin }.ifEmpty { listOf(calling.plugin) })
     } else {
         // Any controller can render a layout:
-        if (structure.isLayoutKey(calling.templateKey)) {
+        if (conventions.isLayoutKey(calling.templateKey)) {
             return null
         }
         val contexts = if (renderers.isEmpty())
             listOf(ownDirectoryContext(project, settings, calling, callingFile) ?: return null)
         else
-            renderers.mapNotNull { it.context(structure) }
+            renderers.mapNotNull { it.context(conventions) }
         val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
         contexts.groupBy({ relativePathOf(name, it, dataViewDirectory, settings) }, { it.plugin })
     }
@@ -139,7 +139,7 @@ fun viewCallResolution(
         val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
-        val prefixedPaths = if (isElement && structure.hasRoutingPrefixDirectories)
+        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories)
             routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
         else
             emptyList()
@@ -147,7 +147,7 @@ fun viewCallResolution(
         // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
         // with no directory can do:
         val createInApp = prefixPlugin == null || plugins.none { roots.plugin(it).isNotEmpty() }
-        roots.lookUp(structure, plugins, prefixedPaths + paths, paths, createInApp = createInApp)
+        roots.lookUp(conventions, plugins, prefixedPaths + paths, paths, createInApp = createInApp)
     }.reduceOrNull { a, b -> a + b }?.copy(isPartlyUnknown = isPartlyUnknown)
 }
 
@@ -162,7 +162,7 @@ fun viewCallResolution(
  * override directory for each plugin.
  */
 internal fun TemplateRoots.lookUp(
-    structure: TemplateDirStructure,
+    conventions: ViewConventions,
     plugins: List<String>,
     paths: List<TemplateRootPaths>,
     mainPaths: TemplateRootPaths,
@@ -172,11 +172,11 @@ internal fun TemplateRoots.lookUp(
     // A theme's own override directory for each plugin comes before the theme:
     fun TemplateRootPaths.inThemes(roots: List<TemplateRoot>): List<ViewCandidate> =
         roots.flatMap { root ->
-            plugins.flatMap { plugin -> candidates(listOf(root), structure.overridePrefix(plugin)) } + candidates(listOf(root))
+            plugins.flatMap { plugin -> candidates(listOf(root), conventions.overridePrefix(plugin)) } + candidates(listOf(root))
         }
     val candidates = paths.flatMap { candidatePaths ->
         plugins.flatMap { plugin ->
-            candidatePaths.candidates(app, structure.overridePrefix(plugin)) +
+            candidatePaths.candidates(app, conventions.overridePrefix(plugin)) +
                 candidatePaths.candidates(plugin(plugin))
         } + candidatePaths.candidates(app) + candidatePaths.inThemes(themes)
     } + mainPaths.candidates(framework)
@@ -254,15 +254,15 @@ fun cellCallResolution(
     if (templateKey.isEmpty()) {
         return null
     }
-    val structure = TemplateDirStructure.of(templatesDir)
+    val conventions = ViewConventions.of(templatesDir)
     val roots = TemplateRoots(project, settings, templatesDir)
     val plugin = cellName.plugin
-    if (plugin != null && !isKnownPlugin(settings, roots, structure.overridePrefix(plugin), plugin)) {
+    if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
     val filename = addViewFilenameExtension(templatesDir, templateKey, settings, convertCase = false)
     val paths = TemplateRootPaths(projectDir, filename)
-    return roots.lookUp(structure, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
+    return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
 
 /**
@@ -275,11 +275,11 @@ internal fun relativePathOf(name: String, context: TemplateContext, dataViewDire
     val key = unresolvedTemplateKeysOf(name, context, settings).first()
     val takesDataViewDirectory = when (val anchor = key.anchor) {
         is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDirectory/")
-        is TemplateAnchor.ByRootRule -> context.structure != TemplateDirStructure.CakeTwo
+        is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
     return if (dataViewDirectory != null && takesDataViewDirectory)
-        key.dataViewKey(dataViewDirectory, context.structure)
+        key.dataViewKey(dataViewDirectory, context.conventions)
     else
         resolveViewPath(key.key)
 }
@@ -302,7 +302,7 @@ private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String>
         renderers.flatMap { phpIndex.getClassesByFQN(it) }
             .mapNotNull { phpClass -> phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) } }
             .map { it.prefix }
-    else if (calling.structure.isLayoutKey(calling.templateKey) || calling.structure.isCellKey(calling.templateKey))
+    else if (calling.conventions.isLayoutKey(calling.templateKey) || calling.conventions.isCellKey(calling.templateKey))
         emptyList()
     else
         listOf(calling.directory.trimEnd('/').substringBeforeLast('/', ""))
