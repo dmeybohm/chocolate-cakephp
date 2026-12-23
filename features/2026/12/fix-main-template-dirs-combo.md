@@ -44,6 +44,28 @@ With one version enabled nothing changes: the only `TopSourceDirectory` made is 
 Not changed: `appOrSrcDirectoryFromSourceFile` still tries CakePHP 3+ before CakePHP 2 at each
 level, and `templatesDirectoryOfViewFile` still reads the two settings.
 
+### After review
+
+Two cases the first change left, both from review of the PR:
+
+1. **A configured CakePHP 2 plugin outside the app directory.** From
+   `plugins/Blog/Controller/PostsController.php` the walk in `appOrSrcDirectoryFromSourceFile`
+   passes the plugin and reaches the project's `src`, so the controller gets a `SrcDirectory`.
+   Before step 2 the `src/View` probe gave it CakePHP 2 conventions by accident. After it, it has
+   only CakePHP 3+ ones, and its marker goes to `templates/` and not to `plugins/Blog/View`.
+   The walk now stops at the directory of a configured CakePHP 2 plugin, as an `AppDirectory`,
+   which is what `isCakeTwoController` already takes such a controller for.
+2. **No templates directory of its own.** When the class's top source directory has no templates
+   directory, the lookup falls back to the app's, for a plugin that has none. The fallback took
+   the first app that has one, CakePHP 3+ first, whichever version the class is. It now takes
+   only the app of the version the top source directory is of. A class under no top source
+   directory keeps the first app that has one.
+
+A CakePHP 2 controller whose app has no `View` directory, and a CakePHP 5 one whose app has no
+`templates`, get no marker, rather than one into the other app. That is what a project with one
+version enabled does, as `unify-template-lookup.md` settled: "A controller gets no marker now
+when the app has no templates directory. Keep that."
+
 ### Assumption tests
 
 None are added. The fix relies only on where each version keeps its templates, and an assumption
@@ -60,3 +82,16 @@ the catalogue is `testTemplatesDirectoryOfTheOtherKindIsNotLookedIn`, for `src/T
 - `mainTemplatesDirs` changed as planned. The four tests pass, with the other `BothVersions` tests
   and `ClassTemplateLookupTest` for every version.
 - The whole suite passes: 6,078 tests in 359 classes.
+
+### Session #2
+
+- Merged `main`, for the code organization moves.
+- `BothVersionsTemplateLookupTest` no longer makes both templates directories in `setUp`, so a
+  test can leave one out. Five tests were added for the two cases in "After review", and failed
+  before the change: the configured plugin's targets and create locations were under
+  `templates/`, and a controller with no templates directory of its own had a marker into the
+  other app.
+- `appOrSrcDirectoryFromSourceFile` and the fallback in `TemplateLookup.kt` changed as described
+  there. The nine tests pass, with the lookup, plugin, goto declaration, line marker, nested and
+  theme tests of every version: 1,545 tests in 65 classes. The whole suite is left to CI, since
+  the PR is open.
