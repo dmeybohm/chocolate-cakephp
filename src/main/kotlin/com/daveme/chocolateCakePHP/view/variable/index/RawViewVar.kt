@@ -192,7 +192,9 @@ data class RawViewVar(
         return createFallbackType()
     }
 
-    /** Parameter types can carry a namespace prefix on primitives; strip it. */
+    /**
+     * Parameter types can carry a namespace prefix on primitives; strip it.
+     */
     private fun stripPrimitiveNamespaces(paramType: PhpType): PhpType {
         val cleanedType = PhpType()
         paramType.types.forEach { typeString ->
@@ -210,7 +212,9 @@ data class RawViewVar(
     private fun hasConcreteType(type: PhpType): Boolean =
         type.types.any { it.removePrefix("\\").lowercase() != "mixed" }
 
-    /** When [sourceFile] is a view file, the type its own view variable lookup gives [symbolName]. */
+    /**
+     * When [sourceFile] is a view file, the type its own view variable lookup gives [symbolName].
+     */
     private fun lookupAsViewVariableOfFile(project: Project, sourceFile: PsiFile, symbolName: String): PhpType? {
         val settings = Settings.getInstance(project)
         val file = sourceFile.originalFile.virtualFile ?: return null

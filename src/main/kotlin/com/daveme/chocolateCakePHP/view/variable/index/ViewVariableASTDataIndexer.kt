@@ -140,7 +140,9 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         }
     }
 
-    /** Preserve each call independently; concrete names are merged after expansion at lookup. */
+    /**
+     * Preserve each call independently; concrete names are merged after expansion at lookup.
+     */
     private fun addAll(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         key: ViewVariablesKey,

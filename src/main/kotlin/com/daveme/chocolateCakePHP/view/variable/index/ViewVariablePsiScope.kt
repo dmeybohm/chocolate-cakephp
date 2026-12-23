@@ -16,7 +16,9 @@ import com.jetbrains.php.lang.psi.elements.Variable
  * the file" as the variable scope. Mirrors the scope rule in CakeController.kt.
  */
 
-/** The nearest enclosing method, function or closure, else the containing file. */
+/**
+ * The nearest enclosing method, function or closure, else the containing file.
+ */
 internal fun enclosingScope(element: PsiElement): PsiElement =
     PsiTreeUtil.getParentOfType(element, Function::class.java) ?: element.containingFile
 
@@ -38,7 +40,9 @@ internal fun lastAssignmentBefore(sourceFile: PsiFile, symbolName: String, offse
         .maxByOrNull { it.textRange.startOffset }
 }
 
-/** The parameter named [symbolName] of the function enclosing [offset]; null at file scope. */
+/**
+ * The parameter named [symbolName] of the function enclosing [offset]; null at file scope.
+ */
 internal fun scopeParameter(sourceFile: PsiFile, symbolName: String, offset: Int): Parameter? {
     val at = sourceFile.findElementAt(offset) ?: return null
     val function = PsiTreeUtil.getParentOfType(at, Function::class.java) ?: return null

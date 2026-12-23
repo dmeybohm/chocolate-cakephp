@@ -31,7 +31,9 @@ fun controllerMethodKey(
 
 private const val CELL_ACTION_KEY_PREFIX = "cell:"
 
-/** Key under which the `$this->set()` calls of a cell action are indexed. */
+/**
+ * Key under which the `$this->set()` calls of a cell action are indexed.
+ */
 fun cellActionKey(cellName: String, methodName: String, plugin: String? = null): ViewVariablesKey =
     "${CELL_ACTION_KEY_PREFIX}${plugin?.let { "$it." }.orEmpty()}${cellName}:${methodName}"
 
@@ -39,8 +41,13 @@ private const val ELEMENT_DATA_KEY_PREFIX = "element-data:"
 
 private const val VIEW_SET_KEY_PREFIX = "view-set:"
 
-/** Key under which the data arrays passed to an element (its ViewFileIndex key) are indexed. */
+/**
+ * Key under which the data arrays passed to an element (its ViewFileIndex key) are indexed.
+ */
 fun elementDataKey(viewKey: String): ViewVariablesKey = ELEMENT_DATA_KEY_PREFIX + viewKey
 
-/** Key under which the `$this->set()` calls made inside a view file (its ViewFileIndex key) are indexed. */
+/**
+ * Key under which the `$this->set()` calls made inside a view file (its ViewFileIndex key) are
+ * indexed.
+ */
 fun viewSetKey(viewKey: String): ViewVariablesKey = VIEW_SET_KEY_PREFIX + viewKey

@@ -113,12 +113,16 @@ data class MethodCallParts(
     val methodName: String?,
     val parameters: List<ASTNode>
 ) {
-    /** True for `$this->name(...)`; the method name is compared ignoring case, as PHP does. */
+    /**
+     * True for `$this->name(...)`; the method name is compared ignoring case, as PHP does.
+     */
     fun isThisCall(name: String): Boolean =
         receiverName == "this" && methodName?.equals(name, ignoreCase = true) == true
 }
 
-/** Significant children of a PARAMETER_LIST node (no whitespace, comments or commas). */
+/**
+ * Significant children of a PARAMETER_LIST node (no whitespace, comments or commas).
+ */
 fun ASTNode.parameterNodes(): List<ASTNode> {
     val result = mutableListOf<ASTNode>()
     var child = firstChildNode
@@ -134,7 +138,9 @@ fun ASTNode.parameterNodes(): List<ASTNode> {
     return result
 }
 
-/** Reads receiver, method name and parameters of a METHOD_REFERENCE; null for any other node. */
+/**
+ * Reads receiver, method name and parameters of a METHOD_REFERENCE; null for any other node.
+ */
 fun ASTNode.readMethodCall(): MethodCallParts? {
     if (!isMethodReference()) {
         return null
@@ -348,7 +354,9 @@ fun ASTNode.concatenationOperands(): List<ASTNode> {
 fun StringLiteralExpression.plainContents(): String? =
     if (node.isInterpolatedString()) null else contents
 
-/** True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed). */
+/**
+ * True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed).
+ */
 fun ASTNode.isCompactCall(): Boolean {
     if (!isFunctionCall()) {
         return false

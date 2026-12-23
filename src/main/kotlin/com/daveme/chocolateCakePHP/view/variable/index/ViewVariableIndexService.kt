@@ -34,10 +34,14 @@ data class ViewVariableValue(
 
 class ViewVariables : HashMap<ViewVariableName, ViewVariableValue>()
 
-/** One syntactic call; offsets identify calls independently of their indirect container names. */
+/**
+ * One syntactic call; offsets identify calls independently of their indirect container names.
+ */
 data class ViewVariableCall(val offset: Int, val entries: List<RawViewVar>)
 
-/** Ordered, syntax-only records. Structural equality is required by the index externalizer. */
+/**
+ * Ordered, syntax-only records. Structural equality is required by the index externalizer.
+ */
 data class ViewVariablesWithRawVars(val calls: MutableList<ViewVariableCall> = mutableListOf())
 
 object ViewVariableIndexService {
@@ -140,7 +144,9 @@ object ViewVariableIndexService {
         return result.sortedBy { it.first.path }
     }
 
-    /** set() calls overwrite in source order; separate element renderings are alternatives. */
+    /**
+     * set() calls overwrite in source order; separate element renderings are alternatives.
+     */
     private fun sourceEntries(
         records: ViewVariablesWithRawVars,
         psiFile: PsiFile?,

@@ -45,7 +45,9 @@ object ViewVariableArgumentParser {
         }
     }
 
-    /** `['name' => $value, 'title' => $pageTitle]` -> one ARRAY entry per string-keyed element. */
+    /**
+     * `['name' => $value, 'title' => $pageTitle]` -> one ARRAY entry per string-keyed element.
+     */
     internal fun parseArrayCreation(arrayNode: ASTNode): List<RawViewVar> {
         val variables = mutableListOf<RawViewVar>()
         var child = arrayNode.firstChildNode
@@ -67,7 +69,9 @@ object ViewVariableArgumentParser {
         return variables
     }
 
-    /** `compact('foo', 'bar')` -> COMPACT entries; each name is also the local symbol to resolve. */
+    /**
+     * `compact('foo', 'bar')` -> COMPACT entries; each name is also the local symbol to resolve.
+     */
     internal fun parseCompactCall(compactNode: ASTNode): List<RawViewVar> {
         val paramList = firstChildWhere(compactNode) { it.isParameterList() } ?: return emptyList()
         return paramList.parameterNodes().mapNotNull { paramNode ->
@@ -97,7 +101,9 @@ object ViewVariableArgumentParser {
         )
     }
 
-    /** Describe where a value expression comes from, for later PSI resolution. */
+    /**
+     * Describe where a value expression comes from, for later PSI resolution.
+     */
     internal fun valueHandle(valueNode: ASTNode): VarHandle {
         val sourceKind = analyzeValueSource(valueNode)
         val symbolName = when (sourceKind) {
