@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.cell.MissingCell
@@ -10,9 +8,11 @@ import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.view.variable.index.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo

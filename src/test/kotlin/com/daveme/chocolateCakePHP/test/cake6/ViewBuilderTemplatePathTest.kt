@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromCall
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method

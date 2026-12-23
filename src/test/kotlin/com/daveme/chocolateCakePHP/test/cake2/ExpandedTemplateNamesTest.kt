@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.view.variable.index.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo

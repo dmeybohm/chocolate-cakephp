@@ -2,6 +2,10 @@
 kotlin = "2.2.21"
 changelog = "2.5.0"
 intellijPlatform = "2.13.1"
+ktlint = "2.0.0"
+
+[libraries]
+ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
 
 [plugins]
 changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }

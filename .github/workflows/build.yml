@@ -1,5 +1,5 @@
 # GitHub Actions Workflow for testing the plugin in the following steps:
-# - validate Gradle Wrapper and the pinned CakePHP releases,
+# - validate Gradle Wrapper, the pinned CakePHP releases and the imports,
 # - for each CakePHP version, in its own job, run its share of the 'check' Gradle task,
 # - run the CakePHP assumption tests, when the change touches them.
 #
@@ -25,6 +25,7 @@ jobs:
 
   # Run Gradle Wrapper Validation Action to verify the wrapper's checksum
   # Check that Gradle and Composer pin the same CakePHP releases
+  # Check the imports
   # Find out whether the change touches the assumption tests
   validate:
     name: Validate
@@ -44,6 +45,21 @@ jobs:
       # Compare the CakePHP releases pinned in build.gradle.kts and in src/test/php
       - name: Check CakePHP Pins
         run: scripts/run-cakephp-assumption-tests.sh check-pins
+
+      # Setup Java environment for the import check
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+
+      # Cache Gradle's downloads
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # Check the order of the imports, and that none is a wildcard
+      - name: Check Imports
+        run: ./gradlew ktlintCheck
 
       # Find the changed files the assumption tests depend on
       - name: Detect Assumption Test Changes
