@@ -283,7 +283,7 @@ A rename and nothing else.
 | `elementPathPrefix` | goes: `conventions.elementDirectory + "/"` at its two callers |
 | `RenderPath` | goes: a template name, with `startsWith("/")` where `isAbsolute` was read |
 | `fullExplicitViewPath(viewPathPrefix, renderPath)` | `templateKeyOfName(directory, name)`, as it is given a default path at some calls and the element directory at others |
-| The private `setViewPath` of `ViewFileDataIndexer`, which adds the references of `render()` and `element()` calls | `addCallReferences` |
+| The private `setViewPath` of `ViewFileDataIndexer`, which adds the references of the calls it is given, and is given the `element()` calls by its one caller | `addCallReferences` |
 | `fullImplicitViewPath(viewPathPrefix, methodName)` | `templateKeyOfAction(defaultPath, action)` |
 | `filenameKey` parameters, `canonicalizeFilenameToKey` | `templateKey`, `templateKeyOfPath` |
 | `ViewFilePathInfo`, `viewFilePathInfoFromPath` | go: `substringBeforeLast('/')` and `substringAfterLast('/')` at the one caller, which keeps the null for a path with no slash |
