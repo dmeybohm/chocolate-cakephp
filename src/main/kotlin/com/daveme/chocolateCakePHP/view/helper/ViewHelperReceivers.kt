@@ -52,14 +52,11 @@ object ViewHelperReceivers {
 
     /**
      * The receivers of [viewFile]: the view classes of its conventions, and the controllers and
-     * cells that render it when the conventions use them.
+     * cells that render it.
      */
     fun of(project: Project, viewFile: ViewFile): List<String> {
         val settings = Settings.getInstance(project)
         val conventions = viewFile.conventions
-        if (!conventions.usesRenderingControllers) {
-            return conventions.viewClassReceivers(settings)
-        }
         val controllers = RenderingControllers.of(project, viewFile).ifEmpty { conventions.fallbackReceivers }
         return conventions.viewClassReceivers(settings) + controllers
     }

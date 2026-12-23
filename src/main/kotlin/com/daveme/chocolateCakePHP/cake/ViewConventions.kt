@@ -13,6 +13,16 @@ import com.intellij.openapi.vfs.VirtualFile
 sealed class ViewConventions(val id: Char) {
 
     /**
+     * The extension of a view file, without its dot.
+     */
+    abstract fun templateExtension(settings: Settings): String
+
+    /**
+     * How many directories above a templates directory the root of its app or plugin is.
+     */
+    abstract val templatesDirDepth: Int
+
+    /**
      * The plugin [file] belongs to, or null for a file of the app.
      */
     abstract fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings): String?
@@ -39,16 +49,6 @@ sealed class ViewConventions(val id: Char) {
     open fun dotRootedPath(path: String): String? = null
 
     /**
-     * The extension of a view file, without its dot.
-     */
-    abstract fun templateExtension(settings: Settings): String
-
-    /**
-     * How many directories above a templates directory the root of its app or plugin is.
-     */
-    abstract val templatesDirDepth: Int
-
-    /**
      * The directory elements are in, under the templates directory.
      */
     abstract val elementDirectory: String
@@ -57,26 +57,6 @@ sealed class ViewConventions(val id: Char) {
      * The directory layouts are in, under the templates directory, when layouts are tracked.
      */
     open val layoutDirectory: String? = null
-
-    /**
-     * Whether a `layout` property on a controller names its layout.
-     */
-    abstract val readsLayoutProperty: Boolean
-
-    /**
-     * Whether a `viewPath` property assigned in a controller sets its template path.
-     */
-    open val readsViewPathProperty: Boolean = false
-
-    /**
-     * Whether a layout named from a cell's template wraps the cell's output.
-     */
-    open val cellTemplatesNameLayouts: Boolean = false
-
-    /**
-     * The methods that name a layout, on a view and on a view builder.
-     */
-    abstract val layoutSetters: Set<String>
 
     /**
      * Whether [templateKey] is the key of a layout.
@@ -101,9 +81,24 @@ sealed class ViewConventions(val id: Char) {
     open val hasRoutingPrefixDirectories: Boolean = true
 
     /**
-     * Whether a `$helpers` property on the class rendering a view supplies its helpers.
+     * Whether a `viewPath` property assigned in a controller sets its template path.
      */
-    abstract val readsHelpersProperty: Boolean
+    open val readsViewPathProperty: Boolean = false
+
+    /**
+     * Whether a `layout` property on a controller names its layout.
+     */
+    abstract val readsLayoutProperty: Boolean
+
+    /**
+     * The methods that name a layout, on a view and on a view builder.
+     */
+    abstract val layoutSetters: Set<String>
+
+    /**
+     * Whether a layout named from a cell's template wraps the cell's output.
+     */
+    open val cellTemplatesNameLayouts: Boolean = false
 
     /**
      * The class every application controller extends, when layouts are tracked.
@@ -116,14 +111,14 @@ sealed class ViewConventions(val id: Char) {
     open val frameworkControllerClass: String? = null
 
     /**
+     * Whether a `$helpers` property on the class rendering a view supplies its helpers.
+     */
+    abstract val readsHelpersProperty: Boolean
+
+    /**
      * The classes that supply the helpers of every view file, whatever renders it.
      */
     abstract fun viewClassReceivers(settings: Settings): List<String>
-
-    /**
-     * Whether the controllers that render a view file supply its helpers.
-     */
-    abstract val usesRenderingControllers: Boolean
 
     /**
      * The receivers of a view file no controller is found rendering.
@@ -131,43 +126,41 @@ sealed class ViewConventions(val id: Char) {
     abstract val fallbackReceivers: List<String>
 
     object CakeTwo : ViewConventions('2') {
+        override fun templateExtension(settings: Settings) = settings.cakeTwoTemplateExtension
+
+        override val templatesDirDepth = 1
+
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
             cakeTwoPluginName(file, projectDir, settings)
 
         override fun overridePrefix(plugin: String) = "Plugin/$plugin/"
 
-        override fun templateExtension(settings: Settings) = settings.cakeTwoTemplateExtension
-
-        override val templatesDirDepth = 1
-
-        override val elementDirectory = "Elements"
-
         // The framework drops three characters, taking them to be `../`:
         override fun dotRootedPath(path: String): String? =
             if (path.startsWith('.') && path.contains('/')) path.drop(3) else null
 
-        // The controller's helpers replace the view's own:
-        override fun viewClassReceivers(settings: Settings) = emptyList<String>()
-
-        override val usesRenderingControllers = true
-
-        override val hasRoutingPrefixDirectories = false
-
-        override val fallbackReceivers = listOf("\\AppController")
+        override val elementDirectory = "Elements"
 
         override val layoutDirectory = "Layouts"
 
-        override val readsLayoutProperty = true
+        override val hasRoutingPrefixDirectories = false
 
         override val readsViewPathProperty = true
 
-        override val layoutSetters = emptySet<String>()
+        override val readsLayoutProperty = true
 
-        override val readsHelpersProperty = true
+        override val layoutSetters = emptySet<String>()
 
         override val appControllerClass = "\\AppController"
 
         override val frameworkControllerClass = "\\Controller"
+
+        override val readsHelpersProperty = true
+
+        // The controller's helpers replace the view's own:
+        override fun viewClassReceivers(settings: Settings) = emptyList<String>()
+
+        override val fallbackReceivers = listOf("\\AppController")
     }
 
     class CakeThreeAndLater private constructor(
@@ -178,35 +171,52 @@ sealed class ViewConventions(val id: Char) {
         override val elementDirectory: String,
         override val layoutDirectory: String,
         override val cellDirectory: String,
-        override val readsHelpersProperty: Boolean,
         override val readsLayoutProperty: Boolean,
         override val layoutSetters: Set<String>,
         override val cellTemplatesNameLayouts: Boolean,
+        override val readsHelpersProperty: Boolean,
     ) : ViewConventions(id) {
+        override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
+
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
             cakeThreeAndLaterPluginName(file, projectDir, settings, overrideDirectory)
 
         override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
 
-        override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
+        override val frameworkControllerClass = "\\Cake\\Controller\\Controller"
 
         override fun viewClassReceivers(settings: Settings) = listOf("${settings.appNamespace}\\View\\AppView")
 
-        override val usesRenderingControllers = true
-
         override val fallbackReceivers = emptyList<String>()
 
-        override val frameworkControllerClass = "\\Cake\\Controller\\Controller"
-
         internal companion object {
-            val three = CakeThreeAndLater('3', fixedExtension = null, templatesDirDepth = 2,
-                "Plugin", "Element", "Layout", "Cell",
-                readsHelpersProperty = true, readsLayoutProperty = true, layoutSetters = setOf("setLayout", "layout"),
-                cellTemplatesNameLayouts = true)
-            val fourAndLater = CakeThreeAndLater('4', fixedExtension = "php", templatesDirDepth = 1,
-                "plugin", "element", "layout", "cell",
-                readsHelpersProperty = false, readsLayoutProperty = false, layoutSetters = setOf("setLayout"),
-                cellTemplatesNameLayouts = false)
+            val three = CakeThreeAndLater(
+                '3',
+                fixedExtension = null,
+                templatesDirDepth = 2,
+                overrideDirectory = "Plugin",
+                elementDirectory = "Element",
+                layoutDirectory = "Layout",
+                cellDirectory = "Cell",
+                readsLayoutProperty = true,
+                layoutSetters = setOf("setLayout", "layout"),
+                cellTemplatesNameLayouts = true,
+                readsHelpersProperty = true,
+            )
+
+            val fourAndLater = CakeThreeAndLater(
+                '4',
+                fixedExtension = "php",
+                templatesDirDepth = 1,
+                overrideDirectory = "plugin",
+                elementDirectory = "element",
+                layoutDirectory = "layout",
+                cellDirectory = "cell",
+                readsLayoutProperty = false,
+                layoutSetters = setOf("setLayout"),
+                cellTemplatesNameLayouts = false,
+                readsHelpersProperty = false,
+            )
         }
     }
 
