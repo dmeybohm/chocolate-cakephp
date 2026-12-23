@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method

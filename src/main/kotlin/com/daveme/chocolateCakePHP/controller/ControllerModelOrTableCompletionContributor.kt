@@ -7,8 +7,8 @@ import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.completion.completeFromClasses
 import com.daveme.chocolateCakePHP.completion.completeFromLoadedMembers
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.php.getAllAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.removeFromEnd

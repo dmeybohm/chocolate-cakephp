@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
 
 class AssetGotoDeclarationTest : Cake2BaseTestCase() {
     override fun setUpTestFiles() {

@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile

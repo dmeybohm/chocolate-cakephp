@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.MemberKind
+import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 
 class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
 

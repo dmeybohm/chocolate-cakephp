@@ -2,15 +2,15 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
-import com.daveme.chocolateCakePHP.configuredmemberindex.ClassConfiguration
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberExternalizer
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberDataIndexer
-import com.daveme.chocolateCakePHP.configuredmemberindex.DeclaredValue
-import com.daveme.chocolateCakePHP.configuredmemberindex.LoadSource
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberLoad
-import com.daveme.chocolateCakePHP.configuredmemberindex.PropertyDeclaration
+import com.daveme.chocolateCakePHP.configuredmember.AssociationType
+import com.daveme.chocolateCakePHP.configuredmember.ClassConfiguration
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberDataIndexer
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberExternalizer
+import com.daveme.chocolateCakePHP.configuredmember.DeclaredValue
+import com.daveme.chocolateCakePHP.configuredmember.LoadSource
+import com.daveme.chocolateCakePHP.configuredmember.MemberKind
+import com.daveme.chocolateCakePHP.configuredmember.MemberLoad
+import com.daveme.chocolateCakePHP.configuredmember.PropertyDeclaration
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.indexing.FileContentImpl
 import java.io.ByteArrayInputStream

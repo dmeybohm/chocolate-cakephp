@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 
 class CellRenderGotoDeclarationTest : Cake5BaseTestCase() {
 
