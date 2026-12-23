@@ -134,12 +134,14 @@ line, so plain character order and the IDE's are the same there.
   ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
   ij_kotlin_name_count_to_use_star_import = 2147483647
   ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+  ij_kotlin_packages_to_use_import_on_demand =
   ```
 
+  The last line is an empty list. Without it the IDE imports some packages on demand whatever the
+  counts say, `java.util` among them.
+
   Check in the IDE that "Optimize Imports" on a file with eleven imports of one package leaves
-  them as they are. If the IDE still collapses a package it imports on demand by default, such
-  as `java.util`, add `ij_kotlin_packages_to_use_import_on_demand` with the value the IDE
-  exports for an empty list.
+  them as they are, and that it leaves the imports of `java.util` as they are.
 
 The diff has import lines and the new file, and nothing else.
 
@@ -261,8 +263,10 @@ ktlint, with only its import rules on, run from Gradle and once in CI.
   a plugin over this. A plugin is one more thing that has to keep up with the Gradle version and
   with the new coordinates, and two tasks are all this needs. The version goes in
   `gradle/libs.versions.toml`.
-- **The files.** `src/**/*.kt` and `*.kts`. The documented pattern is `**/src/**/*.kt`, which
-  from the main checkout would also read every worktree under `worktree/`.
+- **The files.** `src/**/*.kt`, `build.gradle.kts` and `settings.gradle.kts`. The documented
+  pattern is `**/src/**/*.kt`, which from the main checkout would also read every worktree under
+  `worktree/`. The two scripts are named, so that no reading of `*.kts` as a pattern for any
+  directory can reach the worktrees' scripts, which `ktlintFormat` would then change.
 - **The rules.** `.editorconfig` gains three lines under the section of step 2. A rule's own key
   is applied after its rule set's, so the two rules run and nothing else does.
 
@@ -273,9 +277,9 @@ ktlint, with only its import rules on, run from Gradle and once in CI.
   ```
 
   `import-ordering` reads the `ij_kotlin_imports_layout` of step 2. `no-wildcard-imports` allows
-  the packages of `ij_kotlin_packages_to_use_import_on_demand`, which is none in ktlint's own
-  code style. Read the page of each rule when writing the file, and set the key if the first
-  run lets a wildcard through.
+  the packages of `ij_kotlin_packages_to_use_import_on_demand`, which step 2 sets to none. The
+  default depends on the code style: ktlint's own allows none, and `intellij_idea` allows
+  `java.util.*`.
 - **Not `no-unused-imports`.** ktlint stopped running it by default in 1.7.0, since removing
   what it reports can leave code that does not compile. Step 2 removes the unused imports of the
   main source by hand, and this step the three in `ASTParsingTest.kt` and `StringsTest.kt`.
@@ -338,8 +342,9 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
 
 - Step 8: the main source compiles. For cake5 `ConfiguredComponentTest` and for cake2
   `ConfiguredControllerTest`, which complete in a controller.
-- Step 9: `./gradlew ktlintCheck` passes. With a wildcard import added to one file it fails and
-  names the file. The main source and the tests compile, and under `src/test` every changed line
+- Step 9: `./gradlew ktlintCheck` passes. With a wildcard import of a package of the project
+  added to one file and `java.util.*` to another, it fails and names both. Run from a checkout
+  with a nested worktree, it reads no file of the worktree. The main source and the tests compile, and under `src/test` every changed line
   starts with `import`.
 
 No assumption tests are needed, since no step depends on what CakePHP does at runtime.
