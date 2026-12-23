@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
-import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.viewvariableindex.*
+import com.daveme.chocolateCakePHP.view.template.ViewFile
+import com.daveme.chocolateCakePHP.view.variable.index.*
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import java.io.*
 

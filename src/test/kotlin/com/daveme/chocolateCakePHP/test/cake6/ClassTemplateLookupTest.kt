@@ -1,18 +1,18 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.MissingViewFile
-import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
-import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.controllerTemplateNames
-import com.daveme.chocolateCakePHP.view.createViewActionPopupFromAllViewPaths
-import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
+import com.daveme.chocolateCakePHP.view.template.MissingViewFile
+import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.index.ElementType
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.lang.annotation.HighlightSeverity

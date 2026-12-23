@@ -2,10 +2,10 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
-import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
-import com.daveme.chocolateCakePHP.view.directReferencesTo
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.view.element.ElementToUsagesGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.navigation.ViewToControllerGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.template.directReferencesTo
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method

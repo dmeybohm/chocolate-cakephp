@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake4
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.psi.PsiFile

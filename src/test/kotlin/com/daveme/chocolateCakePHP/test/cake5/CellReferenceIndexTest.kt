@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.viewfileindex.ElementType
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ElementType
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.intellij.openapi.application.ReadAction
 import com.jetbrains.php.lang.psi.elements.MethodReference
 

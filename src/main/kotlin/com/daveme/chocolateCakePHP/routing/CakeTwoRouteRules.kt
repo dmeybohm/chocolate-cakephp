@@ -11,8 +11,8 @@ import com.daveme.chocolateCakePHP.cake.pluralize
 import com.daveme.chocolateCakePHP.cake.singularize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
-import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.template.RenderingControllers
+import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile

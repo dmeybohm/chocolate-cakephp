@@ -1,16 +1,16 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
+import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.command.undo.UndoManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.ui.TestInputDialog
-import com.daveme.chocolateCakePHP.view.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
-import com.daveme.chocolateCakePHP.view.createViewActionPopupFromAllViewPaths
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.testFramework.TestActionEvent

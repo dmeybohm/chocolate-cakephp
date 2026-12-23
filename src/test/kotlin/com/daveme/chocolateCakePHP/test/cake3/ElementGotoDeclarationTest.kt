@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 
 class ElementGotoDeclarationTest : Cake3BaseTestCase() {

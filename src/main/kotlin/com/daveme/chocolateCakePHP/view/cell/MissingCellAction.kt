@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
-import com.daveme.chocolateCakePHP.view.ViewFileCreatedHandler
+import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.DumbService

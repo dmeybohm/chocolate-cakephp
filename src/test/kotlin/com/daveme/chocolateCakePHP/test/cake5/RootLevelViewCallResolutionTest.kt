@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.view.cellCallResolution
-import com.daveme.chocolateCakePHP.view.viewCallResolution
+import com.daveme.chocolateCakePHP.view.template.cellCallResolution
+import com.daveme.chocolateCakePHP.view.template.viewCallResolution
 import com.intellij.psi.PsiFile
 
 /**

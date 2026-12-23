@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.viewCallResolution
+import com.daveme.chocolateCakePHP.view.template.viewCallResolution
 import com.intellij.psi.PsiFile
 
 /**

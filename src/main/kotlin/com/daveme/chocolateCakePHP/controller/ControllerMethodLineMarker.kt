@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
-import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
-import com.daveme.chocolateCakePHP.view.actionViewFiles
-import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
+import com.daveme.chocolateCakePHP.view.navigation.viewFileGutterMarker
+import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.template.actionViewFiles
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
