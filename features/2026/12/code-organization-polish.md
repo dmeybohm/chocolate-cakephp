@@ -371,3 +371,5 @@ Each step's PR is based on the branch of the step before it.
   and whitespace taken out.
 - Step 4, `code-organization-template-key`: done, as planned.
 - Step 5, `code-organization-view-conventions`: done, as planned.
+- Step 6, `code-organization-class-names`: done, as planned. `ConfiguredNameCompletionContributor`
+  uses `COMPONENT_PARENT_CLASS` too, since it is public now.

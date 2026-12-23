@@ -7,8 +7,6 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
-const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
-
 fun PhpIndex.getViewHelperSubclasses(settings: Settings): Collection<PhpClass> =
     settings.classConventions.flatMapTo(mutableSetOf()) { it.helperSubclasses(this) }
 

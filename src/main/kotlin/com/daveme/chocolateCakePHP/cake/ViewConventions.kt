@@ -183,7 +183,7 @@ sealed class ViewConventions(val id: Char) {
 
         override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
 
-        override val frameworkControllerClass = "\\Cake\\Controller\\Controller"
+        override val frameworkControllerClass = CONTROLLER_PARENT_CLASS
 
         override fun viewClassReceivers(settings: Settings) = listOf("${settings.appNamespace}\\View\\AppView")
 

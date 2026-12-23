@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.view.template
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
+import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
 import com.daveme.chocolateCakePHP.effectivePluginName
@@ -83,7 +84,7 @@ internal class TemplateRoots(
     private fun frameworkDirsOfViewClass(): List<VirtualFile> {
         val (fqn, pathInFramework) = when (conventions) {
             ViewConventions.CakeTwo -> "\\View" to "lib/Cake/View/View.php"
-            else -> "\\Cake\\View\\View" to "src/View/View.php"
+            else -> VIEW_CLASS to "src/View/View.php"
         }
         return PhpIndex.getInstance(project).getClassesByFQN(fqn).mapNotNull { phpClass ->
             val file = phpClass.containingFile?.virtualFile ?: return@mapNotNull null
