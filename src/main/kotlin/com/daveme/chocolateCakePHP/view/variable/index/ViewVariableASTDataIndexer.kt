@@ -9,7 +9,6 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
-import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.MethodCallParts
 import com.daveme.chocolateCakePHP.php.ScopeAssignments
@@ -24,6 +23,7 @@ import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.template.index.templateKeyOfName
+import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.ui
 
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.PluginEntry
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox

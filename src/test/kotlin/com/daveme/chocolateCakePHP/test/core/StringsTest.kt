@@ -2,12 +2,12 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.entityToTableClass
-import com.daveme.chocolateCakePHP.cake.joinTemplateKey
-import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.php.substringOrNull
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.pathNormalize
 import com.daveme.chocolateCakePHP.view.template.index.removeImmediateParentDir
+import com.daveme.chocolateCakePHP.view.template.joinTemplateKey
+import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
 import junit.framework.TestCase
 
 class StringsTest : BaseTestCase() {

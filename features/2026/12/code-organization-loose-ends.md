@@ -288,3 +288,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
     and `ViewFileDataIndexer.logger`. The count does not see an unused overload.
   - `TableAssociationLoad.declaringClassFqn` is set and never read. It is left alone because
     `behavior-support` changes that file.
+- Step 2, `code-organization-strays`: moved the files as planned. The wildcard import of `cake` in
+  `ElementGotoDeclarationHandler` was unused already, and went.

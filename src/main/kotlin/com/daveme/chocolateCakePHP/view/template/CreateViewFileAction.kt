@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.intellij.openapi.actionSystem.DefaultActionGroup
-import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.daveme.chocolateCakePHP.files.createDirectoriesIfMissing
 import com.daveme.chocolateCakePHP.navigation.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager

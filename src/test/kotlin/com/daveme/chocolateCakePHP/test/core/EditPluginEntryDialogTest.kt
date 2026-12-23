@@ -3,9 +3,9 @@ package com.daveme.chocolateCakePHP.test.core
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.PluginConfig
-import com.daveme.chocolateCakePHP.cake.PluginEntry
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.EditPluginEntryDialog
+import com.daveme.chocolateCakePHP.ui.PluginEntry
 import java.util.function.Consumer
 import javax.swing.JComboBox
 import javax.swing.JTextField
