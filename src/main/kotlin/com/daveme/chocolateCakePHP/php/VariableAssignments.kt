@@ -39,7 +39,7 @@ fun precedingAssignments(variable: Variable): List<AssignmentExpression> {
  * one method only scans that method once. An instance is not shared between files, so
  * concurrent indexing of different files never shares state.
  */
-internal class TemplateNameContext {
+internal class ScopeAssignments {
     val assignmentsByScope = HashMap<ASTNode, Map<String, List<ASTNode>>>()
 }
 
@@ -126,7 +126,7 @@ internal fun isExpressionNode(node: ASTNode): Boolean {
  * own scope like closures, so a variable assigned in the enclosing method is not found inside
  * one even though PHP captures it by value. This is a known simplification.
  */
-internal fun assignedValueNodes(variableNode: ASTNode, ctx: TemplateNameContext): List<ASTNode> {
+internal fun assignedValueNodes(variableNode: ASTNode, ctx: ScopeAssignments): List<ASTNode> {
     // The text of a braced variable in a string is not `$name`:
     val name = variableNode.plainVariableName() ?: variableNode.text.removePrefix("$")
     if (name == "this") {

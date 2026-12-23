@@ -10,10 +10,10 @@ import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
-import com.daveme.chocolateCakePHP.view.template.index.PsiElementAndPath
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewReference
 import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceData
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -120,7 +120,7 @@ fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
 /**
  * The framework's rule for whether a view name reaches a view file, remembering what it finds.
  */
-class ViewFileResolution(private val project: Project, private val settings: Settings) {
+class ViewReferenceMatcher(private val project: Project, private val settings: Settings) {
     private val projectDir = project.guessProjectDir()
     private val fileIndex = ProjectFileIndex.getInstance(project)
     private val existing = HashMap<ViewFile, Boolean>()
@@ -154,7 +154,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
      * plugin of the file it is in, except that a `cell()` name resolves in the app. A view file's
      * relative `render()` is for [relativelyReaches] to decide.
      */
-    fun directlyReaches(reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
+    fun directlyReaches(reference: ViewReference, viewFile: ViewFile): Boolean {
         val plugin = reference.pluginPrefix
             ?: if (reference.isCellRender) null else pluginOf(viewFile.conventions, reference.file)
         return resolvesTo(plugin, viewFile)
@@ -288,7 +288,7 @@ private fun relativeRendersTo(
     settings: Settings,
     viewFile: ViewFile,
     accepts: (VirtualFile, ViewReferenceData) -> Boolean,
-): List<PsiElementAndPath> {
+): List<ViewReference> {
     val parts = viewFile.templateKey.split('/')
     return parts.indices
         .flatMap { ViewFileIndexService.relativeRenders(project, parts.drop(it).joinToString("/")) }
@@ -318,17 +318,17 @@ fun indexedReferencesTo(
     settings: Settings,
     viewFile: ViewFile,
     acceptsRelative: (VirtualFile, ViewReferenceData) -> Boolean,
-): List<PsiElementAndPath> {
+): List<ViewReference> {
     val direct = ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
         .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(project, it) }
         .filter { hasDataView(project, settings, it, viewFile) }
     return (direct + throughDataView + relativeRendersTo(project, settings, viewFile, acceptsRelative))
-        .distinctBy { listOf(it.path, it.offset, it.elementType, it.pluginPrefix, it.relativeName) }
+        .distinctBy { listOf(it.path, it.offset, it.kind, it.pluginPrefix, it.relativeName) }
 }
 
-private fun hasDataView(project: Project, settings: Settings, reference: PsiElementAndPath, viewFile: ViewFile): Boolean {
+private fun hasDataView(project: Project, settings: Settings, reference: ViewReference, viewFile: ViewFile): Boolean {
     val names = templateNamesOf(settings, reference) ?: return false
     val file = reference.psiElement?.containingFile ?: return false
     return ClassTemplateLookup.of(project, settings, file)
@@ -336,17 +336,17 @@ private fun hasDataView(project: Project, settings: Settings, reference: PsiElem
 }
 
 // The template names a reference in a controller or cell class gives, or null for any other reference:
-private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): MethodTemplateNames? {
+private fun templateNamesOf(settings: Settings, reference: ViewReference): MethodTemplateNames? {
     val kind = actionOwnerKindOf(settings, reference.file) ?: return null
     val element = reference.psiElement ?: return null
-    return when (reference.elementType) {
-        ElementType.METHOD -> (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
-        ElementType.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
-        ElementType.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
+    return when (reference.kind) {
+        ViewReferenceKind.METHOD -> (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
+        ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
+        ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
         // The reference is to the start of the call chain, which the calls of the chain share:
-        ElementType.VIEW_BUILDER, ElementType.TEMPLATE_PATH -> PsiTreeUtil.getParentOfType(element, Method::class.java)
+        ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.TEMPLATE_PATH -> PsiTreeUtil.getParentOfType(element, Method::class.java)
             ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
-        ElementType.FIELD, ElementType.CELL_RENDER -> null
+        ViewReferenceKind.FIELD, ViewReferenceKind.CELL_RENDER -> null
     }
 }
 
@@ -355,7 +355,7 @@ private fun templateNamesOf(settings: Settings, reference: PsiElementAndPath): M
  * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
  * of them when none does, as for a name with a leading slash.
  */
-fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: String?, viewFile: ViewFile): List<TemplatePath> {
+fun templatePathsOf(settings: Settings, reference: ViewReference, plugin: String?, viewFile: ViewFile): List<TemplatePath> {
     val element = reference.psiElement ?: return listOf(TemplatePath.Unreadable)
     val candidates = templatePathCandidatesAt(element)
     if (candidates.size == 1) {
@@ -378,9 +378,9 @@ fun templatePathsOf(settings: Settings, reference: PsiElementAndPath, plugin: St
 /**
  * The references that reach [viewFile], each taken as one hop.
  */
-fun directReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<PsiElementAndPath> {
-    val resolution = ViewFileResolution(project, settings)
+fun directReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<ViewReference> {
+    val matcher = ViewReferenceMatcher(project, settings)
     return indexedReferencesTo(project, settings, viewFile) { file, call ->
-        resolution.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = false)
-    }.filter { it.relativeName != null || resolution.directlyReaches(it, viewFile) }
+        matcher.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = false)
+    }.filter { it.relativeName != null || matcher.directlyReaches(it, viewFile) }
 }

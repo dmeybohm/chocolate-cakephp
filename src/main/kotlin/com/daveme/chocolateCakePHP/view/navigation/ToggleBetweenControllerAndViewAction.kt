@@ -11,7 +11,7 @@ import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.template.actionViewFiles
 import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
@@ -147,7 +147,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             for (p in list) {
                 ProgressManager.checkCanceled()
                 // A template's callers are not its controller or cell
-                if (p.elementType == ElementType.CELL_RENDER) continue
+                if (p.kind == ViewReferenceKind.CELL_RENDER) continue
                 val el = p.psiElement ?: continue
                 if (!el.isValid) continue
                 acc += el

@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Steps 1 to 5 are implemented. This follows
+Planned 2026-12-23. Steps 1 to 6 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -430,3 +430,8 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   `lookupVariablesFromViewPathInSmartReadAction`, `lookupVariableTypeFromViewPathInSmartReadAction`
   and `variableExistsInViewPath` in `ViewVariableIndexService`, where it is a view file. They
   are in `view/variable`, outside the template lookup.
+- Step 6, on `view-vocabulary-references`: `PsiElementAndPath` is `ViewReference`,
+  `ElementType` is `ViewReferenceKind` with its constants and their order as they were,
+  `elementType` is `kind`, `ViewFileResolution` is `ViewReferenceMatcher` and
+  `TemplateNameContext` is `ScopeAssignments`. The properties and locals that held a matcher
+  were called `resolution`, and are `matcher`.

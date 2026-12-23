@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.intellij.openapi.application.ReadAction
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
@@ -20,7 +20,7 @@ class CellReferenceIndexTest : Cake6BaseTestCase() {
 
     private fun referencesTo(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
         ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
-            .filter { it.elementType == ElementType.CELL_RENDER }
+            .filter { it.kind == ViewReferenceKind.CELL_RENDER }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }
 

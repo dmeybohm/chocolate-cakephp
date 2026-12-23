@@ -26,7 +26,7 @@ import java.io.File
 val VIEW_FILE_INDEX_KEY : ID<String, List<ViewReferenceData>> =
     ID.create("com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex.v2")
 
-enum class ElementType {
+enum class ViewReferenceKind {
     METHOD,
     METHOD_REFERENCE,
     FIELD_ASSIGNMENT,
@@ -38,19 +38,19 @@ enum class ElementType {
 
 data class ViewReferenceData(
     val methodName: String,
-    val elementType: ElementType,
+    val kind: ViewReferenceKind,
     val offset: Int,
     val pluginPrefix: String? = null,
     val containingMethod: String? = null,
     val relativeName: String? = null    // The name as written, of a view file's relative render()
 )
 
-data class PsiElementAndPath(
+data class ViewReference(
     val path: String,
     val file: VirtualFile,
     val elementPointer: SmartPsiElementPointer<PsiElement>,
     val offset: Int,
-    val elementType: ElementType,
+    val kind: ViewReferenceKind,
     val pluginPrefix: String? = null,
     /**
      * The name as written of a view file's relative `render()`, or null for any other reference.
@@ -59,11 +59,11 @@ data class PsiElementAndPath(
 ) {
     val nameWithoutExtension: String by lazy { File(path).nameWithoutExtension }
     val cellName: String? by lazy { cellNameFromPath(path) }
-    val controllerPath: ControllerPath? by lazy {  controllerPathFromPsiElementAndPath() }
+    val controllerPath: ControllerPath? by lazy {  controllerPathFromPath() }
     val psiElement: PsiElement? get() = elementPointer.element
-    val isCellRender: Boolean get() = elementType == ElementType.CELL_RENDER
+    val isCellRender: Boolean get() = kind == ViewReferenceKind.CELL_RENDER
 
-    private fun controllerPathFromPsiElementAndPath(): ControllerPath? {
+    private fun controllerPathFromPath(): ControllerPath? {
         val parts = path.split("/")
         if (parts.size < 2) {
             return null
@@ -114,8 +114,8 @@ object ViewFileIndexService {
     fun referencingElementsInSmartReadAction(
         project: Project,
         templateKey: String
-    ): List<PsiElementAndPath> {
-        val result = mutableListOf<PsiElementAndPath>()
+    ): List<ViewReference> {
+        val result = mutableListOf<ViewReference>()
         FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, templateKey, null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
@@ -147,21 +147,21 @@ object ViewFileIndexService {
     /**
      * The element the entry [data] of [file] refers to, or null when it is not there.
      */
-    fun referencingElement(project: Project, file: VirtualFile, data: ViewReferenceData): PsiElementAndPath? {
+    fun referencingElement(project: Project, file: VirtualFile, data: ViewReferenceData): ViewReference? {
         ProgressManager.checkCanceled()
         val leaf = PsiManager.getInstance(project).findFile(file)?.findElementAt(data.offset) ?: return null
-        val element = when (data.elementType) {
-            ElementType.METHOD_REFERENCE -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ElementType.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
-            ElementType.FIELD_ASSIGNMENT -> PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
-            ElementType.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ElementType.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
-            ElementType.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ElementType.TEMPLATE_PATH ->
+        val element = when (data.kind) {
+            ViewReferenceKind.METHOD_REFERENCE -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ViewReferenceKind.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
+            ViewReferenceKind.FIELD_ASSIGNMENT -> PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
+            ViewReferenceKind.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ViewReferenceKind.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
+            ViewReferenceKind.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+            ViewReferenceKind.TEMPLATE_PATH ->
                 PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
         } ?: return null
         val pointer = SmartPointerManager.getInstance(project).createSmartPsiElementPointer<PsiElement>(element)
-        return PsiElementAndPath(file.path, file, pointer, data.offset, data.elementType, data.pluginPrefix, data.relativeName)
+        return ViewReference(file.path, file, pointer, data.offset, data.kind, data.pluginPrefix, data.relativeName)
     }
 
     /**
@@ -179,15 +179,15 @@ object ViewFileIndexService {
             .flatMap { fileIndex.getFileData(VIEW_FILE_INDEX_KEY, it, project).entries }
         fun keysWhere(matches: (ViewReferenceData) -> Boolean): List<String> =
             entries.filter { (_, data) -> data.any(matches) }.map { it.key }
-        val default = keysWhere { it.elementType == ElementType.METHOD && it.methodName.equals(action, ignoreCase = true) }
+        val default = keysWhere { it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true) }
         val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
         val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })
-        fun keysOfAction(elementType: ElementType): List<String> = keysWhere {
-            it.elementType == elementType && it.containingMethod.equals(action, ignoreCase = true)
+        fun keysOfAction(kind: ViewReferenceKind): List<String> = keysWhere {
+            it.kind == kind && it.containingMethod.equals(action, ignoreCase = true)
         }.sortedWith(order)
-        val named = keysOfAction(ElementType.VIEW_BUILDER)
-        val defaultUnderPath = keysOfAction(ElementType.TEMPLATE_PATH)
+        val named = keysOfAction(ViewReferenceKind.VIEW_BUILDER)
+        val defaultUnderPath = keysOfAction(ViewReferenceKind.TEMPLATE_PATH)
         return (named + defaultUnderPath + default.sortedWith(order)).distinct()
     }
 

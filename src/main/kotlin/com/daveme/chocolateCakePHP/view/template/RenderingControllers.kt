@@ -63,7 +63,7 @@ object RenderingControllers {
     private class Search(private val project: Project, private val maxRelativeRenders: Int) {
         private val settings = Settings.getInstance(project)
         private val phpIndex = PhpIndex.getInstance(project)
-        private val resolution = ViewFileResolution(project, settings)
+        private val matcher = ViewReferenceMatcher(project, settings)
 
         /**
          * A file the walk has reached, with the files it passed through by unprefixed names, which
@@ -111,7 +111,7 @@ object RenderingControllers {
                         }
                         val plugin = pluginOf(current, phpClass)
                         if ((phpClass.fqn.isAnyControllerClass() || phpClass.fqn.isAnyCellClass()) &&
-                            resolution.resolvesTo(reference.pluginPrefix ?: plugin, current) &&
+                            matcher.resolvesTo(reference.pluginPrefix ?: plugin, current) &&
                             pendingResolve(pending, plugin)
                         ) {
                             templatePathsOf(settings, reference, plugin, current)
@@ -124,7 +124,7 @@ object RenderingControllers {
                     val includingFile = element.containingFile?.virtualFile ?: continue
                     val including = viewFileOf(project, settings, includingFile) ?: continue
                     val prefix = reference.pluginPrefix
-                    if (prefix != null && !resolution.resolvesTo(prefix, current)) {
+                    if (prefix != null && !matcher.resolvesTo(prefix, current)) {
                         continue
                     }
                     val nextRenders = relativeRenderOf(project, settings, includingFile, reference.relativeName, including, current)
@@ -133,7 +133,7 @@ object RenderingControllers {
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:
                     val next = when {
                         reference.isCellRender ->
-                            if (resolution.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) })
+                            if (matcher.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) })
                                 Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
                             else
                                 continue
@@ -158,7 +158,7 @@ object RenderingControllers {
             Renderer(phpClass.fqn, plugin, phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name, path)
 
         private fun pendingResolve(pending: Set<ViewFile>, plugin: String?): Boolean =
-            pending.all { resolution.resolvesTo(plugin, it) }
+            pending.all { matcher.resolvesTo(plugin, it) }
 
         private fun reachesByRenders(renderer: Renderer, conventions: ViewConventions, renders: Set<RelativeRender>): Boolean =
             renders.isEmpty() ||
@@ -171,10 +171,10 @@ object RenderingControllers {
             cellPathOf(cellTemplate).context(cellTemplate.conventions, cellTemplate.plugin, controllerName = null)
 
         private fun pluginOf(viewFile: ViewFile, phpClass: PhpClass): String? =
-            phpClass.containingFile?.virtualFile?.let { resolution.pluginOf(viewFile.conventions, it) }
+            phpClass.containingFile?.virtualFile?.let { matcher.pluginOf(viewFile.conventions, it) }
 
         private fun isProjectController(phpClass: PhpClass): Boolean =
-            phpClass.containingFile?.virtualFile?.let { resolution.isProjectFile(it) } == true
+            phpClass.containingFile?.virtualFile?.let { matcher.isProjectFile(it) } == true
 
         private fun allControllers(conventions: ViewConventions): List<PhpClass> {
             val framework = conventions.frameworkControllerClass?.let { phpIndex.getAllSubclassesRecursively(it) }.orEmpty()

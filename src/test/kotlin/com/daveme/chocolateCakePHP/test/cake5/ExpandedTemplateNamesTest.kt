@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
@@ -64,7 +64,7 @@ class ExpandedTemplateNamesTest : Cake5BaseTestCase() {
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
         ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
-            .filter { it.elementType == ElementType.METHOD_REFERENCE }
+            .filter { it.kind == ViewReferenceKind.METHOD_REFERENCE }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }
 
@@ -340,7 +340,7 @@ class ExpandedTemplateNamesTest : Cake5BaseTestCase() {
         configure(template("Movie/index", "\$x = 'pact';\necho \$this->cell('Inventory')->render(\"com\$x\");"))
         val references = ReadAction.compute<List<String>, Nothing> {
             ViewFileIndexService.referencingElementsInSmartReadAction(project, "cell/Inventory/compact")
-                .filter { it.elementType == ElementType.CELL_RENDER }
+                .filter { it.kind == ViewReferenceKind.CELL_RENDER }
                 .mapNotNull { it.psiElement?.text }
         }
         assertNotEmpty(references)

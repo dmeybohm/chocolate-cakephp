@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.navigation.CakeGotoRelatedItem
 import com.daveme.chocolateCakePHP.view.element.isElementFile
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
@@ -51,11 +51,11 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
         val referencingElements = directReferencesTo(project, settings, viewFile)
 
         // Convert to GotoRelatedItems
-        return referencingElements.mapNotNull { elementAndPath ->
-            val element = elementAndPath.psiElement?.takeIf { it.isValid } ?: return@mapNotNull null
+        return referencingElements.mapNotNull { reference ->
+            val element = reference.psiElement?.takeIf { it.isValid } ?: return@mapNotNull null
             val group = when {
-                elementAndPath.elementType == ElementType.CELL_RENDER -> "Cell usages"
-                elementAndPath.cellName != null -> "Cells"
+                reference.kind == ViewReferenceKind.CELL_RENDER -> "Cell usages"
+                reference.cellName != null -> "Cells"
                 else -> {
                     val containingFile = element.containingFile
                     when {

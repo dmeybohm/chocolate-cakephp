@@ -10,7 +10,7 @@ object ViewReferenceDataExternalizer : DataExternalizer<List<ViewReferenceData>>
         out.writeInt(value.size)
         value.forEach { data ->
             out.writeUTF(data.methodName)
-            out.writeByte(data.elementType.ordinal)
+            out.writeByte(data.kind.ordinal)
             out.writeInt(data.offset)
             out.writeBoolean(data.pluginPrefix != null)
             data.pluginPrefix?.let { out.writeUTF(it) }
@@ -26,7 +26,7 @@ object ViewReferenceDataExternalizer : DataExternalizer<List<ViewReferenceData>>
         return List(size) {
             ViewReferenceData(
                 methodName = `in`.readUTF(),
-                elementType = ElementType.values()[`in`.readByte().toInt()],
+                kind = ViewReferenceKind.values()[`in`.readByte().toInt()],
                 offset = `in`.readInt(),
                 pluginPrefix = if (`in`.readBoolean()) `in`.readUTF() else null,
                 containingMethod = if (`in`.readBoolean()) `in`.readUTF() else null,

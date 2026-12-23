@@ -8,9 +8,9 @@ import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.view.template.RelativeRender
 import com.daveme.chocolateCakePHP.view.template.ViewFile
-import com.daveme.chocolateCakePHP.view.template.ViewFileResolution
-import com.daveme.chocolateCakePHP.view.template.index.PsiElementAndPath
+import com.daveme.chocolateCakePHP.view.template.ViewReferenceMatcher
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewReference
 import com.daveme.chocolateCakePHP.view.template.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.template.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.template.templatePathsOf
@@ -64,9 +64,9 @@ internal class ContributingSourceWalk(
 
     private class Edge(val to: Node, val from: Node, val elementData: ViewVariableSource?, val viewSet: ViewVariableSource?)
 
-    private class Step(val reference: PsiElementAndPath, val node: Node)
+    private class Step(val reference: ViewReference, val node: Node)
 
-    private val resolution = ViewFileResolution(project, settings)
+    private val matcher = ViewReferenceMatcher(project, settings)
     private val rootNode = Node(root, emptySet(), emptySet())
     private val edges = mutableListOf<Edge>()
     private val actions = linkedSetOf<ViewVariableSource>()
@@ -81,8 +81,8 @@ internal class ContributingSourceWalk(
     fun sources(): List<ViewVariableSource> {
         val queue = ArrayDeque<Step>()
         val nodes = mutableSetOf(rootNode)
-        val references = HashMap<String, List<PsiElementAndPath>>()
-        fun referencesTo(viewFile: ViewFile): List<PsiElementAndPath> {
+        val references = HashMap<String, List<ViewReference>>()
+        fun referencesTo(viewFile: ViewFile): List<ViewReference> {
             if (viewFile.conventions.isLayoutKey(viewFile.templateKey)) {
                 return emptyList()
             }
@@ -90,7 +90,7 @@ internal class ContributingSourceWalk(
                 // A cell template renders in its own view, so its callers' variables do not reach it
                 indexedReferencesTo(project, settings, viewFile) { file, call ->
                     // Decided here, so that a call that does not reach the file costs no lookup:
-                    resolution.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
+                    matcher.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
                 }.filterNot { it.isCellRender }
             }
         }
@@ -115,7 +115,7 @@ internal class ContributingSourceWalk(
         }
         queue.forEach { step ->
             if (isClass(step.reference)) {
-                val plugin = resolution.pluginOf(root.conventions, step.reference.file)
+                val plugin = matcher.pluginOf(root.conventions, step.reference.file)
                 if (classReaches(step, plugin)) {
                     acceptedPastBudget += step.node
                 }
@@ -126,12 +126,12 @@ internal class ContributingSourceWalk(
         return collectSources()
     }
 
-    private fun isClass(reference: PsiElementAndPath): Boolean =
+    private fun isClass(reference: ViewReference): Boolean =
         reference.nameWithoutExtension.isAnyControllerClass() ||
             (settings.cakeThreeOrLaterEnabled && reference.cellName != null)
 
     private fun visitClass(step: Step) {
-        val plugin = resolution.pluginOf(root.conventions, step.reference.file)
+        val plugin = matcher.pluginOf(root.conventions, step.reference.file)
         if (!classReaches(step, plugin)) {
             return
         }
@@ -140,7 +140,7 @@ internal class ContributingSourceWalk(
     }
 
     private fun classReaches(step: Step, plugin: String?): Boolean =
-        resolution.resolvesTo(step.reference.pluginPrefix ?: plugin, step.node.viewFile) &&
+        matcher.resolvesTo(step.reference.pluginPrefix ?: plugin, step.node.viewFile) &&
             pendingResolve(step.node, plugin) &&
             rendersReach(step, plugin)
 
@@ -161,7 +161,7 @@ internal class ContributingSourceWalk(
         }
     }
 
-    private fun actionKey(reference: PsiElementAndPath): ViewVariablesKey? {
+    private fun actionKey(reference: ViewReference): ViewVariablesKey? {
         val psiElement = reference.psiElement ?: return null
         val method = psiElement as? Method ?: PsiTreeUtil.getParentOfType(psiElement, Method::class.java)
         if (method == null || !method.isValid) {
@@ -186,7 +186,7 @@ internal class ContributingSourceWalk(
         val current = step.node
         val including = viewFileOf(project, settings, reference.file) ?: return null
         val prefix = reference.pluginPrefix
-        if (prefix != null && !resolution.resolvesTo(prefix, current.viewFile)) {
+        if (prefix != null && !matcher.resolvesTo(prefix, current.viewFile)) {
             return null
         }
         val next = Node(
@@ -204,7 +204,7 @@ internal class ContributingSourceWalk(
     }
 
     // The view-set key stays literal, as the source is only ever read from its own file:
-    private fun viewSetOf(reference: PsiElementAndPath, including: ViewFile): ViewVariableSource? {
+    private fun viewSetOf(reference: ViewReference, including: ViewFile): ViewVariableSource? {
         if (including == root) {
             return null
         }
@@ -220,7 +220,7 @@ internal class ContributingSourceWalk(
     }
 
     private fun pendingResolve(node: Node, plugin: String?): Boolean =
-        node.pending.all { resolution.resolvesTo(plugin, it) }
+        node.pending.all { matcher.resolvesTo(plugin, it) }
 
     private fun collectSources(): List<ViewVariableSource> {
         propagate(accepted)
