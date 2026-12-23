@@ -37,7 +37,6 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Check if the element is a string literal
         if (!psiElement(StringLiteralExpression::class.java)
                 .withLanguage(PhpLanguage.INSTANCE)
                 .accepts(sourceElement.context)
@@ -52,7 +51,6 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
         val methodReference = parameterList.parent as? MethodReference
             ?: return PsiElement.EMPTY_ARRAY
 
-        // Check if this is a fetchTable() or get() method call
         val methodName = methodReference.name
         val isFetchTable = methodName.equals("fetchTable", ignoreCase = true)
         val isGet = methodName.equals("get", ignoreCase = true)
@@ -61,7 +59,6 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // For get() method, we need to verify it's called on a TableLocator
         if (isGet) {
             val classReference = methodReference.classReference ?: return PsiElement.EMPTY_ARRAY
             val type = classReference.type
@@ -75,7 +72,6 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             }
         }
 
-        // For fetchTable(), verify it's called on a Controller or a Cell
         if (isFetchTable) {
             val classReference = methodReference.classReference ?: return PsiElement.EMPTY_ARRAY
             val type = classReference.type

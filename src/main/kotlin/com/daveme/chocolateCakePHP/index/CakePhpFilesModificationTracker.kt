@@ -53,12 +53,11 @@ class CakePhpFilesModificationTracker(private val project: Project) : SimpleModi
     private fun affectsTarget(e: VFileEvent, targets: List<String>): Boolean {
         fun isTargetOrAncestor(path: String) = targets.any { it == path || it.startsWith("$path/") }
 
-        // Handle create/delete by path, including a directory holding a target
+        // The path can be a directory that holds a target:
         when (e) {
             is VFileCreateEvent, is VFileDeleteEvent -> return isTargetOrAncestor(e.path)
         }
 
-        // For events with a file object (content change, rename, move)
         val file = when (e) {
             is VFileContentChangeEvent -> e.file
             is VFilePropertyChangeEvent -> e.file
@@ -70,7 +69,7 @@ class CakePhpFilesModificationTracker(private val project: Project) : SimpleModi
             return true
         }
 
-        // Also handle rename/move where the *new* path becomes the target
+        // A rename or a move can make the new path a target:
         if (e is VFilePropertyChangeEvent && e.propertyName == VirtualFile.PROP_NAME) {
             val newName = e.newValue as? String ?: return false
             val parentPath = file.parent?.path ?: return false

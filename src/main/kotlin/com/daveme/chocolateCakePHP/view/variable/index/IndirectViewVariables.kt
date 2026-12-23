@@ -116,23 +116,21 @@ private fun extractVariableArrayNames(
     rawVar: RawViewVar,
     sourceFile: PsiFile
 ): Set<String> {
-    // Find the last assignment to this variable before the $this->set() call
     val relevantAssignment = lastAssignmentBefore(sourceFile, rawVar.varHandle.symbolName, rawVar.varHandle.offset)
         ?: return emptySet()
 
     val value = relevantAssignment.value ?: return emptySet()
 
-    // Check if this is actually a compact() call (indexer doesn't distinguish yet)
+    // The indexer stores every single variable as an array, whatever it holds:
     if (value is FunctionReference && value.name.equals("compact", ignoreCase = true)) {
         return extractVariableCompactNames(rawVar, sourceFile)
     }
 
-    // Check if this is actually a string literal (VARIABLE_PAIR pattern)
     if (value is StringLiteralExpression) {
         return extractVariablePairName(rawVar, sourceFile)
     }
 
-    // Extract keys from the array assignment: $vars = ['movie' => ..., 'actors' => ...]
+    // $vars = ['movie' => ..., 'actors' => ...]
     if (value !is ArrayCreationExpression) return emptySet()
 
     val keys = mutableSetOf<String>()
@@ -155,14 +153,13 @@ private fun extractVariableCompactNames(
     rawVar: RawViewVar,
     sourceFile: PsiFile
 ): Set<String> {
-    // Find assignment: $vars = compact('movie', 'actors')
+    // $vars = compact('movie', 'actors')
     val relevantAssignment = lastAssignmentBefore(sourceFile, rawVar.varHandle.symbolName, rawVar.varHandle.offset)
         ?: return emptySet()
 
     val value = relevantAssignment.value
     if (value !is FunctionReference || !value.name.equals("compact", ignoreCase = true)) return emptySet()
 
-    // Extract string parameters from compact()
     val keys = mutableSetOf<String>()
     val parameterList = value.parameterList ?: return emptySet()
     for (param in parameterList.parameters) {
@@ -183,19 +180,16 @@ private fun extractVariablePairName(
     rawVar: RawViewVar,
     sourceFile: PsiFile
 ): Set<String> {
-    // Find assignment: $key = 'movie'
+    // $key = 'movie'
     val relevantAssignment = lastAssignmentBefore(sourceFile, rawVar.varHandle.symbolName, rawVar.varHandle.offset)
         ?: return emptySet()
 
-    // Check if value is a string literal
     val value = relevantAssignment.value
     if (value is StringLiteralExpression) {
         return setOfNotNull(value.plainContents())
     }
 
-    // Could also be a parameter - check method params
-    // Note: We can't determine the value from parameter at this point
-    // as it would need to analyze call sites (too expensive)
+    // The value of a parameter would take analyzing the call sites, which is too expensive.
     return emptySet()
 }
 
@@ -211,18 +205,16 @@ private fun extractMixedTupleName(
     rawVar: RawViewVar,
     sourceFile: PsiFile
 ): Set<String> {
-    // Parse the symbolName to get both variable names
     val parts = rawVar.varHandle.symbolName.split("|")
     if (parts.size != 2) return emptySet()
 
     val keyVariableName = parts[0]
     if (keyVariableName.isEmpty()) return emptySet()
 
-    // Find assignment: $key = 'studio'
+    // $key = 'studio'
     val relevantAssignment = lastAssignmentBefore(sourceFile, keyVariableName, rawVar.varHandle.offset)
         ?: return emptySet()
 
-    // Check if value is a string literal
     val value = relevantAssignment.value
     if (value is StringLiteralExpression) {
         return setOfNotNull(value.plainContents())

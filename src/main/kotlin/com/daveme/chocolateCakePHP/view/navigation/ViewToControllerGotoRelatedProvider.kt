@@ -26,7 +26,6 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
     override fun getItems(psiElement: PsiElement): List<GotoRelatedItem> {
         val project = psiElement.project
 
-        // Skip during indexing
         if (DumbService.getInstance(project).isDumb) {
             return emptyList()
         }
@@ -38,7 +37,6 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
 
         val file = psiElement.containingFile ?: return emptyList()
 
-        // Only process view files
         if (!isCakeViewFile(project, settings, file)) {
             return emptyList()
         }
@@ -47,10 +45,8 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
         val viewFile = viewFileOf(project, settings, virtualFile)
             ?: return emptyList()
 
-        // Get all controller references to this view file
         val referencingElements = directReferencesTo(project, settings, viewFile)
 
-        // Convert to GotoRelatedItems
         return referencingElements.mapNotNull { reference ->
             val element = reference.psiElement?.takeIf { it.isValid } ?: return@mapNotNull null
             val group = when {
@@ -88,7 +84,6 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
         // A field names the class that declares it
         (element as? Field)?.containingClass?.name?.let { return it }
 
-        // Try to get method name
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java, false)
         if (method != null) {
             val containingClass = method.containingClass
@@ -99,13 +94,11 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
             }
         }
 
-        // Fallback to containing file name
         val file = element.containingFile
         return file?.name ?: element.text.take(50)
     }
 
     private fun computeContainerName(element: PsiElement): String? {
-        // Show the controller file's parent directory
         val file = element.containingFile
         return file?.virtualFile?.parent?.name
     }

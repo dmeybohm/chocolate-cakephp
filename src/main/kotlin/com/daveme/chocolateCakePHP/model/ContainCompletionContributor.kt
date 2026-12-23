@@ -72,7 +72,6 @@ class ContainCompletionContributor : CompletionContributor() {
         ) {
             val tableClasses = phpIndex.getAllSubclassesRecursively("\\Cake\\ORM\\Table")
 
-            // Collect allowed namespace prefixes: app + all plugins
             val allowedPrefixes = mutableListOf(settings.appNamespace)
             settings.cakeThreeAndLaterPluginConfigs.forEach { allowedPrefixes.add(it.namespace) }
 

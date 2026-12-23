@@ -19,14 +19,14 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 class AssetCompletionContributor : CompletionContributor() {
     init {
-        // Pattern for string literal directly in parameter list: $this->Html->css('movie')
+        // $this->Html->css('movie')
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.stringForCompletion,
             AssetCompletionProvider()
         )
 
-        // Pattern for string literal inside array: $this->Html->css(['movie', 'forms'])
+        // $this->Html->css(['movie', 'forms'])
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.arrayForCompletion,
@@ -48,23 +48,18 @@ class AssetCompletionContributor : CompletionContributor() {
                 return
             }
 
-            // Get the method reference to determine which asset type
             val method = PsiTreeUtil.getParentOfType(position, MethodReference::class.java) ?: return
             val methodName = method.name ?: return
 
-            // Get the string literal element
             val stringLiteral = PsiTreeUtil.getParentOfType(position, StringLiteralExpression::class.java) ?: return
 
-            // Get the parameter list
             val parameterList = PsiTreeUtil.getParentOfType(stringLiteral, ParameterList::class.java) ?: return
 
-            // Find which parameter this is - only complete in the first parameter
             val parameters = parameterList.parameters
             val paramIndex = parameters.indexOfFirst { param ->
                 PsiTreeUtil.isAncestor(param, stringLiteral, false)
             }
 
-            // Only provide completions for the first parameter (index 0)
             if (paramIndex != 0) {
                 return
             }
@@ -75,7 +70,6 @@ class AssetCompletionContributor : CompletionContributor() {
             val extension = kind.extension
             val stripExtension = extension.isNotEmpty()
 
-            // Scan the app's asset directory
             val assetSubdir = appWebrootOfViewFile(project, settings, virtualFile)?.findChild(subdirectory)
             if (assetSubdir != null) {
                 for (file in assetSubdir.children) {
@@ -95,15 +89,13 @@ class AssetCompletionContributor : CompletionContributor() {
                 }
             }
 
-            // Also scan plugin and theme assets if configured
-            // Use app root directory to resolve plugin paths (always relative to project root)
+            // Plugin paths are relative to the app root:
             val appRoot = appRootDirectoryFromViewFile(project, settings, virtualFile)
             if (appRoot != null) {
                 for (config in settings.pluginAndThemeConfigs) {
                     val pluginWebrootPath = "${config.pluginPath}/${config.assetPath}/$subdirectory"
                     val pluginWebroot = findRelativeFile(appRoot, pluginWebrootPath)
                     if (pluginWebroot != null) {
-                        // Extract plugin name from namespace (for PluginConfig) or use path for themes
                         val pluginName = when (config) {
                             is PluginConfig -> config.effectivePluginName().ifEmpty { null }
                             else -> null
@@ -117,8 +109,7 @@ class AssetCompletionContributor : CompletionContributor() {
                                     file.name
                                 }
 
-                                // For plugins, create completion with plugin prefix (e.g., "MyPlugin.stylesheet")
-                                // For themes (no pluginName), use just the base name
+                                // A theme has no plugin name, and its assets are named without a prefix:
                                 val displayName = if (pluginName != null) {
                                     "$pluginName.$baseName"
                                 } else {
