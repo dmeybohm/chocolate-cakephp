@@ -98,9 +98,9 @@ After this `Settings.kt` imports nothing from `cake`. The root package still doe
 `classConventions` is the one change here that is not a move: a member becomes an extension
 property. Its callers read `settings.classConventions` as before.
 
-`AssetFiles.kt` imports three functions from `cake`, where it used them unqualified:
-`templatesDirectoryOfViewFile`, `pluginRootDirectoryFromTemplatesDir` and
-`matchesCakeTwoAppDirectory`, which is internal and so still in reach. The index then imports
+`AssetFiles.kt` imports five names from `cake`, where it used them unqualified:
+`templatesDirectoryOfViewFile`, `pluginRootDirectoryFromTemplatesDir`, `isInConfiguredPlugin`,
+`ViewConventions` and `matchesCakeTwoAppDirectory`, which is internal and so still in reach. The index then imports
 `AssetKind` and `assetFileNameCandidates` from `view/asset`, which imports the index key back. A
 feature and its own index are one unit, as the view split plan has it. `AssetUsagesTest` for
 cake2, cake3 and cake4 imports `webrootOfFile` and `isRecognizedAsset` and follows.
