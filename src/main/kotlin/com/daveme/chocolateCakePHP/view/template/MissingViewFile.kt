@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ViewFileLocation
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable

@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.Settings
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.Method
 
 /**
@@ -74,6 +75,15 @@ fun isActionName(name: String, kind: ActionOwnerKind): Boolean {
  */
 fun isActionMethod(method: Method, kind: ActionOwnerKind): Boolean =
     method.access.isPublic && isActionName(method.name, kind)
+
+fun isCakeControllerFile(file: VirtualFile): Boolean {
+   return file.nameWithoutExtension.endsWith("Controller")
+}
+
+fun isCakeControllerFile(file: PsiFile): Boolean {
+    val virtualFile = file.virtualFile ?: return false
+    return isCakeControllerFile(virtualFile)
+}
 
 /**
  * Whether a controller file belongs to a CakePHP 2 app or plugin.

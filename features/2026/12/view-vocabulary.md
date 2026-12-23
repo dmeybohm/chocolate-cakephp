@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Steps 1 to 6 are implemented. This follows
+Planned 2026-12-23. Steps 1 to 7 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -435,3 +435,8 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   `elementType` is `kind`, `ViewFileResolution` is `ViewReferenceMatcher` and
   `TemplateNameContext` is `ScopeAssignments`. The properties and locals that held a matcher
   were called `resolution`, and are `matcher`.
+- Step 7, on `view-vocabulary-files`: the declarations are in the files of the table. Each
+  moved with its comments and without a change: the lines of the old files and of the new are
+  the same set. `ViewFileLocation` and `ViewFileLocations` changed package, to `view.template`,
+  and nothing in `cake` imports `view`. The three files that came from `CakePaths.kt` and
+  `CakeView.kt` import `Settings` by name where those imported the root package whole.
