@@ -290,3 +290,7 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
     `behavior-support` changes that file.
 - Step 2, `code-organization-strays`: moved the files as planned. The wildcard import of `cake` in
   `ElementGotoDeclarationHandler` was unused already, and went.
+- Step 3, `code-organization-cake-files`: renamed the seven files, with no other change. The two
+  declarations to check stay where they are. The method call tests of `ClassNames.kt` read the same
+  strings of a type that the class name tests do, and a CakePHP 2 model is what that version has
+  for a table class.
