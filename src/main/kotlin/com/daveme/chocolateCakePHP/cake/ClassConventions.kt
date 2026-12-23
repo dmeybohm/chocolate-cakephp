@@ -53,9 +53,9 @@ internal val Settings.classConventions: List<ClassConventions>
 
 internal object CakeTwoClassConventions : ClassConventions() {
 
-    private const val HELPER_PARENT_CLASS = "\\AppHelper"
-    private const val MODEL_PARENT_CLASS = "\\AppModel"
-    private const val COMPONENT_PARENT_CLASS = "\\AppComponent"
+    private const val APP_HELPER_CLASS = "\\AppHelper"
+    private const val APP_MODEL_CLASS = "\\AppModel"
+    private const val APP_COMPONENT_CLASS = "\\AppComponent"
     private const val COMPONENT_BASE_CLASS = "\\Component"
 
     private val helperBlackList = hashSetOf(
@@ -83,22 +83,18 @@ internal object CakeTwoClassConventions : ClassConventions() {
     override fun viewFqn(settings: Settings) = "\\AppView"
 
     override fun helperSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(HELPER_PARENT_CLASS).filter { it.name !in helperBlackList }
+        phpIndex.getAllSubclassesRecursively(APP_HELPER_CLASS).filter { it.name !in helperBlackList }
 
     override fun modelSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(MODEL_PARENT_CLASS)
+        phpIndex.getAllSubclassesRecursively(APP_MODEL_CLASS)
 
     // The framework's own components extend Component rather than AppComponent:
     override fun componentSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(COMPONENT_PARENT_CLASS) +
-            phpIndex.getAllSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != COMPONENT_PARENT_CLASS }
+        phpIndex.getAllSubclassesRecursively(APP_COMPONENT_CLASS) +
+            phpIndex.getAllSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != APP_COMPONENT_CLASS }
 }
 
 internal object CakeThreeAndLaterClassConventions : ClassConventions() {
-
-    private const val HELPER_PARENT_CLASS = "\\Cake\\View\\Helper"
-    private const val TABLE_PARENT_CLASS = "\\Cake\\ORM\\Table"
-    private const val COMPONENT_PARENT_CLASS = "\\Cake\\Controller\\Component"
 
     override fun helperFqns(settings: Settings, name: String) =
         inFrameworkAppAndPlugins(settings, "View\\Helper\\${name}Helper")

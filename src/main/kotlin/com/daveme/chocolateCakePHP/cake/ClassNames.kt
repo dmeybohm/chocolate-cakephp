@@ -2,6 +2,13 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.php.removeFromEnd
 
+const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
+const val CELL_PARENT_CLASS = "\\Cake\\View\\Cell"
+const val TABLE_PARENT_CLASS = "\\Cake\\ORM\\Table"
+const val HELPER_PARENT_CLASS = "\\Cake\\View\\Helper"
+const val COMPONENT_PARENT_CLASS = "\\Cake\\Controller\\Component"
+const val VIEW_CLASS = "\\Cake\\View\\View"
+
 /**
  * Whether this class is a controller, going by its name.
  */
@@ -57,7 +64,7 @@ fun String.isTableLocatorInterface(): Boolean =
  * Whether this class is the framework's own table class, which every table extends.
  */
 fun String.isTopLevelTableClass(): Boolean =
-    this.equals("\\Cake\\ORM\\Table", ignoreCase = true)
+    this.equals(TABLE_PARENT_CLASS, ignoreCase = true)
 
 /**
  * Whether this class is one of the framework's select queries, in any version.

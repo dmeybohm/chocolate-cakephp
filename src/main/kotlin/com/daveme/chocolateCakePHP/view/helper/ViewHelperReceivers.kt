@@ -1,6 +1,8 @@
 package com.daveme.chocolateCakePHP.view.helper
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.HELPERS_PROPERTY
@@ -39,7 +41,7 @@ object ViewHelperReceivers {
             RENDERING_ALIASES_KEY,
             {
                 val phpIndex = PhpIndex.getInstance(project)
-                val classes = listOf("\\Cake\\Controller\\Controller", "\\Cake\\View\\Cell")
+                val classes = listOf(CONTROLLER_PARENT_CLASS, CELL_PARENT_CLASS)
                     .flatMap { phpIndex.getAllSubclassesRecursively(it) }
                     .map { it.fqn }
                     .distinct()

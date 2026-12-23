@@ -2,7 +2,11 @@ package com.daveme.chocolateCakePHP.configuredmember
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
+import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.php.absoluteClassName
@@ -66,13 +70,11 @@ data class TableAssociationLoad(
 
 object ConfiguredMemberService {
 
-    private const val CAKE_VIEW_CLASS = "\\Cake\\View\\View"
-
     private val frameworkBaseClasses = setOf(
-        "\\Cake\\Controller\\Controller",
-        CAKE_VIEW_CLASS,
-        "\\Cake\\View\\Helper",
-        "\\Cake\\ORM\\Table",
+        CONTROLLER_PARENT_CLASS,
+        VIEW_CLASS,
+        HELPER_PARENT_CLASS,
+        TABLE_PARENT_CLASS,
     ).map { it.lowercase() }.toSet()
 
     /**
@@ -254,7 +256,7 @@ object ConfiguredMemberService {
      */
     private fun isViewChain(phpIndex: PhpIndex, chain: List<String>): Boolean =
         chain.any { fqn ->
-            phpIndex.getClassesByFQN(fqn).any { it.superFQN.equals(CAKE_VIEW_CLASS, ignoreCase = true) }
+            phpIndex.getClassesByFQN(fqn).any { it.superFQN.equals(VIEW_CLASS, ignoreCase = true) }
         }
 
     private fun classChain(phpIndex: PhpIndex, classFqn: String): List<String> {

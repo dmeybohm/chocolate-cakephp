@@ -1,6 +1,12 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.COMPONENT_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
+import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
@@ -163,12 +169,12 @@ private class ConfiguringClass(val role: ClassRole, val isCakeTwo: Boolean)
 // The CakePHP 2 base classes are global and the later ones are namespaced. The CakePHP 2 app
 // classes are listed too, for a project that does not index the framework.
 private val configuringBaseClasses: Map<String, ConfiguringClass> = mapOf(
-    "\\Cake\\Controller\\Controller" to ConfiguringClass(ClassRole.CONTROLLER, false),
-    "\\Cake\\Controller\\Component" to ConfiguringClass(ClassRole.COMPONENT, false),
-    "\\Cake\\View\\View" to ConfiguringClass(ClassRole.VIEW, false),
-    "\\Cake\\View\\Helper" to ConfiguringClass(ClassRole.HELPER, false),
-    "\\Cake\\View\\Cell" to ConfiguringClass(ClassRole.CELL, false),
-    "\\Cake\\ORM\\Table" to ConfiguringClass(ClassRole.TABLE, false),
+    CONTROLLER_PARENT_CLASS to ConfiguringClass(ClassRole.CONTROLLER, false),
+    COMPONENT_PARENT_CLASS to ConfiguringClass(ClassRole.COMPONENT, false),
+    VIEW_CLASS to ConfiguringClass(ClassRole.VIEW, false),
+    HELPER_PARENT_CLASS to ConfiguringClass(ClassRole.HELPER, false),
+    CELL_PARENT_CLASS to ConfiguringClass(ClassRole.CELL, false),
+    TABLE_PARENT_CLASS to ConfiguringClass(ClassRole.TABLE, false),
     "\\Controller" to ConfiguringClass(ClassRole.CONTROLLER, true),
     "\\AppController" to ConfiguringClass(ClassRole.CONTROLLER, true),
     "\\Component" to ConfiguringClass(ClassRole.COMPONENT, true),

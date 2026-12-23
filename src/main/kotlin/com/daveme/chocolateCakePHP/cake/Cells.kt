@@ -8,7 +8,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
-const val CELL_PARENT_CLASS = "\\Cake\\View\\Cell"
 const val CELL_TRAIT = "\\Cake\\View\\CellTrait"
 
 /**

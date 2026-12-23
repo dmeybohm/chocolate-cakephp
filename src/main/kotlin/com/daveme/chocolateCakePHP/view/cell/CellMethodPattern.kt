@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.view.cell
 
 import com.daveme.chocolateCakePHP.cake.CELL_TRAIT
+import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.php.precedingAssignments
 import com.intellij.patterns.PatternCondition
 import com.intellij.psi.PsiElement
@@ -10,8 +11,6 @@ import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.Variable
-
-private const val VIEW_CLASS = "\\Cake\\View\\View"
 
 object CellMethodPattern :
     PatternCondition<MethodReference>("CellMethodPattern") {
