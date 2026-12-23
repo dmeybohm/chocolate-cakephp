@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewPath
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
@@ -15,12 +16,10 @@ import com.jetbrains.php.lang.psi.elements.ArrayHashElement
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.ConstantReference
 import com.jetbrains.php.lang.psi.elements.FieldReference
-import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
-import com.jetbrains.php.lang.psi.elements.PhpMatchArm
 import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -102,41 +101,18 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
             if (depth > MAX_ASSIGNMENT_CHAIN) {
                 return emptyList()
             }
-            val argument = argumentAround(element) ?: return emptyList()
+            val argument = templateArgumentFromLiteral(element) ?: return emptyList()
             return when (val parent = argument.parent) {
                 is ParameterList -> listOfNotNull(
                     (parent.parent as? MethodReference)?.takeIf { parent.parameters.firstOrNull() == argument }
                 )
                 is AssignmentExpression -> when {
                     parent.value != argument -> emptyList()
-                    parent.variable is Variable -> usesAfter(parent.variable as Variable).flatMap { callsOf(it, depth + 1) }
+                    parent.variable is Variable ->
+                        laterUsesOfAssignedVariable(argument.node).orEmpty().flatMap { callsOf(it.psi, depth + 1) }
                     else -> listOf(parent)
                 }
                 else -> emptyList()
-            }
-        }
-
-        // The outermost expression [element] is a value of, through ternary branches, match arm
-        // bodies and parentheses:
-        private fun argumentAround(element: PsiElement): PsiElement? {
-            var current = element
-            while (true) {
-                val parent = current.parent ?: return null
-                current = when (parent) {
-                    is TernaryExpression -> if (parent.condition == current) return null else parent
-                    is ParenthesizedExpression -> parent
-                    is PhpMatchArm -> if (parent.bodyExpression != current) return null else parent.parent ?: return null
-                    else -> return current
-                }
-            }
-        }
-
-        private fun usesAfter(variable: Variable): List<Variable> {
-            val function = PsiTreeUtil.getParentOfType(variable, Function::class.java)
-            val scope: PsiElement = function ?: variable.containingFile ?: return emptyList()
-            return PsiTreeUtil.findChildrenOfType(scope, Variable::class.java).filter {
-                it.name == variable.name && it.textRange.startOffset > variable.textRange.startOffset &&
-                    PsiTreeUtil.getParentOfType(it, Function::class.java) == function
             }
         }
 
