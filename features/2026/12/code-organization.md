@@ -81,16 +81,54 @@ moving it.
 
 ### Step 2: one spelling for the versions
 
-`CakeTwo`, `cake2` and `Cake2` are all in use, sometimes in one file: `cakeTwoViewDir` next to
-`cake2Path`, `matchesCake2AppDirectory` next to `isCakeTwoController`. `CakeThree` in
-`CakeThreeRouteRules` and `cakeThreePluginConfigs` means 3 and later, which
-`CakeThreeAndLater` and `cake3OrLaterPresent` say outright.
+A name says which versions it covers. A version alone means that version only, and a rule that
+holds from a version on says `AndLater`: `CakeThreeAndLater`, `CakeFourAndLater`.
+`TemplateDirStructure.CakeThreeAndLater` and `cake3OrLaterPresent` already do. Most names with
+`CakeThree` in them mean 3 and later and do not say so, and `CakeFour` always means 4 and
+later.
 
-- Decide the spelling for a version in an identifier, and how "3 and later" is said.
-- Rename the declarations that differ, leaving the persisted names alone.
-- `InitializeChainResolver` is named for its mechanism and its sibling for its version. Name
-  both the same way.
-- `mneumonicEscape` becomes `mnemonicEscape`.
+Renamed, as they cover 3 and later:
+
+| Now | Becomes |
+|---|---|
+| `CakeThreeRouteRules` | `CakeThreeAndLaterRouteRules` |
+| `CakeThreePluginConfig` | `CakeThreeAndLaterPluginConfig` |
+| `Settings.cakeThreePluginConfigs` | `cakeThreeAndLaterPluginConfigs` |
+| `cakeThreePluginName`, `cakeThreeTemplateDirectoryNames` in `CakePlugins.kt` | `cakeThreeAndLaterPluginName`, `cakeThreeAndLaterTemplateDirectoryNames` |
+| `getCakeThreeClasses` and `cakeThreeClasses` in `ControllerFieldTypeProvider` | `getCakeThreeAndLaterClasses`, `cakeThreeAndLaterClasses` |
+| `cakeThreeNames` in `ConfiguredNameCompletionContributor` | `cakeThreeAndLaterNames` |
+| `hasCakeThree` where it is `settings.cake3Enabled`, in `CakePaths.kt` | `hasCakeThreeAndLater` |
+| `cakeThree` in `EditPluginEntryDialog` | `cakeThreeAndLater` |
+| `InitializeChainResolver`, the sibling of `CakeTwoChainResolver` | `CakeThreeAndLaterChainResolver` |
+
+`CakeThreeAndLaterPluginConfig` keeps its `@Tag("CakeThreePluginConfig")`, so saved settings
+read as before.
+
+Renamed, as they cover 4 and later:
+
+| Now | Becomes |
+|---|---|
+| `CakeFourTemplatesDir` | `CakeFourAndLaterTemplatesDir` |
+| `cakeFour` in `TemplateDirStructure` | `cakeFourAndLater` |
+| `cakeFourViewDir`, `cake4Path`, `hasCakeFour` in `CakePaths.kt` | `cakeFourAndLaterViewDir`, `cakeFourAndLaterPath`, `hasCakeFourAndLater` |
+
+Kept, as they are about CakePHP 3 alone, beside a 4-and-later sibling: `CakeThreeTemplatesDir`,
+`cakeThree` in `TemplateDirStructure`, and `cakeThreeViewDir`, `cake3Path` and the
+`hasCakeThree` that tests the template extension in `CakePaths.kt`.
+
+Before renaming one, check from its body that it covers what its new name says.
+
+Still to decide in this step:
+
+- Words or digits. `CakeTwo`, `cake2` and `Cake2` are all in use, sometimes in one file:
+  `cakeTwoViewDir` next to `cake2Path`, `matchesCake2AppDirectory` next to
+  `isCakeTwoController`. The tables above use words.
+- The settings' `cake3Enabled`, `cake3Detected`, `cake3ForceEnabled` and
+  `cake3DetectedMajorVersion`, which mean 3 and later too. `cake3Enabled` is read in 41 files,
+  and `SettingsState.cake3ForceEnabled` is saved under its name, so it would need an
+  `@OptionTag` to be renamed.
+
+Also in this step: `mneumonicEscape` becomes `mnemonicEscape`.
 
 ### Step 3: the root package
 
