@@ -1,9 +1,8 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
@@ -11,27 +10,27 @@ import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.ScopeAssignments
+import com.daveme.chocolateCakePHP.php.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.template.TemplateContext
+import com.daveme.chocolateCakePHP.view.template.endOfRelativeName
 import com.daveme.chocolateCakePHP.view.template.inflectedTemplateName
 import com.daveme.chocolateCakePHP.view.template.joinTemplateKey
 import com.daveme.chocolateCakePHP.view.template.renderedTemplateName
 import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
+import com.daveme.chocolateCakePHP.view.template.templateKeysOf
 import com.daveme.chocolateCakePHP.view.template.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.php.stringLiteralValue
-import com.daveme.chocolateCakePHP.view.template.endOfRelativeName
-import com.daveme.chocolateCakePHP.view.template.templateKeysOf
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project
-import com.intellij.psi.util.PsiTreeUtil
-import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
+import com.jetbrains.php.lang.psi.elements.PhpClass
 
 /**
  * How the view names in one file resolve, by the conventions of its CakePHP version.

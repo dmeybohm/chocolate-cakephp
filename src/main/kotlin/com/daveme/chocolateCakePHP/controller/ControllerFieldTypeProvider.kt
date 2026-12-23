@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass

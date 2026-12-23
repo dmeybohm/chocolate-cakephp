@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
 import com.daveme.chocolateCakePHP.CakeIcons
-import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
+import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
-import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.codeInsight.navigation.NavigationGutterIconBuilder
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 

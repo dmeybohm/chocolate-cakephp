@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
@@ -10,15 +10,19 @@ import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
 import com.daveme.chocolateCakePHP.completion.CompleteStringParameter
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
-import com.intellij.codeInsight.completion.*
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionProvider
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.DumbService
+import com.intellij.patterns.PlatformPatterns.psiElement
+import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.PhpIndex
-import com.intellij.patterns.PlatformPatterns.psiElement
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression

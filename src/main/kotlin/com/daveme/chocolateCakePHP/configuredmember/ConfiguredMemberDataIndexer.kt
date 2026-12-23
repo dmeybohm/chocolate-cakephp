@@ -1,8 +1,10 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.php.MethodCallParts
 import com.daveme.chocolateCakePHP.php.getStaticClassRefOrNull
+import com.daveme.chocolateCakePHP.php.hashElementKey
+import com.daveme.chocolateCakePHP.php.hashElementValueNode
 import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.php.isArrayValue
 import com.daveme.chocolateCakePHP.php.isClass
@@ -11,8 +13,6 @@ import com.daveme.chocolateCakePHP.php.isHashArrayElement
 import com.daveme.chocolateCakePHP.php.isString
 import com.daveme.chocolateCakePHP.php.readMethodCall
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
-import com.daveme.chocolateCakePHP.php.hashElementKey
-import com.daveme.chocolateCakePHP.php.hashElementValueNode
 import com.intellij.lang.ASTNode
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.DataIndexer

@@ -1,13 +1,17 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.cake.*
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.isActionMethod
+import com.daveme.chocolateCakePHP.cake.isCakeCellFile
+import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
+import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.navigation.getScreenPoint
 import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
 import com.daveme.chocolateCakePHP.navigation.showPsiFilePopupFromEditor
 import com.daveme.chocolateCakePHP.php.findElementAt
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.view.template.actionViewFiles
 import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
@@ -20,12 +24,8 @@ import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
-import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
-import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
-import com.intellij.openapi.progress.Task
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.vfs.VirtualFile

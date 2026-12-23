@@ -1,10 +1,11 @@
 package com.daveme.chocolateCakePHP.view.element
 
-import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.view.template.templateArgumentFromLiteral
-import com.daveme.chocolateCakePHP.view.template.templateNamesOfClickedLiteral
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.daveme.chocolateCakePHP.view.template.ElementMethodPattern
 import com.daveme.chocolateCakePHP.view.template.outsideViewResolution
+import com.daveme.chocolateCakePHP.view.template.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.view.template.templateNamesOfClickedLiteral
 import com.daveme.chocolateCakePHP.view.template.viewCallResolution
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler

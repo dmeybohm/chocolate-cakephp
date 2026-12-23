@@ -1,21 +1,23 @@
 package com.daveme.chocolateCakePHP.view.variable
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.PRIMITIVE_TYPES
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
-import com.intellij.codeInsight.completion.*
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionProvider
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.PhpIndex
-import com.jetbrains.php.lang.psi.elements.Variable
 import com.jetbrains.php.lang.psi.elements.ConstantReference
+import com.jetbrains.php.lang.psi.elements.Variable
 
 class ViewVariableCompletionContributor : CompletionContributor() {
     init {

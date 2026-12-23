@@ -3,10 +3,10 @@ package com.daveme.chocolateCakePHP.view.cell
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
 import com.daveme.chocolateCakePHP.view.template.renderedTemplateName
 import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
 import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
-import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 

@@ -1,11 +1,9 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.cell.CellCallTemplates
 import com.daveme.chocolateCakePHP.view.cell.CellMethodPattern
 import com.daveme.chocolateCakePHP.view.cell.CreateCellAction
@@ -17,8 +15,10 @@ import com.daveme.chocolateCakePHP.view.cell.namesItsAction
 import com.daveme.chocolateCakePHP.view.template.ElementMethodPattern
 import com.daveme.chocolateCakePHP.view.template.RenderMethodPattern
 import com.daveme.chocolateCakePHP.view.template.ViewCallResolution
+import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.daveme.chocolateCakePHP.view.template.cellCallResolution
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.template.viewCallNames
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
