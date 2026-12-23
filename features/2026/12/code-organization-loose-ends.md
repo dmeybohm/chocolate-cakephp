@@ -275,3 +275,16 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed step 2 after review: `CakeAssets.kt` moves to `view/asset`, where the first draft
   renamed it in `cake` in step 3, and `TemplatePath.kt` and `TemplateNames.kt` move to
   `view/template`.
+
+### Session #2
+
+- Step 1, `code-organization-unused`: removed the seven declarations of the first table and
+  `cake.logo.svg`, a white wordmark that neither `cakeIcon.svg` nor `cake.icon.png` is drawn from.
+  - `controllerTypeFromControllerName` was called only by its own test, so it went with those
+    assertions, and with `ClassConventions.controllerFqns`, which only it called.
+  - `ASTNode.isIdentifier` stays: `ASTParsingTest` reads the shape of the AST with it.
+  - The IDE's inspection could not be run outside the IDE. A count of every declared name, members
+    included, found two more, both removed: `ControllerMethodLineMarker.findOutermostMethodReference`
+    and `ViewFileDataIndexer.logger`. The count does not see an unused overload.
+  - `TableAssociationLoad.declaringClassFqn` is set and never read. It is left alone because
+    `behavior-support` changes that file.

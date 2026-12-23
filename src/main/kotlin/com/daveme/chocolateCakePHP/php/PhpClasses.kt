@@ -12,7 +12,6 @@ import com.jetbrains.php.lang.psi.elements.ClassConstantReference
 import com.jetbrains.php.lang.psi.elements.ClassReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
-import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
 val PRIMITIVE_TYPES: Set<String> = setOf(
     "int", "float", "string", "bool", "array", "object",
@@ -75,15 +74,6 @@ fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> 
     }
 
     return result
-}
-
-fun PhpIndex.phpClassesFromType(type: PhpType): Collection<PhpClass> {
-    return type.types.asSequence()
-        .map { klass ->
-            this.getClassesByFQN(klass).asSequence()
-        }
-        .flatMap { it -> it }
-        .toList()
 }
 
 fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiElement? {
