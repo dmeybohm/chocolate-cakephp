@@ -58,6 +58,7 @@
 - Link a template named with `..`, `.` or a double slash, such as `render('../Gadgets/view_all')`, back to the code that names it
 - Look for a CakePHP 2 action's templates under the directory it sets with `$this->viewPath`
 - Look for a CakePHP 3 action's templates under the directory it sets with `viewBuilder()->templatePath()`
+- Update the undefined variable warnings of a view file as the code that sets its variables is edited, before it is saved
 - Look for a template that a view file or an element renders, as with `$this->render('other')`, under the template path of the controller rendering it
 - Link a template that a view file renders back to that view file, its controllers and its view variables wherever the view file is, such as in another controller's directory
 
