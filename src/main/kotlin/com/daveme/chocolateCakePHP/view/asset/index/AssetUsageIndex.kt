@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.asset.index
 
-import com.daveme.chocolateCakePHP.cake.AssetKind
+import com.daveme.chocolateCakePHP.view.asset.AssetKind
 import com.intellij.util.indexing.*
 import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.EnumeratorStringDescriptor

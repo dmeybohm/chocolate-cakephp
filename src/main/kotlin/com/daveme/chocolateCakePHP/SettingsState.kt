@@ -24,22 +24,32 @@ data class SettingsState(
     var cakeTwoAppDirectory: String =  "app",
     @OptionTag("cake2TemplateExtension")
     var cakeTwoTemplateExtension: String = "ctp",
-    // Routing prefixes beside the ones read from the app's config, comma separated:
+    /**
+     * Routing prefixes beside the ones read from the app's config, comma separated.
+     */
     @OptionTag("cake2RoutingPrefixes")
     var cakeTwoRoutingPrefixes: String = "",
-    // Force enables CakePHP 2, whatever is detected. Saved under its old name:
+    /**
+     * Force enables CakePHP 2, whatever is detected. Saved under its old name.
+     */
     @OptionTag("cake2Enabled")
     var cakeTwoForceEnabled: Boolean = false,
-    // Auto-detects every CakePHP version from composer.json. Saved under its
-    // old name, from when it only auto-detected CakePHP 3+:
+    /**
+     * Auto-detects every CakePHP version from composer.json. Saved under its old name, from when it
+     * only auto-detected CakePHP 3+.
+     */
     @OptionTag("cake3Enabled")
     var autoDetect: Boolean = true,
     @OptionTag("cake3ForceEnabled")
     var cakeThreeOrLaterForceEnabled: Boolean = false,
-    // The CakePHP 3+ major version to assume when composer.json does not give one:
+    /**
+     * The CakePHP 3+ major version to assume when composer.json does not give one.
+     */
     var cakeMajorVersion: Int = DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION,
 
-    // deprecated: superseded by pluginConfigs
+    /**
+     * The namespaces of plugins saved before [pluginConfigs] replaced this list.
+     */
     var pluginNamespaces: List<String> = listOf(),
 
     var dataViewExtensions: List<String> = arrayListOf("json", "xml"),
@@ -54,6 +64,3 @@ data class SettingsState(
     @XCollection
     var themeConfigs: List<ThemeConfig> = listOf(),
 )
-
-// For accessibility from Java, which doesn't support copy() with default args:
-fun copySettingsState(state: SettingsState): SettingsState = state.copy()

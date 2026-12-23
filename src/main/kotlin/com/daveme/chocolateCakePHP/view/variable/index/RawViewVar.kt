@@ -13,7 +13,9 @@ import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
-// The different kinds of $this->set() assignments we can detect syntactically
+/**
+ * The forms of a `$this->set()` call that can be told apart by syntax.
+ */
 enum class VarKind {
     PAIR,           // $this->set('name', $value)
     ARRAY,          // $this->set(['name' => $value])  
@@ -25,7 +27,9 @@ enum class VarKind {
     MIXED_TUPLE     // $this->set($keysVar, $valsVar) where either param could be variable or array
 }
 
-// The different sources where the value side of $this->set() comes from
+/**
+ * Where the value given to `$this->set()` comes from.
+ */
 enum class SourceKind {
     PARAM,      // comes from a method parameter
     LOCAL,      // comes from a local variable assigned earlier in the method
@@ -36,22 +40,27 @@ enum class SourceKind {
     UNKNOWN     // couldn't determine syntactically
 }
 
-// Handle that describes both the syntax form and value source for type resolution
+/**
+ * Where to find the value of a view variable when its type is resolved.
+ */
 data class VarHandle(
     val sourceKind: SourceKind,
     val symbolName: String,      // The symbol to resolve (e.g. "foo" for $foo)
     val offset: Int              // Location for navigation
 )
 
-// Lightweight, resolve-free DTO for index storage with embedded type resolution capability
-// Contains only syntax-level facts, no type resolution during indexing
+/**
+ * A view variable as the index stores it: what the syntax says of it, with no type resolved.
+ */
 data class RawViewVar(
     val variableName: String,
     val varKind: VarKind,
     val offset: Int,
     val varHandle: VarHandle // Describes where the value comes from for type resolution
 ) {
-    // Type resolution happens ONLY when needed, with full PSI context
+    /**
+     * The type of the variable, read from [sourceFile], the file that sets it.
+     */
     fun resolveType(project: Project, sourceFile: PsiFile? = null): PhpType {
         return when (varKind) {
             VarKind.PAIR -> resolvePairType(project, sourceFile)
@@ -67,19 +76,16 @@ data class RawViewVar(
     
     private fun resolvePairType(project: Project, sourceFile: PsiFile?): PhpType {
         // For PAIR: $this->set('name', $value)
-        // Use varHandle to find $value and resolve its type
         return resolveByHandle(project, sourceFile, VarKind.PAIR)
     }
 
     private fun resolveArrayType(project: Project, sourceFile: PsiFile?): PhpType {
         // For ARRAY: $this->set(['name' => $value])
-        // Use varHandle to find $value and resolve its type
         return resolveByHandle(project, sourceFile, VarKind.ARRAY)
     }
 
     private fun resolveCompactType(project: Project, sourceFile: PsiFile?): PhpType {
         // For COMPACT: $this->set(compact('varName'))
-        // Use varHandle to find $varName and resolve its type
         return resolveByHandle(project, sourceFile, VarKind.COMPACT)
     }
     
@@ -109,11 +115,9 @@ data class RawViewVar(
         return createFallbackType()
     }
     
-    // Central method that resolves types based on VarHandle information
     private fun resolveByHandle(project: Project, sourceFile: PsiFile?, varKind: VarKind): PhpType {
         return when (varHandle.sourceKind) {
             SourceKind.PARAM -> {
-                // Parameters are resolved the same way as locals
                 // resolveLocalVariableType checks both assignments and parameters
                 resolveLocalVariableType(project, sourceFile)
             }
@@ -128,7 +132,6 @@ data class RawViewVar(
                 resolveLiteralType(sourceFile)
             }
             SourceKind.EXPRESSION -> {
-                // Dispatch based on VarKind to handle different expression contexts
                 when (varKind) {
                     VarKind.PAIR -> resolveExpressionTypeFromPair(project, sourceFile)
                     VarKind.ARRAY -> resolveExpressionTypeFromArray(project, sourceFile)
@@ -192,7 +195,9 @@ data class RawViewVar(
         return createFallbackType()
     }
 
-    /** Parameter types can carry a namespace prefix on primitives; strip it. */
+    /**
+     * Parameter types can carry a namespace prefix on primitives; strip it.
+     */
     private fun stripPrimitiveNamespaces(paramType: PhpType): PhpType {
         val cleanedType = PhpType()
         paramType.types.forEach { typeString ->
@@ -210,7 +215,9 @@ data class RawViewVar(
     private fun hasConcreteType(type: PhpType): Boolean =
         type.types.any { it.removePrefix("\\").lowercase() != "mixed" }
 
-    /** When [sourceFile] is a view file, the type its own view variable lookup gives [symbolName]. */
+    /**
+     * When [sourceFile] is a view file, the type its own view variable lookup gives [symbolName].
+     */
     private fun lookupAsViewVariableOfFile(project: Project, sourceFile: PsiFile, symbolName: String): PhpType? {
         val settings = Settings.getInstance(project)
         val file = sourceFile.originalFile.virtualFile ?: return null
@@ -225,13 +232,11 @@ data class RawViewVar(
             return createFallbackType()
         }
 
-        // Find the PSI element at the offset (should be a literal value)
         val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
         if (psiElementAtOffset == null) {
             return createFallbackType()
         }
 
-        // Navigate up to find the actual literal expression
         // The offset might point to the content of a string literal, so we need to find the parent
         var current: PsiElement? = psiElementAtOffset
         while (current != null) {
@@ -242,7 +247,6 @@ data class RawViewVar(
                     return result
                 }
                 is com.jetbrains.php.lang.psi.elements.PhpExpression -> {
-                    // Check if it's a numeric literal by looking at the text
                     val text = current.text.trim()
                     when {
                         text == "true" || text == "false" -> {
@@ -276,7 +280,6 @@ data class RawViewVar(
             current = current.parent
         }
 
-        // Couldn't determine literal type
         return createFallbackType()
     }
 
@@ -285,7 +288,6 @@ data class RawViewVar(
             return createFallbackType()
         }
 
-        // Find the PSI element at the offset
         val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
         if (psiElementAtOffset == null) {
             return createFallbackType()
@@ -309,12 +311,10 @@ data class RawViewVar(
             current = current.parent
         }
 
-        // Get type from any PhpTypedElement (covers all expression types)
         if (expressionElement is PhpTypedElement) {
             return expressionElement.type.global(project)
         }
 
-        // Couldn't resolve the expression type
         return createFallbackType()
     }
 
@@ -323,7 +323,6 @@ data class RawViewVar(
             return createFallbackType()
         }
 
-        // Find the PSI element at the offset
         val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
         if (psiElementAtOffset == null) {
             return createFallbackType()
@@ -339,7 +338,6 @@ data class RawViewVar(
         var current = psiElementAtOffset.parent
 
         while (current != null) {
-            // Check if current's grandparent is the ArrayCreationExpression boundary
             val grandparent = current.parent?.parent
             if (grandparent is com.jetbrains.php.lang.psi.elements.ArrayCreationExpression) {
                 // Current is 2 levels down from ArrayCreationExpression

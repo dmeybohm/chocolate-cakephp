@@ -31,11 +31,6 @@ internal sealed class ClassConventions {
     abstract fun controllerFieldFqns(settings: Settings, name: String): List<String>
 
     /**
-     * The classes the controller [name] can be.
-     */
-    abstract fun controllerFqns(settings: Settings, name: String): List<String>
-
-    /**
      * The app's view class.
      */
     abstract fun viewFqn(settings: Settings): String
@@ -46,6 +41,15 @@ internal sealed class ClassConventions {
 
     abstract fun componentSubclasses(phpIndex: PhpIndex): Collection<PhpClass>
 }
+
+/**
+ * The class conventions of the enabled versions.
+ */
+internal val Settings.classConventions: List<ClassConventions>
+    get() = listOfNotNull(
+        CakeTwoClassConventions.takeIf { cakeTwoEnabled },
+        CakeThreeAndLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
+    )
 
 internal object CakeTwoClassConventions : ClassConventions() {
 
@@ -75,8 +79,6 @@ internal object CakeTwoClassConventions : ClassConventions() {
 
     override fun controllerFieldFqns(settings: Settings, name: String) =
         modelFqns(settings, name) + componentFqns(settings, name)
-
-    override fun controllerFqns(settings: Settings, name: String) = listOf("\\${name}Controller")
 
     override fun viewFqn(settings: Settings) = "\\AppView"
 
@@ -114,9 +116,6 @@ internal object CakeThreeAndLaterClassConventions : ClassConventions() {
             "${settings.appNamespace}\\Model\\Table\\${Inflector.pluralize(name)}Table",
             "${settings.appNamespace}\\Model\\Table\\${name}Table",
         )
-
-    override fun controllerFqns(settings: Settings, name: String) =
-        inFrameworkAppAndPlugins(settings, "Controller\\${name}Controller")
 
     override fun viewFqn(settings: Settings) = "${settings.appNamespace}\\View\\AppView"
 

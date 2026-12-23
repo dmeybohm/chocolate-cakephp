@@ -12,14 +12,19 @@ import com.jetbrains.php.lang.psi.elements.ClassConstantReference
 import com.jetbrains.php.lang.psi.elements.ClassReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
-import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
+/**
+ * The names of PHP's built-in types, in lower case.
+ */
 val PRIMITIVE_TYPES: Set<String> = setOf(
     "int", "float", "string", "bool", "array", "object",
     "callable", "iterable", "void", "mixed", "null",
     "integer", "boolean", "double"
 )
 
+/**
+ * The classes that extend [fqn] at any depth.
+ */
 fun PhpIndex.getAllSubclassesRecursively(
     fqn: String
 ): Collection<PhpClass> {
@@ -47,14 +52,15 @@ fun PhpIndex.getAllSubclassesRecursively(
     return result
 }
 
+/**
+ * The classes named in [classes], each with its parent class, its traits and the interfaces it
+ * implements.
+ */
 fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
     val result = ArrayList<PhpClass>()
     classes.map {
         val directClasses = getClassesByFQN(it)
 
-        //
-        // Add parent classes, traits, and interfaces:
-        //
         val superClasses = ArrayList<PhpClass>()
         directClasses.map directSubclasses@  {
             val superClass = it.superClass ?: return@directSubclasses
@@ -77,15 +83,9 @@ fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> 
     return result
 }
 
-fun PhpIndex.phpClassesFromType(type: PhpType): Collection<PhpClass> {
-    return type.types.asSequence()
-        .map { klass ->
-            this.getClassesByFQN(klass).asSequence()
-        }
-        .flatMap { it -> it }
-        .toList()
-}
-
+/**
+ * The nearest parent of [element] that is a [clazz], or null.
+ */
 fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiElement? {
     var iterationElement = element
     while (true) {
@@ -98,14 +98,18 @@ fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiE
     return null
 }
 
-// Get the literal string contents, or ::class reference.
+/**
+ * The class a string literal or a `::class` constant names, or null for any other element.
+ */
 fun PsiElement.getStringifiedClassOrNull(): String? = when (this) {
     is StringLiteralExpression -> this.contents.absoluteClassName()
     is ClassConstantReference -> this.getStaticClassRefOrNull()
     else -> null
 }
 
-// If the constant is ::class, resolve it, and otherwise null.
+/**
+ * The class a `::class` constant names, or null for any other constant.
+ */
 fun ClassConstantReference.getStaticClassRefOrNull(): String? {
     if (!PhpLangUtil.equalsClassConstantNames(this.name, "class")) {
         return null

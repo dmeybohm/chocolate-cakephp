@@ -2,22 +2,22 @@ package com.daveme.chocolateCakePHP.view.template.index
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
-import com.daveme.chocolateCakePHP.cake.joinTemplateKey
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.cake.renderedTemplateName
-import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
-import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.php.ScopeAssignments
+import com.daveme.chocolateCakePHP.view.template.TemplateContext
+import com.daveme.chocolateCakePHP.view.template.inflectedTemplateName
+import com.daveme.chocolateCakePHP.view.template.joinTemplateKey
+import com.daveme.chocolateCakePHP.view.template.renderedTemplateName
+import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
+import com.daveme.chocolateCakePHP.view.template.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
@@ -29,7 +29,6 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
@@ -54,7 +53,6 @@ private fun referencePluginContext(
     ViewConventions.ofSourceFile(project, settings, file, isController)?.let { ReferencePluginContext(it, settings) }
 
 object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileContent> {
-    val logger = this.thisLogger()
 
     override fun map(inputData: FileContent): MutableMap<String, List<ViewReferenceData>> {
         val result = mutableMapOf<String, List<ViewReferenceData>>()

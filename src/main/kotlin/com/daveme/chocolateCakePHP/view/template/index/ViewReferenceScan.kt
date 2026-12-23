@@ -14,7 +14,9 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
-// Data structures for AST-level parsing
+/**
+ * A method call on a plain variable, with the literal values of its first two parameters.
+ */
 data class MethodCallInfo(
     val methodName: String,
     val receiverText: String?,
@@ -24,12 +26,18 @@ data class MethodCallInfo(
     val containingMethodStartOffset: Int = -1  // Offset of containing CLASS_METHOD node, or -1 outside one
 )
 
+/**
+ * A method declaration.
+ */
 data class MethodInfo(
     val name: String,
     val isPublic: Boolean,
     val offset: Int
 )
 
+/**
+ * An assignment of literal values to a field of `$this`.
+ */
 data class FieldAssignmentInfo(
     val fieldName: String,
     val receiverText: String?,
@@ -39,7 +47,9 @@ data class FieldAssignmentInfo(
     val containingMethodName: String? = null    // Name of the containing method, if any
 )
 
-// AST-based parsing implementation (tested and proven)
+/**
+ * The calls of [methodName] at or below [node] whose first or second parameter has a literal value.
+ */
 internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: ScopeAssignments): List<MethodCallInfo> {
     val result = mutableListOf<MethodCallInfo>()
     findMethodCallsRecursive(node, methodName, result, ctx, -1)
@@ -55,7 +65,6 @@ private fun findMethodCallsRecursive(
 ) {
     val currentMethodOffset = if (node.isClassMethod()) node.startOffset else containingMethodOffset
 
-    // Check if this node represents a method reference
     if (isMethodReference(node)) {
         val methodCall = parseMethodCall(node, targetMethodName, ctx)
         if (methodCall != null) {
@@ -63,7 +72,7 @@ private fun findMethodCallsRecursive(
         }
     }
 
-    // Recursively check child nodes - avoid toList() allocation
+    // Walked by sibling, here and in the other scans, to not allocate a list for every node:
     var child = node.firstChildNode
     while (child != null) {
         findMethodCallsRecursive(child, targetMethodName, result, ctx, currentMethodOffset)
@@ -76,13 +85,11 @@ private fun isMethodReference(node: ASTNode): Boolean {
 }
 
 private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeAssignments): MethodCallInfo? {
-    // Look for VARIABLE, arrow, identifier, parameter list pattern
     var receiverName: String? = null
     var methodName: String? = null
     var parameterValues: List<String> = emptyList()
     var secondParameterValues: List<String> = emptyList()
 
-    // Parse structure based on AST: VARIABLE -> arrow -> identifier -> (...) - avoid toList()
     var child = node.firstChildNode
     while (child != null) {
         when {
@@ -97,7 +104,6 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
                 var parameterIndex = 0
                 var paramChild = child.firstChildNode
                 while (paramChild != null && parameterIndex < 2) {
-                    // Skip whitespace and commas to find the actual parameters
                     if (paramChild.elementType != TokenType.WHITE_SPACE && paramChild.elementType != PhpTokenTypes.opCOMMA) {
                         if (parameterIndex == 0) {
                             parameterValues = extractTemplateNames(paramChild, ctx)
@@ -113,7 +119,6 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
         child = child.treeNext
     }
 
-    // Only return if method name matches target and we have all required parts
     if (methodName?.equals(targetMethodName, ignoreCase = true) == true && 
         receiverName != null && (parameterValues.isNotEmpty() || secondParameterValues.isNotEmpty())) {
         return MethodCallInfo(
@@ -128,6 +133,9 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
     return null
 }
 
+/**
+ * The method declarations at or below [node].
+ */
 internal fun findMethodDeclarations(node: ASTNode): List<MethodInfo> {
     val result = mutableListOf<MethodInfo>()
     findMethodDeclarationsRecursive(node, result)
@@ -135,7 +143,6 @@ internal fun findMethodDeclarations(node: ASTNode): List<MethodInfo> {
 }
 
 private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodInfo>) {
-    // Check if this node represents a method declaration
     if (isMethodDeclaration(node)) {
         val methodInfo = parseMethodDeclaration(node)
         if (methodInfo != null) {
@@ -143,7 +150,6 @@ private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<M
         }
     }
 
-    // Recursively check child nodes - avoid toList() allocation
     var child = node.firstChildNode
     while (child != null) {
         findMethodDeclarationsRecursive(child, result)
@@ -155,6 +161,9 @@ private fun isMethodDeclaration(node: ASTNode): Boolean {
     return node.isClassMethod()
 }
 
+/**
+ * The method [node] declares, or null when it has no name.
+ */
 internal fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
     var isPublic = true  // PHP default visibility is public if unspecified
     var methodName: String? = null
@@ -183,6 +192,9 @@ internal fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
     }
 }
 
+/**
+ * The assignments to the field [fieldName] of `$this` at or below [node] that have a literal value.
+ */
 internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: ScopeAssignments): List<FieldAssignmentInfo> {
     val result = mutableListOf<FieldAssignmentInfo>()
     findFieldAssignmentsRecursive(node, fieldName, result, ctx, -1, null)
@@ -201,7 +213,6 @@ private fun findFieldAssignmentsRecursive(
     val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
     val currentMethodName = if (isMethod) parseMethodDeclaration(node)?.name else containingMethodName
 
-    // Check if this node represents an assignment expression
     if (node.isAssignmentExpression()) {
         val fieldAssignment = parseFieldAssignment(node, targetFieldName, ctx)
         if (fieldAssignment != null) {
@@ -212,7 +223,6 @@ private fun findFieldAssignmentsRecursive(
         }
     }
 
-    // Recursively check child nodes
     var child = node.firstChildNode
     while (child != null) {
         findFieldAssignmentsRecursive(child, targetFieldName, result, ctx, currentMethodOffset, currentMethodName)
@@ -239,7 +249,6 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
         child = child.treeNext
     }
 
-    // Parse the field reference to ensure it's the target field of $this
     if (fieldReference != null && assignedValues.isNotEmpty()) {
         var receiverName: String? = null
         var fieldName: String? = null
@@ -284,6 +293,9 @@ internal fun getMethodName(node: ASTNode): String? {
     return null
 }
 
+/**
+ * The offset of the method name in a METHOD_REFERENCE node.
+ */
 internal fun getMethodNameOffset(node: ASTNode): Int? {
     var child = node.firstChildNode
     while (child != null) {

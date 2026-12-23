@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP
 
 import com.intellij.openapi.util.IconLoader
 

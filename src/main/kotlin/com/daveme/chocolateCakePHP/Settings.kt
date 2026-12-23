@@ -1,10 +1,5 @@
 package com.daveme.chocolateCakePHP
 
-import com.daveme.chocolateCakePHP.cake.CakeThreeAndLaterClassConventions
-import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
-import com.daveme.chocolateCakePHP.cake.ClassConventions
-import com.daveme.chocolateCakePHP.cake.PluginEntry
-import com.daveme.chocolateCakePHP.cake.ThemeEntry
 import com.daveme.chocolateCakePHP.files.configuredDirectory
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.php.absoluteClassName
@@ -101,15 +96,6 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val cakeTwoForceEnabled get() = state.cakeTwoForceEnabled
     val cakeThreeOrLaterEnabled get() = cakeThreeOrLaterForceEnabled ||
             (state.autoDetect && getAutoDetectedValues().cakeThreeOrLaterPresent)
-
-    /**
-     * The class conventions of the enabled versions.
-     */
-    internal val classConventions: List<ClassConventions>
-        get() = listOfNotNull(
-            CakeTwoClassConventions.takeIf { cakeTwoEnabled },
-            CakeThreeAndLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
-        )
 
     val cakeThreeOrLaterDetected get() = getAutoDetectedValues().cakeThreeOrLaterPresent
     val cakeThreeOrLaterDetectedMajorVersion: Int?
@@ -280,20 +266,6 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             val newSettings = Settings(settings.project)
             newSettings.loadState(newState)
             return newSettings
-        }
-
-        @JvmStatic
-        fun pluginConfigsFromEntryList(
-            list: List<PluginEntry>
-        ): List<PluginConfig> {
-            return list.map { it.toPluginConfig() }
-        }
-
-        @JvmStatic
-        fun themeConfigsFromEntryList(
-            list: List<ThemeEntry>
-        ): List<ThemeConfig> {
-            return list.map { it.toThemeConfig() }
         }
     }
 

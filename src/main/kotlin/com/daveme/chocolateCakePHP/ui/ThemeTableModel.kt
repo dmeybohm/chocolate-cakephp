@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.ui
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ThemeEntry
 import com.intellij.util.ui.ColumnInfo
 import com.intellij.util.ui.ListTableModel
 import com.intellij.util.ui.SortableColumnModel

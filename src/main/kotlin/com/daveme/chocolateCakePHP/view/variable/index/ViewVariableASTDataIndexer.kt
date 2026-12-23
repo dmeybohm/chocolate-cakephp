@@ -9,7 +9,6 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
-import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.MethodCallParts
 import com.daveme.chocolateCakePHP.php.ScopeAssignments
@@ -24,6 +23,7 @@ import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.template.index.templateKeyOfName
+import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -32,6 +32,9 @@ import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
+/**
+ * A method declaration, with its node.
+ */
 data class MethodDeclarationInfo(
     val name: String,
     val isPublic: Boolean,
@@ -140,7 +143,9 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         }
     }
 
-    /** Preserve each call independently; concrete names are merged after expansion at lookup. */
+    /**
+     * Preserve each call independently; concrete names are merged after expansion at lookup.
+     */
     private fun addAll(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         key: ViewVariablesKey,

@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.view.element
 
 import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.cake.*
 import com.daveme.chocolateCakePHP.view.template.templateArgumentFromLiteral
 import com.daveme.chocolateCakePHP.view.template.templateNamesOfClickedLiteral
 import com.daveme.chocolateCakePHP.view.template.ElementMethodPattern

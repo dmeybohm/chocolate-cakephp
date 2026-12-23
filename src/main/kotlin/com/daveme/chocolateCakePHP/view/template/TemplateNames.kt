@@ -1,6 +1,8 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 
 fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =

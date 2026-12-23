@@ -15,9 +15,10 @@ import com.jetbrains.php.lang.PhpLanguage
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
-// The data stored at each key in the index.
-// For controllers, we store the startOffset at the offset inside the `$this->set()` call.
-// For views, we offset of the lvalue in the first assignment statement that defines the var.
+/**
+ * The type of a view variable, and where it is set: the offset in the `$this->set()` call in a
+ * controller, or of the variable in the first assignment to it in a view file.
+ */
 data class ViewVariableValue(
     val possiblyIncompleteType: String,
     val startOffset: Int
@@ -32,12 +33,19 @@ data class ViewVariableValue(
         }
 }
 
+/**
+ * View variables by name.
+ */
 class ViewVariables : HashMap<ViewVariableName, ViewVariableValue>()
 
-/** One syntactic call; offsets identify calls independently of their indirect container names. */
+/**
+ * One syntactic call; offsets identify calls independently of their indirect container names.
+ */
 data class ViewVariableCall(val offset: Int, val entries: List<RawViewVar>)
 
-/** Ordered, syntax-only records. Structural equality is required by the index externalizer. */
+/**
+ * Ordered, syntax-only records. Structural equality is required by the index externalizer.
+ */
 data class ViewVariablesWithRawVars(val calls: MutableList<ViewVariableCall> = mutableListOf())
 
 object ViewVariableIndexService {
@@ -140,7 +148,9 @@ object ViewVariableIndexService {
         return result.sortedBy { it.first.path }
     }
 
-    /** set() calls overwrite in source order; separate element renderings are alternatives. */
+    /**
+     * set() calls overwrite in source order; separate element renderings are alternatives.
+     */
     private fun sourceEntries(
         records: ViewVariablesWithRawVars,
         psiFile: PsiFile?,

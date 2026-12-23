@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
-import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.openapi.actionSystem.AnAction

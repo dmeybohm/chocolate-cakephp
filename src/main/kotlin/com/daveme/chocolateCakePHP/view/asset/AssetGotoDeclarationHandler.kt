@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.view.asset
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AssetKind
-import com.daveme.chocolateCakePHP.cake.resolveAssetFiles
 import com.daveme.chocolateCakePHP.files.virtualFilesToPsiFiles
 import com.daveme.chocolateCakePHP.php.plainContents
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler

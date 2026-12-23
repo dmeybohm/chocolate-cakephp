@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
-import com.daveme.chocolateCakePHP.cake.controllerTypeFromControllerName
 import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
@@ -75,7 +74,6 @@ class ClassConventionsTest : BaseTestCase() {
 
         assertTypes(viewHelperTypeFromFieldName(settings, "Lamp"), "\\LampHelper")
         assertTypes(componentOrModelTypeFromFieldName(settings, "Lamp"), "\\Lamp", "\\LampComponent")
-        assertTypes(controllerTypeFromControllerName(settings, "Lamp"), "\\LampController")
         assertTypes(viewType(settings), "\\AppView")
     }
 
@@ -93,10 +91,6 @@ class ClassConventionsTest : BaseTestCase() {
             "\\App\\Model\\Table\\LampsTable",
             "\\App\\Model\\Table\\LampTable",
             "\\Blog\\Controller\\Component\\LampComponent",
-        )
-        assertTypes(
-            controllerTypeFromControllerName(settings, "Lamp"),
-            "\\Cake\\Controller\\LampController", "\\App\\Controller\\LampController", "\\Blog\\Controller\\LampController",
         )
         assertTypes(viewType(settings), "\\App\\View\\AppView")
     }

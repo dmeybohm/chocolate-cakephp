@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.navigation
 
-import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.intellij.codeInsight.navigation.PsiTargetNavigator
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
 import com.intellij.openapi.application.ApplicationManager
@@ -21,14 +21,19 @@ import java.awt.event.MouseEvent
 import javax.swing.Icon
 import javax.swing.SwingUtilities
 
+/**
+ * Shows an error later on the UI thread, so that any thread can report one.
+ */
 fun showErrorDialog(error: String, dialogTitle: String) {
     ApplicationManager.getApplication().invokeLater {
         Messages.showErrorDialog(error, dialogTitle)
     }
 }
 
+/**
+ * Where on the screen the event happened, or null when it has no component.
+ */
 fun MouseEvent.getScreenPoint(): Point? {
-    // Convert the point relative to the component to a screen point
     val point = this.point
     val component = this.component
     return if (component != null) {
@@ -39,6 +44,9 @@ fun MouseEvent.getScreenPoint(): Point? {
     }
 }
 
+/**
+ * Offers [files] in a popup at [point], ordered by path.
+ */
 fun showPsiFilePopup(
     files: List<PsiFile>,
     project: Project,
@@ -53,6 +61,9 @@ fun showPsiFilePopup(
         .show(point)
 }
 
+/**
+ * Offers [files] in a popup placed for [editor], ordered by path.
+ */
 fun showPsiFilePopupFromEditor(
     files: List<PsiFile>,
     project: Project,
@@ -67,6 +78,9 @@ fun showPsiFilePopupFromEditor(
         .showInBestPositionFor(editor)
 }
 
+/**
+ * Offers [places] in a popup at [relativePoint], or placed for [editor] when it is null.
+ */
 fun showPsiElementPopupFromEditor(
     places: List<PsiElement>,
     project: Project,
@@ -117,6 +131,10 @@ fun openNavigationTargets(
     }
 }
 
+/**
+ * How a target is shown in a navigation popup: a place in a controller by the method it is in, and
+ * any other call by its file.
+ */
 class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiElement>() {
     override fun getContainerText(element: PsiElement): String? {
         val file = element.containingFile
@@ -126,7 +144,7 @@ class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiE
                 return PhpPresentationUtil.getPresentablePathForFile(
                     virtualFile,
                     element.project
-                ) //virtualFile.presentableName
+                )
         }
         return super.getContainerText(element)
     }

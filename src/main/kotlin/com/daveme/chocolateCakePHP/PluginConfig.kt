@@ -89,13 +89,9 @@ data class LegacyPluginConfig(
 ) : StoredPluginConfig
 
 /**
- * Returns the effective plugin name for this configuration.
- *
- * If pluginName is set, it is returned directly. Otherwise, for backwards
- * compatibility, a CakePHP 3+ plugin name is derived from the namespace by
- * taking the last segment (e.g., "\Vendor\MyPlugin" -> "MyPlugin").
- *
- * @return The plugin name to use for CakePHP dot notation lookups
+ * The name of this plugin in CakePHP's dot notation: the configured name or, for a CakePHP 3+
+ * plugin saved without one, the last segment of its namespace, such as `MyPlugin` for
+ * `\Vendor\MyPlugin`.
  */
 fun PluginConfig.effectivePluginName(): String {
     if (pluginName.isNotEmpty() || this !is CakeThreeAndLaterPluginConfig) {
@@ -116,13 +112,8 @@ data class ThemeConfig (
 ) : ThemeOrPluginConfig
 
 /**
- * Finds a plugin configuration by its CakePHP plugin name.
- *
- * The plugin name is the identifier used in CakePHP dot notation
- * (e.g., "MyPlugin" in "$this->element('MyPlugin.sidebar')").
- *
- * @param pluginName The plugin name to search for
- * @return The matching PluginConfig, or null if not found
+ * The plugin that [pluginName] names in dot notation, such as `MyPlugin` in `MyPlugin.sidebar`, or
+ * null when none is configured.
  */
 fun Settings.findPluginConfigByName(pluginName: String): PluginConfig? {
     return pluginConfigs.find { it.effectivePluginName() == pluginName }

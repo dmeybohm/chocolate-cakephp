@@ -26,6 +26,9 @@ import java.io.File
 val VIEW_FILE_INDEX_KEY : ID<String, List<ViewReferenceData>> =
     ID.create("com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex.v2")
 
+/**
+ * The kind of code that names a template.
+ */
 enum class ViewReferenceKind {
     METHOD,
     METHOD_REFERENCE,
@@ -36,6 +39,9 @@ enum class ViewReferenceKind {
     TEMPLATE_PATH
 }
 
+/**
+ * A place in a file that names a template, as the index stores it.
+ */
 data class ViewReferenceData(
     val methodName: String,
     val kind: ViewReferenceKind,
@@ -45,6 +51,9 @@ data class ViewReferenceData(
     val relativeName: String? = null    // The name as written, of a view file's relative render()
 )
 
+/**
+ * A place in a file that names a template, with its element.
+ */
 data class ViewReference(
     val path: String,
     val file: VirtualFile,
@@ -90,6 +99,10 @@ data class ViewReference(
 fun relativeRenderKey(end: String): String = "render:$end"
 
 object ViewFileIndexService {
+    /**
+     * The template key of the view file at the path [filename] under [templatesDirectory]. A data
+     * view has the key of the template it goes with.
+     */
     fun templateKeyOfPath(
         templatesDirectory: TemplatesDir,
         settings: Settings,
@@ -110,7 +123,10 @@ object ViewFileIndexService {
         return result
     }
 
-    // Assumes: read lock held + smart mode (indices ready)
+    /**
+     * The references to the template [templateKey]. Call it in a read action, with the indexes
+     * ready.
+     */
     fun referencingElementsInSmartReadAction(
         project: Project,
         templateKey: String
@@ -221,6 +237,10 @@ fun defaultPathOfSourceFile(
     return directoryInTemplatesDir(projectDir, containingDir)
 }
 
+/**
+ * The path of the directory [sourceFile] under the templates directory it is in, with a trailing
+ * slash, or null when it is in none.
+ */
 fun directoryInTemplatesDir(
     projectDir: VirtualFile,
     sourceFile: VirtualFile
@@ -262,6 +282,9 @@ fun templateKeyOfName(directory: String, name: String): String =
 fun templateKeyOfAction(defaultPath: String, action: String): String =
     "$defaultPath${action.camelCaseToUnderscore()}"
 
+/**
+ * This path without the directory its file is in, when that directory is [dirName].
+ */
 fun String.removeImmediateParentDir(dirName: String): String {
     val parts = this.split('/')
     if (parts.size < 2) {

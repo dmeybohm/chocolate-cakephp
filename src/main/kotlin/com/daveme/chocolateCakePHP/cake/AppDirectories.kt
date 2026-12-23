@@ -5,11 +5,10 @@ import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 
-//
-// This represents either:
-//   - the "app" directory in CakePHP 2
-//   - the "src" directory in CakePHP 3+
-//
+/**
+ * The directory the classes of an app are under: the app directory in CakePHP 2, and the `src`
+ * directory in CakePHP 3 and later.
+ */
 sealed interface TopSourceDirectory {
     val directory: VirtualFile
 }

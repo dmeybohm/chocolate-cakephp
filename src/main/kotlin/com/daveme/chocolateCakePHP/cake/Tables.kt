@@ -9,10 +9,6 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
-fun isCakeTwoModelClass(classes: Collection<PhpClass>): Boolean {
-    return classes.any { phpClass -> phpClass.superFQN == "\\AppModel" }
-}
-
 /**
  * Whether [fqn] is a CakePHP 2 model, extending `\AppModel` or `\Model` at any depth.
  */
@@ -35,6 +31,9 @@ fun PhpIndex.isCakeTwoModel(fqn: String): Boolean {
     return false
 }
 
+/**
+ * The classes of the table [possibleTableName] in the app and in each configured plugin.
+ */
 fun PhpIndex.getPossibleTableClasses(settings: Settings, possibleTableName: String): Collection<PhpClass> {
     val resultClasses = mutableListOf<PhpClass>()
     val possibleAppNamespaceClass = "${settings.appNamespace}\\Model\\Table\\${possibleTableName}Table"

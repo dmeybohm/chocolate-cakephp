@@ -47,23 +47,16 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             return null
         }
 
-        //
-        // Handles:
-        //       $this->Authors (inside a table class)
-        //
+        // $this->Authors inside a table class:
         val receiverTable = thisTableClass(fieldReference)
         if (fieldName.startsWithUppercaseCharacter() && receiverTable != null) {
             return PhpType().add("#${key}.v3.${fieldName}.${receiverTable}")
         }
 
-        //
-        // Handles:
-        //       $this->Articles->Movies
-        //
+        // $this->Articles->Movies:
         if (fieldName.startsWithUppercaseCharacter() &&
             fieldReference.parent is FieldReference
         ) {
-            // $this->Movies->Articles
             val parent = fieldReference.parent as? FieldReference ?: return null
             val parentFieldName = parent.name ?: return null
             if (!parentFieldName.startsWithUppercaseCharacter()) {
@@ -194,10 +187,8 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         val signature = expression.substring(tableEnd + 5, signatureEnd + tableEnd + 5)
         val phpIndex = PhpIndex.getInstance(project)
 
-        //
         // TODO I think we can't use getBySignature here because getBySignature() isn't
         //      implemented on the TableLocatorTypeProvider, but that may work better
-        //
         val varType = PhpType()
         signature.split("|")
             .filter { !it.contains(TYPE_PROVIDER_CHAR) } // avoid recursion

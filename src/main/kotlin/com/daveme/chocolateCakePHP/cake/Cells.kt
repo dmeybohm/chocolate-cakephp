@@ -23,6 +23,9 @@ data class CellName(
     val actionOrDefault: String get() = action ?: "display"
 }
 
+/**
+ * The parts of a cell string, or null when it names no cell.
+ */
 fun parseCellName(cell: String): CellName? {
     val pluginAndName = cell.substringBefore("::")
     val action = if (cell.contains("::")) cell.substringAfter("::").ifEmpty { null } else null
@@ -52,6 +55,10 @@ fun cellActions(cellClass: PhpClass): List<Method> =
         .filter { isActionMethod(it, ActionOwnerKind.Cell) && !it.isStatic }
         .distinctBy { it.name.lowercase() }
 
+/**
+ * The class [cellName] names, whether or not it exists. A plugin that is not configured is read as
+ * a namespace.
+ */
 fun cellClassFqn(settings: Settings, cellName: CellName): String {
     val namespace = when (val plugin = cellName.plugin) {
         null -> settings.appNamespace
@@ -77,6 +84,9 @@ fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
     return name.replace('\\', '/')
 }
 
+/**
+ * The name of the directory that cells' templates are under.
+ */
 val ViewConventions.cellDirName: String
     get() = cellDirectory ?: "Cell"
 
@@ -97,6 +107,9 @@ data class CellPath(
 fun cellNameFromCellFile(cellFile: VirtualFile): String? =
     cellNameFromPath(cellFile.path)
 
+/**
+ * The name `cell()` takes for the cell class file at [path], or null for any other path.
+ */
 fun cellNameFromPath(path: String): String? {
     val parts = path.split("/")
     val cellDirIndex = (parts.size - 2 downTo 1).firstOrNull {
@@ -113,6 +126,9 @@ fun cellNameFromPath(path: String): String? {
 fun isCakeCellFile(file: VirtualFile): Boolean =
     cellNameFromCellFile(file) != null
 
+/**
+ * The template path of the cell class in [cellFile], or null for any other file.
+ */
 fun cellPathFromCellFile(projectDir: VirtualFile, cellFile: VirtualFile): CellPath? {
     val name = cellNameFromCellFile(cellFile) ?: return null
     return CellPath(name, cellDirNameFromSourceFile(projectDir, cellFile))

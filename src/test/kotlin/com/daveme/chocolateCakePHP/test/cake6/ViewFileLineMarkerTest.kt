@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer

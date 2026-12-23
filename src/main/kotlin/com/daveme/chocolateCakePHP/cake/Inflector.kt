@@ -1,5 +1,5 @@
 /**
- * This file contains comes code derived from Inflector.php in CakePHP.
+ * This file contains code derived from Inflector.php in CakePHP.
  * Here is the original copyright notice for that:
  *
  * CakePHP(tm) : Rapid Development Framework (https://cakephp.org)
@@ -12,6 +12,9 @@ package com.daveme.chocolateCakePHP.cake
 
 import java.util.Locale
 
+/**
+ * CakePHP's rules for the singular and plural of English nouns.
+ */
 object Inflector {
 
     private val plural = listOf(
@@ -233,6 +236,10 @@ object Inflector {
 
 val matchUpperCase = Regex("([A-Z])")
 
+/**
+ * This name in lower case with an underscore before each capital but the first, such as
+ * `movie_reviews` for `MovieReviews`.
+ */
 fun String.camelCaseToUnderscore(): String {
     val removeFirst = this.isNotEmpty() && this[0].isUpperCase()
     val result = matchUpperCase.replace(this, "_$1")
@@ -242,6 +249,9 @@ fun String.camelCaseToUnderscore(): String {
         result.lowercase()
 }
 
+/**
+ * This string with its first letter in upper case, whatever the locale of the IDE.
+ */
 fun String.latinCapitalize(): String {
     return replaceFirstChar {
         if (it.isLowerCase())
@@ -251,6 +261,9 @@ fun String.latinCapitalize(): String {
     }
 }
 
+/**
+ * This name with each word after the first capitalized, such as `movieReviews` for `movie_reviews`.
+ */
 fun String.underscoreToCamelCase(): String {
     return this.split('_')
         .mapIndexed { index, s ->

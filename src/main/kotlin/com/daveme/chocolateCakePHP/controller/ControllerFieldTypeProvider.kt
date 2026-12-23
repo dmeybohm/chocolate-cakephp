@@ -104,9 +104,9 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return if (result.isEmpty) null else result
     }
 
-    //
-    // Look for a series of nested model reference like $this->Movie->Writer->Script...
-    //
+    /**
+     * The type of a chain of model references, such as `$this->Movie->Writer->Script`.
+     */
     private fun nestedPropertyType(
         psiElement: FieldReference,
         settings: Settings
