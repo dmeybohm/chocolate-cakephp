@@ -285,7 +285,8 @@ ktlint, with only its import rules on, run from Gradle and once in CI.
   main source by hand, and this step the three in `ASTParsingTest.kt` and `StringsTest.kt`.
 - **The tests.** `ktlintFormat` puts the imports of the 21 test files in order. The wildcards
   of the 5 are replaced by hand, as in step 2.
-- **CI.** The `validate` job sets up Java and Gradle and runs `./gradlew ktlintCheck`.
+- **CI.** The CakePHP 2 test job runs `./gradlew ktlintCheck` before its tests. It has Java and
+  Gradle set up already, which the `validate` job does not.
   `ktlintCheck` is not made part of `check`, which CI runs five times, once for each CakePHP
   version.
 - **`AGENTS.md`.** A short section with the rule and the two tasks.
@@ -380,3 +381,5 @@ Each step's PR is based on the branch of the step before it.
 - Step 9, `code-organization-import-check`: done, with ktlint 2.0.0. With a wildcard import of a
   package of the project in one file and `java.util.*` in another, `ktlintCheck` failed and named
   both, and it read no file of a nested worktree.
+- Changed after review: `ktlintCheck` runs in the CakePHP 2 job and not in `validate`, so that no
+  other job has to set up Java and Gradle.
