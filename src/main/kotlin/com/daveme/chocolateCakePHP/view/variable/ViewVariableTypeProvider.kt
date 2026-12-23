@@ -63,6 +63,9 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
         val varName = encoded.substringAfterLast(SEPARATOR)
 
         val settings = Settings.getInstance(project)
+        if (!settings.enabled) {
+            return null
+        }
 
         val type = ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(
             project,

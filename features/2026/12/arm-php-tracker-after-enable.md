@@ -2,7 +2,8 @@
 
 ## Status
 
-Planned 2026-12-23, on `arm-php-tracker-after-enable`. Not implemented yet.
+Implemented 2026-12-23, on `arm-php-tracker-after-enable`. See
+[Implementation Progress](#implementation-progress).
 
 ## The problem
 
@@ -51,6 +52,11 @@ only the order of the calls.
    `ensureArmed()` returns when it is set or when the plugin is disabled, and otherwise sets it
    and subscribes. `isArmed` reads it.
 
+3. Return null from the two `complete()` methods above when the plugin is disabled, as their
+   `getType()` does. The tracker no longer depends on it, but a disabled project then does none of
+   their index lookups and walks. `cake5/DisabledPluginTypeProvidersTest` takes a signature from
+   `getType()`, disables the plugin, and checks that `complete()` gives nothing for it.
+
 While the plugin is disabled, each `ensureArmed()` call then reads `settings.enabled`, which is a
 cached value. Once armed it reads the `AtomicBoolean` and nothing else.
 
@@ -65,9 +71,9 @@ runtime.
 
 ## Left out
 
-- Checking `settings.enabled` in the two `complete()` methods above. It would stop a disabled
-  project from doing their index lookups and walks, but the tracker no longer depends on it. To
-  propose separately.
+- `ViewHelperInViewHelperTypeProvider`, `TableLocatorTypeProvider` and `ControllerFieldTypeProvider`
+  do not check `settings.enabled` at the top of `complete()` either. They do not reach the
+  tracker, and were not looked at further.
 - `isArmed` has no caller in `src/main`. It is kept, and the tests read it.
 
 The same review made three other suggestions, which are not taken:
@@ -84,3 +90,21 @@ The same review made three other suggestions, which are not taken:
 - Not keeping a `ViewFileCache` value computed while a recursion guard fired. PhpStorm does guard
   `complete()` with `RecursionManager`, so the check would work, but no path was found on which
   the guard fires inside one of the cached walks.
+
+## Implementation Progress
+
+### Session #1
+
+The three steps are done.
+
+- `core/PhpFilesModificationTrackerTest` has the three tests of step 1. Before the fix, the test
+  that arms a tracker after the plugin is enabled failed, and the other two passed.
+- `PhpFilesModificationTracker` keeps an `AtomicBoolean` in place of the `by lazy`.
+- `ViewVariableTypeProvider.complete` and `ViewHelperInViewTypeProvider.complete` return null
+  when the plugin is disabled. Both tests of `cake5/DisabledPluginTypeProvidersTest` failed before
+  the checks: each `complete()` still gave a type for the signature after the plugin was disabled.
+  The test is not copied to the other versions, since the checks come before anything that
+  depends on the version.
+
+Ran the two new test classes with `cake5.ViewVariableTest` and
+`cake5.MissingViewFileInspectionTest`. The full suite was not run.

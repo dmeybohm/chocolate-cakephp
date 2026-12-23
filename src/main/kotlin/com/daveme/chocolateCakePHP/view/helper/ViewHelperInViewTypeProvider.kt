@@ -34,6 +34,9 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         }
         val signature = expression.substringOrNull(2) ?: return null
         val settings = Settings.getInstance(project)
+        if (!settings.enabled) {
+            return null
+        }
         if (signature.firstOrNull() == VIEW_FILE_MARKER) {
             val viewFile = ViewFile.decode(signature.substring(1).substringBeforeLast(key), key)
                 ?: return null
