@@ -100,10 +100,11 @@ property. Its callers read `settings.classConventions` as before.
 
 `AssetFiles.kt` imports five names from `cake`, where it used them unqualified:
 `templatesDirectoryOfViewFile`, `pluginRootDirectoryFromTemplatesDir`, `isInConfiguredPlugin`,
-`ViewConventions` and `matchesCakeTwoAppDirectory`, which is internal and so still in reach. The index then imports
-`AssetKind` and `assetFileNameCandidates` from `view/asset`, which imports the index key back. A
-feature and its own index are one unit, as the view split plan has it. `AssetUsagesTest` for
-cake2, cake3 and cake4 imports `webrootOfFile` and `isRecognizedAsset` and follows.
+`ViewConventions` and `matchesCakeTwoAppDirectory`, which is internal and so still in reach. The
+index then imports `AssetKind` and `assetFileNameCandidates` from `view/asset`, which imports the
+index key back. A feature and its own index are one unit, as the view split plan has it.
+`AssetUsagesTest` for cake2, cake3 and cake4 imports `webrootOfFile` and `isRecognizedAsset` and
+follows.
 
 `TemplatePath.kt` imports `ViewConventions` from `cake` once it has moved. The first plan moved
 it down into `cake` because `cake/CakeController.kt` read it, and that file is gone. Both
