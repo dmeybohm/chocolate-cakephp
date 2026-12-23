@@ -376,3 +376,4 @@ Each step's PR is based on the branch of the step before it.
 - Step 7, `code-organization-indexer-collector`: done. The class is `SourceFileReferences`.
   `addCallReferences` had one caller, which passed two of its parameters nothing of use, so it went
   into `indexElementCalls`. `templateNamesUnderPaths` had no other use, and went with it.
+- Step 8, `code-organization-pattern-names`: done, as planned.
