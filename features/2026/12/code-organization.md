@@ -10,7 +10,7 @@ its own branch and PR, not for one change.
 The feature packages and the file names are in good shape: `controller`, `model`, `entity`,
 `view`, `routing` and `ui` are the framework's own words, a file's name says what kind of
 extension it holds, and each index keeps its indexer, externalizer and service together. Three
-things work against that. Figures are from `main` at 9bc325ea, where the main source is 22,739
+things work against that. Figures are from `main` at ca75d949, where the main source is 22,739
 lines of Kotlin.
 
 1. **The class conventions of each version are repeated.** `cake2Enabled` and `cake3Enabled`
