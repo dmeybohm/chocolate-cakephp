@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. This follows [code-organization](code-organization.md),
+Planned 2026-12-23, and implemented the same day in nine stacked PRs, #449 to #457. This follows [code-organization](code-organization.md),
 [code-organization-view-split](code-organization-view-split.md),
 [view-vocabulary](view-vocabulary.md) and
 [code-organization-loose-ends](code-organization-loose-ends.md), whose steps are merged. It is a
@@ -377,3 +377,6 @@ Each step's PR is based on the branch of the step before it.
   `addCallReferences` had one caller, which passed two of its parameters nothing of use, so it went
   into `indexElementCalls`. `templateNamesUnderPaths` had no other use, and went with it.
 - Step 8, `code-organization-pattern-names`: done, as planned.
+- Step 9, `code-organization-import-check`: done, with ktlint 2.0.0. With a wildcard import of a
+  package of the project in one file and `java.util.*` in another, `ktlintCheck` failed and named
+  both, and it read no file of a nested worktree.
