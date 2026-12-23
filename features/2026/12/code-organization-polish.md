@@ -350,6 +350,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 
 - Wrote this plan, on the branch `code-organization-polish` in the worktree
   `worktree/code-organization-polish`.
-- Step 1, `code-organization-small-fixes`: started. The three fixes made on the tree of `main`
-  before the plan are committed on the branch. The four under "Still to do" are open.
 - Changed after review: the plan's two open questions are decided, and are steps 8 and 9.
+
+### Session #2
+
+Each step's PR is based on the branch of the step before it.
+
+- Step 1, `code-organization-small-fixes`: done, as planned.
