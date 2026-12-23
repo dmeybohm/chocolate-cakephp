@@ -373,3 +373,6 @@ Each step's PR is based on the branch of the step before it.
 - Step 5, `code-organization-view-conventions`: done, as planned.
 - Step 6, `code-organization-class-names`: done, as planned. `ConfiguredNameCompletionContributor`
   uses `COMPONENT_PARENT_CLASS` too, since it is public now.
+- Step 7, `code-organization-indexer-collector`: done. The class is `SourceFileReferences`.
+  `addCallReferences` had one caller, which passed two of its parameters nothing of use, so it went
+  into `indexElementCalls`. `templateNamesUnderPaths` had no other use, and went with it.
