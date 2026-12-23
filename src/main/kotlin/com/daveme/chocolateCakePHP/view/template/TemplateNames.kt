@@ -82,14 +82,3 @@ fun renderedTemplateName(name: String, settings: Settings): String {
  */
 fun inflectedTemplateName(name: String): String =
     if (name.contains('/')) name else name.camelCaseToUnderscore()
-
-/**
- * The templates a template name with no plugin prefix can name when the view builder can have
- * any of [paths], or none of them: the name under each path, then the name itself. An absolute
- * name is kept as it is.
- */
-fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
-    if (paths.isEmpty() || name.startsWith('/'))
-        listOf(name)
-    else
-        paths.map { "/" + joinTemplateKey(it, name) } + name
