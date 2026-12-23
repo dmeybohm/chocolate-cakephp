@@ -104,7 +104,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         val elementPrefix = elementPathPrefix(templatesDir)
         val rootNode = psiFile.node ?: return
         val ctx = TemplateNameContext()
-        val conventions = ViewConventions.of(templatesDir)
+        val conventions = templatesDir.conventions
 
         val calls = rootNode.collectMethodCalls { it.isThisCall("element") || it.isThisCall("set") }
         for (call in calls) {

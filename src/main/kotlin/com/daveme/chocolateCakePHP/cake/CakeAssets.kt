@@ -97,7 +97,7 @@ private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> 
  */
 fun appWebrootOfViewFile(project: Project, settings: Settings, viewFile: VirtualFile): VirtualFile? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile) ?: return null
-    if (templatesDir is CakeTwoTemplatesDir) {
+    if (templatesDir.conventions == ViewConventions.CakeTwo) {
         val appDirectory = cakeTwoAppDirectoryAbove(templatesDir.directory, settings)
             ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
         return appDirectory?.findChild("webroot")?.takeIf { it.isDirectory }

@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Steps 1 to 2 are implemented. This follows
+Planned 2026-12-23. Steps 1 to 3 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -398,3 +398,14 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
 - Step 2, on `view-vocabulary-conventions`: renamed `TemplateDirStructure` to
   `ViewConventions`, its file, `layoutStructuresOf` and every `structure` that held one. The doc
   comments that said "structure" say "conventions".
+- Step 3, on `view-vocabulary-templates-dir`: `TemplatesDir` is one data class with its
+  conventions. `ViewConventions` has `templateExtension(settings)`, `elementDirectory` and
+  `templatesDirDepth`, which is how many directories up the root of the app or plugin is. A
+  nested class's private constructor is not visible to the outer companion, so the two instances
+  are in the companion of `CakeThreeAndLater`, and `ViewConventions.cakeThree` and
+  `cakeFourAndLater` read them. `cellCallResolution` and `outsideViewResolution`'s `keyOf` take
+  the conventions too, as they read a `TemplatesDir` for its class alone, and `cellDirName` is on
+  the conventions for the same reason.
+- `TemplatesDir` went from an interface to a class, and Gradle's build cache gave back test
+  classes compiled against the interface, which fail with `IncompatibleClassChangeError`.
+  `./gradlew compileTestKotlin --rerun --no-build-cache` recompiles them.
