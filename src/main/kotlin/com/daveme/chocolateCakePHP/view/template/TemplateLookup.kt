@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
 import com.daveme.chocolateCakePHP.cake.TemplateContext
@@ -9,7 +8,6 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.ViewFileLocation
 import com.daveme.chocolateCakePHP.cake.ActionOwnerPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName

@@ -1,11 +1,9 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.Settings
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.PsiFile
 
 /**
  * A class whose actions render templates under a path of their own: a controller or a cell.
@@ -20,20 +18,6 @@ data class ControllerPath(
 ) : ActionOwnerPath {
     override val defaultTemplatePath: String get() =
         listOf(prefix, name).filter { it.isNotEmpty() }.joinToString("") { "$it/" }
-}
-
-data class ViewFileLocations(
-    val defaults: List<ViewFileLocation>,
-    val others: List<ViewFileLocation>,
-    val dataViews: List<ViewFileLocation>,
-) {
-    val default: ViewFileLocation =
-        defaults.first()
-
-    val all: Sequence<ViewFileLocation>
-        get() = defaults.asSequence() +
-                others.asSequence() +
-                dataViews.asSequence()
 }
 
 fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPath? {
@@ -60,21 +44,4 @@ fun actionOwnerPathFromFile(project: Project, settings: Settings, file: VirtualF
     }
     val projectDir = project.guessProjectDir() ?: return null
     return cellPathFromCellFile(projectDir, file)
-}
-
-data class ViewFileLocation(
-    val label: String,
-    val templatesDirPath: String,
-    val prefix: String,
-    val relativePath: String,
-    val altLabel: String = "",
-) {
-    val pathInTemplatesDir: String
-        get() = "${prefix}${relativePath}"
-
-    val fullPath: String
-        get() = "${templatesDirPath}/${pathInTemplatesDir}"
-
-    fun toVirtualFile(templatesDir: TemplatesDir): VirtualFile? =
-        findRelativeFile(templatesDir.directory, this.pathInTemplatesDir)
 }

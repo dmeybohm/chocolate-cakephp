@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ViewFileLocations
+import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName

@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.daveme.chocolateCakePHP.navigation.showPsiFilePopup
 import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
+import com.daveme.chocolateCakePHP.view.template.ViewFileLocations
 import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.hints.presentation.MouseButton

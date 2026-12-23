@@ -1,0 +1,140 @@
+package com.daveme.chocolateCakePHP.view.template
+
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.TemplatesDir
+import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
+import com.daveme.chocolateCakePHP.effectivePluginName
+import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
+import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
+import com.jetbrains.php.PhpIndex
+
+/**
+ * A templates directory, named by the directory it is in and its path under that directory,
+ * whether or not it exists yet.
+ */
+internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val kind: ViewConventions) {
+
+    fun templatesDir(): TemplatesDir? {
+        val directory = if (subPath.isEmpty()) base else findRelativeFile(base, subPath) ?: return null
+        return TemplatesDir(directory, kind)
+    }
+
+    fun path(projectDir: VirtualFile): String {
+        val basePath = pathRelativeToProjectRoot(projectDir, base)
+        return listOf(basePath, subPath).filter { it.isNotEmpty() }.joinToString("/")
+    }
+}
+
+/**
+ * The templates directories of the app, its plugins, its themes and the framework, by the
+ * conventions of one CakePHP version.
+ */
+internal class TemplateRoots(
+    private val project: Project,
+    private val settings: Settings,
+    private val kind: ViewConventions,
+) {
+    private val root = settings.rootDirectory
+
+    private fun root(base: VirtualFile?, subPath: String): TemplateRoot? =
+        base?.let { TemplateRoot(it, subPath, kind) }
+
+    val app: List<TemplateRoot> by lazy {
+        listOfNotNull(
+            when (kind) {
+                ViewConventions.CakeTwo -> root(findRelativeFile(root, settings.cakeTwoAppDirectory), "View")
+                ViewConventions.cakeThree -> root(findRelativeFile(root, settings.appDirectory), "Template")
+                else -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
+            }
+        )
+    }
+
+    val themes: List<TemplateRoot> by lazy {
+        val configured = settings.themeConfigs.mapNotNull { settings.configuredDirectory(it.pluginPath) }
+        when (kind) {
+            ViewConventions.CakeTwo -> {
+                val themed = app.firstOrNull()?.templatesDir()?.directory?.findChild("Themed")
+                    ?.children?.filter { it.isDirectory }.orEmpty()
+                (configured + themed).distinct().mapNotNull { root(it, "") }
+            }
+            ViewConventions.cakeThree -> configured.mapNotNull { root(it, "src/Template") }
+            else -> configured.mapNotNull { root(it, "templates") }
+        }
+    }
+
+    val framework: List<TemplateRoot> by lazy {
+        // A CakePHP 2 app can also have the framework beside it, in its own `lib` directory:
+        val bundled = if (kind == ViewConventions.CakeTwo) listOfNotNull(root) else emptyList()
+        val frameworkDirs = listOfNotNull(findRelativeFile(root, "vendor/cakephp/cakephp")) + bundled +
+            frameworkDirsOfViewClass()
+        when (kind) {
+            ViewConventions.CakeTwo -> frameworkDirs.mapNotNull { root(it, "lib/Cake/View") }
+            ViewConventions.cakeThree -> frameworkDirs.mapNotNull { root(it, "src/Template") }
+            else -> frameworkDirs.mapNotNull { root(it, "templates") }
+        }.distinct()
+    }
+
+    // The directory the framework's View class is installed in, wherever the vendor directory is:
+    private fun frameworkDirsOfViewClass(): List<VirtualFile> {
+        val (fqn, pathInFramework) = when (kind) {
+            ViewConventions.CakeTwo -> "\\View" to "lib/Cake/View/View.php"
+            else -> "\\Cake\\View\\View" to "src/View/View.php"
+        }
+        return PhpIndex.getInstance(project).getClassesByFQN(fqn).mapNotNull { phpClass ->
+            val file = phpClass.containingFile?.virtualFile ?: return@mapNotNull null
+            if (!file.path.endsWith("/$pathInFramework")) {
+                return@mapNotNull null
+            }
+            generateSequence(file) { it.parent }.drop(pathInFramework.count { it == '/' } + 1).firstOrNull()
+        }
+    }
+
+    /**
+     * The configured plugins other than [plugins], on the versions where a theme is a plugin.
+     */
+    fun otherPlugins(plugins: List<String>): List<String> =
+        if (kind == ViewConventions.CakeTwo)
+            emptyList()
+        else
+            settings.pluginConfigs.map { it.effectivePluginName() }.filter { it.isNotEmpty() && it !in plugins }.distinct()
+
+    fun plugin(plugin: String): List<TemplateRoot> {
+        val config = settings.findPluginConfigByName(plugin)
+        val configured = config?.let { settings.configuredDirectory(it.pluginPath) }
+        val directories = listOfNotNull(configured, findRelativeFile(root, "plugins/$plugin"))
+        return when (kind) {
+            ViewConventions.CakeTwo -> cakeTwoUnits(settings)
+                .filter { it.plugin == plugin }
+                .mapNotNull { root(it.directory, "View") }
+            ViewConventions.cakeThree -> {
+                val srcPath = (config as? CakeThreeAndLaterPluginConfig)?.srcPath ?: "src"
+                directories.mapNotNull { root(it, "$srcPath/Template") }
+            }
+            else -> directories.mapNotNull { root(it, "templates") }
+        }.distinct()
+    }
+}
+
+/**
+ * The locations and candidates of one file name, under templates directories.
+ */
+internal class TemplateRootPaths(private val projectDir: VirtualFile, private val filename: String) {
+
+    fun location(root: TemplateRoot, prefix: String = ""): ViewFileLocation {
+        val location = ViewFileLocation(
+            label = prefix + filename,
+            templatesDirPath = root.path(projectDir),
+            prefix = prefix,
+            relativePath = filename,
+        )
+        return location.copy(altLabel = location.fullPath)
+    }
+
+    fun candidates(roots: List<TemplateRoot>, prefix: String = ""): List<ViewCandidate> =
+        roots.mapNotNull { root -> root.templatesDir()?.let { ViewCandidate(it, location(root, prefix)) } }
+}
