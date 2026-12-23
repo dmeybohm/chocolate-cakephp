@@ -99,7 +99,7 @@ Renamed, as they cover 3 and later:
 | `getCakeThreeClasses` and `cakeThreeClasses` in `ControllerFieldTypeProvider` | `getCakeThreeAndLaterClasses`, `cakeThreeAndLaterClasses` |
 | `cakeThreeNames` in `ConfiguredNameCompletionContributor` | `cakeThreeAndLaterNames` |
 | `hasCakeThree` where it is `settings.cake3Enabled`, in `CakePaths.kt` | `hasCakeThreeOrLater` |
-| `cakeThree` in `EditPluginEntryDialog` | `cakeThreeAndLater` |
+| `cakeThree` in `EditPluginEntryDialog` | `cakeThreeOrLater` |
 | `InitializeChainResolver`, the sibling of `CakeTwoChainResolver` | `CakeThreeAndLaterChainResolver` |
 
 `CakeThreeAndLaterPluginConfig` keeps its `@Tag("CakeThreePluginConfig")`, so saved settings
