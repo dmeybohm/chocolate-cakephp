@@ -373,11 +373,16 @@ A review of the stack raised two cases of a short ternary. Each got a test befor
   inspection offers the fix, but `templateArgumentFromLiteral` turned back at every ternary
   condition. It now passes through the condition of a short ternary. This is older than the
   stack: the PSI walk read the condition too, and `argumentAround` turned back the same way.
+- The literal condition is of little use by itself, as `'a' ?: 'b'` is always `'a'`. The case
+  that matters goes the same way: in `$name = 'a'; $this->element($name ?: 'b')` the fix on
+  `'a'` follows `$name` to its use, which is the condition, and stopped there. A test of that
+  case failed before the change too. Goto declaration starts only from a literal in the call, so
+  for it the literal condition is the only case.
 - **The inspection missing a known name in the condition**, as in
   `$v = 'a'; $this->element($v ?: 'b')`, did not happen. The test passed on the code as it was.
   PSI gives the condition of a short ternary as its `trueVariant`, so `knownVariableLiterals`
   reads it already. The test stays, and the code is unchanged.
-- Tests: two in `MissingViewFileInspectionTest` of each version, and one for each of
+- Tests: three in `MissingViewFileInspectionTest` of each version, and one for each of
   `ElementGotoDeclarationTest` and `TemplateGotoDeclarationTest` where the version has the
   ternary tests (cake5 and cake6, and the element one in cake2).
 - Ran the inspection and goto declaration tests of every version, with the cell and lookup

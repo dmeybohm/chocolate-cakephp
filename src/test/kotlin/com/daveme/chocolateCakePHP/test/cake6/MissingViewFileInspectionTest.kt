@@ -451,6 +451,12 @@ class MissingViewFileInspectionTest : Cake6BaseTestCase() {
         assertEquals("<?php", textOf("cake6/templates/element/sidebar.php"))
     }
 
+    fun `test the fix on a name assigned to the condition of a short ternary creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'side<caret>bar';\necho \$this->element(\$name ?: 'footer');"),
+            "Create view file 'element/sidebar.php'")
+        assertEquals("<?php", textOf("cake6/templates/element/sidebar.php"))
+    }
+
     fun `test the fix in a controller creates the template where the marker would`() {
         applyFix(movieController("\$this->render('miss<caret>ing');"), "Create view file 'Movie/missing.php'")
         assertNotNull(textOf("cake6/templates/Movie/missing.php"))

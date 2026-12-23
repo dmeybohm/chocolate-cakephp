@@ -375,6 +375,12 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEquals("<?php", textOf("cake2/app/View/Elements/sidebar.ctp"))
     }
 
+    fun `test the fix on a name assigned to the condition of a short ternary creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'side<caret>bar';\necho \$this->element(\$name ?: 'footer');"),
+            "Create view file 'Elements/sidebar.ctp'")
+        assertEquals("<?php", textOf("cake2/app/View/Elements/sidebar.ctp"))
+    }
+
     fun `test the fix for a view property creates the template`() {
         applyFix(movieController("\$this->view = 'miss<caret>ing';"), "Create view file 'Movie/missing.ctp'")
         assertNotNull(textOf("cake2/app/View/Movie/missing.ctp"))
