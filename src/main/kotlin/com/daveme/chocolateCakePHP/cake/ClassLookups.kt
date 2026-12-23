@@ -40,12 +40,22 @@ fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
     }
 }
 
+/**
+ * The helper classes the field [fieldName] of a view can hold.
+ */
 fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.helperFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
+/**
+ * The component classes the field [fieldName] of a controller can hold.
+ */
 fun PhpIndex.componentFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.componentFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
+/**
+ * The finder methods the name [customFinderName] stands for in the classes [types], such as
+ * `findRecent()` for `Recent`.
+ */
 fun PhpIndex.customFinderMethods(types: List<String>, customFinderName: String): Collection<Method> {
     val fullFinderMethodName = "find" + customFinderName
     return types.flatMap { type ->
@@ -53,15 +63,29 @@ fun PhpIndex.customFinderMethods(types: List<String>, customFinderName: String):
     }
 }
 
+/**
+ * The model and table classes whose short name is [fieldName].
+ */
 fun PhpIndex.modelFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.modelFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
+/**
+ * The type of the field [fieldName] of a view: every helper class it can hold, whether or not the
+ * class exists.
+ */
 fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType =
     typeOf(settings.classConventions.flatMap { it.helperFqns(settings, fieldName) })
 
+/**
+ * The type of the field [fieldName] of a controller: every component, model or table class it can
+ * hold, whether or not the class exists.
+ */
 fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): PhpType =
     typeOf(settings.classConventions.flatMap { it.controllerFieldFqns(settings, fieldName) })
 
+/**
+ * The type of `$this` in a view file: the app's view class in each enabled version.
+ */
 fun viewType(settings: Settings): PhpType =
     typeOf(settings.classConventions.map { it.viewFqn(settings) })
 

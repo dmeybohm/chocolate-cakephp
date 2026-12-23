@@ -31,6 +31,9 @@ fun PhpIndex.isCakeTwoModel(fqn: String): Boolean {
     return false
 }
 
+/**
+ * The classes of the table [possibleTableName] in the app and in each configured plugin.
+ */
 fun PhpIndex.getPossibleTableClasses(settings: Settings, possibleTableName: String): Collection<PhpClass> {
     val resultClasses = mutableListOf<PhpClass>()
     val possibleAppNamespaceClass = "${settings.appNamespace}\\Model\\Table\\${possibleTableName}Table"
