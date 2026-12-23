@@ -452,6 +452,11 @@ object ViewVariableIndexService {
         "com.daveme.chocolateCakePHP.view.viewvariableindex.ContributingSourceWalk"
     ) { project -> listOf(PsiModificationTracker.getInstance(project).forLanguage(PhpLanguage.INSTANCE)) }
 
+    // The names come from the index and from the PSI of the sources, which both follow unsaved edits:
+    private val namesCache = ViewFileCache<Set<ViewVariableName>>(
+        "com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableNames"
+    ) { project -> listOf(PsiModificationTracker.getInstance(project).forLanguage(PhpLanguage.INSTANCE)) }
+
     /** Kinds whose entry names an indirection variable (`set($vars)`), not a view variable. */
     private val DYNAMIC_KINDS = setOf(
         VarKind.VARIABLE_ARRAY,
@@ -662,15 +667,20 @@ object ViewVariableIndexService {
         settings: Settings,
         viewFile: ViewFile,
         variableName: String
-    ): Boolean {
-        var found = false
+    ): Boolean =
+        variableName in namesCache.get(project, viewFile) { variableNamesInViewPath(project, settings, viewFile) }
+
+    private fun variableNamesInViewPath(
+        project: Project,
+        settings: Settings,
+        viewFile: ViewFile,
+    ): Set<ViewVariableName> {
+        val names = HashSet<ViewVariableName>()
         forEachContributingSource(project, settings, viewFile) { source ->
-            if (variableExistsInSource(project, source, variableName)) {
-                found = true
-            }
-            !found
+            addVariableNamesOfSource(project, source, names)
+            true
         }
-        return found
+        return names
     }
 
     /**
@@ -825,31 +835,25 @@ object ViewVariableIndexService {
     }
 
     /**
-     * Check if a variable exists in one source without resolving its type.
+     * Add the names of the variables of one source to [names], without resolving their types.
      *
-     * Static patterns (PAIR, ARRAY, COMPACT, TUPLE) are checked in stored records with no PSI
+     * Static patterns (PAIR, ARRAY, COMPACT, TUPLE) are read from stored records with no PSI
      * loading; dynamic patterns (VARIABLE_ARRAY, VARIABLE_COMPACT, VARIABLE_PAIR, MIXED_TUPLE)
      * need the source file's PSI to find the assignment that names the variables.
      */
-    private fun variableExistsInSource(
+    private fun addVariableNamesOfSource(
         project: Project,
         source: ViewVariableSource,
-        variableName: String
-    ): Boolean {
+        names: MutableSet<ViewVariableName>
+    ) {
         for ((file, records) in lookupRawVars(project, source)) {
-            val entries = records.calls.flatMap { it.entries }
-            if (entries.any { it.varKind !in DYNAMIC_KINDS && it.variableName == variableName }) {
-                return true
-            }
-            val dynamic = entries.filter { it.varKind in DYNAMIC_KINDS }
+            val (dynamic, static) = records.calls.flatMap { it.entries }.partition { it.varKind in DYNAMIC_KINDS }
+            static.mapTo(names) { it.variableName }
             if (dynamic.isNotEmpty()) {
                 val psiFile = PsiManager.getInstance(project).findFile(file)
-                if (dynamic.any { raw -> concreteEntries(raw, psiFile).any { it.variableName == variableName } }) {
-                    return true
-                }
+                dynamic.flatMap { concreteEntries(it, psiFile) }.mapTo(names) { it.variableName }
             }
         }
-        return false
     }
 
 }

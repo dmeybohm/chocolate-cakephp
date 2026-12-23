@@ -57,4 +57,11 @@ class ViewVariableSourcesCacheTest : Cake4BaseTestCase() {
         editUnsaved(caller, "<?php\n", "<?php\n// Moved\n")
         assertEquals(setOf("size"), viewVariablesOf(box))
     }
+    fun `test an undefined variable warning follows an edit to the action`() {
+        val file = controller("Movie", body = "\$this->set('colour', 'red');")
+        val index = template("Movie/index", "echo \$colour;\necho \$width;")
+        assertEquals(listOf("\$width"), undefinedVariables(index))
+        editUnsaved(file, "'colour'", "'width'")
+        assertEquals(listOf("\$colour"), undefinedVariables(index))
+    }
 }
