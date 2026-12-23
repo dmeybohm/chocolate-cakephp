@@ -233,7 +233,7 @@ fun outsideViewResolution(
  */
 private fun mainTemplatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
     val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return emptyList()
-    return mainTemplatesDirs(settings, topSourceDirectory)
+    return mainTemplatesDirs(topSourceDirectory)
 }
 
 private fun appTemplatesDirs(settings: Settings): List<TemplatesDir> {
@@ -242,7 +242,7 @@ private fun appTemplatesDirs(settings: Settings): List<TemplatesDir> {
         if (settings.cakeThreeOrLaterEnabled) findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory) else null,
         if (settings.cakeTwoEnabled) findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory) else null,
     )
-    return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(settings, topDir).ifEmpty { null } }.orEmpty()
+    return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
 }
 
 /**
