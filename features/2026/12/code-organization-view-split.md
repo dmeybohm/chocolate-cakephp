@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23, in progress. This follows [code-organization](code-organization.md), whose six steps are
+Implemented 2026-12-23. This follows [code-organization](code-organization.md), whose six steps are
 merged. It is a plan for a series of small changes, each its own branch and PR, stacked in the
 order of the steps. See [Implementation Progress](#implementation-progress).
 
@@ -256,3 +256,12 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `findNavigableControllerMethod`, which has no callers. So everything left in `CakeController.kt`
   but `conditionalCamelCaseToUnderscore` is dead. It was left for a separate change, since removing
   it is not a move.
+
+#### Step 5: `code-organization-settings`
+
+- Split `Settings.kt` into the four files planned, all in the root package. It is 300 lines.
+- `DEFAULT_NAMESPACE`, `DEFAULT_APP_DIRECTORY` and `DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION` are in
+  `SettingsState.kt` and became internal, since the detector uses the first two and `Settings` the
+  third.
+- The `@Tag`, `@OptionTag` and `@State` names are unchanged, and `PluginConfigSerializationTest`
+  passes.
