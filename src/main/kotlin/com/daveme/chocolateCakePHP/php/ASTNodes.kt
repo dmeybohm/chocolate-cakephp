@@ -7,17 +7,9 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 import com.jetbrains.php.lang.parser.PhpElementTypes
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
-/**
- * Helper functions for checking PHP element types using string comparison instead of
- * direct static field references to PhpElementTypes constants.
- *
- * This approach avoids plugin verifier warnings about unresolved fields that might
- * occur if JetBrains moves these constants within the PHP plugin's class hierarchy.
- * Since IElementType.toString() returns the debug name of the element type, string
- * comparison is a stable way to identify element types across PHP plugin versions.
- */
-
-// Element type name constants
+// These element types are recognized by their debug names, not by the fields of PhpElementTypes. The
+// plugin verifier reports a field as unresolved if JetBrains moves it to another class, and the names
+// are the same in every version of the PHP plugin.
 private const val VARIABLE = "VARIABLE"
 private const val CLASS = "CLASS"
 private const val CLASS_METHOD = "CLASS_METHOD"
@@ -40,19 +32,11 @@ private fun equalsAlphaIgnoreCase(a: CharSequence, b: CharSequence): Boolean {
     val nb = b.length
 
     while (true) {
-        // Skip non-letters in A
         while (i < na && !a[i].isAsciiLetter()) i++
-
-        // Skip non-letters in B
         while (j < nb && !b[j].isAsciiLetter()) j++
 
-        // Both exhausted
         if (i >= na && j >= nb) return true
-
-        // One exhausted
         if (i >= na || j >= nb) return false
-
-        // Compare lowercased ascii
         if (a[i].lowerAscii() != b[j].lowerAscii()) return false
 
         i++
@@ -66,7 +50,6 @@ private fun Char.isAsciiLetter(): Boolean =
 private fun Char.lowerAscii(): Char =
     if (this in 'A'..'Z') (this + 32) else this
 
-// Extension functions for type checking
 fun ASTNode.isVariable() = equalsAlphaIgnoreCase(this.elementType.toString(), VARIABLE)
 fun ASTNode.isClass() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS)
 fun ASTNode.isClassMethod() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS_METHOD)
@@ -113,12 +96,16 @@ data class MethodCallParts(
     val methodName: String?,
     val parameters: List<ASTNode>
 ) {
-    /** True for `$this->name(...)`; the method name is compared ignoring case, as PHP does. */
+    /**
+     * True for `$this->name(...)`; the method name is compared ignoring case, as PHP does.
+     */
     fun isThisCall(name: String): Boolean =
         receiverName == "this" && methodName?.equals(name, ignoreCase = true) == true
 }
 
-/** Significant children of a PARAMETER_LIST node (no whitespace, comments or commas). */
+/**
+ * Significant children of a PARAMETER_LIST node (no whitespace, comments or commas).
+ */
 fun ASTNode.parameterNodes(): List<ASTNode> {
     val result = mutableListOf<ASTNode>()
     var child = firstChildNode
@@ -134,7 +121,9 @@ fun ASTNode.parameterNodes(): List<ASTNode> {
     return result
 }
 
-/** Reads receiver, method name and parameters of a METHOD_REFERENCE; null for any other node. */
+/**
+ * Reads receiver, method name and parameters of a METHOD_REFERENCE; null for any other node.
+ */
 fun ASTNode.readMethodCall(): MethodCallParts? {
     if (!isMethodReference()) {
         return null
@@ -348,7 +337,9 @@ fun ASTNode.concatenationOperands(): List<ASTNode> {
 fun StringLiteralExpression.plainContents(): String? =
     if (node.isInterpolatedString()) null else contents
 
-/** True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed). */
+/**
+ * True for a `compact(...)` function call (name compared ignoring case, leading backslash allowed).
+ */
 fun ASTNode.isCompactCall(): Boolean {
     if (!isFunctionCall()) {
         return false

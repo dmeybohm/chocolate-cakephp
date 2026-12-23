@@ -8,7 +8,9 @@ import com.jetbrains.php.lang.psi.elements.FunctionReference
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 
-/** Kinds whose entry names an indirection variable (`set($vars)`), not a view variable. */
+/**
+ * Kinds whose entry names an indirection variable (`set($vars)`), not a view variable.
+ */
 internal val DYNAMIC_KINDS = setOf(
     VarKind.VARIABLE_ARRAY,
     VarKind.VARIABLE_COMPACT,
@@ -56,7 +58,10 @@ private fun expandDynamicEntry(rawVar: RawViewVar, sourceFile: PsiFile?): List<R
     }
 }
 
-/** A VarHandle for a value expression seen through PSI; mirrors ViewVariableArgumentParser.valueHandle. */
+/**
+ * A VarHandle for a value expression seen through PSI; mirrors
+ * ViewVariableArgumentParser.valueHandle.
+ */
 private fun handleForPsiValue(value: PsiElement): VarHandle {
     val offset = value.textRange.startOffset
     val text = value.text.trim()
@@ -69,7 +74,9 @@ private fun handleForPsiValue(value: PsiElement): VarHandle {
     }
 }
 
-/** [rawVar] itself, or for an indirect entry the concrete entries it stands for. */
+/**
+ * [rawVar] itself, or for an indirect entry the concrete entries it stands for.
+ */
 internal fun concreteEntries(rawVar: RawViewVar, sourceFile: PsiFile?): List<RawViewVar> =
     if (rawVar.varKind in DYNAMIC_KINDS) expandDynamicEntry(rawVar, sourceFile) else listOf(rawVar)
 

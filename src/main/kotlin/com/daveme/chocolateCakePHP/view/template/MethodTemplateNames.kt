@@ -48,16 +48,13 @@ private fun setTemplateNames(calls: List<SetTemplateCall>, paths: List<String>):
 
 /**
  * The template names a controller or cell method gives, from:
- * - The method name itself, for an action
+ * - The method name itself when [isAction] is set, as an action renders its own template by default
  * - $this->render('template') calls
  * - $this->viewBuilder()->setTemplate('template') calls
  * - $this->view = 'template' field assignments
  *
  * Only literal string parameters are included (dynamic values like $this->render($var) are filtered out).
  * The result is null for a method that is not an action and names no template.
- *
- * @param method The method element to search for template names.
- * @param isAction Whether the method is an action, which renders its own template by default.
  */
 fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTemplateNames? {
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)

@@ -7,6 +7,9 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import java.io.IOException
 
+/**
+ * The PSI files of [files] without repeats, leaving out a file that has none.
+ */
 fun virtualFilesToPsiFiles(project: Project, files: Collection<VirtualFile>): Collection<PsiFile> {
     val psiFiles = LinkedHashSet<PsiFile>()
     val psiManager = PsiManager.getInstance(project)
@@ -21,6 +24,9 @@ fun virtualFilesToPsiFiles(project: Project, files: Collection<VirtualFile>): Co
     return psiFiles
 }
 
+/**
+ * The file or directory at [childPath] under [dir], or null when there is none.
+ */
 fun findRelativeFile(dir: VirtualFile?, childPath: String): VirtualFile? {
     if (dir == null) {
         return null
@@ -41,6 +47,9 @@ fun configuredDirectory(rootDirectory: VirtualFile?, path: String): VirtualFile?
     return findRelativeFile(rootDirectory, path)
 }
 
+/**
+ * The path from [projectRoot] to [target], which is under it, or empty for the root itself.
+ */
 fun pathRelativeToProjectRoot(
     projectRoot: VirtualFile,
     target: VirtualFile
@@ -58,6 +67,10 @@ fun pathRelativeToProjectRoot(
     return pathNames.joinToString("/")
 }
 
+/**
+ * The directory at [relativePath] under [baseDir], created if it is missing, or null when it cannot
+ * be created.
+ */
 fun createDirectoriesIfMissing(baseDir: VirtualFile, relativePath: String): VirtualFile? {
     return try {
         VfsUtil.createDirectoryIfMissing(baseDir, relativePath)

@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. This follows [code-organization](code-organization.md) and
+Implemented 2026-12-23. This follows [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), whose steps are merged. It is a
 plan for four small changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -294,3 +294,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   declarations to check stay where they are. The method call tests of `ClassNames.kt` read the same
   strings of a type that the class name tests do, and a CakePHP 2 model is what that version has
   for a table class.
+- Step 4, `code-organization-comments`: one branch, with a commit for the mechanical changes, one for
+  `cake` and `php`, and one for the rest. Comparing each file before and after with its comments and
+  whitespace taken out shows the code is the same.
+  - `CustomFinderCompletionContributor.kt` and `CustomFinderGotoDeclarationHandler.kt` still have no
+    final newline, since `behavior-support` is open.
+  - A `//` comment over a private function that says why it is as it is stays. The newer files use
+    them throughout.

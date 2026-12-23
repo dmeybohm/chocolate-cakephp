@@ -32,6 +32,9 @@ import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
+/**
+ * A method declaration, with its node.
+ */
 data class MethodDeclarationInfo(
     val name: String,
     val isPublic: Boolean,
@@ -140,7 +143,9 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         }
     }
 
-    /** Preserve each call independently; concrete names are merged after expansion at lookup. */
+    /**
+     * Preserve each call independently; concrete names are merged after expansion at lookup.
+     */
     private fun addAll(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         key: ViewVariablesKey,

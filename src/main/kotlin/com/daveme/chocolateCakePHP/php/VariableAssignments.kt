@@ -43,7 +43,9 @@ internal class ScopeAssignments {
     val assignmentsByScope = HashMap<ASTNode, Map<String, List<ASTNode>>>()
 }
 
-/** The nearest enclosing method, function or closure, or the file root. */
+/**
+ * The nearest enclosing method, function or closure, or the file root.
+ */
 private fun scopeNodeOf(node: ASTNode): ASTNode {
     var current = node
     while (true) {
@@ -84,7 +86,9 @@ private fun collectAssignmentsRecursive(node: ASTNode, result: MutableMap<String
     }
 }
 
-/** The right-hand side of an ASSIGNMENT_EXPRESSION: the first expression after "=". */
+/**
+ * The right-hand side of an ASSIGNMENT_EXPRESSION: the first expression after "=".
+ */
 private fun assignmentValueNode(assignment: ASTNode): ASTNode? {
     var afterAssign = false
     var child = assignment.firstChildNode

@@ -21,9 +21,9 @@ import com.jetbrains.php.lang.psi.elements.Variable
 
 class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
 
-    //
-    // Add a Cake icon with a list of all the view files next to the action name.
-    //
+    /**
+     * A marker on the name of an action with all of its view files.
+     */
     private fun markerForAllViewFilesInAction(
         project: Project,
         relatedLookupInfo: RelatedLookupInfo,
@@ -58,9 +58,9 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         )
     }
 
-    //
-    // Add a marker for a single $this->render() call near on the render identifier.
-    //
+    /**
+     * A marker on the `$this` of a `$this->render()` call.
+     */
     private fun markerForSingleRenderCallInAction(
         project: Project,
         relatedLookupInfo: RelatedLookupInfo,
@@ -86,9 +86,9 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         )
     }
 
-    //
-    // Add a marker for a single $this->viewBuilder()->setTemplate() call near the setTemplate identifier.
-    //
+    /**
+     * A marker on the `$this` of a `$this->viewBuilder()->setTemplate()` call.
+     */
     private fun markerForSingleViewBuilderCallInAction(
         project: Project,
         relatedLookupInfo: RelatedLookupInfo,
@@ -98,25 +98,20 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        // Check if this element is the "this" variable (following the same pattern as render())
         val variable = element.parent as? Variable ?: return null
         if (variable.name != "this") {
             return null
         }
 
-        // Get the viewBuilder() method reference
-        // The variable's parent should be a MethodReference
         val viewBuilderMethodRef = variable.parent as? MethodReference ?: return null
         if (viewBuilderMethodRef.name != "viewBuilder") {
             return null
         }
 
-        // Check if there's a setTemplate call in the chain
         // For simple calls: $this->viewBuilder()->setTemplate()
         // For chained calls: $this->viewBuilder()->setTemplatePath()->setTemplate()
         val setTemplateRef = findSetTemplateInChain(viewBuilderMethodRef) ?: return null
 
-        // The names of this specific setTemplate call
         val actionNames = actionNamesFromCall(setTemplateRef)
             ?: return null
 
@@ -134,7 +129,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * whose template is rendered. Returns null if no setTemplate is found in the chain.
      */
     private fun findSetTemplateInChain(viewBuilderRef: MethodReference): MethodReference? {
-        // Find methods that have viewBuilder or a method in its chain as their classReference
         var currentRef : MethodReference? = viewBuilderRef
         var last: MethodReference? = null
 
@@ -147,9 +141,9 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         return last
     }
 
-    //
-    // Add a marker for a single $this->view = 'template' assignment.
-    //
+    /**
+     * A marker on the `$this` of a `$this->view = 'template'` assignment.
+     */
     private fun markerForViewAssignment(
         project: Project,
         relatedLookupInfo: RelatedLookupInfo,
@@ -159,25 +153,21 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        // Check if this element is the "this" variable
         val variable = element.parent as? Variable ?: return null
         if (variable.name != "this") {
             return null
         }
 
-        // Check if variable.parent is a FieldReference for "view"
         val fieldRef = variable.parent as? FieldReference ?: return null
         if (fieldRef.name != "view") {
             return null
         }
 
-        // Check if this FieldReference is part of an assignment
         val assignment = fieldRef.parent as? AssignmentExpression ?: return null
         if (assignment.variable != fieldRef) {
             return null
         }
 
-        // The names of this assignment
         val actionNames = actionNamesFromCall(assignment)
             ?: return null
 
@@ -252,11 +242,9 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val renderViewMarker = markerForSingleRenderCallInAction(project, relatedLookupInfo, element)
         addLineMarkerUnique(result, renderViewMarker)
 
-        // Add line markers for ViewBuilder setTemplate calls
         val viewBuilderMarker = markerForSingleViewBuilderCallInAction(project, relatedLookupInfo, element)
         addLineMarkerUnique(result, viewBuilderMarker)
 
-        // Add line markers for $this->view assignments (CakePHP 2)
         val viewAssignmentMarker = markerForViewAssignment(project, relatedLookupInfo, element)
         addLineMarkerUnique(result, viewAssignmentMarker)
     }
