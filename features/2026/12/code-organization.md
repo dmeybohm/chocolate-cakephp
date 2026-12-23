@@ -10,7 +10,7 @@ its own branch and PR, not for one change.
 The feature packages and the file names are in good shape: `controller`, `model`, `entity`,
 `view`, `routing` and `ui` are the framework's own words, a file's name says what kind of
 extension it holds, and each index keeps its indexer, externalizer and service together. Three
-things work against that. Figures are from `main` at c953d3aa, where the main source is 22,804
+things work against that. Figures are from `main` at 9bc325ea, where the main source is 22,739
 lines of Kotlin.
 
 1. **The class conventions of each version are repeated.** `cake2Enabled` and `cake3Enabled`
@@ -20,7 +20,7 @@ lines of Kotlin.
    name when 2 is enabled, and the framework, app and plugin names when 3 is. Three places
    already put a version's rules behind a type: `RouteRules`, `TemplateDirStructure` and
    `ChainResolver`.
-2. **The root package is a mix.** It has 17 files and 2,901 lines: plugin wiring, settings,
+2. **The root package is a mix.** It has 17 files and 2,925 lines: plugin wiring, settings,
    generic helpers and CakePHP knowledge side by side.
 3. **The packages depend on each other in both directions.** `cake` reads as the layer of
    framework knowledge below the features, but three of its files import from `view`. `view`
@@ -140,7 +140,7 @@ spelling in the main source changes, with the `AndLater` and `OrLater` rule appl
 | `DEFAULT_CAKE3_MAJOR_VERSION` | `DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION` |
 | `ConfigForm`'s `cake2...` and `cake3...` fields, `updateCake2SettingsVisibility`, `updateCake3SettingsVisibility`, `updateCake3SettingEditability` and its `wasCake...` and `oldCake2...` locals | the same, with `CakeTwo` and `CakeThreeOrLater` |
 
-`cake3Enabled` is the widest of these, read 65 times in 41 files.
+`cake3Enabled` is the widest of these, named 66 times in 38 files.
 
 Saved settings keep their names. `SettingsState`'s `cake2AppDirectory`,
 `cake2TemplateExtension`, `cake2RoutingPrefixes` and `cake3ForceEnabled` are saved under their
@@ -264,7 +264,7 @@ The single guards on features CakePHP 2 lacks are not part of this step.
 
 ### Not planned
 
-`ViewFileDataIndexer.kt` (1,135 lines) and `ViewVariableIndexService.kt` (883 lines) are large
+`ViewFileDataIndexer.kt` (1,135 lines) and `ViewVariableIndexService.kt` (887 lines) are large
 enough to hide structure. Splitting them is a design question about the indexes, not a move,
 and belongs in its own feature.
 
