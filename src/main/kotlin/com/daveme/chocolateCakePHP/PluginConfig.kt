@@ -103,7 +103,7 @@ fun PluginConfig.effectivePluginName(): String {
 }
 
 @Tag("ThemeConfig")
-data class ThemeConfig (
+data class ThemeConfig(
     @Property
     override val pluginPath: String = "",
 

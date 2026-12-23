@@ -264,9 +264,9 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
 }
 
 /**
- * The files the template names [names] reach and where each can be created: the default name,
- * the others, and for a controller the data view of each name for each data view extension. An action's own template is the default, and under each template path after the
- * other names.
+ * The files the template names [names] reach and where each can be created: the default name, the others,
+ * and for a controller the data view of each name for each data view extension. An action's own template
+ * is the default, and under each template path after the other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
     val keys = templateKeysOf(names, settings)
