@@ -241,6 +241,12 @@ The two do not answer the same question, so the tests cannot move call for call:
 | Asked by | A plugin's config, or for every plugin and theme at once | A plugin's name, for one kind of templates directory |
 | Looks in | The configured path | The configured path and `plugins/Name` under the root, and for 2 the plugin's `CakeTwoUnit` |
 
+Both read the plugin configs. The name is only how `plugin()` finds the config: it calls
+`findPluginConfigByName`, and takes the config's `pluginPath`, and its `srcPath` for 3. For 2 it
+takes the configured `CakeTwoPluginConfig`s through `cakeTwoUnits`. The themes come from
+`themeConfigs`. A config with neither a name nor a namespace to derive one from is the one kind
+it cannot be asked for, and no code can name such a plugin either.
+
 A root that does not exist is not a mistake in `TemplateRoots`: `lookUp` takes the first root of
 a plugin as where its view file is created, which has to work before the directory is there. So
 the moved tests assert two things apart:
