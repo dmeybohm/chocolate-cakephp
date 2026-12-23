@@ -17,27 +17,27 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
  * The forms of a `$this->set()` call that can be told apart by syntax.
  */
 enum class VarKind {
-    PAIR,           // $this->set('name', $value)
-    ARRAY,          // $this->set(['name' => $value])  
-    COMPACT,        // $this->set(compact('value'))
-    TUPLE,          // $this->set(['name1', 'name2'], [$val1, $val2])
-    VARIABLE_PAIR,  // $this->set($var, $value) 
-    VARIABLE_ARRAY, // $this->set($arrayVar) where $arrayVar = ['key' => 'val']
+    PAIR,             // $this->set('name', $value)
+    ARRAY,            // $this->set(['name' => $value])
+    COMPACT,          // $this->set(compact('value'))
+    TUPLE,            // $this->set(['name1', 'name2'], [$val1, $val2])
+    VARIABLE_PAIR,    // $this->set($var, $value)
+    VARIABLE_ARRAY,   // $this->set($arrayVar) where $arrayVar = ['key' => 'val']
     VARIABLE_COMPACT, // $this->set($compactVar) where $compactVar = compact('var')
-    MIXED_TUPLE     // $this->set($keysVar, $valsVar) where either param could be variable or array
+    MIXED_TUPLE       // $this->set($keysVar, $valsVar) where either param could be variable or array
 }
 
 /**
  * Where the value given to `$this->set()` comes from.
  */
 enum class SourceKind {
-    PARAM,      // comes from a method parameter
-    LOCAL,      // comes from a local variable assigned earlier in the method
-    PROPERTY,   // comes from an object property reference like $this->foo
-    LITERAL,    // comes from a literal value like 'string' or 123
-    EXPRESSION, // comes from any typed expression (method calls, property access, variables, etc.)
+    PARAM,            // comes from a method parameter
+    LOCAL,            // comes from a local variable assigned earlier in the method
+    PROPERTY,         // comes from an object property reference like $this->foo
+    LITERAL,          // comes from a literal value like 'string' or 123
+    EXPRESSION,       // comes from any typed expression (method calls, property access, variables, etc.)
     MIXED_ASSIGNMENT, // comes from mixed tuple assignment requiring further resolution
-    UNKNOWN     // couldn't determine syntactically
+    UNKNOWN           // couldn't determine syntactically
 }
 
 /**
@@ -73,7 +73,7 @@ data class RawViewVar(
             VarKind.MIXED_TUPLE -> resolveMixedTupleType()
         }
     }
-    
+
     private fun resolvePairType(project: Project, sourceFile: PsiFile?): PhpType {
         // For PAIR: $this->set('name', $value)
         return resolveByHandle(project, sourceFile, VarKind.PAIR)
@@ -88,33 +88,33 @@ data class RawViewVar(
         // For COMPACT: $this->set(compact('varName'))
         return resolveByHandle(project, sourceFile, VarKind.COMPACT)
     }
-    
+
     private fun resolveTupleType(): PhpType {
         // TODO: Use PSI to resolve tuple assignment types
         return createFallbackType()
     }
-    
+
     private fun resolveVariablePairType(): PhpType {
         // TODO: Use PSI to resolve indirect variable assignment
         return createFallbackType()
     }
-    
+
     private fun resolveVariableArrayType(): PhpType {
         // TODO: Use PSI to resolve indirect array assignment
         return createFallbackType()
     }
-    
+
     private fun resolveVariableCompactType(): PhpType {
         // TODO: Use PSI to resolve indirect compact assignment
         return createFallbackType()
     }
-    
+
     private fun resolveMixedTupleType(): PhpType {
         // TODO: Use PSI to resolve mixed tuple assignment like $this->set($keysVar, $valsVar)
         // This requires finding assignments to both variables and pairing them up
         return createFallbackType()
     }
-    
+
     private fun resolveByHandle(project: Project, sourceFile: PsiFile?, varKind: VarKind): PhpType {
         return when (varHandle.sourceKind) {
             SourceKind.PARAM -> {

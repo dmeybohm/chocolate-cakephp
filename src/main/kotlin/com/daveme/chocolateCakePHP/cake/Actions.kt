@@ -77,7 +77,7 @@ fun isActionMethod(method: Method, kind: ActionOwnerKind): Boolean =
     method.access.isPublic && isActionName(method.name, kind)
 
 fun isCakeControllerFile(file: VirtualFile): Boolean {
-   return file.nameWithoutExtension.endsWith("Controller")
+    return file.nameWithoutExtension.endsWith("Controller")
 }
 
 fun isCakeControllerFile(file: PsiFile): Boolean {

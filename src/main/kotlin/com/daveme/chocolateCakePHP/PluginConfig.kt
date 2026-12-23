@@ -3,14 +3,6 @@ package com.daveme.chocolateCakePHP
 import com.intellij.util.xmlb.annotations.Property
 import com.intellij.util.xmlb.annotations.Tag
 
-fun defaultPluginConfig(): PluginConfig {
-    return CakeThreeAndLaterPluginConfig()
-}
-
-fun defaultThemeConfig(): ThemeConfig {
-    return ThemeConfig()
-}
-
 interface ThemeOrPluginConfig {
     val pluginPath: String
     val assetPath: String
@@ -103,13 +95,21 @@ fun PluginConfig.effectivePluginName(): String {
 }
 
 @Tag("ThemeConfig")
-data class ThemeConfig (
+data class ThemeConfig(
     @Property
     override val pluginPath: String = "",
 
     @Property
     override val assetPath: String = "webroot"
 ) : ThemeOrPluginConfig
+
+fun defaultPluginConfig(): PluginConfig {
+    return CakeThreeAndLaterPluginConfig()
+}
+
+fun defaultThemeConfig(): ThemeConfig {
+    return ThemeConfig()
+}
 
 /**
  * The plugin that [pluginName] names in dot notation, such as `MyPlugin` in `MyPlugin.sidebar`, or

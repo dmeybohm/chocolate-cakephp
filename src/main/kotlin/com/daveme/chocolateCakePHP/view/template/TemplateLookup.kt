@@ -264,9 +264,9 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
 }
 
 /**
- * The files the template names [names] reach and where each can be created: the default name,
- * the others, and for a controller the data view of each name for each data view extension. An action's own template is the default, and under each template path after the
- * other names.
+ * The files the template names [names] reach and where each can be created: the default name, the others,
+ * and for a controller the data view of each name for each data view extension. An action's own template
+ * is the default, and under each template path after the other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
     val keys = templateKeysOf(names, settings)
@@ -294,7 +294,6 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
     return ActionViewFiles(files, ViewFileLocations(defaultLocations.take(1), otherLocations, dataViewLocations))
 }
 
-// A key under the default path by its name there, and any other by its path from the templates root:
 /**
  * A template name a controller or cell gives, with the files it reaches and the places it can
  * be created at, the default first.
@@ -328,6 +327,7 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
     }
 }
 
+// A key under the default path by its name there, and any other by its path from the templates root:
 private fun labelOf(key: TemplateKey): String {
     val anchor = key.anchor
     return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path))
