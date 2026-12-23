@@ -443,22 +443,46 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             return state.dataViewExtensions
         }
 
+    /**
+     * The plugin configs of one stored list, with what they were worked out from.
+     */
+    private class PluginConfigsMemo(
+        val stored: List<StoredPluginConfig>,
+        val namespaces: List<String>,
+        val legacyInputs: Triple<String, Boolean, Boolean>?,
+        val configs: List<PluginConfig>,
+    )
+
+    @Volatile
+    private var pluginConfigsMemo: PluginConfigsMemo? = null
+
+    // What classifyLegacyPluginConfig() reads beside the entry itself:
+    private fun legacyInputs() = Triple(cake2AppDirectory, cake2Enabled, cake3Enabled)
+
     val pluginConfigs: List<PluginConfig>
         get() {
-            val pluginConfigs = state.pluginConfigs.mapNotNull {
+            val stored = state.pluginConfigs
+            val namespaces = state.pluginNamespaces
+            val memo = pluginConfigsMemo
+            if (memo != null && memo.stored === stored && memo.namespaces === namespaces &&
+                (memo.legacyInputs == null || memo.legacyInputs == legacyInputs())
+            ) {
+                return memo.configs
+            }
+            val legacyInputs = if (stored.any { it is LegacyPluginConfig }) legacyInputs() else null
+            val pluginConfigs = stored.mapNotNull {
                 when (it) {
                     is PluginConfig -> it
                     is LegacyPluginConfig -> classifyLegacyPluginConfig(it)
                 }
             }
-            if (state.pluginNamespaces.isEmpty()) {
-                return pluginConfigs
+            val configs = if (namespaces.isEmpty()) {
+                pluginConfigs
             } else {
-                return synthesizePluginEntries(
-                    state.pluginNamespaces,
-                    pluginConfigs
-                )
+                synthesizePluginEntries(namespaces, pluginConfigs)
             }
+            pluginConfigsMemo = PluginConfigsMemo(stored, namespaces, legacyInputs, configs)
+            return configs
         }
 
     val cakeThreePluginConfigs: List<CakeThreePluginConfig>
