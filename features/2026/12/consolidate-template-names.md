@@ -2,9 +2,9 @@
 
 ## Status
 
-Examined 2026-12-23, on `consolidate-template-names`. This branch holds the findings, the plan and
-the test that compares the two walks. Nothing in the main source has changed. Each step of the
-plan is its own branch and PR, as with [code-organization](code-organization.md) and
+Examined 2026-12-23, on `consolidate-template-names`. That branch holds the findings, the plan and
+the test that compares the two walks. The four steps are implemented, each on its own branch and
+PR, stacked in order, as with [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which this follows. See
 [Implementation Progress](#implementation-progress).
 
@@ -200,12 +200,32 @@ keep their own way to the call. What they share is what they do once they have i
 
 ### Step 4: the known values, after a closer look
 
-Not planned in detail. `knownLiterals` is the walk of step 2 with a stricter rule for a variable
-(`knownAssignments` rather than every earlier assignment) and for a short ternary. Whether it
-can be that walk with the rule passed in, and whether `MissingViewFile` can then drop
-`knownVariableLiterals`, `argumentAround` and `usesAfter`, depends on why `argumentAround` does
-not step through a concatenation. That needs reading `MissingViewFile` against its tests, after
-step 2 has settled what the walk returns.
+Branch `template-names-known-values`. The plan left this open until step 2 had settled what the
+walk returns. Read against the tests of `MissingViewFile`, two of its four walks go and two stay.
+
+**`argumentAround` goes.** It is `templateArgumentFromLiteral` without the step through a
+concatenation, and it lacks the step for no reason of its own. `MissingViewFile.of` keeps only
+the file whose literal is the element it was given, and the walk gives a literal as the whole of
+a branch or not at all. So a call reached only through a concatenation never has that element as
+a literal, and stepping through one finds no file that was not found before.
+`templateArgumentFromLiteral` takes any element, where it took a string literal.
+
+**`usesAfter` goes.** It is `laterUsesOfAssignedVariable` over PSI. The AST one starts after the
+assignment and not at its target, so it leaves out a use in the assigned value itself, which
+led back to the same assignment. `CellCallTemplates` already calls it from PSI.
+
+**`knownLiterals` stays its own walk.** It is not the walk of step 2 with a stricter rule for a
+variable. It answers another question: whether every value is known, and not which names can be
+read. An unknown branch makes the whole value unknown, where the walk leaves the branch out.
+Passing the rule in would mean a walk that can answer "unknown" from every case, with a switch
+for the variable, the short ternary, an assignment cycle and the limit on names. The indexes
+run that walk and use none of it. `knownAssignments` also reads `foreach`, `global`, `static`,
+`unset()` and `list()` through their PSI classes, and reading them from AST element types is
+the surface that has broken between PHP plugin versions.
+
+**`knownVariableLiterals` stays.** It applies `knownLiterals` to each branch of the argument, so
+that an unknown branch does not hide a known one. That is the inspection's own rule and nothing
+else needs it.
 
 ### After the steps
 
@@ -215,6 +235,7 @@ step 2 has settled what the walk returns.
 | `view/template/index/TemplateNames.kt` | gone, into the file above and `php/VariableAssignments.kt` |
 | `cake/MethodTemplateNames.kt` | `view/template/MethodTemplateNames.kt`, with the one reader of calls |
 | `view/template/ControllerTemplateNames.kt` | gone, into `TemplateLookup.kt` and the file above |
+| `argumentAround` and `usesAfter` in `MissingViewFile` | gone, for `templateArgumentFromLiteral` and `laterUsesOfAssignedVariable` |
 
 Two files named for template names, in one package, one for each of the read and gather stages.
 
@@ -328,3 +349,26 @@ does and not what CakePHP does.
   `DataViewSlashNameTest`), `ViewBuilderTemplatePathTest` of cake3, 4 and 6,
   `ControllerLineMarkerTest` of cake3 and the twelve cake2 tests that assign `$this->view`: 852
   tests pass. The full suite was not run.
+
+#### Step 4: `template-names-known-values`
+
+- The closer look is written into the plan above: `argumentAround` and `usesAfter` go, and
+  `knownLiterals` and `knownVariableLiterals` stay.
+- Five tests were added to `MissingViewFileInspectionTest` of each version before the change, and
+  passed on the code as it was: the fix on a concatenated name, in the call and assigned to a
+  variable, a literal a concatenated name is built from, a literal that is both a name and part
+  of one, and the condition of a ternary.
+- `MissingViewFile.callsOf` calls `templateArgumentFromLiteral` and
+  `laterUsesOfAssignedVariable`. `MissingViewFile.kt` is 243 lines, from 267.
+- `templateArgumentFromLiteral` keeps its name, though it now takes more than a literal.
+- Ran `MissingViewFileInspectionTest` and `ClassTemplateLookupTest` of every version, with the
+  goto declaration, cell and walk tests of cake5: 694 tests pass. The full suite was not run.
+
+#### Proposed, not done
+
+No step renames a declaration. Two names no longer say what they hold, and a rename of each is
+a change of its own:
+
+- `TemplateNameContext` in `php/VariableAssignments.kt` holds the assignments of each scope of a
+  file, and nothing about template names.
+- `templateArgumentFromLiteral` takes any element of a template argument.

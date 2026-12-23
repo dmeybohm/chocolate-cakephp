@@ -65,18 +65,15 @@ fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> {
 }
 
 /**
- * Walk up from a clicked string literal through ternary branches, match arm bodies,
- * parentheses and concatenations to the outermost expression that forms the whole template
- * argument.
+ * The outermost expression [element] is a value of or is joined into, through ternary
+ * branches, match arm bodies, parentheses and concatenations: the whole template argument when
+ * [element] is part of one.
  *
- * Returns null when the literal is in a position that is never a template name, such as
- * the condition of a ternary or the condition of a match arm.
- *
- * Shared by TemplateGotoDeclarationHandler and ElementGotoDeclarationHandler so a click on
- * a branch literal navigates the same way for render(), setTemplate() and element().
+ * Null when [element] is in a position that is never a template name, such as the condition
+ * of a ternary or of a match arm.
  */
-fun templateArgumentFromLiteral(stringLiteral: StringLiteralExpression): PsiElement? {
-    var current: PsiElement = stringLiteral
+fun templateArgumentFromLiteral(element: PsiElement): PsiElement? {
+    var current = element
     while (true) {
         val parent = current.parent ?: return null
         current = when (parent) {

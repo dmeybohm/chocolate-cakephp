@@ -408,6 +408,38 @@ class MissingViewFileInspectionTest : Cake6BaseTestCase() {
         assertEquals("<?php", textOf("cake6/templates/element/sidebar.php"))
     }
 
+    fun `test the fix on a concatenated name creates the file`() {
+        applyFix(template("Movie/index", "\$y = 'a';\necho \$this->element('x_<caret>' . \$y);"),
+            "Create view file 'element/x_a.php'")
+        assertEquals("<?php", textOf("cake6/templates/element/x_a.php"))
+    }
+
+    fun `test the fix on a concatenated name assigned to a variable creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'x_<caret>' . 'a';\necho \$this->element(\$name);"),
+            "Create view file 'element/x_a.php'")
+        assertEquals("<?php", textOf("cake6/templates/element/x_a.php"))
+    }
+
+    fun `test a literal a concatenated name is built from names no file of its own`() {
+        val file = template("Movie/index", "\$y = 'a';\necho \$this->element('x_' . \$y);")
+        configure(file)
+        assertNull(MissingViewFile.of(literal(file, "a")))
+        assertNull(MissingViewFile.of(literal(file, "x_")))
+    }
+
+    fun `test a literal that is a name and part of a concatenated name names its own file`() {
+        val file = template("Movie/index", "\$y = 'a';\necho \$this->element(\$c ? \$y : 'x_' . \$y);")
+        configure(file)
+        assertEquals("element/a.php", MissingViewFile.of(literal(file, "a"))!!.label)
+    }
+
+    fun `test the condition of a ternary names no file`() {
+        val file = template("Movie/index", "echo \$this->element('c' ? 'a' : 'b');")
+        configure(file)
+        assertNull(MissingViewFile.of(literal(file, "c")))
+        assertEquals("element/a.php", MissingViewFile.of(literal(file, "a"))!!.label)
+    }
+
     fun `test the fix in a controller creates the template where the marker would`() {
         applyFix(movieController("\$this->render('miss<caret>ing');"), "Create view file 'Movie/missing.php'")
         assertNotNull(textOf("cake6/templates/Movie/missing.php"))

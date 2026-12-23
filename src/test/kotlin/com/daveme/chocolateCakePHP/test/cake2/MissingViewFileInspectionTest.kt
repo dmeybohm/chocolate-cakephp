@@ -332,6 +332,38 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
         assertEquals("<?php", textOf("cake2/app/View/Elements/sidebar.ctp"))
     }
 
+    fun `test the fix on a concatenated name creates the file`() {
+        applyFix(template("Movie/index", "\$y = 'a';\necho \$this->element('x_<caret>' . \$y);"),
+            "Create view file 'Elements/x_a.ctp'")
+        assertEquals("<?php", textOf("cake2/app/View/Elements/x_a.ctp"))
+    }
+
+    fun `test the fix on a concatenated name assigned to a variable creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'x_<caret>' . 'a';\necho \$this->element(\$name);"),
+            "Create view file 'Elements/x_a.ctp'")
+        assertEquals("<?php", textOf("cake2/app/View/Elements/x_a.ctp"))
+    }
+
+    fun `test a literal a concatenated name is built from names no file of its own`() {
+        val file = template("Movie/index", "\$y = 'a';\necho \$this->element('x_' . \$y);")
+        configure(file)
+        assertNull(MissingViewFile.of(literal(file, "a")))
+        assertNull(MissingViewFile.of(literal(file, "x_")))
+    }
+
+    fun `test a literal that is a name and part of a concatenated name names its own file`() {
+        val file = template("Movie/index", "\$y = 'a';\necho \$this->element(\$c ? \$y : 'x_' . \$y);")
+        configure(file)
+        assertEquals("Elements/a.ctp", MissingViewFile.of(literal(file, "a"))!!.label)
+    }
+
+    fun `test the condition of a ternary names no file`() {
+        val file = template("Movie/index", "echo \$this->element('c' ? 'a' : 'b');")
+        configure(file)
+        assertNull(MissingViewFile.of(literal(file, "c")))
+        assertEquals("Elements/a.ctp", MissingViewFile.of(literal(file, "a"))!!.label)
+    }
+
     fun `test the fix for a view property creates the template`() {
         applyFix(movieController("\$this->view = 'miss<caret>ing';"), "Create view file 'Movie/missing.ctp'")
         assertNotNull(textOf("cake2/app/View/Movie/missing.ctp"))
