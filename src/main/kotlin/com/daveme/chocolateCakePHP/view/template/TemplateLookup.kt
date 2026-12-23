@@ -1,13 +1,11 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
@@ -16,6 +14,7 @@ import com.daveme.chocolateCakePHP.cake.ViewOwnerPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.joinViewPath
+import com.daveme.chocolateCakePHP.cake.mainTemplatesDirs
 import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
 import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
@@ -195,9 +194,9 @@ class ClassTemplateLookup private constructor(
             val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             // A plugin with no templates directory of its own still renders from the app's:
-            val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
-                ?.mainTemplatePaths?.map { it.templatesDir.conventions }
-                ?: return null
+            val kinds = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
+                .map { it.conventions }
+                .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
             return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, kinds, ownerPath)
@@ -219,9 +218,9 @@ fun outsideViewResolution(
     keyOf: (ViewConventions) -> String,
 ): ViewCallResolution? {
     val projectDir = project.guessProjectDir() ?: return null
-    val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
-        ?.mainTemplatePaths?.map { it.templatesDir.conventions }
-        ?: return null
+    val kinds = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
+        .map { it.conventions }
+        .ifEmpty { return null }
     return kinds.mapNotNull { kind ->
         val key = resolveViewPath(keyOf(kind)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, kind)
@@ -231,20 +230,20 @@ fun outsideViewResolution(
 }
 
 /**
- * The template directories a controller or cell in [file] renders from.
+ * The templates directories of the app that a controller or cell in [file] belongs to.
  */
-fun allTemplatePathsOfSourceFile(project: Project, settings: Settings, file: PsiFile): AllTemplatePaths? {
-    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return null
-    return allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
+fun mainTemplatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
+    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return emptyList()
+    return mainTemplatesDirs(settings, topSourceDirectory)
 }
 
-private fun appTemplatePaths(project: Project, settings: Settings): AllTemplatePaths? {
-    val root = settings.rootDirectory ?: return null
+private fun appTemplatesDirs(settings: Settings): List<TemplatesDir> {
+    val root = settings.rootDirectory ?: return emptyList()
     val topDirectories = listOfNotNull(
         if (settings.cakeThreeOrLaterEnabled) findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory) else null,
         if (settings.cakeTwoEnabled) findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory) else null,
     )
-    return topDirectories.firstNotNullOfOrNull { allTemplatePathsFromTopSourceDirectory(project, settings, it) }
+    return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(settings, topDir).ifEmpty { null } }.orEmpty()
 }
 
 /**

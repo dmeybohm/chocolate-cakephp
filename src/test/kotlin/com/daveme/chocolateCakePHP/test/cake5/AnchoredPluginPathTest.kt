@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
+import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
@@ -33,10 +33,6 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     private fun pluginTemplate(pluginDir: String): VirtualFile =
         template("Posts/index", directory = "$pluginDir/templates").virtualFile
-
-    private fun allTemplatePaths(sourceFile: VirtualFile) = allTemplatePathsFromTopSourceDirectory(
-        project, settings, topSourceDirectoryFromSourceFile(settings, sourceFile)!!
-    )!!
 
     fun `test configured plugin under the root is recognised`() {
         val template = pluginTemplate("cake5/vendor/acme/blog")
@@ -81,22 +77,29 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
         assertNull(viewFileOf(project, settings, appTemplate)?.plugin)
     }
 
-    fun `test blank configured path has no template paths`() {
+    fun `test blank configured path has no templates directory`() {
         configure(pluginNamespaces = listOf("\\Legacy"))
         pluginTemplate("cake5/vendor/acme/blog")
-        val appTemplate = writeFile("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
-        val controller = writeFile("cake5/src5/Controller/PagesController.php", "<?php").virtualFile
-        val allTemplatePaths = allTemplatePaths(controller)
+        writeFile("cake5/templates/Pages/home.php", "<?php echo 1;")
 
         val legacy = settings.pluginConfigs.single { it.pluginPath.isEmpty() }
-        assertNull(allTemplatePaths.pluginTemplatePaths(legacy))
-        assertFalse(allTemplatePaths.pluginAndThemeTemplatePaths.paths.any {
-            it.templatesDir.directory == appTemplate.parent.parent
-        })
+        // The app's templates directory is not taken for the plugin's. The plugin has no root at
+        // all only because the fixture has no `plugins/Legacy` either:
+        assertEmpty(pluginTemplateRoots(legacy.effectivePluginName(), ViewConventions.cakeFourAndLater))
         assertEquals(
             listOf("cake5/vendor/acme/blog/templates"),
-            allTemplatePaths.pluginTemplatePaths(blog)?.paths?.map { it.templatesPath }
+            pluginTemplatesDirs("Blog", ViewConventions.cakeFourAndLater)
         )
+    }
+
+    fun `test configured plugin with no templates directory has a root that does not exist`() {
+        writeFile("cake5/vendor/acme/blog/src/BlogPlugin.php", "<?php namespace Acme\\Blog; class BlogPlugin {}")
+
+        assertEquals(
+            listOf("cake5/vendor/acme/blog/templates"),
+            pluginTemplateRoots("Blog", ViewConventions.cakeFourAndLater)
+        )
+        assertEmpty(pluginTemplatesDirs("Blog", ViewConventions.cakeFourAndLater))
     }
 
     fun `test navigation from an app controller reaches a configured plugin template`() {

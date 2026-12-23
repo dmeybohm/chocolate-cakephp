@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Steps 1 to 3 are implemented. This follows
+Planned 2026-12-23. Steps 1 to 4 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -409,3 +409,14 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
 - `TemplatesDir` went from an interface to a class, and Gradle's build cache gave back test
   classes compiled against the interface, which fail with `IncompatibleClassChangeError`.
   `./gradlew compileTestKotlin --rerun --no-build-cache` recompiles them.
+- Step 4, on `view-vocabulary-template-roots`: `mainTemplatesDirs(settings, topDir)` gives the
+  app's templates directories, and `AllTemplatePaths`, `PluginAndThemeTemplatePaths`,
+  `PluginTemplatePaths`, `TemplatesDirWithPath`, `AppRootDirectory` and `PluginRootDirectory` are
+  gone. It takes no `project`, which the plan gave it: the project directory was read for the
+  paths as text, which nothing reads now, and both callers return before the call when there is
+  none.
+- The three tests moved to `TemplateRoots` and pass there, so the old code was not the only
+  correct copy. `BaseTestCase` has `pluginTemplatesDirs(plugin, conventions)` for the
+  directories that exist and `pluginTemplateRoots(plugin, conventions)` for every root.
+  `AnchoredPluginPathTest` for 5 and 6 has the new case of a configured plugin whose directory
+  has no templates directory: one root, and no directory that exists.

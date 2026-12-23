@@ -107,7 +107,7 @@ fun appWebrootOfViewFile(project: Project, settings: Settings, viewFile: Virtual
         return null
     }
     val pluginRoot = pluginRootDirectoryFromTemplatesDir(templatesDir) ?: return null
-    return pluginRoot.directory.findChild("webroot")?.takeIf { it.isDirectory }
+    return pluginRoot.findChild("webroot")?.takeIf { it.isDirectory }
 }
 
 private fun themeWebroots(settings: Settings, appWebroot: VirtualFile?): List<VirtualFile> {
