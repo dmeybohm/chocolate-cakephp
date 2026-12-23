@@ -1,40 +1,34 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.php.StringPart
+import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.assignedValueNodes
 import com.daveme.chocolateCakePHP.php.isConcatenation
-import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.php.isDefaultMatchArm
+import com.daveme.chocolateCakePHP.php.isExpressionNode
+import com.daveme.chocolateCakePHP.php.isHeredoc
+import com.daveme.chocolateCakePHP.php.isMatchArm
+import com.daveme.chocolateCakePHP.php.isMatchExpression
+import com.daveme.chocolateCakePHP.php.isParenthesizedExpression
+import com.daveme.chocolateCakePHP.php.isString
+import com.daveme.chocolateCakePHP.php.isTernaryExpression
+import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.joinedParts
-import com.daveme.chocolateCakePHP.php.precedingAssignments
+import com.daveme.chocolateCakePHP.php.plainStringValue
+import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
-import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.lexer.PhpTokenTypes
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
 import com.jetbrains.php.lang.psi.elements.PhpMatchArm
-import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.TernaryExpression
-import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
- * Collect every literal string a template expression can evaluate to.
- *
- * Handles:
- *   'literal'                               -> ["literal"]
- *   $cond ? 'a' : 'b'                       -> ["a", "b"]   (the condition is never inspected)
- *   $cond ?: 'b'                            -> ["b"]
- *   match ($x) { 1 => 'a', default => 'b' } -> ["a", "b"]  (arm conditions are never inspected)
- *   ('a')                                   -> ["a"]
- *   $var                                    -> the values of every `$var = <expr>` that precedes
- *                                              the use in the same scope (see templateNameLiteralsOfVariable)
- * These nest, so a ternary inside a match arm works too, and a variable may be assigned a
- * ternary of other variables. Anything else yields no values.
- *
- * This mirrors the AST-level rules in ViewFileDataIndexer so the gutter markers and the
- * view file index always agree.
+ * Every name a template expression can evaluate to, by the rules of [templateNameNodes], each
+ * once.
  */
-fun templateNamesFromExpression(expression: PsiElement?): List<String> {
-    // Several branches or assignments may yield the same name; report it once
-    return templateNameLiterals(expression).map { it.name }.distinct()
-}
+fun templateNamesFromExpression(expression: PsiElement?): List<String> =
+    expression?.node?.let { extractTemplateNames(it, TemplateNameContext()) }.orEmpty()
 
 /**
  * A template name, given by the string literal or concatenation that spells it.
@@ -57,17 +51,18 @@ data class TemplateNameLiteral(
      * The literals the parts of an interpolated literal or a concatenation took their values from.
      */
     val holeLiterals: List<PsiElement> = emptyList(),
-) {
-    constructor(literal: StringLiteralExpression, throughVariable: Boolean) :
-        this(literal, throughVariable, literal.contents)
-}
+)
 
 /**
  * Every string literal a template expression can evaluate to, by the rules of
- * [templateNamesFromExpression], in source order of the expression and including repeats.
+ * [templateNameNodes], in source order of the expression and including repeats.
  */
-fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> =
-    templateNameLiterals(expression, HashSet(), throughVariable = false)
+fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> {
+    val node = expression?.node ?: return emptyList()
+    return templateNameNodes(node, TemplateNameContext()).map { name ->
+        TemplateNameLiteral(name.node.psi, name.throughVariable, name.name, name.holeNodes.map { it.psi })
+    }
+}
 
 /**
  * Walk up from a clicked string literal through ternary branches, match arm bodies,
@@ -119,81 +114,133 @@ fun isInConcatenation(stringLiteral: StringLiteralExpression, argument: PsiEleme
         .takeWhile { it != argument.parent }
         .any { it.node.isConcatenation() }
 
-private fun templateNameLiterals(
-    expression: PsiElement?,
-    visited: MutableSet<AssignmentExpression>,
+/**
+ * Every name a template expression can evaluate to, by the rules of [templateNameNodes], each
+ * once.
+ */
+internal fun extractTemplateNames(node: ASTNode, ctx: TemplateNameContext): List<String> =
+    templateNameNodes(node, ctx).map { it.name }.distinct()
+
+/**
+ * A template name, given by the node of the string or concatenation that spells it.
+ */
+internal data class TemplateNameNode(
+    /**
+     * A string, or a concatenation building the name.
+     */
+    val node: ASTNode,
+    /**
+     * Whether the node was reached through a variable rather than in the expression itself.
+     */
+    val throughVariable: Boolean,
+    /**
+     * The name, which for an interpolated string or a concatenation is one of the names it
+     * expands to.
+     */
+    val name: String,
+    /**
+     * The nodes the parts of an interpolated string or a concatenation took their values from.
+     */
+    val holeNodes: List<ASTNode> = emptyList(),
+)
+
+/**
+ * Every name a template expression can evaluate to, each with the node that spells it, in
+ * source order of the expression and including repeats.
+ *
+ * Handles:
+ *   'literal'                               -> ["literal"]
+ *   "x_$y", 'x_' . $y                       -> "x_" followed by each value of $y, when $y is a
+ *                                              variable with values, and up to MAX_EXPANDED_NAMES
+ *   $cond ? 'a' : 'b'                       -> ["a", "b"]   (the condition is never inspected)
+ *   $cond ?: 'b'                            -> the values of $cond, which it gives when truthy,
+ *                                              then ["b"]
+ *   match ($x) { 1 => 'a', default => 'b' } -> ["a", "b"]  (arm conditions are never inspected)
+ *   ('a')                                   -> ["a"]
+ *   $var                                    -> the values of every `$var = <expr>` that precedes
+ *                                              the use in the same scope (see assignedValueNodes)
+ * These nest, so a ternary inside a match arm works too, and a variable may be assigned a
+ * ternary of other variables. Anything else yields no values.
+ *
+ * The walk reads the AST and touches neither PSI nor the project, so the indexes run it as
+ * well as the gutter markers, and they always agree.
+ */
+internal fun templateNameNodes(node: ASTNode, ctx: TemplateNameContext): List<TemplateNameNode> =
+    templateNameNodes(node, ctx, HashSet(), throughVariable = false)
+
+// [visited] holds the assigned values already expanded on the current path, and stops cycles
+// such as `$a = $b; $b = $a;` or `$a = $a ?: 'x'`.
+private fun templateNameNodes(
+    node: ASTNode,
+    ctx: TemplateNameContext,
+    visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
-): List<TemplateNameLiteral> {
-    return when (expression) {
-        null -> emptyList()
-        is StringLiteralExpression ->
-            if (expression.node.isInterpolatedString()) expandedLiterals(expression, visited, throughVariable)
-            else listOf(TemplateNameLiteral(expression, throughVariable))
-        is Variable -> templateNameLiteralsOfVariable(expression, visited)
-        is TernaryExpression ->
-            templateNameLiterals(expression.trueVariant, visited, throughVariable) +
-                templateNameLiterals(expression.falseVariant, visited, throughVariable)
-        is PhpMatchExpression ->
-            // getMatchArms() may or may not include the default arm depending on plugin version
-            (expression.matchArms + listOfNotNull(expression.defaultMatchArm))
-                .distinct()
-                .flatMap { templateNameLiterals(it.bodyExpression, visited, throughVariable) }
-        is ParenthesizedExpression -> templateNameLiterals(expression.argument, visited, throughVariable)
-        else ->
-            if (expression.node.isConcatenation()) expandedLiterals(expression, visited, throughVariable)
-            else emptyList()
+): List<TemplateNameNode> {
+    fun namesOf(nodes: List<ASTNode>) = nodes.flatMap { templateNameNodes(it, ctx, visited, throughVariable) }
+    return when {
+        node.isString() || node.isHeredoc() || node.isConcatenation() -> {
+            val plain = node.plainStringValue()
+            if (plain != null) listOf(TemplateNameNode(node, throughVariable, plain))
+            else expandedNames(node, ctx, visited, throughVariable)
+        }
+        node.isVariable() -> assignedValueNodes(node, ctx).flatMap { value ->
+            if (!visited.add(value)) {
+                return@flatMap emptyList()
+            }
+            val names = templateNameNodes(value, ctx, visited, throughVariable = true)
+            visited.remove(value)
+            names
+        }
+        node.isTernaryExpression() -> namesOf(ternaryValues(node))
+        node.isMatchExpression() ->
+            namesOf(node.getChildren(null).filter { it.isMatchArm() || it.isDefaultMatchArm() }.flatMap { matchArmBody(it) })
+        node.isParenthesizedExpression() -> namesOf(node.getChildren(null).filter { isExpressionNode(it) })
+        else -> emptyList()
     }
 }
 
-// A name for each combination of the values of the parts [joined], an interpolated literal or
+// A name for each combination of the values of the parts [joined], an interpolated string or
 // a concatenation, is joined from:
-private fun expandedLiterals(
-    joined: PsiElement,
-    visited: MutableSet<AssignmentExpression>,
+private fun expandedNames(
+    joined: ASTNode,
+    ctx: TemplateNameContext,
+    visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
-): List<TemplateNameLiteral> {
-    val parts = joined.node.joinedParts() ?: return emptyList()
-    // Each value is its text and the literals it came from:
+): List<TemplateNameNode> {
+    val parts = joined.joinedParts() ?: return emptyList()
+    // Each value is its text and the nodes it came from:
     val partValues = parts.map { part ->
         when (part) {
             is StringPart.Text -> listOf(part.text to emptyList())
             is StringPart.Hole ->
-                templateNameLiterals(part.node.psi, visited, throughVariable)
-                    .map { it.name to listOf(it.literal) + it.holeLiterals }
+                templateNameNodes(part.node, ctx, visited, throughVariable)
+                    .map { it.name to listOf(it.node) + it.holeNodes }
         }
     }
     return expandNames(partValues) { it.first }.map { expanded ->
-        TemplateNameLiteral(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
+        TemplateNameNode(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
     }
 }
 
-/**
- * Resolve a `$name` use to the template names of every plain `$name = <expr>` assignment
- * that textually precedes the use in the same scope (method, function, closure, or file).
- * All preceding assignments count, so both branches of an if/else are found; a stale
- * earlier value after a sequential reassignment is included too, which is preferred over
- * missing a branch.
- *
- * Not resolved: `$this`, method parameters, properties, `.=` and other compound
- * assignments, or anything assigned in a nested closure. Arrow functions (`fn() => ...`)
- * are treated as their own scope like closures, so a variable assigned in the enclosing
- * method is not resolved inside one even though PHP captures it by value. This is a
- * known simplification.
- *
- * The visited set holds assignments already expanded on the current path and stops
- * cycles such as `$a = $b; $b = $a;` or `$a = $a ?: 'x'`.
- */
-private fun templateNameLiteralsOfVariable(
-    variable: Variable,
-    visited: MutableSet<AssignmentExpression>
-): List<TemplateNameLiteral> {
-    val result = mutableListOf<TemplateNameLiteral>()
-    for (assignment in precedingAssignments(variable)) {
-        if (!visited.add(assignment)) {
-            continue
+// The expressions a ternary can evaluate to: its branches, and for a short ternary its
+// condition, which it gives when that is truthy.
+private fun ternaryValues(ternary: ASTNode): List<ASTNode> {
+    val condition = mutableListOf<ASTNode>()
+    val branches = mutableListOf<ASTNode>()
+    var afterQuestion = false
+    for (child in ternary.getChildren(null)) {
+        when {
+            child.elementType == PhpTokenTypes.opQUEST -> afterQuestion = true
+            !isExpressionNode(child) -> continue
+            afterQuestion -> branches += child
+            else -> condition += child
         }
-        result += templateNameLiterals(assignment.value, visited, throughVariable = true)
-        visited.remove(assignment)
     }
-    return result
+    return if (branches.size == 1) condition + branches else branches
 }
+
+// The expression after the `=>` of a match arm, whose conditions come before it:
+private fun matchArmBody(arm: ASTNode): List<ASTNode> =
+    arm.getChildren(null)
+        .dropWhile { it.elementType != PhpTokenTypes.opHASH_ARRAY }
+        .filter { isExpressionNode(it) }

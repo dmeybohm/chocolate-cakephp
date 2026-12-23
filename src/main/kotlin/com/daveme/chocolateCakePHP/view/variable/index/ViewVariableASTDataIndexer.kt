@@ -12,6 +12,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.MethodCallParts
+import com.daveme.chocolateCakePHP.php.TemplateNameContext
 import com.daveme.chocolateCakePHP.php.collectMethodCalls
 import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.php.isArrayValue
@@ -19,13 +20,12 @@ import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isModifierList
 import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
+import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.template.index.RenderPath
-import com.daveme.chocolateCakePHP.view.template.index.TemplateNameContext
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.template.index.ViewPathPrefix
 import com.daveme.chocolateCakePHP.view.template.index.elementPathPrefix
-import com.daveme.chocolateCakePHP.view.template.index.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.fullExplicitViewPath
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project

@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
-import com.daveme.chocolateCakePHP.view.template.index.laterUsesOfAssignedVariable
+import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
