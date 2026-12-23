@@ -5,8 +5,8 @@ import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
 
 class ConfiguredPluginTest : Cake2BaseTestCase() {
 

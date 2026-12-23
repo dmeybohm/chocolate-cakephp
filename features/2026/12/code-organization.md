@@ -364,3 +364,14 @@ import from each other.
   `completion` using `MemberTypeResult`.
 - `index` and `view` still import from each other. `AllIndexes` lists every index, and the
   modification trackers beside it are used by `view`'s caches.
+
+#### Step 5: `code-organization-view-packages`
+
+- Moved 16 files to `view/cell`, 6 to `view/asset` and 6 to `view/helper`, and renamed
+  `configuredmemberindex` to `configuredmember`. Outside the import and package lines, only class
+  names in `plugin.xml` differ.
+- The id of `GotoAssetUsagesAction` keeps its old package, since keymaps are saved under it, and
+  so does the id of `ConfiguredMemberIndex`.
+- `view/assetusageindex` stays beside the other indexes.
+- `plugin.xml` names one class of `configuredmember`, not two, since step 4 moved the type
+  provider.

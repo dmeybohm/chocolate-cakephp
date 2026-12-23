@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.intellij.openapi.project.Project
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression

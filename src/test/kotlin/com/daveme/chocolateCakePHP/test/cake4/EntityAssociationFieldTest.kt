@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.configuredmemberindex.AssociationType
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.AssociationType
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.entity.EntityAssociations
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass

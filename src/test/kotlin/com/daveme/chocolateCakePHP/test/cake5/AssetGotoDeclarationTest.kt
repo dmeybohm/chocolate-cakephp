@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 
 class AssetGotoDeclarationTest : Cake5BaseTestCase() {

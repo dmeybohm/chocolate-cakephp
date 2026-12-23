@@ -8,9 +8,9 @@ import com.daveme.chocolateCakePHP.cake.hasTableRegistryGetCall
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isDefinitelyTableClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
-import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider
-import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.php.substringOrNull

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.asset.AssetToUsagesGotoRelatedProvider
 import com.intellij.psi.PsiManager
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
