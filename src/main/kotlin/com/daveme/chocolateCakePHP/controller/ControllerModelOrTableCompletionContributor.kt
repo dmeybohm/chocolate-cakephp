@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
@@ -12,15 +12,19 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.php.getAllAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.removeFromEnd
-import com.intellij.codeInsight.completion.*
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionProvider
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.impl.source.tree.LeafPsiElement
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Variable
-import com.intellij.psi.util.PsiTreeUtil
 
 class ControllerModelOrTableCompletionContributor : CompletionContributor() {
 

@@ -1,5 +1,7 @@
 package com.daveme.chocolateCakePHP.view.asset
 
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.ThemeOrPluginConfig
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.matchesCakeTwoAppDirectory
@@ -7,8 +9,6 @@ import com.daveme.chocolateCakePHP.cake.pluginRootDirectoryFromTemplatesDir
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.ThemeOrPluginConfig
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile

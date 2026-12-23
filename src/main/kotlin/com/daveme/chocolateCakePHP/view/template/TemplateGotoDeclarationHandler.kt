@@ -1,13 +1,11 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
-import com.intellij.openapi.project.Project
-import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext

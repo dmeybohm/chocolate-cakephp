@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.hasFetchTableMethodCall
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall

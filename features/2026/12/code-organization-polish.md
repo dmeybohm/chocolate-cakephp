@@ -362,3 +362,8 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 Each step's PR is based on the branch of the step before it.
 
 - Step 1, `code-organization-small-fixes`: done, as planned.
+- Changed after review: the on-demand import list is set to empty in step 2, and step 9 names the
+  two Gradle scripts. In a trial of ktlint 1.8.0 and 2.0.0, `*.kts` read only the scripts at the
+  root, and `java.util.*` was let through only with the `intellij_idea` code style.
+- Step 2, `code-organization-imports`: done. The check of "Optimize Imports" in the IDE is still
+  to be made by hand.

@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
 import com.daveme.chocolateCakePHP.php.ScopeAssignments
-import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
-import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isMethodReference
 import com.daveme.chocolateCakePHP.php.isParameterList
 import com.daveme.chocolateCakePHP.php.isVariable
+import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
+import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes

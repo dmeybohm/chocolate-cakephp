@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.*
+import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isProbablyCellClass
 import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableLocatorClass
