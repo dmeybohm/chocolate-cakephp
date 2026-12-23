@@ -58,7 +58,8 @@ behaviour.
 ## Tests
 
 `ViewVariableSourcesCacheTest` in each version gains
-`test an undefined variable warning follows an edit to the action`. The existing
+`test an undefined variable warning follows an edit to the action` and
+`test a template that is moved takes the variables of its new action`. The existing
 `ViewVariableTest`, `ViewVariableCallsTest` and `PluginAwareViewKeysTest` cover the rest of the
 suppression.
 
@@ -67,3 +68,5 @@ suppression.
 ### Session #1
 
 - Step 1 and step 2 done.
+- Step 3 done. `ViewHelperInViewTypeProvider.getType` no longer has a branch for a view file
+  without a `ViewFile`: a file with a templates directory always has one.

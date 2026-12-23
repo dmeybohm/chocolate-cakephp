@@ -29,9 +29,8 @@ class UndefinedViewVariableInspectionSuppressor : InspectionSuppressor {
         settings: Settings,
         variable: Variable
     ): Boolean {
-        val psiFile = variable.containingFile
-        val virtualFile = psiFile?.virtualFile ?: return false
-        val viewFile = viewFileOf(project, settings, virtualFile) ?: return false
+        val psiFile = variable.containingFile ?: return false
+        val viewFile = viewFileOf(project, settings, psiFile) ?: return false
 
         try {
             return ViewVariableIndexService.variableExistsInViewPath(project, settings, viewFile, variable.name)

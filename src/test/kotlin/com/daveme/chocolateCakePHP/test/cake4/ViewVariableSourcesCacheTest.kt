@@ -64,4 +64,13 @@ class ViewVariableSourcesCacheTest : Cake4BaseTestCase() {
         editUnsaved(file, "'colour'", "'width'")
         assertEquals(listOf("\$colour"), undefinedVariables(index))
     }
+    fun `test a template that is moved takes the variables of its new action`() {
+        controller("Movie", body = "\$this->set('colour', 'red');")
+        controller("Lamp", body = "\$this->set('width', 1);")
+        val index = template("Movie/index", "echo \$colour;\necho \$width;")
+        template("Lamp/other")
+        assertEquals(listOf("\$width"), undefinedVariables(index))
+        myFixture.moveFile("$templatesDirectory/Movie/index.$templateExtension", "$templatesDirectory/Lamp")
+        assertEquals(listOf("\$colour"), undefinedVariables(index))
+    }
 }

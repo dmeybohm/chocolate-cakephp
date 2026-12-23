@@ -28,15 +28,12 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
             return null
         }
         val psiFile = psiElement.containingFile ?: return null
-        templatesDirectoryOfViewFile(psiElement.project, settings, psiFile)
-            ?: return null
+        val viewFile = viewFileOf(psiElement.project, settings, psiFile) ?: return null
 
         if (psiElement.textMatches("\$this")) {
             return viewType(settings)
         }
 
-        val file = psiFile.originalFile.virtualFile ?: return null
-        val viewFile = viewFileOf(psiElement.project, settings, file) ?: return null
         val incompleteType = "#${getKey()}" + viewFile.encode(SEPARATOR) + SEPARATOR + psiElement.name
         return PhpType().add(incompleteType)
     }
