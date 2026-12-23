@@ -2,13 +2,13 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
-import com.daveme.chocolateCakePHP.view.viewvariableindex.RawViewVar
-import com.daveme.chocolateCakePHP.view.viewvariableindex.ViewVariableASTDataIndexer
-import com.daveme.chocolateCakePHP.view.viewvariableindex.elementDataKey
-import com.daveme.chocolateCakePHP.view.viewvariableindex.viewSetKey
-import com.daveme.chocolateCakePHP.view.viewvariableindex.VarKind
-import com.daveme.chocolateCakePHP.view.viewvariableindex.SourceKind
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.variable.index.RawViewVar
+import com.daveme.chocolateCakePHP.view.variable.index.SourceKind
+import com.daveme.chocolateCakePHP.view.variable.index.VarKind
+import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.view.variable.index.elementDataKey
+import com.daveme.chocolateCakePHP.view.variable.index.viewSetKey
 import com.intellij.util.indexing.FileContentImpl
 
 class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {

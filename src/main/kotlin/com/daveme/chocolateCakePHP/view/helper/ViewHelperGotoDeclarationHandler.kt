@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

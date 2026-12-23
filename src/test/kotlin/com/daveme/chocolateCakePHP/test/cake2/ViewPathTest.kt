@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.FileContentImpl
 

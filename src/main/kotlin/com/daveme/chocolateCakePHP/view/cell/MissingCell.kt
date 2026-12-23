@@ -5,9 +5,9 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
@@ -16,7 +16,7 @@ import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
-import com.daveme.chocolateCakePHP.view.cellCallResolution
+import com.daveme.chocolateCakePHP.view.template.cellCallResolution
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

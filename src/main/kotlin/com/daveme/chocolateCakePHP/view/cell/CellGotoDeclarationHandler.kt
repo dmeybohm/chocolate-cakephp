@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view.cell
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.php.plainContents
-import com.daveme.chocolateCakePHP.view.cellCallResolution
-import com.daveme.chocolateCakePHP.view.outsideViewResolution
-import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.template.cellCallResolution
+import com.daveme.chocolateCakePHP.view.template.outsideViewResolution
+import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

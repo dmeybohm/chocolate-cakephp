@@ -9,8 +9,8 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
-import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.ViewFile
+import com.daveme.chocolateCakePHP.view.template.RenderingControllers
+import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.util.CachedValue

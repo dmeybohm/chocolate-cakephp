@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.view.ViewCallResolution
-import com.daveme.chocolateCakePHP.view.viewCallResolution
+import com.daveme.chocolateCakePHP.view.template.ViewCallResolution
+import com.daveme.chocolateCakePHP.view.template.viewCallResolution
 import com.intellij.psi.PsiFile
 
 class ViewCallResolutionTest : Cake5BaseTestCase() {

@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.helper.ViewHelperGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.testFramework.PsiTestUtil

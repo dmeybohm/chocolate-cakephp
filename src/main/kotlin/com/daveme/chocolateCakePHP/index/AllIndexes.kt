@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.index
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmember.CONFIGURED_MEMBER_INDEX_KEY
-import com.daveme.chocolateCakePHP.view.assetusageindex.ASSET_USAGE_INDEX_KEY
-import com.daveme.chocolateCakePHP.view.viewfileindex.VIEW_FILE_INDEX_KEY
-import com.daveme.chocolateCakePHP.view.viewvariableindex.VIEW_VARIABLE_INDEX_KEY
+import com.daveme.chocolateCakePHP.view.asset.index.ASSET_USAGE_INDEX_KEY
+import com.daveme.chocolateCakePHP.view.template.index.VIEW_FILE_INDEX_KEY
+import com.daveme.chocolateCakePHP.view.variable.index.VIEW_VARIABLE_INDEX_KEY
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project

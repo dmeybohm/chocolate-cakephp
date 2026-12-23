@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake2BaseTestCase() {
 

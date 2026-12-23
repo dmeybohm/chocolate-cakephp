@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. This follows [code-organization](code-organization.md), whose six steps are
+Planned 2026-12-23, in progress. This follows [code-organization](code-organization.md), whose six steps are
 merged. It is a plan for a series of small changes, each its own branch and PR, stacked in the
 order of the steps. See [Implementation Progress](#implementation-progress).
 
@@ -53,9 +53,9 @@ Nothing stays directly in `view`. Each file goes to the package of its subject:
 
 | Package | Subject | Holds |
 |---|---|---|
-| `view/template` | which template a name in the code stands for, and the reverse | `ViewFile`, `ViewFileCache`, `TemplateLookup`, `ViewCallResolution`, `ControllerTemplateNames`, `RenderingControllers`, `RenderMethodPattern`, `TemplateGotoDeclarationHandler`, `MissingViewFile`, `MissingViewFileInspection`, `CreateViewFileAction`, `CreateViewFileQuickFix` |
+| `view/template` | which template a name in the code stands for, and the reverse | `ViewFile`, `ViewFileCache`, `TemplateLookup`, `ViewCallResolution`, `ControllerTemplateNames`, `RenderingControllers`, `RenderMethodPattern`, `ElementMethodPattern`, `TemplateGotoDeclarationHandler`, `MissingViewFile`, `MissingViewFileInspection`, `CreateViewFileAction`, `CreateViewFileQuickFix` |
 | `view/navigation` | going between a controller and its views | `ToggleBetweenControllerAndViewAction`, `NavigateToViewPopupHandler`, `ViewFileLineMarker`, `ViewFileGutterMarker`, `ViewToControllerGotoRelatedProvider` |
-| `view/element` | elements | `ElementGotoDeclarationHandler`, `ElementMethodPattern`, `ElementToUsagesGotoRelatedProvider` |
+| `view/element` | elements | `ElementGotoDeclarationHandler`, `ElementToUsagesGotoRelatedProvider` |
 | `view/variable` | view variables | `ViewVariableCompletionContributor`, `ViewVariableTypeProvider`, `UndefinedViewVariableInspectionSuppressor` |
 
 The missing file inspection and the creation of view files stay with `template`, as
@@ -203,4 +203,21 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 
 ## Implementation Progress
 
-Not started.
+### Session #1
+
+#### Step 1: `code-organization-view-split`
+
+- Moved the 23 files of `view` to `view/template`, `view/navigation`, `view/element` and
+  `view/variable`, and the three indexes to `view/template/index`, `view/variable/index` and
+  `view/asset/index`. Outside the import and package lines, only class names in `plugin.xml` and
+  one qualified name in two tests differ.
+- `ElementMethodPattern` went to `template`, not `element`. `MissingViewFile` reads `element()`
+  calls with it, so `template` would have imported from `element`. It sits beside
+  `RenderMethodPattern`, which it mirrors.
+- `CreateViewFileAction` does not use the popup handler, so `NavigateToViewPopupHandler` is in
+  `navigation` as planned.
+- The imports between the subpackages go one way, other than between a feature and its own index.
+  `template` imports from no other subpackage. Beside the ones expected, `navigation` imports from
+  `cell` and `element`, and `asset` from `element`.
+- The id of `ToggleBetweenControllerAndViewAction`, the ids of the indexes and the names of the
+  caches keep their old packages.

@@ -10,8 +10,8 @@ import com.daveme.chocolateCakePHP.cake.latinCapitalize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
-import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.template.RenderingControllers
+import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil

@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
 
 class PluginSupportTest : Cake6BaseTestCase() {
 

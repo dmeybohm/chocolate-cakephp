@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.RenderingControllers
+import com.daveme.chocolateCakePHP.view.template.RenderingControllers
 import com.intellij.psi.PsiFile
 
 /**

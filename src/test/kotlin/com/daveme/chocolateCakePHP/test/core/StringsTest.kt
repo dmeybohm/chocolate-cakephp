@@ -7,7 +7,7 @@ import com.daveme.chocolateCakePHP.cake.resolveViewPath
 import com.daveme.chocolateCakePHP.php.substringOrNull
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.pathNormalize
-import com.daveme.chocolateCakePHP.view.viewfileindex.removeImmediateParentDir
+import com.daveme.chocolateCakePHP.view.template.index.removeImmediateParentDir
 import junit.framework.TestCase
 
 class StringsTest : BaseTestCase() {

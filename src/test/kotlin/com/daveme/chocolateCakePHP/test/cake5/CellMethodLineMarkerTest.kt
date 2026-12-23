@@ -157,7 +157,7 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
         val markers = calculateLineMarkers(method("bigList").nameIdentifier!!, ControllerMethodLineMarker::class)
         assertEquals(1, markers.size)
         assertEmpty(gotoRelatedItems(markers.first()))
-        val handler = markers.first().navigationHandler as com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
+        val handler = markers.first().navigationHandler as com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
         val fullPath = handler.allViewPaths.defaultViewPath.fullPath
         assertTrue(fullPath, fullPath.endsWith("templates/cell/Inventory/big_list.php"))
         assertEmpty(handler.allViewPaths.dataViewPaths)

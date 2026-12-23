@@ -8,8 +8,8 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.php.substringOrNull
-import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.view.template.ViewFile
+import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

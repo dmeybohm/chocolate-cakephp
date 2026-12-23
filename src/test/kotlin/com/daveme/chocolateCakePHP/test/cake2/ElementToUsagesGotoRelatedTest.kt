@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.element.ElementToUsagesGotoRelatedProvider
 import com.intellij.psi.PsiFile
 
 class ElementToUsagesGotoRelatedTest : Cake2BaseTestCase() {

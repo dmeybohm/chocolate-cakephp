@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.view.viewfileindex.ViewReferenceData
+import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceData
 import com.intellij.util.indexing.FileContentImpl
 
 /**
