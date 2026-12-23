@@ -35,7 +35,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         val fieldInControllerPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
                 .withParent(
                         PlatformPatterns.psiElement(FieldReference::class.java)
-                                .with(IsControllerPattern)
+                                .with(ControllerFieldPattern)
                 )
 
         // When typing $this->Movie-><caret>
@@ -44,7 +44,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                         PlatformPatterns.psiElement(FieldReference::class.java)
                                 .withFirstChild(
                                         PlatformPatterns.psiElement(FieldReference::class.java)
-                                                .with(IsUpperCaseFieldRefPattern)
+                                                .with(UpperCaseFieldPattern)
                                 )
                 )
 
