@@ -6,7 +6,7 @@ Planned 2026-12-23. This follows [code-organization](code-organization.md),
 [code-organization-view-split](code-organization-view-split.md),
 [view-vocabulary](view-vocabulary.md) and
 [code-organization-loose-ends](code-organization-loose-ends.md), whose steps are merged. It is a
-plan for seven small changes, each its own branch and PR, stacked in the order of the steps. See
+plan for nine small changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -69,21 +69,28 @@ are and what they are called. What is left is inside the files:
    of `ThemeConfig`, an unwrapped doc comment and a `//` comment that has drifted off its
    function in `TemplateLookup.kt`, trailing whitespace in three files, and two functions ahead
    of the types they return in `PluginConfig.kt`.
+8. **Two pattern conditions are named as questions.** Seven objects are one `PatternCondition`
+   each. Five are named for the call they match, as `RenderMethodPattern` is. The two in
+   `controller` are `IsControllerPattern` and `IsUpperCaseFieldRefPattern`, and the second gives
+   the platform another name again, `IsUppercaseFieldRef`.
+9. **Nothing checks the imports.** An `.editorconfig` keeps the IDE to a rule and does not stop
+   a commit that breaks it. The test files are in the same state as the main source: of 371, 21
+   have imports out of order and 5 have a wildcard, 26 with one or the other.
 
 ## Scope
 
 In scope: the import blocks, the comments and the order of declarations in the main source, the
-shape of `ViewFileDataIndexer`, and the constants for framework class names.
+shape of `ViewFileDataIndexer`, the constants for framework class names, the names of two pattern
+conditions, and a check of the imports in the build.
 
 Out of scope:
 
 - Any change in behaviour. The existing tests are the check that nothing changed. Steps 5 to 7
   change code and not only its layout, and each says what stays the same.
-- The tests and the fixtures. Five of the 371 test files have a wildcard import, and they follow
-  when they are next edited.
-- Persisted names, and renaming declarations other than the private constants of step 6.
-- A linter in the build. Step 2 adds an `.editorconfig` and no dependency. See
-  [Open questions](#open-questions).
+- The layout of the tests and the fixtures. Step 9 puts the imports of the test files in order,
+  and no other step touches them.
+- Persisted names, and renaming declarations other than the private constants of step 6 and the
+  two conditions of step 8.
 
 ## Plan
 
@@ -110,16 +117,21 @@ Still to do:
 ### Step 2: explicit imports in order (`code-organization-imports`)
 
 The rule is the one 149 files follow: every import names one declaration, and the imports are in
-plain character order in one block.
+one block in the IDE's default order. That is character order, capitals first, with `java`,
+`javax` and `kotlin` after the rest. No file of the main source imports from both sides of that
+line, so plain character order and the IDE's are the same there.
 
 - Replace each of the 45 wildcard lines with the names the file uses. The compiler is the check
   for a missing name. For an unused one, read the names of each replaced wildcard against the
   file, since the compiler does not report it.
 - Sort the imports of the 26 files.
+- Remove the imports a file does not use. A search for an imported name that is nowhere else in
+  its file finds 12, in 7 files.
 - Add an `.editorconfig` so the IDE keeps it that way:
 
   ```ini
   [*.{kt,kts}]
+  ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
   ij_kotlin_name_count_to_use_star_import = 2147483647
   ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
   ```
@@ -225,6 +237,55 @@ The index stores the same references under the same keys, so its version does no
 the class for what it is when writing it, and check that no member is left with more than four
 parameters.
 
+### Step 8: conditions named for what they match (`code-organization-pattern-names`)
+
+| Now | Becomes | Matches |
+|---|---|---|
+| `IsControllerPattern` | `ControllerFieldPattern` | A field reference on a controller |
+| `IsUpperCaseFieldRefPattern` | `UpperCaseFieldPattern` | A field reference whose name starts with a capital |
+
+Each file is renamed with its object, and each object gives the platform its own name as the
+condition's name, as the other five do. The two completion contributors of `controller` are the
+only users, and no test names either object.
+
+### Step 9: a check of the imports (`code-organization-import-check`)
+
+ktlint, with only its import rules on, run from Gradle and once in CI.
+
+- **The version.** ktlint 2.0.0, released on 7 December. With it the project left Pinterest, and
+  its Maven group changed from `com.pinterest.ktlint` to `io.github.ktlint.core`. If 2.0.0 gives
+  trouble, 1.8.0 under the old group has the same import rules.
+- **No Gradle plugin.** ktlint documents a custom integration: a `ktlint` configuration that
+  holds `io.github.ktlint.core:ktlint-cli`, and two `JavaExec` tasks, `ktlintCheck` and
+  `ktlintFormat`, whose main class is `io.github.ktlint.core.Main`. Its documentation recommends
+  a plugin over this. A plugin is one more thing that has to keep up with the Gradle version and
+  with the new coordinates, and two tasks are all this needs. The version goes in
+  `gradle/libs.versions.toml`.
+- **The files.** `src/**/*.kt` and `*.kts`. The documented pattern is `**/src/**/*.kt`, which
+  from the main checkout would also read every worktree under `worktree/`.
+- **The rules.** `.editorconfig` gains three lines under the section of step 2. A rule's own key
+  is applied after its rule set's, so the two rules run and nothing else does.
+
+  ```ini
+  ktlint_standard = disabled
+  ktlint_standard_import-ordering = enabled
+  ktlint_standard_no-wildcard-imports = enabled
+  ```
+
+  `import-ordering` reads the `ij_kotlin_imports_layout` of step 2. `no-wildcard-imports` allows
+  the packages of `ij_kotlin_packages_to_use_import_on_demand`, which is none in ktlint's own
+  code style. Read the page of each rule when writing the file, and set the key if the first
+  run lets a wildcard through.
+- **Not `no-unused-imports`.** ktlint stopped running it by default in 1.7.0, since removing
+  what it reports can leave code that does not compile. Step 2 removes the unused imports of the
+  main source by hand, and this step the three in `ASTParsingTest.kt` and `StringsTest.kt`.
+- **The tests.** `ktlintFormat` puts the imports of the 21 test files in order. The wildcards
+  of the 5 are replaced by hand, as in step 2.
+- **CI.** The `validate` job sets up Java and Gradle and runs `./gradlew ktlintCheck`.
+  `ktlintCheck` is not made part of `check`, which CI runs five times, once for each CakePHP
+  version.
+- **`AGENTS.md`.** A short section with the rule and the two tasks.
+
 ### Not planned
 
 The review also raised these. Each was decided before, or is decided here.
@@ -236,20 +297,10 @@ The review also raised these. Each was decided before, or is decided here.
   stands for, which the loose ends plan kept. Step 1 lines them up.
 - **The names of the pattern objects.** The review read `FindMethodPattern` beside
   `ContainMethodPatterns` as two spellings of one thing. They are two things: a singular name is
-  one `PatternCondition`, and a plural one holds several patterns. See
-  [Open questions](#open-questions) for the two that start with `Is`.
+  one `PatternCondition`, and a plural one holds several patterns. Step 8 renames the two that
+  start with `Is`.
 - **The 176 public declarations with no doc comment.** The loose ends plan read them by package
   and did not mean to bring the count to zero.
-
-## Open questions
-
-- **`IsControllerPattern` and `IsUpperCaseFieldRefPattern`.** The other five conditions are
-  named for the call they match, as `RenderMethodPattern` is. These two are named as questions,
-  and the second gives the platform another name, `IsUppercaseFieldRef`. Renaming them is
-  outside this plan's scope.
-- **A linter in the build.** `.editorconfig` keeps the IDE to the rule and does not stop a
-  commit that breaks it. ktlint's import ordering rule would, for one more plugin in the build
-  and a first run over the tests as well.
 
 ## Ordering against open work
 
@@ -258,7 +309,8 @@ file out for it.
 
 Step 2 goes before the steps that change code, so that the imports they add follow the rule.
 Step 3 goes before step 7 and leaves the indexer to it. Steps 4 to 7 touch different files and
-are in order of size.
+are in order of size. Step 8 changes the imports of two files step 2 has put in order. Step 9
+goes last, so that its first run reads what every other step leaves.
 
 ## Verification
 
@@ -284,6 +336,12 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
   `RenderBackLinksTest`, `ViewBuilderTemplatePathTest` and `ViewFileDataIndexerVariableTest`, and
   for cake2 `ViewPathTest`, `LayoutNavigationTest` and `ElementReferenceIndexingTest`.
 
+- Step 8: the main source compiles. For cake5 `ConfiguredComponentTest` and for cake2
+  `ConfiguredControllerTest`, which complete in a controller.
+- Step 9: `./gradlew ktlintCheck` passes. With a wildcard import added to one file it fails and
+  names the file. The main source and the tests compile, and under `src/test` every changed line
+  starts with `import`.
+
 No assumption tests are needed, since no step depends on what CakePHP does at runtime.
 
 ## Implementation Progress
@@ -294,3 +352,4 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `worktree/code-organization-polish`.
 - Step 1, `code-organization-small-fixes`: started. The three fixes made on the tree of `main`
   before the plan are committed on the branch. The four under "Still to do" are open.
+- Changed after review: the plan's two open questions are decided, and are steps 8 and 9.
