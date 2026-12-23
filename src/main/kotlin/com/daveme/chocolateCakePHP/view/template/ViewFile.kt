@@ -86,7 +86,7 @@ fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFil
     val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
     val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
-    val key = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, relativePath)
+    val key = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, relativePath)
     val plugin = conventions.pluginOf(file, project.guessProjectDir(), settings)
         ?: return ViewFile(conventions, key, null)
     return ViewFile(conventions, key.removePrefix(conventions.overridePrefix(plugin)), plugin)

@@ -31,11 +31,11 @@ class RootLevelViewCallResolutionTest : Cake5BaseTestCase() {
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
         viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)!!
-            .createPaths.map { it.fullPath }
+            .createLocations.map { it.fullPath }
 
     private fun cellCreates(file: PsiFile, cell: String, templateKey: String): List<String> =
         cellCallResolution(project, Settings.getInstance(project), file.virtualFile, parseCellName(cell)!!, templateKey)!!
-            .createPaths.map { it.fullPath }
+            .createLocations.map { it.fullPath }
 
     private fun blogController(name: String = "Articles") =
         controller(name, members = "public function index() {}", namespace = "Blog\\Controller",

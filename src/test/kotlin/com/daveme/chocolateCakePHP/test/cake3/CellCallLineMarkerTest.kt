@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.command.undo.UndoManager
@@ -348,7 +348,7 @@ class CellCallLineMarkerTest : Cake3BaseTestCase() {
     // The create view file entries of the marker's popup:
     private fun createViewFileActions(marker: LineMarkerInfo<*>): List<CreateViewFileAction> {
         val handler = marker.navigationHandler as NavigateToViewPopupHandler
-        return createViewActionPopupFromAllViewPaths(handler.allViewPaths, handler.useAltLabel, handler.onViewFileCreated)
+        return createViewActionPopupFromLocations(handler.locations, handler.useAltLabel, handler.onViewFileCreated)
             .childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
     }

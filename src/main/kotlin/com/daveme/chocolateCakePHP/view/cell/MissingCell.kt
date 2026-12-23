@@ -147,7 +147,7 @@ data class MissingCell(
             if (existing != null) {
                 return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)
             }
-            val createPath = resolution.createPaths.firstOrNull() ?: return null
+            val createPath = resolution.createLocations.firstOrNull() ?: return null
             return MissingCellTemplate(createPath.fullPath, exists = false)
         }
     }

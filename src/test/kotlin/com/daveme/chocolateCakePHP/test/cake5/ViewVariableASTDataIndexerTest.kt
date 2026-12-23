@@ -348,7 +348,7 @@ class ViewVariableASTDataIndexerTest : Cake5BaseTestCase() {
         """.trimIndent())
         val viewFile = myFixture.findFileInTempDir("cake5/templates/Movie/json/index.php")!!
         val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile)!!
-        val canonical = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, viewFile.path)
+        val canonical = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, viewFile.path)
 
         assertEquals(setOf(viewSetKey(canonical)), index.keys)
         assertEquals(viewSetKey("Movie/index"), index.keys.single())

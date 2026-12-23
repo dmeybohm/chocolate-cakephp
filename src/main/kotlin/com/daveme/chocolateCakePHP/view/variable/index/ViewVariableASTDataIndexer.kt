@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
-import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.MethodCallParts
 import com.daveme.chocolateCakePHP.php.TemplateNameContext
@@ -22,11 +22,8 @@ import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.ReferencePluginContext
-import com.daveme.chocolateCakePHP.view.template.index.RenderPath
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
-import com.daveme.chocolateCakePHP.view.template.index.ViewPathPrefix
-import com.daveme.chocolateCakePHP.view.template.index.elementPathPrefix
-import com.daveme.chocolateCakePHP.view.template.index.fullExplicitViewPath
+import com.daveme.chocolateCakePHP.view.template.index.templateKeyOfName
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -100,8 +97,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return
         }
-        val ownKey = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, virtualFile.path)
-        val elementPrefix = elementPathPrefix(templatesDir)
+        val ownKey = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, virtualFile.path)
         val rootNode = psiFile.node ?: return
         val ctx = TemplateNameContext()
         val conventions = templatesDir.conventions
@@ -111,7 +107,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(result, call, elementPrefix, ctx, conventions, settings)
+                indexElementCall(result, call, ctx, conventions, settings)
             }
         }
     }
@@ -119,7 +115,6 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
     private fun indexElementCall(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         call: MethodCallParts,
-        elementPrefix: ViewPathPrefix,
         ctx: TemplateNameContext,
         conventions: ViewConventions,
         settings: Settings
@@ -136,11 +131,11 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             return
         }
         for (name in names) {
-            val renderPath = RenderPath(ReferencePluginContext(conventions, settings).split(name).first)
-            if (renderPath.path.isEmpty()) {
+            val elementName = ReferencePluginContext(conventions, settings).split(name).first
+            if (elementName.isEmpty()) {
                 continue
             }
-            val key = resolveViewPath(fullExplicitViewPath(elementPrefix, renderPath)) ?: continue
+            val key = resolveTemplateKey(templateKeyOfName(conventions.elementDirectory + "/", elementName)) ?: continue
             addAll(result, elementDataKey(key), call.node.startOffset, vars)
         }
     }

@@ -158,9 +158,9 @@ class CellMethodLineMarkerTest : Cake6BaseTestCase() {
         assertEquals(1, markers.size)
         assertEmpty(gotoRelatedItems(markers.first()))
         val handler = markers.first().navigationHandler as com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
-        val fullPath = handler.allViewPaths.defaultViewPath.fullPath
+        val fullPath = handler.locations.default.fullPath
         assertTrue(fullPath, fullPath.endsWith("templates/cell/Inventory/big_list.php"))
-        assertEmpty(handler.allViewPaths.dataViewPaths)
+        assertEmpty(handler.locations.dataViews)
     }
 
     fun `test marker on a plugin cell action targets the plugin's template`() {

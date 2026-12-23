@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ViewPath
+import com.daveme.chocolateCakePHP.cake.ViewFileLocation
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
@@ -30,24 +30,24 @@ import com.jetbrains.php.lang.psi.elements.Variable
  * A view file a call names that no file exists for, with the places it can be created at, the
  * default first.
  */
-class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) {
+class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFileLocation>) {
 
     /**
      * The path of the default place, under its templates directory.
      */
-    val label: String get() = createPaths.first().pathWithoutTemplate
+    val label: String get() = createLocations.first().pathInTemplatesDir
 
     /**
      * The project-relative path of the default place, which tells apart the files one literal
      * names through calls of different kinds.
      */
-    val path: String get() = createPaths.first().fullPath
+    val path: String get() = createLocations.first().fullPath
 
     /**
      * An action creating the file at each place.
      */
     fun createActions(): List<CreateViewFileAction> =
-        createPaths.map { CreateViewFileAction(destinationPath = it.fullPath, title = "Create ${it.fullPath}") }
+        createLocations.map { CreateViewFileAction(destinationPath = it.fullPath, title = "Create ${it.fullPath}") }
 
     companion object {
 
@@ -73,17 +73,17 @@ class MissingViewFile(val literal: PsiElement, val createPaths: List<ViewPath>) 
                 viewCallNames(project, settings, file, method, call as MethodReference)
                     .filter { isReported(it.literal) }
                     .filter { !it.resolution.isPartlyUnknown && it.resolution.files(project).isEmpty() }
-                    .map { it.literal to it.resolution.createPaths }
+                    .map { it.literal to it.resolution.createLocations }
             } else {
                 if (rendersFromUnreadPaths(call)) {
                     return emptyList()
                 }
                 controllerTemplateNames(project, settings, call)
                     .filter { isReported(it.literal) && it.files.isEmpty() }
-                    .map { it.literal to it.createPaths }
+                    .map { it.literal to it.createLocations }
             }
-            return names.filter { (_, createPaths) -> createPaths.isNotEmpty() }
-                .map { (literal, createPaths) -> MissingViewFile(literal.literal, createPaths) }
+            return names.filter { (_, createLocations) -> createLocations.isNotEmpty() }
+                .map { (literal, createLocations) -> MissingViewFile(literal.literal, createLocations) }
         }
 
         /**

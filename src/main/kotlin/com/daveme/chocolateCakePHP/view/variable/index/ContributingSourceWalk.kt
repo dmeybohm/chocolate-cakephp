@@ -209,7 +209,7 @@ internal class ContributingSourceWalk(
             return null
         }
         val templatesDir = templatesDirectoryOfViewFile(project, settings, reference.file) ?: return null
-        val key = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, reference.path)
+        val key = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }
 

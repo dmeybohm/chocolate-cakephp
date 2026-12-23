@@ -10,17 +10,17 @@ fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
         this
 
 /**
- * Join view path segments and normalize:
+ * Join the segments of a template key and normalize:
  * - trims whitespace
  * - removes leading/trailing slashes in segments
  * - collapses repeated slashes
  *
  * Examples:
- *  joinViewPath("Admin/Users", "edit") -> "Admin/Users/edit"
- *  joinViewPath("/Admin//Users/", "/edit/") -> "Admin/Users/edit"
- *  joinViewPath("", "index") -> "index"
+ *  joinTemplateKey("Admin/Users", "edit") -> "Admin/Users/edit"
+ *  joinTemplateKey("/Admin//Users/", "/edit/") -> "Admin/Users/edit"
+ *  joinTemplateKey("", "index") -> "index"
  */
-fun joinViewPath(vararg segments: String?): String {
+fun joinTemplateKey(vararg segments: String?): String {
     val cleaned = segments.asSequence()
         .filterNotNull()
         .map { it.trim() }
@@ -40,7 +40,7 @@ fun joinViewPath(vararg segments: String?): String {
  * [path] with its `.`, `..` and empty parts resolved as text, or null when it goes above the
  * directory it is relative to, or its last part names no file.
  */
-fun resolveViewPath(path: String): String? {
+fun resolveTemplateKey(path: String): String? {
     val parts = path.split('/')
     if (parts.last() in listOf("", ".", "..")) {
         return null
@@ -90,4 +90,4 @@ fun templateNamesUnderPaths(name: String, paths: List<String>): List<String> =
     if (paths.isEmpty() || name.startsWith('/'))
         listOf(name)
     else
-        paths.map { "/" + joinViewPath(it, name) } + name
+        paths.map { "/" + joinTemplateKey(it, name) } + name

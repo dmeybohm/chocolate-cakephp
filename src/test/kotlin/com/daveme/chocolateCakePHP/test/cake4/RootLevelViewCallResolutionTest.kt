@@ -29,7 +29,7 @@ class RootLevelViewCallResolutionTest : Cake4BaseTestCase() {
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
         viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)!!
-            .createPaths.map { it.fullPath }
+            .createLocations.map { it.fullPath }
 
     private fun blogController(name: String = "Articles") =
         controller(name, members = "public function index() {}", namespace = "Blog\\Controller",

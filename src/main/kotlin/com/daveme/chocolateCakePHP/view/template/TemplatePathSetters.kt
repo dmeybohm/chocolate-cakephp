@@ -4,9 +4,9 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.php.precedingAssignments
 import com.intellij.openapi.project.Project
@@ -139,7 +139,7 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
     val project = element.project
     val settings = Settings.getInstance(project)
     val file = phpClass.containingFile?.originalFile?.virtualFile ?: return unreadable
-    val ownerPath = viewOwnerPathFromFile(project, settings, file) ?: return unreadable
+    val ownerPath = actionOwnerPathFromFile(project, settings, file) ?: return unreadable
     val kind = actionOwnerKindOf(settings, file) ?: return unreadable
     val readsProperty = readsViewPathProperty(phpClass)
     val hooks = if (readsProperty) listOf("beforeFilter") else listOf("initialize", "beforeFilter")
@@ -165,7 +165,7 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
 
     val always = steps.indexOfLast { !it.isConditional }
     val paths = steps.drop(maxOf(always, 0)).asReversed().flatMap { pathsSetBy(it.setter) }
-    val ownPath = TemplatePath.Known(ownerPath.viewPath.removeSuffix("/"))
+    val ownPath = TemplatePath.Known(ownerPath.defaultTemplatePath.removeSuffix("/"))
     return (if (always >= 0) paths else paths + ownPath).distinct()
 }
 

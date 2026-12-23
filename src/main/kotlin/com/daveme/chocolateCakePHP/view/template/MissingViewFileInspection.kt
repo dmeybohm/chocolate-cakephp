@@ -39,7 +39,7 @@ class MissingViewFileInspection : PhpInspection() {
                 for (missing in MissingViewFile.allOf(call).filter { reported.add(it.literal to it.path) }) {
                     val message = "View file '${missing.label}' not found"
                     // Choosing among several places needs a popup, and so an editor:
-                    if (missing.createPaths.size == 1 || isOnTheFly) {
+                    if (missing.createLocations.size == 1 || isOnTheFly) {
                         holder.registerProblem(missing.literal, message, CreateViewFileQuickFix(missing.label, missing.path))
                     } else {
                         holder.registerProblem(missing.literal, message)

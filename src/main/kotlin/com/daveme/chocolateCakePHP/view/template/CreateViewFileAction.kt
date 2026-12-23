@@ -1,9 +1,8 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.cake.viewFilePathInfoFromPath
 import com.daveme.chocolateCakePHP.files.createDirectoriesIfMissing
 import com.daveme.chocolateCakePHP.navigation.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
@@ -112,9 +111,11 @@ fun createViewFile(project: Project, filePath: String): PsiFile? {
  */
 fun createProjectFile(project: Project, filePath: String, text: String, errorTitle: String): PsiFile? {
     val baseDir = project.guessProjectDir() ?: return null
-    val pathInfo = viewFilePathInfoFromPath(filePath) ?: return null
-    val filename = pathInfo.viewFilename
-    val parentDir = createDirectoriesIfMissing(baseDir, pathInfo.templateDirPath)
+    if (!filePath.contains('/')) {
+        return null
+    }
+    val filename = filePath.substringAfterLast('/')
+    val parentDir = createDirectoriesIfMissing(baseDir, filePath.substringBeforeLast('/'))
     if (parentDir == null) {
         showErrorDialog("Failed to create directories", errorTitle)
         return null
@@ -138,29 +139,29 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
 fun String.mnemonicEscape(): String =
     this.replace("_", "__")
 
-fun createViewActionPopupFromAllViewPaths(
-    allViewPaths: AllViewPaths,
+fun createViewActionPopupFromLocations(
+    locations: ViewFileLocations,
     useAltLabel: Boolean = false,
     onCreated: ViewFileCreatedHandler? = null,
 ): DefaultActionGroup {
     val defaultActionGroup = DefaultActionGroup()
     val defaultOptionTitle = if (useAltLabel)
-        "Create ${allViewPaths.defaultViewPath.altLabel}"
+        "Create ${locations.default.altLabel}"
     else
-        "Create ${allViewPaths.defaultViewPath.label}"
+        "Create ${locations.default.label}"
     defaultActionGroup.add(
         CreateViewFileAction(
             title = defaultOptionTitle,
-            destinationPath = allViewPaths.defaultViewPath.fullPath,
+            destinationPath = locations.default.fullPath,
             allowEdit = false,
             onCreated = onCreated,
         )
     )
-    allViewPaths.otherViewPaths.distinctBy { it.label }.map { otherViewPath ->
+    locations.others.distinctBy { it.label }.map { other ->
         defaultActionGroup.add(
             CreateViewFileAction(
-                title = "Create ${otherViewPath.label}",
-                destinationPath = otherViewPath.fullPath,
+                title = "Create ${other.label}",
+                destinationPath = other.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
             )
@@ -170,23 +171,23 @@ fun createViewActionPopupFromAllViewPaths(
     defaultActionGroup.add(
         CreateViewFileAction(
             title = "Create Custom View File",
-            destinationPath = allViewPaths.defaultViewPath.fullPath,
+            destinationPath = locations.default.fullPath,
             allowEdit = true,
             onCreated = onCreated,
         )
     )
     // A label that can be created in several places has an action for each, spelled out in full:
-    val dataViewPaths = allViewPaths.dataViewPaths.distinctBy { it.fullPath }
-    val repeatedLabels = dataViewPaths.groupBy { it.label }.filterValues { it.size > 1 }.keys
-    dataViewPaths.map { dataViewPath ->
-        val title = if (dataViewPath.label in repeatedLabels)
-            "Create ${dataViewPath.label} View File ${dataViewPath.fullPath}"
+    val dataViews = locations.dataViews.distinctBy { it.fullPath }
+    val repeatedLabels = dataViews.groupBy { it.label }.filterValues { it.size > 1 }.keys
+    dataViews.map { dataView ->
+        val title = if (dataView.label in repeatedLabels)
+            "Create ${dataView.label} View File ${dataView.fullPath}"
         else
-            "Create ${dataViewPath.label} View File"
+            "Create ${dataView.label} View File"
         defaultActionGroup.add(
             CreateViewFileAction(
                 title = title,
-                destinationPath = dataViewPath.fullPath,
+                destinationPath = dataView.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
             )

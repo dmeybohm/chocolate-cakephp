@@ -28,7 +28,7 @@ class CreateViewFileQuickFix(private val label: String, private val path: String
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
         val literal = descriptor.psiElement ?: return
         val missing = MissingViewFile.of(literal, path) ?: return
-        val createPath = missing.createPaths.singleOrNull()
+        val createPath = missing.createLocations.singleOrNull()
         if (createPath != null) {
             WriteCommandAction.runWriteCommandAction(project, "Create View File", null, Runnable {
                 val file = createViewFile(project, createPath.fullPath) ?: return@Runnable

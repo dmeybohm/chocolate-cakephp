@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Steps 1 to 4 are implemented. This follows
+Planned 2026-12-23. Steps 1 to 5 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -420,3 +420,13 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   directories that exist and `pluginTemplateRoots(plugin, conventions)` for every root.
   `AnchoredPluginPathTest` for 5 and 6 has the new case of a configured plugin whose directory
   has no templates directory: one root, and no directory that exists.
+- Step 5, on `view-vocabulary-view-path`: the renames of the table, with `ViewPathPrefix`,
+  `RenderPath`, `elementPathPrefix`, `ViewFilePathInfo` and `viewFilePathInfoFromPath` gone.
+  Three names the table did not have followed, as they were named for a type that was renamed:
+  `allViewPaths` properties and locals are `locations`, `createViewActionPopupFromAllViewPaths`
+  is `createViewActionPopupFromLocations`, and `allViewPathsOf` in `ViewFileLineMarker` is
+  `locationsOf`.
+- Left as they are, and a further meaning of "view path" the plan did not count:
+  `lookupVariablesFromViewPathInSmartReadAction`, `lookupVariableTypeFromViewPathInSmartReadAction`
+  and `variableExistsInViewPath` in `ViewVariableIndexService`, where it is a view file. They
+  are in `view/variable`, outside the template lookup.

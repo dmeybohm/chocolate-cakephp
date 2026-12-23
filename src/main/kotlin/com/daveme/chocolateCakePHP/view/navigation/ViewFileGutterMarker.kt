@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
@@ -13,14 +13,14 @@ import com.intellij.psi.PsiFile
 
 /**
  * A gutter marker on [element] for code that names view files: the cake icon navigating to
- * [files] when there are any, or a plus offering to create one of [allViewPaths] when there are
+ * [files] when there are any, or a plus offering to create one of [locations] when there are
  * none. [createActions] are offered ahead of the view files to create, and [onViewFileCreated]
  * runs after one of them is created.
  */
 fun viewFileGutterMarker(
     element: PsiElement,
     files: List<PsiFile>,
-    allViewPaths: AllViewPaths,
+    locations: ViewFileLocations,
     useAltLabel: Boolean = false,
     createActions: List<AnAction> = emptyList(),
     onViewFileCreated: ViewFileCreatedHandler? = null,
@@ -31,12 +31,12 @@ fun viewFileGutterMarker(
             .setTargets(files)
             .setTooltipText("Click to create view file")
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions, onViewFileCreated))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated))
     } else {
         NavigationGutterIconBuilder
             .create(CakeIcons.LOGO_PNG)
             .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
             .setTargets(files)
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(allViewPaths, files, useAltLabel, createActions, onViewFileCreated))
+            .createLineMarkerInfo(element, NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated))
     }

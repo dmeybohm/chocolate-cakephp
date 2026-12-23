@@ -35,7 +35,7 @@ class PluginControllerSlashNameTest : Cake3BaseTestCase() {
 
     private fun renderCreates(file: PsiFile, name: String): List<String> =
         viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", name)!!
-            .createPaths.map { fixturePath(it.fullPath) }
+            .createLocations.map { fixturePath(it.fullPath) }
 
     // Controllers and cells
 
@@ -101,7 +101,7 @@ class PluginControllerSlashNameTest : Cake3BaseTestCase() {
                 "plugins/Blog/src/Template/json/Sub/viewAll.ctp", "src/Template/json/Sub/viewAll.ctp",
                 "plugins/Blog/src/Template/xml/Sub/viewAll.ctp", "src/Template/xml/Sub/viewAll.ctp",
             ),
-            viewPopup(marker).dataViewPaths.map { fixturePath(it.fullPath) }
+            viewPopup(marker).dataViews.map { fixturePath(it.fullPath) }
         )
     }
 

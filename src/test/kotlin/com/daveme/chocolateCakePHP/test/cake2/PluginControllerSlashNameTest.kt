@@ -55,7 +55,7 @@ class PluginControllerSlashNameTest : Cake2BaseTestCase() {
     }
 
     fun `test a name at the templates root offers no data views`() {
-        assertEmpty(viewPopup(callMarker(blogController("\$this->render('Sub/viewAll');"))).dataViewPaths)
+        assertEmpty(viewPopup(callMarker(blogController("\$this->render('Sub/viewAll');"))).dataViews)
     }
 
     fun `test the markers of the action and the call go to the plugin's template`() {
@@ -119,7 +119,7 @@ class PluginControllerSlashNameTest : Cake2BaseTestCase() {
         val resolution = viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", "Sub/viewAll")!!
         assertEquals(
             listOf("app/Plugin/Blog/View/Sub/viewAll.ctp", "app/View/Sub/viewAll.ctp"),
-            resolution.createPaths.map { fixturePath(it.fullPath) }
+            resolution.createLocations.map { fixturePath(it.fullPath) }
         )
     }
 

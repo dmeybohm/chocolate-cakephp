@@ -10,30 +10,30 @@ import com.intellij.psi.PsiFile
 /**
  * A class whose actions render templates under a path of their own: a controller or a cell.
  */
-sealed interface ViewOwnerPath {
-    val viewPath: String
+sealed interface ActionOwnerPath {
+    val defaultTemplatePath: String
 }
 
 data class ControllerPath(
     val name: String,
     val prefix: String
-) : ViewOwnerPath {
-    override val viewPath: String get() =
+) : ActionOwnerPath {
+    override val defaultTemplatePath: String get() =
         listOf(prefix, name).filter { it.isNotEmpty() }.joinToString("") { "$it/" }
 }
 
-data class AllViewPaths(
-    val defaultViewPaths: List<ViewPath>,
-    val otherViewPaths: List<ViewPath>,
-    val dataViewPaths: List<ViewPath>,
+data class ViewFileLocations(
+    val defaults: List<ViewFileLocation>,
+    val others: List<ViewFileLocation>,
+    val dataViews: List<ViewFileLocation>,
 ) {
-    val defaultViewPath: ViewPath =
-        defaultViewPaths.first()
+    val default: ViewFileLocation =
+        defaults.first()
 
-    val all: Sequence<ViewPath>
-        get() = defaultViewPaths.asSequence() +
-                otherViewPaths.asSequence() +
-                dataViewPaths.asSequence()
+    val all: Sequence<ViewFileLocation>
+        get() = defaults.asSequence() +
+                others.asSequence() +
+                dataViews.asSequence()
 }
 
 fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPath? {
@@ -53,7 +53,7 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
     )
 }
 
-fun viewOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFile): ViewOwnerPath? {
+fun actionOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFile): ActionOwnerPath? {
     controllerPathFromControllerFile(file)?.let { return it }
     if (!settings.cakeThreeOrLaterEnabled) {
         return null
@@ -62,19 +62,19 @@ fun viewOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFil
     return cellPathFromCellFile(projectDir, file)
 }
 
-data class ViewPath(
+data class ViewFileLocation(
     val label: String,
-    val templatePath: String,
+    val templatesDirPath: String,
     val prefix: String,
     val relativePath: String,
     val altLabel: String = "",
 ) {
-    val pathWithoutTemplate: String
+    val pathInTemplatesDir: String
         get() = "${prefix}${relativePath}"
 
     val fullPath: String
-        get() = "${templatePath}/${pathWithoutTemplate}"
+        get() = "${templatesDirPath}/${pathInTemplatesDir}"
 
     fun toVirtualFile(templatesDir: TemplatesDir): VirtualFile? =
-        findRelativeFile(templatesDir.directory, this.pathWithoutTemplate)
+        findRelativeFile(templatesDir.directory, this.pathInTemplatesDir)
 }
