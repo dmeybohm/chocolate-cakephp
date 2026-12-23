@@ -267,15 +267,17 @@ callers are almost all inside `Classes.kt`, behind functions that already have n
 What each version does differently moves into its object: CakePHP 2's helper blacklist and its
 `AppComponent` and `Component` double lookup, and the pluralised table name of 3 and later.
 
-To settle in this step's own plan, which it needs before it starts since it changes code
-inside functions:
+Settled before starting:
 
-- Whether `ClassConventions` takes over the class names `TemplateDirStructure` holds
-  (`appControllerClass`, `frameworkControllerClass`, `viewClassReceivers`), or sits beside it.
-- `controllerConventionType`, which is CakePHP 2 only whatever is enabled.
-- Whether `ControllerFieldTypeProvider`, `ConfiguredMemberFieldTypeProvider`, `CakeAssets` and
-  `CakePaths`, which branch on the version several times each, follow. `CakePaths` already
-  has the `TemplatesDir` subtypes.
+- `TemplateDirStructure` keeps its class names (`appControllerClass`,
+  `frameworkControllerClass`, `viewClassReceivers`), and `ClassConventions` sits beside it. It
+  answers for the one version a view file belongs to, whichever versions are enabled, and some
+  of its names are null where layouts are not tracked.
+- `controllerConventionType` asks `CakeTwoClassConventions` directly when a kind is excluded,
+  since only CakePHP 2 configuration excludes kinds.
+- `ControllerFieldTypeProvider`, `ConfiguredMemberFieldTypeProvider`, `CakeAssets` and
+  `CakePaths` do not follow. The first two choose how to resolve a field, not what its class is
+  called, and the other two look up directories.
 
 The single guards on features CakePHP 2 lacks are not part of this step.
 
@@ -375,3 +377,16 @@ import from each other.
 - `view/assetusageindex` stays beside the other indexes.
 - `plugin.xml` names one class of `configuredmember`, not two, since step 4 moved the type
   provider.
+
+#### Step 6: `code-organization-class-conventions`
+
+- `cake/ClassConventions.kt` holds the type and its two objects, and `Settings.classConventions`
+  lists those of the enabled versions.
+- `tableFqns` in the sketch is `modelFqns`. The name it takes is the whole short name of the
+  class, with no `Table` added, as `modelFieldClassesFromFieldName` had it.
+- `controllerFieldFqns` was added. The type of a controller's field also tries the pluralised
+  table name, and only in the app, so it is not `componentFqns` and `modelFqns` together.
+- `getCellSubclasses` and `getControllerSubclasses` keep their single guard, as the step says.
+- `ClassConventionsTest` was written against the old functions first, and passes before and
+  after. It compares types as sets, since `PhpType` does not keep their order.
+- `componentAndModelClassesFromFieldName` has no callers. It was left for a separate change.
