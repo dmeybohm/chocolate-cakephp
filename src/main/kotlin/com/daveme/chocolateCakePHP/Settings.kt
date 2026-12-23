@@ -444,7 +444,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         }
 
     /**
-     * The plugin configs of one stored list, with what they were worked out from.
+     * The plugin configs of one stored list, with copies of what they were worked out from.
      */
     private class PluginConfigsMemo(
         val stored: List<StoredPluginConfig>,
@@ -464,7 +464,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             val stored = state.pluginConfigs
             val namespaces = state.pluginNamespaces
             val memo = pluginConfigsMemo
-            if (memo != null && memo.stored === stored && memo.namespaces === namespaces &&
+            if (memo != null && memo.stored == stored && memo.namespaces == namespaces &&
                 (memo.legacyInputs == null || memo.legacyInputs == legacyInputs())
             ) {
                 return memo.configs
@@ -481,7 +481,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             } else {
                 synthesizePluginEntries(namespaces, pluginConfigs)
             }
-            pluginConfigsMemo = PluginConfigsMemo(stored, namespaces, legacyInputs, configs)
+            pluginConfigsMemo = PluginConfigsMemo(stored.toList(), namespaces.toList(), legacyInputs, configs)
             return configs
         }
 

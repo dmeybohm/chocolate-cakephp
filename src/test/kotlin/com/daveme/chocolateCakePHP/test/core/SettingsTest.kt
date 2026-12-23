@@ -8,6 +8,7 @@ import com.daveme.chocolateCakePHP.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.StoredPluginConfig
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.intellij.openapi.application.WriteAction
@@ -430,6 +431,26 @@ class SettingsTest() : HeavyPlatformTestCase() {
             ),
             settings.pluginConfigs,
         )
+    }
+
+    fun `test pluginConfigs follows a stored list edited in place`() {
+        val settings = Settings.getInstance(project)
+        val stored = mutableListOf<StoredPluginConfig>(CakeThreePluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
+        settings.state.pluginConfigs = stored
+        assertEquals(listOf("Blog"), settings.pluginConfigs.map { it.pluginName })
+
+        stored += CakeThreePluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop")
+        assertEquals(listOf("Blog", "Shop"), settings.pluginConfigs.map { it.pluginName })
+    }
+
+    fun `test pluginConfigs follows legacy namespaces edited in place`() {
+        val settings = Settings.getInstance(project)
+        val namespaces = mutableListOf("\\Blog")
+        settings.state.pluginNamespaces = namespaces
+        assertEquals(listOf("\\Blog"), settings.cakeThreePluginConfigs.map { it.namespace })
+
+        namespaces += "\\Shop"
+        assertEquals(listOf("\\Blog", "\\Shop"), settings.cakeThreePluginConfigs.map { it.namespace })
     }
 
     // ========== findPluginConfigByName() Tests ==========
