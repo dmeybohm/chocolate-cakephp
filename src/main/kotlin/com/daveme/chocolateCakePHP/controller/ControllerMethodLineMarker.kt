@@ -4,9 +4,7 @@ import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
 import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames
 import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromRenderCall
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromViewAssignment
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromViewBuilderCall
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromCall
 import com.daveme.chocolateCakePHP.view.navigation.viewFileGutterMarker
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.template.actionViewFiles
@@ -77,7 +75,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
         val methodReference = variable.parent as? MethodReference ?: return null
-        val actionNames = actionNamesFromRenderCall(methodReference)
+        val actionNames = actionNamesFromCall(methodReference)
             ?: return null
 
         return relatedItemLineMarkerInfo(
@@ -120,7 +118,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val setTemplateRef = findSetTemplateInChain(viewBuilderMethodRef) ?: return null
 
         // The names of this specific setTemplate call
-        val actionNames = actionNamesFromViewBuilderCall(setTemplateRef)
+        val actionNames = actionNamesFromCall(setTemplateRef)
             ?: return null
 
         return relatedItemLineMarkerInfo(
@@ -181,7 +179,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         }
 
         // The names of this assignment
-        val actionNames = actionNamesFromViewAssignment(assignment)
+        val actionNames = actionNamesFromCall(assignment)
             ?: return null
 
         return relatedItemLineMarkerInfo(

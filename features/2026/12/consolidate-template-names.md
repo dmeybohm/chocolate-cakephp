@@ -299,3 +299,32 @@ does and not what CakePHP does.
   (`ViewFileDataIndexerVariableTest`, `ElementReferenceIndexingTest`, `CellReferenceIndexTest`,
   `ViewVariableASTDataIndexerTest`), `CellRenderGotoDeclarationTest` and `ViewFileLineMarkerTest`:
   429 tests pass. The full suite was not run.
+
+#### Step 3: `template-names-call-reader`
+
+- `templateExpressionOf` is in `MethodTemplateNames.kt` and internal. `actionNamesFromCall`
+  reads the names of what it returns, and replaces `actionNamesFromRenderCall`,
+  `actionNamesFromViewBuilderCall` and `actionNamesFromViewAssignment`.
+  `ControllerMethodLineMarker` and `ViewFile.templateNamesOf` call it.
+- `ControllerTemplateName` and `controllerTemplateNames` are in `TemplateLookup.kt`, and
+  `ControllerTemplateNames.kt` is gone, with `isViewFieldOfThis`.
+- `setTemplateNames` gives the names alone. The call each came from was kept only to find one
+  call among those of the method.
+- Two things change, both toward what the other features do:
+  - The marker of a `render()` call takes the name in any case, as `$this->Render('x')`. Goto
+    declaration, the missing file inspection and the index already did.
+  - A `setTemplate()` call outside any method gives its names with no template path, where it
+    gave nothing.
+- `TemplateGotoDeclarationHandler` asks `isFieldOfThis` whether an assignment is to
+  `$this->view`. Its three handlers and the three marker functions are otherwise as they were:
+  each finds its call from a different element, and what follows differs for each.
+- Left as it is: `actionNamesFromControllerMethod` reads every call named `render` in the
+  method, on any receiver and only as written. Reading only what `templateExpressionOf` takes
+  would change what the marker of an action lists.
+- `ViewBuilderTemplatePathTest` of each version calls `actionNamesFromCall`. No other test
+  changes.
+- Ran the targeted tests of step 2 without the index tests, with the lookup tests of cake5
+  (`PluginPrefixedTemplateTest`, `AnchoredPluginPathTest`, `ClassTemplateLookupTest`,
+  `DataViewSlashNameTest`), `ViewBuilderTemplatePathTest` of cake3, 4 and 6,
+  `ControllerLineMarkerTest` of cake3 and the twelve cake2 tests that assign `$this->view`: 852
+  tests pass. The full suite was not run.

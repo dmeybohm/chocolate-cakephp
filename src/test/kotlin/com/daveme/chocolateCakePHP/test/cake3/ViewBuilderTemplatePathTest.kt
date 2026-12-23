@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.view.template.actionNamesFromViewBuilderCall
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
@@ -335,7 +335,7 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
     // The default template of the setTemplate() call in [file], then the others
     private fun setTemplateNames(file: PsiFile): List<String> {
         val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
-        return templateKeysIn(file, actionNamesFromViewBuilderCall(call)!!)
+        return templateKeysIn(file, actionNamesFromCall(call)!!)
     }
 
     fun `test the last setTemplatePath is the default for a setTemplate`() {
