@@ -50,6 +50,18 @@ the file. It depends on what the path of a file means: the VFS structure, the pr
 settings, and the auto-detected CakePHP files. The suppressor and the two type providers use it.
 The indexers and the other callers keep the uncached function.
 
+### Step 4: keep the plugin configs of a stored list
+
+`Settings.pluginConfigs` built its list on every read. It now keeps the list it built for the
+stored list it was built from. The state can be changed without `loadState`, so the list is not
+built there: it is rebuilt when the stored list or the legacy namespaces are replaced, and, when
+there is a legacy entry, when what classifies it changes.
+
+### Step 5: one set of primitive types
+
+`ViewVariableCompletionContributor` built its set of primitive types for every variable. It uses
+`PRIMITIVE_TYPES`, which holds the same names.
+
 ## Assumption tests
 
 None. The change is to how the plugin caches what it already computes, and relies on no framework
@@ -70,3 +82,4 @@ suppression.
 - Step 1 and step 2 done.
 - Step 3 done. `ViewHelperInViewTypeProvider.getType` no longer has a branch for a view file
   without a `ViewFile`: a file with a templates directory always has one.
+- Step 4 and step 5 done.
