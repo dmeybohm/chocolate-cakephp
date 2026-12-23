@@ -255,11 +255,13 @@ the moved tests assert two things apart:
   of each from `TemplateRoot.path()`. This is what the three tests assert now. For
   `ConfiguredPluginTest` it is asked for each plugin, as there is no list of them all: `Shop`
   has `cake2/lib/Shop/View`, and `Blog`, which is configured as a CakePHP 3 plugin, has none.
-- **The roots**, for the two cases with no templates directory. A plugin with a blank path, the
-  `Legacy` of `AnchoredPluginPathTest`, has no root at all, and the app's templates directory
-  is not taken for one. A plugin whose configured directory exists and has no templates
-  directory has a root and no directory that exists. This second case is new: neither test
-  has it now, and it is the one that tells a root from a directory.
+- **The roots**, for the two cases with no templates directory. A blank path gives a plugin no
+  root from its config, and the app's templates directory is not taken for one. The plugin can
+  still have a root from `plugins/Name` under the project root. The `Legacy` of
+  `AnchoredPluginPathTest` has no root at all only because the fixture has no `plugins/Legacy`,
+  and the moved test says that it depends on that. A plugin whose configured directory exists
+  and has no templates directory has a root and no directory that exists. This second case is
+  new: neither test has it now, and it is the one that tells a root from a directory.
 
 The assertions go in one helper in `BaseTestCase`, since three test classes need it, which
 gives the paths of a plugin's templates directories that exist for a kind.
