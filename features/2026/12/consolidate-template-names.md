@@ -127,28 +127,31 @@ Out of scope:
 It is possible, in three steps that each stand alone, and a fourth that needs a closer look
 first. Steps 1 and 3 change no behaviour. Step 2 changes the one case above.
 
-### Step 1: a home for reading template names (`template-names-package`)
+### Step 1: a home for reading template names (`template-names-move`)
 
-A pure move. The code that reads names and template paths from PHP leaves `cake` for a package
-below `view/template` and its index:
+A pure move. The code that reads names and template paths from PHP leaves `cake` for
+`view/template`, where its callers are:
 
 | Goes to | Holds |
 |---|---|
-| `view/template/names` | `TemplateNameLiterals.kt` without its three file name functions, `KnownTemplateValues.kt`, `TemplatePathSetters.kt`, `MethodTemplateNames.kt`, `ExpandedNames.kt`, and `index/TemplateNames.kt` without what goes to `php`, which keeps its name until step 2 merges it into `TemplateNameLiterals.kt` |
-| `php/VariableAssignments.kt` | `precedingAssignments`, `assignedValueNodes`, `laterUsesOfAssignedVariable`, `isExpressionNode`, and `TemplateNameContext` with the scope functions it caches for |
+| `view/template` | `TemplateNameLiterals.kt` without its three file name functions and `precedingAssignments`, `KnownTemplateValues.kt`, `TemplatePathSetters.kt`, `MethodTemplateNames.kt` without `templateNamesUnderPaths`, and `ExpandedNames.kt` |
+| `php/VariableAssignments.kt` | `precedingAssignments` |
 | `cake/ViewPaths.kt` | `inflectedTemplateName`, `renderedTemplateName`, `addViewFilenameExtension` and `templateNamesUnderPaths`, which work on a name as a string, beside `joinViewPath` and `resolveViewPath` |
 | `view/template/TemplateLookup.kt` | `allTemplatePathsOfSourceFile`, beside its one caller |
 
 `TemplatePath.kt` stays in `cake`: `TemplatePath` and `TemplateContext` are what the framework
 knows of a path, and read no code.
 
-The imports then go one way: `php`, then `cake`, then `view/template/names`, then
-`view/template/index` and `view/template`. The package depends on nothing in `view/template`.
-`cake` drops to about 2,450 lines.
+`view/template/index/TemplateNames.kt` stays where it is until step 2, which takes it apart. Its
+functions about a variable's assignments share private helpers with the walk, so moving them to
+`php` now would not be a move.
 
-The alternative is to put the files directly in `view/template`, which would then have 18 files
-and about 3,200 lines. A subpackage is preferred because the index depends on this code and not
-the other way, the way `view/template/index` is already set apart. The name `names` is open.
+`cake` then depends on `files`, `php` and the settings, as before, and drops to about 2,450
+lines. `view/template` has 18 files and about 3,150 lines.
+
+A subpackage, `view/template/names`, was considered, since the index depends on this code and
+not the other way. It was left out: the files go where their callers are, and `view/template`
+and its index are already taken as one unit.
 
 ### Step 2: one walk (`template-names-one-walk`)
 
@@ -159,6 +162,10 @@ The AST walk becomes the only one, and keeps what the PSI walk needs:
 - `extractTemplateNames` takes the names of that and drops repeats, as now.
 - `templateNameLiterals` runs it on `expression.node` and wraps each node's `psi` in a
   `TemplateNameLiteral`. Its callers do not change.
+- `index/TemplateNames.kt` is taken apart. The walk goes to `TemplateNameLiterals.kt`. The
+  assignments and uses of a variable in its scope (`assignedValueNodes`,
+  `laterUsesOfAssignedVariable`, `isExpressionNode`, and `TemplateNameContext` with the scope
+  functions it caches for) go to `php/VariableAssignments.kt`, beside `precedingAssignments`.
 - The private PSI walk in `TemplateNameLiterals.kt` goes: `templateNameLiterals`,
   `expandedLiterals` and `templateNameLiteralsOfVariable`, about 80 lines, and one of the two
   twenty-line comments.
@@ -172,9 +179,8 @@ names the walk reads, and the comparison in `ExpandedTemplateNamesTest.elementNa
 
 ### Step 3: one reader of the code that gives a name (`template-names-call-reader`)
 
-`templateExpressionOf` moves to `names/MethodTemplateNames.kt` and becomes the one place that
-says which code gives a name and with which paths. `RenderMethodPattern` and
-`ElementMethodPattern` move with it, since it uses the first.
+`templateExpressionOf` moves to `MethodTemplateNames.kt` and becomes the one place that says which
+code gives a name and with which paths.
 
 - The three `actionNamesFrom...Call` functions become one, which reads the names of what
   `templateExpressionOf` returns. `ControllerMethodLineMarker` and `ViewFile.templateNamesOf`
@@ -205,9 +211,9 @@ step 2 has settled what the walk returns.
 
 | Now | After |
 |---|---|
-| `cake/TemplateNameLiterals.kt` | `view/template/names/TemplateNameLiterals.kt`, with one walk for PSI and AST |
+| `cake/TemplateNameLiterals.kt` | `view/template/TemplateNameLiterals.kt`, with one walk for PSI and AST |
 | `view/template/index/TemplateNames.kt` | gone, into the file above and `php/VariableAssignments.kt` |
-| `cake/MethodTemplateNames.kt` | `view/template/names/MethodTemplateNames.kt`, with the one reader of calls |
+| `cake/MethodTemplateNames.kt` | `view/template/MethodTemplateNames.kt`, with the one reader of calls |
 | `view/template/ControllerTemplateNames.kt` | gone, into `TemplateLookup.kt` and the file above |
 
 Two files named for template names, in one package, one for each of the read and gather stages.
