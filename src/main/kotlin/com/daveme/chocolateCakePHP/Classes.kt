@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP
 
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
-import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
@@ -23,6 +22,8 @@ val PRIMITIVE_TYPES: Set<String> = setOf(
     "callable", "iterable", "void", "mixed", "null",
     "integer", "boolean", "double"
 )
+
+const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
 
 private const val VIEW_HELPER_CAKE2_PARENT_CLASS = "\\AppHelper"
 private const val VIEW_HELPER_CAKE3_PARENT_CLASS = "\\Cake\\View\\Helper"

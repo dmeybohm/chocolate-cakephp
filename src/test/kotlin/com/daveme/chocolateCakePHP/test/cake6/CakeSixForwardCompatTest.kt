@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.ResolvedRouteTarget
-import com.daveme.chocolateCakePHP.cake.RouteKey
-import com.daveme.chocolateCakePHP.cake.RouteScope
-import com.daveme.chocolateCakePHP.cake.RouteTarget
-import com.daveme.chocolateCakePHP.cake.RouteValue
-import com.daveme.chocolateCakePHP.cake.controllerClassFqn
-import com.daveme.chocolateCakePHP.cake.resolveInScope
+import com.daveme.chocolateCakePHP.routing.ResolvedRouteTarget
+import com.daveme.chocolateCakePHP.routing.RouteKey
+import com.daveme.chocolateCakePHP.routing.RouteScope
+import com.daveme.chocolateCakePHP.routing.RouteTarget
+import com.daveme.chocolateCakePHP.routing.RouteValue
+import com.daveme.chocolateCakePHP.routing.controllerClassFqn
+import com.daveme.chocolateCakePHP.routing.resolveInScope
 
 /**
  * A project that requires CakePHP 6 gets the behaviour of CakePHP 5.
