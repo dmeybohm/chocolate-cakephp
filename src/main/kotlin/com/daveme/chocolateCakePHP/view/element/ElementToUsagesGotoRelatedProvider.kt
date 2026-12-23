@@ -23,7 +23,6 @@ internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
     val viewFile = viewFileOf(project, settings, virtualFile)
         ?: return false
 
-    // Check if the file is in the element directory, by the key it has in its plugin
     return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")
 }
 
@@ -42,7 +41,6 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
     override fun getItems(psiElement: PsiElement): List<GotoRelatedItem> {
         val project = psiElement.project
 
-        // Skip during indexing
         if (DumbService.getInstance(project).isDumb) {
             return emptyList()
         }
@@ -54,7 +52,6 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
 
         val file = psiElement.containingFile ?: return emptyList()
 
-        // Only process element files
         if (!isElementFile(file, settings)) {
             return emptyList()
         }
@@ -63,12 +60,10 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
         val viewFile = viewFileOf(project, settings, virtualFile)
             ?: return emptyList()
 
-        // Get all references to this element file
         val referencingElements = directReferencesTo(project, settings, viewFile)
             .mapNotNull { it.psiElement }
             .filter { it.isValid }
 
-        // Convert to GotoRelatedItems with appropriate grouping
         return referencingElements.map { element ->
             createGotoRelatedItem(element, settings)
         }
@@ -101,17 +96,15 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
     }
 
     private fun computeCustomName(element: PsiElement): String {
-        // Show the file name and the element() call context
         val file = element.containingFile
         return file?.name ?: element.text.take(50)
     }
 
     private fun computeContainerName(element: PsiElement): String? {
-        // Show the directory path
         val file = element.containingFile
         val vFile = file?.virtualFile ?: return null
 
-        // Get a meaningful path (e.g., "Movie" for "templates/Movie/index.php")
+        // "Movie" for "templates/Movie/index.php"
         val parent = vFile.parent ?: return null
         val grandParent = parent.parent
 

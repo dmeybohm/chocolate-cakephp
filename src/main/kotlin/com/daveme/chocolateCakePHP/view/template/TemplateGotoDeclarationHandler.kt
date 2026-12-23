@@ -81,7 +81,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
     private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
         // Pattern: $this->view = 'template_name'
-        // We want to match when clicking on the string literal in the assignment.
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
         val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
@@ -104,7 +103,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // Patterns:
         // 1. $this->viewBuilder()->setTemplate('template_name')
         // 2. $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')  (chained)
-        // We want to match when clicking on the string literal.
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
         val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
@@ -119,7 +117,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val receiverMethodRef = methodRef.classReference as? MethodReference ?: return null
         val receiverMethodName = receiverMethodRef.name
 
-        // Handle setTemplatePath in a chain (user clicked on the path)
+        // The path was clicked: $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')
         if (methodName in templatePathSetterMethods && receiverMethodName == "viewBuilder") {
             val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
             if (receiverVariable.name != "this") return null

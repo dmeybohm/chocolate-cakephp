@@ -104,7 +104,6 @@ private fun parseViewBuilderCall(
                 receiverMethodRef = child
             }
             child.isParameterList() -> {
-                // Extract single string parameter
                 val significantChildren = mutableListOf<ASTNode>()
                 var paramChild = child.firstChildNode
                 while (paramChild != null) {

@@ -367,3 +367,5 @@ Each step's PR is based on the branch of the step before it.
   root, and `java.util.*` was let through only with the `intellij_idea` code style.
 - Step 2, `code-organization-imports`: done. The check of "Optimize Imports" in the IDE is still
   to be made by hand.
+- Step 3, `code-organization-narration`: done, in 19 files. The code is the same with the comments
+  and whitespace taken out.

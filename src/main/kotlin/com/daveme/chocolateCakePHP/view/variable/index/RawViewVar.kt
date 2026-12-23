@@ -75,17 +75,17 @@ data class RawViewVar(
     }
 
     private fun resolvePairType(project: Project, sourceFile: PsiFile?): PhpType {
-        // For PAIR: $this->set('name', $value)
+        // $this->set('name', $value)
         return resolveByHandle(project, sourceFile, VarKind.PAIR)
     }
 
     private fun resolveArrayType(project: Project, sourceFile: PsiFile?): PhpType {
-        // For ARRAY: $this->set(['name' => $value])
+        // $this->set(['name' => $value])
         return resolveByHandle(project, sourceFile, VarKind.ARRAY)
     }
 
     private fun resolveCompactType(project: Project, sourceFile: PsiFile?): PhpType {
-        // For COMPACT: $this->set(compact('varName'))
+        // $this->set(compact('varName'))
         return resolveByHandle(project, sourceFile, VarKind.COMPACT)
     }
 
@@ -293,17 +293,13 @@ data class RawViewVar(
             return createFallbackType()
         }
 
-        // For PAIR syntax expressions (method calls, property access, variables, etc.),
-        // we need to find the complete expression by walking up the tree until we hit a
-        // ParameterList boundary.
-        // Example: $this->set('name', $this->getTable()->get('Movies'))
-        // This walks up from inner parts of chained calls to find the complete expression.
+        // The offset is at an inner part of a chained call, and the whole expression is the child of the
+        // ParameterList: $this->set('name', $this->getTable()->get('Movies'))
 
         var expressionElement: PsiElement? = psiElementAtOffset
         var current = psiElementAtOffset.parent
 
         while (current != null) {
-            // Stop if we hit a parameter list - we've reached the boundary
             if (current is ParameterList) {
                 break
             }
@@ -328,24 +324,19 @@ data class RawViewVar(
             return createFallbackType()
         }
 
-        // For ARRAY syntax, the offset points to an expression inside structural wrappers
-        // Structure: ArrayCreationExpression → Hash array element → Array value → (wrapper?) → Expression
-        // Example: $this->set(['name' => $this->property])
-        // We need to walk up but stop at the great-grandchild of ArrayCreationExpression
+        // The offset is inside the expression, and the whole expression is the great-grandchild of the
+        // array: $this->set(['name' => $this->property])
+        // ArrayCreationExpression → Hash array element → Array value → (wrapper?) → Expression
 
-        // Walk up the tree to find the expression, stopping when we're 3 levels below ArrayCreationExpression
         var expressionElement: PsiElement? = psiElementAtOffset
         var current = psiElementAtOffset.parent
 
         while (current != null) {
             val grandparent = current.parent?.parent
             if (grandparent is com.jetbrains.php.lang.psi.elements.ArrayCreationExpression) {
-                // Current is 2 levels down from ArrayCreationExpression
-                // expressionElement is the great-grandchild - this is what we want!
                 break
             }
 
-            // Also stop if we hit the boundary directly (safety check)
             if (current is com.jetbrains.php.lang.psi.elements.ArrayCreationExpression) {
                 break
             }
@@ -354,7 +345,6 @@ data class RawViewVar(
             current = current.parent
         }
 
-        // Get type from the expression element (should be the actual value, not a wrapper)
         if (expressionElement is PhpTypedElement) {
             return expressionElement.type.global(project)
         }

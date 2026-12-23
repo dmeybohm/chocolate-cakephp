@@ -156,7 +156,6 @@ class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiE
             if (virtualFile != null) {
                 val path = virtualFile.path
                 if (path.contains("/Controller/")) {
-                    // Get containing method if call is inside a controller:
                     val method = PsiTreeUtil.getParentOfType(element, Method::class.java)
                     if (method != null) {
                         return super.getElementText(method)

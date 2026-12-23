@@ -72,16 +72,14 @@ class ViewVariableCompletionContributor : CompletionContributor() {
             )
             val phpIndex = PhpIndex.getInstance(project)
             viewVarValues.forEach { (viewVarName, viewVarType) ->
-                // For primitive types, don't try to look them up - they're not classes
+                // Primitive types are not classes, so they are not looked up:
                 val isPrimitive = viewVarType.phpType.types.all { type ->
                     PRIMITIVE_TYPES.contains(type.lowercase())
                 }
 
                 val phpType = if (isPrimitive) {
-                    // Don't look up primitive types - use them as-is
                     viewVarType.phpType
                 } else {
-                    // Look up class/interface types
                     viewVarType.phpType.lookupCompleteType(
                         project,
                         phpIndex,

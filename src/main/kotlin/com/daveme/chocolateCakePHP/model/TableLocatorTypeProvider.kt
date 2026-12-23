@@ -88,8 +88,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
 
             val classReference = psiElement.classReference ?: return null
 
-            // If we already matched the parent of the find expression,
-            // return it.
+            // The parent of the find expression already has a type of this provider:
             for (type in classReference.type.types) {
                 if (type.isPluginSpecificTypeForQueryBuilder()) {
                     val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
@@ -171,9 +170,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             return result
         }
 
-        // Check for $this->fetchTable('Movies')->find('xxx'), and
-        // augment the SelectQuery return type with metainformation about
-        // which table is included.
+        // $this->fetchTable('Movies')->find('xxx'): the SelectQuery type carries which table it is for.
 
         val result = PhpType()
         val settings = Settings.getInstance(project)

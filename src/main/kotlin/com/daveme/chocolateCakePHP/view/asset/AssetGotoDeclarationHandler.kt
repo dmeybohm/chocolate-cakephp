@@ -31,24 +31,20 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Check if either pattern matches (string literal or array element)
         if (!AssetMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context)
             && !AssetMethodPatterns.arrayForGotoDeclaration.accepts(sourceElement.context)) {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Use PsiTreeUtil to find MethodReference regardless of nesting level
         val stringLiteralArg = sourceElement.context as? StringLiteralExpression ?: return null
         val method = PsiTreeUtil.getParentOfType(stringLiteralArg, MethodReference::class.java) ?: return null
 
-        // Get the parameter list and check position - only navigate in the first parameter
         val parameterList = PsiTreeUtil.getParentOfType(stringLiteralArg, ParameterList::class.java) ?: return null
         val parameters = parameterList.parameters
         val paramIndex = parameters.indexOfFirst { param ->
             PsiTreeUtil.isAncestor(param, stringLiteralArg, false)
         }
 
-        // Only navigate for the first parameter (index 0)
         if (paramIndex != 0) {
             return PsiElement.EMPTY_ARRAY
         }

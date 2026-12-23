@@ -34,7 +34,6 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
         val literal = sourceElement.context as? StringLiteralExpression ?: return null
         val position = associationPathPosition(literal) ?: return null
 
-        // Find the segment under the caret, and the segments before it:
         val contentsStart = literal.textRange.startOffset + literal.valueRange.startOffset
         val segments = literal.contents.split('.')
         var segmentEnd = -1
@@ -63,7 +62,6 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Convert to PsiElements
         val virtualFiles = tableClasses.mapNotNull { it.containingFile?.virtualFile }.toSet()
         return virtualFilesToPsiFiles(project, virtualFiles).toTypedArray()
     }

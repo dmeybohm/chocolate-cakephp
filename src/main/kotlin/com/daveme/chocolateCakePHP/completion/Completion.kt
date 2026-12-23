@@ -31,7 +31,6 @@ class CompleteStringParameter(
         context.editor.caretModel.moveToOffset(context.tailOffset)
         val elementStart = context.startOffset - 1
 
-        // Add close quote that matches the opening quote:
         val startChar = if (elementStart >= 0)
             document.charsSequence[elementStart]
         else

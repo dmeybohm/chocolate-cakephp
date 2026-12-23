@@ -68,7 +68,6 @@ class CustomFinderGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Iterate each of the types looking for the findXXX method:
         return phpIndex.customFinderMethods(tableTypes, sourceElement.text).toTypedArray()
     }
 

@@ -259,7 +259,6 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         val oldAppNamespace = settings.appNamespace
         val oldComposerJsonPath = settings.composerJsonPath
 
-        // Ensure namespace starts with backslash:
         val namespace = appNamespaceTextField.text
         if (settings.autoDetect && namespace.isNotEmpty() && !namespace.startsWith("\\")) {
             appNamespaceTextField.text = "\\" + namespace
