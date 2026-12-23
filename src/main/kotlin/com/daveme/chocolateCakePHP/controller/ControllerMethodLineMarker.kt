@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
 import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.actionViewFiles
+import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
@@ -15,7 +16,6 @@ import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Variable
-
 
 class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
 

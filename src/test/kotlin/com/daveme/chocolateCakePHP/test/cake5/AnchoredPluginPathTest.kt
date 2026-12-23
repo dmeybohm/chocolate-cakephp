@@ -5,8 +5,8 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile

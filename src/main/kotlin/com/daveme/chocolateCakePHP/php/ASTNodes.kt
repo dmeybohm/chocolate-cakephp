@@ -365,3 +365,26 @@ fun ASTNode.isCompactCall(): Boolean {
     }
     return false
 }
+
+/**
+ * The string key of a `'key' => value` hash element, or null when the key is not a literal.
+ */
+internal fun hashElementKey(hashElement: ASTNode): String? =
+    firstChildWhere(hashElement) { it.isArrayKey() }?.stringLiteralValue()
+
+/**
+ * The value expression node of a `'key' => value` hash element.
+ */
+internal fun hashElementValueNode(hashElement: ASTNode): ASTNode? =
+    firstChildWhere(hashElement) { it.isArrayValue() }?.firstChildNode
+
+internal fun firstChildWhere(node: ASTNode, predicate: (ASTNode) -> Boolean): ASTNode? {
+    var child = node.firstChildNode
+    while (child != null) {
+        if (predicate(child)) {
+            return child
+        }
+        child = child.treeNext
+    }
+    return null
+}

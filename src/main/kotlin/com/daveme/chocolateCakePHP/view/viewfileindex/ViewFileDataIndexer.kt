@@ -1,6 +1,8 @@
 package com.daveme.chocolateCakePHP.view.viewfileindex
 
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
@@ -22,11 +24,9 @@ import com.daveme.chocolateCakePHP.php.isModifierList
 import com.daveme.chocolateCakePHP.php.isParameterList
 import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
-import com.daveme.chocolateCakePHP.view.TemplateContext
 import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.endOfRelativeName
 import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project

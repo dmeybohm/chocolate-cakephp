@@ -5,12 +5,12 @@ import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.CakeIcons
-import com.daveme.chocolateCakePHP.controller.ControllerTemplateName
-import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.controller.controllerTemplateNames
+import com.daveme.chocolateCakePHP.view.ControllerTemplateName
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.cellCallResolution
+import com.daveme.chocolateCakePHP.view.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction

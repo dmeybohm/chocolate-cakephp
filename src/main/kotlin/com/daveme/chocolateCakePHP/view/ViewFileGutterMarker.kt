@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.controller
+package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.CakeIcons

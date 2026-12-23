@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.configuredmemberindex
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
+import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.php.absoluteClassName
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
@@ -343,4 +344,22 @@ object ConfiguredMemberService {
         }
         return "${namespace.absoluteClassName()}\\$path"
     }
+}
+
+/**
+ * The type a controller field has by convention, leaving out [excludedKinds]. Only CakePHP 2
+ * configuration rules kinds out, and its classes are global.
+ */
+fun controllerConventionType(settings: Settings, fieldName: String, excludedKinds: Set<MemberKind>): PhpType {
+    if (excludedKinds.isEmpty()) {
+        return componentOrModelTypeFromFieldName(settings, fieldName)
+    }
+    val result = PhpType()
+    if (MemberKind.COMPONENT !in excludedKinds) {
+        result.add("\\${fieldName}Component")
+    }
+    if (MemberKind.TABLE !in excludedKinds) {
+        result.add("\\$fieldName")
+    }
+    return result
 }

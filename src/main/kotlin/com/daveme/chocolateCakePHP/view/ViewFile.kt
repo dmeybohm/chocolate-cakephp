@@ -3,6 +3,9 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.GivenTemplateName
 import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.actionNamesFromRenderCall
 import com.daveme.chocolateCakePHP.cake.actionNamesFromViewAssignment

@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.view.viewvariableindex
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
+import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
@@ -18,7 +19,6 @@ import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isModifierList
 import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
-import com.daveme.chocolateCakePHP.view.TemplateDirStructure
 import com.daveme.chocolateCakePHP.view.viewfileindex.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.viewfileindex.RenderPath
 import com.daveme.chocolateCakePHP.view.viewfileindex.TemplateNameContext

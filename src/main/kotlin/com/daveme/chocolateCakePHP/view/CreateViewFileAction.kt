@@ -1,5 +1,7 @@
-package com.daveme.chocolateCakePHP.controller
+package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.cake.viewFilePathInfoFromPath
 import com.daveme.chocolateCakePHP.files.createDirectoriesIfMissing
@@ -9,7 +11,6 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.fileTypes.FileTypeManager
@@ -136,3 +137,60 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
 
 fun String.mnemonicEscape(): String =
     this.replace("_", "__")
+
+fun createViewActionPopupFromAllViewPaths(
+    allViewPaths: AllViewPaths,
+    useAltLabel: Boolean = false,
+    onCreated: ViewFileCreatedHandler? = null,
+): DefaultActionGroup {
+    val defaultActionGroup = DefaultActionGroup()
+    val defaultOptionTitle = if (useAltLabel)
+        "Create ${allViewPaths.defaultViewPath.altLabel}"
+    else
+        "Create ${allViewPaths.defaultViewPath.label}"
+    defaultActionGroup.add(
+        CreateViewFileAction(
+            title = defaultOptionTitle,
+            destinationPath = allViewPaths.defaultViewPath.fullPath,
+            allowEdit = false,
+            onCreated = onCreated,
+        )
+    )
+    allViewPaths.otherViewPaths.distinctBy { it.label }.map { otherViewPath ->
+        defaultActionGroup.add(
+            CreateViewFileAction(
+                title = "Create ${otherViewPath.label}",
+                destinationPath = otherViewPath.fullPath,
+                allowEdit = false,
+                onCreated = onCreated,
+            )
+        )
+    }
+    defaultActionGroup.addSeparator()
+    defaultActionGroup.add(
+        CreateViewFileAction(
+            title = "Create Custom View File",
+            destinationPath = allViewPaths.defaultViewPath.fullPath,
+            allowEdit = true,
+            onCreated = onCreated,
+        )
+    )
+    // A label that can be created in several places has an action for each, spelled out in full:
+    val dataViewPaths = allViewPaths.dataViewPaths.distinctBy { it.fullPath }
+    val repeatedLabels = dataViewPaths.groupBy { it.label }.filterValues { it.size > 1 }.keys
+    dataViewPaths.map { dataViewPath ->
+        val title = if (dataViewPath.label in repeatedLabels)
+            "Create ${dataViewPath.label} View File ${dataViewPath.fullPath}"
+        else
+            "Create ${dataViewPath.label} View File"
+        defaultActionGroup.add(
+            CreateViewFileAction(
+                title = title,
+                destinationPath = dataViewPath.fullPath,
+                allowEdit = false,
+                onCreated = onCreated,
+            )
+        )
+    }
+    return defaultActionGroup
+}

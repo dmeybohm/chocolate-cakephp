@@ -1,6 +1,4 @@
-package com.daveme.chocolateCakePHP.view
-
-import com.daveme.chocolateCakePHP.cake.joinViewPath
+package com.daveme.chocolateCakePHP.cake
 
 /**
  * The path under a templates directory that a view renders relative names from.
@@ -29,3 +27,30 @@ sealed interface TemplatePath {
      */
     object Unreadable : TemplatePath
 }
+
+/**
+ * What a view knows, when it renders, of where a template name it is given is.
+ */
+data class TemplateContext(
+    /**
+     * The conventions of the class or view file the name is given in.
+     */
+    val structure: TemplateDirStructure,
+    /**
+     * The plugin of the class or view file, or null for the app.
+     */
+    val plugin: String?,
+    /**
+     * The template paths the code can have set, as written, the last one first.
+     */
+    val templatePaths: List<String>,
+    /**
+     * The path a relative name is under when no template path is set, such as `Movie/`.
+     */
+    val defaultPath: String,
+    /**
+     * The name of the controller, which a template path is compared with, or null outside a
+     * controller.
+     */
+    val controllerName: String? = null,
+)

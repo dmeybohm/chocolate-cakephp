@@ -1,8 +1,5 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
-import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.php.StringPart
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString

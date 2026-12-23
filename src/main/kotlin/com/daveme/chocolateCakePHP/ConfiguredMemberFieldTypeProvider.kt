@@ -1,10 +1,12 @@
-package com.daveme.chocolateCakePHP.configuredmemberindex
+package com.daveme.chocolateCakePHP
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.controllerConventionType
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
+import com.daveme.chocolateCakePHP.configuredmemberindex.MemberTypeResult
+import com.daveme.chocolateCakePHP.configuredmemberindex.controllerConventionType
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldTypes
 import com.daveme.chocolateCakePHP.php.keyChar
 import com.daveme.chocolateCakePHP.php.lookupCompleteType

@@ -341,3 +341,26 @@ its PR. A step is a pure move when its diff outside import lines, package lines 
   for the reason the step gives.
 - `completion/Completion.kt` still imports `MemberTypeResult` from `configuredmemberindex`, and
   `cake/Classes.kt` imports `MemberKind` from it. Step 4 covers both.
+
+#### Step 4: `code-organization-dependencies`
+
+`cake` now depends only on `files`, `php` and the settings in the root, and no two feature packages
+import from each other.
+
+- `TemplateDirStructure`, `TemplatePath`, `TemplateContext` and `KnownTemplateValues` moved from
+  `view` to `cake`, as did `lookupControllerFileInfo` with the functions it uses. Its private
+  copy of `matchesCakeTwoAppDirectory` was dropped for the one `cake` already has, which does the
+  same.
+- There is no `template` package. The code that creates view files and marks them in the gutter
+  moved from `controller` and `navigation` to `view`, which was enough: `controller` imports from
+  `view`, and `view` from `navigation`, but not the other way.
+- `hashElementKey` and `hashElementValueNode` read any PHP array, so they moved from
+  `ViewVariableArgumentParser` to `php`.
+- `ConfiguredMemberFieldTypeProvider` moved to the root. It answers for configured members, view
+  helpers and entities at once, since PhpStorm allows one type provider for a key, and only
+  `plugin.xml` uses it.
+- `controllerConventionType` takes a set of `MemberKind`, so it moved to `configuredmemberindex`.
+- Left as they are, since they go one way: `model` using `ControllerFieldTypeProvider`, and
+  `completion` using `MemberTypeResult`.
+- `index` and `view` still import from each other. `AllIndexes` lists every index, and the
+  modification trackers beside it are used by `view`'s caches.
