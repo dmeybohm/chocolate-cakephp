@@ -99,7 +99,7 @@ class AssetCompletionContributor : CompletionContributor() {
             if (appRoot != null) {
                 for (config in settings.pluginAndThemeConfigs) {
                     val pluginWebrootPath = "${config.pluginPath}/${config.assetPath}/$subdirectory"
-                    val pluginWebroot = findRelativeFile(appRoot.directory, pluginWebrootPath)
+                    val pluginWebroot = findRelativeFile(appRoot, pluginWebrootPath)
                     if (pluginWebroot != null) {
                         // Extract plugin name from namespace (for PluginConfig) or use path for themes
                         val pluginName = when (config) {

@@ -2,9 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
-import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 
@@ -53,11 +51,7 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
     }
 
     fun `test only the cakephp 2 plugin is searched for a View directory`() {
-        val settings = Settings.getInstance(project)
-        val viewFile = myFixture.findFileInTempDir("cake2/app/View/Movie/artist.ctp")
-        val topDir = topSourceDirectoryFromSourceFile(settings, viewFile.parent)!!
-        val pluginPaths = allTemplatePathsFromTopSourceDirectory(project, settings, topDir)!!
-            .pluginAndThemeTemplatePaths.paths.map { it.templatesPath }
-        assertEquals(listOf("cake2/lib/Shop/View"), pluginPaths)
+        assertEquals(listOf("cake2/lib/Shop/View"), pluginTemplatesDirs("Shop", ViewConventions.CakeTwo))
+        assertEmpty(pluginTemplatesDirs("Blog", ViewConventions.CakeTwo))
     }
 }

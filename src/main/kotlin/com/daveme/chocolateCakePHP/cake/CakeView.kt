@@ -22,11 +22,6 @@ data class ControllerPath(
         listOf(prefix, name).filter { it.isNotEmpty() }.joinToString("") { "$it/" }
 }
 
-data class TemplatesDirWithPath(
-    val templatesDir: TemplatesDir,
-    val templatesPath: String
-)
-
 data class AllViewPaths(
     val defaultViewPaths: List<ViewPath>,
     val otherViewPaths: List<ViewPath>,

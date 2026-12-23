@@ -1,12 +1,9 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.*
-import com.daveme.chocolateCakePHP.files.configuredDirectory
 import com.daveme.chocolateCakePHP.files.findRelativeFile
-import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
-import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 
@@ -26,39 +23,6 @@ class SrcDirectory(override val directory: VirtualFile) : TopSourceDirectory
  */
 data class TemplatesDir(val directory: VirtualFile, val conventions: ViewConventions)
 
-data class PluginAndThemeTemplatePaths(
-    val paths: List<TemplatesDirWithPath> = listOf(),
-    val rootDirectory: VirtualFile? = null,
-)
-
-data class AllTemplatePaths(
-    val mainTemplatePaths: List<TemplatesDirWithPath>,
-    val pluginAndThemeTemplatePaths: PluginAndThemeTemplatePaths = PluginAndThemeTemplatePaths(),
-) {
-    init {
-        require(mainTemplatePaths.isNotEmpty()) { "At least one main template path is required" }
-    }
-
-    fun pluginTemplatePaths(pluginConfig: PluginConfig): PluginTemplatePaths? {
-        val pluginDir = configuredDirectory(pluginAndThemeTemplatePaths.rootDirectory, pluginConfig.pluginPath)
-            ?: return null
-        val paths = pluginAndThemeTemplatePaths.paths.filter { templateDirWithPath ->
-            VfsUtil.isAncestor(pluginDir, templateDirWithPath.templatesDir.directory, false)
-        }
-        return if (paths.isEmpty()) null else PluginTemplatePaths(paths)
-    }
-}
-
-/**
- * The template directories of a single plugin, of which there is at least one.
- */
-class PluginTemplatePaths internal constructor(
-    val paths: List<TemplatesDirWithPath>,
-)
-
-data class PluginRootDirectory(val directory: VirtualFile)
-data class AppRootDirectory(val directory: VirtualFile)
-
 fun topSourceDirectoryFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDirectory? {
     val originalFile = virtualFile.parent
     return appOrSrcDirectoryFromSourceFile(settings, originalFile)
@@ -68,69 +32,26 @@ fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSour
     return topSourceDirectoryFromSourceFile(settings, file.virtualFile ?: return null)
 }
 
-fun allTemplatePathsFromTopSourceDirectory(
-    project: Project,
-    settings: Settings,
-    topDir: TopSourceDirectory
-): AllTemplatePaths? {
-    val mainTemplatePaths : MutableList<TemplatesDirWithPath> = mutableListOf()
-
-    // Note: guessProjectDir() is used only for computing relative path strings for display/identification.
-    // Actual directory discovery uses appRootDir (derived from the view file context via topDir).
-    // If the IDE project is opened at a subdirectory, these relative paths may appear differently
-    // but navigation will still work correctly.
-    val projectDir = project.guessProjectDir()
-        ?: return null
-
-    val appRootDir = AppRootDirectory(settings.rootDirectory ?: return null)
-
+/**
+ * The templates directories of the app whose top source directory is [topDir].
+ */
+fun mainTemplatesDirs(settings: Settings, topDir: TopSourceDirectory): List<TemplatesDir> {
+    val templatesDirs = mutableListOf<TemplatesDir>()
     if (settings.cakeThreeOrLaterEnabled) {
         val srcDir = topDir.directory
-        val cakeFourAndLaterViewDir = findRelativeFile(srcDir.parent, "templates")
-        if (cakeFourAndLaterViewDir != null) {
-            val cakeFourAndLaterPath = pathRelativeToProjectRoot(projectDir, cakeFourAndLaterViewDir)
-            mainTemplatePaths.add(
-                TemplatesDirWithPath(
-                    templatesDir = TemplatesDir(cakeFourAndLaterViewDir, ViewConventions.cakeFourAndLater),
-                    templatesPath = cakeFourAndLaterPath
-                )
-            )
+        findRelativeFile(srcDir.parent, "templates")?.let {
+            templatesDirs.add(TemplatesDir(it, ViewConventions.cakeFourAndLater))
         }
-        val cakeThreeViewDir = findRelativeFile(srcDir, "Template")
-        if (cakeThreeViewDir != null) {
-            val cakeThreePath = pathRelativeToProjectRoot(projectDir, cakeThreeViewDir)
-            mainTemplatePaths.add(TemplatesDirWithPath(
-                templatesDir = TemplatesDir(cakeThreeViewDir, ViewConventions.cakeThree),
-                templatesPath = cakeThreePath
-            ))
+        findRelativeFile(srcDir, "Template")?.let {
+            templatesDirs.add(TemplatesDir(it, ViewConventions.cakeThree))
         }
     }
-
     if (settings.cakeTwoEnabled) {
-        val cakeTwoViewDir = findRelativeFile(topDir.directory, "View")
-        if (cakeTwoViewDir != null) {
-            val cakeTwoPath = pathRelativeToProjectRoot(projectDir, cakeTwoViewDir)
-            mainTemplatePaths.add(TemplatesDirWithPath(
-                templatesDir = TemplatesDir(cakeTwoViewDir, ViewConventions.CakeTwo),
-                templatesPath = cakeTwoPath
-            ))
+        findRelativeFile(topDir.directory, "View")?.let {
+            templatesDirs.add(TemplatesDir(it, ViewConventions.CakeTwo))
         }
     }
-
-    // Ensure we always have a least one main template path, to simplify code.
-    if (mainTemplatePaths.isEmpty()) {
-        return null
-    }
-
-    val pluginAndThemePaths = pluginAndThemeTemplatePaths(
-        projectDir = projectDir,
-        appRootDir = appRootDir,
-        settings = settings
-    )
-    return AllTemplatePaths(
-        mainTemplatePaths = mainTemplatePaths,
-        pluginAndThemeTemplatePaths = pluginAndThemePaths,
-    )
+    return templatesDirs
 }
 
 fun templatesDirectoryOfViewFile(
@@ -216,68 +137,12 @@ fun templatesDirectoryOfViewFile(
     )
 }
 
-private fun pluginAndThemeTemplatePaths(
-    projectDir: VirtualFile,
-    appRootDir: AppRootDirectory,
-    settings: Settings,
-): PluginAndThemeTemplatePaths {
-    if (!settings.enabled) {
-        return PluginAndThemeTemplatePaths()
-    }
-
-    val hasCakeTwo = settings.cakeTwoEnabled
-    val hasCakeThreeOrLater = settings.cakeThreeOrLaterEnabled
-
-    fun templatesDirWithPath(directory: VirtualFile?, conventions: ViewConventions) =
-        directory?.let {
-            TemplatesDirWithPath(
-                templatesDir = TemplatesDir(it, conventions),
-                templatesPath = pathRelativeToProjectRoot(projectDir, it)
-            )
-        }
-
-    // todo: optimize the filesystem traversals here, as they are doing extra work
-    val resultPaths = settings.pluginAndThemeConfigs.flatMap { pluginOrThemeConfig ->
-        val pluginDir = configuredDirectory(appRootDir.directory, pluginOrThemeConfig.pluginPath)
-            ?: return@flatMap emptyList()
-        val results = mutableListOf<TemplatesDirWithPath?>()
-        if (hasCakeThreeOrLater && pluginOrThemeConfig !is CakeTwoPluginConfig) {
-            results.add(templatesDirWithPath(findRelativeFile(pluginDir, "templates"), ViewConventions.cakeFourAndLater))
-            when (pluginOrThemeConfig) {
-                is CakeThreeAndLaterPluginConfig -> results.add(templatesDirWithPath(
-                    findRelativeFile(pluginDir, "${pluginOrThemeConfig.srcPath}/Template"),
-                    ViewConventions.cakeThree
-                ))
-                is ThemeConfig -> results.add(templatesDirWithPath(
-                    findRelativeFile(pluginDir, "src/Template"),
-                    ViewConventions.cakeThree
-                ))
-            }
-        }
-        if (hasCakeTwo) {
-            when (pluginOrThemeConfig) {
-                is ThemeConfig -> results.add(templatesDirWithPath(pluginDir, ViewConventions.CakeTwo))
-                is CakeTwoPluginConfig -> results.add(templatesDirWithPath(
-                    findRelativeFile(pluginDir, "View"),
-                    ViewConventions.CakeTwo
-                ))
-            }
-        }
-        results.filterNotNull()
-    }.toList()
-
-    return PluginAndThemeTemplatePaths(
-        paths = resultPaths,
-        rootDirectory = appRootDir.directory,
-    )
-}
-
-fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): PluginRootDirectory? {
+fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
     var directory = templatesDir.directory
     repeat(templatesDir.conventions.templatesDirDepth) {
         directory = directory.parent ?: return null
     }
-    return PluginRootDirectory(directory)
+    return directory
 }
 
 /**
@@ -290,7 +155,7 @@ fun pluginRootDirectoryFromViewFile(
     project: Project,
     settings: Settings,
     virtualFile: VirtualFile
-): PluginRootDirectory? {
+): VirtualFile? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, virtualFile) ?: return null
     return pluginRootDirectoryFromTemplatesDir(templatesDir)
 }
@@ -302,9 +167,9 @@ fun appRootDirectoryFromViewFile(
     project: Project,
     settings: Settings,
     virtualFile: VirtualFile
-): AppRootDirectory? {
+): VirtualFile? {
     pluginRootDirectoryFromViewFile(project, settings, virtualFile) ?: return null
-    return settings.rootDirectory?.let { AppRootDirectory(it) }
+    return settings.rootDirectory
 }
 
 /**

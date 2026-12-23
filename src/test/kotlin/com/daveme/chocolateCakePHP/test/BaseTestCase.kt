@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.test
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.index.INDEXED_STATE_KEY
@@ -11,6 +12,7 @@ import com.daveme.chocolateCakePHP.index.rememberIndexedState
 import com.daveme.chocolateCakePHP.php.lookupCompleteType
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
+import com.daveme.chocolateCakePHP.view.template.TemplateRoots
 import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
 import com.daveme.chocolateCakePHP.view.template.templateKeysOf
@@ -29,6 +31,7 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.RecursionManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
@@ -538,6 +541,23 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         myFixture.enableInspections(PhpUndefinedVariableInspection::class.java)
         return highlights(file, HighlightSeverity.WARNING, "Undefined variable").map { (text, _) -> text }
     }
+
+    /**
+     * The path, from the project root, of each templates directory the plugin [plugin] can have by
+     * [conventions], whether or not the directory exists.
+     */
+    protected fun pluginTemplateRoots(plugin: String, conventions: ViewConventions): List<String> =
+        TemplateRoots(project, Settings.getInstance(project), conventions).plugin(plugin)
+            .map { it.path(project.guessProjectDir()!!) }
+
+    /**
+     * The path, from the project root, of each templates directory the plugin [plugin] has by
+     * [conventions].
+     */
+    protected fun pluginTemplatesDirs(plugin: String, conventions: ViewConventions): List<String> =
+        TemplateRoots(project, Settings.getInstance(project), conventions).plugin(plugin)
+            .filter { it.templatesDir() != null }
+            .map { it.path(project.guessProjectDir()!!) }
 
     /**
      * Adds [config] to the configured plugins.
