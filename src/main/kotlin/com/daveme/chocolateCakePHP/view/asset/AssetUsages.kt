@@ -1,9 +1,6 @@
 package com.daveme.chocolateCakePHP.view.asset
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AssetKind
-import com.daveme.chocolateCakePHP.cake.resolveAssetFiles
-import com.daveme.chocolateCakePHP.cake.webrootOfFile
 import com.daveme.chocolateCakePHP.view.asset.index.ASSET_USAGE_INDEX_KEY
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project

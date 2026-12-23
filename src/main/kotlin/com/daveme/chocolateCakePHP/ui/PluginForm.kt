@@ -3,8 +3,6 @@ package com.daveme.chocolateCakePHP.ui
 import com.daveme.chocolateCakePHP.PluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.cake.PluginEntry
-import com.daveme.chocolateCakePHP.cake.ThemeEntry
 import com.daveme.chocolateCakePHP.defaultPluginConfig
 import com.daveme.chocolateCakePHP.defaultThemeConfig
 import com.daveme.chocolateCakePHP.index.requestAllIndexesRebuild
@@ -155,8 +153,8 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
     private fun applyToSettings(settings: Settings) {
         settings.loadState(
             settings.state.copy(
-                pluginConfigs = Settings.pluginConfigsFromEntryList(pluginTableModel.pluginEntries),
-                themeConfigs = Settings.themeConfigsFromEntryList(themeTableModel.themeEntries),
+                pluginConfigs = pluginTableModel.pluginEntries.map { it.toPluginConfig() },
+                themeConfigs = themeTableModel.themeEntries.map { it.toThemeConfig() },
                 // Clear legacy lists:
                 pluginNamespaces = listOf(),
             )

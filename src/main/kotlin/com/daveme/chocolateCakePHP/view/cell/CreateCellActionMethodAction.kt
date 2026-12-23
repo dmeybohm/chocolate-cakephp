@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.cell
 
-import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction

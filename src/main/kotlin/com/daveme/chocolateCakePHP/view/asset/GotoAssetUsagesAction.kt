@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.view.asset
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.isRecognizedAsset
-import com.daveme.chocolateCakePHP.cake.webrootOfFile
 import com.daveme.chocolateCakePHP.navigation.getScreenPoint
 import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
 import com.intellij.openapi.actionSystem.ActionUpdateThread

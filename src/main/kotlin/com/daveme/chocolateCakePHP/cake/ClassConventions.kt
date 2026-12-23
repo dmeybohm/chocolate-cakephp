@@ -42,6 +42,15 @@ internal sealed class ClassConventions {
     abstract fun componentSubclasses(phpIndex: PhpIndex): Collection<PhpClass>
 }
 
+/**
+ * The class conventions of the enabled versions.
+ */
+internal val Settings.classConventions: List<ClassConventions>
+    get() = listOfNotNull(
+        CakeTwoClassConventions.takeIf { cakeTwoEnabled },
+        CakeThreeAndLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
+    )
+
 internal object CakeTwoClassConventions : ClassConventions() {
 
     private const val HELPER_PARENT_CLASS = "\\AppHelper"

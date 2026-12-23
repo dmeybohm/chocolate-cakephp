@@ -3,9 +3,9 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.cake.isRecognizedAsset
-import com.daveme.chocolateCakePHP.cake.webrootOfFile
 import com.daveme.chocolateCakePHP.view.asset.assetUsages
+import com.daveme.chocolateCakePHP.view.asset.isRecognizedAsset
+import com.daveme.chocolateCakePHP.view.asset.webrootOfFile
 
 class AssetUsagesTest : Cake2BaseTestCase() {
 

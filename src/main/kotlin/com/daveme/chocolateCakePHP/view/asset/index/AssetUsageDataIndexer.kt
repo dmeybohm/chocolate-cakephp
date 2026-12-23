@@ -1,8 +1,6 @@
 package com.daveme.chocolateCakePHP.view.asset.index
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AssetKind
-import com.daveme.chocolateCakePHP.cake.assetFileNameCandidates
 import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.php.isArrayValue
 import com.daveme.chocolateCakePHP.php.isFieldReference
@@ -12,6 +10,8 @@ import com.daveme.chocolateCakePHP.php.isString
 import com.daveme.chocolateCakePHP.php.isVariable
 import com.daveme.chocolateCakePHP.php.parameterNodes
 import com.daveme.chocolateCakePHP.php.plainStringValue
+import com.daveme.chocolateCakePHP.view.asset.AssetKind
+import com.daveme.chocolateCakePHP.view.asset.assetFileNameCandidates
 import com.intellij.lang.ASTNode
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.navigation
 
-import com.daveme.chocolateCakePHP.cake.CakeIcons
+import com.daveme.chocolateCakePHP.CakeIcons
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIcons
