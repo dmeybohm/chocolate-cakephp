@@ -370,3 +370,4 @@ Each step's PR is based on the branch of the step before it.
 - Step 3, `code-organization-narration`: done, in 19 files. The code is the same with the comments
   and whitespace taken out.
 - Step 4, `code-organization-template-key`: done, as planned.
+- Step 5, `code-organization-view-conventions`: done, as planned.
