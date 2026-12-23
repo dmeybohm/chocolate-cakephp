@@ -119,7 +119,7 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
         child = child.treeNext
     }
 
-    if (methodName?.equals(targetMethodName, ignoreCase = true) == true && 
+    if (methodName?.equals(targetMethodName, ignoreCase = true) == true &&
         receiverName != null && (parameterValues.isNotEmpty() || secondParameterValues.isNotEmpty())) {
         return MethodCallInfo(
             methodName = methodName,

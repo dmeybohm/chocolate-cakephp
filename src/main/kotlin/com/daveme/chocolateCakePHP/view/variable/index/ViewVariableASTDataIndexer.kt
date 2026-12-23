@@ -165,24 +165,24 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         actionKey: (String) -> ViewVariablesKey
     ) {
         val rootNode = psiFile.node ?: return
-        
+
         // Find all public methods that can render views using AST
         val publicMethods = findMethodDeclarations(rootNode)
             .filter { it.isPublic && isActionName(it.name, kind) }
-        
+
         if (publicMethods.isEmpty()) {
             return
         }
 
         publicMethods.forEach { method ->
             val variables = ViewVariablesWithRawVars()
-            
+
             // Find all $this->set() calls within this method using AST
             method.astNode.collectMethodCalls { it.isThisCall("set") }.forEach { call ->
                 val entries = parseSetCall(call)
                 if (entries.isNotEmpty()) variables.calls.add(ViewVariableCall(call.node.startOffset, entries))
             }
-            
+
             result[actionKey(method.name)] = variables
         }
     }
@@ -192,7 +192,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         findMethodDeclarationsRecursive(node, result)
         return result
     }
-    
+
     private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodDeclarationInfo>) {
         if (node.isClassMethod()) {
             val methodInfo = parseMethodDeclaration(node)
@@ -207,7 +207,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             child = child.treeNext
         }
     }
-    
+
     private fun parseMethodDeclaration(node: ASTNode): MethodDeclarationInfo? {
         var isPublic = true  // PHP default visibility is public if unspecified
         var methodName: String? = null
@@ -294,7 +294,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
     // Extract variables from tuple assignment: $this->set(['n1', 'n2'], [$v1, $v2])
     private fun extractVariablesFromTupleAssignment(keysArray: ASTNode, valuesArray: ASTNode): List<RawViewVar> {
         val variables = mutableListOf<RawViewVar>()
-        
+
         // Extract string literals from keys array
         val keyNames = mutableListOf<String>()
         var keyChild = keysArray.firstChildNode
@@ -310,7 +310,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             }
             keyChild = keyChild.treeNext
         }
-        
+
         // Extract value nodes from values array
         val valueNodes = mutableListOf<ASTNode>()
         var valueChild = valuesArray.firstChildNode
@@ -323,7 +323,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             }
             valueChild = valueChild.treeNext
         }
-        
+
         // Pair up keys and values
         for (i in keyNames.indices) {
             if (i < valueNodes.size) {
@@ -335,17 +335,17 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
                 ))
             }
         }
-        
+
         return variables
     }
-    
+
     // Extract variables from mixed tuple assignment cases like:
     // Case 7: $this->set($caseSevenKeys, $caseSevenVals) where either keys or vals is a variable
     private fun extractVariablesFromMixedTupleAssignment(keysParam: ASTNode, valsParam: ASTNode): List<RawViewVar> {
         // For case 7, we need to store information about both parameters and let later resolution
         // figure out what variables are actually created. This is similar to variable indirection
         // but with two parameters that need to be paired up.
-        
+
         val keysVariableName = if (keysParam.isVariable()) {
             keysParam.text.removePrefix("$")
         } else {
@@ -357,11 +357,11 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         } else {
             null
         }
-        
+
         // Create a placeholder entry that indicates this is a mixed tuple assignment
         // The actual variable names will be resolved later when we can access PSI to find assignments
         val combinedName = "${keysVariableName ?: "array"}_${valsVariableName ?: "array"}_mixed_tuple"
-        
+
         return listOf(RawViewVar(
             variableName = combinedName,
             varKind = VarKind.MIXED_TUPLE, // New kind for this case
