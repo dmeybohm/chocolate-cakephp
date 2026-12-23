@@ -18,9 +18,8 @@ import com.intellij.psi.PsiFile
 sealed interface TopSourceDirectory {
     val directory: VirtualFile
 }
-sealed interface AppOrSrcDirectory : TopSourceDirectory
-class AppDirectory(override val directory: VirtualFile) : AppOrSrcDirectory
-class SrcDirectory(override val directory: VirtualFile) : AppOrSrcDirectory
+class AppDirectory(override val directory: VirtualFile) : TopSourceDirectory
+class SrcDirectory(override val directory: VirtualFile) : TopSourceDirectory
 
 sealed interface TemplatesDir {
     val directory: VirtualFile
@@ -39,9 +38,6 @@ data class AllTemplatePaths(
     init {
         require(mainTemplatePaths.isNotEmpty()) { "At least one main template path is required" }
     }
-
-    val allPaths: Sequence<TemplatesDirWithPath>
-        get() = mainTemplatePaths.asSequence() + pluginAndThemeTemplatePaths.paths.asSequence()
 
     fun pluginTemplatePaths(pluginConfig: PluginConfig): PluginTemplatePaths? {
         val pluginDir = configuredDirectory(pluginAndThemeTemplatePaths.rootDirectory, pluginConfig.pluginPath)
@@ -368,22 +364,14 @@ private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String
     return true
 }
 
-/**
- * Find a child directory by path, supporting nested paths like "foo/src".
- * Uses findRelativeFile which already handles path splitting.
- */
-private fun findNestedChild(parent: VirtualFile, path: String): VirtualFile? {
-    return findRelativeFile(parent, path)
-}
-
 private fun appOrSrcDirectoryFromSourceFile(
     settings: Settings,
     dir: VirtualFile?
-): AppOrSrcDirectory? {
+): TopSourceDirectory? {
     var child: VirtualFile? = dir
     while (child != null) {
         if (settings.cakeThreeOrLaterEnabled) {
-            val appDirChild = findNestedChild(child, settings.appDirectory)
+            val appDirChild = findRelativeFile(child, settings.appDirectory)
             if (appDirChild != null) {
                 return SrcDirectory(appDirChild)
             }
@@ -399,12 +387,8 @@ private fun appOrSrcDirectoryFromSourceFile(
 }
 
 
-fun isCakeViewFile(project: Project, settings: Settings, file: PsiFile): Boolean {
-    return if (templatesDirectoryOfViewFile(project, settings, file) != null)
-        true
-    else
-        false
-}
+fun isCakeViewFile(project: Project, settings: Settings, file: PsiFile): Boolean =
+    templatesDirectoryOfViewFile(project, settings, file) != null
 
 fun isCakeControllerFile(file: VirtualFile): Boolean {
    return file.nameWithoutExtension.endsWith("Controller")

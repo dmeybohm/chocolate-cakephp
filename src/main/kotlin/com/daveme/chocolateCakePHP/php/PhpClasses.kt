@@ -10,7 +10,6 @@ import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.PhpLangUtil
 import com.jetbrains.php.lang.psi.elements.ClassConstantReference
 import com.jetbrains.php.lang.psi.elements.ClassReference
-import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
@@ -85,12 +84,6 @@ fun PhpIndex.phpClassesFromType(type: PhpType): Collection<PhpClass> {
         }
         .flatMap { it -> it }
         .toList()
-}
-
-fun Collection<PhpClass>.findFirstMethodWithName(methodName: String): Method? {
-    return this.asSequence()
-        .mapNotNull { it.findMethodByName(methodName) }
-        .firstOrNull()
 }
 
 fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiElement? {

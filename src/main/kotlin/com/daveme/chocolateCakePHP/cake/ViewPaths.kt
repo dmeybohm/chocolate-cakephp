@@ -3,9 +3,9 @@ package com.daveme.chocolateCakePHP.cake
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 
-fun String.underscoreToCamelCaseViewFile(cakeVersion: Int): String =
-    if (cakeVersion > 2)
-        this.underscoreToCamelCase()
+fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
+    if (convert)
+        this.camelCaseToUnderscore()
     else
         this
 

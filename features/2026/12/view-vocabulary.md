@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Nothing is implemented. This follows
+Planned 2026-12-23. Step 1 is implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -386,3 +386,12 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   directories that exist and adds the case of a plugin with no templates directory. Step 5
   named the indexer's prefix a default template path, which it is not for a view file, so the
   function is `defaultPathOfSourceFile` and the element directory has its own name.
+
+### Session #2
+
+- Step 1, on `view-vocabulary-unused`: removed `cake/CakeController.kt`,
+  `underscoreToCamelCaseViewFile`, `AllTemplatePaths.allPaths`, `findNestedChild`,
+  `AppOrSrcDirectory`, `ControllerInfo` and `lookupControllerFileInfo`. A search of `src/main`
+  and `src/test` found no use of them the plan had not named. `findFirstMethodWithName` in
+  `php/PhpClasses.kt` had `controllerMethodFromViewFilename` as its one caller, so it went
+  too, which the plan had not listed.
