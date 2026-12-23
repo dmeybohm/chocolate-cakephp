@@ -15,24 +15,16 @@ data class TemplatesDir(val directory: VirtualFile, val conventions: ViewConvent
 /**
  * The templates directories of the app whose top source directory is [topDir].
  */
-fun mainTemplatesDirs(settings: Settings, topDir: TopSourceDirectory): List<TemplatesDir> {
-    val templatesDirs = mutableListOf<TemplatesDir>()
-    if (settings.cakeThreeOrLaterEnabled) {
-        val srcDir = topDir.directory
-        findRelativeFile(srcDir.parent, "templates")?.let {
-            templatesDirs.add(TemplatesDir(it, ViewConventions.cakeFourAndLater))
-        }
-        findRelativeFile(srcDir, "Template")?.let {
-            templatesDirs.add(TemplatesDir(it, ViewConventions.cakeThree))
-        }
+fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
+    when (topDir) {
+        is AppDirectory -> listOfNotNull(
+            findRelativeFile(topDir.directory, "View")?.let { TemplatesDir(it, ViewConventions.CakeTwo) },
+        )
+        is SrcDirectory -> listOfNotNull(
+            findRelativeFile(topDir.directory.parent, "templates")?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
+            findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },
+        )
     }
-    if (settings.cakeTwoEnabled) {
-        findRelativeFile(topDir.directory, "View")?.let {
-            templatesDirs.add(TemplatesDir(it, ViewConventions.CakeTwo))
-        }
-    }
-    return templatesDirs
-}
 
 fun templatesDirectoryOfViewFile(
     project: Project,

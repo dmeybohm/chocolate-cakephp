@@ -6,8 +6,8 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 
 /**
- * The directory the classes of an app are under: the app directory in CakePHP 2, and the `src`
- * directory in CakePHP 3 and later.
+ * The directory the classes of an app or plugin are under: the app directory or the plugin's own
+ * in CakePHP 2, and the `src` directory in CakePHP 3 and later.
  */
 sealed interface TopSourceDirectory {
     val directory: VirtualFile
@@ -75,7 +75,7 @@ private fun appOrSrcDirectoryFromSourceFile(
             }
         }
         if (settings.cakeTwoEnabled) {
-            if (matchesCakeTwoAppDirectory(child, settings)) {
+            if (matchesCakeTwoAppDirectory(child, settings) || configuredCakeTwoPluginOfDirectory(child, settings) != null) {
                 return AppDirectory(child)
             }
         }
