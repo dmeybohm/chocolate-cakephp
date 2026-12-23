@@ -34,7 +34,6 @@ object ViewHelperReceivers {
      */
     fun aliasesOfRenderingClasses(project: Project): Set<String> {
         val tracker = project.getService(PhpFilesModificationTracker::class.java)
-        tracker.ensureArmed()
         return CachedValuesManager.getManager(project).getCachedValue(
             project,
             RENDERING_ALIASES_KEY,

@@ -39,30 +39,36 @@ only the order of the calls.
 
 ## Plan
 
-1. Add `core/PhpFilesModificationTrackerTest`, which fails before the fix:
-   - a tracker that `ensureArmed()` was called on while the plugin was disabled is armed by a
-     call after the plugin is enabled, and then counts a PHP file being written.
-   - a tracker is not armed while the plugin is disabled.
-   - an armed tracker stays armed when the plugin is disabled.
-
-   The tests make their own `PhpFilesModificationTracker(project)`, disposed with the test. The
-   light tests share a project, so the project's own tracker may already be armed by an earlier
-   test.
-2. Replace the `by lazy` with an `AtomicBoolean` that only goes from `false` to `true`.
-   `ensureArmed()` returns when it is set or when the plugin is disabled, and otherwise sets it
-   and subscribes. `isArmed` reads it.
-
+1. Subscribe to file changes in the `init` of `PhpFilesModificationTracker`, as
+   `CakePhpFilesModificationTracker` does, and remove `ensureArmed()` and `isArmed` with their
+   calls. The tracker no longer reads `settings.enabled`.
+2. Add `core/PhpFilesModificationTrackerTest`: a PHP file written while the plugin is disabled is
+   counted. The test makes its own `PhpFilesModificationTracker(project)`, disposed with the test,
+   since the light tests share a project.
 3. Return null from the two `complete()` methods above when the plugin is disabled, as their
    `getType()` does. The tracker no longer depends on it, but a disabled project then does none of
    their index lookups and walks. `cake5/DisabledPluginTypeProvidersTest` takes a signature from
    `getType()`, disables the plugin, and checks that `complete()` gives nothing for it.
 
-While the plugin is disabled, each `ensureArmed()` call then reads `settings.enabled`, which is a
-cached value. Once armed it reads the `AtomicBoolean` and nothing else.
+The platform creates the service once, and gives it out only after `init` has run, so the tracker is
+listening before anything can be cached against it.
 
-Another thread can see the tracker as armed just before the listener is connected. The callers
-traced run in a read action and file changes are delivered in a write action, so no change should
-arrive in between. Not every caller was checked.
+A project that is not a CakePHP project still pays nothing as long as the callers check
+`settings.enabled`, since the service is created when a cache first asks for it. If one is created
+there anyway, it costs a check of the file types in each batch of file changes.
+
+### Why not arm the tracker later
+
+The first version kept `ensureArmed()`, with an `AtomicBoolean` in place of the `by lazy`. It had
+two gaps:
+
+- The flag was set before the listener was connected, so another thread could see the tracker as
+  armed too early.
+- A value cached while the plugin was disabled was stamped with a count that no save had raised.
+  Arming the tracker later did not raise it either, so a PHP file saved in between was missed.
+
+A project open listener (`postStartupActivity`) would run in every project, and after a cache could
+already have been filled.
 
 ### Assumption tests
 
@@ -74,7 +80,6 @@ runtime.
 - `ViewHelperInViewHelperTypeProvider`, `TableLocatorTypeProvider` and `ControllerFieldTypeProvider`
   do not check `settings.enabled` at the top of `complete()` either. They do not reach the
   tracker, and were not looked at further.
-- `isArmed` has no caller in `src/main`. It is kept, and the tests read it.
 
 The same review made three other suggestions, which are not taken:
 
@@ -95,9 +100,9 @@ The same review made three other suggestions, which are not taken:
 
 ### Session #1
 
-The three steps are done.
+The first version of the three steps, which armed the tracker later, is done.
 
-- `core/PhpFilesModificationTrackerTest` has the three tests of step 1. Before the fix, the test
+- `core/PhpFilesModificationTrackerTest` has three tests of the arming. Before the fix, the test
   that arms a tracker after the plugin is enabled failed, and the other two passed.
 - `PhpFilesModificationTracker` keeps an `AtomicBoolean` in place of the `by lazy`.
 - `ViewVariableTypeProvider.complete` and `ViewHelperInViewTypeProvider.complete` return null
@@ -108,3 +113,12 @@ The three steps are done.
 
 Ran the two new test classes with `cake5.ViewVariableTest` and
 `cake5.MissingViewFileInspectionTest`. The full suite was not run.
+
+### Session #2
+
+Replaced the arming with a subscription in `init`, for the reasons in
+[Why not arm the tracker later](#why-not-arm-the-tracker-later). The three arming tests of session
+#1 became the one test of step 2.
+
+Ran the two test classes with `cake5.ViewVariableTest`, `cake5.MissingViewFileInspectionTest` and the
+entity and helper tests of `cake5`. CI runs the full suite.
