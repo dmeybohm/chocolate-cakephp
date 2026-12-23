@@ -1,5 +1,8 @@
 package com.daveme.chocolateCakePHP
 
+import com.daveme.chocolateCakePHP.cake.CakeThreeAndLaterClassConventions
+import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
+import com.daveme.chocolateCakePHP.cake.ClassConventions
 import com.daveme.chocolateCakePHP.cake.PluginEntry
 import com.daveme.chocolateCakePHP.cake.ThemeEntry
 import com.daveme.chocolateCakePHP.composer.parseComposerJson
@@ -383,6 +386,16 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val cakeTwoForceEnabled get() = state.cakeTwoForceEnabled
     val cakeThreeOrLaterEnabled get() = cakeThreeOrLaterForceEnabled ||
             (state.autoDetect && getAutoDetectedValues().cakeThreeOrLaterPresent)
+
+    /**
+     * The class conventions of the enabled versions.
+     */
+    internal val classConventions: List<ClassConventions>
+        get() = listOfNotNull(
+            CakeTwoClassConventions.takeIf { cakeTwoEnabled },
+            CakeThreeAndLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
+        )
+
     val cakeThreeOrLaterDetected get() = getAutoDetectedValues().cakeThreeOrLaterPresent
     val cakeThreeOrLaterDetectedMajorVersion: Int?
         get() = if (state.autoDetect) getAutoDetectedValues().cakeThreeOrLaterMajorVersion else null

@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.configuredmember
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.php.absoluteClassName
@@ -356,10 +357,10 @@ fun controllerConventionType(settings: Settings, fieldName: String, excludedKind
     }
     val result = PhpType()
     if (MemberKind.COMPONENT !in excludedKinds) {
-        result.add("\\${fieldName}Component")
+        CakeTwoClassConventions.componentFqns(settings, fieldName).forEach { result.add(it) }
     }
     if (MemberKind.TABLE !in excludedKinds) {
-        result.add("\\$fieldName")
+        CakeTwoClassConventions.modelFqns(settings, fieldName).forEach { result.add(it) }
     }
     return result
 }
