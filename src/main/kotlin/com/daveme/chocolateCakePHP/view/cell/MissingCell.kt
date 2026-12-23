@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
@@ -93,7 +93,7 @@ data class MissingCell(
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
-            val cellDirectory = TemplateDirStructure.of(templatesDir).cellDirectory ?: return null
+            val cellDirectory = ViewConventions.of(templatesDir).cellDirectory ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
             val classFqn = cellClassFqn(settings, cellName)

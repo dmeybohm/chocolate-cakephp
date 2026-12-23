@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.view.variable.index
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionName
@@ -60,13 +60,13 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
 
         if (isCakeControllerFile(psiFile)) {
             val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
-            val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
+            val plugin = ViewConventions.pluginOfClassFile(project, settings, virtualFile)
             val kind = if (isCakeTwoControllerFile(settings, virtualFile)) ActionOwnerKind.CakeTwoController
                 else ActionOwnerKind.Controller
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
             val cellName = cellNameFromCellFile(virtualFile) ?: return result
-            val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
+            val plugin = ViewConventions.pluginOfClassFile(project, settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
             indexViewFile(result, inputData, psiFile, virtualFile, project, settings)
@@ -104,14 +104,14 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         val elementPrefix = elementPathPrefix(templatesDir)
         val rootNode = psiFile.node ?: return
         val ctx = TemplateNameContext()
-        val structure = TemplateDirStructure.of(templatesDir)
+        val conventions = ViewConventions.of(templatesDir)
 
         val calls = rootNode.collectMethodCalls { it.isThisCall("element") || it.isThisCall("set") }
         for (call in calls) {
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(result, call, elementPrefix, ctx, structure, settings)
+                indexElementCall(result, call, elementPrefix, ctx, conventions, settings)
             }
         }
     }
@@ -121,7 +121,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         call: MethodCallParts,
         elementPrefix: ViewPathPrefix,
         ctx: TemplateNameContext,
-        structure: TemplateDirStructure,
+        conventions: ViewConventions,
         settings: Settings
     ) {
         if (call.parameters.size < 2) {
@@ -136,7 +136,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             return
         }
         for (name in names) {
-            val renderPath = RenderPath(ReferencePluginContext(structure, settings).split(name).first)
+            val renderPath = RenderPath(ReferencePluginContext(conventions, settings).split(name).first)
             if (renderPath.path.isEmpty()) {
                 continue
             }

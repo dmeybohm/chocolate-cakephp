@@ -82,7 +82,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val project = psiElement.project
         val file = psiElement.containingFile?.originalFile?.virtualFile ?: return PsiElement.EMPTY_ARRAY
-        val cellDirectory = viewFileOf(project, settings, file)?.structure?.cellDirectory
+        val cellDirectory = viewFileOf(project, settings, file)?.conventions?.cellDirectory
         if (cellDirectory != null) {
             return cellNames.flatMap { cellName ->
                 val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings) ?: return@flatMap emptyList()

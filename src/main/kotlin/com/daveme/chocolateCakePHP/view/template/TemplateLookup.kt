@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.AllViewPaths
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
 import com.daveme.chocolateCakePHP.cake.TemplateContext
-import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
+import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
@@ -78,10 +78,10 @@ data class TemplateKey(
      * The key of the data view file of this template for [extension], or null when it has none.
      * The subdirectory goes after the template path, or before the whole key by the root rule.
      */
-    fun dataViewKey(extension: String, structure: TemplateDirStructure): String? =
+    fun dataViewKey(extension: String, conventions: ViewConventions): String? =
         when (anchor) {
             is TemplateAnchor.UnderPath -> resolveViewPath(anchor.path + extension + "/" + written.removePrefix(anchor.path))
-            is TemplateAnchor.ByRootRule -> if (structure == TemplateDirStructure.CakeTwo) null else resolveViewPath("$extension/$written")
+            is TemplateAnchor.ByRootRule -> if (conventions == ViewConventions.CakeTwo) null else resolveViewPath("$extension/$written")
             TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> null
         }
 }
@@ -106,7 +106,7 @@ internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, se
     val prefix = settings.pluginPrefixOf(name)
     val plugin = prefix?.pluginName
     val rest = prefix?.rest ?: name
-    val dotRooted = context.structure.dotRootedPath(rest)
+    val dotRooted = context.conventions.dotRootedPath(rest)
     return if (dotRooted != null) {
         listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
     } else if (rest.startsWith('/')) {
@@ -136,7 +136,7 @@ class ClassTemplateLookup private constructor(
     val project: Project,
     private val settings: Settings,
     private val projectDir: VirtualFile,
-    private val structure: TemplateDirStructure,
+    private val conventions: ViewConventions,
     private val plugin: String?,
     private val kinds: List<TemplatesDir>,
     val ownerPath: ViewOwnerPath,
@@ -146,7 +146,7 @@ class ClassTemplateLookup private constructor(
      * [templatePaths].
      */
     fun context(templatePaths: List<String> = emptyList()): TemplateContext =
-        TemplateContext(structure, plugin, templatePaths, ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
+        TemplateContext(conventions, plugin, templatePaths, ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
 
     /**
      * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
@@ -165,23 +165,23 @@ class ClassTemplateLookup private constructor(
         else
             settings.dataViewExtensions.mapNotNull { extension ->
                 kinds.mapNotNull { kind ->
-                    key.dataViewKey(extension, TemplateDirStructure.of(kind))?.let { resolution(kind, it, key.plugin) }
+                    key.dataViewKey(extension, ViewConventions.of(kind))?.let { resolution(kind, it, key.plugin) }
                 }.reduceOrNull { a, b -> a + b }?.let { extension to it }
             }
 
     /**
      * Whether one of the template names [names] with the plugin prefix [prefix], or with none when
-     * null, has the data view [dataViewKey], by the conventions of [structure].
+     * null, has the data view [dataViewKey], by [conventions].
      */
-    fun hasDataView(names: MethodTemplateNames, prefix: String?, dataViewKey: String, structure: TemplateDirStructure): Boolean =
+    fun hasDataView(names: MethodTemplateNames, prefix: String?, dataViewKey: String, conventions: ViewConventions): Boolean =
         ownerPath !is CellPath && templateKeysOf(names, settings).any { key ->
-            key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, structure) == dataViewKey }
+            key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, conventions) == dataViewKey }
         }
 
     private fun resolution(kind: TemplatesDir, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(project, settings, kind)
         val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
-        return roots.lookUp(TemplateDirStructure.of(kind), listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
+        return roots.lookUp(ViewConventions.of(kind), listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
             createInApp = true, notFallingBackTo = listOfNotNull(plugin))
     }
 
@@ -198,9 +198,9 @@ class ClassTemplateLookup private constructor(
             val kinds = (allTemplatePathsOfSourceFile(project, settings, file.originalFile) ?: appTemplatePaths(project, settings))
                 ?.mainTemplatePaths?.map { it.templatesDir }
                 ?: return null
-            val structure = TemplateDirStructure.ofRenderingFile(project, settings, virtualFile)
-            val plugin = structure.pluginOf(virtualFile, projectDir, settings)
-            return ClassTemplateLookup(project, settings, projectDir, structure, plugin, kinds, ownerPath)
+            val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
+            val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
+            return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, kinds, ownerPath)
         }
     }
 }
@@ -225,7 +225,7 @@ fun outsideViewResolution(
         val key = resolveViewPath(keyOf(kind)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, kind)
         val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
-        roots.lookUp(TemplateDirStructure.of(kind), listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
+        roots.lookUp(ViewConventions.of(kind), listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
 }
 

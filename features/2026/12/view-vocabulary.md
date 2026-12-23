@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-23. Step 1 is implemented. This follows
+Planned 2026-12-23. Steps 1 to 2 are implemented. This follows
 [code-organization](code-organization.md) and
 [code-organization-view-split](code-organization-view-split.md), which settled where the files
 and packages are and left the declarations' names alone. It is a plan for a series of small
@@ -395,3 +395,6 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
   and `src/test` found no use of them the plan had not named. `findFirstMethodWithName` in
   `php/PhpClasses.kt` had `controllerMethodFromViewFilename` as its one caller, so it went
   too, which the plan had not listed.
+- Step 2, on `view-vocabulary-conventions`: renamed `TemplateDirStructure` to
+  `ViewConventions`, its file, `layoutStructuresOf` and every `structure` that held one. The doc
+  comments that said "structure" say "conventions".
