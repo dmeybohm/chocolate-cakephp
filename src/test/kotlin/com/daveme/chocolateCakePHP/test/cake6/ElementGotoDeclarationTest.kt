@@ -56,6 +56,11 @@ class ElementGotoDeclarationTest : Cake6BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
+    fun `test goto declaration on the condition of a short ternary in element`() {
+        configure(template("Movie/artist", "echo \$this->element('<caret>Director/filmography' ?: 'breadcrumb');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
+    }
+
     // One of the other plugins may be the theme:
     fun `test unprefixed element in an app template reaches an unrelated plugin's element when nothing else has it`() {
         writeFile("cake6/vendor/test/test_plugin/templates/element/sidebar.php", "<?php\necho 1;\n")

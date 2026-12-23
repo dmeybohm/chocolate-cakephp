@@ -364,6 +364,25 @@ does and not what CakePHP does.
 - Ran `MissingViewFileInspectionTest` and `ClassTemplateLookupTest` of every version, with the
   goto declaration, cell and walk tests of cake5: 694 tests pass. The full suite was not run.
 
+#### Review: `template-names-short-ternary-condition`
+
+A review of the stack raised two cases of a short ternary. Each got a test before any change.
+
+- **The fix and goto declaration did nothing on a literal in the condition**, as in
+  `element('a' ?: 'b')`. Three tests failed. The walk reads the condition as a name, so the
+  inspection offers the fix, but `templateArgumentFromLiteral` turned back at every ternary
+  condition. It now passes through the condition of a short ternary. This is older than the
+  stack: the PSI walk read the condition too, and `argumentAround` turned back the same way.
+- **The inspection missing a known name in the condition**, as in
+  `$v = 'a'; $this->element($v ?: 'b')`, did not happen. The test passed on the code as it was.
+  PSI gives the condition of a short ternary as its `trueVariant`, so `knownVariableLiterals`
+  reads it already. The test stays, and the code is unchanged.
+- Tests: two in `MissingViewFileInspectionTest` of each version, and one for each of
+  `ElementGotoDeclarationTest` and `TemplateGotoDeclarationTest` where the version has the
+  ternary tests (cake5 and cake6, and the element one in cake2).
+- Ran the inspection and goto declaration tests of every version, with the cell and lookup
+  tests of cake5: 613 tests pass. The full suite was not run.
+
 #### Proposed, not done
 
 No step renames a declaration. Two names no longer say what they hold, and a rename of each is
