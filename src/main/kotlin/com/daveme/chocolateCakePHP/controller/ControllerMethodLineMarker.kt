@@ -13,7 +13,6 @@ import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
-import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
@@ -189,35 +188,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             element,
             useAltLabel = true,
         )
-    }
-
-    /**
-     * Find the outermost MethodReference in a chain.
-     * For: $this->viewBuilder()->setTemplate('x'), returns setTemplate reference
-     * For: $this->viewBuilder()->setTemplatePath('y')->setTemplate('x'), returns setTemplate reference
-     *
-     * Method chaining in PSI works via classReference, not parent-child:
-     * - setTemplate.classReference = setTemplatePath
-     * - setTemplatePath.classReference = viewBuilder
-     */
-    private fun findOutermostMethodReference(startRef: MethodReference): MethodReference? {
-        var current = startRef
-
-        // Find which MethodReferences in the same scope have this as their classReference
-        val containingMethod = PsiTreeUtil.getParentOfType(startRef, Method::class.java) ?: return startRef
-        val allMethodRefs = PsiTreeUtil.findChildrenOfType(containingMethod, MethodReference::class.java)
-
-        // Keep finding method references that have the current one as their classReference
-        while (true) {
-            val nextRef = allMethodRefs.find { it.classReference == current }
-            if (nextRef != null) {
-                current = nextRef
-            } else {
-                break
-            }
-        }
-
-        return current
     }
 
     private fun relatedItemLineMarkerInfo(

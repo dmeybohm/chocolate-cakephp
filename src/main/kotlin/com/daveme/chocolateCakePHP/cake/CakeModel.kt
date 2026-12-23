@@ -9,10 +9,6 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
-fun isCakeTwoModelClass(classes: Collection<PhpClass>): Boolean {
-    return classes.any { phpClass -> phpClass.superFQN == "\\AppModel" }
-}
-
 /**
  * Whether [fqn] is a CakePHP 2 model, extending `\AppModel` or `\Model` at any depth.
  */

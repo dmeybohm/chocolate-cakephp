@@ -54,6 +54,3 @@ data class SettingsState(
     @XCollection
     var themeConfigs: List<ThemeConfig> = listOf(),
 )
-
-// For accessibility from Java, which doesn't support copy() with default args:
-fun copySettingsState(state: SettingsState): SettingsState = state.copy()

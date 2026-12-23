@@ -43,10 +43,6 @@ fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
 fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.helperFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
-fun PhpIndex.componentAndModelClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
-    this.componentFieldClassesFromFieldName(settings, fieldName) +
-            this.modelFieldClassesFromFieldName(settings, fieldName)
-
 fun PhpIndex.componentFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.componentFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
@@ -65,9 +61,6 @@ fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType 
 
 fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): PhpType =
     typeOf(settings.classConventions.flatMap { it.controllerFieldFqns(settings, fieldName) })
-
-fun controllerTypeFromControllerName(settings: Settings, controllerName: String): PhpType =
-    typeOf(settings.classConventions.flatMap { it.controllerFqns(settings, controllerName) })
 
 fun viewType(settings: Settings): PhpType =
     typeOf(settings.classConventions.map { it.viewFqn(settings) })
