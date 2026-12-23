@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.cell.MissingCell

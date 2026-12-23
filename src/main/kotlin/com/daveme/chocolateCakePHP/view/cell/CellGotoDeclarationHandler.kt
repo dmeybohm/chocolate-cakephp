@@ -2,6 +2,9 @@ package com.daveme.chocolateCakePHP.view.cell
 
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.view.template.isInConcatenation
+import com.daveme.chocolateCakePHP.view.template.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.findPluginConfigByName
 import com.daveme.chocolateCakePHP.php.plainContents
 import com.daveme.chocolateCakePHP.view.template.cellCallResolution

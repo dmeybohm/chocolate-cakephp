@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.cake.actionNamesFromViewBuilderCall
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromViewBuilderCall
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler

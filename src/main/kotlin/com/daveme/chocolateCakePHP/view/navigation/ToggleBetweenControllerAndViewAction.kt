@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.view.navigation
 
 import com.daveme.chocolateCakePHP.*
 import com.daveme.chocolateCakePHP.cake.*
+import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.navigation.getScreenPoint
 import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
 import com.daveme.chocolateCakePHP.navigation.showPsiFilePopupFromEditor

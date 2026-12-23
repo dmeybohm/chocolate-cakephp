@@ -1,15 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AllTemplatePaths
-import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.ViewPath
-import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
-import com.daveme.chocolateCakePHP.cake.isCalledOnViewBuilder
-import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.templatePathsBefore
-import com.daveme.chocolateCakePHP.cake.templatePathsOfContainingMethod
-import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -50,14 +42,6 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
             resolutions.flatMap { it.createPaths }.distinctBy { it.fullPath },
         )
     }
-}
-
-/**
- * The template directories a controller or cell in [file] renders from.
- */
-fun allTemplatePathsOfSourceFile(project: Project, settings: Settings, file: PsiFile): AllTemplatePaths? {
-    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file) ?: return null
-    return allTemplatePathsFromTopSourceDirectory(project, settings, topSourceDirectory)
 }
 
 // The expression giving the names, and the template paths that can be set when it renders:

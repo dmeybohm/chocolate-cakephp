@@ -1,19 +1,13 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.GivenTemplateName
-import com.daveme.chocolateCakePHP.cake.MethodTemplateNames
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplateDirStructure
 import com.daveme.chocolateCakePHP.cake.TemplatePath
-import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.cake.actionNamesFromRenderCall
-import com.daveme.chocolateCakePHP.cake.actionNamesFromViewAssignment
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.templatePathCandidatesAt
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.view.template.index.ElementType

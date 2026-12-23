@@ -1,56 +1,18 @@
-package com.daveme.chocolateCakePHP.cake
+package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.php.StringPart
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isInterpolatedString
 import com.daveme.chocolateCakePHP.php.joinedParts
-import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.php.precedingAssignments
 import com.intellij.psi.PsiElement
-import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
-import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.ParenthesizedExpression
 import com.jetbrains.php.lang.psi.elements.PhpMatchArm
 import com.jetbrains.php.lang.psi.elements.PhpMatchExpression
-import com.jetbrains.php.lang.psi.elements.SelfAssignmentExpression
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.TernaryExpression
 import com.jetbrains.php.lang.psi.elements.Variable
-
-fun addViewFilenameExtension(
-    templatesDirectory: TemplatesDir,
-    name: String,
-    settings: Settings,
-    convertCase: Boolean
-): String {
-    return when (templatesDirectory) {
-        is CakeFourAndLaterTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.php" // cake 4+
-        is CakeThreeTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTemplateExtension}"
-        is CakeTwoTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTwoTemplateExtension}"
-    }
-
-}
-
-/**
- * The template name CakePHP looks up for a name given in code. The part after a plugin prefix
- * is underscored when it has no slash and used as written otherwise. A dotted prefix that names
- * no configured plugin is part of the name.
- */
-fun renderedTemplateName(name: String, settings: Settings): String {
-    val prefix = settings.pluginPrefixOf(name) ?: return inflectedTemplateName(name)
-    return name.substring(0, name.length - prefix.rest.length) + inflectedTemplateName(prefix.rest)
-}
-
-/**
- * The template name CakePHP looks up for a name without a plugin prefix: underscored when it
- * has no slash, and as written otherwise.
- */
-fun inflectedTemplateName(name: String): String =
-    if (name.contains('/')) name else name.camelCaseToUnderscore()
 
 /**
  * Collect every literal string a template expression can evaluate to.
@@ -203,30 +165,6 @@ private fun expandedLiterals(
     return expandNames(partValues) { it.first }.map { expanded ->
         TemplateNameLiteral(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
     }
-}
-
-/**
- * The plain `$name = <expr>` assignments that textually precede a use of `$name` in the same
- * scope (method, function, closure, or file), in source order. `$this` has none.
- */
-fun precedingAssignments(variable: Variable): List<AssignmentExpression> {
-    val name = variable.name
-    if (name == "this") {
-        return emptyList()
-    }
-    val scope: PsiElement = PsiTreeUtil.getParentOfType(variable, Function::class.java)
-        ?: variable.containingFile
-        ?: return emptyList()
-    val useOffset = variable.textRange.startOffset
-
-    return PsiTreeUtil.findChildrenOfType(scope, AssignmentExpression::class.java)
-        .filter { assignment ->
-            assignment !is SelfAssignmentExpression &&
-                (assignment.variable as? Variable)?.name == name &&
-                assignment.textRange.startOffset < useOffset &&
-                PsiTreeUtil.getParentOfType(assignment, Function::class.java) == (scope as? Function)
-        }
-        .sortedBy { it.textRange.startOffset }
 }
 
 /**
