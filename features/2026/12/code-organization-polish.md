@@ -253,15 +253,8 @@ The review also raised these. Each was decided before, or is decided here.
 
 ## Ordering against open work
 
-Of the open branches, `behavior-support` changes six files of `configuredmember`,
-`model/CustomFinderCompletionContributor.kt` and `model/CustomFinderGotoDeclarationHandler.kt`,
-and `route-attributes` has no change to the main source yet. While `behavior-support` is open:
-
-- Step 2 leaves out `ConfiguredMemberDataIndexer.kt`, `ConfiguredMemberIndex.kt` and the two
-  `CustomFinder` files, which are four of its 46.
-- Step 3 leaves out the one line of `CustomFinderGotoDeclarationHandler.kt`.
-- Step 6 leaves the names spelled out in `ConfiguredMemberService.kt`, and its
-  `CAKE_VIEW_CLASS`.
+Of the open branches, `route-attributes` has no change to the main source yet, so no step leaves a
+file out for it.
 
 Step 2 goes before the steps that change code, so that the imports they add follow the rule.
 Step 3 goes before step 7 and leaves the indexer to it. Steps 4 to 7 touch different files and
