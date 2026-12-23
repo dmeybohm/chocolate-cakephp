@@ -1,0 +1,244 @@
+# Consolidate the template names
+
+## Status
+
+Examined 2026-12-23, on `consolidate-template-names`. This branch holds the findings, the plan and
+the test that compares the two walks. Nothing in the main source has changed. Each step of the
+plan is its own branch and PR, as with [code-organization](code-organization.md) and
+[code-organization-view-split](code-organization-view-split.md), which this follows. See
+[Implementation Progress](#implementation-progress).
+
+## The problem
+
+Figures are from `main` at 710d2ac6, where the main source is 22,959 lines of Kotlin in 171 files.
+
+Four files are named for template names, in three packages, and the names do not say which one
+holds what:
+
+| File | Lines | Holds |
+|---|---|---|
+| `cake/TemplateNameLiterals.kt` | 261 | three functions that spell a file name from a template name, the PSI walk from an expression to the names it can have, the walk up from a clicked literal, and `precedingAssignments` |
+| `cake/MethodTemplateNames.kt` | 152 | `GivenTemplateName`, `MethodTemplateNames`, and the names a method or one of its calls gives, with the template paths that apply |
+| `view/template/ControllerTemplateNames.kt` | 78 | the names one call gives, each with the files it reaches and the places it can be created at, and `allTemplatePathsOfSourceFile` |
+| `view/template/index/TemplateNames.kt` | 317 | the AST walk from an expression to the names it can have, and the assignments and uses of a variable in its scope |
+
+Beside them in `cake` are `KnownTemplateValues.kt` (186), `TemplatePathSetters.kt` (278),
+`TemplatePath.kt` (56) and `ExpandedNames.kt` (35). The four of these that read PHP code rather
+than state a convention of the framework, the first two files above and the first two here, are
+877 lines of `cake`'s 3,324.
+
+A template name goes through four stages on the way to a file. The files above are spread over
+the first two, and each of those is written more than once:
+
+| Stage | What it does | Written in |
+|---|---|---|
+| Read | an expression to the names it can have | `templateNameLiterals` (PSI), `extractTemplateNames` (AST), `knownLiterals` (PSI, only when every value is known), `MissingViewFile.knownVariableLiterals` (PSI) |
+| Gather | a call or a method to its names, with the template paths that apply | the four `actionNamesFrom...` functions, `ControllerTemplateNames.templateExpressionOf`, `TemplateGotoDeclarationHandler`, `ControllerMethodLineMarker`, and the scans of the index |
+| Key | a name and its context to `TemplateKey` | `templateKeysOf` in `TemplateLookup.kt`, once |
+| Resolve | a key to files and places to create | `ClassTemplateLookup` and `ViewCallResolution`, once each for a class and for a view file |
+
+### 1. The walk from an expression to its names is written twice
+
+`cake/TemplateNameLiterals.kt` walks PSI and `view/template/index/TemplateNames.kt` walks the AST.
+Both handle a literal, a ternary, `match`, parentheses, a variable through its earlier
+assignments, an interpolated string and a concatenation. Their doc comments are the same twenty
+lines, and the PSI one ends: "This mirrors the AST-level rules in ViewFileDataIndexer so the
+gutter markers and the view file index always agree."
+
+They are kept in step by hand. `ExpandedTemplateNamesTest` compares them for `element()` calls,
+and `StringNodesTest` for the value of a plain string. `core/TemplateNameWalksTest`, added here,
+compares them directly on 56 expressions:
+
+- 54 read the same names, in the same order: quoting and escapes, heredoc and nowdoc, every
+  nesting of ternary, `match` and parentheses, variables assigned in branches, twice, after the
+  use, in a cycle or by `.=`, interpolation in each syntax, concatenation, the limit on expanded
+  names, and the scopes of methods, functions, closures and arrow functions.
+- 2 differ, both a short ternary whose condition has a value. For `$v = 'a'; render($v ?: 'b')`
+  the PSI walk reads `a` and `b`, and the AST walk reads `b`. PHP gives `$v` when it is truthy,
+  so the PSI walk is right. Both doc comments say the condition is never read.
+
+So the gutter marker and goto declaration reach `a`, and the index has no reference to `a` from
+that call. That the navigation back from `a` then misses the call follows from this and was not
+tested end to end.
+
+The PSI walk returns more than names: `TemplateNameLiteral` has the literal, whether it was
+reached through a variable, and the literals an interpolated name was built from. The AST walk
+has all of these in hand as nodes and drops them. The PSI walk already reads the AST for
+interpolation and concatenation (`node.joinedParts()`).
+
+### 2. Which code gives a template name is restated in five places
+
+A `$this->render()` call, a `setTemplate()` call on the view builder and a `$this->view`
+assignment each give a name, with the template paths set before the call or anywhere in the
+method. `ControllerTemplateNames.templateExpressionOf` says this in ten lines and is private.
+The same three cases are also:
+
+- `actionNamesFromRenderCall`, `actionNamesFromViewBuilderCall` and
+  `actionNamesFromViewAssignment` in `MethodTemplateNames.kt`, one arm each.
+- the three `handle...` functions of `TemplateGotoDeclarationHandler`, upward from a literal.
+- the three `markerFor...` functions of `ControllerMethodLineMarker`, from `$this`.
+- `templateNamesOf` in `ViewFile.kt`, from an index reference.
+
+They differ in small ways. `RenderMethodPattern` takes `render` in any case and
+`actionNamesFromRenderCall` only as written. `actionNamesFromViewBuilderCall` collects every
+`setTemplate()` call of the method and finds its own by offset. Whether a field is `$this->view`
+is `isFieldOfThis` in `TemplatePathSetters.kt`, `isViewFieldOfThis` in
+`ControllerTemplateNames.kt`, and written out in the handler and the marker.
+
+### 3. The walks around a known value repeat the same shapes
+
+- `MissingViewFile.argumentAround` is `templateArgumentFromLiteral` without the step through a
+  concatenation.
+- `MissingViewFile.knownVariableLiterals` walks a ternary, `match` and parentheses to call
+  `knownLiterals`, which walks them again.
+- `MissingViewFile.usesAfter` (PSI) and `laterUsesOfAssignedVariable` (AST) both find the later
+  uses of a variable in its scope.
+
+### 4. The code that reads PHP is in `cake` for a reason that no longer holds
+
+The template name functions were written in `cake/CakeController.kt`, and step 4 of the code
+organization plan moved `KnownTemplateValues` down beside them, since `cake` may not import from
+`view`. The view split then took them out of `CakeController.kt` into files of their own. Now
+`TemplateNameLiterals`, `MethodTemplateNames`, `KnownTemplateValues` and `TemplatePathSetters`
+are used by each other and by `view`, and by nothing else in `cake`. The one exception is
+`addViewFilenameExtension`, which `CakeController.kt` uses and which reads no PHP.
+
+Some of what the files hold is about neither templates nor CakePHP. `precedingAssignments`,
+`assignedValueNodes`, `laterUsesOfAssignedVariable`, `isExpressionNode` and the scope cache
+`TemplateNameContext` are about the assignments of a PHP variable in its scope.
+`CellMethodPattern` and `CellCallTemplates` use them for cells.
+
+## Scope
+
+In scope: the declarations of the eight files above, where they live, and the private copies of
+them in `MissingViewFile`, `TemplateGotoDeclarationHandler`, `ControllerMethodLineMarker` and
+`ViewFile.kt`.
+
+Out of scope:
+
+- The key and resolve stages, which are written once.
+- The scans of the index for calls and methods (`ViewReferenceScan`, `ViewBuilderScan`,
+  `CellReferenceScan`). They gather from the AST what step 3 gathers from PSI. Whether they can
+  share more than the walk is a question about the index.
+- The layout of the tests. Their imports follow the moves.
+
+## Plan
+
+It is possible, in three steps that each stand alone, and a fourth that needs a closer look
+first. Steps 1 and 3 change no behaviour. Step 2 changes the one case above.
+
+### Step 1: a home for reading template names (`template-names-package`)
+
+A pure move. The code that reads names and template paths from PHP leaves `cake` for a package
+below `view/template` and its index:
+
+| Goes to | Holds |
+|---|---|
+| `view/template/names` | `TemplateNameLiterals.kt` without its three file name functions, `KnownTemplateValues.kt`, `TemplatePathSetters.kt`, `MethodTemplateNames.kt`, `ExpandedNames.kt`, and `index/TemplateNames.kt` without what goes to `php`, which keeps its name until step 2 merges it into `TemplateNameLiterals.kt` |
+| `php/VariableAssignments.kt` | `precedingAssignments`, `assignedValueNodes`, `laterUsesOfAssignedVariable`, `isExpressionNode`, and `TemplateNameContext` with the scope functions it caches for |
+| `cake/ViewPaths.kt` | `inflectedTemplateName`, `renderedTemplateName`, `addViewFilenameExtension` and `templateNamesUnderPaths`, which work on a name as a string, beside `joinViewPath` and `resolveViewPath` |
+| `view/template/TemplateLookup.kt` | `allTemplatePathsOfSourceFile`, beside its one caller |
+
+`TemplatePath.kt` stays in `cake`: `TemplatePath` and `TemplateContext` are what the framework
+knows of a path, and read no code.
+
+The imports then go one way: `php`, then `cake`, then `view/template/names`, then
+`view/template/index` and `view/template`. The package depends on nothing in `view/template`.
+`cake` drops to about 2,450 lines.
+
+The alternative is to put the files directly in `view/template`, which would then have 18 files
+and about 3,200 lines. A subpackage is preferred because the index depends on this code and not
+the other way, the way `view/template/index` is already set apart. The name `names` is open.
+
+### Step 2: one walk (`template-names-one-walk`)
+
+The AST walk becomes the only one, and keeps what the PSI walk needs:
+
+- It gives, for each name, the node that spells it, whether a variable was passed through, and
+  the nodes an interpolated name was built from.
+- `extractTemplateNames` takes the names of that and drops repeats, as now.
+- `templateNameLiterals` runs it on `expression.node` and wraps each node's `psi` in a
+  `TemplateNameLiteral`. Its callers do not change.
+- The private PSI walk in `TemplateNameLiterals.kt` goes: `templateNameLiterals`,
+  `expandedLiterals` and `templateNameLiteralsOfVariable`, about 80 lines, and one of the two
+  twenty-line comments.
+- The walk reads the condition of a short ternary. The index then records the reference it
+  misses today, so `ViewFileIndex` and `ViewVariableIndex` raise their versions, and the
+  changelog gets a line under 1.2.0.
+
+`TemplateNameWalksTest` is the check. Its first test must still pass, and its second turns into
+a case of the first. After the step both sides are one function, so the test is reduced to the
+names the walk reads, and the comparison in `ExpandedTemplateNamesTest.elementNames` can go.
+
+### Step 3: one reader of the code that gives a name (`template-names-call-reader`)
+
+`templateExpressionOf` moves to `names/MethodTemplateNames.kt` and becomes the one place that
+says which code gives a name and with which paths. `RenderMethodPattern` and
+`ElementMethodPattern` move with it, since it uses the first.
+
+- The three `actionNamesFrom...Call` functions become one, which reads the names of what
+  `templateExpressionOf` returns. `ControllerMethodLineMarker` and `ViewFile.templateNamesOf`
+  call it.
+- `isViewFieldOfThis` goes for `isFieldOfThis`, in its file and where the handler and the marker
+  write it out.
+- `ControllerTemplateName` and `controllerTemplateNames` move to `TemplateLookup.kt`, beside
+  `actionViewFiles`, which resolves a `MethodTemplateNames` the same way.
+  `ControllerTemplateNames.kt` is then empty and goes.
+
+To check before starting: that taking `render` in any case in the marker changes nothing a test
+or a user would see, and that `actionNamesFromViewBuilderCall` gives the same names once it
+stops going through every `setTemplate()` call of the method.
+
+The handler and the marker each start from a different element, a literal and `$this`, so they
+keep their own way to the call. What they share is what they do once they have it.
+
+### Step 4: the known values, after a closer look
+
+Not planned in detail. `knownLiterals` is the walk of step 2 with a stricter rule for a variable
+(`knownAssignments` rather than every earlier assignment) and for a short ternary. Whether it
+can be that walk with the rule passed in, and whether `MissingViewFile` can then drop
+`knownVariableLiterals`, `argumentAround` and `usesAfter`, depends on why `argumentAround` does
+not step through a concatenation. That needs reading `MissingViewFile` against its tests, after
+step 2 has settled what the walk returns.
+
+### After the steps
+
+| Now | After |
+|---|---|
+| `cake/TemplateNameLiterals.kt` | `view/template/names/TemplateNameLiterals.kt`, with one walk for PSI and AST |
+| `view/template/index/TemplateNames.kt` | gone, into the file above and `php/VariableAssignments.kt` |
+| `cake/MethodTemplateNames.kt` | `view/template/names/MethodTemplateNames.kt`, with the one reader of calls |
+| `view/template/ControllerTemplateNames.kt` | gone, into `TemplateLookup.kt` and the file above |
+
+Two files named for template names, in one package, one for each of the read and gather stages.
+
+## Ordering against open work
+
+Step 1 moves files, so it conflicts with any branch that changes them. Of the open branches,
+neither `behavior-support` nor `route-attributes` changes a file of `cake` or `view/template`. A
+branch that starts work on template names while the steps are open should start from step 1.
+Steps 2 and 3 are independent of each other once step 1 is merged.
+
+## Verification
+
+- Step 1 is a pure move when its diff outside import lines and package lines is empty, and the
+  sorted declarations are the same before and after. Twelve test files import from the moved
+  files, with the one added here, and follow.
+- Targeted tests, cake5 first: `TemplateNameWalksTest`, `ExpandedTemplateNamesTest`,
+  `TemplateNamePathPartsTest`, `ViewBuilderTemplatePathTest`, `TemplateGotoDeclarationTest`,
+  `ControllerMarkerPopupTest`, `MissingViewFileInspectionTest`, `RenderBackLinksTest` and
+  `CellCallLineMarkerTest`. CI runs the full suite on each PR.
+
+No assumption tests are needed. The one change in behaviour, the short ternary, is what PHP
+does and not what CakePHP does.
+
+## Implementation Progress
+
+### Session #1
+
+- Mapped every declaration of the eight files to the files that use it, in the main source and
+  the tests. The findings above are from that map.
+- Added `core/TemplateNameWalksTest`. It runs both walks on the argument of a `probe()` call. Its
+  first test holds the 54 expressions they agree on, and its second the two short ternaries
+  they do not, with what each reads today.
+- No step of the plan is started.
