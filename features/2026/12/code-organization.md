@@ -149,13 +149,15 @@ internal sealed class ClassConventions {
     abstract fun controllerFqns(settings: Settings, name: String): List<String>
     abstract fun viewClass(settings: Settings): String
     // the base classes the get...Subclasses functions start from
-
-    object CakeTwo : ClassConventions() { ... }
-    object CakeThreeAndLater : ClassConventions() { ... }
 }
+
+internal object CakeTwoClassConventions : ClassConventions() { ... }
+internal object CakeThreeAndLaterClassConventions : ClassConventions() { ... }
 ```
 
-Both implementations are stateless objects that take the settings as a parameter, as
+The implementations carry the type's name, as `CakeTwoRouteRules` does, rather than nesting as
+`CakeTwo` and `CakeThreeAndLater`: `TemplateDirStructure` already nests an object and a class
+of those names. Both are stateless objects that take the settings as a parameter, as
 `TemplateDirStructure.viewClassReceivers(settings)` does. Nothing is built per lookup, and
 nothing is cached, so there is nothing to invalidate when the app namespace, the plugins or
 the detected versions change.
