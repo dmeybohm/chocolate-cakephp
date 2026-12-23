@@ -233,3 +233,13 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   to `CellReferenceScan.kt` and not among the shared readers.
 - Eight functions became internal: the five scans `map()` calls and the three shared readers. The
   rest are still private.
+
+#### Step 3: `code-organization-view-variable-service`
+
+- Split `ViewVariableIndexService.kt` as planned. It is 238 lines, and `RawViewVar.kt` is 372.
+- None of the functions that read indirect `set()` calls uses the service's caches. They need only
+  the stored entry and the PSI of its file.
+- Only `DYNAMIC_KINDS` and `concreteEntries` became internal, since the service uses nothing else
+  of `IndirectViewVariables.kt`.
+- `ViewVariableCall` and `ViewVariablesWithRawVars` stay with the service as the plan has it. The
+  names of the caches and the id of the index are unchanged.

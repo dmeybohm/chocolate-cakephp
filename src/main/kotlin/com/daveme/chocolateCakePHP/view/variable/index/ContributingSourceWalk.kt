@@ -16,8 +16,32 @@ import com.daveme.chocolateCakePHP.view.template.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.template.templatePathsOf
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
+
+/**
+ * One index key that can contribute variables to a view file. See [ViewVariablesKey] for the
+ * three key shapes.
+ */
+sealed class ViewVariableSource {
+    abstract val key: ViewVariablesKey
+
+    /**
+     * The data array passed by the `$this->element()` call at [callOffset] in [file].
+     */
+    data class ElementCallData(override val key: ViewVariablesKey, val file: VirtualFile, val callOffset: Int) : ViewVariableSource()
+
+    /**
+     * `$this->set()` calls in [file] made before the render call at [visibleBefore].
+     */
+    data class ViewSet(override val key: ViewVariablesKey, val file: VirtualFile, val visibleBefore: Int) : ViewVariableSource()
+
+    /**
+     * A controller or cell action reached by walking render / element references backwards.
+     */
+    data class ControllerAction(override val key: ViewVariablesKey) : ViewVariableSource()
+}
 
 /**
  * A bounded walk back through the view file index from one view file to the classes that render it.
