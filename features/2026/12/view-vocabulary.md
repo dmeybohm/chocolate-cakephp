@@ -70,8 +70,11 @@ the same words meaning other things.
    `PluginAndThemeTemplatePaths`, `PluginTemplatePaths` and `AppRootDirectory`.
 
 6. **"Resolution" names two opposite directions.** `ViewCallResolution` is where a name is
-   looked for. `ViewFileResolution` is whether a reference reaches a view file, which its own
-   methods call reaching: `directlyReaches`, `relativelyReaches`.
+   looked for. `ViewFileResolution` is whether a reference the index has for a template key is
+   to a given view file. The index is keyed by the template key alone, so a reference under a
+   key can be to another plugin's file of that key, or a relative `render()` that ends up
+   somewhere else. The three walks back from a view file each make one to tell:
+   `RenderingControllers`, `ContributingSourceWalk` and `directReferencesTo`.
 
 7. **A controller or cell has three names**: `ViewOwnerPath`, `ActionOwnerKind`, and
    `RenderingControllers.Renderer`.
@@ -117,7 +120,7 @@ has one, and the plugin's user-facing one otherwise.
 | location | Where a view file is or can be created, as a path from the project root | `ViewFileLocation`, now `ViewPath` |
 | conventions | What one CakePHP version does | `ClassConventions`, `ViewConventions`, now `TemplateDirStructure` |
 | action owner | A controller or a cell | `ActionOwnerKind`, `ActionOwnerPath`, now `ViewOwnerPath` |
-| looked for, reaches | A name is looked for in places. A reference reaches a view file | `ViewCallResolution`, `ViewFileReach`, now `ViewFileResolution` |
+| looked for, matches | A name is looked for in places. A reference the index has matches a view file when its name finds that file | `ViewCallResolution`, `ViewReferenceMatcher`, now `ViewFileResolution` |
 
 "View" on its own is the framework's view class, as in `viewClassReceivers` and
 `isCalledOnViewBuilder`.
@@ -271,8 +274,12 @@ A rename and nothing else.
 | `PsiElementAndPath` | `ViewReference` |
 | `ElementType` | `ViewReferenceKind`, with its constants and their order unchanged |
 | `ViewReferenceData.elementType`, `ViewReference.elementType` | `kind` |
-| `ViewFileResolution` | `ViewFileReach` |
+| `ViewFileResolution` | `ViewReferenceMatcher` |
 | `TemplateNameContext` | `ScopeAssignments` |
+
+`ViewReferenceMatcher` pairs with `ViewReference`: the index gives the references under a key,
+and the matcher says which of them are to the file. Its methods `resolvesTo`, `directlyReaches`
+and `relativelyReaches` keep their names.
 
 `ViewReferenceDataExternalizer` writes the kind by its ordinal, so the rename does not change
 what is stored, and the index's version stays. `ElementType` is in 38 places in 12 test files,
@@ -289,7 +296,7 @@ A move and nothing else, as the steps of the earlier plans were.
 | `cake/ActionOwnerPath.kt` | `ActionOwnerPath`, `ControllerPath` and the functions that find them, from `CakeView.kt`, which goes. `CellPath` stays in `CakeCell.kt` |
 | `cake/TemplateNames.kt` | `renderedTemplateName`, `inflectedTemplateName`, `templateNamesUnderPaths`, `addViewFilenameExtension`, `joinTemplateKey` and `resolveTemplateKey`, from `ViewPaths.kt`, which goes |
 | `view/template/ViewFileLocation.kt` | `ViewFileLocation` and `ViewFileLocations`, from `CakeView.kt`. Nothing in `cake` uses them |
-| `view/template/ViewFileReferences.kt` | `ViewFileReach`, `RelativeRender` and the `...ReferencesTo` functions, from `ViewFile.kt`, which keeps `ViewFile` and `viewFileOf` |
+| `view/template/ViewFileReferences.kt` | `ViewReferenceMatcher`, `RelativeRender` and the `...ReferencesTo` functions, from `ViewFile.kt`, which keeps `ViewFile` and `viewFileOf` |
 | `view/template/TemplateRoots.kt` | `TemplateRoot`, `TemplateRoots` and `TemplateRootPaths`, from `ViewCallResolution.kt` |
 
 Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, so the move keeps
@@ -305,8 +312,8 @@ Nothing in `cake` outside `CakeView.kt` uses `ViewPath` or `AllViewPaths` now, s
 - **`ViewCallResolution`.** It is also what a controller's, a cell's and a helper's lookups
   return, through `ClassTemplateLookup.resolution`, `cellCallResolution` and
   `outsideViewResolution`, so "view call" is narrower than its use. Step 6 removes the clash by
-  renaming the other `Resolution`. A name such as `TemplateCandidates` would fit better and
-  costs five test classes named for it.
+  renaming the other `Resolution` to `ViewReferenceMatcher`. A name such as
+  `TemplateCandidates` would fit better and costs five test classes named for it.
 - **`ViewConventions` or `TemplateConventions`.** The type answers for helpers, layouts, cells
   and controller classes as well as templates directories, which is why the plan has the first.
 - **`RenderingControllers`.** It finds cells too, and its `Renderer` is a third name for an
