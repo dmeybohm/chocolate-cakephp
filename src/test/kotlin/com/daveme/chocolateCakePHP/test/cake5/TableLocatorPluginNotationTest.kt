@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler
 import com.intellij.codeInsight.lookup.Lookup
 import com.intellij.codeInsight.lookup.LookupManager
@@ -103,7 +103,7 @@ class TableLocatorPluginNotationTest : Cake5BaseTestCase() {
 
     private fun configurePlugin(pluginName: String, namespace: String, pluginPath: String) {
         updateSettings {
-            pluginConfigs = listOf(CakeThreePluginConfig(
+            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(
                 pluginName = pluginName,
                 namespace = namespace,
                 pluginPath = pluginPath,

@@ -104,7 +104,7 @@ internal class ContributingSourceWalk(
 
     private fun isClass(reference: PsiElementAndPath): Boolean =
         reference.nameWithoutExtension.isAnyControllerClass() ||
-            (settings.cake3Enabled && reference.cellName != null)
+            (settings.cakeThreeOrLaterEnabled && reference.cellName != null)
 
     private fun visitClass(step: Step) {
         val plugin = resolution.pluginOf(root.structure, step.reference.file)

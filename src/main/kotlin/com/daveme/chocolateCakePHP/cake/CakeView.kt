@@ -59,7 +59,7 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
 
 fun viewOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFile): ViewOwnerPath? {
     controllerPathFromControllerFile(file)?.let { return it }
-    if (!settings.cake3Enabled) {
+    if (!settings.cakeThreeOrLaterEnabled) {
         return null
     }
     val projectDir = project.guessProjectDir() ?: return null

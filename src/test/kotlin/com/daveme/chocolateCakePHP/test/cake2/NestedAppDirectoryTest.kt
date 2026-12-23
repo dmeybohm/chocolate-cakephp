@@ -11,9 +11,9 @@ class NestedAppDirectoryTest : BaseTestCase() {
         super.setUp()
 
         resetSettings {
-            cake2ForceEnabled = true
+            cakeTwoForceEnabled = true
             autoDetect = false
-            cake2AppDirectory = "src/app"  // Nested path
+            cakeTwoAppDirectory = "src/app"  // Nested path
             composerJsonPath = "cake2_nested/composer.json"
         }
         myFixture.copyFileToProject("cake2_nested/composer.json")
@@ -42,7 +42,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
         }
         """.trimIndent()))
 
-        assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
+        assertTrue(Settings.getInstance(myFixture.project).cakeTwoEnabled)
         val strings = completions()
         assertTrue("Should contain Movie model", strings.contains("Movie"))
     }

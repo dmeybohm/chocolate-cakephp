@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.configuredmemberindex
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.absoluteClassName
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
@@ -137,7 +137,7 @@ object ConfiguredMemberService {
     }
 
     /**
-     * The associations configured by the chains of [tableFqns]. As in [InitializeChainResolver],
+     * The associations configured by the chains of [tableFqns]. As in [CakeThreeAndLaterChainResolver],
      * the nearest class's `initialize()` loads of an alias replace its ancestors', and loads
      * outside `initialize()` are kept from every class.
      */
@@ -234,7 +234,7 @@ object ConfiguredMemberService {
                 values.flatMap { it.declarations }.filter { it.property !in ignored }
             )
         }
-        val cakeTwoBase = if (settings.cake2Enabled) CakeTwoBase.ofChain(phpIndex, chain) else null
+        val cakeTwoBase = if (settings.cakeTwoEnabled) CakeTwoBase.ofChain(phpIndex, chain) else null
         if (cakeTwoBase != null) {
             val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER)
                 cakeTwoPluginOfClass(phpIndex, settings, classFqn)
@@ -243,7 +243,7 @@ object ConfiguredMemberService {
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
                 .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
         }
-        return InitializeChainResolver(configurations).resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
+        return CakeThreeAndLaterChainResolver(configurations).resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
     }
 
     /**
@@ -287,7 +287,7 @@ object ConfiguredMemberService {
             val shortName = name.substring(dotIndex + 1)
             val pluginPrefix = settings.pluginPrefixOf(name)
             val pluginConfig = pluginPrefix?.config
-            if (pluginConfig is CakeThreePluginConfig) {
+            if (pluginConfig is CakeThreeAndLaterPluginConfig) {
                 return listOf(classFqn(pluginConfig.namespace, load.kind, pluginPrefix.rest))
             }
             return conventionCandidates(phpIndex, settings, load.kind, shortName)
@@ -314,10 +314,10 @@ object ConfiguredMemberService {
             namespaces += "\\Cake"
         }
         namespaces += settings.appNamespace
-        settings.cakeThreePluginConfigs.mapTo(namespaces) { it.namespace }
+        settings.cakeThreeAndLaterPluginConfigs.mapTo(namespaces) { it.namespace }
 
         val candidates = namespaces.map { classFqn(it, kind, name) }.toMutableList()
-        if (settings.cake2Enabled) {
+        if (settings.cakeTwoEnabled) {
             candidates += cakeTwoClassFqn(kind, name)
         }
         val distinct = candidates.distinct()

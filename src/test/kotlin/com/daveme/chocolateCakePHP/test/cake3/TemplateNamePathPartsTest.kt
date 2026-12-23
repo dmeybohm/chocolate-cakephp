@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
@@ -24,7 +24,7 @@ class TemplateNamePathPartsTest : Cake3BaseTestCase() {
     }
 
     private fun configureBlog() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         writeFile("$blog/.keep", "")
     }
 

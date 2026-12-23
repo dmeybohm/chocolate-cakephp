@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
-import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
@@ -80,7 +80,7 @@ data class MissingCell(
                 return null
             }
             val settings = Settings.getInstance(project)
-            if (!settings.cake3Enabled || !CellMethodPattern.accepts(call, ProcessingContext())) {
+            if (!settings.cakeThreeOrLaterEnabled || !CellMethodPattern.accepts(call, ProcessingContext())) {
                 return null
             }
             val literal = call.parameters.firstOrNull() as? StringLiteralExpression ?: return null
@@ -124,7 +124,7 @@ data class MissingCell(
                 val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
                 return pathRelativeToProjectRoot(projectDir, appDir)
             }
-            val config = settings.findPluginConfigByName(plugin) as? CakeThreePluginConfig ?: return null
+            val config = settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig ?: return null
             if (config.namespace.trim('\\').isBlank()) {
                 return null
             }
@@ -162,7 +162,7 @@ fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
-    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourTemplatesDir(it) }
+    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourAndLaterTemplatesDir(it) }
     appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return CakeThreeTemplatesDir(it) }
     return null
 }

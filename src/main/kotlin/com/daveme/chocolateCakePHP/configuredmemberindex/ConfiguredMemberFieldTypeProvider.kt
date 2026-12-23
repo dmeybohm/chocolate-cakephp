@@ -36,7 +36,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             ?: return EntityVirtualFieldTypes.complete(expression, project)
         val receiverClass = classOfReceiver(receiver)
         val settings = Settings.getInstance(project)
-        if (receiverClass == null && !(settings.cake2Enabled && isChainWithinBounds(expression))) {
+        if (receiverClass == null && !(settings.cakeTwoEnabled && isChainWithinBounds(expression))) {
             return null
         }
         if (DumbService.getInstance(project).isDumb || !settings.enabled) {
@@ -71,7 +71,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         receiverClass: String,
         fieldName: String
     ): PhpType? {
-        val isModel = settings.cake2Enabled && phpIndex.isCakeTwoModel(receiverClass)
+        val isModel = settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(receiverClass)
         val kinds = if (isModel) setOf(MemberKind.ASSOCIATION) else memberKindsForReceiver(receiverClass) ?: return null
         val declaresField = phpIndex.getClassesByFQN(receiverClass)
             .any { it.findFieldByName(fieldName, false) != null }
@@ -86,7 +86,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         }
         // In a template, ViewHelperInViewTypeProvider knows which classes render it, so for a helper
         // one of them may configure, neither __get() nor the convention should add to its answer:
-        if (settings.cake3Enabled && receiverClass.equals("${settings.appNamespace}\\View\\AppView", ignoreCase = true) &&
+        if (settings.cakeThreeOrLaterEnabled && receiverClass.equals("${settings.appNamespace}\\View\\AppView", ignoreCase = true) &&
             fieldName in ViewHelperReceivers.aliasesOfRenderingClasses(project)
         ) {
             return PhpType().apply {
@@ -106,7 +106,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             }
             // A view loads any helper by name, so its configuration rules nothing out. CakePHP 2
             // views get their helpers from the controllers rendering them, not from this class:
-            isView && settings.cake2Enabled -> null
+            isView && settings.cakeTwoEnabled -> null
             determined && !isView -> PhpType().add(PhpType.NULL)
             else -> conventionFieldType(settings, phpIndex, receiverClass, fieldName, configured)
         }
@@ -126,7 +126,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         // Without a class to show for it, the convention says less than the __get() type does:
         val hasClass = configured?.classFqns.orEmpty().isNotEmpty() ||
             convention.types.any { phpIndex.getClassesByFQN(it).isNotEmpty() }
-        if (settings.cake3Enabled && !hasClass) {
+        if (settings.cakeThreeOrLaterEnabled && !hasClass) {
             return null
         }
         return PhpType().apply {

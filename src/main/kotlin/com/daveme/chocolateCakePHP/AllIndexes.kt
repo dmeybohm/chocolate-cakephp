@@ -42,12 +42,12 @@ fun requestAllIndexesRebuild() {
 fun indexedStateOf(settings: Settings): String =
     listOf(
         settings.enabled,
-        settings.cake2Enabled,
-        settings.cake3Enabled,
+        settings.cakeTwoEnabled,
+        settings.cakeThreeOrLaterEnabled,
         settings.cakeMajorVersion,
         settings.appNamespace,
         settings.appDirectory,
-        settings.cake2AppDirectory,
+        settings.cakeTwoAppDirectory,
     ).joinToString("|")
 
 /**

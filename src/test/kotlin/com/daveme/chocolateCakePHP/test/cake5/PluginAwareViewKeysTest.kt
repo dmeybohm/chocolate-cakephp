@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
@@ -27,8 +27,8 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     private val settings get() = Settings.getInstance(project)
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
-        configurePlugin(CakeThreePluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
     }
 
     private fun sourceController(source: String, namespace: String, members: String, name: String = "Articles") =
@@ -166,7 +166,7 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
     }
 
     fun `test a wrong-case prefix that inflects to a plugin's name is under the template path in the index`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         sourceController(appSource, "App", """
             public function show() {
                 ${'$'}this->viewBuilder()->setTemplatePath('Nested');
@@ -313,7 +313,7 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
 
     fun `test configured vendor plugin is a plugin`() {
         updateSettings {
-            pluginConfigs = listOf(com.daveme.chocolateCakePHP.CakeThreePluginConfig(
+            pluginConfigs = listOf(com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig(
                 pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
             ))
         }

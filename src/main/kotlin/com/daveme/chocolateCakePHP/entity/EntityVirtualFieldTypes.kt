@@ -36,7 +36,7 @@ object EntityVirtualFieldTypes {
             return null
         }
         val settings = Settings.getInstance(project)
-        if (!settings.enabled || !settings.cake3Enabled || DumbService.getInstance(project).isDumb) {
+        if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)

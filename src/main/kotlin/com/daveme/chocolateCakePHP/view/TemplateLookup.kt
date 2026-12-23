@@ -258,8 +258,8 @@ fun outsideViewResolution(
 private fun appTemplatePaths(project: Project, settings: Settings): AllTemplatePaths? {
     val root = settings.rootDirectory ?: return null
     val topDirectories = listOfNotNull(
-        if (settings.cake3Enabled) findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory) else null,
-        if (settings.cake2Enabled) findRelativeFile(root, settings.cake2AppDirectory)?.let(::AppDirectory) else null,
+        if (settings.cakeThreeOrLaterEnabled) findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory) else null,
+        if (settings.cakeTwoEnabled) findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory) else null,
     )
     return topDirectories.firstNotNullOfOrNull { allTemplatePathsFromTopSourceDirectory(project, settings, it) }
 }

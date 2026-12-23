@@ -92,7 +92,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
                 result.add(componentOrModelTypeFromFieldName(settings, fieldReferenceName))
             }
         }
-        if (result.isEmpty && settings.cake2Enabled && isThisInPossibleModel(psiElement)) {
+        if (result.isEmpty && settings.cakeTwoEnabled && isThisInPossibleModel(psiElement)) {
             // $this->Author inside a CakePHP 2 model:
             return PhpType().add(modelChainSignature(listOf(fieldReferenceName), classReference))
         }
@@ -121,11 +121,11 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
                 break
         }
         val result = PhpType()
-        if (settings.cake3Enabled) {
+        if (settings.cakeThreeOrLaterEnabled) {
             // Defer lookup to complete.
             result.add("#" + getKey() + element.name + getKey() + psiElement.name)
         }
-        if (settings.cake2Enabled) {
+        if (settings.cakeTwoEnabled) {
             val receiver = element.classReference ?: return result.takeUnless { it.isEmpty }
             result.add(modelChainSignature(fieldNames, receiver))
         }
@@ -174,10 +174,10 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
 
         val result = PhpType()
 
-        if (settings.cake3Enabled) {
-            val cakeThreeClasses = getCakeThreeClasses(index, settings, firstFieldName, targetFieldName)
-            if (cakeThreeClasses.size > 0) {
-                cakeThreeClasses.forEach { result.add(it.fqn) }
+        if (settings.cakeThreeOrLaterEnabled) {
+            val cakeThreeAndLaterClasses = getCakeThreeAndLaterClasses(index, settings, firstFieldName, targetFieldName)
+            if (cakeThreeAndLaterClasses.size > 0) {
+                cakeThreeAndLaterClasses.forEach { result.add(it.fqn) }
             }
         }
 
@@ -257,7 +257,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return result.takeUnless { it.isEmpty }
     }
 
-    private fun getCakeThreeClasses(phpIndex: PhpIndex, settings: Settings,
+    private fun getCakeThreeAndLaterClasses(phpIndex: PhpIndex, settings: Settings,
                                     firstFieldName: String, targetFieldName: String): Collection<PhpClass> {
         val firstClasses = phpIndex.getPossibleTableClasses(settings, firstFieldName)
         if (firstClasses.size == 0) {

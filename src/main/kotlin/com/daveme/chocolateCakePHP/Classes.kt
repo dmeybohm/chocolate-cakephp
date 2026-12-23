@@ -25,17 +25,17 @@ val PRIMITIVE_TYPES: Set<String> = setOf(
 
 const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
 
-private const val VIEW_HELPER_CAKE2_PARENT_CLASS = "\\AppHelper"
-private const val VIEW_HELPER_CAKE3_PARENT_CLASS = "\\Cake\\View\\Helper"
+private const val VIEW_HELPER_CAKE_TWO_PARENT_CLASS = "\\AppHelper"
+private const val VIEW_HELPER_CAKE_THREE_AND_LATER_PARENT_CLASS = "\\Cake\\View\\Helper"
 
-private const val MODEL_CAKE2_PARENT_CLASS = "\\AppModel"
-private const val MODEL_CAKE3_PARENT_CLASS = "\\Cake\\ORM\\Table"
+private const val MODEL_CAKE_TWO_PARENT_CLASS = "\\AppModel"
+private const val MODEL_CAKE_THREE_AND_LATER_PARENT_CLASS = "\\Cake\\ORM\\Table"
 
-private const val COMPONENT_CAKE2_PARENT_CLASS = "\\AppComponent"
-private const val COMPONENT_CAKE2_BASE_CLASS = "\\Component"
-private const val COMPONENT_CAKE3_PARENT_CLASS = "\\Cake\\Controller\\Component"
+private const val COMPONENT_CAKE_TWO_PARENT_CLASS = "\\AppComponent"
+private const val COMPONENT_CAKE_TWO_BASE_CLASS = "\\Component"
+private const val COMPONENT_CAKE_THREE_AND_LATER_PARENT_CLASS = "\\Cake\\Controller\\Component"
 
-private val cake2HelperBlackList = hashSetOf(
+private val cakeTwoHelperBlackList = hashSetOf(
     "Html5TestHelper",
     "OtherHelperHelper",
     "OptionEngineHelper",
@@ -77,45 +77,45 @@ fun PhpIndex.getAllSubclassesRecursively(
 
 fun PhpIndex.getViewHelperSubclasses(settings: Settings): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
-    if (settings.cake2Enabled) {
-        result += getAllSubclassesRecursively(VIEW_HELPER_CAKE2_PARENT_CLASS).filter {
-            !cake2HelperBlackList.contains(it.name)
+    if (settings.cakeTwoEnabled) {
+        result += getAllSubclassesRecursively(VIEW_HELPER_CAKE_TWO_PARENT_CLASS).filter {
+            !cakeTwoHelperBlackList.contains(it.name)
         }
     }
-    if (settings.cake3Enabled) {
-        result += getAllSubclassesRecursively(VIEW_HELPER_CAKE3_PARENT_CLASS)
+    if (settings.cakeThreeOrLaterEnabled) {
+        result += getAllSubclassesRecursively(VIEW_HELPER_CAKE_THREE_AND_LATER_PARENT_CLASS)
     }
     return result
 }
 
 fun PhpIndex.getModelSubclasses(settings: Settings): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
-    if (settings.cake2Enabled) {
-        result += getAllSubclassesRecursively(MODEL_CAKE2_PARENT_CLASS)
+    if (settings.cakeTwoEnabled) {
+        result += getAllSubclassesRecursively(MODEL_CAKE_TWO_PARENT_CLASS)
     }
-    if (settings.cake3Enabled) {
-        result += getAllSubclassesRecursively(MODEL_CAKE3_PARENT_CLASS)
+    if (settings.cakeThreeOrLaterEnabled) {
+        result += getAllSubclassesRecursively(MODEL_CAKE_THREE_AND_LATER_PARENT_CLASS)
     }
     return result
 }
 
 fun PhpIndex.getComponentSubclasses(settings: Settings): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
-    if (settings.cake2Enabled) {
-        result += getAllSubclassesRecursively(COMPONENT_CAKE2_PARENT_CLASS)
+    if (settings.cakeTwoEnabled) {
+        result += getAllSubclassesRecursively(COMPONENT_CAKE_TWO_PARENT_CLASS)
         // The framework's own components extend Component rather than AppComponent:
-        result += getAllSubclassesRecursively(COMPONENT_CAKE2_BASE_CLASS).filter {
-            it.fqn != COMPONENT_CAKE2_PARENT_CLASS
+        result += getAllSubclassesRecursively(COMPONENT_CAKE_TWO_BASE_CLASS).filter {
+            it.fqn != COMPONENT_CAKE_TWO_PARENT_CLASS
         }
     }
-    if (settings.cake3Enabled) {
-        result += getAllSubclassesRecursively(COMPONENT_CAKE3_PARENT_CLASS)
+    if (settings.cakeThreeOrLaterEnabled) {
+        result += getAllSubclassesRecursively(COMPONENT_CAKE_THREE_AND_LATER_PARENT_CLASS)
     }
     return result
 }
 
 fun PhpIndex.getCellSubclasses(settings: Settings): Collection<PhpClass> {
-    if (!settings.cake3Enabled) {
+    if (!settings.cakeThreeOrLaterEnabled) {
         return emptyList()
     }
     return getAllSubclassesRecursively(CELL_PARENT_CLASS)
@@ -127,7 +127,7 @@ fun PhpIndex.getCellSubclasses(settings: Settings): Collection<PhpClass> {
  * controllers.
  */
 fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
-    if (!settings.cake3Enabled) {
+    if (!settings.cakeThreeOrLaterEnabled) {
         return emptyList()
     }
     return getAllSubclassesRecursively(CONTROLLER_PARENT_CLASS).filter {
@@ -168,17 +168,17 @@ fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> 
 
 fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> {
     val result = arrayListOf<PhpClass>()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result += getClassesByFQN("\\${fieldName}Helper")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result += getClassesByFQN(
             "\\Cake\\View\\Helper\\${fieldName}Helper"
         )
         result += getClassesByFQN(
             "${settings.appNamespace}\\View\\Helper\\${fieldName}Helper"
         )
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result += getClassesByFQN("${pluginConfig.namespace}\\View\\Helper\\${fieldName}Helper")
         }
     }
@@ -191,18 +191,18 @@ fun PhpIndex.componentAndModelClassesFromFieldName(settings: Settings, fieldName
 
 fun PhpIndex.componentFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> {
     val result = arrayListOf<PhpClass>()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result += getClassesByFQN("\\${fieldName}Component")
     }
 
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result += getClassesByFQN(
                 "\\Cake\\Controller\\Component\\${fieldName}Component"
         )
         result += getClassesByFQN(
                 "${settings.appNamespace}\\Controller\\Component\\${fieldName}Component"
         )
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result += getClassesByFQN("${pluginConfig.namespace}\\Controller\\Component\\${fieldName}Component")
         }
     }
@@ -218,14 +218,14 @@ fun PhpIndex.customFinderMethods(types: List<String>, customFinderName: String):
 
 fun PhpIndex.modelFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> {
     val result = arrayListOf<PhpClass>()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result += getClassesByFQN("\\$fieldName")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result += getClassesByFQN(
                 "${settings.appNamespace}\\Model\\Table\\$fieldName"
         )
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result += getClassesByFQN("${pluginConfig.namespace}\\Model\\Table\\${fieldName}")
         }
     }
@@ -249,13 +249,13 @@ fun Collection<PhpClass>.findFirstMethodWithName(methodName: String): Method? {
 
 fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType {
     var result = PhpType()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result = result.add("\\${fieldName}Helper")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result = result.add("\\Cake\\View\\Helper\\${fieldName}Helper")
             .add("${settings.appNamespace}\\View\\Helper\\${fieldName}Helper")
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result = result.add("${pluginConfig.namespace}\\View\\Helper\\${fieldName}Helper")
         }
     }
@@ -282,11 +282,11 @@ fun controllerConventionType(settings: Settings, fieldName: String, excludedKind
 
 fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): PhpType {
     var result = PhpType()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
        result = result .add("\\" + fieldName)
             .add("\\" + fieldName + "Component")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         // todo defer lookup to `complete()` in typeProviders and only use either
         //      the singular or plural, whichever is available.
         val pluralFieldName = Inflector.pluralize(fieldName)
@@ -295,7 +295,7 @@ fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): Ph
             .add("${settings.appNamespace}\\Controller\\Component\\${fieldName}Component")
             .add("${settings.appNamespace}\\Model\\Table\\${pluralFieldName}Table")
             .add("${settings.appNamespace}\\Model\\Table\\${fieldName}Table")
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result = result.add("${pluginConfig.namespace}\\Controller\\Component\\${fieldName}Component")
         }
     }
@@ -304,13 +304,13 @@ fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): Ph
 
 fun controllerTypeFromControllerName(settings: Settings, controllerName: String): PhpType {
     var result = PhpType()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result = result.add("\\${controllerName}Controller")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result = result.add("\\Cake\\Controller\\${controllerName}Controller")
             .add("${settings.appNamespace}\\Controller\\${controllerName}Controller")
-        for (pluginConfig in settings.cakeThreePluginConfigs) {
+        for (pluginConfig in settings.cakeThreeAndLaterPluginConfigs) {
             result = result.add("${pluginConfig.namespace}\\Controller\\${controllerName}Controller")
         }
     }
@@ -319,10 +319,10 @@ fun controllerTypeFromControllerName(settings: Settings, controllerName: String)
 
 fun viewType(settings: Settings): PhpType {
     var result = PhpType()
-    if (settings.cake2Enabled) {
+    if (settings.cakeTwoEnabled) {
         result = result.add("\\AppView")
     }
-    if (settings.cake3Enabled) {
+    if (settings.cakeThreeOrLaterEnabled) {
         result = result.add("${settings.appNamespace}\\View\\AppView")
     }
     return result

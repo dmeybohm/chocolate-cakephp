@@ -57,7 +57,7 @@ class CellCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            if (!settings.cake3Enabled) {
+            if (!settings.cakeThreeOrLaterEnabled) {
                 return
             }
 

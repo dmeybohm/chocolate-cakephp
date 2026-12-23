@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.isRecognizedAsset
@@ -13,8 +13,8 @@ class AssetUsagesTest : Cake4BaseTestCase() {
         val settings = Settings.getInstance(project)
         val state = settings.state.copy()
         state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "TestPlugin", namespace = "\\TestPlugin", pluginPath = "plugins/TestPlugin"),
-            CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"),
+            CakeThreeAndLaterPluginConfig(pluginName = "TestPlugin", namespace = "\\TestPlugin", pluginPath = "plugins/TestPlugin"),
+            CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"),
         )
         state.themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/MyTheme"))
         settings.loadState(state)

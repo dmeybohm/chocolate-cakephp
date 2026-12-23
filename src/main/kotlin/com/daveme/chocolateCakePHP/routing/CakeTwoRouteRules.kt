@@ -50,7 +50,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
      * settings.
      */
     private val prefixes: Set<String> by lazy {
-        detectedPrefixes(project, settings) + settings.cake2RoutingPrefixes
+        detectedPrefixes(project, settings) + settings.cakeTwoRoutingPrefixes
     }
 
     /**
@@ -390,7 +390,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         fun detectedPrefixes(project: Project, settings: Settings): Set<String> {
             val psiManager = PsiManager.getInstance(project)
             val result = linkedSetOf<String>()
-            val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory) ?: return result
+            val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return result
             for (path in listOf("Config/core.php", "Config/bootstrap.php")) {
                 val config = appDirectory.findFileByRelativePath(path)?.let { psiManager.findFile(it) } ?: continue
                 for (call in PsiTreeUtil.findChildrenOfType(config, MethodReference::class.java)) {

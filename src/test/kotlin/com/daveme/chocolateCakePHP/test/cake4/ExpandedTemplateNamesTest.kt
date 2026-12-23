@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.cake.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
@@ -223,7 +223,7 @@ class ExpandedTemplateNamesTest : Cake4BaseTestCase() {
     }
 
     fun `test a plugin hole names the plugin's element`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         template("element/card", directory = "cake4/plugins/Blog/templates")
         val file = template("Movie/index", "\$plugin = 'Blog';\necho \$this->element(\"\$plugin.card\");")
         assertEquals(setOf("plugins/Blog/templates/element/card.php"), markerTargets(viewMarker(file, "element")).toSet())

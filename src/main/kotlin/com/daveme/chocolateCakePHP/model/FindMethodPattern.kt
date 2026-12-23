@@ -16,7 +16,7 @@ object FindMethodPattern :
         }
         val settings =
             Settings.getInstance(methodReference.project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return false
         }
         val classRefType = methodReference.classReference?.type ?: return false

@@ -14,10 +14,10 @@ class BothVersionsRouteTargetTest : BaseTestCase() {
     override fun setUp() {
         super.setUp()
         resetSettings {
-            cake2ForceEnabled = true
-            cake3ForceEnabled = true
+            cakeTwoForceEnabled = true
+            cakeThreeOrLaterForceEnabled = true
             cakeMajorVersion = 5
-            cake2AppDirectory = "app"
+            cakeTwoAppDirectory = "app"
             appDirectory = "src"
             appNamespace = "\\App"
             composerJsonPath = "cake2/composer.json"

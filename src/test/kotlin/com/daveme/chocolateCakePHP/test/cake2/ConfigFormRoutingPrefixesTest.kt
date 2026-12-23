@@ -10,7 +10,7 @@ class ConfigFormRoutingPrefixesTest : Cake2BaseTestCase() {
     }
 
     fun `test form shows the detected prefixes and saves the ones typed`() {
-        updateSettings { cake2RoutingPrefixes = "staff, owner" }
+        updateSettings { cakeTwoRoutingPrefixes = "staff, owner" }
         val form = ConfigForm(project)
         val page = form.createComponent()
         val text = labelled(page, "Routing Prefixes") as JTextField
@@ -20,6 +20,6 @@ class ConfigFormRoutingPrefixesTest : Cake2BaseTestCase() {
         text.text = "staff"
         assertTrue(form.isModified)
         form.apply()
-        assertEquals(listOf("staff"), Settings.getInstance(project).cake2RoutingPrefixes)
+        assertEquals(listOf("staff"), Settings.getInstance(project).cakeTwoRoutingPrefixes)
     }
 }

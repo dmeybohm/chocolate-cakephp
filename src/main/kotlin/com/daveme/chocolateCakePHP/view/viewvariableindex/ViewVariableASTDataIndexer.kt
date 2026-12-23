@@ -55,7 +55,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
             val kind = if (isCakeTwoControllerFile(settings, virtualFile)) ActionOwnerKind.CakeTwoController
                 else ActionOwnerKind.Controller
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
-        } else if (settings.cake3Enabled && isCakeCellFile(virtualFile)) {
+        } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
             val cellName = cellNameFromCellFile(virtualFile) ?: return result
             val plugin = TemplateDirStructure.pluginOfClassFile(project, settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }

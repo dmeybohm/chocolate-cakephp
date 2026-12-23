@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.CreateCellChoices
 import com.daveme.chocolateCakePHP.view.CreateCellField
@@ -134,13 +134,13 @@ class MissingCellTest : Cake5BaseTestCase() {
     }
 
     fun `test a configured plugin whose directory does not exist is not missing`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Ghost", namespace = "\\Ghost", pluginPath = "plugins/Ghost"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Ghost", namespace = "\\Ghost", pluginPath = "plugins/Ghost"))
         assertNull(missingCell("echo \$this->cell('Ghost.Gadget');"))
     }
 
     fun `test a plugin configured with a blank namespace is not missing`() {
         template("element/note", directory = "cake5/plugins/Blank/templates")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blank", namespace = "", pluginPath = "plugins/Blank"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blank", namespace = "", pluginPath = "plugins/Blank"))
         assertNull(missingCell("echo \$this->cell('Blank.Gadget');"))
     }
 

@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.cakeThreePluginName
+import com.daveme.chocolateCakePHP.cake.cakeThreeAndLaterPluginName
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
@@ -168,7 +168,7 @@ sealed class TemplateDirStructure(val id: Char) {
         override val cellTemplatesNameLayouts: Boolean,
     ) : TemplateDirStructure(id) {
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeThreePluginName(file, projectDir, settings, overrideDirectory)
+            cakeThreeAndLaterPluginName(file, projectDir, settings, overrideDirectory)
 
         override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
 
@@ -185,17 +185,17 @@ sealed class TemplateDirStructure(val id: Char) {
         private val cakeThree = CakeThreeAndLater('3', "Plugin", "Layout", "Cell",
             readsHelpersProperty = true, readsLayoutProperty = true, layoutSetters = setOf("setLayout", "layout"),
             cellTemplatesNameLayouts = true)
-        private val cakeFour = CakeThreeAndLater('4', "plugin", "layout", "cell",
+        private val cakeFourAndLater = CakeThreeAndLater('4', "plugin", "layout", "cell",
             readsHelpersProperty = false, readsLayoutProperty = false, layoutSetters = setOf("setLayout"),
             cellTemplatesNameLayouts = false)
 
         fun of(templatesDir: TemplatesDir): TemplateDirStructure = when (templatesDir) {
             is CakeTwoTemplatesDir -> CakeTwo
             is CakeThreeTemplatesDir -> cakeThree
-            is CakeFourTemplatesDir -> cakeFour
+            is CakeFourAndLaterTemplatesDir -> cakeFourAndLater
         }
 
-        fun ofId(id: Char): TemplateDirStructure? = listOf(CakeTwo, cakeThree, cakeFour).firstOrNull { it.id == id }
+        fun ofId(id: Char): TemplateDirStructure? = listOf(CakeTwo, cakeThree, cakeFourAndLater).firstOrNull { it.id == id }
 
         /**
          * The plugin of a controller or cell class file, or null for the app.
@@ -208,7 +208,7 @@ sealed class TemplateDirStructure(val id: Char) {
          */
         fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): TemplateDirStructure =
             templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
-                ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFour
+                ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
 
         /**
          * The structure of a file that refers to views: a view file, or a controller.
@@ -229,7 +229,7 @@ sealed class TemplateDirStructure(val id: Char) {
             return when (ofSourceFile(project, settings, file, isController)) {
                 null -> emptyList()
                 CakeTwo -> listOf(CakeTwo)
-                else -> listOf(cakeThree, cakeFour)
+                else -> listOf(cakeThree, cakeFourAndLater)
             }
         }
     }

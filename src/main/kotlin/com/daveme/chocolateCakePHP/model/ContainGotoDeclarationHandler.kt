@@ -21,7 +21,7 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val project = sourceElement.project
         val settings = Settings.getInstance(project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return PsiElement.EMPTY_ARRAY
         }
         if (DumbService.getInstance(project).isDumb) {

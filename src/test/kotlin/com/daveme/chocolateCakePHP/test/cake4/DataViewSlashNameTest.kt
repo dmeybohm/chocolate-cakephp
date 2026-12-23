@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.RenderingControllers
@@ -25,7 +25,7 @@ class DataViewSlashNameTest : Cake4BaseTestCase() {
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blog/.keep", "")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.enableInspections(MissingViewFileInspection())
     }
 

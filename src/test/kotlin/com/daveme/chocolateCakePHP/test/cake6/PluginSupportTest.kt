@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -35,14 +35,14 @@ class PluginSupportTest : Cake6BaseTestCase() {
         // Configure the TestPlugin
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreePluginConfig(
+                CakeThreeAndLaterPluginConfig(
                     pluginName = "TestPlugin",
                     namespace = "\\TestPlugin",
                     pluginPath = "plugins/TestPlugin",
                     srcPath = "src",
                     assetPath = "webroot"
                 ),
-                CakeThreePluginConfig(
+                CakeThreeAndLaterPluginConfig(
                     pluginName = "TestPluginExtra",
                     namespace = "\\TestPluginExtra",
                     pluginPath = "plugins/TestPluginExtra",
@@ -56,7 +56,7 @@ class PluginSupportTest : Cake6BaseTestCase() {
     fun `test element of a plugin with no template directory goes nowhere`() {
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+                CakeThreeAndLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
             )
         }
 
@@ -71,7 +71,7 @@ class PluginSupportTest : Cake6BaseTestCase() {
     fun `test render of a plugin with no template directory goes nowhere`() {
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreePluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+                CakeThreeAndLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
             )
         }
 

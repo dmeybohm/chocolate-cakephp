@@ -57,7 +57,7 @@ class CellDataKeyCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            if (!settings.cake3Enabled || settings.cakeMajorVersion < 5) {
+            if (!settings.cakeThreeOrLaterEnabled || settings.cakeMajorVersion < 5) {
                 return
             }
 

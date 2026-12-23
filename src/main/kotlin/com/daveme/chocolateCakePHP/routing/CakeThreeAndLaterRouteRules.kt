@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.CONTROLLER_PARENT_CLASS
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
@@ -24,7 +24,7 @@ private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyV
 /**
  * The route target rules of CakePHP 3 and later.
  */
-internal class CakeThreeRouteRules(project: Project, settings: Settings) : RouteRules(project, settings) {
+internal class CakeThreeAndLaterRouteRules(project: Project, settings: Settings) : RouteRules(project, settings) {
 
     override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
         phpIndex.getControllerSubclasses(settings).mapNotNull { phpClass ->
@@ -88,7 +88,7 @@ internal class CakeThreeRouteRules(project: Project, settings: Settings) : Route
         if (scopePlugin != null) {
             names.add(scopePlugin)
         } else {
-            settings.cakeThreePluginConfigs.mapTo(names) { it.effectivePluginName() }
+            settings.cakeThreeAndLaterPluginConfigs.mapTo(names) { it.effectivePluginName() }
             controllers.mapNotNullTo(names) { it.second.plugin }
         }
         return names.filter { it.isNotBlank() }
@@ -231,7 +231,7 @@ fun resolveInContext(target: RouteTarget, candidates: List<RouteContextControlle
  */
 private fun controllerNamespaces(settings: Settings): List<Pair<String?, String>> =
     listOf(null to settings.appNamespace) +
-        settings.cakeThreePluginConfigs.map { it.effectivePluginName() to it.namespace }
+        settings.cakeThreeAndLaterPluginConfigs.map { it.effectivePluginName() to it.namespace }
 
 /**
  * How a route target names [phpClass], or null when the class is not a controller under a
@@ -282,7 +282,7 @@ fun controllerClassFqn(settings: Settings, target: ResolvedRouteTarget): String?
     val controller = target.controller ?: return null
     val namespace = when (plugin) {
         null -> settings.appNamespace
-        else -> (settings.findPluginConfigByName(plugin) as? CakeThreePluginConfig)?.namespace
+        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig)?.namespace
             ?: ("\\" + plugin.replace('/', '\\'))
     }
     val prefixPath = prefix?.let { prefixNamespace(settings, it) + "\\" } ?: ""

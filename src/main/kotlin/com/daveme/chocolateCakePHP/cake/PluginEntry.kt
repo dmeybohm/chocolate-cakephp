@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.PluginConfig
 
@@ -24,7 +24,7 @@ data class PluginEntry(
                     srcPath = "",
                     cakeTwo = true,
                 )
-                is CakeThreePluginConfig -> PluginEntry(
+                is CakeThreeAndLaterPluginConfig -> PluginEntry(
                     pluginName = pluginConfig.pluginName,
                     namespace = pluginConfig.namespace,
                     pluginPath = pluginConfig.pluginPath,
@@ -43,7 +43,7 @@ data class PluginEntry(
                 assetPath = assetPath,
             )
         } else {
-            CakeThreePluginConfig(
+            CakeThreeAndLaterPluginConfig(
                 pluginName = pluginName,
                 namespace = namespace,
                 pluginPath = pluginPath,

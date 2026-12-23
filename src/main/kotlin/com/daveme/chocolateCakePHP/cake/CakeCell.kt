@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.findPluginConfigByName
@@ -41,7 +41,7 @@ fun parseCellName(cell: String): CellName? {
  */
 fun cellNamespaces(settings: Settings): List<Pair<String?, String>> =
     listOf(null to settings.appNamespace) +
-        settings.cakeThreePluginConfigs.map { it.effectivePluginName() to it.namespace }
+        settings.cakeThreeAndLaterPluginConfigs.map { it.effectivePluginName() to it.namespace }
 
 /**
  * The actions of a cell class: its public, non-static methods, inherited ones included,
@@ -55,7 +55,7 @@ fun cellActions(cellClass: PhpClass): List<Method> =
 fun cellClassFqn(settings: Settings, cellName: CellName): String {
     val namespace = when (val plugin = cellName.plugin) {
         null -> settings.appNamespace
-        else -> (settings.findPluginConfigByName(plugin) as? CakeThreePluginConfig)?.namespace
+        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig)?.namespace
             ?: ("\\" + plugin.replace('/', '\\'))
     }
     return "${namespace}\\View\\Cell\\${cellName.name.replace('/', '\\')}Cell"
@@ -79,7 +79,7 @@ fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
 
 val TemplatesDir.cellDirName: String
     get() = when (this) {
-        is CakeFourTemplatesDir -> "cell"
+        is CakeFourAndLaterTemplatesDir -> "cell"
         else -> "Cell"
     }
 

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
@@ -40,7 +40,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
         myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blogTemplates/.keep", "")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
@@ -105,7 +105,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
     }
 
     fun `test goto declaration in a plugin controller with no templates directory goes to the app's template`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Shop", namespace = "\\Shop", pluginPath = "plugins/Shop"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Shop", namespace = "\\Shop", pluginPath = "plugins/Shop"))
         template("Orders/other")
         val file = controller("Orders", body = "\$this->render('<caret>other');", namespace = "Shop\\Controller",
             directory = "cake6/plugins/Shop/src6/Controller")
@@ -159,14 +159,14 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
     }
 
     fun `test a theme's template is found from a controller with the theme only in the plugin settings`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Movie/index", directory = "cake6/plugins/Dark/templates")
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
         assertEquals(setOf("plugins/Dark/templates/Movie/index.php"), markerTargets(marker).toSet())
     }
 
     fun `test an element only a theme in the plugin settings has is not reported`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("element/sidebar", directory = "cake6/plugins/Dark/templates")
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
     }

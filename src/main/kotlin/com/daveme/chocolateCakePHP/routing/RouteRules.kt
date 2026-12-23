@@ -14,8 +14,8 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
  * enabled that version's, and with both those of the version the file's location belongs to.
  */
 fun usesCakeTwoRouteRules(settings: Settings, file: VirtualFile?): Boolean = when {
-    !settings.cake2Enabled -> false
-    !settings.cake3Enabled -> true
+    !settings.cakeTwoEnabled -> false
+    !settings.cakeThreeOrLaterEnabled -> true
     else -> file != null && cakeTwoUnitOf(settings, file) != null
 }
 
@@ -25,7 +25,7 @@ fun usesCakeTwoRouteRules(settings: Settings, file: VirtualFile?): Boolean = whe
  */
 internal fun routeRulesOf(project: Project, settings: Settings, file: VirtualFile?): RouteRules? = when {
     usesCakeTwoRouteRules(settings, file) -> CakeTwoRouteRules(project, settings)
-    settings.cake3Enabled -> CakeThreeRouteRules(project, settings)
+    settings.cakeThreeOrLaterEnabled -> CakeThreeAndLaterRouteRules(project, settings)
     else -> null
 }
 

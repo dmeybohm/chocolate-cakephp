@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
@@ -11,7 +11,7 @@ class ViewCallResolutionTest : Cake4BaseTestCase() {
     private val blog = "cake4/plugins/Blog/templates"
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
     }
 
@@ -139,14 +139,14 @@ class ViewCallResolutionTest : Cake4BaseTestCase() {
     }
 
     fun `test a lower-case configured plugin is a prefix`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("element/other", directory = "cake4/plugins/lower/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake4/plugins/lower/templates/element/box.php"), creates(file, "element", "lower.box"))
     }
 
     fun `test a vendor-namespaced prefix names its configured plugin`() {
-        configurePlugin(CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("element/other", directory = "cake4/plugins/Vendored/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake4/plugins/Vendored/templates/element/box.php"), creates(file, "element", "Acme/Vendored.box"))

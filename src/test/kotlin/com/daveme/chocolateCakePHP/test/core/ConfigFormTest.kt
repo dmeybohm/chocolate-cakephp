@@ -26,12 +26,12 @@ class ConfigFormTest : BaseTestCase() {
     fun `test shows the settings`() {
         resetSettings {
             autoDetect = false
-            cake3ForceEnabled = true
-            cake2ForceEnabled = true
+            cakeThreeOrLaterForceEnabled = true
+            cakeTwoForceEnabled = true
             composerJsonPath = "app/composer.json"
             appNamespace = "\\Shop"
             cakeMajorVersion = 4
-            cake2RoutingPrefixes = "admin, manager"
+            cakeTwoRoutingPrefixes = "admin, manager"
         }
 
         val page = page()
@@ -106,7 +106,7 @@ class ConfigFormTest : BaseTestCase() {
     }
 
     fun `test isModified requests no rebuild`() {
-        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        resetSettings { autoDetect = false; cakeThreeOrLaterForceEnabled = true }
         val form = ConfigForm(project)
         form.createComponent()
 
@@ -114,7 +114,7 @@ class ConfigFormTest : BaseTestCase() {
     }
 
     fun `test apply with nothing changed requests no rebuild`() {
-        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        resetSettings { autoDetect = false; cakeThreeOrLaterForceEnabled = true }
         val form = ConfigForm(project)
         form.createComponent()
 
@@ -122,7 +122,7 @@ class ConfigFormTest : BaseTestCase() {
     }
 
     fun `test a changed namespace requests one rebuild`() {
-        resetSettings { autoDetect = false; cake3ForceEnabled = true }
+        resetSettings { autoDetect = false; cakeThreeOrLaterForceEnabled = true }
         val form = ConfigForm(project)
         val page = form.createComponent()
 
@@ -132,7 +132,7 @@ class ConfigFormTest : BaseTestCase() {
     }
 
     fun `test a changed major version requests one rebuild`() {
-        resetSettings { autoDetect = false; cake3ForceEnabled = true; cakeMajorVersion = 5 }
+        resetSettings { autoDetect = false; cakeThreeOrLaterForceEnabled = true; cakeMajorVersion = 5 }
         val form = ConfigForm(project)
         val page = form.createComponent()
 

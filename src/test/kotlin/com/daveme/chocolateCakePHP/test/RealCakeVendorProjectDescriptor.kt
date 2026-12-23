@@ -36,8 +36,8 @@ class RealCakeVendorProjectDescriptor(private val cakeMajorVersion: Int) : Light
     private fun enablePlugin(module: Module) {
         val settings = Settings.getInstance(module.project)
         val state = settings.state.copy()
-        state.cake2ForceEnabled = cakeMajorVersion == 2
-        state.cake3ForceEnabled = cakeMajorVersion >= 3
+        state.cakeTwoForceEnabled = cakeMajorVersion == 2
+        state.cakeThreeOrLaterForceEnabled = cakeMajorVersion >= 3
         settings.loadState(state)
     }
 

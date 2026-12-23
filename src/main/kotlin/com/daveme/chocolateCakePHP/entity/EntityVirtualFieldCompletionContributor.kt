@@ -33,7 +33,7 @@ class EntityVirtualFieldCompletionContributor : CompletionContributor() {
             val fieldReference = parameters.position.parent as? FieldReference ?: return
             val project = fieldReference.project
             val settings = Settings.getInstance(project)
-            if (!settings.enabled || !settings.cake3Enabled || DumbService.getInstance(project).isDumb) {
+            if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
                 return
             }
             val phpIndex = PhpIndex.getInstance(project)
