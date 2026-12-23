@@ -77,11 +77,8 @@ fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
     return name.replace('\\', '/')
 }
 
-val TemplatesDir.cellDirName: String
-    get() = when (this) {
-        is CakeFourAndLaterTemplatesDir -> "cell"
-        else -> "Cell"
-    }
+val ViewConventions.cellDirName: String
+    get() = cellDirectory ?: "Cell"
 
 /**
  * The template path of a cell's templates, such as `cell/Admin/Inventory/`.

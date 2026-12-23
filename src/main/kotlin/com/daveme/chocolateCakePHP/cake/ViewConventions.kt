@@ -39,6 +39,21 @@ sealed class ViewConventions(val id: Char) {
     open fun dotRootedPath(path: String): String? = null
 
     /**
+     * The extension of a view file, without its dot.
+     */
+    abstract fun templateExtension(settings: Settings): String
+
+    /**
+     * How many directories above a templates directory the root of its app or plugin is.
+     */
+    abstract val templatesDirDepth: Int
+
+    /**
+     * The directory elements are in, under the templates directory.
+     */
+    abstract val elementDirectory: String
+
+    /**
      * The directory layouts are in, under the templates directory, when layouts are tracked.
      */
     open val layoutDirectory: String? = null
@@ -121,6 +136,12 @@ sealed class ViewConventions(val id: Char) {
 
         override fun overridePrefix(plugin: String) = "Plugin/$plugin/"
 
+        override fun templateExtension(settings: Settings) = settings.cakeTwoTemplateExtension
+
+        override val templatesDirDepth = 1
+
+        override val elementDirectory = "Elements"
+
         // The framework drops three characters, taking them to be `../`:
         override fun dotRootedPath(path: String): String? =
             if (path.startsWith('.') && path.contains('/')) path.drop(3) else null
@@ -149,9 +170,12 @@ sealed class ViewConventions(val id: Char) {
         override val frameworkControllerClass = "\\Controller"
     }
 
-    class CakeThreeAndLater(
+    class CakeThreeAndLater private constructor(
         id: Char,
+        private val fixedExtension: String?,
+        override val templatesDirDepth: Int,
         private val overrideDirectory: String,
+        override val elementDirectory: String,
         override val layoutDirectory: String,
         override val cellDirectory: String,
         override val readsHelpersProperty: Boolean,
@@ -164,6 +188,8 @@ sealed class ViewConventions(val id: Char) {
 
         override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
 
+        override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
+
         override fun viewClassReceivers(settings: Settings) = listOf("${settings.appNamespace}\\View\\AppView")
 
         override val usesRenderingControllers = true
@@ -171,21 +197,22 @@ sealed class ViewConventions(val id: Char) {
         override val fallbackReceivers = emptyList<String>()
 
         override val frameworkControllerClass = "\\Cake\\Controller\\Controller"
+
+        internal companion object {
+            val three = CakeThreeAndLater('3', fixedExtension = null, templatesDirDepth = 2,
+                "Plugin", "Element", "Layout", "Cell",
+                readsHelpersProperty = true, readsLayoutProperty = true, layoutSetters = setOf("setLayout", "layout"),
+                cellTemplatesNameLayouts = true)
+            val fourAndLater = CakeThreeAndLater('4', fixedExtension = "php", templatesDirDepth = 1,
+                "plugin", "element", "layout", "cell",
+                readsHelpersProperty = false, readsLayoutProperty = false, layoutSetters = setOf("setLayout"),
+                cellTemplatesNameLayouts = false)
+        }
     }
 
     companion object {
-        private val cakeThree = CakeThreeAndLater('3', "Plugin", "Layout", "Cell",
-            readsHelpersProperty = true, readsLayoutProperty = true, layoutSetters = setOf("setLayout", "layout"),
-            cellTemplatesNameLayouts = true)
-        private val cakeFourAndLater = CakeThreeAndLater('4', "plugin", "layout", "cell",
-            readsHelpersProperty = false, readsLayoutProperty = false, layoutSetters = setOf("setLayout"),
-            cellTemplatesNameLayouts = false)
-
-        fun of(templatesDir: TemplatesDir): ViewConventions = when (templatesDir) {
-            is CakeTwoTemplatesDir -> CakeTwo
-            is CakeThreeTemplatesDir -> cakeThree
-            is CakeFourAndLaterTemplatesDir -> cakeFourAndLater
-        }
+        internal val cakeThree get() = CakeThreeAndLater.three
+        internal val cakeFourAndLater get() = CakeThreeAndLater.fourAndLater
 
         fun ofId(id: Char): ViewConventions? = listOf(CakeTwo, cakeThree, cakeFourAndLater).firstOrNull { it.id == id }
 
@@ -199,7 +226,7 @@ sealed class ViewConventions(val id: Char) {
          * The conventions of a file that renders templates: a view file, or a controller or cell class.
          */
         fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): ViewConventions =
-            templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
+            templatesDirectoryOfViewFile(project, settings, file)?.conventions
                 ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
 
         /**
@@ -209,7 +236,7 @@ sealed class ViewConventions(val id: Char) {
             if (isController) {
                 return ofRenderingFile(project, settings, file)
             }
-            return templatesDirectoryOfViewFile(project, settings, file)?.let { of(it) }
+            return templatesDirectoryOfViewFile(project, settings, file)?.conventions
         }
 
         /**
@@ -217,7 +244,7 @@ sealed class ViewConventions(val id: Char) {
          * tell a CakePHP 3 controller from a later one, so such a controller can name the layouts of both.
          */
         fun layoutConventionsOf(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): List<ViewConventions> {
-            templatesDirectoryOfViewFile(project, settings, file)?.let { return listOf(of(it)) }
+            templatesDirectoryOfViewFile(project, settings, file)?.let { return listOf(it.conventions) }
             return when (ofSourceFile(project, settings, file, isController)) {
                 null -> emptyList()
                 CakeTwo -> listOf(CakeTwo)

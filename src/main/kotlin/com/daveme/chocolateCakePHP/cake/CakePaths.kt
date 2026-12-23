@@ -21,10 +21,10 @@ sealed interface TopSourceDirectory {
 class AppDirectory(override val directory: VirtualFile) : TopSourceDirectory
 class SrcDirectory(override val directory: VirtualFile) : TopSourceDirectory
 
-sealed interface TemplatesDir {
-    val directory: VirtualFile
-    val elementDirName: String
-}
+/**
+ * A directory view files are under, with the conventions of its CakePHP version.
+ */
+data class TemplatesDir(val directory: VirtualFile, val conventions: ViewConventions)
 
 data class PluginAndThemeTemplatePaths(
     val paths: List<TemplatesDirWithPath> = listOf(),
@@ -55,24 +55,6 @@ data class AllTemplatePaths(
 class PluginTemplatePaths internal constructor(
     val paths: List<TemplatesDirWithPath>,
 )
-
-data class CakeFourAndLaterTemplatesDir(override val directory: VirtualFile): TemplatesDir
-{
-    override val elementDirName: String
-        get() = "element"
-}
-
-data class CakeThreeTemplatesDir(override val directory: VirtualFile): TemplatesDir
-{
-    override val elementDirName: String
-        get() = "Element"
-}
-
-data class CakeTwoTemplatesDir(override val directory: VirtualFile): TemplatesDir
-{
-    override val elementDirName: String
-        get() = "Elements"
-}
 
 data class PluginRootDirectory(val directory: VirtualFile)
 data class AppRootDirectory(val directory: VirtualFile)
@@ -109,7 +91,7 @@ fun allTemplatePathsFromTopSourceDirectory(
             val cakeFourAndLaterPath = pathRelativeToProjectRoot(projectDir, cakeFourAndLaterViewDir)
             mainTemplatePaths.add(
                 TemplatesDirWithPath(
-                    templatesDir = CakeFourAndLaterTemplatesDir(cakeFourAndLaterViewDir),
+                    templatesDir = TemplatesDir(cakeFourAndLaterViewDir, ViewConventions.cakeFourAndLater),
                     templatesPath = cakeFourAndLaterPath
                 )
             )
@@ -118,7 +100,7 @@ fun allTemplatePathsFromTopSourceDirectory(
         if (cakeThreeViewDir != null) {
             val cakeThreePath = pathRelativeToProjectRoot(projectDir, cakeThreeViewDir)
             mainTemplatePaths.add(TemplatesDirWithPath(
-                templatesDir = CakeThreeTemplatesDir(cakeThreeViewDir),
+                templatesDir = TemplatesDir(cakeThreeViewDir, ViewConventions.cakeThree),
                 templatesPath = cakeThreePath
             ))
         }
@@ -129,7 +111,7 @@ fun allTemplatePathsFromTopSourceDirectory(
         if (cakeTwoViewDir != null) {
             val cakeTwoPath = pathRelativeToProjectRoot(projectDir, cakeTwoViewDir)
             mainTemplatePaths.add(TemplatesDirWithPath(
-                templatesDir = CakeTwoTemplatesDir(cakeTwoViewDir),
+                templatesDir = TemplatesDir(cakeTwoViewDir, ViewConventions.CakeTwo),
                 templatesPath = cakeTwoPath
             ))
         }
@@ -181,24 +163,24 @@ fun templatesDirectoryOfViewFile(
     val projectDir = project.guessProjectDir() ?: return null
     while (child != null && child != projectDir) {
         if (hasCakeFourOrLater && parent?.name == "templates") {
-            return CakeFourAndLaterTemplatesDir(parent)
+            return TemplatesDir(parent, ViewConventions.cakeFourAndLater)
         }
         else if (hasCakeThree && parent != null && matchesAppDirectory(parent, settings) && child.name == "Template") {
-            return CakeThreeTemplatesDir(child)
+            return TemplatesDir(child, ViewConventions.cakeThree)
         }
         else if (hasCakeTwo) {
             if (parent != null && matchesCakeTwoAppDirectory(parent, settings) && child.name == "View") {
-                return CakeTwoTemplatesDir(child)
+                return TemplatesDir(child, ViewConventions.CakeTwo)
             }
             // plugins:
             if (child.name == "View") {
                 val grandparent = parent?.parent
                 val greatGrandparent = grandparent?.parent
                 if (greatGrandparent != null && matchesCakeTwoAppDirectory(greatGrandparent, settings)) {
-                    return CakeTwoTemplatesDir(child)
+                    return TemplatesDir(child, ViewConventions.CakeTwo)
                 }
                 if (parent != null && configuredCakeTwoPluginOfDirectory(parent, settings) != null) {
-                    return CakeTwoTemplatesDir(child)
+                    return TemplatesDir(child, ViewConventions.CakeTwo)
                 }
             }
             // themes:
@@ -211,7 +193,7 @@ fun templatesDirectoryOfViewFile(
                 if (grandparent != null && grandparent.name == "View" &&
                     greatGrandparent != null && matchesCakeTwoAppDirectory(greatGrandparent, settings)) {
                     // child is the theme directory (e.g., "MyTheme")
-                    return CakeTwoTemplatesDir(child)
+                    return TemplatesDir(child, ViewConventions.CakeTwo)
                 }
             }
         }
@@ -246,10 +228,10 @@ private fun pluginAndThemeTemplatePaths(
     val hasCakeTwo = settings.cakeTwoEnabled
     val hasCakeThreeOrLater = settings.cakeThreeOrLaterEnabled
 
-    fun templatesDirWithPath(directory: VirtualFile?, templatesDir: (VirtualFile) -> TemplatesDir) =
+    fun templatesDirWithPath(directory: VirtualFile?, conventions: ViewConventions) =
         directory?.let {
             TemplatesDirWithPath(
-                templatesDir = templatesDir(it),
+                templatesDir = TemplatesDir(it, conventions),
                 templatesPath = pathRelativeToProjectRoot(projectDir, it)
             )
         }
@@ -260,24 +242,24 @@ private fun pluginAndThemeTemplatePaths(
             ?: return@flatMap emptyList()
         val results = mutableListOf<TemplatesDirWithPath?>()
         if (hasCakeThreeOrLater && pluginOrThemeConfig !is CakeTwoPluginConfig) {
-            results.add(templatesDirWithPath(findRelativeFile(pluginDir, "templates"), ::CakeFourAndLaterTemplatesDir))
+            results.add(templatesDirWithPath(findRelativeFile(pluginDir, "templates"), ViewConventions.cakeFourAndLater))
             when (pluginOrThemeConfig) {
                 is CakeThreeAndLaterPluginConfig -> results.add(templatesDirWithPath(
                     findRelativeFile(pluginDir, "${pluginOrThemeConfig.srcPath}/Template"),
-                    ::CakeThreeTemplatesDir
+                    ViewConventions.cakeThree
                 ))
                 is ThemeConfig -> results.add(templatesDirWithPath(
                     findRelativeFile(pluginDir, "src/Template"),
-                    ::CakeThreeTemplatesDir
+                    ViewConventions.cakeThree
                 ))
             }
         }
         if (hasCakeTwo) {
             when (pluginOrThemeConfig) {
-                is ThemeConfig -> results.add(templatesDirWithPath(pluginDir, ::CakeTwoTemplatesDir))
+                is ThemeConfig -> results.add(templatesDirWithPath(pluginDir, ViewConventions.CakeTwo))
                 is CakeTwoPluginConfig -> results.add(templatesDirWithPath(
                     findRelativeFile(pluginDir, "View"),
-                    ::CakeTwoTemplatesDir
+                    ViewConventions.CakeTwo
                 ))
             }
         }
@@ -291,12 +273,11 @@ private fun pluginAndThemeTemplatePaths(
 }
 
 fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): PluginRootDirectory? {
-    val dir = when (templatesDir) {
-        is CakeFourAndLaterTemplatesDir -> templatesDir.directory.parent     // templates -> root
-        is CakeThreeTemplatesDir -> templatesDir.directory.parent?.parent  // Template -> src -> root
-        is CakeTwoTemplatesDir -> templatesDir.directory.parent      // View -> root (app/ or plugin/)
-    } ?: return null
-    return PluginRootDirectory(dir)
+    var directory = templatesDir.directory
+    repeat(templatesDir.conventions.templatesDirDepth) {
+        directory = directory.parent ?: return null
+    }
+    return PluginRootDirectory(directory)
 }
 
 /**

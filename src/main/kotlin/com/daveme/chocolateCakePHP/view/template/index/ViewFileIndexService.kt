@@ -106,11 +106,7 @@ object ViewFileIndexService {
         settings: Settings,
         filename: String
     ): String {
-        val extension = when (templatesDirectory) {
-            is CakeTwoTemplatesDir -> ".${settings.cakeTwoTemplateExtension}"
-            is CakeThreeTemplatesDir -> ".${settings.cakeTemplateExtension}"
-            is CakeFourAndLaterTemplatesDir -> ".php"
-        }
+        val extension = "." + templatesDirectory.conventions.templateExtension(settings)
         var result = filename
             .removeFromStart(templatesDirectory.directory.path)
             .removeFromStart("/")
@@ -260,7 +256,7 @@ fun viewPathToTemplatesDirRoot(
 }
 
 fun elementPathPrefix(templatesDir: TemplatesDir): ViewPathPrefix =
-    ViewPathPrefix(templatesDir.elementDirName + "/")
+    ViewPathPrefix(templatesDir.conventions.elementDirectory + "/")
 
 fun fullExplicitViewPath(
     viewPathPrefix: ViewPathPrefix,

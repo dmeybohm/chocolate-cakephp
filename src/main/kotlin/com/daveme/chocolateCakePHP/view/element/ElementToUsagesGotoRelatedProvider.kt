@@ -24,7 +24,7 @@ internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
         ?: return false
 
     // Check if the file is in the element directory, by the key it has in its plugin
-    return viewFile.templateKey.startsWith("${templatesDir.elementDirName}/")
+    return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")
 }
 
 /**

@@ -2,9 +2,6 @@ package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
-import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
-import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplatePath
@@ -97,14 +94,13 @@ fun viewCallResolution(
     name: String,
 ): ViewCallResolution? {
     val calling = viewFileOf(project, settings, callingFile) ?: return null
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
     val projectDir = project.guessProjectDir() ?: return null
     val conventions = calling.conventions
     val (path, prefixPlugin) = conventions.resolveName(name, settings)
     if (path.isEmpty()) {
         return null
     }
-    val elementPrefix = "${templatesDir.elementDirName}/"
+    val elementPrefix = "${conventions.elementDirectory}/"
     val isElement = method.equals("element", ignoreCase = true)
     if (!isElement && !method.equals("render", ignoreCase = true)) {
         return null
@@ -131,12 +127,12 @@ fun viewCallResolution(
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
 
-    val roots = TemplateRoots(project, settings, templatesDir)
+    val roots = TemplateRoots(project, settings, conventions)
     return pluginsByPath.mapNotNull { (relativePath, contextPlugins) ->
         if (relativePath == null) {
             return@mapNotNull null
         }
-        val filename = addViewFilenameExtension(templatesDir, relativePath, settings, convertCase = false)
+        val filename = addViewFilenameExtension(conventions, relativePath, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
         val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories)
@@ -235,18 +231,18 @@ fun cellCallResolution(
     templateKey: String,
 ): ViewCallResolution? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
-    return cellCallResolution(project, settings, templatesDir, cellName, templateKey)
+    return cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
 }
 
 /**
- * Where the template [templateKey] of the cell [cellName] is looked for, with templates
- * directories of the same kind as [templatesDir], or null when the cell's plugin prefix names no
- * plugin the project has.
+ * Where the template [templateKey] of the cell [cellName] is looked for, in the templates
+ * directories of [conventions], or null when the cell's plugin prefix names no plugin the project
+ * has.
  */
 fun cellCallResolution(
     project: Project,
     settings: Settings,
-    templatesDir: TemplatesDir,
+    conventions: ViewConventions,
     cellName: CellName,
     templateKey: String,
 ): ViewCallResolution? {
@@ -254,13 +250,12 @@ fun cellCallResolution(
     if (templateKey.isEmpty()) {
         return null
     }
-    val conventions = ViewConventions.of(templatesDir)
-    val roots = TemplateRoots(project, settings, templatesDir)
+    val roots = TemplateRoots(project, settings, conventions)
     val plugin = cellName.plugin
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
-    val filename = addViewFilenameExtension(templatesDir, templateKey, settings, convertCase = false)
+    val filename = addViewFilenameExtension(conventions, templateKey, settings, convertCase = false)
     val paths = TemplateRootPaths(projectDir, filename)
     return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
@@ -341,15 +336,11 @@ private fun isKnownPlugin(settings: Settings, roots: TemplateRoots, overridePref
  * A templates directory, named by the directory it is in and its path under that directory,
  * whether or not it exists yet.
  */
-internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val kind: TemplatesDir) {
+internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val kind: ViewConventions) {
 
     fun templatesDir(): TemplatesDir? {
         val directory = if (subPath.isEmpty()) base else findRelativeFile(base, subPath) ?: return null
-        return when (kind) {
-            is CakeFourAndLaterTemplatesDir -> CakeFourAndLaterTemplatesDir(directory)
-            is CakeThreeTemplatesDir -> CakeThreeTemplatesDir(directory)
-            is CakeTwoTemplatesDir -> CakeTwoTemplatesDir(directory)
-        }
+        return TemplatesDir(directory, kind)
     }
 
     fun path(projectDir: VirtualFile): String {
@@ -359,13 +350,13 @@ internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val
 }
 
 /**
- * The templates directories of the app, its plugins, its themes and the framework, of the same
- * kind as a given templates directory.
+ * The templates directories of the app, its plugins, its themes and the framework, by the
+ * conventions of one CakePHP version.
  */
 internal class TemplateRoots(
     private val project: Project,
     private val settings: Settings,
-    private val kind: TemplatesDir,
+    private val kind: ViewConventions,
 ) {
     private val root = settings.rootDirectory
 
@@ -375,9 +366,9 @@ internal class TemplateRoots(
     val app: List<TemplateRoot> by lazy {
         listOfNotNull(
             when (kind) {
-                is CakeFourAndLaterTemplatesDir -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
-                is CakeThreeTemplatesDir -> root(findRelativeFile(root, settings.appDirectory), "Template")
-                is CakeTwoTemplatesDir -> root(findRelativeFile(root, settings.cakeTwoAppDirectory), "View")
+                ViewConventions.CakeTwo -> root(findRelativeFile(root, settings.cakeTwoAppDirectory), "View")
+                ViewConventions.cakeThree -> root(findRelativeFile(root, settings.appDirectory), "Template")
+                else -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
             }
         )
     }
@@ -385,32 +376,32 @@ internal class TemplateRoots(
     val themes: List<TemplateRoot> by lazy {
         val configured = settings.themeConfigs.mapNotNull { settings.configuredDirectory(it.pluginPath) }
         when (kind) {
-            is CakeFourAndLaterTemplatesDir -> configured.mapNotNull { root(it, "templates") }
-            is CakeThreeTemplatesDir -> configured.mapNotNull { root(it, "src/Template") }
-            is CakeTwoTemplatesDir -> {
+            ViewConventions.CakeTwo -> {
                 val themed = app.firstOrNull()?.templatesDir()?.directory?.findChild("Themed")
                     ?.children?.filter { it.isDirectory }.orEmpty()
                 (configured + themed).distinct().mapNotNull { root(it, "") }
             }
+            ViewConventions.cakeThree -> configured.mapNotNull { root(it, "src/Template") }
+            else -> configured.mapNotNull { root(it, "templates") }
         }
     }
 
     val framework: List<TemplateRoot> by lazy {
         // A CakePHP 2 app can also have the framework beside it, in its own `lib` directory:
-        val bundled = if (kind is CakeTwoTemplatesDir) listOfNotNull(root) else emptyList()
+        val bundled = if (kind == ViewConventions.CakeTwo) listOfNotNull(root) else emptyList()
         val frameworkDirs = listOfNotNull(findRelativeFile(root, "vendor/cakephp/cakephp")) + bundled +
             frameworkDirsOfViewClass()
         when (kind) {
-            is CakeFourAndLaterTemplatesDir -> frameworkDirs.mapNotNull { root(it, "templates") }
-            is CakeThreeTemplatesDir -> frameworkDirs.mapNotNull { root(it, "src/Template") }
-            is CakeTwoTemplatesDir -> frameworkDirs.mapNotNull { root(it, "lib/Cake/View") }
+            ViewConventions.CakeTwo -> frameworkDirs.mapNotNull { root(it, "lib/Cake/View") }
+            ViewConventions.cakeThree -> frameworkDirs.mapNotNull { root(it, "src/Template") }
+            else -> frameworkDirs.mapNotNull { root(it, "templates") }
         }.distinct()
     }
 
     // The directory the framework's View class is installed in, wherever the vendor directory is:
     private fun frameworkDirsOfViewClass(): List<VirtualFile> {
         val (fqn, pathInFramework) = when (kind) {
-            is CakeTwoTemplatesDir -> "\\View" to "lib/Cake/View/View.php"
+            ViewConventions.CakeTwo -> "\\View" to "lib/Cake/View/View.php"
             else -> "\\Cake\\View\\View" to "src/View/View.php"
         }
         return PhpIndex.getInstance(project).getClassesByFQN(fqn).mapNotNull { phpClass ->
@@ -426,7 +417,7 @@ internal class TemplateRoots(
      * The configured plugins other than [plugins], on the versions where a theme is a plugin.
      */
     fun otherPlugins(plugins: List<String>): List<String> =
-        if (kind is CakeTwoTemplatesDir)
+        if (kind == ViewConventions.CakeTwo)
             emptyList()
         else
             settings.pluginConfigs.map { it.effectivePluginName() }.filter { it.isNotEmpty() && it !in plugins }.distinct()
@@ -436,14 +427,14 @@ internal class TemplateRoots(
         val configured = config?.let { settings.configuredDirectory(it.pluginPath) }
         val directories = listOfNotNull(configured, findRelativeFile(root, "plugins/$plugin"))
         return when (kind) {
-            is CakeFourAndLaterTemplatesDir -> directories.mapNotNull { root(it, "templates") }
-            is CakeThreeTemplatesDir -> {
+            ViewConventions.CakeTwo -> cakeTwoUnits(settings)
+                .filter { it.plugin == plugin }
+                .mapNotNull { root(it.directory, "View") }
+            ViewConventions.cakeThree -> {
                 val srcPath = (config as? CakeThreeAndLaterPluginConfig)?.srcPath ?: "src"
                 directories.mapNotNull { root(it, "$srcPath/Template") }
             }
-            is CakeTwoTemplatesDir -> cakeTwoUnits(settings)
-                .filter { it.plugin == plugin }
-                .mapNotNull { root(it.directory, "View") }
+            else -> directories.mapNotNull { root(it, "templates") }
         }.distinct()
     }
 }

@@ -57,21 +57,12 @@ fun resolveViewPath(path: String): String? {
 }
 
 fun addViewFilenameExtension(
-    templatesDirectory: TemplatesDir,
+    conventions: ViewConventions,
     name: String,
     settings: Settings,
     convertCase: Boolean
-): String {
-    return when (templatesDirectory) {
-        is CakeFourAndLaterTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.php" // cake 4+
-        is CakeThreeTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTemplateExtension}"
-        is CakeTwoTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTwoTemplateExtension}"
-    }
-
-}
+): String =
+    "${name.conditionalCamelCaseToUnderscore(convertCase)}.${conventions.templateExtension(settings)}"
 
 /**
  * The template name CakePHP looks up for a name given in code. The part after a plugin prefix

@@ -3,8 +3,6 @@ package com.daveme.chocolateCakePHP.view.cell
 import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
-import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
-import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
@@ -93,7 +91,7 @@ data class MissingCell(
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
-            val cellDirectory = ViewConventions.of(templatesDir).cellDirectory ?: return null
+            val cellDirectory = templatesDir.conventions.cellDirectory ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
             val classFqn = cellClassFqn(settings, cellName)
@@ -144,7 +142,7 @@ data class MissingCell(
             cellName: CellName,
             templateKey: String,
         ): MissingCellTemplate? {
-            val resolution = cellCallResolution(project, settings, templatesDir, cellName, templateKey) ?: return null
+            val resolution = cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey) ?: return null
             val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
             if (existing != null) {
                 return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)
@@ -164,8 +162,8 @@ fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
-    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return CakeFourAndLaterTemplatesDir(it) }
-    appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return CakeThreeTemplatesDir(it) }
+    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeFourAndLater) }
+    appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeThree) }
     return null
 }
 
@@ -173,7 +171,7 @@ private fun appTemplatesDir(settings: Settings): TemplatesDir? {
  * Whether cell code written for a call that renders from [templatesDir] declares strict types
  * and gives its actions a `void` return type.
  */
-fun cellStrictTypes(templatesDir: TemplatesDir): Boolean = templatesDir !is CakeThreeTemplatesDir
+fun cellStrictTypes(templatesDir: TemplatesDir): Boolean = templatesDir.conventions != ViewConventions.cakeThree
 
 private val phpIdentifier = Regex("[A-Za-z_\\u0080-\\uffff][A-Za-z0-9_\\u0080-\\uffff]*")
 

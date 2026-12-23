@@ -84,7 +84,7 @@ data class ViewFile(val conventions: ViewConventions, val templateKey: String, v
  */
 fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFile? {
     val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
-    val conventions = ViewConventions.of(templatesDir)
+    val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
     val key = ViewFileIndexService.canonicalizeFilenameToKey(templatesDir, settings, relativePath)
     val plugin = conventions.pluginOf(file, project.guessProjectDir(), settings)
@@ -264,7 +264,7 @@ private fun isBeside(
  * directory.
  */
 fun ownDirectoryContext(project: Project, settings: Settings, calling: ViewFile, callingFile: VirtualFile): TemplateContext? {
-    val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)?.let { "${it.elementDirName}/" } ?: return null
+    val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)?.let { "${it.conventions.elementDirectory}/" } ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
         return null
     }
