@@ -1,5 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
+import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isMethodReference

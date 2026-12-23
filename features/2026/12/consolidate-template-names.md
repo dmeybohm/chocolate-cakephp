@@ -175,7 +175,7 @@ The AST walk becomes the only one, and keeps what the PSI walk needs:
 
 `TemplateNameWalksTest` is the check. Its first test must still pass, and its second turns into
 a case of the first. After the step both sides are one function, so the test is reduced to the
-names the walk reads, and the comparison in `ExpandedTemplateNamesTest.elementNames` can go.
+names the walk reads.
 
 ### Step 3: one reader of the code that gives a name (`template-names-call-reader`)
 
@@ -265,3 +265,37 @@ does and not what CakePHP does.
 - Ran the targeted tests of the plan, with `ElementGotoDeclarationTest` and
   `CellGotoDeclarationTest` of cake5 and `ExpandedTemplateNamesTest` of cake2: 356 tests pass.
   The full suite was not run.
+
+#### Step 2: `template-names-one-walk`
+
+- `templateNameNodes` in `TemplateNameLiterals.kt` is the one walk. It gives a `TemplateNameNode`
+  for each name: the node that spells it, whether a variable was passed through, and the nodes
+  an interpolated name was built from. `extractTemplateNames` takes its names, and
+  `templateNameLiterals` wraps each node's `psi`. The callers of both are unchanged.
+- The PSI walk is gone, with the second constructor of `TemplateNameLiteral` that only it used.
+  `TemplateNameLiterals.kt` holds no PSI walk down an expression, only the walk up from a
+  clicked literal.
+- `index/TemplateNames.kt` is gone. `TemplateNameContext`, `assignedValueNodes`,
+  `laterUsesOfAssignedVariable`, `isExpressionNode` and the scope functions are in
+  `php/VariableAssignments.kt`. The walk reads a variable through `assignedValueNodes`, which
+  now takes the name of a braced variable as the walk did, and has the walk's account of what
+  is not found.
+- `TemplateNameContext` keeps its name, as no step renames a declaration. In `php` the name no
+  longer says what it is, the assignments of each scope of a file. A rename is proposed for a
+  change of its own.
+- A short ternary is told from a full one by having one expression after its `?`. The walk then
+  reads its condition before its branch, as the PSI walk did.
+- The arms of a `match` are read in the order they are written. The PSI walk read the default
+  arm last wherever it was written.
+- `ViewFileIndex` is at version 43 and `ViewVariableIndex` at 30.
+- `TemplateNameWalksTest` is now `TemplateNameWalkTest`. It holds the names each of the 56
+  expressions gives, the two short ternaries among them, and three tests of what
+  `templateNameLiterals` gives beside the name.
+- `ExpandedTemplateNamesTest.elementNames` keeps its comparison. It checks the keys the indexer
+  writes for the names, which is more than the walk.
+- No test indexes a file with a short ternary. The walk test covers it, since the indexer calls
+  the same function.
+- Ran the targeted tests of step 1 with `StringNodesTest` and the index tests of cake5
+  (`ViewFileDataIndexerVariableTest`, `ElementReferenceIndexingTest`, `CellReferenceIndexTest`,
+  `ViewVariableASTDataIndexerTest`), `CellRenderGotoDeclarationTest` and `ViewFileLineMarkerTest`:
+  429 tests pass. The full suite was not run.
