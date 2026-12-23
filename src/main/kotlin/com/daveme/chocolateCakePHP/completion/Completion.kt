@@ -11,6 +11,10 @@ import com.intellij.openapi.diagnostic.Logger
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
+/**
+ * Inserts a string argument and leaves the caret after its closing quote, or after the parenthesis
+ * or comma that follows the quote when [advanceBeyondClosingParen] is set.
+ */
 class CompleteStringParameter(
     private val advanceBeyondClosingParen: Boolean = false
 ) : InsertHandler<LookupElement> {
@@ -47,16 +51,18 @@ class CompleteStringParameter(
         if (advanceBeyondClosingParen && document.textLength > nextTailOffset) {
             val advancedChar = document.charsSequence[nextTailOffset]
             if (advancedChar == ')' || advancedChar == ',') {
-                // advance past the closing parenthesis/comma
                 nextTailOffset++
             }
         }
 
-        // Go one char after the comma or parentheses
         context.editor.caretModel.moveToOffset(nextTailOffset)
     }
 }
 
+/**
+ * Offers a field for each of [classes], named for the class without [removeFromEnd], unless one of
+ * [containingClasses] declares it already.
+ */
 fun CompletionResultSet.completeFromClasses(
     classes: Collection<PhpClass>,
     removeFromEnd: String = "",
@@ -74,6 +80,9 @@ fun CompletionResultSet.completeFromClasses(
     }
 }
 
+/**
+ * Offers a field for each of [members], unless one of [containingClasses] declares it already.
+ */
 fun CompletionResultSet.completeFromLoadedMembers(
     members: Map<String, MemberTypeResult>,
     containingClasses: List<PhpClass> = arrayListOf(),

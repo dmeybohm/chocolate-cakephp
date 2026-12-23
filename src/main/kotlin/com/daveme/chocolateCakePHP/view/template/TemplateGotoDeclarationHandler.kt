@@ -36,19 +36,16 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        // Try to handle $this->render() calls
         val renderTargets = handleRenderCall(psiElement, settings)
         if (renderTargets != null) {
             return renderTargets
         }
 
-        // Try to handle $this->view = 'template' assignments (CakePHP 2)
         val viewFieldTargets = handleViewFieldAssignment(psiElement, settings)
         if (viewFieldTargets != null) {
             return viewFieldTargets
         }
 
-        // Try to handle $this->viewBuilder()->setTemplate() (CakePHP 3+)
         val viewBuilderTargets = handleViewBuilderCall(psiElement, settings)
         if (viewBuilderTargets != null) {
             return viewBuilderTargets
@@ -116,7 +113,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val parameterList = argument.parent as? ParameterList ?: return null
         val methodRef = parameterList.parent as? MethodReference ?: return null
 
-        // Check if this is a setTemplate or setTemplatePath call
         val methodName = methodRef.name
         if (methodName != "setTemplate" && methodName !in templatePathSetterMethods) {
             return null
@@ -130,7 +126,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             val receiverVariable = receiverMethodRef.classReference as? Variable ?: return null
             if (receiverVariable.name != "this") return null
 
-            // Check if this setTemplatePath is chained with a setTemplate
             val containingMethod = PsiTreeUtil.getParentOfType(
                 methodRef,
                 com.jetbrains.php.lang.psi.elements.Method::class.java
@@ -177,7 +172,6 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         return allMethodRefs.find { methodRef ->
             if (methodRef.name != "setTemplate") return@find false
 
-            // Check if its receiver is our setTemplatePath
             val receiver = methodRef.classReference as? MethodReference ?: return@find false
             receiver == setTemplatePathRef
         }
@@ -185,8 +179,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
     /**
      * The files of the template names [names] given in a controller or cell, then their data views,
-     * when the view builder can have any of [paths], or null outside both. Only the keys [isLookedUp] accepts are
-     * looked up.
+     * when the view builder can have any of [paths], or null outside both. Only the keys
+     * [isLookedUp] accepts are looked up.
      */
     private fun navigateToViews(
         psiElement: PsiElement,

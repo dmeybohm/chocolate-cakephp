@@ -40,12 +40,8 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             return null
         }
 
-        // If the method name is "fetchTable" or "get", queue a lookup:
         val name = psiElement.name
         if (name.equals("fetchTable", ignoreCase = true)) {
-            //
-            // Find the first argument to the method:
-            //
             val classReference = psiElement.classReference ?: return null
             val referenceType = classReference.type.filterUnknown()
             for (type in referenceType.types) {
@@ -58,9 +54,6 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             }
         }
         else if (name.equals("get", ignoreCase = true)) {
-            //
-            // Find the first argument to the method:
-            //
             val classReference = psiElement.classReference ?: return null
             val result = PhpType()
             for (type in classReference.type.types) {
@@ -93,15 +86,10 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         }
         else {
 
-            //
-            // Encode the find
-            //
             val classReference = psiElement.classReference ?: return null
 
-            //
             // If we already matched the parent of the find expression,
             // return it.
-            //
             for (type in classReference.type.types) {
                 if (type.isPluginSpecificTypeForQueryBuilder()) {
                     val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
@@ -183,18 +171,14 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             return result
         }
 
-        //
         // Check for $this->fetchTable('Movies')->find('xxx'), and
         // augment the SelectQuery return type with metainformation about
         // which table is included.
-        //
 
         val result = PhpType()
         val settings = Settings.getInstance(project)
 
-        //
         // For non-find methods, check the return type is "SelectQuery".
-        //
         val phpIndex = PhpIndex.getInstance(project)
         if (
             invokingMethodName.equals("all", ignoreCase = true) &&

@@ -4,6 +4,9 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.intellij.openapi.vfs.VirtualFile
 
+/**
+ * A place where a view file is or could be created.
+ */
 data class ViewFileLocation(
     val label: String,
     val templatesDirPath: String,

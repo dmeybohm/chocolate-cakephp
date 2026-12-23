@@ -32,6 +32,9 @@ import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
+/**
+ * A method declaration, with its node.
+ */
 data class MethodDeclarationInfo(
     val name: String,
     val isPublic: Boolean,

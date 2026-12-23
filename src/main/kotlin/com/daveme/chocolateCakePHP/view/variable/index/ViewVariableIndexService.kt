@@ -15,9 +15,10 @@ import com.jetbrains.php.lang.PhpLanguage
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
-// The data stored at each key in the index.
-// For controllers, we store the startOffset at the offset inside the `$this->set()` call.
-// For views, we offset of the lvalue in the first assignment statement that defines the var.
+/**
+ * The type of a view variable, and where it is set: the offset in the `$this->set()` call in a
+ * controller, or of the variable in the first assignment to it in a view file.
+ */
 data class ViewVariableValue(
     val possiblyIncompleteType: String,
     val startOffset: Int
@@ -32,6 +33,9 @@ data class ViewVariableValue(
         }
 }
 
+/**
+ * View variables by name.
+ */
 class ViewVariables : HashMap<ViewVariableName, ViewVariableValue>()
 
 /**

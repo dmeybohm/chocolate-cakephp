@@ -12,6 +12,9 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
+/**
+ * A `cell()` call, or a `render()` call on the cell it gives.
+ */
 data class CellReferenceInfo(
     val methodName: String,            // "cell" or "render"
     val cellNames: List<String>,       // All literal cell strings, such as "Plugin.Name::action"
@@ -19,6 +22,9 @@ data class CellReferenceInfo(
     val offset: Int                    // Offset of the method name, so the reference resolves to this call
 )
 
+/**
+ * The `cell()` calls and the `render()` calls on cells at or below [node].
+ */
 internal fun findCellReferences(node: ASTNode, ctx: ScopeAssignments): List<CellReferenceInfo> {
     val result = mutableListOf<CellReferenceInfo>()
     findCellReferencesRecursive(node, result, ctx)

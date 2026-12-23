@@ -13,6 +13,9 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 
 private val viewBuilderMethods = templatePathSetterMethods + setOf("setTemplate", "setLayout", "layout")
 
+/**
+ * A call on the view builder that sets a template, a layout or a template path.
+ */
 data class ViewBuilderCallInfo(
     val methodName: String,            // One of viewBuilderMethods, as spelled there
     val parameterValues: List<String>, // All literal names or paths the parameter can take
@@ -33,6 +36,9 @@ data class TemplatePathSetterInfo(
     val containingMethodName: String?
 )
 
+/**
+ * The calls on `$this->viewBuilder()` at or below [node], in source order.
+ */
 internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ViewBuilderCallInfo> {
     val result = mutableListOf<ViewBuilderCallInfo>()
     findViewBuilderCallsRecursive(node, result, ctx, -1, null)
@@ -46,12 +52,10 @@ private fun findViewBuilderCallsRecursive(
     containingMethodOffset: Int,
     containingMethodName: String?
 ) {
-    // Track when we enter a CLASS_METHOD
     val isMethod = node.isClassMethod()
     val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
     val currentMethodName = if (isMethod) parseMethodDeclaration(node)?.name else containingMethodName
 
-    // Recursively check child nodes
     var child = node.firstChildNode
     while (child != null) {
         findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset, currentMethodName)
@@ -86,16 +90,13 @@ private fun parseViewBuilderCall(
     //         -> receiver: METHOD_REFERENCE (viewBuilder)
     //             -> receiver: VARIABLE ($this)
 
-    // Quick check: get method name first for early rejection
     val methodName = getMethodName(node)?.let { name ->
         viewBuilderMethods.firstOrNull { it.equals(name, ignoreCase = true) }
     } ?: return null  // Early exit for non-target methods
 
-    // Now parse the rest of the structure
     var parameterValues: List<String> = emptyList()
     var receiverMethodRef: ASTNode? = null
 
-    // Parse the outer method reference
     var child = node.firstChildNode
     while (child != null) {
         when {
@@ -125,7 +126,6 @@ private fun parseViewBuilderCall(
     }
     val methodNameOffset = getMethodNameOffset(node) ?: return null
 
-    // Use passed-in offset instead of walking up tree
     return ViewBuilderCallInfo(
         methodName = methodName,
         parameterValues = parameterValues,
@@ -162,7 +162,6 @@ private fun getReceiverMethodRef(node: ASTNode): ASTNode? {
 }
 
 private fun isViewBuilderMethodCall(node: ASTNode): Boolean {
-    // Check if this is a METHOD_REFERENCE with name "viewBuilder" and receiver "$this"
     var receiverVariable: String? = null
     var methodName: String? = null
 

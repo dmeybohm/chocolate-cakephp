@@ -3,19 +3,28 @@ package com.daveme.chocolateCakePHP.view.variable.index
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.intellij.util.indexing.ID
 
-// One of three key kinds, see controllerMethodKey(), elementDataKey() and viewSetKey():
-//   Movie:index, Blog.Movie:index                vars set by a controller action, of the app or a plugin
-//   element-data:element/Director/filmography    data arrays passed to that element by $this->element() calls
-//   view-set:Movie/film_director                 $this->set() calls made inside that view file
-// The view path part is the ViewFileIndex canonical key (relative to the templates dir, no extension).
+/**
+ * What the variables of one source are indexed under, by the kind of source:
+ * - `Movie:index` or `Blog.Movie:index`: an action of a controller, in the app or a plugin
+ * - `cell:Inventory:display`: an action of a cell
+ * - `element-data:element/Director/filmography`: the data arrays passed to an element
+ * - `view-set:Movie/film_director`: the `$this->set()` calls in a view file
+ *
+ * A view file is given by its template key.
+ */
 typealias ViewVariablesKey = String
 
-// The name of the variable
+/**
+ * The name of a view variable, without its `$`.
+ */
 typealias ViewVariableName = String
 
 val VIEW_VARIABLE_INDEX_KEY: ID<ViewVariablesKey, ViewVariablesWithRawVars> =
     ID.create("com.daveme.chocolateCakePHP.viewvariableindex.v4")
 
+/**
+ * Key under which the `$this->set()` calls of a controller method are indexed.
+ */
 fun controllerMethodKey(
     controllerPath: ControllerPath,
     methodName: String,
