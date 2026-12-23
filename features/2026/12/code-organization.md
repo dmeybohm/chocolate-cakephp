@@ -180,6 +180,9 @@ The name of the helpers package is to be decided in this step.
   `allTemplatePathsOfSourceFile` from `controller`. These are about templates rather than
   controllers, and are candidates for a `template` package both depend on.
 - `model` uses `ControllerFieldTypeProvider` from `controller` in two type providers.
+- `configuredmemberindex` imports `ViewHelperReceivers` from `view`,
+  `ViewVariableArgumentParser` from `view/viewvariableindex` and `EntityVirtualFieldTypes` from
+  `entity`, and `view` and `entity` import from it.
 
 The aim is `cake` below the feature packages, and no feature package importing another in
 both directions.
@@ -188,8 +191,13 @@ both directions.
 
 `view` has 50 files directly in it. By name, 16 are about cells, 6 about assets and 6 about
 view helpers. Move them to `view/cell`, `view/asset` and `view/helper`, the way the indexes are
-already nested. `configuredmemberindex` is the only index at the top level, and can nest under
-the feature that owns it or stay as shared, to be decided here.
+already nested.
+
+`configuredmemberindex` is the only index at the top level, and stays there, since no one
+feature owns it: 6 files of `controller`, 5 of `view`, 3 of `model` and 1 of `entity` import
+from it. It is renamed `configuredmember`, as it holds more than the index: the chain
+resolvers, `ConfiguredMemberService`, `MemberLoad` and a type provider. `plugin.xml` names two
+of its classes, the index and the type provider, and follows the rename.
 
 ### Step 6: class conventions behind a type
 
