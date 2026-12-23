@@ -221,3 +221,15 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `cell` and `element`, and `asset` from `element`.
 - The id of `ToggleBetweenControllerAndViewAction`, the ids of the indexes and the names of the
   caches keep their old packages.
+
+#### Step 2: `code-organization-view-file-indexer`
+
+- Split `ViewFileDataIndexer.kt` into the four files planned. It is 542 lines, and the scans are
+  290, 180 and 150.
+- Four files was the right grain. The view builder scan uses three of the shared readers,
+  `getMethodName`, `getMethodNameOffset` and `parseMethodDeclaration`, and the cell scan the
+  first two. They are in `ViewReferenceScan.kt`.
+- `firstParameterNode` and `getIdentifierText` are used by the cell scan alone, so they are private
+  to `CellReferenceScan.kt` and not among the shared readers.
+- Eight functions became internal: the five scans `map()` calls and the three shared readers. The
+  rest are still private.
