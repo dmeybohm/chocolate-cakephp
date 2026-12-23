@@ -440,6 +440,23 @@ class MissingViewFileInspectionTest : Cake4BaseTestCase() {
         assertEquals("element/a.php", MissingViewFile.of(literal(file, "a"))!!.label)
     }
 
+    fun `test a name in the condition of a short ternary is highlighted`() {
+        val file = template("Movie/index", "\$name = 'sidebar';\necho \$this->element(\$name ?: 'footer');")
+        assertEquals(listOf("'sidebar'", "'footer'"), warned(file))
+    }
+
+    fun `test the fix on the condition of a short ternary creates the file`() {
+        applyFix(template("Movie/index", "echo \$this->element('side<caret>bar' ?: 'footer');"),
+            "Create view file 'element/sidebar.php'")
+        assertEquals("<?php", textOf("cake4/templates/element/sidebar.php"))
+    }
+
+    fun `test the fix on a name assigned to the condition of a short ternary creates the file`() {
+        applyFix(template("Movie/index", "\$name = 'side<caret>bar';\necho \$this->element(\$name ?: 'footer');"),
+            "Create view file 'element/sidebar.php'")
+        assertEquals("<?php", textOf("cake4/templates/element/sidebar.php"))
+    }
+
     fun `test the fix in a controller creates the template where the marker would`() {
         applyFix(movieController("\$this->render('miss<caret>ing');"), "Create view file 'Movie/missing.php'")
         assertNotNull(textOf("cake4/templates/Movie/missing.php"))

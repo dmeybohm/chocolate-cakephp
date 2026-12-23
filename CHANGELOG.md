@@ -62,6 +62,7 @@
 - Look for a template that a view file or an element renders, as with `$this->render('other')`, under the template path of the controller rendering it
 - Link a template that a view file renders back to that view file, its controllers and its view variables wherever the view file is, such as in another controller's directory
 - Link a template named by the condition of a short ternary, as in `render($name ?: 'index')`, back to the code that names it
+- Create the missing view file from a name assigned to the variable a short ternary tests, as in `$name = 'index'; $this->render($name ?: 'other');`
 
 ## [1.1.0] - 2026-04-09
 

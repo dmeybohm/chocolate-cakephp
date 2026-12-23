@@ -56,6 +56,11 @@ class ElementGotoDeclarationTest : Cake2BaseTestCase() {
         assertNoGotoTargets<ElementGotoDeclarationHandler>()
     }
 
+    fun `test goto declaration on the condition of a short ternary in element`() {
+        configure(template("Movie/artist", "echo \$this->element('<caret>Director/filmography' ?: 'Flash/default');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.ctp")
+    }
+
     fun `test unprefixed element in an app template does not reach an unrelated plugin's element`() {
         writeFile("cake2/app/Plugin/Blog/View/Elements/sidebar.ctp", "<?php\necho 1;\n")
         configure(template("Movie/artist", "echo \$this->element('<caret>sidebar');"))

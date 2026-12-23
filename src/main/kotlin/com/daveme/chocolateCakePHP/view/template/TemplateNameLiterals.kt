@@ -70,7 +70,7 @@ fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> {
  * [element] is part of one.
  *
  * Null when [element] is in a position that is never a template name, such as the condition
- * of a ternary or of a match arm.
+ * of a full ternary or of a match arm.
  */
 fun templateArgumentFromLiteral(element: PsiElement): PsiElement? {
     var current = element
@@ -78,7 +78,8 @@ fun templateArgumentFromLiteral(element: PsiElement): PsiElement? {
         val parent = current.parent ?: return null
         current = when (parent) {
             is TernaryExpression -> {
-                if (parent.condition == current) return null
+                // The condition of a short ternary is also its value:
+                if (parent.condition == current && !parent.isShort) return null
                 parent
             }
             is ParenthesizedExpression -> parent

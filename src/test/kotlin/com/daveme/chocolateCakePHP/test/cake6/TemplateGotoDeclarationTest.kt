@@ -178,6 +178,14 @@ class TemplateGotoDeclarationTest : Cake6BaseTestCase() {
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
 
+    fun `test goto declaration on the condition of a short ternary in render`() {
+        configure(controller(
+            action = "artist",
+            body = "\$this->render('<caret>film_director' ?: 'artist');",
+        ))
+        assertGoesToFilename<TemplateGotoDeclarationHandler>("film_director.php")
+    }
+
     fun `test goto declaration on ternary in setTemplate`() {
         configure(controller(
             action = "ternaryTest",
