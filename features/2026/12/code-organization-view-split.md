@@ -243,3 +243,16 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   of `IndirectViewVariables.kt`.
 - `ViewVariableCall` and `ViewVariablesWithRawVars` stay with the service as the plan has it. The
   names of the caches and the id of the index are unchanged.
+
+#### Step 4: `code-organization-template-names`
+
+- Split `CakeController.kt` into the four files planned, all in `cake`. It is 115 lines.
+- `SetTemplateCall` and `findSetTemplateCalls` are used only by the functions of
+  `MethodTemplateNames.kt`, so they moved there and are still private.
+- What the two files do share is `templatePathsOf`, `templatePathsBefore` and `isFieldOfThis`. They
+  are in `TemplatePathSetters.kt` and became internal.
+- `ActionName` and `ActionNames` stayed in `CakeController.kt` rather than moving to
+  `TemplateNameLiterals.kt`. Only `viewFilenameToActionName` uses them, and it is only reached from
+  `findNavigableControllerMethod`, which has no callers. So everything left in `CakeController.kt`
+  but `conditionalCamelCaseToUnderscore` is dead. It was left for a separate change, since removing
+  it is not a move.
