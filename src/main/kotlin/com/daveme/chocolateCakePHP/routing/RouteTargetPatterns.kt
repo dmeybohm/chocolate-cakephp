@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.isRouteScopeClosure
 import com.daveme.chocolateCakePHP.isAnyControllerClass
 import com.daveme.chocolateCakePHP.isProbablyControllerClass
 import com.intellij.patterns.ElementPattern

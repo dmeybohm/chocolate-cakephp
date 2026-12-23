@@ -2,8 +2,9 @@
 
 ## Status
 
-Planned 2026-12-23. Nothing implemented yet. This is a plan for a series of small moves, each
-its own branch and PR, not for one change.
+Planned 2026-12-23. This is a plan for a series of small moves, each its own branch and PR, not
+for one change. The branches are stacked in the order of the steps. See
+[Implementation Progress](#implementation-progress).
 
 ## The problem
 
@@ -281,3 +282,21 @@ open.
 Each step runs the targeted tests for the packages it touches, and CI runs the full suite on
 its PR. A step is a pure move when its diff outside import lines, package lines and
 `plugin.xml` is empty, which is worth checking for steps 1, 3 and 5.
+
+## Implementation Progress
+
+### Session #1
+
+#### Step 1: `code-organization-routing`
+
+- `routing/RouteTarget.kt` holds the version-neutral types, `resolveKey`, and the two functions
+  that read a target as written, `routeTargetFromArray` and `routeTargetFromString`.
+  `routeTargetFromArray` has a second caller the plan's table left out, `routeScopeOf`, so it is
+  not beside `CakeThreeRouteRules`.
+- `routing/RouteScopes.kt` holds `routeScopeOf` and `isRouteScopeClosure`.
+- The functions only `CakeThreeRouteRules` uses are beside it in its file, not private members,
+  because the route target model tests call them.
+- `controllerClassFqn` is not dead: `routeTargetControllers` calls it in the same file. It moved
+  with it.
+- The prefix detection is `CakeTwoRouteRules.detectedPrefixes`.
+- `CONTROLLER_PARENT_CLASS` is in `Classes.kt`, with the other parent class names.
