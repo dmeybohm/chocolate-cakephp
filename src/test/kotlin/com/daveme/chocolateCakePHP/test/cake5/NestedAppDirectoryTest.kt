@@ -12,8 +12,8 @@ class NestedAppDirectoryTest : BaseTestCase() {
 
         resetSettings {
             autoDetect = true
-            cake3ForceEnabled = true  // Force enable to bypass auto-detection
-            cake2ForceEnabled = false
+            cakeThreeOrLaterForceEnabled = true  // Force enable to bypass auto-detection
+            cakeTwoForceEnabled = false
             appDirectory = "app/src5"  // Nested path
             composerJsonPath = "cake5_nested/composer.json"
         }
@@ -42,7 +42,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
         }
         """.trimIndent()))
 
-        assertTrue(Settings.getInstance(myFixture.project).cake3Enabled)
+        assertTrue(Settings.getInstance(myFixture.project).cakeThreeOrLaterEnabled)
         val strings = completions()
         assertTrue("Should contain Movies table", strings.contains("Movies"))
     }

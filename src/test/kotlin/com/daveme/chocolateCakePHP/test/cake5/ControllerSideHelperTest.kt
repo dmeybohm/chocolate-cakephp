@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmemberindex.MemberKind
 import com.daveme.chocolateCakePHP.lookupCompleteType
@@ -169,7 +169,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
 
     private fun setPluginPath(pluginPath: String) {
         updateSettings {
-            pluginConfigs = listOf(CakeThreePluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
+            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
         }
     }
 

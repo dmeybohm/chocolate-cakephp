@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
@@ -55,8 +55,8 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
     fun `test nothing is highlighted when the plugin is disabled`() {
         updateSettings {
             autoDetect = false
-            cake3ForceEnabled = false
-            cake2ForceEnabled = false
+            cakeThreeOrLaterForceEnabled = false
+            cakeTwoForceEnabled = false
         }
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
     }
@@ -181,7 +181,7 @@ class MissingViewFileInspectionTest : Cake5BaseTestCase() {
     }
 
     fun `test a missing element of a configured plugin is highlighted`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         writeFile("cake5/plugins/Blog/templates/element/.keep", "")
         assertEquals(listOf("'Blog.sidebar'"), warned(template("Movie/index", "echo \$this->element('Blog.sidebar');")))
     }

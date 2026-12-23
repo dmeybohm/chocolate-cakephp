@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.ThemeConfig
@@ -13,9 +13,9 @@ class PluginFormTest : BaseTestCase() {
 
     private fun SettingsState.blogPlugin() {
         autoDetect = false
-        cake3ForceEnabled = true
+        cakeThreeOrLaterForceEnabled = true
         pluginConfigs = listOf(
-            CakeThreePluginConfig(
+            CakeThreeAndLaterPluginConfig(
                 pluginName = "Blog",
                 namespace = "\\Blog",
                 pluginPath = "plugins/Blog",

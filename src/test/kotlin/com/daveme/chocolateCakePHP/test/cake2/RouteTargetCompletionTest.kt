@@ -171,7 +171,7 @@ class RouteTargetCompletionTest : Cake2BaseTestCase() {
     }
 
     private fun setRoutingPrefixes(prefixes: String) {
-        updateSettings { cake2RoutingPrefixes = prefixes }
+        updateSettings { cakeTwoRoutingPrefixes = prefixes }
     }
 
     fun `test prefix key offers the prefixes of the settings`() {

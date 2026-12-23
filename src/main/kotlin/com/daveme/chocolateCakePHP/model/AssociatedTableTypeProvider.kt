@@ -36,7 +36,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         if (fieldName.isEmpty()) return null
 
         val settings = Settings.getInstance(fieldReference.project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return null
         }
 
@@ -125,7 +125,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         val version = expression.substringOrNull(3, 5) ?: return null
         val possibleTableName = expression.substringOrNull(6) ?: return null
         val settings = Settings.getInstance(project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)
@@ -164,7 +164,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         }
 
         val settings = Settings.getInstance(project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return emptyList()
         }
         val version = expression.substringOrNull(1, 3)

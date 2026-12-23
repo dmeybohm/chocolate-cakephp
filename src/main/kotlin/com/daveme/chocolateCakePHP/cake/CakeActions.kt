@@ -82,7 +82,7 @@ fun isActionMethod(method: Method, kind: ActionOwnerKind): Boolean =
 fun isCakeTwoControllerFile(settings: Settings, file: VirtualFile): Boolean =
     // A plugin controller is not under the app directory, so with only CakePHP 2
     // enabled every controller is a CakePHP 2 one:
-    settings.cake2Enabled && (!settings.cake3Enabled || lookupControllerFileInfo(file, settings).isCakeTwo)
+    settings.cakeTwoEnabled && (!settings.cakeThreeOrLaterEnabled || lookupControllerFileInfo(file, settings).isCakeTwo)
 
 /**
  * The kind of action owner a file holds, or null when it is neither a controller nor a cell.
@@ -92,6 +92,6 @@ fun actionOwnerKindOf(settings: Settings, file: VirtualFile): ActionOwnerKind? =
         isCakeControllerFile(file) ->
             if (isCakeTwoControllerFile(settings, file)) ActionOwnerKind.CakeTwoController
             else ActionOwnerKind.Controller
-        settings.cake3Enabled && isCakeCellFile(file) -> ActionOwnerKind.Cell
+        settings.cakeThreeOrLaterEnabled && isCakeCellFile(file) -> ActionOwnerKind.Cell
         else -> null
     }

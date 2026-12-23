@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.effectivePluginName
@@ -49,7 +49,7 @@ data class CakeTwoUnit(val directory: VirtualFile, val plugin: String?)
  * and a configured CakePHP 2 plugin's directory that contains it. Null when there is none.
  */
 fun cakeTwoUnitOf(settings: Settings, file: VirtualFile): CakeTwoUnit? {
-    val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory) ?: return null
+    val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return null
     val configured = cakeTwoConfiguredPlugins(settings)
     var current: VirtualFile? = if (file.isDirectory) file else file.parent
     while (current != null) {
@@ -79,7 +79,7 @@ fun cakeTwoUnitOf(settings: Settings, file: VirtualFile): CakeTwoUnit? {
  * `plugins` directory beside it, and the configured CakePHP 2 plugins.
  */
 fun cakeTwoUnits(settings: Settings): List<CakeTwoUnit> {
-    val appDirectory = settings.configuredDirectory(settings.cake2AppDirectory) ?: return emptyList()
+    val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return emptyList()
     val result = mutableListOf(CakeTwoUnit(appDirectory, null))
     val pluginRoots = listOfNotNull(appDirectory.findChild("Plugin"), appDirectory.parent?.findChild("plugins"))
     for (root in pluginRoots.filter { it.isDirectory }) {
@@ -100,20 +100,20 @@ private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
         .filter { it.pluginName.isNotBlank() }
         .mapNotNull { config -> settings.configuredDirectory(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) } }
 
-private val cakeThreeTemplateDirectoryNames = setOf("templates", "Template")
+private val cakeThreeAndLaterTemplateDirectoryNames = setOf("templates", "Template")
 
 /**
  * The CakePHP 3+ plugin [file] belongs to, from its path: a configured plugin's path, a directory
  * under the `plugins` directory, or the app's [overrideDirectory] for a plugin. Null for a file of
  * the app itself.
  */
-fun cakeThreePluginName(
+fun cakeThreeAndLaterPluginName(
     file: VirtualFile,
     projectDir: VirtualFile?,
     settings: Settings,
     overrideDirectory: String
 ): String? {
-    val configuredDirectories = settings.cakeThreePluginConfigs
+    val configuredDirectories = settings.cakeThreeAndLaterPluginConfigs
         .filter { it.effectivePluginName().isNotBlank() }
         .mapNotNull { config -> settings.configuredDirectory(config.pluginPath)?.let { it to config } }
     var current: VirtualFile? = file.parent
@@ -125,7 +125,7 @@ fun cakeThreePluginName(
         if (parent?.name == "plugins") {
             return directory.name
         }
-        if (parent?.name == overrideDirectory && parent.parent?.name in cakeThreeTemplateDirectoryNames) {
+        if (parent?.name == overrideDirectory && parent.parent?.name in cakeThreeAndLaterTemplateDirectoryNames) {
             return directory.name
         }
         current = parent

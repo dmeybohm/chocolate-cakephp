@@ -17,7 +17,7 @@ class EntityVirtualFieldInspectionSuppressor : InspectionSuppressor {
         }
         val project = element.project
         val settings = Settings.getInstance(project)
-        if (!settings.enabled || !settings.cake3Enabled || DumbService.getInstance(project).isDumb) {
+        if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
             return false
         }
         val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java, false) ?: return false

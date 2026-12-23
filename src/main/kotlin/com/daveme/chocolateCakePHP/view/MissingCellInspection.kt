@@ -15,7 +15,7 @@ class MissingCellInspection : PhpInspection() {
     override fun getShortName(): String = "CakePHPMissingCell"
 
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
-        if (!Settings.getInstance(holder.project).cake3Enabled) {
+        if (!Settings.getInstance(holder.project).cakeThreeOrLaterEnabled) {
             return PsiElementVisitor.EMPTY_VISITOR
         }
         return object : PhpElementVisitor() {

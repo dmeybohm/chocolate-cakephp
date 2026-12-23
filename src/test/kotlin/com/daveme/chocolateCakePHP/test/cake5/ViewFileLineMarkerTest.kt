@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
@@ -16,7 +16,7 @@ class ViewFileLineMarkerTest : Cake5BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun markers(file: PsiFile, methodName: String): List<LineMarkerInfo<*>> =

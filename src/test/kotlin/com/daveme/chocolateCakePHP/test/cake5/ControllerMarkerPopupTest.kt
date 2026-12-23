@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.controller.CreateViewFileAction
 import com.daveme.chocolateCakePHP.controller.NavigateToViewPopupHandler
@@ -20,7 +20,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("cake5/plugins/Blog/templates/.keep", "")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     // The marker on the call whose \$this is the [index]th in the method:

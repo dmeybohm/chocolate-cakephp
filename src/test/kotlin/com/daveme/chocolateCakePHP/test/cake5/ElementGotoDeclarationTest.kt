@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ElementGotoDeclarationTest : Cake5BaseTestCase() {
@@ -135,7 +135,7 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test element with a vendor-namespaced prefix reaches the configured plugin's element`() {
-        configurePlugin(CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("element/breadcrumb", directory = "cake5/plugins/Vendored/templates")
         configure(template("Movie/artist", "echo \$this->element('<caret>Acme/Vendored.breadcrumb');"))
         assertEquals(

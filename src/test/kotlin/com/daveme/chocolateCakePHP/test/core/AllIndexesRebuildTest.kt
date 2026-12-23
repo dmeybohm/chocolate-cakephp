@@ -40,7 +40,7 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
     private fun setEnabled(enabled: Boolean, block: SettingsState.() -> Unit = {}) {
         loadSettings {
             autoDetect = false
-            cake3ForceEnabled = enabled
+            cakeThreeOrLaterForceEnabled = enabled
             block()
         }
     }

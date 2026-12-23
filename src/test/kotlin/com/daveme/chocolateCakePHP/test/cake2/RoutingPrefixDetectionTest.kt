@@ -25,12 +25,12 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     fun `test does not include the prefixes of the settings`() {
-        updateSettings { cake2RoutingPrefixes = "staff" }
+        updateSettings { cakeTwoRoutingPrefixes = "staff" }
         assertEquals(setOf("admin"), detected())
     }
 
     fun `test detects nothing without an app directory`() {
-        updateSettings { cake2AppDirectory = "missing" }
+        updateSettings { cakeTwoAppDirectory = "missing" }
         assertEquals(emptySet<String>(), detected())
     }
 }

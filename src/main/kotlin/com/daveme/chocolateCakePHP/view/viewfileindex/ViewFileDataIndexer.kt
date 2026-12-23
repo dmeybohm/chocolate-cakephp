@@ -694,7 +694,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 .filter { it.parameterValues.isNotEmpty() }
         }
 
-        val astCellReferences = if (!settings.cake3Enabled || !inputData.contentAsText.contains("cell", ignoreCase = true)) {
+        val astCellReferences = if (!settings.cakeThreeOrLaterEnabled || !inputData.contentAsText.contains("cell", ignoreCase = true)) {
             emptyList()
         } else {
             findCellReferences(rootNode, ctx)
@@ -1061,7 +1061,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
     // A cell turns the layout off, so a layout named in its class names nothing, and neither does
     // one named in its template, except where the template can turn it back on:
     private fun rendersWithoutLayout(project: Project, settings: Settings, file: VirtualFile): Boolean {
-        if (settings.cake3Enabled && isCakeCellFile(file)) {
+        if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(file)) {
             return true
         }
         val viewFile = viewFileOf(project, settings, file) ?: return false

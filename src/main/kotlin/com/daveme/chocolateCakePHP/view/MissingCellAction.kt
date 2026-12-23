@@ -66,7 +66,7 @@ data class MissingCellAction(
                 return null
             }
             val settings = Settings.getInstance(project)
-            if (!settings.cake3Enabled) {
+            if (!settings.cakeThreeOrLaterEnabled) {
                 return null
             }
             val file = call.containingFile?.originalFile?.virtualFile ?: return null

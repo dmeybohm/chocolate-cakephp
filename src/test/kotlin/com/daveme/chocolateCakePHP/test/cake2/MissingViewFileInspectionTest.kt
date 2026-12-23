@@ -59,8 +59,8 @@ class MissingViewFileInspectionTest : Cake2BaseTestCase() {
     fun `test nothing is highlighted when the plugin is disabled`() {
         updateSettings {
             autoDetect = false
-            cake3ForceEnabled = false
-            cake2ForceEnabled = false
+            cakeThreeOrLaterForceEnabled = false
+            cakeTwoForceEnabled = false
         }
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
     }

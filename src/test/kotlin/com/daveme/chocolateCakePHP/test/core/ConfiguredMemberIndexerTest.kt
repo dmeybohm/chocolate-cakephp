@@ -22,7 +22,7 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
 
     override fun setUp() {
         super.setUp()
-        loadSettings { cake3ForceEnabled = true }
+        loadSettings { cakeThreeOrLaterForceEnabled = true }
     }
 
     override fun tearDown() {

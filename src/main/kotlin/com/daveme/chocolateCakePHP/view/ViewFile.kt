@@ -191,7 +191,7 @@ class ViewFileResolution(private val project: Project, private val settings: Set
 
     private fun exists(viewFile: ViewFile): Boolean = existing.getOrPut(viewFile) {
         val name = viewFile.templateKey.substringAfterLast('/')
-        val extensions = listOf(settings.cake2TemplateExtension, settings.cakeTemplateExtension, "php").distinct()
+        val extensions = listOf(settings.cakeTwoTemplateExtension, settings.cakeTemplateExtension, "php").distinct()
         extensions.any { extension ->
             FilenameIndex.getVirtualFilesByName("$name.$extension", GlobalSearchScope.projectScope(project)).any {
                 viewFileOf(project, settings, it) == viewFile

@@ -50,7 +50,7 @@ object ContainMethodPatterns {
             if (method.name?.lowercase() !in associationPathMethods) {
                 return false
             }
-            if (!Settings.getInstance(method.project).cake3Enabled) {
+            if (!Settings.getInstance(method.project).cakeThreeOrLaterEnabled) {
                 return false
             }
             val classRefType = method.classReference?.type ?: return false

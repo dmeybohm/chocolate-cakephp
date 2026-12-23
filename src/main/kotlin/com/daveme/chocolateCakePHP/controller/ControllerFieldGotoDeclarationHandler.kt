@@ -48,7 +48,7 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
             .orEmpty()
         val controllerTypes = receiverTypes.filter { it.isAnyControllerClass() }
         val tableTypes = receiverTypes.filter {
-            it.isAnyTableClass() || (settings.cake2Enabled && phpIndex.isCakeTwoModel(it))
+            it.isAnyTableClass() || (settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(it))
         }
         val configured = when {
             controllerTypes.isNotEmpty() -> ConfiguredMemberService.memberType(

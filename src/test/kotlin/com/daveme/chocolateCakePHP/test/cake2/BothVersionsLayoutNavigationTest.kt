@@ -15,9 +15,9 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     override fun setUp() {
         super.setUp()
         resetSettings {
-            cake2ForceEnabled = true
-            cake3ForceEnabled = true
-            cake2AppDirectory = "app"
+            cakeTwoForceEnabled = true
+            cakeThreeOrLaterForceEnabled = true
+            cakeTwoAppDirectory = "app"
             appDirectory = "src"
             composerJsonPath = "cake2/composer.json"
         }
@@ -87,20 +87,20 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
     }
 
     fun `test the longer app directory setting wins when it nests the CakePHP 2 one`() {
-        val keys = layoutKeysOfControllerIn("src/app", cake2AppDirectory = "src/app", appDirectory = "app")
+        val keys = layoutKeysOfControllerIn("src/app", cakeTwoAppDirectory = "src/app", appDirectory = "app")
         assertTrue("Keys were: $keys", "Layouts/admin" in keys)
         assertFalse("Keys were: $keys", "Layout/admin" in keys)
     }
 
     fun `test the longer app directory setting wins when it nests the CakePHP 3 one`() {
-        val keys = layoutKeysOfControllerIn("src/app", cake2AppDirectory = "app", appDirectory = "src/app")
+        val keys = layoutKeysOfControllerIn("src/app", cakeTwoAppDirectory = "app", appDirectory = "src/app")
         assertTrue("Keys were: $keys", "Layout/admin" in keys)
         assertFalse("Keys were: $keys", "Layouts/admin" in keys)
     }
 
-    private fun layoutKeysOfControllerIn(appPath: String, cake2AppDirectory: String, appDirectory: String): Set<String> {
+    private fun layoutKeysOfControllerIn(appPath: String, cakeTwoAppDirectory: String, appDirectory: String): Set<String> {
         updateSettings {
-            this.cake2AppDirectory = cake2AppDirectory
+            this.cakeTwoAppDirectory = cakeTwoAppDirectory
             this.appDirectory = appDirectory
         }
         val controller = writeFile("cake2/$appPath/Controller/PostsController.php", """

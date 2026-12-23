@@ -103,11 +103,11 @@ fun lookupControllerFileInfo(controllerFile: VirtualFile, settings: Settings): C
 }
 
 /**
- * Check if a directory matches a potentially nested cake2AppDirectory path.
+ * Check if a directory matches a potentially nested cakeTwoAppDirectory path.
  * For "src/app", verifies the directory is "app" and its parent is "src".
  */
-private fun matchesCake2AppDirectory(directory: VirtualFile, settings: Settings): Boolean {
-    val appDirPath = settings.cake2AppDirectory
+private fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean {
+    val appDirPath = settings.cakeTwoAppDirectory
     if (!appDirPath.contains("/")) {
         return directory.name == appDirPath
     }
@@ -137,12 +137,12 @@ private fun isCakeTwoController(
     if (isCakeTwoPluginDirectory(topSourceDir, settings)) {
         return true
     }
-    if (!matchesCake2AppDirectory(topSourceDir, settings)) {
+    if (!matchesCakeTwoAppDirectory(topSourceDir, settings)) {
         return false
     }
     // Both settings match by trailing components, so when one nests the other the longer one names the directory:
     return !matchesAppDirectory(topSourceDir, settings) ||
-        pathComponentCount(settings.cake2AppDirectory) > pathComponentCount(settings.appDirectory)
+        pathComponentCount(settings.cakeTwoAppDirectory) > pathComponentCount(settings.appDirectory)
 }
 
 private fun pathComponentCount(path: String): Int = path.split("/").size
@@ -151,7 +151,7 @@ private fun pathComponentCount(path: String): Int = path.split("/").size
 private fun isCakeTwoPluginDirectory(directory: VirtualFile, settings: Settings): Boolean {
     val pluginsDir = directory.parent
     if (pluginsDir != null && pluginsDir.name in cakeTwoPluginDirectoryNames &&
-        pluginsDir.parent?.let { matchesCake2AppDirectory(it, settings) } == true) {
+        pluginsDir.parent?.let { matchesCakeTwoAppDirectory(it, settings) } == true) {
         return true
     }
     return configuredCakeTwoPluginOfDirectory(directory, settings) != null
@@ -171,9 +171,9 @@ object ViewFileIndexService {
         filename: String
     ): String {
         val extension = when (templatesDirectory) {
-            is CakeTwoTemplatesDir -> ".${settings.cake2TemplateExtension}"
+            is CakeTwoTemplatesDir -> ".${settings.cakeTwoTemplateExtension}"
             is CakeThreeTemplatesDir -> ".${settings.cakeTemplateExtension}"
-            is CakeFourTemplatesDir -> ".php"
+            is CakeFourAndLaterTemplatesDir -> ".php"
         }
         var result = filename
             .removeFromStart(templatesDirectory.directory.path)

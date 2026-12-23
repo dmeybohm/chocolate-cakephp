@@ -150,7 +150,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 .filter { it.startsWith("\\") }
             val tableTypes = receiverTypes
                 .filter { it.isAnyTableClass() && phpIndex.getClassesByFQN(it).isNotEmpty() } +
-                    receiverTypes.filter { settings.cake2Enabled && phpIndex.isCakeTwoModel(it) }
+                    receiverTypes.filter { settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(it) }
 
             // A receiver that does not resolve to a table or model, even by convention, has no
             // associations:
@@ -190,7 +190,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            if (!settings.enabled || !settings.cake2Enabled) {
+            if (!settings.enabled || !settings.cakeTwoEnabled) {
                 return
             }
             val phpIndex = PhpIndex.getInstance(project)

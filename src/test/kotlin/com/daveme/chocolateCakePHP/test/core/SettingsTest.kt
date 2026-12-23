@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.CakeAutoDetectedValues
 import com.daveme.chocolateCakePHP.CakePhpAutoDetector
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.PluginConfig
@@ -77,7 +77,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
      * tracker exists to see the writes.
      */
     private fun primeDetector() {
-        assertFalse(detected().cake3OrLaterPresent)
+        assertFalse(detected().cakeThreeOrLaterPresent)
     }
 
     private fun setComposerJsonPath(path: String) {
@@ -102,26 +102,26 @@ class SettingsTest() : HeavyPlatformTestCase() {
     // ========== Auto-detection tests ==========
 
     fun `test autodetect works when composer json is not present`() {
-        assertFalse(Settings.getInstance(project).cake3Enabled)
+        assertFalse(Settings.getInstance(project).cakeThreeOrLaterEnabled)
     }
 
     fun `test autodetect cache invalidates when composer json is created`() {
         val settings = Settings.getInstance(project)
-        assertFalse(settings.cake3Enabled)
+        assertFalse(settings.cakeThreeOrLaterEnabled)
         primeDetector()
 
         writeProjectFile("composer.json", composerJson())
 
         val values = detected()
-        assertTrue("CakePHP should be detected after composer.json creation", values.cake3OrLaterPresent)
+        assertTrue("CakePHP should be detected after composer.json creation", values.cakeThreeOrLaterPresent)
         assertEquals("src", values.appDirectory)
-        assertTrue(settings.cake3Enabled)
+        assertTrue(settings.cakeThreeOrLaterEnabled)
     }
 
     fun `test half-typed composer json keeps detection`() {
         primeDetector()
         writeProjectFile("composer.json", composerJson())
-        assertTrue(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeThreeOrLaterPresent)
 
         // A new package entry saved before its version is typed.
         writeProjectFile("composer.json", composerJson(require = """
@@ -130,20 +130,20 @@ class SettingsTest() : HeavyPlatformTestCase() {
             "cakephp/migrations":
         """.trimIndent()))
         val halfTyped = detected()
-        assertTrue("Detection must survive a half-typed composer.json", halfTyped.cake3OrLaterPresent)
+        assertTrue("Detection must survive a half-typed composer.json", halfTyped.cakeThreeOrLaterPresent)
         assertEquals("src", halfTyped.appDirectory)
 
         writeProjectFile("composer.json", composerJson())
-        assertTrue(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeThreeOrLaterPresent)
     }
 
     fun `test removing cakephp from composer json disables detection`() {
         primeDetector()
         writeProjectFile("composer.json", composerJson())
-        assertTrue(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeThreeOrLaterPresent)
 
         writeProjectFile("composer.json", composerJson(require = "\"laravel/framework\": \"^10\""))
-        assertFalse(detected().cake3OrLaterPresent)
+        assertFalse(detected().cakeThreeOrLaterPresent)
     }
 
     fun `test app directory follows psr-4 change`() {
@@ -158,11 +158,11 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test deleting composer json disables detection`() {
         primeDetector()
         val file = writeProjectFile("composer.json", composerJson())
-        assertTrue(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeThreeOrLaterPresent)
 
         deleteProjectFile(file)
         val values = detected()
-        assertFalse(values.cake3OrLaterPresent)
+        assertFalse(values.cakeThreeOrLaterPresent)
         assertEquals("src", values.appDirectory)
     }
 
@@ -199,15 +199,15 @@ class SettingsTest() : HeavyPlatformTestCase() {
         primeDetector()
         writeProjectFile("composer.json", composerJson(psr4 = "\"App\\\\\": \"application/\""))
 
-        assertTrue(settings.cake3Enabled)
+        assertTrue(settings.cakeThreeOrLaterEnabled)
         assertEquals("application", settings.appDirectory)
         assertEquals("\\App", settings.appNamespace)
 
         val forced = Settings.getDefaults(project).state.copy()
-        forced.cake3ForceEnabled = true
+        forced.cakeThreeOrLaterForceEnabled = true
         forced.appDirectory = "forced"
         settings.loadState(forced)
-        assertTrue(settings.cake3Enabled)
+        assertTrue(settings.cakeThreeOrLaterEnabled)
         assertEquals("forced", settings.appDirectory)
 
         settings.loadState(Settings.getDefaults(project).state.copy())
@@ -216,10 +216,10 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test renaming a file to composer json triggers detection`() {
         primeDetector()
         val file = writeProjectFile("composer.json.txt", composerJson())
-        assertFalse(detected().cake3OrLaterPresent)
+        assertFalse(detected().cakeThreeOrLaterPresent)
 
         WriteAction.runAndWait<RuntimeException> { file.rename(this, "composer.json") }
-        assertTrue(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeThreeOrLaterPresent)
     }
 
     // ========== Version-aware detection tests ==========
@@ -232,72 +232,72 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test cakephp 2 constraint detects only cakephp 2`() {
         val values = detectedFor("2.10.*")
-        assertTrue(values.cake2Present)
-        assertFalse(values.cake3OrLaterPresent)
+        assertTrue(values.cakeTwoPresent)
+        assertFalse(values.cakeThreeOrLaterPresent)
     }
 
     fun `test cakephp 4 constraint detects only cakephp 3 or later`() {
         val values = detectedFor("^4.4")
-        assertFalse(values.cake2Present)
-        assertTrue(values.cake3OrLaterPresent)
+        assertFalse(values.cakeTwoPresent)
+        assertTrue(values.cakeThreeOrLaterPresent)
     }
 
     fun `test constraint allowing cakephp 2 and 3 detects both`() {
         val values = detectedFor("^2.10 || ^3.0")
-        assertTrue(values.cake2Present)
-        assertTrue(values.cake3OrLaterPresent)
+        assertTrue(values.cakeTwoPresent)
+        assertTrue(values.cakeThreeOrLaterPresent)
     }
 
     fun `test branch constraint detects only cakephp 3 or later`() {
         val values = detectedFor("dev-master")
-        assertFalse(values.cake2Present)
-        assertTrue(values.cake3OrLaterPresent)
+        assertFalse(values.cakeTwoPresent)
+        assertTrue(values.cakeThreeOrLaterPresent)
     }
 
     fun `test branch alternative alongside cakephp 2 detects both`() {
         val values = detectedFor("dev-master || ^2.10")
-        assertTrue(values.cake2Present)
-        assertTrue(values.cake3OrLaterPresent)
+        assertTrue(values.cakeTwoPresent)
+        assertTrue(values.cakeThreeOrLaterPresent)
     }
 
     fun `test cakephp 2 enabled follows detection unless auto-detect is off`() {
         val settings = Settings.getInstance(project)
-        assertFalse(settings.cake2Enabled)
+        assertFalse(settings.cakeTwoEnabled)
         detectedFor("2.10.*")
-        assertTrue(settings.cake2Enabled)
-        assertFalse(settings.cake3Enabled)
+        assertTrue(settings.cakeTwoEnabled)
+        assertFalse(settings.cakeThreeOrLaterEnabled)
 
         val noAutoDetect = Settings.getDefaults(project).state.copy()
         noAutoDetect.autoDetect = false
         settings.loadState(noAutoDetect)
-        assertFalse(settings.cake2Enabled)
+        assertFalse(settings.cakeTwoEnabled)
 
         settings.loadState(Settings.getDefaults(project).state.copy())
     }
 
     fun `test detected values do not depend on the enable flags`() {
         val settings = Settings.getInstance(project)
-        assertFalse(settings.cake2Detected)
-        assertFalse(settings.cake3Detected)
+        assertFalse(settings.cakeTwoDetected)
+        assertFalse(settings.cakeThreeOrLaterDetected)
 
         val noAutoDetect = Settings.getDefaults(project).state.copy()
         noAutoDetect.autoDetect = false
         settings.loadState(noAutoDetect)
         detectedFor("^2.10 || ^3.0")
-        assertTrue(settings.cake2Detected)
-        assertTrue(settings.cake3Detected)
-        assertFalse(settings.cake2Enabled)
-        assertFalse(settings.cake3Enabled)
+        assertTrue(settings.cakeTwoDetected)
+        assertTrue(settings.cakeThreeOrLaterDetected)
+        assertFalse(settings.cakeTwoEnabled)
+        assertFalse(settings.cakeThreeOrLaterEnabled)
     }
 
     fun `test cakephp 2 force enable works without composer json`() {
         val settings = Settings.getInstance(project)
         val forced = Settings.getDefaults(project).state.copy()
-        forced.cake2ForceEnabled = true
+        forced.cakeTwoForceEnabled = true
         forced.autoDetect = false
         settings.loadState(forced)
-        assertTrue(settings.cake2Enabled)
-        assertTrue(settings.cake2ForceEnabled)
+        assertTrue(settings.cakeTwoEnabled)
+        assertTrue(settings.cakeTwoForceEnabled)
 
         settings.loadState(Settings.getDefaults(project).state.copy())
     }
@@ -308,8 +308,8 @@ class SettingsTest() : HeavyPlatformTestCase() {
         noAutoDetect.autoDetect = false
         settings.loadState(noAutoDetect)
         detectedFor("^2.0 || ^3.0")
-        assertFalse(settings.cake2Enabled)
-        assertFalse(settings.cake3Enabled)
+        assertFalse(settings.cakeTwoEnabled)
+        assertFalse(settings.cakeThreeOrLaterEnabled)
 
         settings.loadState(Settings.getDefaults(project).state.copy())
     }
@@ -317,27 +317,27 @@ class SettingsTest() : HeavyPlatformTestCase() {
     // ========== effectivePluginName() Tests ==========
 
     fun `test effectivePluginName returns pluginName when set`() {
-        val config = CakeThreePluginConfig(pluginName = "MyPlugin", namespace = "\\Vendor\\SomethingElse")
+        val config = CakeThreeAndLaterPluginConfig(pluginName = "MyPlugin", namespace = "\\Vendor\\SomethingElse")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName derives from namespace when pluginName is empty`() {
-        val config = CakeThreePluginConfig(namespace = "\\Vendor\\MyPlugin")
+        val config = CakeThreeAndLaterPluginConfig(namespace = "\\Vendor\\MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles namespace without backslash prefix`() {
-        val config = CakeThreePluginConfig(namespace = "Vendor\\MyPlugin")
+        val config = CakeThreeAndLaterPluginConfig(namespace = "Vendor\\MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles simple namespace`() {
-        val config = CakeThreePluginConfig(namespace = "MyPlugin")
+        val config = CakeThreeAndLaterPluginConfig(namespace = "MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles empty namespace`() {
-        val config = CakeThreePluginConfig(namespace = "")
+        val config = CakeThreeAndLaterPluginConfig(namespace = "")
         assertEquals("", config.effectivePluginName())
     }
 
@@ -353,11 +353,11 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test legacy entry with a namespace is cakephp 3 whatever its path`() {
         val settings = loadedWith {
-            it.cake2ForceEnabled = true
+            it.cakeTwoForceEnabled = true
             it.pluginConfigs = listOf(LegacyPluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo"))
         }
         assertEquals(
-            listOf(CakeThreePluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo")),
+            listOf(CakeThreeAndLaterPluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo")),
             settings.pluginConfigs,
         )
     }
@@ -373,7 +373,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test legacy entry follows a custom cakephp 2 app directory`() {
         val settings = loadedWith {
-            it.cake2AppDirectory = "legacy"
+            it.cakeTwoAppDirectory = "legacy"
             it.pluginConfigs = listOf(
                 LegacyPluginConfig(pluginName = "Blog", pluginPath = "legacy/Plugin/Blog"),
                 LegacyPluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),
@@ -382,7 +382,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         assertEquals(
             listOf(
                 CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "legacy/Plugin/Blog"),
-                CakeThreePluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),
+                CakeThreeAndLaterPluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),
             ),
             settings.pluginConfigs,
         )
@@ -390,7 +390,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test legacy entry without a namespace is cakephp 2 when only cakephp 2 is enabled`() {
         val settings = loadedWith {
-            it.cake2ForceEnabled = true
+            it.cakeTwoForceEnabled = true
             it.pluginConfigs = listOf(LegacyPluginConfig(pluginPath = "plugins/Foo"))
         }
         assertEquals(listOf(CakeTwoPluginConfig(pluginName = "Foo", pluginPath = "plugins/Foo")), settings.pluginConfigs)
@@ -398,16 +398,16 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test legacy entry without a namespace is cakephp 3 otherwise`() {
         val settings = loadedWith {
-            it.cake2ForceEnabled = true
-            it.cake3ForceEnabled = true
+            it.cakeTwoForceEnabled = true
+            it.cakeThreeOrLaterForceEnabled = true
             it.pluginConfigs = listOf(LegacyPluginConfig(pluginPath = "plugins/Foo"))
         }
-        assertEquals(listOf(CakeThreePluginConfig(pluginPath = "plugins/Foo")), settings.pluginConfigs)
+        assertEquals(listOf(CakeThreeAndLaterPluginConfig(pluginPath = "plugins/Foo")), settings.pluginConfigs)
     }
 
     fun `test cakephp 2 legacy entry with no name and no path is dropped`() {
         val settings = loadedWith {
-            it.cake2ForceEnabled = true
+            it.cakeTwoForceEnabled = true
             it.pluginConfigs = listOf(LegacyPluginConfig())
         }
         assertEquals(listOf<PluginConfig>(), settings.pluginConfigs)
@@ -419,15 +419,15 @@ class SettingsTest() : HeavyPlatformTestCase() {
             it.pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
                 CakeTwoPluginConfig(pluginName = "Search", pluginPath = "app/Plugin/Search"),
-                CakeThreePluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
+                CakeThreeAndLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
             )
         }
         assertEquals(
             listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
                 CakeTwoPluginConfig(pluginName = "Search", pluginPath = "app/Plugin/Search"),
-                CakeThreePluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
-                CakeThreePluginConfig(namespace = "\\Shop", pluginPath = ""),
+                CakeThreeAndLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
+                CakeThreeAndLaterPluginConfig(namespace = "\\Shop", pluginPath = ""),
             ),
             settings.pluginConfigs,
         )
@@ -435,11 +435,11 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test pluginConfigs follows a stored list edited in place`() {
         val settings = Settings.getInstance(project)
-        val stored = mutableListOf<StoredPluginConfig>(CakeThreePluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
+        val stored = mutableListOf<StoredPluginConfig>(CakeThreeAndLaterPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
         settings.state.pluginConfigs = stored
         assertEquals(listOf("Blog"), settings.pluginConfigs.map { it.pluginName })
 
-        stored += CakeThreePluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop")
+        stored += CakeThreeAndLaterPluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop")
         assertEquals(listOf("Blog", "Shop"), settings.pluginConfigs.map { it.pluginName })
     }
 
@@ -447,10 +447,10 @@ class SettingsTest() : HeavyPlatformTestCase() {
         val settings = Settings.getInstance(project)
         val namespaces = mutableListOf("\\Blog")
         settings.state.pluginNamespaces = namespaces
-        assertEquals(listOf("\\Blog"), settings.cakeThreePluginConfigs.map { it.namespace })
+        assertEquals(listOf("\\Blog"), settings.cakeThreeAndLaterPluginConfigs.map { it.namespace })
 
         namespaces += "\\Shop"
-        assertEquals(listOf("\\Blog", "\\Shop"), settings.cakeThreePluginConfigs.map { it.namespace })
+        assertEquals(listOf("\\Blog", "\\Shop"), settings.cakeThreeAndLaterPluginConfigs.map { it.namespace })
     }
 
     // ========== findPluginConfigByName() Tests ==========
@@ -458,7 +458,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName finds by pluginName`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Vendor\\BlogPlugin", pluginPath = "plugins/Blog")
+            CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\BlogPlugin", pluginPath = "plugins/Blog")
         )
 
         val result = settings.findPluginConfigByName("Blog")
@@ -470,31 +470,31 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName backwards compat derives from namespace`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreePluginConfig(namespace = "\\Vendor\\MyPlugin", pluginPath = "plugins/MyPlugin")
+            CakeThreeAndLaterPluginConfig(namespace = "\\Vendor\\MyPlugin", pluginPath = "plugins/MyPlugin")
         )
 
         // Should find by deriving plugin name from namespace
         val result = settings.findPluginConfigByName("MyPlugin")
         assertNotNull(result)
-        assertEquals("\\Vendor\\MyPlugin", (result as CakeThreePluginConfig).namespace)
+        assertEquals("\\Vendor\\MyPlugin", (result as CakeThreeAndLaterPluginConfig).namespace)
     }
 
     fun `test findPluginConfigByName backwards compat with simple namespace`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreePluginConfig(namespace = "Blog", pluginPath = "plugins/Blog")
+            CakeThreeAndLaterPluginConfig(namespace = "Blog", pluginPath = "plugins/Blog")
         )
 
         val result = settings.findPluginConfigByName("Blog")
         assertNotNull(result)
-        assertEquals("Blog", (result as CakeThreePluginConfig).namespace)
+        assertEquals("Blog", (result as CakeThreeAndLaterPluginConfig).namespace)
         assertEquals("plugins/Blog", result.pluginPath)
     }
 
     fun `test findPluginConfigByName returns null when no match`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "MyPlugin", pluginPath = "plugins/MyPlugin")
+            CakeThreeAndLaterPluginConfig(pluginName = "MyPlugin", pluginPath = "plugins/MyPlugin")
         )
 
         val result = settings.findPluginConfigByName("NonExistent")
@@ -504,7 +504,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName pluginName takes precedence over namespace derivation`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreePluginConfig(pluginName = "DebugKit", namespace = "\\CakePHP\\DebugKit", pluginPath = "vendor/cakephp/debug_kit")
+            CakeThreeAndLaterPluginConfig(pluginName = "DebugKit", namespace = "\\CakePHP\\DebugKit", pluginPath = "vendor/cakephp/debug_kit")
         )
 
         // Should find by explicit pluginName
@@ -522,14 +522,14 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test major version comes from composer json when detected`() {
         primeDetector()
         writeProjectFile("composer.json", composerJson(require = "\"cakephp/cakephp\": \"^4.3\""))
-        assertEquals(4, detected().cake3OrLaterMajorVersion)
+        assertEquals(4, detected().cakeThreeOrLaterMajorVersion)
         assertEquals(4, Settings.getInstance(project).cakeMajorVersion)
     }
 
     fun `test major version is the configured one when composer json gives none`() {
         primeDetector()
         val settings = Settings.getInstance(project)
-        assertNull(detected().cake3OrLaterMajorVersion)
+        assertNull(detected().cakeThreeOrLaterMajorVersion)
         assertEquals(5, settings.cakeMajorVersion)
         settings.loadState(settings.state.copy(cakeMajorVersion = 3))
         assertEquals(3, settings.cakeMajorVersion)
@@ -539,7 +539,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         primeDetector()
         writeProjectFile("composer.json", composerJson())
         val settings = Settings.getInstance(project)
-        settings.loadState(settings.state.copy(autoDetect = false, cake3ForceEnabled = true, cakeMajorVersion = 4))
+        settings.loadState(settings.state.copy(autoDetect = false, cakeThreeOrLaterForceEnabled = true, cakeMajorVersion = 4))
         assertEquals(4, settings.cakeMajorVersion)
     }
 
@@ -561,7 +561,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
             "~3.10 || >=4.0 <6.0" to 5,
         )) {
             writeProjectFile("composer.json", composerJson(require = "\"cakephp/cakephp\": \"$constraint\""))
-            assertEquals(constraint, expected, detected().cake3OrLaterMajorVersion)
+            assertEquals(constraint, expected, detected().cakeThreeOrLaterMajorVersion)
         }
     }
 
@@ -569,7 +569,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         primeDetector()
         for (constraint in listOf(">=4.0", "^4.5 || >=5.0", "dev-master", "*")) {
             writeProjectFile("composer.json", composerJson(require = "\"cakephp/cakephp\": \"$constraint\""))
-            assertNull(constraint, detected().cake3OrLaterMajorVersion)
+            assertNull(constraint, detected().cakeThreeOrLaterMajorVersion)
         }
         assertEquals(5, Settings.getInstance(project).cakeMajorVersion)
     }
@@ -577,7 +577,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test an upper bound below 3 detects CakePHP 2 and not 3`() {
         primeDetector()
         writeProjectFile("composer.json", composerJson(require = "\"cakephp/cakephp\": \"<3.0\""))
-        assertTrue(detected().cake2Present)
-        assertFalse(detected().cake3OrLaterPresent)
+        assertTrue(detected().cakeTwoPresent)
+        assertFalse(detected().cakeThreeOrLaterPresent)
     }
 }

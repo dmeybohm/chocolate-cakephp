@@ -59,7 +59,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         } else {
             val isViewFile = isCakeViewFile(project, settings, psiFile)
             val isControllerFile = isCakeControllerFile(psiFile)
-            val isCellFile = settings.cake3Enabled && psiFile.virtualFile?.let { isCakeCellFile(it) } == true
+            val isCellFile = settings.cakeThreeOrLaterEnabled && psiFile.virtualFile?.let { isCakeCellFile(it) } == true
 
             e.presentation.isEnabled = isViewFile || isControllerFile || isCellFile
             e.presentation.isVisible = isViewFile
@@ -75,7 +75,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
 
         if (isCakeViewFile(project, settings, psiFile)) {
             tryToNavigateFromView(project, settings, virtualFile, e)
-        } else if (isCakeControllerFile(psiFile) || (settings.cake3Enabled && isCakeCellFile(virtualFile))) {
+        } else if (isCakeControllerFile(psiFile) || (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile))) {
             tryToNavigateToView(project, settings, virtualFile, psiFile, e)
         }
     }

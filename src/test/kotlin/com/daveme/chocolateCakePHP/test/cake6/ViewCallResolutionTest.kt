@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
@@ -12,7 +12,7 @@ class ViewCallResolutionTest : Cake6BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun resolve(file: PsiFile, method: String, name: String): ViewCallResolution? =
@@ -139,14 +139,14 @@ class ViewCallResolutionTest : Cake6BaseTestCase() {
     }
 
     fun `test a lower-case configured plugin is a prefix`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("element/other", directory = "cake6/plugins/lower/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake6/plugins/lower/templates/element/box.php"), creates(file, "element", "lower.box"))
     }
 
     fun `test a vendor-namespaced prefix names its configured plugin`() {
-        configurePlugin(CakeThreePluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("element/other", directory = "cake6/plugins/Vendored/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake6/plugins/Vendored/templates/element/box.php"), creates(file, "element", "Acme/Vendored.box"))

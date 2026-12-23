@@ -140,7 +140,7 @@ fun String.underscoreToCamelCaseViewFile(cakeVersion: Int): String =
     else
         this
 
-fun String.mneumonicEscape(): String =
+fun String.mnemonicEscape(): String =
     this.replace("_", "__")
 
 fun String.singularize(): String {

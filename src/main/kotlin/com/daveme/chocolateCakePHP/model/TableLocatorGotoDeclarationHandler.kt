@@ -28,7 +28,7 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val settings = Settings.getInstance(sourceElement.project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return PsiElement.EMPTY_ARRAY
         }
 

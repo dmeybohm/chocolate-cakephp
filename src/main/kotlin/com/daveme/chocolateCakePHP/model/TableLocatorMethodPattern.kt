@@ -20,7 +20,7 @@ object TableLocatorMethodPattern :
         }
         val settings =
             Settings.getInstance(methodReference.project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return false
         }
         val type = methodReference.classReference?.type ?: return false

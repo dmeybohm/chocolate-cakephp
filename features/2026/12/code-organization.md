@@ -300,3 +300,16 @@ its PR. A step is a pure move when its diff outside import lines, package lines 
   with it.
 - The prefix detection is `CakeTwoRouteRules.detectedPrefixes`.
 - `CONTROLLER_PARENT_CLASS` is in `Classes.kt`, with the other parent class names.
+
+#### Step 2: `code-organization-version-names`
+
+- Renamed as the tables say, in the main source and where the tests use the names.
+- Also renamed, by the same rules: `forceEnableCakePHP3CheckBox` to
+  `forceEnableCakeThreeOrLaterCheckBox` in `ConfigForm`, and `CAKE_THREE_VERSION`, whose text is
+  "CakePHP 3+", to `CAKE_THREE_AND_LATER_VERSION` in `EditPluginEntryDialog`.
+- Kept: `cakeFourClasses` and `cakeFiveClasses` in `TableLocatorTypeProvider`. They hold the
+  query class each version introduced or replaced, so `cakeFourClasses` is not 4 and later.
+- `CakeThreeAndLaterChainResolver`'s comment said CakePHP 3 to 5. `ConfiguredMemberService` uses
+  it for every chain that is not CakePHP 2's, so it now says 3 or later.
+- `PluginConfigSerializationTest` checks that settings saved before the rename load, and that
+  they are still written under the same names.

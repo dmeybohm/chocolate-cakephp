@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.SettingsState
@@ -15,10 +15,10 @@ class PluginConfigSerializationTest : TestCase() {
 
     fun `test mixed plugin list round trips`() {
         val state = SettingsState(
-            cake2ForceEnabled = true,
+            cakeTwoForceEnabled = true,
             pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
-                CakeThreePluginConfig(
+                CakeThreeAndLaterPluginConfig(
                     pluginName = "Blog",
                     namespace = "\\Vendor\\Blog",
                     srcPath = "lib",
@@ -54,7 +54,7 @@ class PluginConfigSerializationTest : TestCase() {
     }
 
     fun `test empty plugin list round trips`() {
-        val state = SettingsState(cake2ForceEnabled = true)
+        val state = SettingsState(cakeTwoForceEnabled = true)
         assertEquals(state, roundTrip(state))
     }
 
@@ -71,9 +71,45 @@ class PluginConfigSerializationTest : TestCase() {
     }
 
     fun `test cakephp 2 force enable is saved under its old name`() {
-        val xml = JDOMUtil.write(XmlSerializer.serialize(SettingsState(cake2ForceEnabled = true)))
+        val xml = JDOMUtil.write(XmlSerializer.serialize(SettingsState(cakeTwoForceEnabled = true)))
         assertTrue(xml, xml.contains("name=\"cake2Enabled\""))
-        assertTrue(XmlSerializer.deserialize(JDOMUtil.load(LEGACY_SETTINGS_XML), SettingsState::class.java).cake2ForceEnabled)
+        assertTrue(XmlSerializer.deserialize(JDOMUtil.load(LEGACY_SETTINGS_XML), SettingsState::class.java).cakeTwoForceEnabled)
+    }
+
+    fun `test settings saved under the digit names load and keep those names`() {
+        val saved = JDOMUtil.load("""
+            <SettingsState>
+              <option name="cake2AppDirectory" value="legacy" />
+              <option name="cake2TemplateExtension" value="thtml" />
+              <option name="cake2RoutingPrefixes" value="admin,manager" />
+              <option name="cake2Enabled" value="true" />
+              <option name="cake3Enabled" value="false" />
+              <option name="cake3ForceEnabled" value="true" />
+              <option name="pluginConfigs">
+                <CakeThreePluginConfig>
+                  <option name="pluginName" value="Blog" />
+                  <option name="namespace" value="\Vendor\Blog" />
+                </CakeThreePluginConfig>
+              </option>
+            </SettingsState>
+        """.trimIndent())
+        val expected = SettingsState(
+            cakeTwoAppDirectory = "legacy",
+            cakeTwoTemplateExtension = "thtml",
+            cakeTwoRoutingPrefixes = "admin,manager",
+            cakeTwoForceEnabled = true,
+            autoDetect = false,
+            cakeThreeOrLaterForceEnabled = true,
+            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\Blog")),
+        )
+        assertEquals(expected, XmlSerializer.deserialize(saved, SettingsState::class.java))
+
+        val written = JDOMUtil.write(XmlSerializer.serialize(expected))
+        for (name in listOf("cake2AppDirectory", "cake2TemplateExtension", "cake2RoutingPrefixes", "cake2Enabled",
+            "cake3Enabled", "cake3ForceEnabled")) {
+            assertTrue(written, written.contains("name=\"$name\""))
+        }
+        assertTrue(written, written.contains("<CakeThreePluginConfig>"))
     }
 }
 

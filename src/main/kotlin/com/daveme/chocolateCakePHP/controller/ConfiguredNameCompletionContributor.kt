@@ -214,7 +214,7 @@ private fun candidates(
             val names = if (isCakeTwo)
                 listOfNotNull(cakeTwoName(settings, phpClass, kind))
             else
-                cakeThreeNames(settings, phpClass.fqn, kind)
+                cakeThreeAndLaterNames(settings, phpClass.fqn, kind)
             names.map { it to phpClass.fqn }
         }
         .distinct()
@@ -245,7 +245,7 @@ private fun cakeTwoName(
     return if (plugin == null) name else "$plugin.$name"
 }
 
-private fun cakeThreeNames(settings: Settings, classFqn: String, kind: MemberKind): List<String> {
+private fun cakeThreeAndLaterNames(settings: Settings, classFqn: String, kind: MemberKind): List<String> {
     val subNamespace = when (kind) {
         MemberKind.COMPONENT -> "Controller\\Component"
         MemberKind.HELPER -> "View\\Helper"
@@ -253,7 +253,7 @@ private fun cakeThreeNames(settings: Settings, classFqn: String, kind: MemberKin
     }
     val suffix = suffixOf(kind)
     val namespaces = listOf(null to "\\Cake", null to settings.appNamespace) +
-        settings.cakeThreePluginConfigs.map { it.namespace.trim('\\').replace('\\', '/') to it.namespace }
+        settings.cakeThreeAndLaterPluginConfigs.map { it.namespace.trim('\\').replace('\\', '/') to it.namespace }
     return namespaces.mapNotNull { (plugin, namespace) ->
         val prefix = "${namespace.absoluteClassName()}\\$subNamespace\\"
         if (!classFqn.startsWith(prefix, ignoreCase = true) || !classFqn.endsWith(suffix)) {

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.cake.CakeIcons
@@ -40,7 +40,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blogTemplates/.keep", "")
-        configurePlugin(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
@@ -50,7 +50,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
     // A Blog plugin whose source directory is not named like the app's:
     private fun libBlogController(body: String): PsiFile {
         updateSettings {
-            pluginConfigs = listOf(CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog",
+            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog",
                 pluginPath = "plugins/Blog", srcPath = "lib"))
         }
         writeFile("cake3/plugins/Blog/lib/Template/.keep", "")
@@ -137,7 +137,7 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
     }
 
     fun `test goto declaration in a plugin controller with no templates directory goes to the app's template`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Shop", namespace = "\\Shop", pluginPath = "plugins/Shop"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Shop", namespace = "\\Shop", pluginPath = "plugins/Shop"))
         template("Orders/other")
         configure(controller("Orders", body = "\$this->render('<caret>other');", namespace = "Shop\\Controller",
             directory = "cake3/plugins/Shop/src/Controller"))
@@ -190,14 +190,14 @@ class ClassTemplateLookupTest : Cake3BaseTestCase() {
     }
 
     fun `test a theme's template is found from a controller with the theme only in the plugin settings`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Movie/index", directory = "cake3/plugins/Dark/src/Template")
         val marker = actionMarker(controller("Movie", body = "echo 1;"))
         assertEquals(setOf("plugins/Dark/src/Template/Movie/index.ctp"), markerTargets(marker).toSet())
     }
 
     fun `test an element only a theme in the plugin settings has is not reported`() {
-        configurePlugin(CakeThreePluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Element/sidebar", directory = "cake3/plugins/Dark/src/Template")
         assertEmpty(warned(template("Movie/index", "echo \$this->element('sidebar');")))
     }

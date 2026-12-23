@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.configuredmemberindex
 
 /**
- * Resolves the members of a CakePHP 3 to 5 class chain, most-derived class first, where an
+ * Resolves the members of a CakePHP 3 or later class chain, most-derived class first, where an
  * `initialize()` load or a property array replaces an ancestor's load of the same alias.
  */
-internal class InitializeChainResolver(private val configurations: List<ClassConfiguration>) : ChainResolver {
+internal class CakeThreeAndLaterChainResolver(private val configurations: List<ClassConfiguration>) : ChainResolver {
 
     override fun resolve(kinds: Set<MemberKind>, alias: String?, resolveLoad: (MemberLoad) -> List<String>): ChainResolution {
         val loadsByClass = configurations.map { configuration ->

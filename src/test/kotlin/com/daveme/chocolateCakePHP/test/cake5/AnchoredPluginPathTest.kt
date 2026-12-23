@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
@@ -17,7 +17,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     private val settings get() = Settings.getInstance(project)
 
-    private val blog = CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Acme\\Blog", pluginPath = "vendor/acme/blog")
+    private val blog = CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Acme\\Blog", pluginPath = "vendor/acme/blog")
 
     override fun setUpTestFiles() {
         writeFile("cake5/src5/Application.php", "<?php namespace App; class Application {}")

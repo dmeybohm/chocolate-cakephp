@@ -59,12 +59,12 @@ fun addViewFilenameExtension(
     convertCase: Boolean
 ): String {
     return when (templatesDirectory) {
-        is CakeFourTemplatesDir ->
+        is CakeFourAndLaterTemplatesDir ->
             "${name.conditionalCamelCaseToUnderscore(convertCase)}.php" // cake 4+
         is CakeThreeTemplatesDir ->
             "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTemplateExtension}"
         is CakeTwoTemplatesDir ->
-            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cake2TemplateExtension}"
+            "${name.conditionalCamelCaseToUnderscore(convertCase)}.${settings.cakeTwoTemplateExtension}"
     }
 
 }
@@ -708,7 +708,7 @@ fun viewFilenameToActionName(
     templatesDir: TemplatesDir,
 ): ActionNames {
     when (templatesDir) {
-        is CakeFourTemplatesDir, is CakeThreeTemplatesDir -> {
+        is CakeFourAndLaterTemplatesDir, is CakeThreeTemplatesDir -> {
             val extension = if (templatesDir is CakeThreeTemplatesDir)
                 settings.cakeTemplateExtension
             else
@@ -721,7 +721,7 @@ fun viewFilenameToActionName(
             )
         }
         is CakeTwoTemplatesDir -> {
-            val extension = settings.cake2TemplateExtension
+            val extension = settings.cakeTwoTemplateExtension
             val trimmed = viewFilename.removeFromEnd(".${extension}", ignoreCase = true)
             val actionName = ActionName(trimmed, "")
             return ActionNames(

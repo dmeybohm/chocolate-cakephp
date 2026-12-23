@@ -10,7 +10,7 @@ class DataViewsFormTest : BaseTestCase() {
 
     private fun SettingsState.jsonAndCsv() {
         autoDetect = false
-        cake3ForceEnabled = true
+        cakeThreeOrLaterForceEnabled = true
         dataViewExtensions = listOf("json", "csv")
     }
 

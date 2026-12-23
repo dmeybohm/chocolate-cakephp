@@ -62,7 +62,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
 
     fun `test nested app directory setting resolves its configured plugin from the root`() {
         updateSettings {
-            cake2AppDirectory = "src/app"
+            cakeTwoAppDirectory = "src/app"
         }
         writeFile("cake2/src/app/Controller/AppController.php", "<?php class AppController {}")
         assertRecognised("cake2/lib/Shop")

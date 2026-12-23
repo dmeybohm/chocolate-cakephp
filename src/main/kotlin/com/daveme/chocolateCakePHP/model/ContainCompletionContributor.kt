@@ -31,7 +31,7 @@ class ContainCompletionContributor : CompletionContributor() {
             val project = position.project
             val settings = Settings.getInstance(project)
 
-            if (!settings.cake3Enabled) {
+            if (!settings.cakeThreeOrLaterEnabled) {
                 return
             }
             if (DumbService.getInstance(project).isDumb) {
@@ -70,7 +70,7 @@ class ContainCompletionContributor : CompletionContributor() {
 
             // Collect allowed namespace prefixes: app + all plugins
             val allowedPrefixes = mutableListOf(settings.appNamespace)
-            settings.cakeThreePluginConfigs.forEach { allowedPrefixes.add(it.namespace) }
+            settings.cakeThreeAndLaterPluginConfigs.forEach { allowedPrefixes.add(it.namespace) }
 
             tableClasses.forEach { phpClass ->
                 val fqn = phpClass.fqn

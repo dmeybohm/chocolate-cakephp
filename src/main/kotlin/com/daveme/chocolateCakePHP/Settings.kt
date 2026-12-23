@@ -24,14 +24,14 @@ private const val DEFAULT_NAMESPACE = "\\App"
 
 private const val DEFAULT_APP_DIRECTORY = "src"
 
-private const val DEFAULT_CAKE3_TEMPLATE_EXTENSION = "ctp"
+private const val DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION = "ctp"
 
-private const val DEFAULT_CAKE3_MAJOR_VERSION = 5
+private const val DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION = 5
 
 const val DEFAULT_COMPOSER_JSON_PATH = "composer.json"
 
 fun defaultPluginConfig(): PluginConfig {
-    return CakeThreePluginConfig()
+    return CakeThreeAndLaterPluginConfig()
 }
 
 fun defaultThemeConfig(): ThemeConfig {
@@ -75,7 +75,7 @@ data class CakeTwoPluginConfig(
  * A CakePHP 3 or later plugin, whose classes are under a namespace.
  */
 @Tag("CakeThreePluginConfig")
-data class CakeThreePluginConfig(
+data class CakeThreeAndLaterPluginConfig(
 
     @Property
     override val pluginName: String = "",
@@ -125,7 +125,7 @@ data class LegacyPluginConfig(
  * @return The plugin name to use for CakePHP dot notation lookups
  */
 fun PluginConfig.effectivePluginName(): String {
-    if (pluginName.isNotEmpty() || this !is CakeThreePluginConfig) {
+    if (pluginName.isNotEmpty() || this !is CakeThreeAndLaterPluginConfig) {
         return pluginName
     }
     // Backwards compat: derive from namespace
@@ -144,24 +144,29 @@ data class ThemeConfig (
 
 data class SettingsState(
     var composerJsonPath: String = DEFAULT_COMPOSER_JSON_PATH,
-    var cakeTemplateExtension: String = DEFAULT_CAKE3_TEMPLATE_EXTENSION,
+    var cakeTemplateExtension: String = DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION,
     var appDirectory: String = DEFAULT_APP_DIRECTORY,
     var appNamespace: String = DEFAULT_NAMESPACE,
     var pluginPath: String = "plugins",
-    var cake2AppDirectory: String =  "app",
-    var cake2TemplateExtension: String = "ctp",
+    // These and cakeThreeOrLaterForceEnabled are saved under their old names:
+    @OptionTag("cake2AppDirectory")
+    var cakeTwoAppDirectory: String =  "app",
+    @OptionTag("cake2TemplateExtension")
+    var cakeTwoTemplateExtension: String = "ctp",
     // Routing prefixes beside the ones read from the app's config, comma separated:
-    var cake2RoutingPrefixes: String = "",
+    @OptionTag("cake2RoutingPrefixes")
+    var cakeTwoRoutingPrefixes: String = "",
     // Force enables CakePHP 2, whatever is detected. Saved under its old name:
     @OptionTag("cake2Enabled")
-    var cake2ForceEnabled: Boolean = false,
+    var cakeTwoForceEnabled: Boolean = false,
     // Auto-detects every CakePHP version from composer.json. Saved under its
     // old name, from when it only auto-detected CakePHP 3+:
     @OptionTag("cake3Enabled")
     var autoDetect: Boolean = true,
-    var cake3ForceEnabled: Boolean = false,
+    @OptionTag("cake3ForceEnabled")
+    var cakeThreeOrLaterForceEnabled: Boolean = false,
     // The CakePHP 3+ major version to assume when composer.json does not give one:
-    var cakeMajorVersion: Int = DEFAULT_CAKE3_MAJOR_VERSION,
+    var cakeMajorVersion: Int = DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION,
 
     // deprecated: superseded by pluginConfigs
     var pluginNamespaces: List<String> = listOf(),
@@ -170,7 +175,7 @@ data class SettingsState(
 
     @XCollection(elementTypes = [
         CakeTwoPluginConfig::class,
-        CakeThreePluginConfig::class,
+        CakeThreeAndLaterPluginConfig::class,
         LegacyPluginConfig::class,
     ])
     var pluginConfigs: List<StoredPluginConfig> = listOf(),
@@ -183,11 +188,11 @@ data class SettingsState(
 fun copySettingsState(state: SettingsState): SettingsState = state.copy()
 
 data class CakeAutoDetectedValues(
-    val cake2Present: Boolean = false,
-    val cake3OrLaterPresent: Boolean = false,
+    val cakeTwoPresent: Boolean = false,
+    val cakeThreeOrLaterPresent: Boolean = false,
     // The highest CakePHP 3+ major version composer.json allows, or null when its constraint
     // has no upper bound:
-    val cake3OrLaterMajorVersion: Int? = null,
+    val cakeThreeOrLaterMajorVersion: Int? = null,
     val namespace: String = DEFAULT_NAMESPACE,
     val appDirectory: String = DEFAULT_APP_DIRECTORY,
 )
@@ -224,7 +229,7 @@ fun Settings.pluginPrefixOf(name: String): PluginPrefix? {
     }
     val prefix = name.substring(0, dotIndex)
     val config = findPluginConfigByName(prefix)
-        ?: cakeThreePluginConfigs.takeIf { prefix.contains('/') }?.firstOrNull { config ->
+        ?: cakeThreeAndLaterPluginConfigs.takeIf { prefix.contains('/') }?.firstOrNull { config ->
             config.namespace.trim('\\').replace('\\', '/') == prefix
         }
         ?: return null
@@ -260,11 +265,11 @@ class CakePhpAutoDetector(val project: Project)
         val majorVersions = composerInfo.cakePhpMajorVersions
 
         return CakeAutoDetectedValues(
-            cake2Present = majorVersions?.contains(2) == true,
+            cakeTwoPresent = majorVersions?.contains(2) == true,
             // An alternative with no version, such as a branch, is taken as CakePHP 3+:
-            cake3OrLaterPresent = majorVersions != null &&
+            cakeThreeOrLaterPresent = majorVersions != null &&
                     (composerInfo.cakePhpUnversionedAlternative || majorVersions.any { it >= 3 }),
-            cake3OrLaterMajorVersion = composerInfo.cakePhpSpecificMajorVersion?.takeIf { it >= 3 },
+            cakeThreeOrLaterMajorVersion = composerInfo.cakePhpSpecificMajorVersion?.takeIf { it >= 3 },
             namespace = namespace,
             appDirectory = composerInfo.appDirectory ?: DEFAULT_APP_DIRECTORY,
         )
@@ -311,22 +316,22 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     }
 
     val cakeTemplateExtension get(): String {
-        return if (state.autoDetect && !state.cake3ForceEnabled) {
-            DEFAULT_CAKE3_TEMPLATE_EXTENSION
+        return if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled) {
+            DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION
         } else {
             state.cakeTemplateExtension
         }
     }
 
     val appDirectory get(): String {
-        return if (state.autoDetect && !state.cake3ForceEnabled)
+        return if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled)
             getAutoDetectedValues().appDirectory
         else
             state.appDirectory
     }
 
     val appNamespace get(): String {
-        val namespace = if (state.autoDetect && !state.cake3ForceEnabled)
+        val namespace = if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled)
             getAutoDetectedValues().namespace
         else
             state.appNamespace
@@ -359,31 +364,31 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     val autoDetect get() = state.autoDetect
 
-    val cake2AppDirectory get() = state.cake2AppDirectory
-    val cake2TemplateExtension get() = state.cake2TemplateExtension
+    val cakeTwoAppDirectory get() = state.cakeTwoAppDirectory
+    val cakeTwoTemplateExtension get() = state.cakeTwoTemplateExtension
 
     /**
      * The CakePHP 2 routing prefixes given in the settings.
      */
-    val cake2RoutingPrefixes: List<String>
-        get() = state.cake2RoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val cakeTwoRoutingPrefixes: List<String>
+        get() = state.cakeTwoRoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    val cake2Enabled get() = cake2ForceEnabled ||
-            (state.autoDetect && getAutoDetectedValues().cake2Present)
-    val cake2Detected get() = getAutoDetectedValues().cake2Present
-    val cake2ForceEnabled get() = state.cake2ForceEnabled
-    val cake3Enabled get() = cake3ForceEnabled ||
-            (state.autoDetect && getAutoDetectedValues().cake3OrLaterPresent)
-    val cake3Detected get() = getAutoDetectedValues().cake3OrLaterPresent
-    val cake3DetectedMajorVersion: Int?
-        get() = if (state.autoDetect) getAutoDetectedValues().cake3OrLaterMajorVersion else null
+    val cakeTwoEnabled get() = cakeTwoForceEnabled ||
+            (state.autoDetect && getAutoDetectedValues().cakeTwoPresent)
+    val cakeTwoDetected get() = getAutoDetectedValues().cakeTwoPresent
+    val cakeTwoForceEnabled get() = state.cakeTwoForceEnabled
+    val cakeThreeOrLaterEnabled get() = cakeThreeOrLaterForceEnabled ||
+            (state.autoDetect && getAutoDetectedValues().cakeThreeOrLaterPresent)
+    val cakeThreeOrLaterDetected get() = getAutoDetectedValues().cakeThreeOrLaterPresent
+    val cakeThreeOrLaterDetectedMajorVersion: Int?
+        get() = if (state.autoDetect) getAutoDetectedValues().cakeThreeOrLaterMajorVersion else null
 
     /**
      * The CakePHP 3+ major version the project uses: the one composer.json allows when it is
      * auto-detected, and otherwise the configured one.
      */
-    val cakeMajorVersion: Int get() = cake3DetectedMajorVersion ?: state.cakeMajorVersion
-    val cake3ForceEnabled get() = state.cake3ForceEnabled
+    val cakeMajorVersion: Int get() = cakeThreeOrLaterDetectedMajorVersion ?: state.cakeMajorVersion
+    val cakeThreeOrLaterForceEnabled get() = state.cakeThreeOrLaterForceEnabled
 
     private fun getAutoDetectedValues(): CakeAutoDetectedValues =
         project.getService(CakePhpAutoDetector::class.java).autoDetectedValues
@@ -394,8 +399,8 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     ): List<PluginConfig> {
         val result = pluginConfigs.toMutableList()
         for (pluginNamespace in pluginNamespaces) {
-            if (pluginConfigs.none { it is CakeThreePluginConfig && it.namespace == pluginNamespace }) {
-                result += CakeThreePluginConfig(
+            if (pluginConfigs.none { it is CakeThreeAndLaterPluginConfig && it.namespace == pluginNamespace }) {
+                result += CakeThreeAndLaterPluginConfig(
                     namespace = pluginNamespace,
                     pluginPath = ""
                 )
@@ -408,8 +413,8 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
      * Whether a plugin at [pluginPath] with no namespace is taken as a CakePHP 2 plugin.
      */
     fun pluginPathIsCakeTwo(pluginPath: String): Boolean =
-        pluginPath.startsWith(cake2AppDirectory.trimEnd('/') + "/") ||
-                (cake2Enabled && !cake3Enabled)
+        pluginPath.startsWith(cakeTwoAppDirectory.trimEnd('/') + "/") ||
+                (cakeTwoEnabled && !cakeThreeOrLaterEnabled)
 
     /**
      * The typed plugin config a legacy entry stands for, or null if it identifies nothing.
@@ -417,7 +422,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     fun classifyLegacyPluginConfig(legacy: LegacyPluginConfig): PluginConfig? {
         val hasNamespace = legacy.namespace.isNotBlank() && legacy.namespace != "\\"
         if (hasNamespace || !pluginPathIsCakeTwo(legacy.pluginPath)) {
-            return CakeThreePluginConfig(
+            return CakeThreeAndLaterPluginConfig(
                 pluginName = legacy.pluginName,
                 namespace = legacy.namespace,
                 srcPath = legacy.srcPath,
@@ -457,7 +462,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     private var pluginConfigsMemo: PluginConfigsMemo? = null
 
     // What classifyLegacyPluginConfig() reads beside the entry itself:
-    private fun legacyInputs() = Triple(cake2AppDirectory, cake2Enabled, cake3Enabled)
+    private fun legacyInputs() = Triple(cakeTwoAppDirectory, cakeTwoEnabled, cakeThreeOrLaterEnabled)
 
     val pluginConfigs: List<PluginConfig>
         get() {
@@ -485,8 +490,8 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             return configs
         }
 
-    val cakeThreePluginConfigs: List<CakeThreePluginConfig>
-        get() = pluginConfigs.filterIsInstance<CakeThreePluginConfig>()
+    val cakeThreeAndLaterPluginConfigs: List<CakeThreeAndLaterPluginConfig>
+        get() = pluginConfigs.filterIsInstance<CakeThreeAndLaterPluginConfig>()
 
     val themeConfigs: List<ThemeConfig>
         get() {
@@ -501,7 +506,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     val enabled: Boolean
         get() {
-            return cake3Enabled || cake2Enabled
+            return cakeThreeOrLaterEnabled || cakeTwoEnabled
         }
 
     override fun equals(other: Any?): Boolean {

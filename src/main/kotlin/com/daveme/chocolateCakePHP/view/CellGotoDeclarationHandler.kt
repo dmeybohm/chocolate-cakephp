@@ -26,7 +26,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val project = psiElement.project
         val settings = Settings.getInstance(project)
-        if (!settings.cake3Enabled) {
+        if (!settings.cakeThreeOrLaterEnabled) {
             return PsiElement.EMPTY_ARRAY
         }
 

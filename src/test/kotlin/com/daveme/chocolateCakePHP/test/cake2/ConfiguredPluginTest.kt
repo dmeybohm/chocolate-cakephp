@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.allTemplatePathsFromTopSourceDirectory
@@ -24,7 +24,7 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
         updateSettings {
             pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop"),
-                CakeThreePluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
+                CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
             )
         }
     }

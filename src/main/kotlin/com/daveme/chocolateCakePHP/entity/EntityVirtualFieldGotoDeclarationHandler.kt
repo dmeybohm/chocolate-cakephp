@@ -15,7 +15,7 @@ class EntityVirtualFieldGotoDeclarationHandler : GotoDeclarationHandler {
         val fieldName = fieldReference.name ?: return PsiElement.EMPTY_ARRAY
         val project = fieldReference.project
         val settings = Settings.getInstance(project)
-        if (!settings.enabled || !settings.cake3Enabled || DumbService.getInstance(project).isDumb) {
+        if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
             return PsiElement.EMPTY_ARRAY
         }
         val phpIndex = PhpIndex.getInstance(project)

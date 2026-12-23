@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.CakeThreePluginConfig
+import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.CakeFourTemplatesDir
+import com.daveme.chocolateCakePHP.cake.CakeFourAndLaterTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeThreeTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CakeTwoTemplatesDir
 import com.daveme.chocolateCakePHP.cake.CellName
@@ -345,7 +345,7 @@ internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val
     fun templatesDir(): TemplatesDir? {
         val directory = if (subPath.isEmpty()) base else findRelativeFile(base, subPath) ?: return null
         return when (kind) {
-            is CakeFourTemplatesDir -> CakeFourTemplatesDir(directory)
+            is CakeFourAndLaterTemplatesDir -> CakeFourAndLaterTemplatesDir(directory)
             is CakeThreeTemplatesDir -> CakeThreeTemplatesDir(directory)
             is CakeTwoTemplatesDir -> CakeTwoTemplatesDir(directory)
         }
@@ -374,9 +374,9 @@ internal class TemplateRoots(
     val app: List<TemplateRoot> by lazy {
         listOfNotNull(
             when (kind) {
-                is CakeFourTemplatesDir -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
+                is CakeFourAndLaterTemplatesDir -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
                 is CakeThreeTemplatesDir -> root(findRelativeFile(root, settings.appDirectory), "Template")
-                is CakeTwoTemplatesDir -> root(findRelativeFile(root, settings.cake2AppDirectory), "View")
+                is CakeTwoTemplatesDir -> root(findRelativeFile(root, settings.cakeTwoAppDirectory), "View")
             }
         )
     }
@@ -384,7 +384,7 @@ internal class TemplateRoots(
     val themes: List<TemplateRoot> by lazy {
         val configured = settings.themeConfigs.mapNotNull { settings.configuredDirectory(it.pluginPath) }
         when (kind) {
-            is CakeFourTemplatesDir -> configured.mapNotNull { root(it, "templates") }
+            is CakeFourAndLaterTemplatesDir -> configured.mapNotNull { root(it, "templates") }
             is CakeThreeTemplatesDir -> configured.mapNotNull { root(it, "src/Template") }
             is CakeTwoTemplatesDir -> {
                 val themed = app.firstOrNull()?.templatesDir()?.directory?.findChild("Themed")
@@ -400,7 +400,7 @@ internal class TemplateRoots(
         val frameworkDirs = listOfNotNull(findRelativeFile(root, "vendor/cakephp/cakephp")) + bundled +
             frameworkDirsOfViewClass()
         when (kind) {
-            is CakeFourTemplatesDir -> frameworkDirs.mapNotNull { root(it, "templates") }
+            is CakeFourAndLaterTemplatesDir -> frameworkDirs.mapNotNull { root(it, "templates") }
             is CakeThreeTemplatesDir -> frameworkDirs.mapNotNull { root(it, "src/Template") }
             is CakeTwoTemplatesDir -> frameworkDirs.mapNotNull { root(it, "lib/Cake/View") }
         }.distinct()
@@ -435,9 +435,9 @@ internal class TemplateRoots(
         val configured = config?.let { settings.configuredDirectory(it.pluginPath) }
         val directories = listOfNotNull(configured, findRelativeFile(root, "plugins/$plugin"))
         return when (kind) {
-            is CakeFourTemplatesDir -> directories.mapNotNull { root(it, "templates") }
+            is CakeFourAndLaterTemplatesDir -> directories.mapNotNull { root(it, "templates") }
             is CakeThreeTemplatesDir -> {
-                val srcPath = (config as? CakeThreePluginConfig)?.srcPath ?: "src"
+                val srcPath = (config as? CakeThreeAndLaterPluginConfig)?.srcPath ?: "src"
                 directories.mapNotNull { root(it, "$srcPath/Template") }
             }
             is CakeTwoTemplatesDir -> cakeTwoUnits(settings)

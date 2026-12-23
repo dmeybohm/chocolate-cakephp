@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.controller
 import com.daveme.chocolateCakePHP.cake.CakeIcons
 import com.daveme.chocolateCakePHP.createDirectoriesIfMissing
 import com.daveme.chocolateCakePHP.cake.viewFilePathInfoFromPath
-import com.daveme.chocolateCakePHP.mneumonicEscape
+import com.daveme.chocolateCakePHP.mnemonicEscape
 import com.daveme.chocolateCakePHP.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -89,7 +89,7 @@ class CreateViewFileAction(
             return
         }
         event.presentation.setEnabledAndVisible(true)
-        event.presentation.text = title.mneumonicEscape()
+        event.presentation.text = title.mnemonicEscape()
     }
 
 }

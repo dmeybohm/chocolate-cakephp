@@ -30,7 +30,7 @@ class ControllerTest : Cake2BaseTestCase() {
         }
         """.trimIndent()))
 
-        assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
+        assertTrue(Settings.getInstance(myFixture.project).cakeTwoEnabled)
 
         val strings = completions()
         assertTrue(strings.contains("Movie"))
@@ -48,7 +48,7 @@ class ControllerTest : Cake2BaseTestCase() {
             }
         }
         """.trimIndent()))
-        assertTrue(Settings.getInstance(myFixture.project).cake2Enabled)
+        assertTrue(Settings.getInstance(myFixture.project).cakeTwoEnabled)
 
         val strings = completions()
         assertTrue(strings.contains("find"))

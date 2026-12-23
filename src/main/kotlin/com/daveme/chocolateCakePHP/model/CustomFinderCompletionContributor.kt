@@ -57,7 +57,7 @@ class CustomFinderCompletionContributor : CompletionContributor() {
 
             val settings =
                 Settings.getInstance(methodReference.project)
-            if (!settings.cake3Enabled) {
+            if (!settings.cakeThreeOrLaterEnabled) {
                 return
             }
 
