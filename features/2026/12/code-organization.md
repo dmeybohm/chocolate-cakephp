@@ -13,10 +13,13 @@ extension it holds, and each index keeps its indexer, externalizer and service t
 things work against that. Figures are from `main` at c953d3aa, where the main source is 22,804
 lines of Kotlin.
 
-1. **The version split has no single home.** `cake2Enabled` and `cake3Enabled` are checked in
-   41 files, 22 times in `Classes.kt` alone. Three places already put the difference behind a
-   type: `RouteRules`, `TemplateDirStructure` and `ChainResolver`. Everywhere else it is a
-   branch at the point of use.
+1. **The class conventions of each version are repeated.** `cake2Enabled` and `cake3Enabled`
+   are checked in 41 files. In 22 of them it is one guard, `if (!settings.cake3Enabled)`, on a
+   feature CakePHP 2 does not have, which says what it means and stays. The repetition is in
+   `Classes.kt`, which checks them 22 times: nearly every function there adds the global class
+   name when 2 is enabled, and the framework, app and plugin names when 3 is. Three places
+   already put a version's rules behind a type: `RouteRules`, `TemplateDirStructure` and
+   `ChainResolver`.
 2. **The root package is a mix.** It has 17 files and 2,901 lines: plugin wiring, settings,
    generic helpers and CakePHP knowledge side by side.
 3. **The packages depend on each other in both directions.** `cake` reads as the layer of
@@ -126,12 +129,66 @@ view helpers. Move them to `view/cell`, `view/asset` and `view/helper`, the way 
 already nested. `configuredmemberindex` is the only index at the top level, and can nest under
 the feature that owns it or stay as shared, to be decided here.
 
-### Step 6: version rules behind types
+### Step 6: class conventions behind a type
 
-Give the remaining version branches the shape `RouteRules` has: one interface, one
-implementation for CakePHP 2 and one for 3 and later, chosen in one place. The class lookup in
-`Classes.kt` comes first, since it holds the most branches. This is the one step that changes
-code inside functions, so it needs its own plan before it starts.
+The functions of `Classes.kt` share one body. `viewHelperClassesFromFieldName`,
+`componentFieldClassesFromFieldName`, `modelFieldClassesFromFieldName`,
+`viewHelperTypeFromFieldName`, `componentOrModelTypeFromFieldName`,
+`controllerTypeFromControllerName`, `viewType` and the `get...Subclasses` functions each add
+CakePHP 2's global class when it is enabled, and the framework's, the app's and each plugin's
+namespaced class when 3 is.
+
+Put where a version keeps its classes in one type, `ClassConventions`, with one implementation
+for CakePHP 2 and one for 3 and later:
+
+```kotlin
+internal sealed class ClassConventions {
+    abstract fun helperFqns(settings: Settings, name: String): List<String>
+    abstract fun componentFqns(settings: Settings, name: String): List<String>
+    abstract fun tableFqns(settings: Settings, name: String): List<String>
+    abstract fun controllerFqns(settings: Settings, name: String): List<String>
+    abstract fun viewClass(settings: Settings): String
+    // the base classes the get...Subclasses functions start from
+
+    object CakeTwo : ClassConventions() { ... }
+    object CakeThreeAndLater : ClassConventions() { ... }
+}
+```
+
+Both implementations are stateless objects that take the settings as a parameter, as
+`TemplateDirStructure.viewClassReceivers(settings)` does. Nothing is built per lookup, and
+nothing is cached, so there is nothing to invalidate when the app namespace, the plugins or
+the detected versions change.
+
+Unlike `RouteRules`, a lookup does not choose one version. With both enabled the result is the
+union, as it is today. So `Settings` gives the conventions of the enabled versions as a list
+of zero, one or two, and a lookup combines them:
+
+```kotlin
+fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String) =
+    settings.classConventions
+        .flatMap { it.helperFqns(settings, fieldName) }
+        .flatMap { getClassesByFQN(it) }
+```
+
+The list is two fixed objects filtered by which versions are enabled. A wrapper that hides the
+`flatMap` was considered and left out: it is a forwarding method for each lookup, and the
+callers are almost all inside `Classes.kt`, behind functions that already have names.
+
+What each version does differently moves into its object: CakePHP 2's helper blacklist and its
+`AppComponent` and `Component` double lookup, and the pluralised table name of 3 and later.
+
+To settle in this step's own plan, which it needs before it starts since it changes code
+inside functions:
+
+- Whether `ClassConventions` takes over the class names `TemplateDirStructure` holds
+  (`appControllerClass`, `frameworkControllerClass`, `viewClassReceivers`), or sits beside it.
+- `controllerConventionType`, which is CakePHP 2 only whatever is enabled.
+- Whether `ControllerFieldTypeProvider`, `ConfiguredMemberFieldTypeProvider`, `CakeAssets` and
+  `CakePaths`, which branch on the version several times each, follow. `CakePaths` already
+  has the `TemplatesDir` subtypes.
+
+The single guards on features CakePHP 2 lacks are not part of this step.
 
 ### Not planned
 
