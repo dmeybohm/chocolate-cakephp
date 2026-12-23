@@ -11,8 +11,8 @@ import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
-import com.daveme.chocolateCakePHP.view.template.index.ElementType
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.lang.annotation.HighlightSeverity
@@ -34,7 +34,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
     private val blogTemplates = "cake6/plugins/Blog/templates"
     private val unrelatedTemplates = "cake6/vendor/test/test_plugin/templates"
 
-    private val explicitTypes = setOf(ElementType.METHOD_REFERENCE, ElementType.VIEW_BUILDER, ElementType.FIELD_ASSIGNMENT)
+    private val explicitTypes = setOf(ViewReferenceKind.METHOD_REFERENCE, ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.FIELD_ASSIGNMENT)
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
@@ -193,7 +193,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
         val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project))
             // The calls' own names, without an action's implicit template or its template under a path:
             .filterValues { references ->
-                references.any { it.elementType in explicitTypes && it.methodName != "setTemplatePath" }
+                references.any { it.kind in explicitTypes && it.methodName != "setTemplatePath" }
             }
             .keys
         val settings = Settings.getInstance(project)

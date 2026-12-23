@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.php.StringPart
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
 import com.daveme.chocolateCakePHP.php.assignedValueNodes
 import com.daveme.chocolateCakePHP.php.isConcatenation
 import com.daveme.chocolateCakePHP.php.isDefaultMatchArm
@@ -28,7 +28,7 @@ import com.jetbrains.php.lang.psi.elements.TernaryExpression
  * once.
  */
 fun templateNamesFromExpression(expression: PsiElement?): List<String> =
-    expression?.node?.let { extractTemplateNames(it, TemplateNameContext()) }.orEmpty()
+    expression?.node?.let { extractTemplateNames(it, ScopeAssignments()) }.orEmpty()
 
 /**
  * A template name, given by the string literal or concatenation that spells it.
@@ -59,7 +59,7 @@ data class TemplateNameLiteral(
  */
 fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> {
     val node = expression?.node ?: return emptyList()
-    return templateNameNodes(node, TemplateNameContext()).map { name ->
+    return templateNameNodes(node, ScopeAssignments()).map { name ->
         TemplateNameLiteral(name.node.psi, name.throughVariable, name.name, name.holeNodes.map { it.psi })
     }
 }
@@ -116,7 +116,7 @@ fun isInConcatenation(stringLiteral: StringLiteralExpression, argument: PsiEleme
  * Every name a template expression can evaluate to, by the rules of [templateNameNodes], each
  * once.
  */
-internal fun extractTemplateNames(node: ASTNode, ctx: TemplateNameContext): List<String> =
+internal fun extractTemplateNames(node: ASTNode, ctx: ScopeAssignments): List<String> =
     templateNameNodes(node, ctx).map { it.name }.distinct()
 
 /**
@@ -163,14 +163,14 @@ internal data class TemplateNameNode(
  * The walk reads the AST and touches neither PSI nor the project, so the indexes run it as
  * well as the gutter markers, and they always agree.
  */
-internal fun templateNameNodes(node: ASTNode, ctx: TemplateNameContext): List<TemplateNameNode> =
+internal fun templateNameNodes(node: ASTNode, ctx: ScopeAssignments): List<TemplateNameNode> =
     templateNameNodes(node, ctx, HashSet(), throughVariable = false)
 
 // [visited] holds the assigned values already expanded on the current path, and stops cycles
 // such as `$a = $b; $b = $a;` or `$a = $a ?: 'x'`.
 private fun templateNameNodes(
     node: ASTNode,
-    ctx: TemplateNameContext,
+    ctx: ScopeAssignments,
     visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
 ): List<TemplateNameNode> {
@@ -201,7 +201,7 @@ private fun templateNameNodes(
 // a concatenation, is joined from:
 private fun expandedNames(
     joined: ASTNode,
-    ctx: TemplateNameContext,
+    ctx: ScopeAssignments,
     visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
 ): List<TemplateNameNode> {

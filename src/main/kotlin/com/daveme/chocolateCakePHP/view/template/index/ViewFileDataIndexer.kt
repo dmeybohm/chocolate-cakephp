@@ -17,7 +17,7 @@ import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.stringLiteralValue
@@ -74,7 +74,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
         // Use AST traversal instead of PSI for method calls
         val rootNode = psiFile.node ?: return result
-        val ctx = TemplateNameContext()
+        val ctx = ScopeAssignments()
         val astRenderCalls = findMethodCallsByName(rootNode, "render", ctx)
             .filter { it.receiverText == "this" }
         val astElementCalls = findMethodCallsByName(rootNode, "element", ctx)
@@ -192,7 +192,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 for (key in templateKeysOf(name, context, settings)) {
                     addViewReference(result, key.key, ViewReferenceData(
                         methodName = renderCall.methodName,
-                        elementType = ElementType.METHOD_REFERENCE,
+                        kind = ViewReferenceKind.METHOD_REFERENCE,
                         offset = renderCall.offset,
                         pluginPrefix = key.plugin
                     ))
@@ -217,7 +217,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         if (end.isNotEmpty()) {
             addViewReference(result, relativeRenderKey(end), ViewReferenceData(
                 methodName = renderCall.methodName,
-                elementType = ElementType.METHOD_REFERENCE,
+                kind = ViewReferenceKind.METHOD_REFERENCE,
                 offset = renderCall.offset,
                 pluginPrefix = plugin,
                 relativeName = name
@@ -292,7 +292,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 for (key in templateKeysOf(assignedValue, context, settings)) {
                     addViewReference(result, key.key, ViewReferenceData(
                         methodName = assignment.fieldName,
-                        elementType = ElementType.FIELD_ASSIGNMENT,
+                        kind = ViewReferenceKind.FIELD_ASSIGNMENT,
                         offset = assignment.offset,
                         pluginPrefix = key.plugin
                     ))
@@ -324,7 +324,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             }
             addViewReference(result, templateKeyOfName(defaultPath, path), ViewReferenceData(
                 methodName = call.methodName,
-                elementType = ElementType.VIEW_BUILDER,
+                kind = ViewReferenceKind.VIEW_BUILDER,
                 offset = call.offset,
                 pluginPrefix = plugin,
                 containingMethod = call.containingMethodName
@@ -358,7 +358,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 val key = resolveTemplateKey(joinTemplateKey(path, methodName.camelCaseToUnderscore())) ?: continue
                 addViewReference(result, key, ViewReferenceData(
                     methodName = setter.name,
-                    elementType = ElementType.TEMPLATE_PATH,
+                    kind = ViewReferenceKind.TEMPLATE_PATH,
                     offset = setter.offset,
                     containingMethod = methodName
                 ))
@@ -391,7 +391,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     val key = resolveTemplateKey("${cellDirName}/${cellName.name}/${template}") ?: continue
                     addViewReference(result, key, ViewReferenceData(
                         methodName = reference.methodName,
-                        elementType = ElementType.CELL_RENDER,
+                        kind = ViewReferenceKind.CELL_RENDER,
                         offset = reference.offset,
                         pluginPrefix = cellName.plugin
                     ))
@@ -419,7 +419,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             val oldList = result.getOrDefault(templateKey, emptyList())
             val newViewReferenceData = ViewReferenceData(
                 methodName = method.name,
-                elementType = ElementType.METHOD,
+                kind = ViewReferenceKind.METHOD,
                 offset = method.offset,
                 pluginPrefix = null
             )
@@ -454,7 +454,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     val key = resolveTemplateKey(templateKeyOfName(directory, content)) ?: continue
                     addViewReference(result, key, ViewReferenceData(
                         methodName = methodCall.methodName,
-                        elementType = ElementType.METHOD_REFERENCE,
+                        kind = ViewReferenceKind.METHOD_REFERENCE,
                         offset = methodCall.offset,
                         pluginPrefix = plugin
                     ))
@@ -495,18 +495,18 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         }
         for (call in renderCalls) {
             for (name in call.secondParameterValues) {
-                addLayout(name) { ViewReferenceData(call.methodName, ElementType.METHOD_REFERENCE, call.offset, it) }
+                addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it) }
             }
         }
         for (call in viewBuilderCalls.filter { it.methodName in conventions.layoutSetters }) {
             for (name in call.parameterValues) {
-                addLayout(name) { ViewReferenceData(call.methodName, ElementType.VIEW_BUILDER, call.methodNameOffset, it) }
+                addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.VIEW_BUILDER, call.methodNameOffset, it) }
             }
         }
         if (!isController) {
             for (call in viewLayoutCalls.filter { it.methodName in conventions.layoutSetters }) {
                 for (name in call.firstParameterValues) {
-                    addLayout(name) { ViewReferenceData(call.methodName, ElementType.METHOD_REFERENCE, call.offset, it) }
+                    addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it) }
                 }
             }
         }
@@ -515,7 +515,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         }
         for (assignment in layoutAssignments) {
             for (name in assignment.assignedValues) {
-                addLayout(name) { ViewReferenceData(assignment.fieldName, ElementType.FIELD_ASSIGNMENT, assignment.offset, it) }
+                addLayout(name) { ViewReferenceData(assignment.fieldName, ViewReferenceKind.FIELD_ASSIGNMENT, assignment.offset, it) }
             }
         }
         if (!isController) {
@@ -524,7 +524,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         for (phpClass in PsiTreeUtil.findChildrenOfType(psiFile, PhpClass::class.java)) {
             val field = phpClass.findOwnFieldByName("layout", false) ?: continue
             val name = field.defaultValue?.node?.stringLiteralValue() ?: continue
-            addLayout(name) { ViewReferenceData("layout", ElementType.FIELD, field.textOffset, it) }
+            addLayout(name) { ViewReferenceData("layout", ViewReferenceKind.FIELD, field.textOffset, it) }
         }
     }
 

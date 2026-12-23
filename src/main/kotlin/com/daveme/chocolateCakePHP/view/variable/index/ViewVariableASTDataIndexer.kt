@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.php.MethodCallParts
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.php.collectMethodCalls
 import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.php.isArrayValue
@@ -99,7 +99,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         }
         val ownKey = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, virtualFile.path)
         val rootNode = psiFile.node ?: return
-        val ctx = TemplateNameContext()
+        val ctx = ScopeAssignments()
         val conventions = templatesDir.conventions
 
         val calls = rootNode.collectMethodCalls { it.isThisCall("element") || it.isThisCall("set") }
@@ -115,7 +115,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
     private fun indexElementCall(
         result: MutableMap<String, ViewVariablesWithRawVars>,
         call: MethodCallParts,
-        ctx: TemplateNameContext,
+        ctx: ScopeAssignments,
         conventions: ViewConventions,
         settings: Settings
     ) {

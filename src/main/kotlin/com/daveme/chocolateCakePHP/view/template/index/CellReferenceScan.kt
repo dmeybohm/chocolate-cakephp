@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.php.assignedValueNodes
 import com.daveme.chocolateCakePHP.php.isFieldReference
 import com.daveme.chocolateCakePHP.php.isMethodReference
@@ -19,7 +19,7 @@ data class CellReferenceInfo(
     val offset: Int                    // Offset of the method name, so the reference resolves to this call
 )
 
-internal fun findCellReferences(node: ASTNode, ctx: TemplateNameContext): List<CellReferenceInfo> {
+internal fun findCellReferences(node: ASTNode, ctx: ScopeAssignments): List<CellReferenceInfo> {
     val result = mutableListOf<CellReferenceInfo>()
     findCellReferencesRecursive(node, result, ctx)
     return result
@@ -28,7 +28,7 @@ internal fun findCellReferences(node: ASTNode, ctx: TemplateNameContext): List<C
 private fun findCellReferencesRecursive(
     node: ASTNode,
     result: MutableList<CellReferenceInfo>,
-    ctx: TemplateNameContext
+    ctx: ScopeAssignments
 ) {
     if (node.isMethodReference()) {
         val cellReference = parseCellReference(node, ctx)
@@ -43,7 +43,7 @@ private fun findCellReferencesRecursive(
     }
 }
 
-private fun parseCellReference(node: ASTNode, ctx: TemplateNameContext): CellReferenceInfo? {
+private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellReferenceInfo? {
     // Look for:
     //   1. $this->cell('Name') or $this->_View->cell('Name')
     //   2. $this->cell('Name')->render('template')
@@ -84,7 +84,7 @@ private fun parseCellReference(node: ASTNode, ctx: TemplateNameContext): CellRef
  * The templates a render() call names: empty when it has no template argument, and null
  * when the argument does not resolve to any template name.
  */
-private fun renderTemplates(renderNode: ASTNode, ctx: TemplateNameContext): List<String>? {
+private fun renderTemplates(renderNode: ASTNode, ctx: ScopeAssignments): List<String>? {
     val argument = firstParameterNode(renderNode) ?: return emptyList()
     return extractTemplateNames(argument, ctx).ifEmpty { null }
 }
@@ -105,7 +105,7 @@ private fun isCellCall(node: ASTNode): Boolean {
     }
 }
 
-private fun isReceiverOfIndexedRender(node: ASTNode, ctx: TemplateNameContext): Boolean {
+private fun isReceiverOfIndexedRender(node: ASTNode, ctx: ScopeAssignments): Boolean {
     val parent = node.treeParent ?: return false
     return parent.isMethodReference() &&
         parent.firstChildNode == node &&
@@ -114,12 +114,12 @@ private fun isReceiverOfIndexedRender(node: ASTNode, ctx: TemplateNameContext): 
 }
 
 // $cell = $this->cell('Name'), where every later use of $cell is an indexed $cell->render()
-private fun isOnlyRenderedThroughVariable(node: ASTNode, ctx: TemplateNameContext): Boolean {
+private fun isOnlyRenderedThroughVariable(node: ASTNode, ctx: ScopeAssignments): Boolean {
     val uses = laterUsesOfAssignedVariable(node) ?: return false
     return uses.isNotEmpty() && uses.all { isReceiverOfIndexedRender(it, ctx) }
 }
 
-private fun firstParameterValues(node: ASTNode, ctx: TemplateNameContext): List<String> {
+private fun firstParameterValues(node: ASTNode, ctx: ScopeAssignments): List<String> {
     val parameter = firstParameterNode(node) ?: return emptyList()
     return extractTemplateNames(parameter, ctx)
 }

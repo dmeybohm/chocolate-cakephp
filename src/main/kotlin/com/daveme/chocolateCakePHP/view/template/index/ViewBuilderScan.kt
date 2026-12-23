@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.php.isClassMethod
@@ -33,7 +33,7 @@ data class TemplatePathSetterInfo(
     val containingMethodName: String?
 )
 
-internal fun findViewBuilderCalls(node: ASTNode, ctx: TemplateNameContext): List<ViewBuilderCallInfo> {
+internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ViewBuilderCallInfo> {
     val result = mutableListOf<ViewBuilderCallInfo>()
     findViewBuilderCallsRecursive(node, result, ctx, -1, null)
     return result
@@ -42,7 +42,7 @@ internal fun findViewBuilderCalls(node: ASTNode, ctx: TemplateNameContext): List
 private fun findViewBuilderCallsRecursive(
     node: ASTNode,
     result: MutableList<ViewBuilderCallInfo>,
-    ctx: TemplateNameContext,
+    ctx: ScopeAssignments,
     containingMethodOffset: Int,
     containingMethodName: String?
 ) {
@@ -71,7 +71,7 @@ private fun parseViewBuilderCall(
     node: ASTNode,
     containingMethodOffset: Int,
     containingMethodName: String?,
-    ctx: TemplateNameContext
+    ctx: ScopeAssignments
 ): ViewBuilderCallInfo? {
     // Look for a view builder method whose receiver chain ends at $this->viewBuilder(),
     // through any setters:

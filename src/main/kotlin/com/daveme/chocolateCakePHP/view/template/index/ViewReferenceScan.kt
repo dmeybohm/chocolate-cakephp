@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.php.TemplateNameContext
+import com.daveme.chocolateCakePHP.php.ScopeAssignments
 import com.daveme.chocolateCakePHP.php.isAssignmentExpression
 import com.daveme.chocolateCakePHP.php.isClassMethod
 import com.daveme.chocolateCakePHP.php.isExpressionNode
@@ -40,7 +40,7 @@ data class FieldAssignmentInfo(
 )
 
 // AST-based parsing implementation (tested and proven)
-internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: TemplateNameContext): List<MethodCallInfo> {
+internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: ScopeAssignments): List<MethodCallInfo> {
     val result = mutableListOf<MethodCallInfo>()
     findMethodCallsRecursive(node, methodName, result, ctx, -1)
     return result
@@ -50,7 +50,7 @@ private fun findMethodCallsRecursive(
     node: ASTNode,
     targetMethodName: String,
     result: MutableList<MethodCallInfo>,
-    ctx: TemplateNameContext,
+    ctx: ScopeAssignments,
     containingMethodOffset: Int
 ) {
     val currentMethodOffset = if (node.isClassMethod()) node.startOffset else containingMethodOffset
@@ -75,7 +75,7 @@ private fun isMethodReference(node: ASTNode): Boolean {
     return node.isMethodReference()
 }
 
-private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: TemplateNameContext): MethodCallInfo? {
+private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeAssignments): MethodCallInfo? {
     // Look for VARIABLE, arrow, identifier, parameter list pattern
     var receiverName: String? = null
     var methodName: String? = null
@@ -183,7 +183,7 @@ internal fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
     }
 }
 
-internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: TemplateNameContext): List<FieldAssignmentInfo> {
+internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: ScopeAssignments): List<FieldAssignmentInfo> {
     val result = mutableListOf<FieldAssignmentInfo>()
     findFieldAssignmentsRecursive(node, fieldName, result, ctx, -1, null)
     return result
@@ -193,7 +193,7 @@ private fun findFieldAssignmentsRecursive(
     node: ASTNode,
     targetFieldName: String,
     result: MutableList<FieldAssignmentInfo>,
-    ctx: TemplateNameContext,
+    ctx: ScopeAssignments,
     containingMethodOffset: Int,
     containingMethodName: String?
 ) {
@@ -220,7 +220,7 @@ private fun findFieldAssignmentsRecursive(
     }
 }
 
-private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: TemplateNameContext): FieldAssignmentInfo? {
+private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: ScopeAssignments): FieldAssignmentInfo? {
     // Look for: $this->view = 'template_name'   (or a ternary / match of template names)
     // AST structure: ASSIGNMENT_EXPRESSION -> FIELD_REFERENCE (left) -> "=" -> <expression> (right)
     var fieldReference: ASTNode? = null
