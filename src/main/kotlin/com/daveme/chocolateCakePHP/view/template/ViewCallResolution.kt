@@ -7,11 +7,11 @@ import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.ViewPath
+import com.daveme.chocolateCakePHP.cake.ViewFileLocation
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.effectivePluginName
 import com.daveme.chocolateCakePHP.files.findRelativeFile
@@ -28,12 +28,12 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 /**
  * A place a view name is looked for: a path under a templates directory.
  */
-data class ViewCandidate(val templatesDir: TemplatesDir, val viewPath: ViewPath) {
+data class ViewCandidate(val templatesDir: TemplatesDir, val location: ViewFileLocation) {
 
     /**
      * The file at this place, when it exists.
      */
-    fun toVirtualFile(): VirtualFile? = viewPath.toVirtualFile(templatesDir)
+    fun toVirtualFile(): VirtualFile? = location.toVirtualFile(templatesDir)
 }
 
 /**
@@ -41,7 +41,7 @@ data class ViewCandidate(val templatesDir: TemplatesDir, val viewPath: ViewPath)
  */
 data class ViewCallResolution(
     val candidates: List<ViewCandidate>,
-    val createPaths: List<ViewPath>,
+    val createLocations: List<ViewFileLocation>,
     /**
      * Where the name is looked for when no candidate has a file: the other plugins, one of which
      * may be the theme.
@@ -68,7 +68,7 @@ data class ViewCallResolution(
     operator fun plus(other: ViewCallResolution): ViewCallResolution =
         ViewCallResolution(
             (candidates + other.candidates).distinct(),
-            (createPaths + other.createPaths).distinct(),
+            (createLocations + other.createLocations).distinct(),
             (fallbackCandidates + other.fallbackCandidates).distinct(),
             isPartlyUnknown || other.isPartlyUnknown,
         )
@@ -112,7 +112,7 @@ fun viewCallResolution(
         else -> conventions.dotRootedPath(path)
     }
     val pluginsByPath = if (rootedPath != null) {
-        mapOf(resolveViewPath(rootedPath) to renderers.map { it.plugin }.ifEmpty { listOf(calling.plugin) })
+        mapOf(resolveTemplateKey(rootedPath) to renderers.map { it.plugin }.ifEmpty { listOf(calling.plugin) })
     } else {
         // Any controller can render a layout:
         if (conventions.isLayoutKey(calling.templateKey)) {
@@ -183,7 +183,7 @@ internal fun TemplateRoots.lookUp(
     }
     return ViewCallResolution(
         candidates.distinct(),
-        createRoots.map { mainPaths.viewPath(it) }.distinct(),
+        createRoots.map { mainPaths.location(it) }.distinct(),
         (fallback - candidates.toSet()).distinct(),
     )
 }
@@ -276,7 +276,7 @@ internal fun relativePathOf(name: String, context: TemplateContext, dataViewDire
     return if (dataViewDirectory != null && takesDataViewDirectory)
         key.dataViewKey(dataViewDirectory, context.conventions)
     else
-        resolveViewPath(key.key)
+        resolveTemplateKey(key.key)
 }
 
 /**
@@ -308,22 +308,22 @@ private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String>
 }
 
 /**
- * The view paths and candidates of one file name, under templates directories.
+ * The locations and candidates of one file name, under templates directories.
  */
 internal class TemplateRootPaths(private val projectDir: VirtualFile, private val filename: String) {
 
-    fun viewPath(root: TemplateRoot, prefix: String = ""): ViewPath {
-        val viewPath = ViewPath(
+    fun location(root: TemplateRoot, prefix: String = ""): ViewFileLocation {
+        val location = ViewFileLocation(
             label = prefix + filename,
-            templatePath = root.path(projectDir),
+            templatesDirPath = root.path(projectDir),
             prefix = prefix,
             relativePath = filename,
         )
-        return viewPath.copy(altLabel = viewPath.fullPath)
+        return location.copy(altLabel = location.fullPath)
     }
 
     fun candidates(roots: List<TemplateRoot>, prefix: String = ""): List<ViewCandidate> =
-        roots.mapNotNull { root -> root.templatesDir()?.let { ViewCandidate(it, viewPath(root, prefix)) } }
+        roots.mapNotNull { root -> root.templatesDir()?.let { ViewCandidate(it, location(root, prefix)) } }
 }
 
 // Configured, found where plugins conventionally are, or overridden in the app:

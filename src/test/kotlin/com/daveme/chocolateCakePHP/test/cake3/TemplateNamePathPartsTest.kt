@@ -131,7 +131,7 @@ class TemplateNamePathPartsTest : Cake3BaseTestCase() {
             body = "\$this->viewBuilder()->setTemplatePath('Shelf');\n\$this->render('Blog.../Gadgets/view_all');"
         ))
         assertEquals("plugins/Blog/src/Template/Gadgets/view_all.ctp", markerCreates(marker).first())
-        assertEquals("plugins/Blog/src/Template/Shelf/Gadgets/view_all.ctp", fixturePath(viewPopup(marker).dataViewPaths.first().fullPath))
+        assertEquals("plugins/Blog/src/Template/Shelf/Gadgets/view_all.ctp", fixturePath(viewPopup(marker).dataViews.first().fullPath))
     }
 
     // A render() in a view file of a name in a plugin, which is at the plugin's templates root

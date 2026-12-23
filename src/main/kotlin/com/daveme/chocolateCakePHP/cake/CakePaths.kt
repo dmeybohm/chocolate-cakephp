@@ -244,21 +244,3 @@ fun isCakeControllerFile(file: PsiFile): Boolean {
     val virtualFile = file.virtualFile ?: return false
     return isCakeControllerFile(virtualFile)
 }
-
-data class ViewFilePathInfo(
-    val templateDirPath: String, // relative to project root.
-    val viewFilename: String,
-)
-
-fun viewFilePathInfoFromPath(viewFilePath: String): ViewFilePathInfo? {
-    val pathPartsList = viewFilePath.split("/".toRegex())
-    if (pathPartsList.size < 2) {
-        return null
-    }
-    val lastElements = pathPartsList.takeLast(1)
-    val templateDir = pathPartsList.dropLast(1)
-    return ViewFilePathInfo(
-        templateDirPath = templateDir.joinToString("/"),
-        viewFilename = lastElements.first()
-    )
-}

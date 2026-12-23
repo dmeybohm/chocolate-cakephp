@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.view.template.MissingViewFile
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.daveme.chocolateCakePHP.view.template.index.ElementType
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
@@ -51,7 +51,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
 
     private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
-    private fun createPaths(file: PsiFile, name: String): List<String> {
+    private fun createLocations(file: PsiFile, name: String): List<String> {
         configure(file)
         return MissingViewFile.of(literal(file, name))!!.createActions().map { it.destinationPath.substringAfter("cake6/") }
     }
@@ -62,7 +62,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
     }
 
     private fun dataViews(marker: LineMarkerInfo<*>): List<Pair<String, String>> =
-        viewPopup(marker).dataViewPaths.map { it.label to it.fullPath.substringAfter("cake6/") }
+        viewPopup(marker).dataViews.map { it.label to it.fullPath.substringAfter("cake6/") }
 
     // The three rows of the plan's table
 
@@ -124,7 +124,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
     fun `test a plugin controller's missing template offers the plugin then the app`() {
         assertEquals(
             listOf("plugins/Blog/templates/Articles/other.php", "templates/Articles/other.php"),
-            createPaths(blogController("\$this->render('other');"), "other")
+            createLocations(blogController("\$this->render('other');"), "other")
         )
     }
 
@@ -200,7 +200,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
         val calls = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
             PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
         val psiKeys = calls.flatMap { call: PsiElement -> controllerTemplateNames(project, settings, call) }
-            .flatMap { name -> name.createPaths.map { it.pathWithoutTemplate.substringBeforeLast('.') } }
+            .flatMap { name -> name.createLocations.map { it.pathInTemplatesDir.substringBeforeLast('.') } }
             .toSet()
         assertEquals(
             setOf("Shared/foo_bar", "Movie/foo_bar", "Shared/Other/thing", "Movie/Other/thing", "Absolute/path",
@@ -235,7 +235,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
 
     // The title and path of each data view the popup offers to create:
     private fun dataViewActions(marker: LineMarkerInfo<*>): List<Pair<String, String>> =
-        createViewActionPopupFromAllViewPaths(viewPopup(marker)).childActionsOrStubs
+        createViewActionPopupFromLocations(viewPopup(marker)).childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
             .filter { it.templatePresentation.text.contains(" View File") && !it.templatePresentation.text.contains("Custom") }
             .map { it.templatePresentation.text.substringBefore(" cake6/") to it.destinationPath.substringAfter("cake6/") }
@@ -262,7 +262,7 @@ class ClassTemplateLookupTest : Cake6BaseTestCase() {
             ),
             dataViewActions(marker)
         )
-        val titles = createViewActionPopupFromAllViewPaths(viewPopup(marker)).childActionsOrStubs
+        val titles = createViewActionPopupFromLocations(viewPopup(marker)).childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>().map { it.templatePresentation.text }
         assertEquals(titles.size, titles.toSet().size)
     }

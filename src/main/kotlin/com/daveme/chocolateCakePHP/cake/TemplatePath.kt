@@ -12,7 +12,7 @@ sealed interface TemplatePath {
         /**
          * The directory a relative name is under, with a trailing slash, or empty at the root.
          */
-        val directory: String get() = joinViewPath(path).let { if (it.isEmpty()) "" else "$it/" }
+        val directory: String get() = joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }
 
         /**
          * The context of a name rendered from this path, by the controller [controllerName] in

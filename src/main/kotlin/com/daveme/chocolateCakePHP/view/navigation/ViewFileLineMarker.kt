@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
@@ -78,7 +78,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
             cellResolutions.map { it.second }
         else
             viewCallNames(project, settings, file, method, call).distinctBy { it.literal.name }.map { it.resolution }
-        val allViewPaths = allViewPathsOf(resolutions) ?: return
+        val locations = locationsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
         // Only a name whose action CakePHP reads as parseCellName does can have its action added:
         val actionCellNames = names.filter { namesItsAction(it) }.mapNotNull { parseCellName(it) }.toSet()
@@ -92,7 +92,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         else
             null
         result.add(viewFileGutterMarker(
-            element, files, allViewPaths, createActions = createActions, onViewFileCreated = onViewFileCreated,
+            element, files, locations, createActions = createActions, onViewFileCreated = onViewFileCreated,
         ))
     }
 
@@ -127,22 +127,22 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
     // The cell name each create path was resolved for, by the path the create actions offer:
     private fun cellNamesByCreatePath(resolutions: List<Pair<CellName, ViewCallResolution>>): Map<String, CellName> =
         resolutions
-            .flatMap { (cellName, resolution) -> resolution.createPaths.map { it.fullPath to cellName } }
+            .flatMap { (cellName, resolution) -> resolution.createLocations.map { it.fullPath to cellName } }
             .toMap()
 
     // Every place each name can be created at, spelled out in full when one name has several:
-    private fun allViewPathsOf(resolutions: List<ViewCallResolution>): AllViewPaths? {
+    private fun locationsOf(resolutions: List<ViewCallResolution>): ViewFileLocations? {
         val paths = resolutions.flatMap { resolution ->
-            val paths = resolution.createPaths
+            val paths = resolution.createLocations
             if (paths.size > 1) paths.map { it.copy(label = it.fullPath) } else paths
         }
         if (paths.isEmpty()) {
             return null
         }
-        return AllViewPaths(
-            defaultViewPaths = listOf(paths.first()),
-            otherViewPaths = paths.drop(1),
-            dataViewPaths = emptyList(),
+        return ViewFileLocations(
+            defaults = listOf(paths.first()),
+            others = paths.drop(1),
+            dataViews = emptyList(),
         )
     }
 }

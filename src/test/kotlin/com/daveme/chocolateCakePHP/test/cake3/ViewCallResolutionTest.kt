@@ -23,10 +23,10 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
         allCandidates(file, method, name).filter { it.startsWith("cake3/") }
 
     private fun allCandidates(file: PsiFile, method: String, name: String): List<String> =
-        resolve(file, method, name)!!.candidates.map { it.viewPath.fullPath }
+        resolve(file, method, name)!!.candidates.map { it.location.fullPath }
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
-        resolve(file, method, name)!!.createPaths.map { it.fullPath }
+        resolve(file, method, name)!!.createLocations.map { it.fullPath }
 
     private fun blogController(name: String = "Articles", action: String = "index") =
         controller(name, members = "public function $action() {}", namespace = "Blog\\Controller",

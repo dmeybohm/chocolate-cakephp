@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -31,7 +31,7 @@ class RootLevelViewFileLineMarkerTest : Cake5BaseTestCase() {
         val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == methodName }
         val marker = calculateLineMarkers((call.classReference as Variable).firstChild, ViewFileLineMarker::class).single()
         val handler = marker.navigationHandler as NavigateToViewPopupHandler
-        return createViewActionPopupFromAllViewPaths(handler.allViewPaths, handler.useAltLabel)
+        return createViewActionPopupFromLocations(handler.locations, handler.useAltLabel)
             .childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
     }

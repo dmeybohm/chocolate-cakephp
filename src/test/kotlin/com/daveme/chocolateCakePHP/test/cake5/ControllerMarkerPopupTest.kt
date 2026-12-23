@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -32,7 +32,7 @@ class ControllerMarkerPopupTest : Cake5BaseTestCase() {
     // The title and the destination of each entry, with the paths from the app's directory:
     private fun entries(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
         val handler = marker.navigationHandler as NavigateToViewPopupHandler
-        return createViewActionPopupFromAllViewPaths(handler.allViewPaths, handler.useAltLabel).childActionsOrStubs
+        return createViewActionPopupFromLocations(handler.locations, handler.useAltLabel).childActionsOrStubs
             .filterIsInstance<CreateViewFileAction>()
             .map { it.templatePresentation.text.replace("cake5/", "") to it.destinationPath.substringAfter("cake5/") }
     }

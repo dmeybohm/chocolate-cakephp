@@ -38,7 +38,7 @@ class DataViewSlashNameTest : Cake2BaseTestCase() {
     private fun controllers(file: PsiFile): List<String> = RenderingControllers.of(project, viewFile(file))
 
     private fun dataViews(marker: LineMarkerInfo<*>): List<String> =
-        viewPopup(marker).dataViewPaths.map { fixturePath(it.fullPath) }
+        viewPopup(marker).dataViews.map { fixturePath(it.fullPath) }
 
     private fun goto(file: PsiFile, name: String = "Sub/viewAll") = gotoPathsAt(TemplateGotoDeclarationHandler(), file, name)
 

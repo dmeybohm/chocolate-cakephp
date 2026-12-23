@@ -42,12 +42,12 @@ class PluginPrefixedTemplateTest : Cake2BaseTestCase() {
     }
 
     private fun creates(file: PsiFile, name: String): List<String> =
-        lookedUp(file, name).createPaths.map { it.fullPath.substringAfter("cake2/") }
+        lookedUp(file, name).createLocations.map { it.fullPath.substringAfter("cake2/") }
 
     private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
     private fun markerDataViews(marker: LineMarkerInfo<*>): List<String> =
-        (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths.dataViewPaths.map { it.fullPath.substringAfter("cake2/") }
+        (marker.navigationHandler as NavigateToViewPopupHandler).locations.dataViews.map { it.fullPath.substringAfter("cake2/") }
 
     // The path under a templates directory
 

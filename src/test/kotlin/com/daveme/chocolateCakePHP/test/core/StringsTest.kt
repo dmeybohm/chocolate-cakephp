@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.entityToTableClass
-import com.daveme.chocolateCakePHP.cake.joinViewPath
-import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.joinTemplateKey
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.php.substringOrNull
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.pathNormalize
@@ -69,50 +69,50 @@ class StringsTest : BaseTestCase() {
         assertEquals("foo/json/bar/foo.php", result2)
     }
 
-    // joinViewPath() tests
+    // joinTemplateKey() tests
 
-    fun `test joinViewPath basic path joining`() {
-        val result = joinViewPath("Admin/Users", "edit")
+    fun `test joinTemplateKey basic path joining`() {
+        val result = joinTemplateKey("Admin/Users", "edit")
         assertEquals("Admin/Users/edit", result)
     }
 
-    fun `test joinViewPath normalize leading and trailing slashes`() {
-        val result = joinViewPath("/Admin//Users/", "/edit/")
+    fun `test joinTemplateKey normalize leading and trailing slashes`() {
+        val result = joinTemplateKey("/Admin//Users/", "/edit/")
         assertEquals("Admin/Users/edit", result)
     }
 
-    fun `test joinViewPath trim whitespace`() {
-        val result = joinViewPath(" Movie/Nested ", " custom ")
+    fun `test joinTemplateKey trim whitespace`() {
+        val result = joinTemplateKey(" Movie/Nested ", " custom ")
         assertEquals("Movie/Nested/custom", result)
     }
 
-    fun `test joinViewPath collapse repeated slashes`() {
-        val result = joinViewPath("Movie//Nested", "summary")
+    fun `test joinTemplateKey collapse repeated slashes`() {
+        val result = joinTemplateKey("Movie//Nested", "summary")
         assertEquals("Movie/Nested/summary", result)
     }
 
-    fun `test joinViewPath handle empty segments`() {
-        val result = joinViewPath("", "index")
+    fun `test joinTemplateKey handle empty segments`() {
+        val result = joinTemplateKey("", "index")
         assertEquals("index", result)
     }
 
-    fun `test joinViewPath mix of issues`() {
-        val result = joinViewPath(" /Admin// ", "  /Users/  ", " edit ")
+    fun `test joinTemplateKey mix of issues`() {
+        val result = joinTemplateKey(" /Admin// ", "  /Users/  ", " edit ")
         assertEquals("Admin/Users/edit", result)
     }
 
-    fun `test joinViewPath null segments`() {
-        val result = joinViewPath("Admin", null, "edit")
+    fun `test joinTemplateKey null segments`() {
+        val result = joinTemplateKey("Admin", null, "edit")
         assertEquals("Admin/edit", result)
     }
 
-    fun `test joinViewPath single segment`() {
-        val result = joinViewPath("index")
+    fun `test joinTemplateKey single segment`() {
+        val result = joinTemplateKey("index")
         assertEquals("index", result)
     }
 
-    fun `test joinViewPath all empty`() {
-        val result = joinViewPath("", "", "")
+    fun `test joinTemplateKey all empty`() {
+        val result = joinTemplateKey("", "", "")
         assertEquals("", result)
     }
 
@@ -135,26 +135,26 @@ class StringsTest : BaseTestCase() {
         assertEquals("src/app", "src/app".pathNormalize())
     }
 
-    // resolveViewPath() tests
+    // resolveTemplateKey() tests
 
-    fun `test resolveViewPath leaves a plain path as it is`() {
-        assertEquals("Movie/index", resolveViewPath("Movie/index"))
+    fun `test resolveTemplateKey leaves a plain path as it is`() {
+        assertEquals("Movie/index", resolveTemplateKey("Movie/index"))
     }
 
-    fun `test resolveViewPath resolves parent, current and empty parts`() {
-        assertEquals("Gadgets/view_all", resolveViewPath("Movie/../Gadgets/view_all"))
-        assertEquals("Movie/view_all", resolveViewPath("Movie/./view_all"))
-        assertEquals("Movie/Sub/view_all", resolveViewPath("Movie/Sub//view_all"))
+    fun `test resolveTemplateKey resolves parent, current and empty parts`() {
+        assertEquals("Gadgets/view_all", resolveTemplateKey("Movie/../Gadgets/view_all"))
+        assertEquals("Movie/view_all", resolveTemplateKey("Movie/./view_all"))
+        assertEquals("Movie/Sub/view_all", resolveTemplateKey("Movie/Sub//view_all"))
     }
 
-    fun `test resolveViewPath gives nothing above the directory`() {
-        assertNull(resolveViewPath("Movie/../../view_all"))
-        assertNull(resolveViewPath("../Movie/view_all"))
+    fun `test resolveTemplateKey gives nothing above the directory`() {
+        assertNull(resolveTemplateKey("Movie/../../view_all"))
+        assertNull(resolveTemplateKey("../Movie/view_all"))
     }
 
-    fun `test resolveViewPath gives nothing for a path with no file name`() {
-        assertNull(resolveViewPath(""))
-        assertNull(resolveViewPath("Movie/"))
-        assertNull(resolveViewPath("Movie/.."))
+    fun `test resolveTemplateKey gives nothing for a path with no file name`() {
+        assertNull(resolveTemplateKey(""))
+        assertNull(resolveTemplateKey("Movie/"))
+        assertNull(resolveTemplateKey("Movie/.."))
     }
 }

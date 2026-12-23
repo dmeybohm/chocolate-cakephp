@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.navigation.showPsiFilePopupFromEditor
 import com.daveme.chocolateCakePHP.php.findElementAt
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.template.actionViewFiles
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromAllViewPaths
+import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
 import com.daveme.chocolateCakePHP.view.template.index.ElementType
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
@@ -102,7 +102,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val actionNames = actionNamesFromControllerMethod(method, isAction) ?: return
         val viewFiles = lookup.actionViewFiles(settings, actionNames) ?: return
         val files = viewFiles.files
-        val allViewPaths = viewFiles.allViewPaths
+        val locations = viewFiles.locations
 
         when (files.size) {
             0 -> {
@@ -112,7 +112,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
                 val popup = JBPopupFactory.getInstance()
                     .createActionGroupPopup(
                         "Create View File",
-                        createViewActionPopupFromAllViewPaths(allViewPaths),
+                        createViewActionPopupFromLocations(locations),
                         context,
                         JBPopupFactory.ActionSelectionAid.NUMBERING,
                         true,

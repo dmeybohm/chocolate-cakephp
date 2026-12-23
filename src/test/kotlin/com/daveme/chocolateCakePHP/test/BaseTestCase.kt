@@ -429,14 +429,14 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The view files of the popup [marker] opens.
      */
     protected fun viewPopup(marker: LineMarkerInfo<*>) =
-        (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths
+        (marker.navigationHandler as NavigateToViewPopupHandler).locations
 
     /**
      * The fixture paths the popup of [marker] offers to create, the defaults first.
      */
     protected fun markerCreates(marker: LineMarkerInfo<*>): List<String> {
         val paths = viewPopup(marker)
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { fixturePath(it.fullPath) }
+        return (paths.defaults + paths.others).map { fixturePath(it.fullPath) }
     }
 
     /**
@@ -445,7 +445,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun labelledCreates(marker: LineMarkerInfo<*>): List<Pair<String, String>> {
         val paths = viewPopup(marker)
-        return (paths.defaultViewPaths + paths.otherViewPaths).map { it.label to fixturePath(it.fullPath) }
+        return (paths.defaults + paths.others).map { it.label to fixturePath(it.fullPath) }
     }
 
     /**

@@ -82,17 +82,6 @@ data class PsiElementAndPath(
     }
 }
 
-
-data class ViewPathPrefix(
-    val prefix: String
-)
-
-data class RenderPath(
-    val path: String,
-) {
-    val isAbsolute: Boolean get() = path.startsWith("/")
-}
-
 /**
  * The index key of the relative `render()` calls in view files whose name ends with [end], apart from
  * the paths under a templates directory. What the name is relative to depends on the controller
@@ -101,7 +90,7 @@ data class RenderPath(
 fun relativeRenderKey(end: String): String = "render:$end"
 
 object ViewFileIndexService {
-    fun canonicalizeFilenameToKey(
+    fun templateKeyOfPath(
         templatesDirectory: TemplatesDir,
         settings: Settings,
         filename: String
@@ -124,10 +113,10 @@ object ViewFileIndexService {
     // Assumes: read lock held + smart mode (indices ready)
     fun referencingElementsInSmartReadAction(
         project: Project,
-        filenameKey: String
+        templateKey: String
     ): List<PsiElementAndPath> {
         val result = mutableListOf<PsiElementAndPath>()
-        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, filenameKey, null,
+        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, templateKey, null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
                 referenceDataList.mapNotNullTo(result) { referencingElement(project, indexedFile, it) }
@@ -210,30 +199,32 @@ private fun isTemplateDir(currentDir: VirtualFile): Boolean {
             currentDir.name == "View"
 }
 
-fun viewPathPrefixFromSourceFile(
+/**
+ * The directory a relative template name in [sourceFile] is put under when no template path is
+ * known, with a trailing slash: the default template path of a controller or cell, and for any
+ * other file the directory it is in under its templates directory.
+ */
+fun defaultPathOfSourceFile(
     projectDir: VirtualFile,
     sourceFile: VirtualFile,
-): ViewPathPrefix? {
-    // For render() calls inside a controller, we want to append the implicit
-    // controller path if the path is not absolute, and otherwise use the render
-    // path directly if it is.
+): String? {
     val controllerPath = controllerPathFromControllerFile(sourceFile)
     if (controllerPath != null) {
-        return ViewPathPrefix(controllerPath.viewPath)
+        return controllerPath.defaultTemplatePath
     }
     val cellPath = cellPathFromCellFile(projectDir, sourceFile)
     if (cellPath != null) {
-        return ViewPathPrefix(cellPath.viewPath)
+        return cellPath.defaultTemplatePath
     }
 
     val containingDir = sourceFile.parent ?: return null
-    return viewPathToTemplatesDirRoot(projectDir, containingDir)
+    return directoryInTemplatesDir(projectDir, containingDir)
 }
 
-fun viewPathToTemplatesDirRoot(
+fun directoryInTemplatesDir(
     projectDir: VirtualFile,
     sourceFile: VirtualFile
-): ViewPathPrefix? {
+): String? {
     val paths = mutableListOf<String>()
     var currentDir: VirtualFile? = sourceFile
     var foundTemplatesDir = false
@@ -250,31 +241,26 @@ fun viewPathToTemplatesDirRoot(
         currentDir = currentDir.parent
     }
     if (foundTemplatesDir)
-        return ViewPathPrefix(paths.reversed().joinToString(separator = "/") + "/")
+        return paths.reversed().joinToString(separator = "/") + "/"
     else
         return null
 }
 
-fun elementPathPrefix(templatesDir: TemplatesDir): ViewPathPrefix =
-    ViewPathPrefix(templatesDir.conventions.elementDirectory + "/")
-
-fun fullExplicitViewPath(
-    viewPathPrefix: ViewPathPrefix,
-    renderPath: RenderPath
-): String {
-    return if (renderPath.isAbsolute)
-        renderPath.path.substring(1)
+/**
+ * The template key of the template name [name] under [directory], which has a trailing slash.
+ * An absolute name is a key from the templates directory.
+ */
+fun templateKeyOfName(directory: String, name: String): String =
+    if (name.startsWith("/"))
+        name.substring(1)
     else
-        "${viewPathPrefix.prefix}${renderPath.path}"
-}
+        "$directory$name"
 
-fun fullImplicitViewPath(
-    viewPathPrefix: ViewPathPrefix,
-    methodName: String
-): String {
-    val viewPath = methodName.camelCaseToUnderscore()
-    return "${viewPathPrefix.prefix}${viewPath}"
-}
+/**
+ * The template key of the template the action [action] renders by default, under [defaultPath].
+ */
+fun templateKeyOfAction(defaultPath: String, action: String): String =
+    "$defaultPath${action.camelCaseToUnderscore()}"
 
 fun String.removeImmediateParentDir(dirName: String): String {
     val parts = this.split('/')

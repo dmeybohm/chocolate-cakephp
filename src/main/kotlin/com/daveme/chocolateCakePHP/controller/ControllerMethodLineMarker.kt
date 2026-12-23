@@ -230,7 +230,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val settings = relatedLookupInfo.settings
         val lookup = ClassTemplateLookup.of(project, settings, relatedLookupInfo.file) ?: return null
         val viewFiles = lookup.actionViewFiles(settings, names) ?: return null
-        return viewFileGutterMarker(element, viewFiles.files, viewFiles.allViewPaths, useAltLabel)
+        return viewFileGutterMarker(element, viewFiles.files, viewFiles.locations, useAltLabel)
     }
 
     private fun addLineMarkerUnique(
@@ -268,7 +268,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile ?: return
         val virtualFile = file.virtualFile ?: return
 
-        val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return
+        val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return
         val relatedLookupInfo = RelatedLookupInfo(
             project = project,
             file = file,

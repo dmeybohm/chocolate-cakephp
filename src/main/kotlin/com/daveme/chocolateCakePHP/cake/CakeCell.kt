@@ -86,8 +86,8 @@ val ViewConventions.cellDirName: String
 data class CellPath(
     val name: String,
     val cellDirName: String,
-) : ViewOwnerPath {
-    override val viewPath: String get() = "${cellDirName}/${name}/"
+) : ActionOwnerPath {
+    override val defaultTemplatePath: String get() = "${cellDirName}/${name}/"
 }
 
 /**

@@ -54,7 +54,7 @@ class PluginPrefixedTemplateTest : Cake4BaseTestCase() {
     }
 
     private fun creates(file: PsiFile, name: String = "Blog.other"): List<String> =
-        lookedUp(file, name).createPaths.map { it.fullPath.substringAfter("cake4/") }
+        lookedUp(file, name).createLocations.map { it.fullPath.substringAfter("cake4/") }
 
     private fun targets(file: PsiFile, name: String = "Blog.other"): List<String> =
         lookedUp(file, name).files.map { it.virtualFile.path.substringAfter("/cake4/") }
@@ -62,7 +62,7 @@ class PluginPrefixedTemplateTest : Cake4BaseTestCase() {
     private fun warned(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file").map { it.first }
 
     private fun markerDataViews(marker: LineMarkerInfo<*>): List<String> =
-        (marker.navigationHandler as NavigateToViewPopupHandler).allViewPaths.dataViewPaths.map { it.fullPath.substringAfter("cake4/") }
+        (marker.navigationHandler as NavigateToViewPopupHandler).locations.dataViews.map { it.fullPath.substringAfter("cake4/") }
 
     private fun assertFound(marker: LineMarkerInfo<*>, vararg paths: String) {
         assertEquals(CakeIcons.LOGO_PNG.toString(), marker.icon.toString())

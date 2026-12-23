@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.cake.AllViewPaths
+import com.daveme.chocolateCakePHP.cake.ViewFileLocations
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
 import com.daveme.chocolateCakePHP.cake.TemplateContext
@@ -9,15 +9,15 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.ViewPath
-import com.daveme.chocolateCakePHP.cake.ViewOwnerPath
+import com.daveme.chocolateCakePHP.cake.ViewFileLocation
+import com.daveme.chocolateCakePHP.cake.ActionOwnerPath
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
-import com.daveme.chocolateCakePHP.cake.joinViewPath
+import com.daveme.chocolateCakePHP.cake.joinTemplateKey
 import com.daveme.chocolateCakePHP.cake.mainTemplatesDirs
-import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
-import com.daveme.chocolateCakePHP.cake.viewOwnerPathFromFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
 import com.daveme.chocolateCakePHP.files.findRelativeFile
 import com.daveme.chocolateCakePHP.pluginPrefixOf
 import com.intellij.openapi.project.Project
@@ -79,8 +79,8 @@ data class TemplateKey(
      */
     fun dataViewKey(extension: String, conventions: ViewConventions): String? =
         when (anchor) {
-            is TemplateAnchor.UnderPath -> resolveViewPath(anchor.path + extension + "/" + written.removePrefix(anchor.path))
-            is TemplateAnchor.ByRootRule -> if (conventions == ViewConventions.CakeTwo) null else resolveViewPath("$extension/$written")
+            is TemplateAnchor.UnderPath -> resolveTemplateKey(anchor.path + extension + "/" + written.removePrefix(anchor.path))
+            is TemplateAnchor.ByRootRule -> if (conventions == ViewConventions.CakeTwo) null else resolveTemplateKey("$extension/$written")
             TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> null
         }
 }
@@ -95,7 +95,7 @@ data class TemplateKey(
  */
 fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> =
     unresolvedTemplateKeysOf(name, context, settings)
-        .mapNotNull { key -> resolveViewPath(key.key)?.let { key.copy(key = it) } }
+        .mapNotNull { key -> resolveTemplateKey(key.key)?.let { key.copy(key = it) } }
 
 /**
  * The keys [templateKeysOf] gives, before the parts of their paths are resolved, with those that
@@ -118,8 +118,8 @@ internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, se
             if (isControllerName(path))
                 TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
             else
-                TemplateKey(joinViewPath(path, inflected), plugin,
-                    TemplateAnchor.UnderPath(joinViewPath(path).let { if (it.isEmpty()) "" else "$it/" }, fromDefaultPath = false))
+                TemplateKey(joinTemplateKey(path, inflected), plugin,
+                    TemplateAnchor.UnderPath(joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }, fromDefaultPath = false))
         } + if (isControllerName(context.defaultPath.removeSuffix("/")))
             TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
         else
@@ -138,14 +138,14 @@ class ClassTemplateLookup private constructor(
     private val conventions: ViewConventions,
     private val plugin: String?,
     private val kinds: List<ViewConventions>,
-    val ownerPath: ViewOwnerPath,
+    val ownerPath: ActionOwnerPath,
 ) {
     /**
      * The context of a name given in the class, when the view builder can have any of
      * [templatePaths].
      */
     fun context(templatePaths: List<String> = emptyList()): TemplateContext =
-        TemplateContext(conventions, plugin, templatePaths, ownerPath.viewPath, (ownerPath as? ControllerPath)?.name)
+        TemplateContext(conventions, plugin, templatePaths, ownerPath.defaultTemplatePath, (ownerPath as? ControllerPath)?.name)
 
     /**
      * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
@@ -191,7 +191,7 @@ class ClassTemplateLookup private constructor(
          */
         fun of(project: Project, settings: Settings, file: PsiFile): ClassTemplateLookup? {
             val virtualFile = file.originalFile.virtualFile ?: return null
-            val ownerPath = viewOwnerPathFromFile(project, settings, virtualFile) ?: return null
+            val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             // A plugin with no templates directory of its own still renders from the app's:
             val kinds = mainTemplatesDirsOfSourceFile(settings, file.originalFile).ifEmpty { appTemplatesDirs(settings) }
@@ -222,7 +222,7 @@ fun outsideViewResolution(
         .map { it.conventions }
         .ifEmpty { return null }
     return kinds.mapNotNull { kind ->
-        val key = resolveViewPath(keyOf(kind)) ?: return@mapNotNull null
+        val key = resolveTemplateKey(keyOf(kind)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, kind)
         val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(kind, key, settings, convertCase = false))
         roots.lookUp(kind, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
@@ -249,7 +249,7 @@ private fun appTemplatesDirs(settings: Settings): List<TemplatesDir> {
 /**
  * The files a method's template names reach, with the places each can be created at.
  */
-data class ActionViewFiles(val files: List<PsiFile>, val allViewPaths: AllViewPaths)
+data class ActionViewFiles(val files: List<PsiFile>, val locations: ViewFileLocations)
 
 /**
  * The keys of the template names [names], the default first: an action's own template, then the
@@ -278,19 +278,19 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
         .toList()
 
     val defaultLabel = names.actionName?.name ?: labelOf(defaultKey)
-    val defaultPaths = labelled(defaultResolution, "Default", defaultLabel)
-    if (defaultPaths.isEmpty()) {
+    val defaultLocations = labelled(defaultResolution, "Default", defaultLabel)
+    if (defaultLocations.isEmpty()) {
         return null
     }
-    val otherPaths = defaultPaths.drop(1) +
+    val otherLocations = defaultLocations.drop(1) +
         others.flatMap { (key, resolution) -> labelOf(key).let { labelled(resolution, it, it) } }
-    val dataViewPaths = dataViews.flatMap { (extension, resolution) ->
-        resolution.createPaths.map { it.copy(label = extension.uppercase()) }
+    val dataViewLocations = dataViews.flatMap { (extension, resolution) ->
+        resolution.createLocations.map { it.copy(label = extension.uppercase()) }
     }
     val files = (listOf(defaultResolution) + others.map { it.second } + dataViews.map { it.second })
         .flatMap { it.files(project) }
         .distinct()
-    return ActionViewFiles(files, AllViewPaths(defaultPaths.take(1), otherPaths, dataViewPaths))
+    return ActionViewFiles(files, ViewFileLocations(defaultLocations.take(1), otherLocations, dataViewLocations))
 }
 
 // A key under the default path by its name there, and any other by its path from the templates root:
@@ -301,7 +301,7 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
 data class ControllerTemplateName(
     val literal: TemplateNameLiteral,
     val files: List<PsiFile>,
-    val createPaths: List<ViewPath>,
+    val createLocations: List<ViewFileLocation>,
 )
 
 /**
@@ -322,7 +322,7 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
         ControllerTemplateName(
             literal,
             (resolutions + dataViews).flatMap { it.files(project) }.distinct(),
-            resolutions.flatMap { it.createPaths }.distinctBy { it.fullPath },
+            resolutions.flatMap { it.createLocations }.distinctBy { it.fullPath },
         )
     }
 }
@@ -336,8 +336,8 @@ private fun labelOf(key: TemplateKey): String {
 }
 
 // The template's name, or the full path when one name can be created in several places:
-private fun labelled(resolution: ViewCallResolution, label: String, altLabel: String): List<ViewPath> {
-    val paths = resolution.createPaths
+private fun labelled(resolution: ViewCallResolution, label: String, altLabel: String): List<ViewFileLocation> {
+    val paths = resolution.createLocations
     return if (paths.size > 1)
         paths.map { it.copy(label = it.fullPath, altLabel = it.fullPath) }
     else

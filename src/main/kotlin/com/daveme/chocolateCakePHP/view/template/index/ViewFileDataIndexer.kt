@@ -12,10 +12,10 @@ import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
-import com.daveme.chocolateCakePHP.cake.joinViewPath
+import com.daveme.chocolateCakePHP.cake.joinTemplateKey
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
-import com.daveme.chocolateCakePHP.cake.resolveViewPath
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateNamesUnderPaths
 import com.daveme.chocolateCakePHP.php.TemplateNameContext
 import com.daveme.chocolateCakePHP.view.template.templatePathSetterMethods
@@ -176,7 +176,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
+        val defaultPath = defaultPathOfSourceFile(projectDir, virtualFile)
             ?: return
 
         val isViewFile = viewFileOf(project, settings, virtualFile) != null
@@ -184,7 +184,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             // render() renders at once, so a path set after it does not apply to it:
             val paths = pathsOf(templatePathsByMethod[renderCall.containingMethodStartOffset].orEmpty()
                 .filter { setter -> setter.offset < renderCall.offset })
-            val context = templateContextOf(virtualFile, conventions, plugin, viewPathPrefix, paths)
+            val context = templateContextOf(virtualFile, conventions, plugin, defaultPath, paths)
             for (name in renderCall.firstParameterValues) {
                 if (isViewFile && addRelativeRender(result, renderCall, name, conventions, settings)) {
                     continue
@@ -231,10 +231,10 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         file: VirtualFile,
         conventions: ViewConventions,
         plugin: String?,
-        viewPathPrefix: ViewPathPrefix,
+        defaultPath: String,
         paths: List<String>,
     ) =
-        TemplateContext(conventions = conventions, plugin = plugin, templatePaths = paths, defaultPath = viewPathPrefix.prefix,
+        TemplateContext(conventions = conventions, plugin = plugin, templatePaths = paths, defaultPath = defaultPath,
             controllerName = controllerPathFromControllerFile(file)?.name)
 
     private fun templatePathSettersOf(
@@ -264,7 +264,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        setViewPath(elementCalls, elementPathPrefix(templatesDir), result, pluginContext, settings, fileName = { it })
+        addCallReferences(elementCalls, templatesDir.conventions.elementDirectory + "/", result, pluginContext, settings, fileName = { it })
     }
 
     private fun indexViewFieldAssignments(
@@ -281,13 +281,13 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
+        val defaultPath = defaultPathOfSourceFile(projectDir, virtualFile)
             ?: return
 
         for (assignment in fieldAssignments) {
             // The template is rendered after the action, so every path in the method applies to it:
             val paths = pathsOf(templatePathsByMethod[assignment.containingMethodStartOffset].orEmpty())
-            val context = templateContextOf(virtualFile, conventions, plugin, viewPathPrefix, paths)
+            val context = templateContextOf(virtualFile, conventions, plugin, defaultPath, paths)
             for (assignedValue in assignment.assignedValues) {
                 for (key in templateKeysOf(assignedValue, context, settings)) {
                     addViewReference(result, key.key, ViewReferenceData(
@@ -315,14 +315,14 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, virtualFile)
+        val defaultPath = defaultPathOfSourceFile(projectDir, virtualFile)
             ?: return
 
         fun add(call: ViewBuilderCallInfo, path: String, plugin: String? = null) {
             if (path.isEmpty() || path == "/") {
                 return
             }
-            addViewReference(result, fullExplicitViewPath(viewPathPrefix, RenderPath(path)), ViewReferenceData(
+            addViewReference(result, templateKeyOfName(defaultPath, path), ViewReferenceData(
                 methodName = call.methodName,
                 elementType = ElementType.VIEW_BUILDER,
                 offset = call.offset,
@@ -335,7 +335,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         // came first, so every path in the method applies to every template in it:
         for (call in builderCalls.filter { it.methodName == "setTemplate" }) {
             val paths = pathsOf(templatePathsByMethod[call.containingMethodStartOffset].orEmpty())
-            val context = templateContextOf(virtualFile, conventions, plugin, viewPathPrefix, paths)
+            val context = templateContextOf(virtualFile, conventions, plugin, defaultPath, paths)
             for (name in call.parameterValues) {
                 templateKeysOf(name, context, settings).forEach { add(call, "/" + it.key, it.plugin) }
             }
@@ -355,7 +355,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 continue
             }
             for (path in setter.values) {
-                val key = resolveViewPath(joinViewPath(path, methodName.camelCaseToUnderscore())) ?: continue
+                val key = resolveTemplateKey(joinTemplateKey(path, methodName.camelCaseToUnderscore())) ?: continue
                 addViewReference(result, key, ViewReferenceData(
                     methodName = setter.name,
                     elementType = ElementType.TEMPLATE_PATH,
@@ -388,7 +388,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     if (template.isEmpty() || template.startsWith("/")) {
                         continue
                     }
-                    val key = resolveViewPath("${cellDirName}/${cellName.name}/${template}") ?: continue
+                    val key = resolveTemplateKey("${cellDirName}/${cellName.name}/${template}") ?: continue
                     addViewReference(result, key, ViewReferenceData(
                         methodName = reference.methodName,
                         elementType = ElementType.CELL_RENDER,
@@ -411,15 +411,12 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return
         }
 
-        val viewPathPrefix = viewPathPrefixFromSourceFile(projectDir, controllerFile)
+        val defaultPath = defaultPathOfSourceFile(projectDir, controllerFile)
             ?: return
 
         methods.forEach { method ->
-            val fullViewPath = fullImplicitViewPath(
-                viewPathPrefix,
-                method.name
-            )
-            val oldList = result.getOrDefault(fullViewPath, emptyList())
+            val templateKey = templateKeyOfAction(defaultPath, method.name)
+            val oldList = result.getOrDefault(templateKey, emptyList())
             val newViewReferenceData = ViewReferenceData(
                 methodName = method.name,
                 elementType = ElementType.METHOD,
@@ -427,13 +424,13 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 pluginPrefix = null
             )
             val newList = oldList + listOf(newViewReferenceData)
-            result[fullViewPath] = newList
+            result[templateKey] = newList
         }
     }
 
-    private fun setViewPath(
+    private fun addCallReferences(
         methodCalls: List<MethodCallInfo>,
-        viewPathPrefix: ViewPathPrefix,
+        directory: String,
         result: MutableMap<String, List<ViewReferenceData>>,
         pluginContext: ReferencePluginContext?,
         settings: Settings,
@@ -450,11 +447,11 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                     continue
                 }
                 val contents = if (plugin != null)
-                    listOf(RenderPath(name))
+                    listOf(name)
                 else
-                    templateNamesUnderPaths(name, paths).map { RenderPath(it) }
+                    templateNamesUnderPaths(name, paths)
                 for (content in contents) {
-                    val key = resolveViewPath(fullExplicitViewPath(viewPathPrefix, content)) ?: continue
+                    val key = resolveTemplateKey(templateKeyOfName(directory, content)) ?: continue
                     addViewReference(result, key, ViewReferenceData(
                         methodName = methodCall.methodName,
                         elementType = ElementType.METHOD_REFERENCE,
@@ -492,7 +489,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         fun addLayout(name: String, data: (String?) -> ViewReferenceData) {
             val (layoutName, pluginPrefix) = conventions.resolveName(name, settings)
             if (layoutName.isNotEmpty() && !layoutName.startsWith("/")) {
-                val key = resolveViewPath("$layoutDirectory/$layoutName") ?: return
+                val key = resolveTemplateKey("$layoutDirectory/$layoutName") ?: return
                 addViewReference(result, key, data(pluginPrefix))
             }
         }
@@ -533,11 +530,11 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
     private fun addViewReference(
         result: MutableMap<String, List<ViewReferenceData>>,
-        fullViewPath: String,
+        templateKey: String,
         data: ViewReferenceData
     ) {
-        val oldList = result.getOrDefault(fullViewPath, emptyList())
-        result[fullViewPath] = oldList + listOf(data)
+        val oldList = result.getOrDefault(templateKey, emptyList())
+        result[templateKey] = oldList + listOf(data)
     }
 
 }
