@@ -16,6 +16,7 @@ import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
 import com.intellij.openapi.fileTypes.FileTypeRegistry
 import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.lang.PhpFileType
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Tracks modifications to PHP files in the project.
@@ -23,22 +24,31 @@ import com.jetbrains.php.lang.PhpFileType
  * This is used to invalidate caches that depend on PHP file contents,
  * such as the view variable cache which depends on controller files.
  *
- * The tracker uses lazy initialization - it only subscribes to VFS changes when
- * first needed, and only if the plugin is enabled for the project. This ensures
- * zero overhead for non-CakePHP projects.
+ * The tracker only subscribes to VFS changes when first needed while the plugin is
+ * enabled for the project. This ensures zero overhead for non-CakePHP projects.
  */
 @Service(Service.Level.PROJECT)
 class PhpFilesModificationTracker(
     private val project: Project
 ) : SimpleModificationTracker(), Disposable {
 
-    private val _isArmed: Boolean by lazy {
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            // Not a CakePHP project - don't arm
-            false
-        } else {
-            // CakePHP project detected - arm the VFS listener
+    private val armed = AtomicBoolean()
+
+    /**
+     * Whether the tracker is subscribed to PHP file changes.
+     */
+    val isArmed: Boolean
+        get() = armed.get()
+
+    /**
+     * Subscribes to PHP file changes if the plugin is enabled for the project and the tracker
+     * is not subscribed yet. Safe to call multiple times.
+     */
+    fun ensureArmed() {
+        if (armed.get() || !Settings.getInstance(project).enabled) {
+            return
+        }
+        if (armed.compareAndSet(false, true)) {
             val connection = project.messageBus.connect(this)
             connection.subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
                 override fun after(events: List<VFileEvent>) {
@@ -50,25 +60,7 @@ class PhpFilesModificationTracker(
                     }
                 }
             })
-            true
         }
-    }
-
-    /**
-     * Returns true if the tracker is armed and actively tracking PHP file changes.
-     * Returns false if the plugin is not enabled for this project.
-     */
-    val isArmed: Boolean
-        get() = _isArmed
-
-    /**
-     * Ensures the tracker is armed if this is a CakePHP project.
-     * This triggers lazy initialization which checks settings.enabled and
-     * subscribes to VFS changes if appropriate. Safe to call multiple times.
-     */
-    fun ensureArmed() {
-        // Access the property to trigger lazy initialization
-        _isArmed
     }
 
     private fun isPhp(file: VirtualFile) =
