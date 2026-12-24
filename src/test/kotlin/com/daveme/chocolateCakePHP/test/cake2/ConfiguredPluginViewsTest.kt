@@ -5,9 +5,9 @@ import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.view.ViewVariableASTDataIndexer
-import com.daveme.chocolateCakePHP.view.elementDataKey
 import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl
 
 class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
