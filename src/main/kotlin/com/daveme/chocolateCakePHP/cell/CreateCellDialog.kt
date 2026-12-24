@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.intellij.openapi.project.Project

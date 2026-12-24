@@ -41,14 +41,14 @@
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ConfiguredNameCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.CustomFinderCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.ContainCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.CellCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.CellDataKeyCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellDataKeyCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetKeyCompletionContributor" />
 
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.CustomFinderGotoDeclarationHandler" />
@@ -62,6 +62,7 @@
 
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
+        <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCallLineMarker" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.asset.AssetToUsagesGotoRelatedProvider" />
@@ -81,7 +82,7 @@
                          groupName="CakePHP"
                          enabledByDefault="true"
                          level="WARNING"
-                         implementationClass="com.daveme.chocolateCakePHP.view.MissingCellInspection" />
+                         implementationClass="com.daveme.chocolateCakePHP.cell.MissingCellInspection" />
 
         <localInspection language="PHP"
                          shortName="CakePHPMissingCellAction"
@@ -89,7 +90,7 @@
                          groupName="CakePHP"
                          enabledByDefault="true"
                          level="WARNING"
-                         implementationClass="com.daveme.chocolateCakePHP.view.MissingCellActionInspection" />
+                         implementationClass="com.daveme.chocolateCakePHP.cell.MissingCellActionInspection" />
 
         <localInspection language="PHP"
                          shortName="CakePHPMissingViewFile"

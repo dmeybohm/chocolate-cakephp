@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
-import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.core.CakeIcons
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
@@ -9,12 +8,9 @@ import com.intellij.psi.SmartPointerManager
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
- * Adds the action a `cell()` call names for a cell name to the cell class that lacks it.
+ * Creates the class of the missing cell a `cell()` call names, and the templates it renders.
  */
-class CreateCellActionMethodAction(
-    call: MethodReference,
-    private val cellName: CellName,
-) : AnAction("Create Action '${cellName.actionOrDefault}'...", "Create cell action method", CakeIcons.LOGO_PNG) {
+class CreateCellAction(call: MethodReference) : AnAction("Create Cell...", "Create cell class", CakeIcons.LOGO_PNG) {
 
     private val callPointer = SmartPointerManager.createPointer(call)
 
@@ -22,11 +18,12 @@ class CreateCellActionMethodAction(
 
     override fun update(e: AnActionEvent) {
         val call = callPointer.element
-        e.presentation.isEnabledAndVisible = call != null && MissingCellAction.of(call, cellName)?.canCreate == true
+        e.presentation.isEnabledAndVisible = call != null && MissingCell.of(call)?.canCreate == true
     }
 
     override fun actionPerformed(e: AnActionEvent) {
         val call = callPointer.element ?: return
-        createMissingCellAction(call.project, call, cellName)
+        val missingCell = MissingCell.of(call) ?: return
+        createMissingCell(call.project, missingCell)
     }
 }

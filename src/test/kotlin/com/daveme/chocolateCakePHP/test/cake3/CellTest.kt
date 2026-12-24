@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
+import com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil

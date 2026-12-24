@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.cell.CellCallLineMarker
 import com.daveme.chocolateCakePHP.core.CakeIcons
 import com.daveme.chocolateCakePHP.view.CreateViewFileAction
 import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
@@ -41,10 +42,22 @@ class CellCallLineMarkerTest : Cake5BaseTestCase() {
     }
 
     private fun markers(file: PsiFile): List<LineMarkerInfo<*>> =
-        calculateLineMarkers(thisOfCell(file), ViewFileLineMarker::class)
+        calculateLineMarkers(thisOfCell(file), CellCallLineMarker::class)
 
     private fun marker(file: PsiFile): LineMarkerInfo<*> =
         markers(file).single()
+
+    fun `test a cell call gets no view file marker`() {
+        val file = template("Movie/index", "echo \$this->cell('Inventory');")
+        assertEmpty(calculateLineMarkers(thisOfCell(file), ViewFileLineMarker::class))
+        assertEquals(1, markers(file).size)
+    }
+
+    fun `test an element call gets no cell marker`() {
+        val file = template("Movie/index", "echo \$this->element('card');")
+        assertEmpty(calculateLineMarkers(thisOf(file, "element"), CellCallLineMarker::class))
+        assertEquals(1, calculateLineMarkers(thisOf(file, "element"), ViewFileLineMarker::class).size)
+    }
 
     fun `test a cell without an action targets its display template`() {
         template("cell/Inventory/display")

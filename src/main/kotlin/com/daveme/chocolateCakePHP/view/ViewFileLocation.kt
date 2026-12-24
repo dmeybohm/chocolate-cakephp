@@ -37,3 +37,22 @@ data class ViewFileLocations(
                 others.asSequence() +
                 dataViews.asSequence()
 }
+
+/**
+ * Every place the view files of [resolutions] can be created at, spelled out in full when one
+ * resolution has several, or null when there are none.
+ */
+fun createLocationsOf(resolutions: List<ViewCallResolution>): ViewFileLocations? {
+    val paths = resolutions.flatMap { resolution ->
+        val paths = resolution.createLocations
+        if (paths.size > 1) paths.map { it.copy(label = it.fullPath) } else paths
+    }
+    if (paths.isEmpty()) {
+        return null
+    }
+    return ViewFileLocations(
+        defaults = listOf(paths.first()),
+        others = paths.drop(1),
+        dataViews = emptyList(),
+    )
+}

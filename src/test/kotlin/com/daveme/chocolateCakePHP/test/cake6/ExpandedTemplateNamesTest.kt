@@ -1,11 +1,12 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cell.CellCallLineMarker
+import com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.cell.MissingCell
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.MissingCell
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
@@ -56,6 +57,9 @@ class ExpandedTemplateNamesTest : Cake6BaseTestCase() {
 
     private fun viewMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ViewFileLineMarker::class).single()
+
+    private fun cellMarker(file: PsiFile): LineMarkerInfo<*> =
+        calculateLineMarkers(thisOf(file, "cell"), CellCallLineMarker::class).single()
 
     private fun controllerMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ControllerMethodLineMarker::class).single()
@@ -316,7 +320,7 @@ class ExpandedTemplateNamesTest : Cake6BaseTestCase() {
     fun `test an expanded cell name gets a marker`() {
         template("cell/Inventory/display")
         val file = template("Movie/index", "\$x = 'tory';\necho \$this->cell(\"Inven\$x\");")
-        assertEquals(setOf("templates/cell/Inventory/display.php"), markerTargets(viewMarker(file, "cell")).toSet())
+        assertEquals(setOf("templates/cell/Inventory/display.php"), markerTargets(cellMarker(file)).toSet())
     }
 
     fun `test an expanded cell name is not missing`() {
@@ -333,7 +337,7 @@ class ExpandedTemplateNamesTest : Cake6BaseTestCase() {
         template("cell/Inventory/display")
         template("cell/Inventory/compact")
         val file = template("Movie/index", "\$x = 'pact';\necho \$this->cell('Inventory')->render(\"com\$x\");")
-        assertEquals(setOf("templates/cell/Inventory/compact.php"), markerTargets(viewMarker(file, "cell")).toSet())
+        assertEquals(setOf("templates/cell/Inventory/compact.php"), markerTargets(cellMarker(file)).toSet())
     }
 
     fun `test an expanded render on a cell is indexed under its template`() {
