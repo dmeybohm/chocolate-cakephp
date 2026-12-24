@@ -1,7 +1,7 @@
-package com.daveme.chocolateCakePHP.index
+package com.daveme.chocolateCakePHP
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.configuredmember.CONFIGURED_MEMBER_INDEX_KEY
+import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.view.asset.index.ASSET_USAGE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.template.index.VIEW_FILE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.variable.index.VIEW_VARIABLE_INDEX_KEY
@@ -97,11 +97,19 @@ fun scheduleRebuildIfStateChanged(project: Project) {
 }
 
 /**
- * Checks on project open whether the settings the indexes are built from changed while the
- * project was closed.
+ * The way a check of whether the indexes need a rebuild is scheduled.
+ */
+@VisibleForTesting
+internal var indexedStateCheckScheduler: (Project) -> Unit = ::scheduleRebuildIfStateChanged
+
+/**
+ * Checks whether the settings the indexes are built from changed, on project open and after each
+ * change to the files CakePHP is detected from.
  */
 class AllIndexesStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
-        scheduleRebuildIfStateChanged(project)
+        val tracker = project.getService(CakePhpFilesModificationTracker::class.java)
+        tracker.addListener(tracker) { indexedStateCheckScheduler(project) }
+        indexedStateCheckScheduler(project)
     }
 }

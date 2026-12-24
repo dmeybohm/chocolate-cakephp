@@ -5,6 +5,7 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.SimpleModificationTracker
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -15,6 +16,7 @@ import com.intellij.openapi.vfs.newvfs.events.VFileDeleteEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileMoveEvent
 import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Tracks modifications to the configured composer.json and the config/app.php beside it.
@@ -25,6 +27,8 @@ import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
 @Service(Service.Level.PROJECT)
 class CakePhpFilesModificationTracker(private val project: Project) : SimpleModificationTracker(), Disposable {
 
+    private val listeners = CopyOnWriteArrayList<() -> Unit>()
+
     init {
         val connection = project.messageBus.connect(this)
         connection.subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
@@ -33,12 +37,20 @@ class CakePhpFilesModificationTracker(private val project: Project) : SimpleModi
                 for (e in events) {
                     if (affectsTarget(e, targets)) {
                         incModificationCount()
-                        scheduleRebuildIfStateChanged(project)
+                        listeners.forEach { it() }
                         break
                     }
                 }
             }
         })
+    }
+
+    /**
+     * Runs [listener] after each modification, until [parentDisposable] is disposed.
+     */
+    fun addListener(parentDisposable: Disposable, listener: () -> Unit) {
+        listeners.add(listener)
+        Disposer.register(parentDisposable) { listeners.remove(listener) }
     }
 
     private fun targetPaths(): List<String>? {
