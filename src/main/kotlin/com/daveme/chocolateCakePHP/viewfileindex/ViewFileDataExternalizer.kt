@@ -34,5 +34,4 @@ object ViewFileDataExternalizer : DataExternalizer<List<ViewReferenceData>> {
             )
         }
     }
-
 }

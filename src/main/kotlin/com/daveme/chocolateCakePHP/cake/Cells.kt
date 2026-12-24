@@ -140,11 +140,12 @@ fun cellPathFromCellFile(projectDir: VirtualFile, cellFile: VirtualFile): CellPa
 fun cellDirNameFromSourceFile(projectDir: VirtualFile, sourceFile: VirtualFile): String {
     var currentDir: VirtualFile? = sourceFile.parent
     while (currentDir != null) {
-        val templatesDir = if (currentDir.name == "templates" || currentDir.name == "Template")
+        val templatesDir = if (currentDir.name == "templates" || currentDir.name == "Template") {
             currentDir
-        else
+        } else {
             currentDir.findChild("templates") ?: currentDir.findChild("Template")
                 ?: currentDir.findChild("src")?.findChild("Template")
+        }
         if (templatesDir != null && templatesDir.isDirectory) {
             val cellDir = templatesDir.findChild("cell") ?: templatesDir.findChild("Cell")
             val defaultName = if (templatesDir.name == "Template") "Cell" else "cell"

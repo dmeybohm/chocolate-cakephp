@@ -213,5 +213,4 @@ class RenderBackLinksTest : Cake2BaseTestCase() {
         caller("Movie/index", "../Gadgets/view_all")
         assertLinked(template("Gadgets/view_all"), path("Movie/index"), "\\MovieController", "fromAction", "fromCaller")
     }
-
 }

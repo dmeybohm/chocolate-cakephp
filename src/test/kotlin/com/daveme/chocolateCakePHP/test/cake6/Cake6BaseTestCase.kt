@@ -32,5 +32,4 @@ abstract class Cake6BaseTestCase : BaseTestCase()  {
     }
 
     abstract fun setUpTestFiles()
-
 }

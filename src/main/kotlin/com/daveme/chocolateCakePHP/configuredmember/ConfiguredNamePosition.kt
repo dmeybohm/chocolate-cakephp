@@ -53,7 +53,8 @@ fun configuredNamePosition(literal: StringLiteralExpression): ConfiguredNamePosi
 
 private fun sourceMethodPosition(literal: StringLiteralExpression): ConfiguredNamePosition? {
     val (arguments, role) = when (val parent = literal.parent) {
-        is ParameterList -> parent.takeIf { it.parameters.firstOrNull() == literal }?.let { it to ConfiguredNameRole.ENTRY_NAME }
+        is ParameterList ->
+            parent.takeIf { it.parameters.firstOrNull() == literal }?.let { it to ConfiguredNameRole.ENTRY_NAME }
         else -> {
             val options = classNameOptions(literal) ?: return null
             (options.parent as? ParameterList)
@@ -97,14 +98,22 @@ private fun arrayPosition(literal: StringLiteralExpression): ConfiguredNamePosit
         is ArrayCreationExpression -> Triple(container, wrapper, ConfiguredNameRole.ENTRY_NAME)
         is ArrayHashElement -> when {
             container.key == literal ->
-                Triple(container.parent as? ArrayCreationExpression ?: return null, container, ConfiguredNameRole.ALIAS_KEY)
+                Triple(
+                    container.parent as? ArrayCreationExpression ?: return null,
+                    container,
+                    ConfiguredNameRole.ALIAS_KEY,
+                )
             else -> {
                 val options = classNameOptions(literal) ?: return null
                 val aliasEntry = options.parent?.parent as? ArrayHashElement ?: return null
                 if (aliasEntry.value != options) {
                     return null
                 }
-                Triple(aliasEntry.parent as? ArrayCreationExpression ?: return null, aliasEntry, ConfiguredNameRole.CLASS_NAME)
+                Triple(
+                    aliasEntry.parent as? ArrayCreationExpression ?: return null,
+                    aliasEntry,
+                    ConfiguredNameRole.CLASS_NAME,
+                )
             }
         }
         else -> return null
@@ -178,7 +187,10 @@ private fun configuringArray(entries: ArrayCreationExpression): ConfiguringArray
 private fun entryName(entry: PsiElement): String? =
     when (entry) {
         is ArrayHashElement -> (entry.key as? StringLiteralExpression)?.contents
-        else -> (entry.firstChild as? StringLiteralExpression)?.takeIf { entry.parent is ArrayCreationExpression }?.contents
+        else ->
+            (entry.firstChild as? StringLiteralExpression)
+                ?.takeIf { entry.parent is ArrayCreationExpression }
+                ?.contents
     }
 
 // The options array [literal] is the `className` value of.
@@ -195,7 +207,9 @@ private fun classNameOption(options: ArrayCreationExpression): String? =
     options.hashElements
         .firstOrNull { (it.key as? StringLiteralExpression)?.contents == "className" }
         ?.value
-        ?.let { (it as? StringLiteralExpression)?.contents ?: (it as? ClassConstantReference)?.getStaticClassRefOrNull() }
+        ?.let {
+            (it as? StringLiteralExpression)?.contents ?: (it as? ClassConstantReference)?.getStaticClassRefOrNull()
+        }
 
 // The builder's setters return it, so it can be any number of calls back in a chain:
 private fun isOnViewBuilder(methodReference: MethodReference): Boolean {

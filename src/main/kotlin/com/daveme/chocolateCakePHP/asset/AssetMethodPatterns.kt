@@ -72,14 +72,15 @@ object AssetMethodPatterns {
      *
      * Matches: $this->Html->css('movie')
      */
-    val stringForGotoDeclaration: ElementPattern<StringLiteralExpression> = psiElement(StringLiteralExpression::class.java)
-        .withParent(
-            psiElement(ParameterList::class.java)
-                .withParent(
-                    psiElement(MethodReference::class.java)
-                        .with(AssetMethodCondition)
-                )
-        )
+    val stringForGotoDeclaration: ElementPattern<StringLiteralExpression> =
+        psiElement(StringLiteralExpression::class.java)
+            .withParent(
+                psiElement(ParameterList::class.java)
+                    .withParent(
+                        psiElement(MethodReference::class.java)
+                            .with(AssetMethodCondition)
+                    )
+            )
 
     /**
      * Pattern for string literal inside array in parameter list (for completion).
@@ -109,18 +110,19 @@ object AssetMethodPatterns {
      *
      * Matches: $this->Html->css(['movie', 'forms'])
      */
-    val arrayForGotoDeclaration: ElementPattern<StringLiteralExpression> = psiElement(StringLiteralExpression::class.java)
-        .withParent(
-            psiElement(PhpPsiElement::class.java) // ArrayElement
-                .withParent(
-                    psiElement(ArrayCreationExpression::class.java)
-                        .withParent(
-                            psiElement(ParameterList::class.java)
-                                .withParent(
-                                    psiElement(MethodReference::class.java)
-                                        .with(AssetMethodCondition)
-                                )
-                        )
-                )
-        )
+    val arrayForGotoDeclaration: ElementPattern<StringLiteralExpression> =
+        psiElement(StringLiteralExpression::class.java)
+            .withParent(
+                psiElement(PhpPsiElement::class.java) // ArrayElement
+                    .withParent(
+                        psiElement(ArrayCreationExpression::class.java)
+                            .withParent(
+                                psiElement(ParameterList::class.java)
+                                    .withParent(
+                                        psiElement(MethodReference::class.java)
+                                            .with(AssetMethodCondition)
+                                    )
+                            )
+                    )
+            )
 }

@@ -56,8 +56,10 @@ data class TemplateKey(
      */
     fun dataViewKey(extension: String, conventions: ViewConventions): String? =
         when (anchor) {
-            is TemplateAnchor.UnderPath -> resolveTemplateKey(anchor.path + extension + "/" + written.removePrefix(anchor.path))
-            is TemplateAnchor.ByRootRule -> if (conventions == ViewConventions.CakeTwo) null else resolveTemplateKey("$extension/$written")
+            is TemplateAnchor.UnderPath ->
+                resolveTemplateKey(anchor.path + extension + "/" + written.removePrefix(anchor.path))
+            is TemplateAnchor.ByRootRule ->
+                if (conventions == ViewConventions.CakeTwo) null else resolveTemplateKey("$extension/$written")
             TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> null
         }
 }
@@ -92,14 +94,26 @@ internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, se
         val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
         fun isControllerName(path: String) = followsRootRule && path == context.controllerName
         context.templatePaths.map { path ->
-            if (isControllerName(path))
+            if (isControllerName(path)) {
                 TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
-            else
-                TemplateKey(joinTemplateKey(path, inflected), plugin,
-                    TemplateAnchor.UnderPath(joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }, fromDefaultPath = false))
-        } + if (isControllerName(context.defaultPath.removeSuffix("/")))
+            } else {
+                TemplateKey(
+                    joinTemplateKey(path, inflected),
+                    plugin,
+                    TemplateAnchor.UnderPath(
+                        joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" },
+                        fromDefaultPath = false,
+                    ),
+                )
+            }
+        } + if (isControllerName(context.defaultPath.removeSuffix("/"))) {
             TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
-        else
-            TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
+        } else {
+            TemplateKey(
+                context.defaultPath + inflected,
+                plugin,
+                TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true),
+            )
+        }
     }
 }

@@ -79,5 +79,4 @@ class ControllerActionMethodTest : Cake2BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::admin_index()"), navigation.related(actionTemplate))
         assertEquals(setOf("Widgets/admin_index.ctp"), markedTemplates(methodName(controller, "admin_index")))
     }
-
 }

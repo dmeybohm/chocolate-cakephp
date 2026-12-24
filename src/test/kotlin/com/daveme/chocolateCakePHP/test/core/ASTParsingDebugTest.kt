@@ -29,10 +29,10 @@ class ASTParsingDebugTest : BasePlatformTestCase() {
         // Debug: Print all node types to understand structure
         val allNodes = mutableListOf<String>()
         collectNodeTypes(rootNode, allNodes, 0)
-        
+
         // Look for render method calls
         val renderNodes = findNodesContainingText(rootNode, "render")
-        
+
         // Basic assertion - should find at least one render call
         assertTrue("Should find at least one node containing 'render'", renderNodes.isNotEmpty())
     }
@@ -41,25 +41,25 @@ class ASTParsingDebugTest : BasePlatformTestCase() {
         val indent = "  ".repeat(depth)
         val nodeInfo = "$indent${node.elementType} = '${node.text.take(50).replace("\n", "\\n")}'"
         result.add(nodeInfo)
-        
+
         if (depth < 8) { // Limit recursion depth
             for (child in node.getChildren(null)) {
                 collectNodeTypes(child, result, depth + 1)
             }
         }
     }
-    
+
     private fun findNodesContainingText(node: ASTNode, text: String): List<ASTNode> {
         val result = mutableListOf<ASTNode>()
-        
+
         if (node.text.contains(text, ignoreCase = true)) {
             result.add(node)
         }
-        
+
         for (child in node.getChildren(null)) {
             result.addAll(findNodesContainingText(child, text))
         }
-        
+
         return result
     }
 }

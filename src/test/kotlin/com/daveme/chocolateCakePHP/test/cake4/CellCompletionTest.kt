@@ -58,5 +58,4 @@ class CellCompletionTest : Cake4BaseTestCase() {
         configure(template("Movie/artist", "echo \$this->cell('TestPlugin.Widget::featured', ['<caret>']);"))
         assertNoCompletions()
     }
-
 }

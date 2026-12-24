@@ -54,10 +54,11 @@ class EditPluginEntryDialog(
 
     init {
         val initialEntry = PluginEntry.fromPluginConfig(initialPluginConfig)
-        val cakeTwo = if (editingIndex >= 0)
+        val cakeTwo = if (editingIndex >= 0) {
             initialEntry.cakeTwo
-        else
+        } else {
             project != null && Settings.getInstance(project).pluginPathIsCakeTwo(initialEntry.pluginPath)
+        }
         versionComboBox.selectedItem = if (cakeTwo) CAKE_TWO_VERSION else CAKE_THREE_AND_LATER_VERSION
 
         pluginNameTextField.text = initialEntry.pluginName

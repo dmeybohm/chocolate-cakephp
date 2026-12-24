@@ -107,7 +107,9 @@ private fun parseViewBuilderCall(
                 val significantChildren = mutableListOf<ASTNode>()
                 var paramChild = child.firstChildNode
                 while (paramChild != null) {
-                    if (paramChild.elementType != TokenType.WHITE_SPACE && paramChild.elementType != PhpTokenTypes.opCOMMA) {
+                    if (paramChild.elementType != TokenType.WHITE_SPACE &&
+                        paramChild.elementType != PhpTokenTypes.opCOMMA
+                    ) {
                         significantChildren.add(paramChild)
                     }
                     paramChild = paramChild.treeNext

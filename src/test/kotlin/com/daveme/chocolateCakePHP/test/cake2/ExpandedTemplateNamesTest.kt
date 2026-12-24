@@ -97,7 +97,6 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         assertEquals(setOf("app/View/Movie/report_summary.ctp"), markerTargets(controllerMarker(file, "render")).toSet())
     }
 
-
     fun `test a view property is expanded`() {
         assertEquals(
             listOf("\"report_\$type\"" to "View file 'Movie/report_summary.ctp' not found"),
@@ -268,8 +267,6 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         )
     }
 
-
-
     // Goto
 
     fun `test goto on the literal gives the files of every expanded name`() {
@@ -290,11 +287,6 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         configure(controller("Movie", body = "\$type = 'summary';\n\$this->render(\"rep<caret>ort_\$type\");"))
         assertGoesToFilename<TemplateGotoDeclarationHandler>("report_summary.ctp")
     }
-
-
-
-
-
 
     // Concatenation
 
@@ -344,5 +336,4 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
         configure(template("Movie/index", "echo \$this->element('cards/' . (\$wide ? 'wi<caret>de' : 'narrow'));"))
         assertEquals(setOf("app/View/Elements/cards/wide.ctp"), gotoPaths<ElementGotoDeclarationHandler>().toSet())
     }
-
 }

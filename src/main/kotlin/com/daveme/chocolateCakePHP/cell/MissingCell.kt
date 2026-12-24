@@ -102,7 +102,8 @@ data class MissingCell(
                 .filter { it.isNotEmpty() }
                 .joinToString("/")
 
-            val templateKeys = CellCallTemplates.of(call).templateKeys(cellDirectory, cellName, settings) { emptyList() }
+            val templateKeys = CellCallTemplates.of(call)
+                .templateKeys(cellDirectory, cellName, settings) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
                 templateOf(project, settings, projectDir, templatesDir, cellName, key)
             }
@@ -142,7 +143,8 @@ data class MissingCell(
             cellName: CellName,
             templateKey: String,
         ): MissingCellTemplate? {
-            val resolution = cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey) ?: return null
+            val resolution = cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
+                ?: return null
             val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
             if (existing != null) {
                 return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)
@@ -162,7 +164,8 @@ fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
-    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeFourAndLater) }
+    appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }
+        ?.let { return TemplatesDir(it, ViewConventions.cakeFourAndLater) }
     appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeThree) }
     return null
 }
@@ -203,8 +206,11 @@ fun actionParameters(data: PsiElement?): List<String> {
             }
             entry.node.elementType == PhpElementTypes.ARRAY_VALUE -> {
                 // A positional value after a keyed one, or spread, can't be a parameter:
-                if (keyed || entry.text.startsWith("...")) null
-                else ((entry as? PhpPsiElement)?.firstPsiChild as? Variable)?.name ?: "arg${names.size + 1}"
+                if (keyed || entry.text.startsWith("...")) {
+                    null
+                } else {
+                    ((entry as? PhpPsiElement)?.firstPsiChild as? Variable)?.name ?: "arg${names.size + 1}"
+                }
             }
             else -> continue
         }

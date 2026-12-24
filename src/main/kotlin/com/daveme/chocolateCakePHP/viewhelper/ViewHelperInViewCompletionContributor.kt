@@ -67,10 +67,15 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
             val viewFile = containingFile.originalFile.virtualFile?.let {
                 viewFileOf(psiElement.project, settings, it)
             }
-            val loaded = if (viewFile != null)
+            val loaded = if (viewFile != null) {
                 ViewHelperReceivers.loadedHelpers(psiElement.project, viewFile)
-            else
-                ConfiguredMemberService.loadedMembers(psiElement.project, viewType(settings).types, setOf(MemberKind.HELPER))
+            } else {
+                ConfiguredMemberService.loadedMembers(
+                    psiElement.project,
+                    viewType(settings).types,
+                    setOf(MemberKind.HELPER),
+                )
+            }
             completionResultSet.completeFromLoadedMembers(loaded.members)
 
             // The view lazy loads any helper by name, so the convention list stays:
@@ -81,5 +86,4 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
             completionResultSet.completeFromClasses(viewHelperClasses, "Helper")
         }
     }
-
 }

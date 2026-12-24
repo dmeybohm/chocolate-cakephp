@@ -71,7 +71,9 @@ object ViewVariableIndexService {
         viewFile: ViewFile,
         process: (ViewVariableSource) -> Boolean
     ) {
-        val sources = sourcesCache.get(project, viewFile) { ViewVariableSourceWalk(project, settings, viewFile).sources() }
+        val sources = sourcesCache.get(project, viewFile) {
+            ViewVariableSourceWalk(project, settings, viewFile).sources()
+        }
         for (source in sources) {
             if (!process(source)) return
         }
@@ -136,12 +138,14 @@ object ViewVariableIndexService {
             }, scope)
         if (source is ViewVariableSource.ViewSet) {
             return result.map { (file, records) ->
-                file to ViewVariablesWithRawVars(records.calls.filterTo(mutableListOf()) { it.offset < source.visibleBefore })
+                val calls = records.calls.filterTo(mutableListOf()) { it.offset < source.visibleBefore }
+                file to ViewVariablesWithRawVars(calls)
             }
         }
         if (source is ViewVariableSource.ElementCallData) {
             return result.map { (file, records) ->
-                file to ViewVariablesWithRawVars(records.calls.filterTo(mutableListOf()) { it.offset == source.callOffset })
+                val calls = records.calls.filterTo(mutableListOf()) { it.offset == source.callOffset }
+                file to ViewVariablesWithRawVars(calls)
             }
         }
         return result.sortedBy { it.first.path }
@@ -159,8 +163,11 @@ object ViewVariableIndexService {
             call.entries.flatMap { concreteEntries(it, psiFile) }
                 .associateBy { it.variableName }.values.toList()
         }
-        return if (elementData) calls.flatten()
-        else calls.flatten().associateBy { it.variableName }.values.toList()
+        return if (elementData) {
+            calls.flatten()
+        } else {
+            calls.flatten().associateBy { it.variableName }.values.toList()
+        }
     }
 
     /**
@@ -243,5 +250,4 @@ object ViewVariableIndexService {
             }
         }
     }
-
 }

@@ -104,7 +104,9 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
                 var parameterIndex = 0
                 var paramChild = child.firstChildNode
                 while (paramChild != null && parameterIndex < 2) {
-                    if (paramChild.elementType != TokenType.WHITE_SPACE && paramChild.elementType != PhpTokenTypes.opCOMMA) {
+                    if (paramChild.elementType != TokenType.WHITE_SPACE &&
+                        paramChild.elementType != PhpTokenTypes.opCOMMA
+                    ) {
                         if (parameterIndex == 0) {
                             parameterValues = extractTemplateNames(paramChild, ctx)
                         } else {

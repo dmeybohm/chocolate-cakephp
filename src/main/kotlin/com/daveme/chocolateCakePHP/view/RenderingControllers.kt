@@ -103,7 +103,9 @@ object RenderingControllers {
                     }
                     continue
                 }
-                val references = indexedReferencesTo(project, settings, current) { _, _ -> relativeRenders++ < maxRelativeRenders }
+                val references = indexedReferencesTo(project, settings, current) { _, _ ->
+                    relativeRenders++ < maxRelativeRenders
+                }
                 for (reference in references) {
                     val element = reference.psiElement ?: continue
                     val phpClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java, false)
@@ -129,16 +131,25 @@ object RenderingControllers {
                     if (prefix != null && !matcher.resolvesTo(prefix, current)) {
                         continue
                     }
-                    val nextRenders = relativeRenderOf(project, settings, includingFile, reference.relativeName, including, current)
-                        ?.let { renders + it } ?: renders
+                    val nextRenders = relativeRenderOf(
+                        project,
+                        settings,
+                        includingFile,
+                        reference.relativeName,
+                        including,
+                        current,
+                    )?.let { renders + it } ?: renders
                     // A cell inherits the helpers of the view calling it, but renders in its own
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:
                     val next = when {
                         reference.isCellRender ->
-                            if (matcher.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) })
+                            if (matcher.resolvesTo(prefix, current) &&
+                                renders.all { it.reachesIn(cellContext(current), settings) }
+                            ) {
                                 Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
-                            else
+                            } else {
                                 continue
+                            }
                         prefix == null -> Step(including, pending + current, nextRenders, cellPath)
                         else -> Step(including, pending, nextRenders, cellPath)
                     }
@@ -157,14 +168,24 @@ object RenderingControllers {
         }
 
         private fun rendererOf(phpClass: PhpClass, plugin: String?, path: TemplatePath): Renderer =
-            Renderer(phpClass.fqn, plugin, phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name, path)
+            Renderer(
+                phpClass.fqn,
+                plugin,
+                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name,
+                path,
+            )
 
         private fun pendingResolve(pending: Set<ViewFile>, plugin: String?): Boolean =
             pending.all { matcher.resolvesTo(plugin, it) }
 
-        private fun reachesByRenders(renderer: Renderer, conventions: ViewConventions, renders: Set<RelativeRender>): Boolean =
+        private fun reachesByRenders(
+            renderer: Renderer,
+            conventions: ViewConventions,
+            renders: Set<RelativeRender>,
+        ): Boolean =
             renders.isEmpty() ||
-                renderer.context(conventions)?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
+                renderer.context(conventions)
+                    ?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
 
         private fun cellPathOf(cellTemplate: ViewFile): TemplatePath.Known =
             TemplatePath.Known(cellTemplate.directory.removeSuffix("/"))
@@ -179,7 +200,9 @@ object RenderingControllers {
             phpClass.containingFile?.virtualFile?.let { matcher.isProjectFile(it) } == true
 
         private fun allControllers(conventions: ViewConventions): List<PhpClass> {
-            val framework = conventions.frameworkControllerClass?.let { phpIndex.getAllSubclassesRecursively(it) }.orEmpty()
+            val framework = conventions.frameworkControllerClass
+                ?.let { phpIndex.getAllSubclassesRecursively(it) }
+                .orEmpty()
             val app = conventions.appControllerClass?.let {
                 phpIndex.getClassesByFQN(it) + phpIndex.getAllSubclassesRecursively(it)
             }.orEmpty()

@@ -43,10 +43,13 @@ class ControllerComponentsGotoDeclarationHandler : GotoDeclarationHandler {
         val literal = psiElement.context as StringLiteralExpression
         val position = configuredNamePosition(literal)
         if (position != null) {
-            val targets = if (position.source == ConfiguredNameSource.PROPERTY_ARRAY && position.kind != MemberKind.ASSOCIATION)
+            val targets = if (position.source == ConfiguredNameSource.PROPERTY_ARRAY &&
+                position.kind != MemberKind.ASSOCIATION
+            ) {
                 propertyArrayTargets(position)
-            else
+            } else {
                 ConfiguredMemberService.loadClasses(psiElement.project, position.load).toTypedArray<PsiElement>()
+            }
             if (targets != null) {
                 return targets
             }

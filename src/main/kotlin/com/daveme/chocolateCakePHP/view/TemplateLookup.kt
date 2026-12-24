@@ -45,7 +45,13 @@ class ClassTemplateLookup private constructor(
      * [templatePaths].
      */
     fun context(templatePaths: List<String> = emptyList()): TemplateContext =
-        TemplateContext(conventions, plugin, templatePaths, ownerPath.defaultTemplatePath, (ownerPath as? ControllerPath)?.name)
+        TemplateContext(
+            conventions,
+            plugin,
+            templatePaths,
+            ownerPath.defaultTemplatePath,
+            (ownerPath as? ControllerPath)?.name,
+        )
 
     /**
      * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
@@ -60,27 +66,34 @@ class ClassTemplateLookup private constructor(
      * or none for a cell.
      */
     fun dataViewResolutions(key: TemplateKey): List<Pair<String, ViewCallResolution>> =
-        if (ownerPath is CellPath)
+        if (ownerPath is CellPath) {
             emptyList()
-        else
+        } else {
             settings.dataViewExtensions.mapNotNull { extension ->
                 templatesDirConventions.mapNotNull { dirConventions ->
                     key.dataViewKey(extension, dirConventions)?.let { resolution(dirConventions, it, key.plugin) }
                 }.reduceOrNull { a, b -> a + b }?.let { extension to it }
             }
+        }
 
     /**
      * Whether one of the template names [names] with the plugin prefix [prefix], or with none when
      * null, has the data view [dataViewKey], by [conventions].
      */
-    fun hasDataView(names: MethodTemplateNames, prefix: String?, dataViewKey: String, conventions: ViewConventions): Boolean =
+    fun hasDataView(
+        names: MethodTemplateNames,
+        prefix: String?,
+        dataViewKey: String,
+        conventions: ViewConventions,
+    ): Boolean =
         ownerPath !is CellPath && templateKeysOf(names, settings).any { key ->
             key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, conventions) == dataViewKey }
         }
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(project, settings, dirConventions)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(dirConventions, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
             createInApp = true, notFallingBackTo = listOfNotNull(plugin))
     }
@@ -99,7 +112,15 @@ class ClassTemplateLookup private constructor(
                 .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
-            return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, templatesDirConventions, ownerPath)
+            return ClassTemplateLookup(
+                project,
+                settings,
+                projectDir,
+                conventions,
+                plugin,
+                templatesDirConventions,
+                ownerPath,
+            )
         }
     }
 }
@@ -124,7 +145,8 @@ fun outsideViewResolution(
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, dirConventions)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
 }
@@ -135,7 +157,8 @@ fun outsideViewResolution(
  */
 private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
     val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file)
-    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty().ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
+    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty()
+        .ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
 }
 
 /**
@@ -145,10 +168,16 @@ private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<T
 private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDirectory?): List<TemplatesDir> {
     val root = settings.rootDirectory ?: return emptyList()
     val topDirectories = listOfNotNull(
-        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDirectory)
-            findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory) else null,
-        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDirectory)
-            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory) else null,
+        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDirectory) {
+            findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory)
+        } else {
+            null
+        },
+        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDirectory) {
+            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory)
+        } else {
+            null
+        },
     )
     return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
 }
@@ -236,17 +265,19 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
 // A key under the default path by its name there, and any other by its path from the templates root:
 private fun labelOf(key: TemplateKey): String {
     val anchor = key.anchor
-    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path))
+    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path)) {
         key.key.removePrefix(anchor.path)
-    else
+    } else {
         "/" + key.key
+    }
 }
 
 // The template's name, or the full path when one name can be created in several places:
 private fun labelled(resolution: ViewCallResolution, label: String, altLabel: String): List<ViewFileLocation> {
     val paths = resolution.createLocations
-    return if (paths.size > 1)
+    return if (paths.size > 1) {
         paths.map { it.copy(label = it.fullPath, altLabel = it.fullPath) }
-    else
+    } else {
         paths.map { it.copy(label = label, altLabel = altLabel) }
+    }
 }

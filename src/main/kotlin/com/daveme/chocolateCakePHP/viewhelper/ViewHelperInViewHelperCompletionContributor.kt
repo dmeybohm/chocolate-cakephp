@@ -59,7 +59,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
             if (!classReference.textMatches("\$this")) {
                 return
             }
-            if (!classReference.type.types.any { it.contains("Helper")}) {
+            if (!classReference.type.types.any { it.contains("Helper") }) {
                 return
             }
 
@@ -89,5 +89,4 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
             )
         }
     }
-
 }

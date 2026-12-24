@@ -80,5 +80,4 @@ class DataViewTableModel private constructor(
             return DataViewTableModel(settings.dataViewExtensions.toMutableList(), myColumns)
         }
     }
-
 }

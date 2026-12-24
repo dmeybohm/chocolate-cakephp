@@ -76,5 +76,4 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getActionText(dataContext: DataContext): String? {
         return null
     }
-
 }

@@ -99,8 +99,11 @@ fun isCakeTwoControllerFile(settings: Settings, file: VirtualFile): Boolean =
 fun actionOwnerKindOf(settings: Settings, file: VirtualFile): ActionOwnerKind? =
     when {
         isCakeControllerFile(file) ->
-            if (isCakeTwoControllerFile(settings, file)) ActionOwnerKind.CakeTwoController
-            else ActionOwnerKind.Controller
+            if (isCakeTwoControllerFile(settings, file)) {
+                ActionOwnerKind.CakeTwoController
+            } else {
+                ActionOwnerKind.Controller
+            }
         settings.cakeThreeOrLaterEnabled && isCakeCellFile(file) -> ActionOwnerKind.Cell
         else -> null
     }

@@ -25,7 +25,8 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val settings = Settings.getInstance(project)
         val literal = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val rules = routeRulesOf(project, settings, literal.containingFile?.virtualFile) ?: return PsiElement.EMPTY_ARRAY
+        val rules = routeRulesOf(project, settings, literal.containingFile?.virtualFile)
+            ?: return PsiElement.EMPTY_ARRAY
         val position = routeTargetPositionOf(literal) ?: return PsiElement.EMPTY_ARRAY
 
         val targets: List<PsiElement> = when (position) {
@@ -40,7 +41,9 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
             }
             is RouteTargetPosition.StringTarget -> stringTargets(rules, position, literal, offset)
             is RouteTargetPosition.Resources ->
-                rules.resolveResources(literal.contents, routeScopeOf(position.call))?.let { rules.controllersOf(it) }.orEmpty()
+                rules.resolveResources(literal.contents, routeScopeOf(position.call))
+                    ?.let { rules.controllersOf(it) }
+                    .orEmpty()
         }
         return targets.distinct().toTypedArray()
     }
@@ -56,10 +59,11 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         val resolved = rules.resolveInScope(target, routeScopeOf(position.call)) ?: return emptyList()
         val separator = contents.indexOf("::")
         val caretInValue = offset - literal.textRange.startOffset - literal.valueRange.startOffset
-        return if (separator >= 0 && caretInValue > separator + 1)
+        return if (separator >= 0 && caretInValue > separator + 1) {
             rules.actionMethodsOf(resolved)
-        else
+        } else {
             rules.controllersOf(resolved)
+        }
     }
 
     override fun getActionText(dataContext: DataContext): String? = null

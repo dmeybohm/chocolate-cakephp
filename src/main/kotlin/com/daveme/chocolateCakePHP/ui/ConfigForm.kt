@@ -177,7 +177,11 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
 
         forceEnableCakeThreeOrLaterCheckBox.isSelected = settings.cakeThreeOrLaterForceEnabled
         enableAutoDetectCheckBox.isSelected = settings.autoDetect
-        showDetected(cakeThreeOrLaterDetectedLabel, settings.cakeThreeOrLaterDetected, settings.cakeThreeOrLaterDetectedMajorVersion)
+        showDetected(
+            cakeThreeOrLaterDetectedLabel,
+            settings.cakeThreeOrLaterDetected,
+            settings.cakeThreeOrLaterDetectedMajorVersion,
+        )
         updateCakeThreeOrLaterSettingsVisibility()
         cakeVersionComboBox.selectedItem = settings.state.cakeMajorVersion
         appDirectoryTextField.text = settings.appDirectory
@@ -225,7 +229,9 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
     }
 
     private fun updateCakeThreeOrLaterSettingsVisibility() {
-        cakeThreeOrLaterRows.visible(enableAutoDetectCheckBox.isSelected || forceEnableCakeThreeOrLaterCheckBox.isSelected)
+        cakeThreeOrLaterRows.visible(
+            enableAutoDetectCheckBox.isSelected || forceEnableCakeThreeOrLaterCheckBox.isSelected
+        )
         updateCakeThreeOrLaterSettingEditability()
     }
 

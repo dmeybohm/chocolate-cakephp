@@ -89,7 +89,6 @@ class CreateViewFileAction(
         event.presentation.setEnabledAndVisible(true)
         event.presentation.text = title.mnemonicEscape()
     }
-
 }
 
 /**
@@ -144,10 +143,11 @@ fun createViewActionPopupFromLocations(
     onCreated: ViewFileCreatedHandler? = null,
 ): DefaultActionGroup {
     val defaultActionGroup = DefaultActionGroup()
-    val defaultOptionTitle = if (useAltLabel)
+    val defaultOptionTitle = if (useAltLabel) {
         "Create ${locations.default.altLabel}"
-    else
+    } else {
         "Create ${locations.default.label}"
+    }
     defaultActionGroup.add(
         CreateViewFileAction(
             title = defaultOptionTitle,
@@ -179,10 +179,11 @@ fun createViewActionPopupFromLocations(
     val dataViews = locations.dataViews.distinctBy { it.fullPath }
     val repeatedLabels = dataViews.groupBy { it.label }.filterValues { it.size > 1 }.keys
     dataViews.map { dataView ->
-        val title = if (dataView.label in repeatedLabels)
+        val title = if (dataView.label in repeatedLabels) {
             "Create ${dataView.label} View File ${dataView.fullPath}"
-        else
+        } else {
             "Create ${dataView.label} View File"
+        }
         defaultActionGroup.add(
             CreateViewFileAction(
                 title = title,

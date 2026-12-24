@@ -30,12 +30,20 @@ sealed class ViewVariableSource {
     /**
      * The data array passed by the `$this->element()` call at [callOffset] in [file].
      */
-    data class ElementCallData(override val key: ViewVariablesKey, val file: VirtualFile, val callOffset: Int) : ViewVariableSource()
+    data class ElementCallData(
+        override val key: ViewVariablesKey,
+        val file: VirtualFile,
+        val callOffset: Int,
+    ) : ViewVariableSource()
 
     /**
      * `$this->set()` calls in [file] made before the render call at [visibleBefore].
      */
-    data class ViewSet(override val key: ViewVariablesKey, val file: VirtualFile, val visibleBefore: Int) : ViewVariableSource()
+    data class ViewSet(
+        override val key: ViewVariablesKey,
+        val file: VirtualFile,
+        val visibleBefore: Int,
+    ) : ViewVariableSource()
 
     /**
      * A controller or cell action reached by walking render / element references backwards.
@@ -62,7 +70,12 @@ internal class ViewVariableSourceWalk(
      */
     private data class Node(val viewFile: ViewFile, val pending: Set<ViewFile>, val renders: Set<RelativeRender>)
 
-    private class Edge(val to: Node, val from: Node, val elementData: ViewVariableSource?, val viewSet: ViewVariableSource?)
+    private class Edge(
+        val to: Node,
+        val from: Node,
+        val elementData: ViewVariableSource?,
+        val viewSet: ViewVariableSource?,
+    )
 
     private class Step(val reference: ViewReference, val node: Node)
 
@@ -195,10 +208,11 @@ internal class ViewVariableSourceWalk(
             relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
                 ?.let { current.renders + it } ?: current.renders,
         )
-        val elementData = if (current == rootNode)
+        val elementData = if (current == rootNode) {
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)
-        else
+        } else {
             null
+        }
         edges += Edge(next, current, elementData, if (inBudget) viewSetOf(reference, including) else null)
         return next
     }

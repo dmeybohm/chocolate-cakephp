@@ -7,19 +7,21 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
  * signatures.
  */
 fun PhpType.isProbablyControllerClass(): Boolean =
-    if (this.isComplete)
+    if (this.isComplete) {
         this.types.any { it.isAnyControllerClass() }
-    else
+    } else {
         this.types.any { it.contains("Controller", ignoreCase = true) }
+    }
 
 /**
  * Whether this type is a cell. An incomplete type is guessed at from the text of its signatures.
  */
 fun PhpType.isProbablyCellClass(): Boolean =
-    if (this.isComplete)
+    if (this.isComplete) {
         this.types.any { it.isAnyCellClass() }
-    else
+    } else {
         this.types.any { it.contains("Cell", ignoreCase = true) }
+    }
 
 /**
  * Whether this type is a table locator. An incomplete type is guessed at from the text of its
@@ -63,17 +65,19 @@ fun PhpType.isDefinitelyTableRegistryClass(): Boolean =
  * Whether this type is a table. An incomplete type is guessed at from the text of its signatures.
  */
 fun PhpType.isProbablyTableClass(): Boolean =
-    if (this.isComplete)
+    if (this.isComplete) {
         this.types.any { it.isAnyTableClass() }
-    else
+    } else {
         this.types.any { it.contains("Table", ignoreCase = true) }
+    }
 
 /**
  * Whether this type is a select query. An incomplete type is guessed at from the text of its
  * signatures.
  */
 fun PhpType.isProbablyQueryObject(): Boolean =
-    if (this.isComplete)
+    if (this.isComplete) {
         this.types.any { it.isQueryObject() }
-    else
+    } else {
         this.types.any { it.contains("Query", ignoreCase = true) }
+    }

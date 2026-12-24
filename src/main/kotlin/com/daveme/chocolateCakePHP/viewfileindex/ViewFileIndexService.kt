@@ -22,7 +22,7 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import java.io.File
 
-val VIEW_FILE_INDEX_KEY : ID<String, List<ViewReferenceData>> =
+val VIEW_FILE_INDEX_KEY: ID<String, List<ViewReferenceData>> =
     ID.create("com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex.v2")
 
 /**
@@ -170,7 +170,9 @@ object ViewFileIndexService {
             .flatMap { fileIndex.getFileData(VIEW_FILE_INDEX_KEY, it, project).entries }
         fun keysWhere(matches: (ViewReferenceData) -> Boolean): List<String> =
             entries.filter { (_, data) -> data.any(matches) }.map { it.key }
-        val default = keysWhere { it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true) }
+        val default = keysWhere {
+            it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true)
+        }
         val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
         val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })
@@ -181,5 +183,4 @@ object ViewFileIndexService {
         val defaultUnderPath = keysOfAction(ViewReferenceKind.TEMPLATE_PATH)
         return (named + defaultUnderPath + default.sortedWith(order)).distinct()
     }
-
 }

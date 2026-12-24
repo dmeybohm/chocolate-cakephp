@@ -43,4 +43,3 @@ class AssetUsageIndex : FileBasedIndexExtension<String, List<AssetUsageData>>() 
 
     override fun dependsOnFileContent(): Boolean = true
 }
-

@@ -47,7 +47,6 @@ class ViewCallResolutionTest : Cake2BaseTestCase() {
         assertEquals(listOf("cake2/app/View/Shared/other.ctp"), candidates(file, "render", "/Shared/other"))
     }
 
-
     fun `test an unslashed render in an element or layout names no file`() {
         assertNull(resolve(template("Elements/box"), "render", "other"))
         assertNull(resolve(template("Layouts/default"), "render", "other"))

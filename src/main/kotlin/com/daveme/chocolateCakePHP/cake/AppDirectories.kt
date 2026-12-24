@@ -75,7 +75,9 @@ private fun appOrSrcDirectoryFromSourceFile(
             }
         }
         if (settings.cakeTwoEnabled) {
-            if (matchesCakeTwoAppDirectory(child, settings) || configuredCakeTwoPluginOfDirectory(child, settings) != null) {
+            if (matchesCakeTwoAppDirectory(child, settings) ||
+                configuredCakeTwoPluginOfDirectory(child, settings) != null
+            ) {
                 return AppDirectory(child)
             }
         }

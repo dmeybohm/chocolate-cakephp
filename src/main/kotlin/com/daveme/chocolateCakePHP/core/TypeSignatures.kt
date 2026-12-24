@@ -7,4 +7,3 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeSignatureKey
  */
 val PhpTypeSignatureKey.keyChar: Char
     get() = sign("")[1]
-

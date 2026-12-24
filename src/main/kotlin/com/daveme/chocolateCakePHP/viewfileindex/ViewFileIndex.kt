@@ -35,5 +35,4 @@ class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>()
     override fun dependsOnFileContent(): Boolean {
         return true
     }
-
 }

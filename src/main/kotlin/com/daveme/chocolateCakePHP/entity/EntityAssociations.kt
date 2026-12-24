@@ -45,10 +45,11 @@ fun associationPropertyName(load: MemberLoad): String? {
         return null
     }
     val name = load.alias.substringAfterLast('.')
-    return if (load.associationType.isToOne())
+    return if (load.associationType.isToOne()) {
         name.singularize().camelCaseToUnderscore()
-    else
+    } else {
         name.camelCaseToUnderscore()
+    }
 }
 
 /**

@@ -45,7 +45,8 @@ object ViewHelperReceivers {
                     .flatMap { phpIndex.getAllSubclassesRecursively(it) }
                     .map { it.fqn }
                     .distinct()
-                val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER)).members.keys
+                val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER))
+                    .members.keys
                 CachedValueProvider.Result.create(aliases, tracker)
             },
             false
@@ -97,14 +98,15 @@ object ViewHelperReceivers {
         val isCellTemplate = viewFile.conventions.isCellKey(viewFile.templateKey)
         val callersDetermine = isCellTemplate && controllers.isNotEmpty() && controllers.all { it.determinesHelper() }
         // The caller's helpers reach a cell's builder after its initialize() has run, so they win:
-        val cellFqns = if (callersDetermine)
+        val cellFqns = if (callersDetermine) {
             cells.keys.flatMap { cell ->
                 ConfiguredMemberService.memberTypeOutsideInitialize(
                     project, cell, setOf(MemberKind.HELPER), fieldName, ignored(cell)
                 )?.classFqns.orEmpty()
             }
-        else
+        } else {
             cells.values.flatMap { it?.classFqns.orEmpty() }
+        }
         val fqns = viewClassType?.classFqns.orEmpty() +
                 controllers.flatMap { it?.classFqns.orEmpty() } + cellFqns
         if (fqns.isEmpty()) {

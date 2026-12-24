@@ -221,5 +221,4 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             )
         }
     }
-
 }

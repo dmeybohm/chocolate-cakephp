@@ -13,8 +13,7 @@ class ThemeTableModel(
 ) :
     ListTableModel<ThemeEntry>(*columns),
     SortableColumnModel,
-    TableModel
-{
+    TableModel {
     override fun setSortable(aBoolean: Boolean) {}
 
     override fun isSortable(): Boolean {

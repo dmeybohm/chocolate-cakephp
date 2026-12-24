@@ -152,10 +152,14 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
     }
 
     val hooksBefore = if (hook >= 0) hooks.take(hook) else hooks
-    val methodSteps = method?.let { if (hook >= 0) pathStepsWithParentCalls(phpClass, it) else pathStepsOf(it) }.orEmpty()
+    val methodSteps = method
+        ?.let { if (hook >= 0) pathStepsWithParentCalls(phpClass, it) else pathStepsOf(it) }
+        .orEmpty()
     // A render() renders at once, so only the paths before it apply:
     val rendersAtOnce = (element as? MethodReference)?.name.equals("render", ignoreCase = true)
-    val steps = listOfNotNull(declaredViewPath(phpClass, readsProperty)?.let { TemplatePathStep(it, 0, isConditional = false) }) +
+    val declaredStep = declaredViewPath(phpClass, readsProperty)
+        ?.let { TemplatePathStep(it, 0, isConditional = false) }
+    val steps = listOfNotNull(declaredStep) +
         hooksBefore.flatMap { hookPathSteps(phpClass, it) } +
         methodSteps.filter { !rendersAtOnce || it.offset < element.textRange.startOffset }
 
@@ -171,13 +175,16 @@ private fun isInBranch(element: PsiElement): Boolean {
 }
 
 private fun pathStepsOf(method: Method): List<TemplatePathStep> =
-    allTemplatePathSettersOf(method).map { TemplatePathStep(it, it.element.textRange.startOffset, isInBranch(it.element)) }
+    allTemplatePathSettersOf(method).map {
+        TemplatePathStep(it, it.element.textRange.startOffset, isInBranch(it.element))
+    }
 
 private fun pathsSetBy(setter: TemplatePathSetter): List<TemplatePath> =
-    if (setter.paths.isEmpty() || !isKnownValue(setter.value))
+    if (setter.paths.isEmpty() || !isKnownValue(setter.value)) {
         listOf(TemplatePath.Unreadable)
-    else
+    } else {
         setter.paths.map { TemplatePath.Known(it) }
+    }
 
 // The setters templatePathSettersOf() reads, with those it does not, which have no value here:
 private fun allTemplatePathSettersOf(method: Method): List<TemplatePathSetter> {
@@ -232,7 +239,8 @@ private fun isViewBuilderClass(project: Project, fqn: String): Boolean {
 
 // The property the class or its nearest parent declares, when it says anything of the path:
 private fun declaredViewPath(phpClass: PhpClass, readsProperty: Boolean): TemplatePathSetter? {
-    val field = projectClassesFrom(phpClass).firstNotNullOfOrNull { it.findOwnFieldByName("viewPath", false) } ?: return null
+    val field = projectClassesFrom(phpClass).firstNotNullOfOrNull { it.findOwnFieldByName("viewPath", false) }
+        ?: return null
     val value = field.defaultValue
     return when {
         !readsProperty -> TemplatePathSetter(field, null, emptyList())
@@ -258,7 +266,9 @@ private fun pathStepsWithParentCalls(owner: PhpClass, method: Method): List<Temp
     val parentSteps = if (parentCalls.isEmpty()) emptyList() else hookPathSteps(owner.superClass, method.name)
     return (pathStepsOf(method) + parentCalls.flatMap { call ->
         val callIsConditional = isInBranch(call)
-        parentSteps.map { TemplatePathStep(it.setter, call.textRange.startOffset, it.isConditional || callIsConditional) }
+        parentSteps.map {
+            TemplatePathStep(it.setter, call.textRange.startOffset, it.isConditional || callIsConditional)
+        }
     }).sortedBy { it.offset }
 }
 

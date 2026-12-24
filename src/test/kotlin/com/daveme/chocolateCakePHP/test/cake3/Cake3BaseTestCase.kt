@@ -34,5 +34,4 @@ abstract class Cake3BaseTestCase : BaseTestCase() {
     }
 
     abstract fun setUpTestFiles()
-
 }

@@ -44,12 +44,18 @@ fun knownLiterals(expression: PsiElement?): List<PsiElement>? =
 private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<PsiElement>? {
     return when (expression) {
         is StringLiteralExpression ->
-            if (expression.node.isInterpolatedString()) knownJoinedLiterals(expression, visited)
-            else listOf(expression)
+            if (expression.node.isInterpolatedString()) {
+                knownJoinedLiterals(expression, visited)
+            } else {
+                listOf(expression)
+            }
         is TernaryExpression ->
-            if (expression.isShort) null
-            else knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
+            if (expression.isShort) {
+                null
+            } else {
+                knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
                 knownLiterals(expression.falseVariant, visited)?.let { trueLiterals + it }
+            }
             }
         is PhpMatchExpression -> (expression.matchArms + listOfNotNull(expression.defaultMatchArm)).distinct()
             .map { knownLiterals(it.bodyExpression, visited) ?: return null }
@@ -67,8 +73,11 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
             }
         }
         else ->
-            if (expression?.node?.isConcatenation() == true) knownJoinedLiterals(expression, visited)
-            else null
+            if (expression?.node?.isConcatenation() == true) {
+                knownJoinedLiterals(expression, visited)
+            } else {
+                null
+            }
     }
 }
 
@@ -129,7 +138,9 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
         }
     }
     val reaching = assignments.filter { earlier ->
-        assignments.none { later -> later.textRange.startOffset > earlier.textRange.startOffset && replacesOnTheWay(later, variable) }
+        assignments.none { later ->
+            later.textRange.startOffset > earlier.textRange.startOffset && replacesOnTheWay(later, variable)
+        }
     }
     return reaching.ifEmpty { null }
 }
@@ -137,8 +148,9 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
 // The framework's view methods that take a template name, which take it by value:
 private fun takesNamesByValue(call: PsiElement?): Boolean {
     val reference = call as? MethodReference ?: return false
-    return reference.name?.lowercase() in VIEW_NAME_METHODS && (reference.classReference as? Variable)?.name == "this" ||
-        reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
+    val isViewCall = reference.name?.lowercase() in VIEW_NAME_METHODS &&
+        (reference.classReference as? Variable)?.name == "this"
+    return isViewCall || reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
 }
 
 private val VIEW_NAME_METHODS = setOf("element", "render")

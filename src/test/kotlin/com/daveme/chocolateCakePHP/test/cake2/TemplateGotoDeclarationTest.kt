@@ -25,7 +25,6 @@ class TemplateGotoDeclarationTest : Cake2BaseTestCase() {
         assertGoesToFilename<TemplateGotoDeclarationHandler>("film_director.ctp")
     }
 
-
     fun `test TemplateGotoDeclarationHandler does not go to render calls on other objects`() {
         configure(controller(action = "artist", body = """
             ${'$'}someOtherObject = new SomeOtherObject();

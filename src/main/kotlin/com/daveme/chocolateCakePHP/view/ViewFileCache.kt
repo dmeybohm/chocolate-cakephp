@@ -17,7 +17,10 @@ import java.util.concurrent.ConcurrentHashMap
  * What is known of each view file of a project, until a PHP file is saved, the roots or the settings
  * change, or one of the other trackers of the cache does.
  */
-class ViewFileCache<T : Any>(name: String, private val otherTrackers: (Project) -> List<ModificationTracker> = { emptyList() }) {
+class ViewFileCache<T : Any>(
+    name: String,
+    private val otherTrackers: (Project) -> List<ModificationTracker> = { emptyList() },
+) {
 
     private val key = Key.create<CachedValue<ConcurrentHashMap<ViewFile, T>>>(name)
 

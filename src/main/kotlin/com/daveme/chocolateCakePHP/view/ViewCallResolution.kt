@@ -119,10 +119,11 @@ fun viewCallResolution(
         if (conventions.isLayoutKey(calling.templateKey)) {
             return null
         }
-        val contexts = if (renderers.isEmpty())
+        val contexts = if (renderers.isEmpty()) {
             listOf(ownDirectoryContext(project, settings, calling, callingFile) ?: return null)
-        else
+        } else {
             renderers.mapNotNull { it.context(conventions) }
+        }
         val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
         contexts.groupBy({ relativePathOf(name, it, dataViewDirectory, settings) }, { it.plugin })
     }
@@ -136,10 +137,11 @@ fun viewCallResolution(
         val filename = addViewFilenameExtension(conventions, relativePath, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
-        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories)
+        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
             routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
-        else
+        } else {
             emptyList()
+        }
         val plugins = (if (prefixPlugin != null) listOf(prefixPlugin) else contextPlugins.filterNotNull()).distinct()
         // A prefixed name lands in the app when its plugin lacks the file, which is all a plugin
         // with no directory can do:
@@ -169,7 +171,8 @@ internal fun TemplateRoots.lookUp(
     // A theme's own override directory for each plugin comes before the theme:
     fun TemplateRootPaths.inThemes(roots: List<TemplateRoot>): List<ViewCandidate> =
         roots.flatMap { root ->
-            plugins.flatMap { plugin -> candidates(listOf(root), conventions.overridePrefix(plugin)) } + candidates(listOf(root))
+            plugins.flatMap { plugin -> candidates(listOf(root), conventions.overridePrefix(plugin)) } +
+                candidates(listOf(root))
         }
     val candidates = paths.flatMap { candidatePaths ->
         plugins.flatMap { plugin ->
@@ -266,7 +269,12 @@ fun cellCallResolution(
  * view subdirectory [dataViewDirectory] if any, when it renders in [context], or null when the name
  * is of no template there.
  */
-internal fun relativePathOf(name: String, context: TemplateContext, dataViewDirectory: String?, settings: Settings): String? {
+internal fun relativePathOf(
+    name: String,
+    context: TemplateContext,
+    dataViewDirectory: String?,
+    settings: Settings,
+): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
     val key = unresolvedTemplateKeysOf(name, context, settings).first()
     val takesDataViewDirectory = when (val anchor = key.anchor) {
@@ -274,10 +282,11 @@ internal fun relativePathOf(name: String, context: TemplateContext, dataViewDire
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
-    return if (dataViewDirectory != null && takesDataViewDirectory)
+    return if (dataViewDirectory != null && takesDataViewDirectory) {
         key.dataViewKey(dataViewDirectory, context.conventions)
-    else
+    } else {
         resolveTemplateKey(key.key)
+    }
 }
 
 /**
@@ -294,14 +303,19 @@ internal fun dataViewDirectoryOf(file: VirtualFile, settings: Settings): String?
 private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String> {
     val phpIndex = PhpIndex.getInstance(project)
     val renderers = RenderingControllers.of(project, calling)
-    val prefixes = if (renderers.isNotEmpty())
+    val prefixes = if (renderers.isNotEmpty()) {
         renderers.flatMap { phpIndex.getClassesByFQN(it) }
-            .mapNotNull { phpClass -> phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) } }
+            .mapNotNull { phpClass ->
+                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }
+            }
             .map { it.prefix }
-    else if (calling.conventions.isLayoutKey(calling.templateKey) || calling.conventions.isCellKey(calling.templateKey))
+    } else if (calling.conventions.isLayoutKey(calling.templateKey) ||
+        calling.conventions.isCellKey(calling.templateKey)
+    ) {
         emptyList()
-    else
+    } else {
         listOf(calling.directory.trimEnd('/').substringBeforeLast('/', ""))
+    }
     return prefixes.filter { it.isNotEmpty() }.flatMap { prefix ->
         val parts = prefix.split('/')
         (parts.size downTo 1).map { parts.take(it).joinToString("/") }

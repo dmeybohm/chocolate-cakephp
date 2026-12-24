@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-
 class LayoutHelperTest : Cake2BaseTestCase() {
 
     private val everyController = setOf(

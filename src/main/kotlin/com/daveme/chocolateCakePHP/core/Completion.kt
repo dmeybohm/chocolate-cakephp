@@ -29,10 +29,11 @@ class CompleteStringParameter(
         context.editor.caretModel.moveToOffset(context.tailOffset)
         val elementStart = context.startOffset - 1
 
-        val startChar = if (elementStart >= 0)
+        val startChar = if (elementStart >= 0) {
             document.charsSequence[elementStart]
-        else
+        } else {
             null
+        }
         val closeQuote = when (startChar) {
             '\'' -> "'"
             '"' ->  "\""

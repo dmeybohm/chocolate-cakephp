@@ -429,8 +429,7 @@ class RenderNameTemplatePathTest : Cake3BaseTestCase() {
         val index = template("Gadgets/index")
         assertEquals(listOf(path("Gadgets/index")), markerTargets(methodMarker(file)))
         assertEquals(listOf(reports), controllers(index))
-        assertEquals(listOf("/Gadgets/index.ctp"), navigation.toggledTemplates(
-            controller("Reports", body = "<caret>$underGadgets"), templatesDirectory))
+        assertEquals(listOf("/Gadgets/index.ctp"), navigation.toggledTemplates(controller("Reports", body = "<caret>$underGadgets"), templatesDirectory))
     }
 
     fun `test the older setter's path goes to the template chained after it`() {

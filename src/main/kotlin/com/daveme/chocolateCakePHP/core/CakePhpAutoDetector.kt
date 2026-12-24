@@ -18,8 +18,7 @@ data class CakeAutoDetectedValues(
 )
 
 @Service(Service.Level.PROJECT)
-class CakePhpAutoDetector(val project: Project)
-{
+class CakePhpAutoDetector(val project: Project) {
     val autoDetectedValues: CakeAutoDetectedValues
         get() = CachedValuesManager.getManager(project).getCachedValue(project) {
             val result = autodetectCakePhp()

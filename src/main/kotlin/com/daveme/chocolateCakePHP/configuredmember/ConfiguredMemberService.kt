@@ -234,20 +234,23 @@ object ConfiguredMemberService {
         val configurations = chain.map { fqn ->
             val values = fileBasedIndex.getValues(CONFIGURED_MEMBER_INDEX_KEY, fqn, scope)
             ClassConfiguration(
-                values.flatMap { it.loads }.filter { (it.source != LoadSource.PROPERTY_ARRAY || it.property !in ignored) && keepLoad(it) },
+                values.flatMap { it.loads }
+                    .filter { (it.source != LoadSource.PROPERTY_ARRAY || it.property !in ignored) && keepLoad(it) },
                 values.flatMap { it.declarations }.filter { it.property !in ignored }
             )
         }
         val cakeTwoBase = if (settings.cakeTwoEnabled) CakeTwoBase.ofChain(phpIndex, chain) else null
         if (cakeTwoBase != null) {
-            val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER)
+            val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER) {
                 cakeTwoPluginOfClass(phpIndex, settings, classFqn)
-            else
+            } else {
                 null
+            }
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
                 .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
         }
-        return CakeThreeAndLaterChainResolver(configurations).resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
+        return CakeThreeAndLaterChainResolver(configurations)
+            .resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
     }
 
     /**

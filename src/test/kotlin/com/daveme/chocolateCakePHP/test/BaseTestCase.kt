@@ -65,7 +65,6 @@ abstract class BaseTestCase : BasePlatformTestCase() {
 
     data class RelatedItemInfo(val filename: String, val containingDir: String)
 
-
     /**
      * The CakePHP major version the test targets, or null if it doesn't target one.
      */
@@ -221,7 +220,6 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         }
         assertTrue("Expected to find $expectedClassName", matchingClass)
     }
-
 
     /**
      * Runs basic completion at the caret and returns the lookup strings shown in the popup.
@@ -856,5 +854,4 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         myFixture.configureFromExistingVirtualFile(file.virtualFile)
         return myFixture.file
     }
-
 }

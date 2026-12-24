@@ -40,7 +40,9 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         phpIndex.getAllSubclassesRecursively(CONTROLLER_CLASS)
             .filter { !it.isAbstract }
             .mapNotNull { phpClass -> controllerName(phpClass)?.let { phpClass to it } }
-            .filter { (_, name) -> name.name != "App" && (name.plugin == null || name.name != camelize(name.plugin) + "App") }
+            .filter { (_, name) ->
+                name.name != "App" && (name.plugin == null || name.name != camelize(name.plugin) + "App")
+            }
     }
 
     /**
@@ -125,7 +127,8 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         }
         val formCreate = position.call.takeIf { it.name == "create" }
         return candidates.mapNotNull { (candidate, candidateClass) ->
-            val formController = formCreate?.let { formCreateController(it, candidateClass) } ?: FormCreateController.Request
+            val formController = formCreate?.let { formCreateController(it, candidateClass) }
+                ?: FormCreateController.Request
             val defaultController = when (formController) {
                 FormCreateController.Request -> null
                 FormCreateController.Unknown -> if (target.controller == null) return@mapNotNull null else null
@@ -133,7 +136,8 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
             }
             val prefix = resolveKey(target.prefix, RouteValue.Known(candidate.prefix))
             val writtenController = target.controller ?: defaultController
-            val sameController = writtenController == null || writtenController == candidate.controller.camelCaseToUnderscore()
+            val sameController = writtenController == null ||
+                writtenController == candidate.controller.camelCaseToUnderscore()
             val action = when {
                 target.action != null -> stripPrefix(target.action, prefix)
                 !sameController -> "index"
@@ -197,11 +201,19 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         val result = mutableListOf<RouteAction>()
         val visited = mutableSetOf<String>()
         var current: PhpClass? = controllerClass
-        while (current != null && visited.add(current.fqn) && !current.fqn.equals(CONTROLLER_CLASS, ignoreCase = true)) {
+        while (current != null &&
+            visited.add(current.fqn) &&
+            !current.fqn.equals(CONTROLLER_CLASS, ignoreCase = true)
+        ) {
             for (method in current.ownMethods) {
                 val name = method.name
                 val key = name.lowercase()
-                if (!method.access.isPublic || method.isStatic || name.startsWith("_") || key in excluded || !seen.add(key)) {
+                if (!method.access.isPublic ||
+                    method.isStatic ||
+                    name.startsWith("_") ||
+                    key in excluded ||
+                    !seen.add(key)
+                ) {
                     continue
                 }
                 val actionName = when (prefix) {
@@ -325,7 +337,8 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
             model == null -> firstModelOf(candidate) ?: return FormCreateController.Request
             model is StringLiteralExpression -> model.contents.ifEmpty { null }
                 ?: firstModelOf(candidate) ?: return FormCreateController.Request
-            model is ConstantReference && model.name.equals("false", ignoreCase = true) -> return FormCreateController.Request
+            model is ConstantReference && model.name.equals("false", ignoreCase = true) ->
+                return FormCreateController.Request
             model is ConstantReference && model.name.equals("null", ignoreCase = true) ->
                 firstModelOf(candidate) ?: return FormCreateController.Request
             else -> return FormCreateController.Unknown

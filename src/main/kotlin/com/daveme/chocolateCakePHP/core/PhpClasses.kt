@@ -62,7 +62,7 @@ fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> 
         val directClasses = getClassesByFQN(it)
 
         val superClasses = ArrayList<PhpClass>()
-        directClasses.map directSubclasses@  {
+        directClasses.map directSubclasses@{
             val superClass = it.superClass ?: return@directSubclasses
             superClasses.add(superClass)
         }

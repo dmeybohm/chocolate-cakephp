@@ -38,5 +38,4 @@ class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration
     override fun dependsOnFileContent(): Boolean {
         return true
     }
-
 }

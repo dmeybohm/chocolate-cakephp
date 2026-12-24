@@ -88,7 +88,8 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         val cellDirectory = viewFileOf(project, settings, file)?.conventions?.cellDirectory
         if (cellDirectory != null) {
             return cellNames.flatMap { cellName ->
-                val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings) ?: return@flatMap emptyList()
+                val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings)
+                    ?: return@flatMap emptyList()
                 cellCallResolution(project, settings, file, cellName, key)?.files(project).orEmpty()
             }.distinct().toTypedArray()
         }

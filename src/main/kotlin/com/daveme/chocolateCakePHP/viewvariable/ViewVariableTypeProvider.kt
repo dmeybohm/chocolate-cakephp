@@ -87,5 +87,4 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
         // We use the default signature processor exclusively:
         return emptyList()
     }
-
 }

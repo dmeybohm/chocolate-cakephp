@@ -12,7 +12,6 @@ private const val PLUGIN_SPECIFIC_NAMESPACE = "\\Best\\ChocolateCakePHP"
  */
 private const val QUERY_BUILDER_PREFIX = "${PLUGIN_SPECIFIC_NAMESPACE}\\QueryBuilder"
 
-
 /**
  * The type that marks a query as built from this table class.
  */
@@ -24,10 +23,11 @@ fun String.wrapInPluginSpecificTypeForQueryBuilder(): String =
  * type.
  */
 fun String.unwrapFromPluginSpecificTypeForQueryBuilder(): String =
-    if (this.startsWith(QUERY_BUILDER_PREFIX))
+    if (this.startsWith(QUERY_BUILDER_PREFIX)) {
         this.substring(QUERY_BUILDER_PREFIX.length)
-    else
+    } else {
         this
+    }
 
 /**
  * Whether this type marks which table a query was built from.

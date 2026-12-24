@@ -98,5 +98,4 @@ class ControllerActionMethodTest : Cake3BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::_hidden()"), navigation.related(actionTemplate))
         assertEquals(setOf("Widgets/_hidden.ctp"), markedTemplates(methodName(controller, "_hidden")))
     }
-
 }

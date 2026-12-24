@@ -58,8 +58,9 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         return names.flatMap { name ->
             val prefix = settings.pluginPrefixOf(name)
             val elementName = prefix?.rest ?: name
-            outsideViewResolution(project, settings, containingFile, prefix?.pluginName) { "${it.elementDirectory}/$elementName" }
-                ?.files(project).orEmpty()
+            outsideViewResolution(project, settings, containingFile, prefix?.pluginName) {
+                "${it.elementDirectory}/$elementName"
+            }?.files(project).orEmpty()
         }.distinct().toTypedArray()
     }
 

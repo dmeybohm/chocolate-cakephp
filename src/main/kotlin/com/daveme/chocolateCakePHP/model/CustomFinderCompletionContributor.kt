@@ -98,7 +98,6 @@ class CustomFinderCompletionContributor : CompletionContributor() {
                         completionResultSet.addElement(lookupElement)
                 }
                 .lastOrNull()
-
         }
     }
 }

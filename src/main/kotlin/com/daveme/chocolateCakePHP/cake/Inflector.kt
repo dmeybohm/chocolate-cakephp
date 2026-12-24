@@ -172,16 +172,16 @@ object Inflector {
         it.key.latinCapitalize() to it.value.latinCapitalize()
     }.toMap()
 
-    private val singularRegex : List<Pair<Regex, String>> = singular.map {
+    private val singularRegex: List<Pair<Regex, String>> = singular.map {
         Regex(it.first, RegexOption.IGNORE_CASE) to it.second
     }
 
-    private val pluralRegex : List<Pair<Regex, String>> = plural.map {
+    private val pluralRegex: List<Pair<Regex, String>> = plural.map {
         Regex(it.first, RegexOption.IGNORE_CASE) to it.second
     }
 
     private val uninflectedRegex = Regex(
-        "^(" + uninflectedPatterns.joinToString("|") +")$",
+        "^(" + uninflectedPatterns.joinToString("|") + ")$",
         RegexOption.IGNORE_CASE
     )
 
@@ -190,10 +190,11 @@ object Inflector {
             return plural
         }
         val firstChar = plural[0]
-        val value = if (firstChar.isUpperCase())
+        val value = if (firstChar.isUpperCase()) {
             irregularInvertedCapitalized[plural]
-        else
+        } else {
             irregularInverted[plural]
+        }
         if (value != null) {
             return value
         }
@@ -213,10 +214,11 @@ object Inflector {
             return singular
         }
         val firstChar = singular[0]
-        val value = if (firstChar.isUpperCase())
+        val value = if (firstChar.isUpperCase()) {
             irregularCapitalized[singular]
-        else
+        } else {
             irregular[singular]
+        }
         if (value != null) {
             return value
         }
@@ -231,7 +233,6 @@ object Inflector {
         }
         return singular
     }
-
 }
 
 val matchUpperCase = Regex("([A-Z])")
@@ -243,10 +244,11 @@ val matchUpperCase = Regex("([A-Z])")
 fun String.camelCaseToUnderscore(): String {
     val removeFirst = this.isNotEmpty() && this[0].isUpperCase()
     val result = matchUpperCase.replace(this, "_$1")
-    return if (removeFirst)
+    return if (removeFirst) {
         result.substring(1).lowercase()
-    else
+    } else {
         result.lowercase()
+    }
 }
 
 /**
@@ -254,10 +256,11 @@ fun String.camelCaseToUnderscore(): String {
  */
 fun String.latinCapitalize(): String {
     return replaceFirstChar {
-        if (it.isLowerCase())
+        if (it.isLowerCase()) {
             it.titlecase(Locale.US)
-        else
+        } else {
             it.toString()
+        }
     }
 }
 
@@ -267,8 +270,11 @@ fun String.latinCapitalize(): String {
 fun String.underscoreToCamelCase(): String {
     return this.split('_')
         .mapIndexed { index, s ->
-            if (index == 0) s
-            else s.latinCapitalize()
+            if (index == 0) {
+                s
+            } else {
+                s.latinCapitalize()
+            }
         }
         .joinToString("")
 }

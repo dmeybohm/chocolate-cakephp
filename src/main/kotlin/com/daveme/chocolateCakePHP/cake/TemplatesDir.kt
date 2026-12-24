@@ -21,7 +21,8 @@ fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
             findRelativeFile(topDir.directory, "View")?.let { TemplatesDir(it, ViewConventions.CakeTwo) },
         )
         is SrcDirectory -> listOfNotNull(
-            findRelativeFile(topDir.directory.parent, "templates")?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
+            findRelativeFile(topDir.directory.parent, "templates")
+                ?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
             findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },
         )
     }
@@ -35,20 +36,23 @@ fun templatesDirectoryOfViewFile(
         return null
     }
 
-    val hasCakeFourOrLater = if (settings.cakeThreeOrLaterEnabled)
+    val hasCakeFourOrLater = if (settings.cakeThreeOrLaterEnabled) {
         file.name.endsWith("php")
-    else
+    } else {
         false
+    }
 
-    val hasCakeThree = if (settings.cakeThreeOrLaterEnabled)
+    val hasCakeThree = if (settings.cakeThreeOrLaterEnabled) {
         file.name.endsWith(settings.cakeTemplateExtension)
-    else
+    } else {
         false
+    }
 
-    val hasCakeTwo = if (settings.cakeTwoEnabled)
+    val hasCakeTwo = if (settings.cakeTwoEnabled) {
         file.name.endsWith(settings.cakeTwoTemplateExtension)
-    else
+    } else {
         false
+    }
 
     val originalFile = file
     var child: VirtualFile? = originalFile.parent ?: return null
@@ -57,11 +61,13 @@ fun templatesDirectoryOfViewFile(
     while (child != null && child != projectDir) {
         if (hasCakeFourOrLater && parent?.name == "templates") {
             return TemplatesDir(parent, ViewConventions.cakeFourAndLater)
-        }
-        else if (hasCakeThree && parent != null && matchesAppDirectory(parent, settings) && child.name == "Template") {
+        } else if (hasCakeThree &&
+            parent != null &&
+            matchesAppDirectory(parent, settings) &&
+            child.name == "Template"
+        ) {
             return TemplatesDir(child, ViewConventions.cakeThree)
-        }
-        else if (hasCakeTwo) {
+        } else if (hasCakeTwo) {
             if (parent != null && matchesCakeTwoAppDirectory(parent, settings) && child.name == "View") {
                 return TemplatesDir(child, ViewConventions.CakeTwo)
             }
@@ -198,8 +204,9 @@ fun directoryInTemplatesDir(
         paths.add(currentDir.name)
         currentDir = currentDir.parent
     }
-    if (foundTemplatesDir)
+    if (foundTemplatesDir) {
         return paths.reversed().joinToString(separator = "/") + "/"
-    else
+    } else {
         return null
+    }
 }

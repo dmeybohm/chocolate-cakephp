@@ -10,8 +10,7 @@ import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 object TableLocatorMethodPattern :
-    PatternCondition<MethodReference>("TableLocatorMethodPattern")
-{
+    PatternCondition<MethodReference>("TableLocatorMethodPattern") {
     // $this->getTableLocator()->get("Movies")
     // $this->fetchTable("Movies"), in a controller or a cell
     // TableRegistry::getTableLocator()->get("Movies")

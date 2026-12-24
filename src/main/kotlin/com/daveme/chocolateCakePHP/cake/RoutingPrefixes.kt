@@ -35,7 +35,9 @@ fun detectedCakeTwoRoutingPrefixes(project: Project, settings: Settings): Set<St
         }
     }
     for (unit in cakeTwoUnits(settings)) {
-        val routes = unit.directory.findFileByRelativePath("Config/routes.php")?.let { psiManager.findFile(it) } ?: continue
+        val routes = unit.directory.findFileByRelativePath("Config/routes.php")
+            ?.let { psiManager.findFile(it) }
+            ?: continue
         for (call in PsiTreeUtil.findChildrenOfType(routes, MethodReference::class.java)) {
             if (call.name != "connect" || (call.classReference as? ClassReference)?.name != "Router") {
                 continue
@@ -60,7 +62,9 @@ private fun writtenPrefixes(arguments: Array<PsiElement>): List<String>? =
     when (val first = arguments.getOrNull(0)) {
         is StringLiteralExpression -> prefixesWrittenTo(first.contents, arguments.getOrNull(1))
         is ArrayCreationExpression -> first.hashElements
-            .mapNotNull { element -> (element.key as? StringLiteralExpression)?.let { prefixesWrittenTo(it.contents, element.value) } }
+            .mapNotNull { element ->
+                (element.key as? StringLiteralExpression)?.let { prefixesWrittenTo(it.contents, element.value) }
+            }
             .takeIf { it.isNotEmpty() }
             ?.flatten()
         else -> null
@@ -78,6 +82,7 @@ private fun prefixesWrittenTo(key: String, value: PsiElement?): List<String>? = 
 // array('admin', 'manager'), or 'admin' for a single prefix
 private fun prefixList(value: PsiElement?): List<String> = when (value) {
     is StringLiteralExpression -> listOf(value.contents)
-    is ArrayCreationExpression -> PsiTreeUtil.findChildrenOfType(value, StringLiteralExpression::class.java).map { it.contents }
+    is ArrayCreationExpression ->
+        PsiTreeUtil.findChildrenOfType(value, StringLiteralExpression::class.java).map { it.contents }
     else -> emptyList()
 }

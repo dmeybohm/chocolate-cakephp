@@ -53,5 +53,4 @@ class CellTemplateToCellGotoRelatedTest : Cake6BaseTestCase() {
         }
         assertContainsElements(methods, "summary")
     }
-
 }

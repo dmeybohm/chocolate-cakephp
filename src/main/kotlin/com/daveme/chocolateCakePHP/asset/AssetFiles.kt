@@ -47,10 +47,11 @@ private fun assetPathWithExtension(kind: AssetKind, path: String): String {
     if (queryIndex >= 0) {
         return path.substring(0, queryIndex)
     }
-    return if (kind.extension.isEmpty() || path.endsWith(kind.extension))
+    return if (kind.extension.isEmpty() || path.endsWith(kind.extension)) {
         path
-    else
+    } else {
         path + kind.extension
+    }
 }
 
 /**
@@ -147,10 +148,11 @@ fun resolveAssetFiles(
     val plugin = prefix?.config
 
     val pathWithExtension = assetPathWithExtension(kind, path)
-    val relativePath = if (pathWithExtension.startsWith("/"))
+    val relativePath = if (pathWithExtension.startsWith("/")) {
         pathWithExtension
-    else
+    } else {
         "${kind.directory}/$pathWithExtension"
+    }
 
     val webroots = if (plugin != null) {
         listOfNotNull(configuredWebroot(settings, plugin))

@@ -12,19 +12,20 @@ fun PhpType.lookupCompleteType(
     phpIndex: PhpIndex,
     visited: Set<String>?
 ): PhpType {
-    return if (this.isComplete)
+    return if (this.isComplete) {
         this
-    else
+    } else {
         phpIndex.completeType(project, this, visited)
+    }
 }
 
 fun PhpType.lookupCompleteType(
     project: Project,
     visited: Set<String>?
 ): PhpType {
-    return if (this.isComplete)
+    return if (this.isComplete) {
         this
-    else {
+    } else {
         val phpIndex = PhpIndex.getInstance(project)
         return lookupCompleteType(project, phpIndex, visited)
     }

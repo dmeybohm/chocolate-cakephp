@@ -3,6 +3,24 @@ ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
 ij_kotlin_name_count_to_use_star_import = 2147483647
 ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
 ij_kotlin_packages_to_use_import_on_demand =
+max_line_length = 120
 ktlint_standard = disabled
+ktlint_standard_chain-wrapping = enabled
+ktlint_standard_colon-spacing = enabled
+ktlint_standard_curly-spacing = enabled
+ktlint_standard_final-newline = enabled
 ktlint_standard_import-ordering = enabled
+ktlint_standard_keyword-spacing = enabled
+ktlint_standard_max-line-length = enabled
+ktlint_standard_multiline-if-else = enabled
+ktlint_standard_no-blank-line-before-rbrace = enabled
+ktlint_standard_no-consecutive-blank-lines = enabled
+ktlint_standard_no-empty-first-line-in-method-block = enabled
+ktlint_standard_no-trailing-spaces = enabled
+ktlint_standard_no-unused-imports = enabled
 ktlint_standard_no-wildcard-imports = enabled
+ktlint_standard_op-spacing = enabled
+ktlint_standard_paren-spacing = enabled
+
+[src/test/**.kt]
+ktlint_standard_max-line-length = disabled

@@ -99,5 +99,4 @@ class CellCompletionTest : Cake5BaseTestCase() {
             assertDoesntContain(result, "Inventory", "Admin/Report")
         }
     }
-
 }

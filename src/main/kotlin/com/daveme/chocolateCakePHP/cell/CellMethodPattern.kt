@@ -48,7 +48,6 @@ object CellMethodPattern :
         }
         return false
     }
-
 }
 
 /**

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-
 abstract class HelperFixtureTestCase : Cake2BaseTestCase() {
 
     protected fun addHelpers(vararg htmlHelperSubclasses: String) {

@@ -111,5 +111,4 @@ class ControllerTest : Cake2BaseTestCase() {
         assertFalse(result.contains("Director"))
         assertFalse(result.contains("MovieMetadata"))
     }
-
 }

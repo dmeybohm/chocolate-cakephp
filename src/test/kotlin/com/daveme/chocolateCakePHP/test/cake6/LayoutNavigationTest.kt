@@ -200,5 +200,4 @@ class LayoutNavigationTest : Cake6BaseTestCase() {
 
         assertEquals(setOf("Views: index.php"), navigation.related(layout))
     }
-
 }

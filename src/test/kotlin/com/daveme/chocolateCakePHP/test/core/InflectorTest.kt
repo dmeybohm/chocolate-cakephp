@@ -122,7 +122,6 @@ class InflectorTest : BaseTestCase() {
         }
     }
 
-
     fun `test String singularize`() {
         for ((expected, input) in singularizeStringsToTest) {
             val result = input.singularize()
@@ -185,5 +184,4 @@ class InflectorTest : BaseTestCase() {
 //        briefs != brief
 //        sieves != siev
     }
-
 }

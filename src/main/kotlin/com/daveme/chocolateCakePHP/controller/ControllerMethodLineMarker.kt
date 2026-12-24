@@ -131,7 +131,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * whose template is rendered. Returns null if no setTemplate is found in the chain.
      */
     private fun findSetTemplateInChain(viewBuilderRef: MethodReference): MethodReference? {
-        var currentRef : MethodReference? = viewBuilderRef
+        var currentRef: MethodReference? = viewBuilderRef
         var last: MethodReference? = null
 
         while (currentRef is MethodReference) {

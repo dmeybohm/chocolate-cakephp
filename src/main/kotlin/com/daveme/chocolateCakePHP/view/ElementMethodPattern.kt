@@ -18,5 +18,4 @@ object ElementMethodPattern :
         }
         return methodReference.name.equals("element", ignoreCase = true)
     }
-
 }

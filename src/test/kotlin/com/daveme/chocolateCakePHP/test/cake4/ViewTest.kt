@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-
 class ViewTest : Cake4BaseTestCase() {
 
     override fun setUpTestFiles() {
@@ -42,5 +41,4 @@ class ViewTest : Cake4BaseTestCase() {
         assertTrue(result.contains("ArtistFormatter"))
         assertFalse(result.contains("MovieFormatter"))
     }
-
 }

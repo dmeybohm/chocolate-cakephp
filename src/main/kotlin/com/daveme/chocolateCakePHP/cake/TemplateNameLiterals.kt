@@ -178,8 +178,11 @@ private fun templateNameNodes(
     return when {
         node.isString() || node.isHeredoc() || node.isConcatenation() -> {
             val plain = node.plainStringValue()
-            if (plain != null) listOf(TemplateNameNode(node, throughVariable, plain))
-            else expandedNames(node, ctx, visited, throughVariable)
+            if (plain != null) {
+                listOf(TemplateNameNode(node, throughVariable, plain))
+            } else {
+                expandedNames(node, ctx, visited, throughVariable)
+            }
         }
         node.isVariable() -> assignedValueNodes(node, ctx).flatMap { value ->
             if (!visited.add(value)) {
@@ -191,7 +194,11 @@ private fun templateNameNodes(
         }
         node.isTernaryExpression() -> namesOf(ternaryValues(node))
         node.isMatchExpression() ->
-            namesOf(node.getChildren(null).filter { it.isMatchArm() || it.isDefaultMatchArm() }.flatMap { matchArmBody(it) })
+            namesOf(
+                node.getChildren(null)
+                    .filter { it.isMatchArm() || it.isDefaultMatchArm() }
+                    .flatMap { matchArmBody(it) }
+            )
         node.isParenthesizedExpression() -> namesOf(node.getChildren(null).filter { isExpressionNode(it) })
         else -> emptyList()
     }
