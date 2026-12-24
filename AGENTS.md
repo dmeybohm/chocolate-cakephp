@@ -43,6 +43,29 @@ and packages import each other only downwards, never in a cycle.
 
 CI checks this with `scripts/check-package-layers.sh`.
 
+## Objects and functions
+
+A function is top-level unless something has to hold it. Its name
+says what it is about without a prefix, as `viewCallResolution` and
+`assetUsages` do.
+
+A companion holds what belongs to its class: its constants, the
+functions that make or find an instance of it, such as
+`ClassTemplateLookup.of`, and what reads or writes a format only the
+class defines, such as the signatures of a type provider.
+
+An `object` needs one of these reasons:
+
+- It is a value something needs: it implements a type, it is a case
+  of a sealed class, or `plugin.xml` names it.
+- It keeps what it builds: a cache, a set of patterns or a table of
+  rules.
+- It is where an index is read. Each index is read in one file.
+
+A constant that only the object's own functions read is not a reason.
+If taking away the `object` line and its closing brace would lose
+nothing but the prefix at the call sites, write functions.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans
