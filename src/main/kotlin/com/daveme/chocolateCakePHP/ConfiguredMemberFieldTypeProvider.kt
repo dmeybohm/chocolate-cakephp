@@ -11,7 +11,7 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.keyChar
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldTypes
+import com.daveme.chocolateCakePHP.entity.completeEntityField
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
@@ -36,7 +36,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
     override fun complete(expression: String, project: Project): PhpType? {
         // PhpStorm reports an error for two providers sharing a key, so this one answers for entities too:
         val (receiver, fieldName) = parseFieldSignature(expression)
-            ?: return EntityVirtualFieldTypes.complete(expression, project)
+            ?: return completeEntityField(expression, project)
         val receiverClass = classOfReceiver(receiver)
         val settings = Settings.getInstance(project)
         if (receiverClass == null && !(settings.cakeTwoEnabled && isChainWithinBounds(expression))) {

@@ -49,14 +49,14 @@ class EntityVirtualFieldCompletionContributor : CompletionContributor() {
                     if (!offered.add(field)) {
                         continue
                     }
-                    val typeText = getter?.let { EntityVirtualFieldTypes.getterType(project, phpIndex, it).toString() }
+                    val typeText = getter?.let { getterType(project, phpIndex, it).toString() }
                     result.addElement(
                         LookupElementBuilder.create(method, field)
                             .withIcon(method.getIcon(0))
                             .withTypeText(typeText)
                     )
                 }
-                for ((field, property) in EntityAssociations.propertiesOf(project, phpIndex, entity)) {
+                for ((field, property) in associationPropertiesOf(project, phpIndex, entity)) {
                     if (entity.findFieldByName(field, false) != null || !offered.add(field)) {
                         continue
                     }

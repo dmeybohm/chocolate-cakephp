@@ -26,7 +26,7 @@ class EntityVirtualFieldInspectionSuppressor : InspectionSuppressor {
         return EntityAccessors.entitiesOfReceiver(phpIndex, fieldReference).any { entity ->
             val table = EntityAccessors.tableOf(project, entity)
             table.getter(entity, fieldName) != null || table.setter(entity, fieldName) != null ||
-                fieldName in EntityAssociations.propertiesOf(project, phpIndex, entity)
+                fieldName in associationPropertiesOf(project, phpIndex, entity)
         }
     }
 

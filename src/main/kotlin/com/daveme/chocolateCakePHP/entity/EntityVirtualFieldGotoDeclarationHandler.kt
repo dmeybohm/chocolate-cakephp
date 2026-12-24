@@ -24,7 +24,7 @@ class EntityVirtualFieldGotoDeclarationHandler : GotoDeclarationHandler {
             .flatMap { entity ->
                 val table = EntityAccessors.tableOf(project, entity)
                 val accessors = listOfNotNull(table.getter(entity, fieldName), table.setter(entity, fieldName))
-                val association = EntityAssociations.propertiesOf(project, phpIndex, entity)[fieldName]
+                val association = associationPropertiesOf(project, phpIndex, entity)[fieldName]
                     ?.takeIf { table.getter(entity, fieldName) == null }
                 accessors + association?.targets(phpIndex).orEmpty()
             }

@@ -36,58 +36,62 @@ class EntityAssociationProperty(
     }
 }
 
-object EntityAssociations {
-
-    /**
-     * The property name CakePHP gives an association, or null if the source doesn't determine it.
-     */
-    fun propertyName(load: MemberLoad): String? {
-        load.propertyName?.let { return it }
-        if (load.hasUnreadPropertyName) {
-            return null
-        }
-        val name = load.alias.substringAfterLast('.')
-        return if (load.associationType.isToOne())
-            name.singularize().camelCaseToUnderscore()
-        else
-            name.camelCaseToUnderscore()
+/**
+ * The property name CakePHP gives an association, or null if the source doesn't determine it.
+ */
+fun associationPropertyName(load: MemberLoad): String? {
+    load.propertyName?.let { return it }
+    if (load.hasUnreadPropertyName) {
+        return null
     }
-
-    fun propertiesOf(project: Project, phpIndex: PhpIndex, entity: PhpClass): Map<String, EntityAssociationProperty> {
-        val tableFqn = entity.fqn.entityToTableClass() ?: return emptyMap()
-        if (phpIndex.getClassesByFQN(tableFqn).isEmpty()) {
-            return emptyMap()
-        }
-        return ConfiguredMemberService.associationLoads(project, listOf(tableFqn))
-            .filter { !it.load.hasUnreadClassName }
-            .groupBy { propertyName(it.load) }
-            .mapNotNull { (name, loads) -> name?.let { it to propertyOf(project, phpIndex, loads) } }
-            .toMap()
-    }
-
-    private fun propertyOf(
-        project: Project,
-        phpIndex: PhpIndex,
-        loads: List<TableAssociationLoad>
-    ): EntityAssociationProperty {
-        val type = PhpType()
-        val targets = mutableListOf<String>()
-        for ((_, load) in loads) {
-            val entities = ConfiguredMemberService.loadClasses(project, load)
-                .map { it.fqn.tableToEntityClass() }
-                .filter { phpIndex.getClassesByFQN(it).isNotEmpty() }
-            targets += entities
-            val isToOne = load.associationType.isToOne()
-            for (each in entities.ifEmpty { listOf(ORM_ENTITY) }) {
-                type.add(if (isToOne) each else "$each[]")
-            }
-            if (isToOne) {
-                type.add(PhpType.NULL)
-            }
-        }
-        return EntityAssociationProperty(type, loads, targets.distinct())
-    }
-
-    private fun AssociationType?.isToOne(): Boolean =
-        this == AssociationType.BELONGS_TO || this == AssociationType.HAS_ONE
+    val name = load.alias.substringAfterLast('.')
+    return if (load.associationType.isToOne())
+        name.singularize().camelCaseToUnderscore()
+    else
+        name.camelCaseToUnderscore()
 }
+
+/**
+ * The properties [entity] gets from the associations configured on its table, by name.
+ */
+fun associationPropertiesOf(
+    project: Project,
+    phpIndex: PhpIndex,
+    entity: PhpClass
+): Map<String, EntityAssociationProperty> {
+    val tableFqn = entity.fqn.entityToTableClass() ?: return emptyMap()
+    if (phpIndex.getClassesByFQN(tableFqn).isEmpty()) {
+        return emptyMap()
+    }
+    return ConfiguredMemberService.associationLoads(project, listOf(tableFqn))
+        .filter { !it.load.hasUnreadClassName }
+        .groupBy { associationPropertyName(it.load) }
+        .mapNotNull { (name, loads) -> name?.let { it to propertyOf(project, phpIndex, loads) } }
+        .toMap()
+}
+
+private fun propertyOf(
+    project: Project,
+    phpIndex: PhpIndex,
+    loads: List<TableAssociationLoad>
+): EntityAssociationProperty {
+    val type = PhpType()
+    val targets = mutableListOf<String>()
+    for ((_, load) in loads) {
+        val entities = ConfiguredMemberService.loadClasses(project, load)
+            .map { it.fqn.tableToEntityClass() }
+            .filter { phpIndex.getClassesByFQN(it).isNotEmpty() }
+        targets += entities
+        val isToOne = load.associationType.isToOne()
+        for (each in entities.ifEmpty { listOf(ORM_ENTITY) }) {
+            type.add(if (isToOne) each else "$each[]")
+        }
+        if (isToOne) {
+            type.add(PhpType.NULL)
+        }
+    }
+    return EntityAssociationProperty(type, loads, targets.distinct())
+}
+
+private fun AssociationType?.isToOne(): Boolean =
+    this == AssociationType.BELONGS_TO || this == AssociationType.HAS_ONE
