@@ -329,3 +329,6 @@ Each step's PR is based on the branch of the step before it, in the worktree
   as overloads, so nothing is renamed. The imports between the packages are those of the layout's
   table. Two files have a name that no longer says what they are about: `ContributingSourceWalk`,
   which finds the sources of view variables, and `ExpandedNames`, which expands template names.
+- Step 5, `code-organization-layer-check`: done. The script passes on the branch, and fails and names
+  the file in each of the five cases, tried on a copy of the source. An import that goes up from
+  `core` or `cake` is reported as a cycle too, since the packages above import them.

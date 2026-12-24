@@ -27,6 +27,22 @@ are in one block in the order `.editorconfig` gives. CI checks this with
 order, but a wildcard has to be replaced by hand. Neither reports an
 unused import.
 
+## Package layout
+
+Every package of the main source is one level below the root package,
+and packages import each other only downwards, never in a cycle.
+
+- `core` holds what the other packages share: the settings, and what
+  reads PHP and project files. It imports no other package of the
+  project.
+- `cake` holds what CakePHP does: its conventions, names and classes.
+  It imports only `core`.
+- Each other package is a feature, or the settings pages in `ui`.
+- The root holds the plugin's wiring, which names several features.
+  Only `ui` imports it.
+
+CI checks this with `scripts/check-package-layers.sh`.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans
