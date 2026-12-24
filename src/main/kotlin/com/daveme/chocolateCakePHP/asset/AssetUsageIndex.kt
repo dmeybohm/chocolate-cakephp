@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.asset
 
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileBasedIndex
@@ -12,7 +12,7 @@ import java.io.DataInput
 import java.io.DataOutput
 
 val ASSET_USAGE_INDEX_KEY: ID<String, List<AssetUsageData>> =
-    ID.create("com.daveme.chocolateCakePHP.view.assetusageindex.AssetUsageIndex")
+    ID.create("com.daveme.chocolateCakePHP.asset.AssetUsageIndex")
 
 /**
  * A string literal naming an asset in a view helper call, at [offset] in its file.

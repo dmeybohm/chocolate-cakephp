@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.asset
 
 import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PatternCondition

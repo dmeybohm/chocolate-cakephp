@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider
+import com.daveme.chocolateCakePHP.asset.AssetToUsagesGotoRelatedProvider
 
 class AssetToUsagesGotoRelatedTest : Cake2BaseTestCase() {
 

@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.asset
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.progress.ProgressManager
