@@ -8,6 +8,23 @@ import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.jetbrains.php.lang.psi.elements.MethodReference
+import com.jetbrains.php.lang.psi.elements.Variable
+
+/**
+ * The method call that the leaf [element] is the `$this` of, where the gutter marker of the call
+ * sits, or null when it is not one.
+ */
+fun callOfThis(element: PsiElement): MethodReference? {
+    if (element.firstChild != null) {
+        return null
+    }
+    val variable = element.parent as? Variable ?: return null
+    if (variable.name != "this") {
+        return null
+    }
+    return variable.parent as? MethodReference
+}
 
 /**
  * A gutter marker on [element] for code that names view files: the cake icon navigating to

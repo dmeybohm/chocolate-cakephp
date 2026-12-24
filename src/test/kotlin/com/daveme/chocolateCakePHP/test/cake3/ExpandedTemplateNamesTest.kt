@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake3
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.view.CellCallLineMarker
 import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingCell
@@ -58,6 +59,9 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
 
     private fun viewMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ViewFileLineMarker::class).single()
+
+    private fun cellMarker(file: PsiFile): LineMarkerInfo<*> =
+        calculateLineMarkers(thisOf(file, "cell"), CellCallLineMarker::class).single()
 
     private fun controllerMarker(file: PsiFile, methodName: String): LineMarkerInfo<*> =
         calculateLineMarkers(thisOf(file, methodName), ControllerMethodLineMarker::class).single()
@@ -318,7 +322,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
     fun `test an expanded cell name gets a marker`() {
         template("Cell/Inventory/display")
         val file = template("Movie/index", "\$x = 'tory';\necho \$this->cell(\"Inven\$x\");")
-        assertEquals(setOf("src/Template/Cell/Inventory/display.ctp"), markerTargets(viewMarker(file, "cell")).toSet())
+        assertEquals(setOf("src/Template/Cell/Inventory/display.ctp"), markerTargets(cellMarker(file)).toSet())
     }
 
     fun `test an expanded cell name is not missing`() {
@@ -335,7 +339,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
         template("Cell/Inventory/display")
         template("Cell/Inventory/compact")
         val file = template("Movie/index", "\$x = 'pact';\necho \$this->cell('Inventory')->render(\"com\$x\");")
-        assertEquals(setOf("src/Template/Cell/Inventory/compact.ctp"), markerTargets(viewMarker(file, "cell")).toSet())
+        assertEquals(setOf("src/Template/Cell/Inventory/compact.ctp"), markerTargets(cellMarker(file)).toSet())
     }
 
     fun `test an expanded render on a cell is indexed under its template`() {
