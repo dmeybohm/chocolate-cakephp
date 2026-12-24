@@ -41,7 +41,7 @@ sealed class ViewVariableSource {
  * contributes waits until then. A file nothing renders decides by its own plugin, and a layout counts
  * as one, since what names it says nothing about the variables it gets.
  */
-internal class ContributingSourceWalk(
+internal class ViewVariableSourceWalk(
     private val project: Project,
     private val settings: Settings,
     private val root: ViewFile,

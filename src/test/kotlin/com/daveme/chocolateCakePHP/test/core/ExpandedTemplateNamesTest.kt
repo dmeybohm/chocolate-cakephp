@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.view.MAX_EXPANDED_NAMES
-import com.daveme.chocolateCakePHP.view.expandNames
+import com.daveme.chocolateCakePHP.view.MAX_EXPANDED_TEMPLATE_NAMES
+import com.daveme.chocolateCakePHP.view.expandTemplateNames
 import junit.framework.TestCase
 
-class ExpandedNamesTest : TestCase() {
+class ExpandedTemplateNamesTest : TestCase() {
 
     // A value is its text and where it was written:
-    private fun names(vararg parts: List<Pair<String, Int>>) = expandNames(parts.toList()) { it.first }
+    private fun names(vararg parts: List<Pair<String, Int>>) = expandTemplateNames(parts.toList()) { it.first }
 
     fun `test each combination of the texts is a name`() {
         val expanded = names(listOf("cards/" to 1), listOf("wide" to 2, "narrow" to 3))
@@ -21,12 +21,12 @@ class ExpandedNamesTest : TestCase() {
     }
 
     fun `test values with the same text do not give more names than the limit`() {
-        val repeated = List(MAX_EXPANDED_NAMES + 1) { "a" to it }
+        val repeated = List(MAX_EXPANDED_TEMPLATE_NAMES + 1) { "a" to it }
         assertEquals(1, names(repeated, repeated, repeated, repeated).size)
     }
 
     fun `test more texts than the limit give nothing`() {
-        val texts = List(MAX_EXPANDED_NAMES + 1) { "a$it" to it }
+        val texts = List(MAX_EXPANDED_TEMPLATE_NAMES + 1) { "a$it" to it }
         assertTrue(names(texts).isEmpty())
     }
 

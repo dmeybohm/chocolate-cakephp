@@ -332,3 +332,10 @@ Each step's PR is based on the branch of the step before it, in the worktree
 - Step 5, `code-organization-layer-check`: done. The script passes on the branch, and fails and names
   the file in each of the five cases, tried on a copy of the source. An import that goes up from
   `core` or `cake` is reported as a cycle too, since the packages above import them.
+
+### Session #3
+
+- Follow-up, `code-organization-view-names`, based on step 5: `ContributingSourceWalk` is
+  `ViewVariableSourceWalk`, for the `ViewVariableSource` it finds, and `ExpandedNames.kt` is
+  `ExpandedTemplateNames.kt`, with the names it declares. The cache keeps the name it is created
+  with, as the persisted names do.

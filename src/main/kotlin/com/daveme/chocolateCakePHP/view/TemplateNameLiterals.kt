@@ -149,7 +149,7 @@ internal data class TemplateNameNode(
  * Handles:
  *   'literal'                               -> ["literal"]
  *   "x_$y", 'x_' . $y                       -> "x_" followed by each value of $y, when $y is a
- *                                              variable with values, and up to MAX_EXPANDED_NAMES
+ *                                              variable with values, and up to MAX_EXPANDED_TEMPLATE_NAMES
  *   $cond ? 'a' : 'b'                       -> ["a", "b"]   (the condition is never inspected)
  *   $cond ?: 'b'                            -> the values of $cond, which it gives when truthy,
  *                                              then ["b"]
@@ -215,7 +215,7 @@ private fun expandedNames(
                     .map { it.name to listOf(it.node) + it.holeNodes }
         }
     }
-    return expandNames(partValues) { it.first }.map { expanded ->
+    return expandTemplateNames(partValues) { it.first }.map { expanded ->
         TemplateNameNode(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
     }
 }
