@@ -64,19 +64,34 @@ Out of scope:
 - Any change in behaviour. Every step is a move, and the existing tests are the check that
   nothing changed.
 - The layout of the tests and the fixtures. Their imports follow the moves.
-- Persisted names, which spell out a package but are only identifiers:
-  - the action id `com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction`, which keymaps name,
-  - the index ids `...view.assetusageindex.AssetUsageIndex` and `...viewvariableindex.v4`, and
-  - the cache names `...view.ViewHelperReceivers.renderingAliases`,
-    `...view.viewvariableindex.ContributingSourceWalk` and
-    `...view.viewvariableindex.ViewVariableNames`.
-
-  `plugin.xml` follows a moved class's package and nothing else.
+- The id of the view variable index, `com.daveme.chocolateCakePHP.viewvariableindex.v4`. It is in
+  every release since 1.0.0, and names no package of the source.
+- The names that stay with `view`: the id of the view file index, the id of the toggle action
+  and the cache names of `ViewFile` and `RenderingControllers`.
 - Renaming declarations and files. Every file keeps its name, with the prefix the flat `view`
   gave it.
 - Visibility. The names that cross to `view` are public or internal already.
 - `AGENTS.md` and the layer check. The three packages are features, which the layout there
   already describes, and the script holds them to it as they are.
+
+## The names that spell out a package
+
+Five identifiers of the moved files spell out `view`. The core plan left every such name alone as
+persisted. These five are not held by anything a user has, so each follows its class:
+
+| Name | Now | Becomes | Why it can change |
+|---|---|---|---|
+| The id of the action | `...view.GotoAssetUsagesAction` | `...asset.GotoAssetUsagesAction` | Keymaps name an action by its id, and the action is in no release. The last is 1.1.0 |
+| The id of the asset usage index | `...view.assetusageindex.AssetUsageIndex` | `...asset.AssetUsageIndex` | The index is in no release, so no user has its data |
+| The key of the rendering aliases | `...view.ViewHelperReceivers.renderingAliases` | `...viewhelper.ViewHelperReceivers.renderingAliases` | It names a `Key` of a cached value, which is in memory only |
+| The cache of the sources | `...view.viewvariableindex.ContributingSourceWalk` | `...viewvariable.ViewVariableSourceWalk` | The same. It takes the name the class has had since `code-organization-view-names` |
+| The cache of the names | `...view.viewvariableindex.ViewVariableNames` | `...viewvariable.ViewVariableNames` | The same |
+
+Each `...` is `com.daveme.chocolateCakePHP`. None of the five is an import, so none is a
+dependency, and the layer check reads none of them. No test and no other file names one.
+
+This holds while 1.2.0 is not released. If it ships before step 1 is merged, the id of the action
+and the id of the index stay as they are.
 
 ## Decisions this changes
 
@@ -84,6 +99,7 @@ Out of scope:
 |---|---|
 | The core plan made `view` one package, and left packages inside it unplanned | `view` stays one package with nothing inside it. Three subjects it never reads are packages beside it |
 | The view split plan had `view/asset`, `view/helper` and `view/variable`, each above its own `index` package | The same three groups, one level below the root, each with its index among its other files, as `configuredmember` has |
+| The core plan kept every name that spells out a package | Five that no user holds follow their class |
 
 These stand: every package is one level below the root, `ConfiguredMemberFieldTypeProvider` and
 `AllIndexes.kt` are in the root, and the imports between features go one way.
@@ -107,8 +123,9 @@ Nine files: `AssetCompletionContributor`, `AssetFiles`, `AssetGotoDeclarationHan
   `isElementFile`. The second is internal, and is declared in
   `ElementToUsagesGotoRelatedProvider.kt`. It stays there.
 - `AllIndexes.kt` imports `ASSET_USAGE_INDEX_KEY` and follows.
-- `plugin.xml` names a class of the nine on five lines. The `id` of the action keeps `view`,
-  and its `class` follows.
+- `plugin.xml` names a class of the nine on five lines, and the `id` of the action follows
+  with its `class`.
+- The id of the index in `AssetUsageIndex.kt` follows.
 - 19 test files import a name of the nine, on 25 lines.
 
 ### Step 2: `viewhelper` (`code-organization-viewhelper-package`)
@@ -123,6 +140,7 @@ Six files: `ViewHelperGotoDeclarationHandler`, `ViewHelperInViewCompletionContri
 - `ConfiguredMemberFieldTypeProvider` imports `ViewHelperReceivers` and follows. It is then
   the root's only import of the package.
 - `plugin.xml` names a class of the six on five lines.
+- The name of the key in `ViewHelperReceivers.kt` follows.
 - 8 test files import a name of the six, on 8 lines.
 
 ### Step 3: `viewvariable` (`code-organization-viewvariable-package`)
@@ -149,6 +167,8 @@ Thirteen files: the ten named `ViewVariable...`, and `RawViewVar`, `IndirectView
   `findMethodDeclarations` and `parseMethodDeclaration`. They stay internal.
 - `AllIndexes.kt` imports `VIEW_VARIABLE_INDEX_KEY` and follows.
 - `plugin.xml` names a class of the thirteen on four lines.
+- The names of the two caches in `ViewVariableIndexService.kt` follow. The id of the index in
+  `ViewVariableKeys.kt` stays.
 - 32 test files import a name of the thirteen, on 102 lines. `BaseTestCase` is one of them, for
   `ViewVariableIndexService`.
 
@@ -193,12 +213,15 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
 - Every step: the main source and the tests compile, `./gradlew ktlintCheck` passes, and
   `scripts/check-package-layers.sh` passes. The script is the check that `view` imports none of
   the three: such an import is a cycle, since each of them imports `view`.
-- Every step is a move when, outside package lines, import lines and `plugin.xml`, the diff of
-  the main source is empty, and under `src/test` every changed line starts with `import`. No
-  line of either source tree names a moved class in full today, other than in `plugin.xml` and
-  the cache name of `ViewHelperReceivers`. To find any the plan missed, search both trees for
+- Every step is a move when, outside package lines, import lines, `plugin.xml` and the lines
+  of the five names, the diff of the main source is empty, and under `src/test` every changed
+  line starts with `import`. Those are one line of the main source in step 1, one in step 2 and
+  two in step 3. No other line of either source tree names a moved class in full today, outside
+  `plugin.xml`. To find any the plan missed, search both trees for
   `com.daveme.chocolateCakePHP.` on a line that is not a package or an import line, before and
   after. No file imports a name of its own package.
+- Step 1: the tests make the action themselves, so none reads its id. Look the action up by the
+  new id in the IDE that `./gradlew runIde` starts, and see that it has its shortcut.
 - Step 1, of cake5: `AssetCompletionTest`, `AssetGotoDeclarationTest`,
   `AssetToUsagesGotoRelatedTest`, `AssetUsagesTest`, `GotoAssetUsagesActionTest` and
   `PluginSupportTest`, with `AllIndexesRebuildTest`.
@@ -221,3 +244,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `worktree/code-organization-view-siblings`.
 - Decided before it was written: the three packages are beside `view` and import it, with no
   package of shared code between them, and the cells stay in `view`.
+- Changed after review: the five names that spell out `view` and that no user holds follow their
+  class. The id of the view variable index stays.
