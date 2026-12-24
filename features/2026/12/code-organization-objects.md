@@ -254,3 +254,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `ktlintCheck`, the layer check and the two targeted tests for cake5 pass.
 - Step 3, `code-organization-view-variable-functions`: done, as planned. `ktlintCheck`, the layer
   check and the four targeted tests pass.
+- Step 4, `code-organization-objects-rule`: done, as planned. The main source has 28 top-level
+  objects, each with a reason of the rule.
