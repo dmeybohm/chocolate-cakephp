@@ -6,7 +6,11 @@ package com.daveme.chocolateCakePHP.configuredmember
  */
 internal class CakeThreeAndLaterChainResolver(private val configurations: List<ClassConfiguration>) : ChainResolver {
 
-    override fun resolve(kinds: Set<MemberKind>, alias: String?, resolveLoad: (MemberLoad) -> List<String>): ChainResolution {
+    override fun resolve(
+        kinds: Set<MemberKind>,
+        alias: String?,
+        resolveLoad: (MemberLoad) -> List<String>,
+    ): ChainResolution {
         val loadsByClass = configurations.map { configuration ->
             configuration.loads.filter { it.kind in kinds && (alias == null || it.alias == alias) }
         }

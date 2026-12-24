@@ -171,7 +171,8 @@ internal fun TemplateRoots.lookUp(
     // A theme's own override directory for each plugin comes before the theme:
     fun TemplateRootPaths.inThemes(roots: List<TemplateRoot>): List<ViewCandidate> =
         roots.flatMap { root ->
-            plugins.flatMap { plugin -> candidates(listOf(root), conventions.overridePrefix(plugin)) } + candidates(listOf(root))
+            plugins.flatMap { plugin -> candidates(listOf(root), conventions.overridePrefix(plugin)) } +
+                candidates(listOf(root))
         }
     val candidates = paths.flatMap { candidatePaths ->
         plugins.flatMap { plugin ->
@@ -268,7 +269,12 @@ fun cellCallResolution(
  * view subdirectory [dataViewDirectory] if any, when it renders in [context], or null when the name
  * is of no template there.
  */
-internal fun relativePathOf(name: String, context: TemplateContext, dataViewDirectory: String?, settings: Settings): String? {
+internal fun relativePathOf(
+    name: String,
+    context: TemplateContext,
+    dataViewDirectory: String?,
+    settings: Settings,
+): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
     val key = unresolvedTemplateKeysOf(name, context, settings).first()
     val takesDataViewDirectory = when (val anchor = key.anchor) {
@@ -299,9 +305,13 @@ private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String>
     val renderers = RenderingControllers.of(project, calling)
     val prefixes = if (renderers.isNotEmpty()) {
         renderers.flatMap { phpIndex.getClassesByFQN(it) }
-            .mapNotNull { phpClass -> phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) } }
+            .mapNotNull { phpClass ->
+                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }
+            }
             .map { it.prefix }
-    } else if (calling.conventions.isLayoutKey(calling.templateKey) || calling.conventions.isCellKey(calling.templateKey)) {
+    } else if (calling.conventions.isLayoutKey(calling.templateKey) ||
+        calling.conventions.isCellKey(calling.templateKey)
+    ) {
         emptyList()
     } else {
         listOf(calling.directory.trimEnd('/').substringBeforeLast('/', ""))

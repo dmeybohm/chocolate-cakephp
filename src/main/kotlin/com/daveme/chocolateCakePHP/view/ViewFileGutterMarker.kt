@@ -46,12 +46,18 @@ fun viewFileGutterMarker(
             .setTargets(files)
             .setTooltipText("Click to create view file")
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated))
+            .createLineMarkerInfo(
+                element,
+                NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated),
+            )
     } else {
         NavigationGutterIconBuilder
             .create(CakeIcons.LOGO_PNG)
             .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
             .setTargets(files)
             .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(element, NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated))
+            .createLineMarkerInfo(
+                element,
+                NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated),
+            )
     }

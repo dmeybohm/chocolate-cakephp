@@ -45,7 +45,8 @@ object ViewHelperReceivers {
                     .flatMap { phpIndex.getAllSubclassesRecursively(it) }
                     .map { it.fqn }
                     .distinct()
-                val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER)).members.keys
+                val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER))
+                    .members.keys
                 CachedValueProvider.Result.create(aliases, tracker)
             },
             false

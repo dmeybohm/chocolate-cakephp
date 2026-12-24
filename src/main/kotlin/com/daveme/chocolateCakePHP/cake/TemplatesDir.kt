@@ -21,7 +21,8 @@ fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
             findRelativeFile(topDir.directory, "View")?.let { TemplatesDir(it, ViewConventions.CakeTwo) },
         )
         is SrcDirectory -> listOfNotNull(
-            findRelativeFile(topDir.directory.parent, "templates")?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
+            findRelativeFile(topDir.directory.parent, "templates")
+                ?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
             findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },
         )
     }
@@ -60,7 +61,11 @@ fun templatesDirectoryOfViewFile(
     while (child != null && child != projectDir) {
         if (hasCakeFourOrLater && parent?.name == "templates") {
             return TemplatesDir(parent, ViewConventions.cakeFourAndLater)
-        } else if (hasCakeThree && parent != null && matchesAppDirectory(parent, settings) && child.name == "Template") {
+        } else if (hasCakeThree &&
+            parent != null &&
+            matchesAppDirectory(parent, settings) &&
+            child.name == "Template"
+        ) {
             return TemplatesDir(child, ViewConventions.cakeThree)
         } else if (hasCakeTwo) {
             if (parent != null && matchesCakeTwoAppDirectory(parent, settings) && child.name == "View") {

@@ -102,7 +102,10 @@ internal class TemplateRoots(
         if (conventions == ViewConventions.CakeTwo) {
             emptyList()
         } else {
-            settings.pluginConfigs.map { it.effectivePluginName() }.filter { it.isNotEmpty() && it !in plugins }.distinct()
+            settings.pluginConfigs
+                .map { it.effectivePluginName() }
+                .filter { it.isNotEmpty() && it !in plugins }
+                .distinct()
         }
 
     fun plugin(plugin: String): List<TemplateRoot> {

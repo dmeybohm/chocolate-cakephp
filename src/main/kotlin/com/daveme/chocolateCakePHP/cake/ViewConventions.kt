@@ -242,7 +242,12 @@ sealed class ViewConventions(val id: Char) {
         /**
          * The conventions of a file that refers to views: a view file, or a controller.
          */
-        fun ofSourceFile(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): ViewConventions? {
+        fun ofSourceFile(
+            project: Project,
+            settings: Settings,
+            file: VirtualFile,
+            isController: Boolean,
+        ): ViewConventions? {
             if (isController) {
                 return ofRenderingFile(project, settings, file)
             }
@@ -253,7 +258,12 @@ sealed class ViewConventions(val id: Char) {
          * The conventions whose layouts a file that refers to views can name. A file's path does not
          * tell a CakePHP 3 controller from a later one, so such a controller can name the layouts of both.
          */
-        fun layoutConventionsOf(project: Project, settings: Settings, file: VirtualFile, isController: Boolean): List<ViewConventions> {
+        fun layoutConventionsOf(
+            project: Project,
+            settings: Settings,
+            file: VirtualFile,
+            isController: Boolean,
+        ): List<ViewConventions> {
             templatesDirectoryOfViewFile(project, settings, file)?.let { return listOf(it.conventions) }
             return when (ofSourceFile(project, settings, file, isController)) {
                 null -> emptyList()

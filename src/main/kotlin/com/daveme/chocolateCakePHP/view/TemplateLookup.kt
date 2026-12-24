@@ -45,7 +45,13 @@ class ClassTemplateLookup private constructor(
      * [templatePaths].
      */
     fun context(templatePaths: List<String> = emptyList()): TemplateContext =
-        TemplateContext(conventions, plugin, templatePaths, ownerPath.defaultTemplatePath, (ownerPath as? ControllerPath)?.name)
+        TemplateContext(
+            conventions,
+            plugin,
+            templatePaths,
+            ownerPath.defaultTemplatePath,
+            (ownerPath as? ControllerPath)?.name,
+        )
 
     /**
      * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
@@ -74,14 +80,20 @@ class ClassTemplateLookup private constructor(
      * Whether one of the template names [names] with the plugin prefix [prefix], or with none when
      * null, has the data view [dataViewKey], by [conventions].
      */
-    fun hasDataView(names: MethodTemplateNames, prefix: String?, dataViewKey: String, conventions: ViewConventions): Boolean =
+    fun hasDataView(
+        names: MethodTemplateNames,
+        prefix: String?,
+        dataViewKey: String,
+        conventions: ViewConventions,
+    ): Boolean =
         ownerPath !is CellPath && templateKeysOf(names, settings).any { key ->
             key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, conventions) == dataViewKey }
         }
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(project, settings, dirConventions)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(dirConventions, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
             createInApp = true, notFallingBackTo = listOfNotNull(plugin))
     }
@@ -100,7 +112,15 @@ class ClassTemplateLookup private constructor(
                 .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
-            return ClassTemplateLookup(project, settings, projectDir, conventions, plugin, templatesDirConventions, ownerPath)
+            return ClassTemplateLookup(
+                project,
+                settings,
+                projectDir,
+                conventions,
+                plugin,
+                templatesDirConventions,
+                ownerPath,
+            )
         }
     }
 }
@@ -125,7 +145,8 @@ fun outsideViewResolution(
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
         val roots = TemplateRoots(project, settings, dirConventions)
-        val paths = TemplateRootPaths(projectDir, addViewFilenameExtension(dirConventions, key, settings, convertCase = false))
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
 }
@@ -136,7 +157,8 @@ fun outsideViewResolution(
  */
 private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
     val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file)
-    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty().ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
+    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty()
+        .ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
 }
 
 /**

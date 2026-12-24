@@ -67,7 +67,14 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
             val field = phpClass.findOwnFieldByName(fieldName, false) ?: continue
             val defaultValue = field.defaultValue?.node
             val value = declaredValue(defaultValue)
-            val reader = LoadReader(kind, LoadSource.PROPERTY_ARRAY, null, fieldName, out, associationTypes[fieldName.lowercase()])
+            val reader = LoadReader(
+                kind,
+                LoadSource.PROPERTY_ARRAY,
+                null,
+                fieldName,
+                out,
+                associationTypes[fieldName.lowercase()],
+            )
             val isComplete = when {
                 defaultValue == null -> true
                 value == DeclaredValue.ARRAY -> reader.readArray(defaultValue)
@@ -170,10 +177,22 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
     private fun readViewBuilderHelpers(call: MethodCallParts, methodName: String?, out: MutableList<MemberLoad>) {
         val calledName = call.methodName?.lowercase() ?: return
         val firstParam = call.parameters.getOrNull(0) ?: return
-        val reader = LoadReader(MemberKind.HELPER, LoadSource.METHOD_CALL, methodName, null, out, associationType = null)
+        val reader = LoadReader(
+            MemberKind.HELPER,
+            LoadSource.METHOD_CALL,
+            methodName,
+            null,
+            out,
+            associationType = null,
+        )
         if (calledName == ADD_HELPER_METHOD) {
             val loadedName = literalString(firstParam) ?: return
-            out += reader.memberLoad(loadedName, call.parameters.getOrNull(1), firstParam.startOffset, associationType = null)
+            out += reader.memberLoad(
+                loadedName,
+                call.parameters.getOrNull(1),
+                firstParam.startOffset,
+                associationType = null,
+            )
         } else if (calledName in viewBuilderHelperArrayMethods && firstParam.isArrayCreationExpression()) {
             reader.readArray(firstParam)
         }
@@ -201,8 +220,14 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
                 if (typeKey != null && value != null && value.isArrayCreationExpression()) {
                     // bindModel() adds to the model's association property of the same name:
                     val property = if (source == LoadSource.BIND_MODEL) typeKey else null
-                    LoadReader(MemberKind.ASSOCIATION, source, methodName, property, out, associationTypes[typeKey.lowercase()])
-                        .readArray(value)
+                    LoadReader(
+                        MemberKind.ASSOCIATION,
+                        source,
+                        methodName,
+                        property,
+                        out,
+                        associationTypes[typeKey.lowercase()],
+                    ).readArray(value)
                 }
             }
             child = child.treeNext

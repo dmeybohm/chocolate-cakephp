@@ -84,11 +84,13 @@ class ViewReferenceMatcher(private val project: Project, private val settings: S
         acceptsUnreadablePaths: Boolean,
     ): Boolean {
         val calling = viewFileOf(project, settings, callingFile) ?: return false
-        val render = relativeRenderOf(project, settings, callingFile, call.relativeName, calling, viewFile) ?: return false
+        val render = relativeRenderOf(project, settings, callingFile, call.relativeName, calling, viewFile)
+            ?: return false
         val renderers = RenderingControllers.renderers(project, calling)
         if (renderers.isEmpty()) {
             return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
-                ownDirectoryContext(project, settings, calling, callingFile)?.let { render.reachesIn(it, settings) } == true
+                ownDirectoryContext(project, settings, calling, callingFile)
+                    ?.let { render.reachesIn(it, settings) } == true
         }
         return renderers.any { renderer ->
             resolvesTo(call.pluginPrefix ?: renderer.plugin, viewFile) &&
@@ -174,8 +176,15 @@ private fun isBeside(
  * it: its own plugin and directory. An element or a layout has none, as it is in no controller's
  * directory.
  */
-fun ownDirectoryContext(project: Project, settings: Settings, calling: ViewFile, callingFile: VirtualFile): TemplateContext? {
-    val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)?.let { "${it.conventions.elementDirectory}/" } ?: return null
+fun ownDirectoryContext(
+    project: Project,
+    settings: Settings,
+    calling: ViewFile,
+    callingFile: VirtualFile,
+): TemplateContext? {
+    val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)
+        ?.let { "${it.conventions.elementDirectory}/" }
+        ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
         return null
     }
@@ -196,7 +205,9 @@ private fun relativeRendersTo(
     val parts = viewFile.templateKey.split('/')
     return parts.indices
         .flatMap { ViewFileIndexService.relativeRenders(project, parts.drop(it).joinToString("/")) }
-        .filter { (_, data) -> data.pluginPrefix == null || viewFile.plugin == null || data.pluginPrefix == viewFile.plugin }
+        .filter { (_, data) ->
+            data.pluginPrefix == null || viewFile.plugin == null || data.pluginPrefix == viewFile.plugin
+        }
         .mapNotNull { (file, data) ->
             val name = data.relativeName ?: return@mapNotNull null
             val calling = viewFileOf(project, settings, file) ?: return@mapNotNull null
@@ -244,12 +255,14 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
     val kind = actionOwnerKindOf(settings, reference.file) ?: return null
     val element = reference.psiElement ?: return null
     return when (reference.kind) {
-        ViewReferenceKind.METHOD -> (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
+        ViewReferenceKind.METHOD ->
+            (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
         ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
         ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
         // The reference is to the start of the call chain, which the calls of the chain share:
-        ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.TEMPLATE_PATH -> PsiTreeUtil.getParentOfType(element, Method::class.java)
-            ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
+        ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.TEMPLATE_PATH ->
+            PsiTreeUtil.getParentOfType(element, Method::class.java)
+                ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
         ViewReferenceKind.FIELD, ViewReferenceKind.CELL_RENDER -> null
     }
 }
@@ -259,7 +272,12 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
  * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
  * of them when none does, as for a name with a leading slash.
  */
-fun templatePathsOf(settings: Settings, reference: ViewReference, plugin: String?, viewFile: ViewFile): List<TemplatePath> {
+fun templatePathsOf(
+    settings: Settings,
+    reference: ViewReference,
+    plugin: String?,
+    viewFile: ViewFile,
+): List<TemplatePath> {
     val element = reference.psiElement ?: return listOf(TemplatePath.Unreadable)
     val candidates = templatePathCandidatesAt(element)
     if (candidates.size == 1) {
@@ -273,7 +291,9 @@ fun templatePathsOf(settings: Settings, reference: ViewReference, plugin: String
             val key = templateKeysOf(name.name, context, settings).firstOrNull()
             (key?.anchor is TemplateAnchor.UnderPath || key?.anchor is TemplateAnchor.ByRootRule) &&
                 (key.key == viewFile.templateKey ||
-                    settings.dataViewExtensions.any { key.dataViewKey(it, viewFile.conventions) == viewFile.templateKey })
+                    settings.dataViewExtensions.any {
+                        key.dataViewKey(it, viewFile.conventions) == viewFile.templateKey
+                    })
         }
     }
     return reaching.ifEmpty { candidates }

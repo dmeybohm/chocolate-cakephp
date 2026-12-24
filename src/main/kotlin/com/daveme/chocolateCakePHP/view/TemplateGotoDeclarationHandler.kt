@@ -136,7 +136,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
             if (chainedSetTemplate != null) {
                 // This is chained - navigate to the final view(s). The template may be a ternary / match.
-                val templateValues = templateNamesFromExpression(chainedSetTemplate.parameterList?.parameters?.getOrNull(0))
+                val templateName = chainedSetTemplate.parameterList?.parameters?.getOrNull(0)
+                val templateValues = templateNamesFromExpression(templateName)
                 if (templateValues.isEmpty()) return null
                 // The clicked path is the only one, so a name is not looked up under the default path:
                 return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { path ->

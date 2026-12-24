@@ -84,7 +84,12 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
                 position.role == ConfiguredNameRole.CLASS_NAME -> emptySet()
                 position.isInArray -> position.listedNames.map { aliasOf(it) }.toSet()
                 phpClass == null -> emptySet()
-                else -> ConfiguredMemberService.loadedAliases(project, phpClass.fqn, setOf(position.kind), literal.textOffset)
+                else -> ConfiguredMemberService.loadedAliases(
+                    project,
+                    phpClass.fqn,
+                    setOf(position.kind),
+                    literal.textOffset,
+                )
             }
 
             val prefixed = resultSet.withPrefixMatcher(literalPrefix(literal, parameters))
@@ -112,7 +117,11 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
         private fun aliasOf(name: String): String = name.substringAfterLast('.')
 
         // Not every version's class has the methods that configure helpers and tables:
-        private fun hasCalledMethod(position: ConfiguredNamePosition, phpClass: PhpClass?, phpIndex: PhpIndex): Boolean {
+        private fun hasCalledMethod(
+            position: ConfiguredNamePosition,
+            phpClass: PhpClass?,
+            phpIndex: PhpIndex,
+        ): Boolean {
             val methodName = position.methodName ?: return true
             return when (position.source) {
                 ConfiguredNameSource.VIEW_BUILDER ->
@@ -137,7 +146,8 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
                 }
                 ConfiguredNameSource.PROPERTY_ARRAY -> when (position.kind) {
                     MemberKind.COMPONENT -> role == ClassRole.CONTROLLER || role == ClassRole.COMPONENT
-                    MemberKind.HELPER -> role == ClassRole.HELPER || role == ClassRole.CONTROLLER || role == ClassRole.CELL
+                    MemberKind.HELPER ->
+                        role == ClassRole.HELPER || role == ClassRole.CONTROLLER || role == ClassRole.CELL
                     MemberKind.TABLE -> role == ClassRole.CONTROLLER && configuringClass.isCakeTwo
                     MemberKind.ASSOCIATION -> role == ClassRole.MODEL
                 }

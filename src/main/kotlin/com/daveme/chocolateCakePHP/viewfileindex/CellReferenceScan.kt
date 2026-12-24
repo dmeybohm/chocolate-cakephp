@@ -136,7 +136,9 @@ private fun firstParameterNode(node: ASTNode): ASTNode? {
         if (child.isParameterList()) {
             var paramChild = child.firstChildNode
             while (paramChild != null) {
-                if (paramChild.elementType != TokenType.WHITE_SPACE && paramChild.elementType != PhpTokenTypes.opCOMMA) {
+                if (paramChild.elementType != TokenType.WHITE_SPACE &&
+                    paramChild.elementType != PhpTokenTypes.opCOMMA
+                ) {
                     return paramChild
                 }
                 paramChild = paramChild.treeNext

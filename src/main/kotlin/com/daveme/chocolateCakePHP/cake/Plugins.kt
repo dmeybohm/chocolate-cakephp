@@ -97,7 +97,9 @@ fun cakeTwoUnits(settings: Settings): List<CakeTwoUnit> {
 private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
     settings.pluginConfigs.filterIsInstance<CakeTwoPluginConfig>()
         .filter { it.pluginName.isNotBlank() }
-        .mapNotNull { config -> settings.configuredDirectory(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) } }
+        .mapNotNull { config ->
+            settings.configuredDirectory(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) }
+        }
 
 private val cakeThreeAndLaterTemplateDirectoryNames = setOf("templates", "Template")
 

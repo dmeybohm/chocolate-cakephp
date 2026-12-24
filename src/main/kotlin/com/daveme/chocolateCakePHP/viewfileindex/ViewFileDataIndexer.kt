@@ -96,7 +96,9 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 .filter { it.parameterValues.isNotEmpty() }
         }
 
-        val cellReferences = if (!settings.cakeThreeOrLaterEnabled || !inputData.contentAsText.contains("cell", ignoreCase = true)) {
+        val cellReferences = if (!settings.cakeThreeOrLaterEnabled ||
+            !inputData.contentAsText.contains("cell", ignoreCase = true)
+        ) {
             emptyList()
         } else {
             findCellReferences(rootNode, ctx)
@@ -160,10 +162,22 @@ private fun templatePathSettersOf(
     viewPathAssignments: List<FieldAssignmentInfo>
 ): List<TemplatePathSetterInfo> {
     val calls = builderCalls.filter { it.methodName in templatePathSetterMethods }.map {
-        TemplatePathSetterInfo(it.methodName, it.parameterValues, it.offset, it.containingMethodStartOffset, it.containingMethodName)
+        TemplatePathSetterInfo(
+            it.methodName,
+            it.parameterValues,
+            it.offset,
+            it.containingMethodStartOffset,
+            it.containingMethodName,
+        )
     }
     val assignments = viewPathAssignments.map {
-        TemplatePathSetterInfo(it.fieldName, it.assignedValues, it.offset, it.containingMethodStartOffset, it.containingMethodName)
+        TemplatePathSetterInfo(
+            it.fieldName,
+            it.assignedValues,
+            it.offset,
+            it.containingMethodStartOffset,
+            it.containingMethodName,
+        )
     }
     return (calls + assignments).filter { it.containingMethodStartOffset >= 0 }
 }
@@ -209,18 +223,24 @@ private class SourceFileReferences(
             }
             for (call in renderCalls) {
                 for (name in call.secondParameterValues) {
-                    addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it) }
+                    addLayout(name) {
+                        ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it)
+                    }
                 }
             }
             for (call in viewBuilderCalls.filter { it.methodName in conventions.layoutSetters }) {
                 for (name in call.parameterValues) {
-                    addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.VIEW_BUILDER, call.methodNameOffset, it) }
+                    addLayout(name) {
+                        ViewReferenceData(call.methodName, ViewReferenceKind.VIEW_BUILDER, call.methodNameOffset, it)
+                    }
                 }
             }
             if (!isController) {
                 for (call in viewLayoutCalls.filter { it.methodName in conventions.layoutSetters }) {
                     for (name in call.firstParameterValues) {
-                        addLayout(name) { ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it) }
+                        addLayout(name) {
+                            ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it)
+                        }
                     }
                 }
             }
@@ -229,7 +249,14 @@ private class SourceFileReferences(
             }
             for (assignment in layoutAssignments) {
                 for (name in assignment.assignedValues) {
-                    addLayout(name) { ViewReferenceData(assignment.fieldName, ViewReferenceKind.FIELD_ASSIGNMENT, assignment.offset, it) }
+                    addLayout(name) {
+                        ViewReferenceData(
+                            assignment.fieldName,
+                            ViewReferenceKind.FIELD_ASSIGNMENT,
+                            assignment.offset,
+                            it,
+                        )
+                    }
                 }
             }
             if (!isController) {
@@ -391,7 +418,10 @@ private class SourceFileReferences(
     }
 
     // An action that renders by default may end up with its own name under the path:
-    fun indexActionsUnderTemplatePaths(templatePathSetters: List<TemplatePathSetterInfo>, renderingMethods: List<MethodInfo>) {
+    fun indexActionsUnderTemplatePaths(
+        templatePathSetters: List<TemplatePathSetterInfo>,
+        renderingMethods: List<MethodInfo>,
+    ) {
         val renderingMethodOffsets = renderingMethods.map { it.offset }.toSet()
         for (setter in templatePathSetters) {
             val methodName = setter.containingMethodName ?: continue

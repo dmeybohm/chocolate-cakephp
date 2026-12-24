@@ -91,7 +91,9 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
         val parent = vFile.parent ?: return null
         val grandParent = parent.parent
 
-        return if (grandParent != null && (parent.name == "element" || parent.name == "Element" || parent.name == "Elements")) {
+        return if (grandParent != null &&
+            (parent.name == "element" || parent.name == "Element" || parent.name == "Elements")
+        ) {
             // Element in root: just show "element"
             parent.name
         } else {

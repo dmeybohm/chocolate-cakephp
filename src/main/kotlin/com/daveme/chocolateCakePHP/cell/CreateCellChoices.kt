@@ -21,7 +21,11 @@ data class CreateCellChoices(val classPath: String, val templates: List<Template
             classPath.isEmpty() ->
                 problems += CreateCellProblem(CreateCellField.Class, "Enter the path of the cell class", isError = true)
             fileExists(classPath) ->
-                problems += CreateCellProblem(CreateCellField.Class, "A file already exists at this path", isError = true)
+                problems += CreateCellProblem(
+                    CreateCellField.Class,
+                    "A file already exists at this path",
+                    isError = true,
+                )
             classPath != missingCell.classPath ->
                 problems += CreateCellProblem(
                     CreateCellField.Class,
@@ -36,9 +40,17 @@ data class CreateCellChoices(val classPath: String, val templates: List<Template
             val path = template.path.trim()
             when {
                 path.isEmpty() ->
-                    problems += CreateCellProblem(CreateCellField.Template(index), "Enter the path of the template", isError = true)
+                    problems += CreateCellProblem(
+                        CreateCellField.Template(index),
+                        "Enter the path of the template",
+                        isError = true,
+                    )
                 fileExists(path) ->
-                    problems += CreateCellProblem(CreateCellField.Template(index), "A file already exists at this path", isError = true)
+                    problems += CreateCellProblem(
+                        CreateCellField.Template(index),
+                        "A file already exists at this path",
+                        isError = true,
+                    )
             }
         }
         return problems

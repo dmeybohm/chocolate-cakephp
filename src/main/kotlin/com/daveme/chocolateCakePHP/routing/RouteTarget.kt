@@ -6,7 +6,10 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
 private val stringRouteTarget =
-    Regex("""^(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)\.)?(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)/)?([A-Za-z0-9]+)::([A-Za-z0-9_]+)$""")
+    Regex(
+        """^(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)\.)?(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)/)?""" +
+            """([A-Za-z0-9]+)::([A-Za-z0-9_]+)$"""
+    )
 
 /**
  * The `plugin` or `prefix` key of a route target array: left out, `null`, `false`, or a name.

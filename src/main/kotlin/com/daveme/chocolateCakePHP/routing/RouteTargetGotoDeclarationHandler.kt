@@ -25,7 +25,8 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val settings = Settings.getInstance(project)
         val literal = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val rules = routeRulesOf(project, settings, literal.containingFile?.virtualFile) ?: return PsiElement.EMPTY_ARRAY
+        val rules = routeRulesOf(project, settings, literal.containingFile?.virtualFile)
+            ?: return PsiElement.EMPTY_ARRAY
         val position = routeTargetPositionOf(literal) ?: return PsiElement.EMPTY_ARRAY
 
         val targets: List<PsiElement> = when (position) {
@@ -40,7 +41,9 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
             }
             is RouteTargetPosition.StringTarget -> stringTargets(rules, position, literal, offset)
             is RouteTargetPosition.Resources ->
-                rules.resolveResources(literal.contents, routeScopeOf(position.call))?.let { rules.controllersOf(it) }.orEmpty()
+                rules.resolveResources(literal.contents, routeScopeOf(position.call))
+                    ?.let { rules.controllersOf(it) }
+                    .orEmpty()
         }
         return targets.distinct().toTypedArray()
     }

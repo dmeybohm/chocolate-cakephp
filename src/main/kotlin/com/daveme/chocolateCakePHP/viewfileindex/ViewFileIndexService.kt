@@ -170,7 +170,9 @@ object ViewFileIndexService {
             .flatMap { fileIndex.getFileData(VIEW_FILE_INDEX_KEY, it, project).entries }
         fun keysWhere(matches: (ViewReferenceData) -> Boolean): List<String> =
             entries.filter { (_, data) -> data.any(matches) }.map { it.key }
-        val default = keysWhere { it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true) }
+        val default = keysWhere {
+            it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true)
+        }
         val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
         val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })

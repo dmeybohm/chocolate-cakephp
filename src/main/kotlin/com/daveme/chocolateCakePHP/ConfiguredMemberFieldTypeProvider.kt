@@ -90,7 +90,8 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         }
         // In a template, ViewHelperInViewTypeProvider knows which classes render it, so for a helper
         // one of them may configure, neither __get() nor the convention should add to its answer:
-        if (settings.cakeThreeOrLaterEnabled && receiverClass.equals("${settings.appNamespace}\\View\\AppView", ignoreCase = true) &&
+        if (settings.cakeThreeOrLaterEnabled &&
+            receiverClass.equals("${settings.appNamespace}\\View\\AppView", ignoreCase = true) &&
             fieldName in ViewHelperReceivers.aliasesOfRenderingClasses(project)
         ) {
             return PhpType().apply {

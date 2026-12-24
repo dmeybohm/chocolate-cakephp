@@ -341,7 +341,10 @@ fun routeActions(phpIndex: PhpIndex, controllerClass: PhpClass): List<Method> {
     val result = mutableListOf<Method>()
     val visited = mutableSetOf<String>()
     var current: PhpClass? = controllerClass
-    while (current != null && visited.add(current.fqn) && !current.fqn.equals(CONTROLLER_PARENT_CLASS, ignoreCase = true)) {
+    while (current != null &&
+        visited.add(current.fqn) &&
+        !current.fqn.equals(CONTROLLER_PARENT_CLASS, ignoreCase = true)
+    ) {
         for (method in methodsWithTraits(current)) {
             val key = method.name.lowercase()
             if (method.access.isPublic && !method.isStatic && key !in excluded && seen.add(key)) {

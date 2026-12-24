@@ -122,7 +122,8 @@ fun routeTargetPositionOf(
     val name = call.name ?: return null
     return when {
         index == 0 && name == "resources" && isRouteBuilderCall(call) -> RouteTargetPosition.Resources(call)
-        index == 1 && name in routeBuilderTargetMethods && isRouteBuilderCall(call) -> RouteTargetPosition.StringTarget(call)
+        index == 1 && name in routeBuilderTargetMethods && isRouteBuilderCall(call) ->
+            RouteTargetPosition.StringTarget(call)
         else -> null
     }
 }
@@ -186,7 +187,10 @@ private fun mapResourcesPosition(literal: StringLiteralExpression): RouteTargetP
 /**
  * The call [array] is the route target of, with where it is written, or null.
  */
-private fun targetArrayCall(array: ArrayCreationExpression, cakeTwo: Boolean): Pair<MethodReference, RouteTargetCallKind>? {
+private fun targetArrayCall(
+    array: ArrayCreationExpression,
+    cakeTwo: Boolean,
+): Pair<MethodReference, RouteTargetCallKind>? {
     val parent = hashElementWithValue(array)
     if (parent != null) {
         // $this->Form->create($context, ['url' => [...]])

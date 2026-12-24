@@ -138,7 +138,9 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
         }
     }
     val reaching = assignments.filter { earlier ->
-        assignments.none { later -> later.textRange.startOffset > earlier.textRange.startOffset && replacesOnTheWay(later, variable) }
+        assignments.none { later ->
+            later.textRange.startOffset > earlier.textRange.startOffset && replacesOnTheWay(later, variable)
+        }
     }
     return reaching.ifEmpty { null }
 }
@@ -146,8 +148,9 @@ fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
 // The framework's view methods that take a template name, which take it by value:
 private fun takesNamesByValue(call: PsiElement?): Boolean {
     val reference = call as? MethodReference ?: return false
-    return reference.name?.lowercase() in VIEW_NAME_METHODS && (reference.classReference as? Variable)?.name == "this" ||
-        reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
+    val isViewCall = reference.name?.lowercase() in VIEW_NAME_METHODS &&
+        (reference.classReference as? Variable)?.name == "this"
+    return isViewCall || reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
 }
 
 private val VIEW_NAME_METHODS = setOf("element", "render")

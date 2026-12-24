@@ -70,7 +70,11 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
             val loaded = if (viewFile != null) {
                 ViewHelperReceivers.loadedHelpers(psiElement.project, viewFile)
             } else {
-                ConfiguredMemberService.loadedMembers(psiElement.project, viewType(settings).types, setOf(MemberKind.HELPER))
+                ConfiguredMemberService.loadedMembers(
+                    psiElement.project,
+                    viewType(settings).types,
+                    setOf(MemberKind.HELPER),
+                )
             }
             completionResultSet.completeFromLoadedMembers(loaded.members)
 

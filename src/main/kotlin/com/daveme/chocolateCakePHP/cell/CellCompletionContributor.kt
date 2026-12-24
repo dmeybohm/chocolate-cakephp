@@ -79,7 +79,9 @@ class CellCompletionContributor : CompletionContributor() {
                 phpIndex.getClassesByFQN(cellClassFqn(settings, cellName))
                     .flatMap { cellActions(it) }
                     .distinctBy { it.name.lowercase() }
-                    .forEach { resultSet.addElement(actionLookupElement(pluginAndName, it).withPresentableText(it.name)) }
+                    .forEach {
+                        resultSet.addElement(actionLookupElement(pluginAndName, it).withPresentableText(it.name))
+                    }
                 return
             }
 

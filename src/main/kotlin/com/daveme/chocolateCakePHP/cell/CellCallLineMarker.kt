@@ -75,7 +75,11 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
             val actionTemplateKeys = {
-                ViewFileIndexService.actionTemplateKeys(project, cellClassFqn(settings, cellName), cellName.actionOrDefault)
+                ViewFileIndexService.actionTemplateKeys(
+                    project,
+                    cellClassFqn(settings, cellName),
+                    cellName.actionOrDefault,
+                )
             }
             templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(project, settings, file, cellName, it) }

@@ -63,7 +63,11 @@ internal class CakeTwoChainResolver(
     }
     }
 
-    override fun resolve(kinds: Set<MemberKind>, alias: String?, resolveLoad: (MemberLoad) -> List<String>): ChainResolution {
+    override fun resolve(
+        kinds: Set<MemberKind>,
+        alias: String?,
+        resolveLoad: (MemberLoad) -> List<String>,
+    ): ChainResolution {
         val members = mutableMapOf<String, Pair<Set<String>, Boolean>>()
         val knownKinds = mutableSetOf<MemberKind>()
         for (kind in kinds) {

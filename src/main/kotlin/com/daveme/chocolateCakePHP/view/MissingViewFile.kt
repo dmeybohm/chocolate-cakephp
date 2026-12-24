@@ -201,7 +201,9 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
         private fun rendersFromUnreadPaths(call: PsiElement): Boolean {
             val phpClass = PsiTreeUtil.getParentOfType(call, PhpClass::class.java) ?: return false
             val method = PsiTreeUtil.getParentOfType(call, Method::class.java)
-            if (phpClass.isAbstract || PhpIndex.getInstance(call.project).getDirectSubclasses(phpClass.fqn).isNotEmpty()) {
+            if (phpClass.isAbstract ||
+                PhpIndex.getInstance(call.project).getDirectSubclasses(phpClass.fqn).isNotEmpty()
+            ) {
                 return true
             }
             if (method != null && hasUnreadTemplatePath(method)) {
@@ -225,7 +227,8 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
                 val name = reference.name ?: return@any false
                 isCalledOnViewBuilder(reference) && reference.parameters.isNotEmpty() && (
                     name in VIEW_BUILDER_SETTERS ||
-                        (name in templatePathSetterMethods && PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
+                        (name in templatePathSetterMethods &&
+                            PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
                     )
             }
             // The `viewPath` assignments of the method are among these on the versions that read them:

@@ -222,7 +222,12 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
 
     // A controller resolves the link through its configured members, and a CakePHP 2 model
     // through its associations:
-    private fun chainLinkType(project: Project, phpIndex: PhpIndex, receivers: List<String>, fieldName: String): PhpType? {
+    private fun chainLinkType(
+        project: Project,
+        phpIndex: PhpIndex,
+        receivers: List<String>,
+        fieldName: String,
+    ): PhpType? {
         val result = PhpType()
         receivers.filter { it.isAnyControllerClass() }
             .forEach { result.add(configuredFieldType(it, fieldName, project)) }

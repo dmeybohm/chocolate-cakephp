@@ -38,14 +38,19 @@ fun createMissingCell(project: Project, missingCell: MissingCell) {
         dialog.choices
     }
     WriteCommandAction.runWriteCommandAction(project, "Create Cell", null, Runnable {
-        val classFile = createProjectFile(project, choices.classPath, cellClassText(project, missingCell), "Create Cell")
-            ?: return@Runnable
+        val classFile = createProjectFile(
+            project,
+            choices.classPath,
+            cellClassText(project, missingCell),
+            "Create Cell",
+        ) ?: return@Runnable
         choices.templates.forEachIndexed { index, template ->
             if (template.create && missingCell.templates.getOrNull(index)?.exists == false) {
                 createViewFile(project, template.path)
             }
         }
-        OpenFileDescriptor(project, classFile.virtualFile, actionBodyOffset(classFile, missingCell.action)).navigate(true)
+        OpenFileDescriptor(project, classFile.virtualFile, actionBodyOffset(classFile, missingCell.action))
+            .navigate(true)
     })
 }
 

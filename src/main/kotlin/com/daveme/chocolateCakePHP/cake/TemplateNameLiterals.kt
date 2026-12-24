@@ -194,7 +194,11 @@ private fun templateNameNodes(
         }
         node.isTernaryExpression() -> namesOf(ternaryValues(node))
         node.isMatchExpression() ->
-            namesOf(node.getChildren(null).filter { it.isMatchArm() || it.isDefaultMatchArm() }.flatMap { matchArmBody(it) })
+            namesOf(
+                node.getChildren(null)
+                    .filter { it.isMatchArm() || it.isDefaultMatchArm() }
+                    .flatMap { matchArmBody(it) }
+            )
         node.isParenthesizedExpression() -> namesOf(node.getChildren(null).filter { isExpressionNode(it) })
         else -> emptyList()
     }
