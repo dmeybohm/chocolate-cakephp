@@ -260,3 +260,11 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `ViewVariableASTDataIndexer` for the two of `ViewReferenceScan.kt`, and `templatePathsOf` for
   the overload of `TemplatePathSetters.kt`. Every other name of the three steps was read again
   at the line that uses it. The plan now says to add imports from what the compiler reports.
+
+### Session #2
+
+Each step's PR is based on the branch of the step before it, in the worktree
+`worktree/code-organization-view-siblings`.
+
+- Step 1, `code-organization-asset-package`: done, as planned. The new id of the action was looked
+  up in the IDE the tests run in, and not in `runIde`: it finds the action, with its shortcut.

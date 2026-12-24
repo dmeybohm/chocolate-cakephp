@@ -36,7 +36,7 @@
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewHelperInViewCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewHelperInViewHelperCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewVariableCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.AssetCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.asset.AssetCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.TableLocatorCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ConfiguredNameCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.CustomFinderCompletionContributor" />
@@ -50,7 +50,7 @@
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.CustomFinderGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.ContainGotoDeclarationHandler" />
@@ -64,10 +64,10 @@
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
-        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.AssetToUsagesGotoRelatedProvider" />
+        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.asset.AssetToUsagesGotoRelatedProvider" />
 
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.ViewFileIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.AssetUsageIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex" />
         <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
@@ -126,8 +126,8 @@
             <keyboard-shortcut first-keystroke="control meta shift UP" keymap="Mac OS X 10.5+" />
         </action>
 
-        <action id="com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction"
-                class="com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction"
+        <action id="com.daveme.chocolateCakePHP.asset.GotoAssetUsagesAction"
+                class="com.daveme.chocolateCakePHP.asset.GotoAssetUsagesAction"
                 text="Go to Asset Users"
                 icon="com.daveme.chocolateCakePHP.core.CakeIcons.LOGO_PNG"
                 description="Go to the views, elements and layouts that include this asset.">
