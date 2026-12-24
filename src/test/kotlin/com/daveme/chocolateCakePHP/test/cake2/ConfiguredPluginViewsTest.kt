@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl

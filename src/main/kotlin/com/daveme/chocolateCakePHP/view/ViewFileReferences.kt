@@ -13,6 +13,10 @@ import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceData
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex

@@ -23,7 +23,7 @@ import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isVariable
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
-import com.daveme.chocolateCakePHP.view.ReferencePluginContext
+import com.daveme.chocolateCakePHP.viewfileindex.ReferencePluginContext
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

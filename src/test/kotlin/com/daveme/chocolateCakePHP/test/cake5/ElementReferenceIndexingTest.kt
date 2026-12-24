@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl

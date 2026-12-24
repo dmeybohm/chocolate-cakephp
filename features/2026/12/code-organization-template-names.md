@@ -190,3 +190,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
     `isTemplateDir` went to `TemplatesDir.kt` and not to `TemplatePath.kt`, for the reason the
     plan now gives.
   - 29 test files changed, on import lines and the three calls of `templateKeyOfPath`.
+- Step 2, `code-organization-viewfileindex-package`: done, as planned. The main source and the
+  tests compile, and `ktlintCheck` and the layer check pass. The targeted tests have not been run.
+  - No moved file imports `view`. Four files of `view` gained imports of the package, seven lines.
+  - 30 test files changed, on import lines alone.
+  - The imports between the packages are those of the layout's table. `view` is 40 files and
+    4,713 lines, 21% of the main source, and the other packages import 14 names from it, on 16
+    lines.
