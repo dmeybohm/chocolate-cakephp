@@ -18,6 +18,13 @@ class DeclaredFieldCompletionTest : Cake5BaseTestCase() {
         assertEquals("App\\Controller\\Component\\UnloadedComponent", typeTextOf("Unloaded"))
     }
 
+    fun `test a component the controller declares as a field is offered once`() {
+        configure(controller(members = "public \$Unloaded;", body = "\$this-><caret>"))
+        val result = completions()
+        assertEquals(1, result.count { it == "Unloaded" })
+        assertTrue(result.contains("MovieMetadata"))
+    }
+
     fun `test a component an interface of the controller declares is offered once`() {
         writeFile("$controllerDirectory/HasUnloaded.php", """
             <?php

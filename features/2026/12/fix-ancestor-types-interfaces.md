@@ -19,9 +19,8 @@ The function also looped with `.map`, throwing away the lists it built.
    parent, a trait and an interface are all four classes.
 2. Add the interfaces to the result, after the traits, in the order the doc comment gives.
 3. Loop with `.forEach` in place of `.map`.
-
-The `.map` in `completeFromClasses` in `core/Completion.kt` is the same pattern and is left for
-a separate change.
+4. Loop with `.forEach` in `completeFromClasses` in `core/Completion.kt`, which had the same
+   pattern, and test what it offers through a controller's completion.
 
 ## Implementation Progress
 
@@ -36,3 +35,16 @@ a separate change.
   `cake2.FrameworkNotIndexedControllerTest`: 194 tests.
 - `./gradlew ktlintCheck` passes.
 - No changelog entry: the effect on completion was not checked in the IDE.
+
+### Session #2
+
+- Step 4 done, with `cake5.DeclaredFieldCompletionTest`.
+- Its test of a component the controller declares as a field failed, with the component offered
+  twice. `hasFieldAlready` called `findFieldByName(propertyName, true)`, and the second argument
+  asks for a constant, so a declared field was never found. It now passes `false`.
+- With that, `findFieldByName` finds an interface's `@property` through the controller itself, so
+  the interface test passes with or without the interfaces in the ancestor types. With main's
+  behaviour for both, the field test and the interface test each fail with the component offered
+  twice.
+- Added a changelog line under 1.2.0 for the completion fix.
+- `./gradlew test` passes: 6106 tests. `./gradlew ktlintCheck` passes.

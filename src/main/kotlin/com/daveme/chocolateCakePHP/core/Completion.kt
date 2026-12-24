@@ -79,7 +79,7 @@ fun CompletionResultSet.completeFromClasses(
 
 internal fun hasFieldAlready(containingClasses: List<PhpClass>, propertyName: String): Boolean =
     containingClasses.any {
-        val hasField = it.findFieldByName(propertyName, true) != null
+        val hasField = it.findFieldByName(propertyName, false) != null
         if (hasField) { return@any true }
         val docComment = it.docComment ?: return@any false
         // todo: filter private properties
