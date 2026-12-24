@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
 import com.intellij.psi.PsiFile
 

@@ -1,9 +1,11 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.StringPart
 import com.daveme.chocolateCakePHP.core.isConcatenation
 import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.core.joinedParts
+import com.daveme.chocolateCakePHP.core.templateNameLiterals
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression

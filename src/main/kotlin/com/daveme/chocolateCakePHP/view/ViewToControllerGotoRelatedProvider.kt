@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.isCakeViewFile
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.navigation.GotoRelatedItem

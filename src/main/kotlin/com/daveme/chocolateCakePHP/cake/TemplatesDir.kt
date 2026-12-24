@@ -146,3 +146,60 @@ fun appRootDirectoryFromViewFile(
 
 fun isCakeViewFile(project: Project, settings: Settings, file: PsiFile): Boolean =
     templatesDirectoryOfViewFile(project, settings, file) != null
+
+private fun isTemplateDir(currentDir: VirtualFile): Boolean {
+    return currentDir.name == "templates" ||
+            currentDir.name == "Template" ||
+            currentDir.name == "View"
+}
+
+/**
+ * The directory a relative template name in [sourceFile] is put under when no template path is
+ * known, with a trailing slash: the default template path of a controller or cell, and for any
+ * other file the directory it is in under its templates directory.
+ */
+fun defaultPathOfSourceFile(
+    projectDir: VirtualFile,
+    sourceFile: VirtualFile,
+): String? {
+    val controllerPath = controllerPathFromControllerFile(sourceFile)
+    if (controllerPath != null) {
+        return controllerPath.defaultTemplatePath
+    }
+    val cellPath = cellPathFromCellFile(projectDir, sourceFile)
+    if (cellPath != null) {
+        return cellPath.defaultTemplatePath
+    }
+
+    val containingDir = sourceFile.parent ?: return null
+    return directoryInTemplatesDir(projectDir, containingDir)
+}
+
+/**
+ * The path of the directory [sourceFile] under the templates directory it is in, with a trailing
+ * slash, or null when it is in none.
+ */
+fun directoryInTemplatesDir(
+    projectDir: VirtualFile,
+    sourceFile: VirtualFile
+): String? {
+    val paths = mutableListOf<String>()
+    var currentDir: VirtualFile? = sourceFile
+    var foundTemplatesDir = false
+    while (
+        currentDir != null &&
+        sourceFile != projectDir
+    ) {
+        val found = isTemplateDir(currentDir)
+        if (found) {
+            foundTemplatesDir = true
+            break
+        }
+        paths.add(currentDir.name)
+        currentDir = currentDir.parent
+    }
+    if (foundTemplatesDir)
+        return paths.reversed().joinToString(separator = "/") + "/"
+    else
+        return null
+}

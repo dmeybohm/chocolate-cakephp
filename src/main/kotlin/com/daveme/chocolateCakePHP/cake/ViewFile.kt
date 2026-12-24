@@ -1,7 +1,5 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
@@ -69,13 +67,13 @@ fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFil
     val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
     val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
-    val key = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, relativePath)
+    val key = templateKeyOfPath(templatesDir, settings, relativePath)
     val plugin = conventions.pluginOf(file, project.guessProjectDir(), settings)
         ?: return ViewFile(conventions, key, null)
     return ViewFile(conventions, key.removePrefix(conventions.overridePrefix(plugin)), plugin)
 }
 
-private val VIEW_FILE_KEY = Key.create<CachedValue<ViewFile?>>("com.daveme.chocolateCakePHP.view.ViewFile")
+private val VIEW_FILE_KEY = Key.create<CachedValue<ViewFile?>>("com.daveme.chocolateCakePHP.cake.ViewFile")
 
 /**
  * [file] as a view file, when it is one, kept until a file is moved or renamed, or the roots or

@@ -1,7 +1,10 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
+import com.daveme.chocolateCakePHP.core.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.core.templateNamesOfClickedLiteral
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

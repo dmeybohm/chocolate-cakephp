@@ -2,8 +2,11 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
+import com.daveme.chocolateCakePHP.cake.renderedTemplateName
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.laterUsesOfAssignedVariable
+import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 

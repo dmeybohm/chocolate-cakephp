@@ -105,8 +105,13 @@ Eight declarations go to `cake`, to the file of their subject:
 | `templateKeyOfPath`, a member of `ViewFileIndexService` | `ViewFileIndexService.kt` | `TemplateNames.kt`, at the top level |
 | `templateKeyOfName`, `templateKeyOfAction`, `String.removeImmediateParentDir` | `ViewFileIndexService.kt` | `TemplateNames.kt` |
 | `endOfRelativeName` | `ViewFileReferences.kt` | `TemplateNames.kt` |
-| `defaultPathOfSourceFile`, `directoryInTemplatesDir`, with the private `isTemplateDir` | `ViewFileIndexService.kt` | `TemplatePath.kt` |
+| `defaultPathOfSourceFile`, `directoryInTemplatesDir`, with the private `isTemplateDir` | `ViewFileIndexService.kt` | `TemplatesDir.kt` |
 | `templatePathSetterMethods` | `TemplatePathSetters.kt` | `TemplatePath.kt` |
+
+The three of the fourth row say where a file is under a templates directory, which is the subject
+of `TemplatesDir.kt`: it has `templatesDirectoryOfViewFile` and what finds the root of a plugin
+from a view file. They are 65 lines, and `TemplatePath.kt` is 59, so with them there git would no
+longer follow that file as renamed from `view`.
 
 `templateKeyOfPath` is the one whose callers change: `ViewFileIndexService.templateKeyOfPath(...)`
 becomes `templateKeyOfPath(...)`, in `ViewFile.kt`, two files of `viewvariable` and three tests.
@@ -172,3 +177,16 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Wrote this plan, on the branch `code-organization-template-names`.
 - Decided before it was written: the two files that read expressions go to `core` and not to
   `cake`, and `TemplatePathSetters.kt` and `KnownTemplateValues.kt` stay in `view`.
+
+### Session #2
+
+- Step 1, `code-organization-template-names`: done. The main source and the tests compile, and
+  `ktlintCheck` and the layer check pass. The targeted tests have not been run.
+  - 21 files of `view` gained imports, 77 lines. `ViewFileIndexService.kt` is not one of them:
+    it named `templateKeyOfPath` only to declare it, and lost the seven imports that what left it
+    used. `TemplateLookup.kt` gained `templateKeysOf` of `cake`, which its extension calls.
+  - `BaseTestCase` still imports `templateKeysOf` from `view`, for the extension.
+  - Changed while implementing: `defaultPathOfSourceFile`, `directoryInTemplatesDir` and
+    `isTemplateDir` went to `TemplatesDir.kt` and not to `TemplatePath.kt`, for the reason the
+    plan now gives.
+  - 29 test files changed, on import lines and the three calls of `templateKeyOfPath`.

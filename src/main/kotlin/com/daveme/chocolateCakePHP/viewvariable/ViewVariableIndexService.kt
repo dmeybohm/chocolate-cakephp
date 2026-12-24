@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.viewvariable
 
+import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.view.ViewFileCache
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.RecursionManager

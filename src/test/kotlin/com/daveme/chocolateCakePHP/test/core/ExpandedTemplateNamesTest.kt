@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.view.MAX_EXPANDED_TEMPLATE_NAMES
-import com.daveme.chocolateCakePHP.view.expandTemplateNames
+import com.daveme.chocolateCakePHP.core.MAX_EXPANDED_TEMPLATE_NAMES
+import com.daveme.chocolateCakePHP.core.expandTemplateNames
 import junit.framework.TestCase
 
 class ExpandedTemplateNamesTest : TestCase() {

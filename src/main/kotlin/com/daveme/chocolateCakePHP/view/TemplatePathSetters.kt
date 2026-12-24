@@ -1,13 +1,16 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.precedingAssignments
+import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
@@ -62,12 +65,6 @@ fun isCalledOnViewBuilder(methodReference: MethodReference): Boolean {
     }
     return false
 }
-
-/**
- * The view builder methods that set the template path, the second on CakePHP 3 only, where it is a
- * getter without an argument.
- */
-val templatePathSetterMethods = setOf("setTemplatePath", "templatePath")
 
 /**
  * The places [method] sets the template path, in the order they run: its calls of

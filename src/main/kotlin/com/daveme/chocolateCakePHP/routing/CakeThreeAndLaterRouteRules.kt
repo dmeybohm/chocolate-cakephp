@@ -6,12 +6,12 @@ import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.latinCapitalize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil

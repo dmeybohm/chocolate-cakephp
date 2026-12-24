@@ -1,20 +1,20 @@
 package com.daveme.chocolateCakePHP.viewvariable
 
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
+import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.RelativeRender
-import com.daveme.chocolateCakePHP.view.TemplatePath
-import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.ViewReference
 import com.daveme.chocolateCakePHP.view.ViewReferenceMatcher
 import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.templatePathsOf
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -209,7 +209,7 @@ internal class ViewVariableSourceWalk(
             return null
         }
         val templatesDir = templatesDirectoryOfViewFile(project, settings, reference.file) ?: return null
-        val key = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, reference.path)
+        val key = templateKeyOfPath(templatesDir, settings, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }
 

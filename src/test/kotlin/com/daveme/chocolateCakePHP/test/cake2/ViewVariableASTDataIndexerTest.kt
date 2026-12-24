@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
 import com.daveme.chocolateCakePHP.viewvariable.SourceKind
 import com.daveme.chocolateCakePHP.viewvariable.VarKind
@@ -349,7 +349,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         """.trimIndent())
         val viewFile = myFixture.findFileInTempDir("cake2/app/View/Movie/json/index.ctp")!!
         val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile)!!
-        val canonical = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, viewFile.path)
+        val canonical = templateKeyOfPath(templatesDir, settings, viewFile.path)
 
         assertEquals(setOf(viewSetKey(canonical)), index.keys)
         assertEquals(viewSetKey("Movie/index"), index.keys.single())

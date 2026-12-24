@@ -1,5 +1,7 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
+import com.daveme.chocolateCakePHP.cake.ViewFile
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
@@ -8,8 +10,6 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.core.substringOrNull
-import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

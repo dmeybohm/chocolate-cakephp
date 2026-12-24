@@ -8,11 +8,15 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
+import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
+import com.daveme.chocolateCakePHP.cake.templateKeyOfName
+import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.collectMethodCalls
+import com.daveme.chocolateCakePHP.core.extractTemplateNames
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isArrayValue
 import com.daveme.chocolateCakePHP.core.isClassMethod
@@ -20,10 +24,6 @@ import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isVariable
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.ReferencePluginContext
-import com.daveme.chocolateCakePHP.view.ViewFileIndexService
-import com.daveme.chocolateCakePHP.view.extractTemplateNames
-import com.daveme.chocolateCakePHP.view.resolveTemplateKey
-import com.daveme.chocolateCakePHP.view.templateKeyOfName
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -100,7 +100,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return
         }
-        val ownKey = ViewFileIndexService.templateKeyOfPath(templatesDir, settings, virtualFile.path)
+        val ownKey = templateKeyOfPath(templatesDir, settings, virtualFile.path)
         val rootNode = psiFile.node ?: return
         val ctx = ScopeAssignments()
         val conventions = templatesDir.conventions
