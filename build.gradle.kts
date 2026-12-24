@@ -250,19 +250,19 @@ tasks {
         }
     }
 
-    // ktlint runs only the import rules that .editorconfig turns on. The scripts are named rather
+    // ktlint runs only the rules that .editorconfig turns on. The scripts are named rather
     // than matched by a pattern, which could reach the checkouts under worktree/.
     val ktlintFiles = listOf("src/**/*.kt", "build.gradle.kts", "settings.gradle.kts")
     register<JavaExec>("ktlintCheck") {
         group = "verification"
-        description = "Checks the order of the imports, and that none is a wildcard"
+        description = "Checks the imports and the formatting"
         classpath = ktlint
         mainClass = "io.github.ktlint.core.Main"
         args(ktlintFiles)
     }
     register<JavaExec>("ktlintFormat") {
         group = "formatting"
-        description = "Puts the imports in order"
+        description = "Corrects the imports and the formatting, where ktlint can"
         classpath = ktlint
         mainClass = "io.github.ktlint.core.Main"
         args(listOf("--format") + ktlintFiles)

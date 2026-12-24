@@ -19,13 +19,19 @@ Be wary of rebasing to undo a mistake. You can amend the previous
 commit, but if you have to go back further in the history, prefer
 to make a new commit instead.
 
-## Imports
+## Formatting
 
-Every import names one declaration, with no wildcards, and the imports
-are in one block in the order `.editorconfig` gives. CI checks this with
-`./gradlew ktlintCheck`. `./gradlew ktlintFormat` puts the imports in
-order, but a wildcard has to be replaced by hand. Neither reports an
-unused import.
+`.editorconfig` turns on the ktlint rules the source keeps to. CI checks
+them with `./gradlew ktlintCheck`, and `./gradlew ktlintFormat` corrects
+all but wildcard imports and long lines, which are done by hand.
+
+- Every import names one declaration, with no wildcards, and none is
+  unused. The imports are in one block in the order `.editorconfig`
+  gives.
+- A branch of an `if` or `else` that runs over several lines has braces.
+- A line is at most 120 characters, except in the tests. A chain breaks
+  before its `.`, an argument list goes one argument to a line, and a
+  long condition gets a name.
 
 ## Package layout
 
