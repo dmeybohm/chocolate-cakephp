@@ -40,7 +40,9 @@ entry classes their rows are.
 Out of scope:
 
 - The packages and the check of their layers. No file moves.
-- Any change in behaviour. The settings pages show the same tables and save the same settings.
+- Any change in behaviour but one. The settings pages show the same tables and save the same
+  settings. The data views page stops sharing its list of rows with the settings it has applied,
+  which step 2 says more of.
 - The aesthetics of the tests. Step 1 runs the whitespace rules over them, which ktlint corrects
   itself, and leaves their long lines.
 - The forms and dialogs of `ui`, other than the lines that call the table models.
@@ -143,12 +145,46 @@ What the overrides did that `ListTableModel` does not do by default, and has to 
 - **No sorting.** The overrides answer `isSortable()` with false and `getDefaultSortKey()` with
   null. `ListTableModel` takes whether it is sortable from its columns, and its default sort key
   is the first column unless its constructor is given -1. The functions give it -1 and set
-  `isSortable = false`. A new test reads the rows of a page whose plugins are not in
-  alphabetical order.
+  `isSortable = false`.
 - **A list the model may add to.** `addRow` adds to the list the constructor was given, so it
   gets a mutable copy of the settings' list, as today.
 - **A copy on apply.** `items` is a read-only view of the model's own list. The forms copy it
   into the settings state.
+
+The copy is a fix on the data views page. `DataViewsForm` gives the settings state the model's
+own list today, and `Settings.loadState` copies a state with `XmlSerializerUtil.copyBean`, which
+sets each property to the value it reads, so the settings and the table then hold one list. A
+row added after an apply is in the settings at once, without an apply and without a rebuild of
+the indexes, and `isModified` compares the list with itself. `PluginForm` maps its rows to
+configs and has never shared a list.
+
+#### Tests
+
+The form tests cover what the pages list and the removal of a row. They do not cover an edit,
+which is where this step changes all three forms, or what an apply saves.
+
+The toolbars open a dialog to edit a row, which a headless test cannot show, so the three
+functions that put the dialog's answer in the table become `internal` with
+`@VisibleForTesting`: `PluginForm.setPluginConfig`, `PluginForm.setThemeConfig` and a new
+`DataViewsForm.setExtension`, which is the body of the two lambdas there today. A helper in
+`BaseTestCase`, `tableModelsIn(component)`, gives the `ListTableModel` of each table of a page,
+for the two tests that cast a model today and for the new ones.
+
+| Test | Checks |
+|---|---|
+| `PluginFormTest`: an edited plugin is saved | `setPluginConfig` on row 0, `apply`, then `settings.pluginConfigs` |
+| `PluginFormTest`: a namespace gains its leading backslash | the same with the namespace `Blog`, for the `copy` |
+| `PluginFormTest`: an edited theme is saved | `setThemeConfig` with both values changed, `apply`, then `settings.themeConfigs` |
+| `DataViewsFormTest`: an edited extension is saved | `setExtension` on row 0, `apply`, then `settings.dataViewExtensions` |
+| `DataViewsFormTest`: a later edit leaves the applied settings | `apply`, a row added to the model, then the settings as they were applied and `isModified` true |
+| both: the rows keep the order of the settings | a page whose settings are not in alphabetical order |
+| both: the tables do not sort | `isSortable` false and `defaultSortKey` null, for each of the three models |
+
+The order of the rows does not show that sorting is off, since a sortable table that nothing has
+sorted lists its rows in order too. The last test is what shows it.
+
+The test of a later edit is expected to fail on `main`. Run it there first, to see that it tests
+the sharing and not something else.
 
 What they did that nothing relies on: `setValueAt` threw for a column out of range and
 `addRow` for null. No caller is left for the first, and Kotlin types rule out the second.
@@ -197,8 +233,8 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
   test passes. The main source and the tests compile. After commit 1, the diff with whitespace
   ignored has only braces and removed blank lines.
 - Step 2: `PluginFormTest`, `DataViewsFormTest`, `EditPluginEntryDialogTest` and
-  `EditThemeEntryDialogTest`, in `test/core`, with the new test of the order of the rows.
-  `./gradlew ktlintCheck`.
+  `EditThemeEntryDialogTest`, in `test/core`, with the seven new tests of step 2. The test of a
+  later edit fails on `main` and passes on the branch. `./gradlew ktlintCheck`.
 
 No assumption tests are needed, since no step depends on what CakePHP does at runtime.
 
@@ -213,3 +249,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   special case. The plan is two steps.
 - Decided after review: the tests stay exempt from the line limit. The plan has no open question
   left.
+- Changed after review: step 2 names its tests. The form tests covered no edit and no saved
+  value, and the order of the rows could not show that sorting is off. Looking at what an apply
+  saves found that the data views page shares its list with the settings, which the copy fixes.
