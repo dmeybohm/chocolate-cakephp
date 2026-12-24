@@ -22,14 +22,16 @@ files and ten packages: the root and nine below it.
    |---|---|---|---|---|
    | assets | 9 | 854 | 2 | 0 |
    | view helpers | 6 | 557 | 3 | 0 |
-   | view variables | 13 | 1,999 | 17 | 0 |
+   | view variables | 13 | 1,999 | 15 | 0 |
 
 3. **The view helpers are why `view` imports `configuredmember`.** All 16 of its imports from
    that package are in the six `ViewHelper...` files.
 
 The figures come from the names one file of `view` uses that another declares at the top level
-and not as private, with comments left out. Count again at each step: the compiler is the check
-of the names a moved file needs, and the layer check of the direction.
+and not as private, with comments left out. A name the file declares for itself is not counted,
+and a name declared in two files is counted for the file whose parameters the call has. Count
+again at each step: the compiler is the check of the names a moved file needs, and the layer
+check of the direction.
 
 ## The layout
 
@@ -110,6 +112,10 @@ Each step moves its files with `git mv`, changes their package line, adds the im
 names of `view` they use, and has `plugin.xml`, the root and the tests follow. No file left in
 `view` gains an import. `./gradlew ktlintFormat` puts the changed imports in order.
 
+The names listed in each step are what to expect, and not the list to add from. A moved file
+gains an import only for a name the compiler reports as unresolved, since neither ktlint task
+reports an unused import. A step whose imports differ from its list says so in its progress.
+
 No step depends on another. They are stacked so that `plugin.xml` and `AllIndexes.kt` are
 changed by one branch at a time, the smallest first.
 
@@ -148,23 +154,26 @@ Six files: `ViewHelperGotoDeclarationHandler`, `ViewHelperInViewCompletionContri
 Thirteen files: the ten named `ViewVariable...`, and `RawViewVar`, `IndirectViewVariables` and
 `UndefinedViewVariableInspectionSuppressor`.
 
-- Seven files gain imports of `view`, 24 lines in all, of 17 names. Two files have 17 of the
-  lines, for what they read of the view file index:
+- Seven files gain imports of `view`, 22 lines in all, of 15 names. Two files have 15 of the
+  lines, for what they read of the view file index: `ViewVariableSourceWalk` ten and
+  `ViewVariableASTDataIndexer` five.
 
   | File of `view` | Names | Used by |
   |---|---|---|
   | `ViewFile.kt` | `ViewFile`, `viewFileOf` | `RawViewVar`, the suppressor, the completion contributor, the type provider, `ViewVariableIndexService`, `ViewVariableSourceWalk` |
   | `ViewFileCache.kt` | `ViewFileCache` | `ViewVariableIndexService` |
   | `ViewFileIndexService.kt` | `ViewFileIndexService`, `ViewReference`, `templateKeyOfName` | `ViewVariableASTDataIndexer`, `ViewVariableSourceWalk` |
-  | `ViewFileReferences.kt` | `ViewReferenceMatcher`, `RelativeRender`, `relativeRenderOf`, `indexedReferencesTo` | `ViewVariableSourceWalk` |
+  | `ViewFileReferences.kt` | `ViewReferenceMatcher`, `RelativeRender`, `relativeRenderOf`, `indexedReferencesTo`, `templatePathsOf` | `ViewVariableSourceWalk` |
   | `ViewFileDataIndexer.kt` | `ReferencePluginContext` | `ViewVariableASTDataIndexer` |
-  | `ViewReferenceScan.kt` | `findMethodDeclarations`, `parseMethodDeclaration` | `ViewVariableASTDataIndexer` |
   | `TemplateNameLiterals.kt` | `extractTemplateNames` | `ViewVariableASTDataIndexer` |
   | `TemplateNames.kt` | `resolveTemplateKey` | `ViewVariableASTDataIndexer` |
-  | `TemplatePath.kt`, `TemplatePathSetters.kt` | `TemplatePath`, `templatePathsOf` | `ViewVariableSourceWalk` |
+  | `TemplatePath.kt` | `TemplatePath` | `ViewVariableSourceWalk` |
 
-  Four of the names are internal: `extractTemplateNames`, `templatePathsOf`,
-  `findMethodDeclarations` and `parseMethodDeclaration`. They stay internal.
+  One of the names is internal, `extractTemplateNames`, and stays internal.
+- Two names look as if they cross and do not. `ViewVariableASTDataIndexer` has private
+  `findMethodDeclarations` and `parseMethodDeclaration` of its own, and calls those, not the
+  two of `ViewReferenceScan.kt`. `templatePathsOf` is declared in `TemplatePathSetters.kt` too,
+  taking a list of setters, and the walk calls the one of `ViewFileReferences.kt`.
 - `AllIndexes.kt` imports `VIEW_VARIABLE_INDEX_KEY` and follows.
 - `plugin.xml` names a class of the thirteen on four lines.
 - The names of the two caches in `ViewVariableIndexService.kt` follow. The id of the index in
@@ -183,7 +192,7 @@ way.
   eight names of the cells. The cells use the template names, the lookup and what creates a view
   file. A package beside `view` would be in a cycle with it.
 - **A package of what the features share.** What the three use of `view`, with what that uses
-  in turn, is 25 files and 4,096 lines: the template names, the lookup and the view file index.
+  in turn, is 25 files and 4,071 lines: the template names, the lookup and the view file index.
   Eleven of those files each reach all the others, `ViewFile.kt` among them. It would be the
   largest package and not a small shared one. With it, the cells could be a package too, once
   `createViewFile`, `createProjectFile` and `ViewFileCreatedHandler` moved down. That can be
@@ -246,3 +255,8 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   package of shared code between them, and the cells stay in `view`.
 - Changed after review: the five names that spell out `view` and that no user holds follow their
   class. The id of the view variable index stays.
+- Changed after a second review: the imports of step 3 are 22 lines of 15 names, not 24 of 17.
+  The count took the private `findMethodDeclarations` and `parseMethodDeclaration` of
+  `ViewVariableASTDataIndexer` for the two of `ViewReferenceScan.kt`, and `templatePathsOf` for
+  the overload of `TemplatePathSetters.kt`. Every other name of the three steps was read again
+  at the line that uses it. The plan now says to add imports from what the compiler reports.
