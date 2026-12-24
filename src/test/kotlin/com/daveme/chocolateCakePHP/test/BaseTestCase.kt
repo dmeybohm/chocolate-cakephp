@@ -44,6 +44,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.TestApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.util.ui.ListTableModel
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.php.lang.inspections.PhpUndefinedVariableInspection
 import com.jetbrains.php.lang.psi.elements.FieldReference
@@ -836,6 +837,12 @@ abstract class BaseTestCase : BasePlatformTestCase() {
                 (0 until table.columnCount).map { column -> table.getValueAt(row, column).toString() }
             }
         }
+
+    /**
+     * The model of each table in [component], in order.
+     */
+    protected fun tableModelsIn(component: JComponent): List<ListTableModel<*>> =
+        componentsIn(component, JTable::class.java).map { it.model as ListTableModel<*> }
 
     // A dialog has no content pane in a headless test, so its panel is reached
     // through the component it focuses.

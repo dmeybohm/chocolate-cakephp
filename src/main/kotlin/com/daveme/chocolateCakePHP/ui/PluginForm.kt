@@ -12,6 +12,8 @@ import com.intellij.ui.ToolbarDecorator
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.table.TableView
+import com.intellij.util.ui.ListTableModel
+import org.jetbrains.annotations.VisibleForTesting
 import java.util.function.Consumer
 import javax.swing.JComponent
 
@@ -21,8 +23,8 @@ private const val EDIT_THEME_CONFIG_TITLE = "Edit Theme Config"
 class PluginForm(private val project: Project) : SearchableConfigurable {
     private lateinit var pluginTableView: TableView<PluginEntry>
     private lateinit var themeTableView: TableView<ThemeEntry>
-    private lateinit var pluginTableModel: PluginTableModel
-    private lateinit var themeTableModel: ThemeTableModel
+    private lateinit var pluginTableModel: ListTableModel<PluginEntry>
+    private lateinit var themeTableModel: ListTableModel<ThemeEntry>
 
     override fun getId(): String = "com.daveme.chocolateCakePHP.PluginForm"
 
@@ -30,8 +32,8 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
 
     override fun createComponent(): JComponent {
         val settings = Settings.getInstance(project)
-        pluginTableModel = PluginTableModel.fromSettings(settings)
-        themeTableModel = ThemeTableModel.fromSettings(settings)
+        pluginTableModel = pluginTableModel(settings)
+        themeTableModel = themeTableModel(settings)
 
         pluginTableView = TableView(pluginTableModel)
         val pluginDecorator = toolbarFor(pluginTableView)
@@ -82,7 +84,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
                 project,
                 EDIT_PLUGIN_CONFIG_TITLE,
                 selected.toPluginConfig(),
-                pluginTableModel.pluginEntries,
+                pluginTableModel.items,
                 selectedRow,
             )
             dialog.action = Consumer { setPluginConfig(it, selectedRow) }
@@ -94,7 +96,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
                 project,
                 EDIT_PLUGIN_CONFIG_TITLE,
                 defaultPluginConfig(),
-                pluginTableModel.pluginEntries,
+                pluginTableModel.items,
                 -1,
             )
             dialog.action = Consumer {
@@ -130,17 +132,19 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
         decorator.disableUpDownActions()
     }
 
-    private fun setPluginConfig(pluginConfig: PluginConfig, selectedRow: Int) {
+    @VisibleForTesting
+    internal fun setPluginConfig(pluginConfig: PluginConfig, selectedRow: Int) {
         val entry = PluginEntry.fromPluginConfig(pluginConfig)
-        if (!entry.cakeTwo && !entry.namespace.startsWith("\\")) {
-            entry.namespace = "\\" + entry.namespace
-        }
-        pluginTableModel.setRow(selectedRow, entry)
+        val needsBackslash = !entry.cakeTwo && !entry.namespace.startsWith("\\")
+        pluginTableModel.setItem(
+            selectedRow,
+            if (needsBackslash) entry.copy(namespace = "\\" + entry.namespace) else entry,
+        )
     }
 
-    private fun setThemeConfig(themeConfig: ThemeConfig, selectedRow: Int) {
-        themeTableModel.setValueAt(themeConfig.pluginPath, selectedRow, 0)
-        themeTableModel.setValueAt(themeConfig.assetPath, selectedRow, 1)
+    @VisibleForTesting
+    internal fun setThemeConfig(themeConfig: ThemeConfig, selectedRow: Int) {
+        themeTableModel.setItem(selectedRow, ThemeEntry.fromThemeConfig(themeConfig))
     }
 
     override fun isModified(): Boolean {
@@ -153,8 +157,8 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
     private fun applyToSettings(settings: Settings) {
         settings.loadState(
             settings.state.copy(
-                pluginConfigs = pluginTableModel.pluginEntries.map { it.toPluginConfig() },
-                themeConfigs = themeTableModel.themeEntries.map { it.toThemeConfig() },
+                pluginConfigs = pluginTableModel.items.map { it.toPluginConfig() },
+                themeConfigs = themeTableModel.items.map { it.toThemeConfig() },
                 // Clear legacy lists:
                 pluginNamespaces = listOf(),
             )

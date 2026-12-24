@@ -3,23 +3,20 @@ package com.daveme.chocolateCakePHP.ui
 import com.daveme.chocolateCakePHP.core.ThemeConfig
 
 data class ThemeEntry(
-    var pluginPath: String,
-    var assetPath: String = "webroot",
+    val pluginPath: String,
+    val assetPath: String = "webroot",
 ) {
     companion object {
-        @JvmStatic
-        fun fromThemeConfig(themeConfig: ThemeConfig): ThemeEntry {
-            return ThemeEntry(
+        fun fromThemeConfig(themeConfig: ThemeConfig): ThemeEntry =
+            ThemeEntry(
                 pluginPath = themeConfig.pluginPath,
                 assetPath = themeConfig.assetPath,
             )
-        }
     }
 
-    fun toThemeConfig(): ThemeConfig {
-        return ThemeConfig(
+    fun toThemeConfig(): ThemeConfig =
+        ThemeConfig(
             pluginPath = pluginPath,
             assetPath = assetPath,
         )
-    }
 }

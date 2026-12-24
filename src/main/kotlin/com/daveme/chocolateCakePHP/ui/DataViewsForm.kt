@@ -7,6 +7,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.table.TableView
+import com.intellij.util.ui.ListTableModel
+import org.jetbrains.annotations.VisibleForTesting
 import java.util.function.Consumer
 import javax.swing.JComponent
 
@@ -15,14 +17,14 @@ private const val EDIT_ENTRY_LABEL = "Data view extension"
 
 class DataViewsForm(private val project: Project) : SearchableConfigurable {
     private lateinit var tableView: TableView<String>
-    private lateinit var dataViewTableModel: DataViewTableModel
+    private lateinit var dataViewTableModel: ListTableModel<String>
 
     override fun getId(): String = "com.daveme.chocolateCakePHP.DataViewForm"
 
     override fun getDisplayName(): String = "CakePHP Data Views"
 
     override fun createComponent(): JComponent {
-        dataViewTableModel = DataViewTableModel.fromSettings(Settings.getInstance(project))
+        dataViewTableModel = dataViewTableModel(Settings.getInstance(project))
         tableView = TableView(dataViewTableModel)
 
         val decorator = toolbarFor(tableView)
@@ -30,7 +32,7 @@ class DataViewsForm(private val project: Project) : SearchableConfigurable {
             val selected = tableView.selectedObject ?: return@setEditAction
             val selectedRow = tableView.selectedRow
             val dialog = EditEntryDialog(EDIT_ENTRY_LABEL, EDIT_ENTRY_TITLE, project, selected)
-            dialog.action = Consumer { dataViewTableModel.setValueAt(it, selectedRow, 0) }
+            dialog.action = Consumer { setExtension(it, selectedRow) }
             dialog.show()
         }
         decorator.setAddAction {
@@ -58,6 +60,11 @@ class DataViewsForm(private val project: Project) : SearchableConfigurable {
         }
     }
 
+    @VisibleForTesting
+    internal fun setExtension(extension: String, selectedRow: Int) {
+        dataViewTableModel.setItem(selectedRow, extension)
+    }
+
     override fun isModified(): Boolean {
         val settings = Settings.getInstance(project)
         val newSettings = Settings.fromSettings(settings)
@@ -66,7 +73,7 @@ class DataViewsForm(private val project: Project) : SearchableConfigurable {
     }
 
     private fun applyToSettings(settings: Settings) {
-        settings.loadState(settings.state.copy(dataViewExtensions = dataViewTableModel.viewFiles))
+        settings.loadState(settings.state.copy(dataViewExtensions = dataViewTableModel.items.toList()))
     }
 
     override fun apply() {
