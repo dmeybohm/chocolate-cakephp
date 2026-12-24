@@ -4,7 +4,8 @@
 
 Planned 2026-12-24. This follows [code-organization-loose-ends](code-organization-loose-ends.md)
 and [code-organization-view-siblings](code-organization-view-siblings.md). It is a plan for one
-small change, on one branch and PR. See [Implementation Progress](#implementation-progress).
+small change in four steps, each its own branch and PR, stacked in order. See
+[Implementation Progress](#implementation-progress).
 
 ## The problem
 
@@ -91,7 +92,15 @@ Out of scope:
 
 ## Plan
 
-One branch, `code-organization-objects`, with a commit for each package and one for `AGENTS.md`.
+A branch and PR for each package and one for `AGENTS.md`, each PR based on the branch of the step
+before it:
+
+| Step | Branch |
+|---|---|
+| 1 | `code-organization-objects`, with this plan |
+| 2 | `code-organization-entity-functions` |
+| 3 | `code-organization-view-variable-functions` |
+| 4 | `code-organization-objects-rule` |
 
 ### Step 1: `model`
 
@@ -233,3 +242,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   first wording counted any private state as a reason. This plan narrows that to what an object
   keeps, so `EntityVirtualFieldTypes`, whose four constants only its own functions read, joined
   the three objects the review named.
+
+### Session #2
+
+- Changed before implementing: each step is its own branch and PR, stacked, and not a commit of
+  one branch.
+- Step 1, `code-organization-objects`: done, as planned. `ktlintCheck`, the layer check and the
+  two targeted tests for cake5 pass.
