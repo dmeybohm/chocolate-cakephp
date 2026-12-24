@@ -56,41 +56,38 @@ private fun PsiElement?.isArrayValue(): Boolean =
 private fun PsiElement?.isArrayKey(): Boolean =
     this?.node?.elementType == PhpElementTypes.ARRAY_KEY
 
-object AssociationPathResolver {
-
-    /**
-     * The tables reached from [tables] by following [hops], one association per segment.
-     */
-    fun walk(project: Project, tables: Collection<String>, hops: List<String>): List<String> {
-        var current = tables.toList()
-        for (hop in hops) {
-            current = targetTables(project, current, hop)
-            if (current.isEmpty()) {
-                break
-            }
+/**
+ * The tables reached from [tables] by following [hops], one association per segment.
+ */
+fun associationPathTables(project: Project, tables: Collection<String>, hops: List<String>): List<String> {
+    var current = tables.toList()
+    for (hop in hops) {
+        current = associationTargetTables(project, current, hop)
+        if (current.isEmpty()) {
+            break
         }
-        return current
     }
+    return current
+}
 
-    /**
-     * The tables the association [alias] of [tables] resolves to, by convention when no
-     * configuration of [tables] determines it. An alias that [tables] are all configured
-     * without resolves to nothing.
-     */
-    fun targetTables(project: Project, tables: Collection<String>, alias: String): List<String> {
-        val kinds = setOf(MemberKind.ASSOCIATION)
-        val configured = ConfiguredMemberService.memberType(project, tables, kinds, alias)
-        if (configured == null &&
-            MemberKind.ASSOCIATION in ConfiguredMemberService.loadedMembers(project, tables, kinds).initializeKinds
-        ) {
-            return emptyList()
-        }
-        val result = configured?.classes.orEmpty().map { it.fqn }.toMutableList()
-        if (configured == null || !configured.hasInitializeLoad) {
-            PhpIndex.getInstance(project)
-                .getPossibleTableClasses(Settings.getInstance(project), alias)
-                .mapTo(result) { it.fqn }
-        }
-        return result.distinct()
+/**
+ * The tables the association [alias] of [tables] resolves to, by convention when no
+ * configuration of [tables] determines it. An alias that [tables] are all configured
+ * without resolves to nothing.
+ */
+fun associationTargetTables(project: Project, tables: Collection<String>, alias: String): List<String> {
+    val kinds = setOf(MemberKind.ASSOCIATION)
+    val configured = ConfiguredMemberService.memberType(project, tables, kinds, alias)
+    if (configured == null &&
+        MemberKind.ASSOCIATION in ConfiguredMemberService.loadedMembers(project, tables, kinds).initializeKinds
+    ) {
+        return emptyList()
     }
+    val result = configured?.classes.orEmpty().map { it.fqn }.toMutableList()
+    if (configured == null || !configured.hasInitializeLoad) {
+        PhpIndex.getInstance(project)
+            .getPossibleTableClasses(Settings.getInstance(project), alias)
+            .mapTo(result) { it.fqn }
+    }
+    return result.distinct()
 }
