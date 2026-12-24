@@ -58,26 +58,26 @@ fun PhpIndex.getAllSubclassesRecursively(
  */
 fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
     val result = ArrayList<PhpClass>()
-    classes.map {
+    classes.forEach {
         val directClasses = getClassesByFQN(it)
 
         val superClasses = ArrayList<PhpClass>()
-        directClasses.map directSubclasses@{
+        directClasses.forEach directSubclasses@{
             val superClass = it.superClass ?: return@directSubclasses
             superClasses.add(superClass)
         }
 
         val interfaces = ArrayList<PhpClass>()
-        directClasses.map {
+        directClasses.forEach {
             interfaces += it.implementedInterfaces
         }
 
         val traits = ArrayList<PhpClass>()
-        directClasses.map {
+        directClasses.forEach {
             traits += it.traits
         }
 
-        result += directClasses + superClasses + traits
+        result += directClasses + superClasses + traits + interfaces
     }
 
     return result
