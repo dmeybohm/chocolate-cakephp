@@ -59,8 +59,7 @@ private fun expandDynamicEntry(rawVar: RawViewVar, sourceFile: PsiFile?): List<R
 }
 
 /**
- * A VarHandle for a value expression seen through PSI; mirrors
- * ViewVariableArgumentParser.valueHandle.
+ * A VarHandle for a value expression seen through PSI; mirrors [valueHandle].
  */
 private fun handleForPsiValue(value: PsiElement): VarHandle {
     val offset = value.textRange.startOffset
