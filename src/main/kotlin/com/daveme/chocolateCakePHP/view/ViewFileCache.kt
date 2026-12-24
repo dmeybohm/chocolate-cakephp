@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings

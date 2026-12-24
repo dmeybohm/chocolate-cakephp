@@ -1,7 +1,13 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.TemplateKey
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.templateKeysOf
+import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.core.templateNamesOfClickedLiteral
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

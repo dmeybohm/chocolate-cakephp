@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -9,7 +10,6 @@ import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.view.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.ViewReferenceKind
-import com.daveme.chocolateCakePHP.view.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo

@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.ViewFile
 import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
 import com.daveme.chocolateCakePHP.viewvariable.SourceKind
 import com.daveme.chocolateCakePHP.viewvariable.VarHandle

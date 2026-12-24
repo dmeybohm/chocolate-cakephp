@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.viewvariable
 
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.PRIMITIVE_TYPES
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findElementAt
-import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile

@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.core
 
 /**
  * The most names one string or concatenation is expanded to.

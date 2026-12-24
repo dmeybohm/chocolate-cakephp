@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 

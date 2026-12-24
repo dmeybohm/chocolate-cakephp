@@ -1,16 +1,9 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.cellNameFromPath
-import com.daveme.chocolateCakePHP.cake.cellPathFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerBaseName
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findElementAt
-import com.daveme.chocolateCakePHP.core.removeFromEnd
-import com.daveme.chocolateCakePHP.core.removeFromStart
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -106,30 +99,6 @@ fun relativeRenderKey(end: String): String = "render:$end"
 
 object ViewFileIndexService {
     /**
-     * The template key of the view file at the path [filename] under [templatesDirectory]. A data
-     * view has the key of the template it goes with.
-     */
-    fun templateKeyOfPath(
-        templatesDirectory: TemplatesDir,
-        settings: Settings,
-        filename: String
-    ): String {
-        val extension = "." + templatesDirectory.conventions.templateExtension(settings)
-        var result = filename
-            .removeFromStart(templatesDirectory.directory.path)
-            .removeFromStart("/")
-            .removeFromEnd(extension, ignoreCase = true)
-        for (dataViewExtension in settings.dataViewExtensions) {
-            val next = result.removeImmediateParentDir(dataViewExtension)
-            if (next != result) {
-                result = next
-                break
-            }
-        }
-        return result
-    }
-
-    /**
      * The references to the template [templateKey]. Call it in a read action, with the indexes
      * ready.
      */
@@ -213,92 +182,4 @@ object ViewFileIndexService {
         return (named + defaultUnderPath + default.sortedWith(order)).distinct()
     }
 
-}
-
-private fun isTemplateDir(currentDir: VirtualFile): Boolean {
-    return currentDir.name == "templates" ||
-            currentDir.name == "Template" ||
-            currentDir.name == "View"
-}
-
-/**
- * The directory a relative template name in [sourceFile] is put under when no template path is
- * known, with a trailing slash: the default template path of a controller or cell, and for any
- * other file the directory it is in under its templates directory.
- */
-fun defaultPathOfSourceFile(
-    projectDir: VirtualFile,
-    sourceFile: VirtualFile,
-): String? {
-    val controllerPath = controllerPathFromControllerFile(sourceFile)
-    if (controllerPath != null) {
-        return controllerPath.defaultTemplatePath
-    }
-    val cellPath = cellPathFromCellFile(projectDir, sourceFile)
-    if (cellPath != null) {
-        return cellPath.defaultTemplatePath
-    }
-
-    val containingDir = sourceFile.parent ?: return null
-    return directoryInTemplatesDir(projectDir, containingDir)
-}
-
-/**
- * The path of the directory [sourceFile] under the templates directory it is in, with a trailing
- * slash, or null when it is in none.
- */
-fun directoryInTemplatesDir(
-    projectDir: VirtualFile,
-    sourceFile: VirtualFile
-): String? {
-    val paths = mutableListOf<String>()
-    var currentDir: VirtualFile? = sourceFile
-    var foundTemplatesDir = false
-    while (
-        currentDir != null &&
-        sourceFile != projectDir
-    ) {
-        val found = isTemplateDir(currentDir)
-        if (found) {
-            foundTemplatesDir = true
-            break
-        }
-        paths.add(currentDir.name)
-        currentDir = currentDir.parent
-    }
-    if (foundTemplatesDir)
-        return paths.reversed().joinToString(separator = "/") + "/"
-    else
-        return null
-}
-
-/**
- * The template key of the template name [name] under [directory], which has a trailing slash.
- * An absolute name is a key from the templates directory.
- */
-fun templateKeyOfName(directory: String, name: String): String =
-    if (name.startsWith("/"))
-        name.substring(1)
-    else
-        "$directory$name"
-
-/**
- * The template key of the template the action [action] renders by default, under [defaultPath].
- */
-fun templateKeyOfAction(defaultPath: String, action: String): String =
-    "$defaultPath${action.camelCaseToUnderscore()}"
-
-/**
- * This path without the directory its file is in, when that directory is [dirName].
- */
-fun String.removeImmediateParentDir(dirName: String): String {
-    val parts = this.split('/')
-    if (parts.size < 2) {
-        return this
-    }
-    val filename = parts.last()
-    if (parts[parts.size - 2] != dirName) {
-        return this
-    }
-    return parts.dropLast(2).joinToString("/") + "/$filename"
 }

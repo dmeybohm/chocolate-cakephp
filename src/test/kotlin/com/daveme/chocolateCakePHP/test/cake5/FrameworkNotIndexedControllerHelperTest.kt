@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.daveme.chocolateCakePHP.view.viewFileOf
 
 class FrameworkNotIndexedControllerHelperTest : Cake5BaseTestCase() {
 

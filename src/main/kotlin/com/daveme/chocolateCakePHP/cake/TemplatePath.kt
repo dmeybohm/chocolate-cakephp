@@ -1,6 +1,4 @@
-package com.daveme.chocolateCakePHP.view
-
-import com.daveme.chocolateCakePHP.cake.ViewConventions
+package com.daveme.chocolateCakePHP.cake
 
 /**
  * The path under a templates directory that a view renders relative names from.
@@ -56,3 +54,9 @@ data class TemplateContext(
      */
     val controllerName: String? = null,
 )
+
+/**
+ * The view builder methods that set the template path, the second on CakePHP 3 only, where it is a
+ * getter without an argument.
+ */
+val templatePathSetterMethods = setOf("setTemplatePath", "templatePath")

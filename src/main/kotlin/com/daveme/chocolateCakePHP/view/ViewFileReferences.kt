@@ -1,11 +1,17 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.TemplateAnchor
+import com.daveme.chocolateCakePHP.cake.TemplateContext
+import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
+import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -171,13 +177,6 @@ fun ownDirectoryContext(project: Project, settings: Settings, calling: ViewFile,
     }
     return TemplateContext(calling.conventions, calling.plugin, emptyList(), calling.directory)
 }
-
-/**
- * The part of a relative template name after its last `..`, which the key of its template always
- * ends with.
- */
-fun endOfRelativeName(path: String): String =
-    path.split('/').takeLastWhile { it != ".." }.filter { it.isNotEmpty() && it != "." }.joinToString("/")
 
 /**
  * The relative `render()` calls in view files whose name can be of [viewFile], those beside it
