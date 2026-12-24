@@ -46,7 +46,7 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        val tables = AssociationPathResolver.walk(
+        val tables = associationPathTables(
             project,
             queryReceiverTables(position.method),
             position.enclosingSegments + segments.take(caretIndex)
@@ -56,7 +56,7 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val phpIndex = PhpIndex.getInstance(project)
-        val tableClasses = AssociationPathResolver.targetTables(project, tables, alias)
+        val tableClasses = associationTargetTables(project, tables, alias)
             .flatMap { phpIndex.getClassesByFQN(it) }
         if (tableClasses.isEmpty()) {
             return PsiElement.EMPTY_ARRAY

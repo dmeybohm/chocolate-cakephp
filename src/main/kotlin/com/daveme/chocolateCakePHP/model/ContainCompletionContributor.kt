@@ -51,7 +51,7 @@ class ContainCompletionContributor : CompletionContributor() {
             val hops = pathPosition.enclosingSegments + typed.dropLast(1)
             val prefixed = result.withPrefixMatcher(typed.last())
 
-            val tables = AssociationPathResolver.walk(project, queryReceiverTables(pathPosition.method), hops)
+            val tables = associationPathTables(project, queryReceiverTables(pathPosition.method), hops)
             if (tables.isEmpty() && hops.isNotEmpty()) {
                 return
             }
