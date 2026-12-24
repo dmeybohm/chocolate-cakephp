@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-24. Step 1 is done and step 2 is not started. This follows
+Planned 2026-12-24. Both steps are done. This follows
 [code-organization-polish](code-organization-polish.md),
 [code-organization-objects](code-organization-objects.md) and [cell-package](cell-package.md),
 whose steps are merged. It is a plan for two changes, each its own branch and PR, stacked in
@@ -266,3 +266,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - `ktlintCheck` failed for a multi-line `if` without braces, for a line of 121 characters in the main
   source and for an unused import, and passed the same long line in a test. The layer check and the
   CakePHP 5 tests pass.
+- Step 2, `code-organization-table-models`: done, as planned. A second private function,
+  `unsortedTableModel`, holds what the three functions share: the copy of the rows and the two
+  settings that keep a table from sorting.
+- The new tests were run first over the old models. Only the test of a later edit failed, at the
+  settings that had gained the row, and it passes with the copy. The order of the data view rows
+  has no new test, since `test lists the extensions` already lists them out of alphabetical order.
+- `ktlintCheck`, the layer check and the four targeted test classes pass.
