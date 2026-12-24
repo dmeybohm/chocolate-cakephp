@@ -284,10 +284,17 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
   `AssetUsagesTest`, `CellCompletionTest` and `ControllerSideHelperTest`.
 - After step 4, list the packages each package imports and compare with the table of the
   layout.
-- Step 5: the script passes on the branch. It fails, and names the file, with an import of
-  `cake` added to a file of `core`, with an import of `view` added to a file of `cake`, and with
-  a file moved to a package two levels down. Run from a checkout with a nested worktree, it
-  reads no file of the worktree.
+- Step 5: the script passes on the branch. It fails, and names the file, in each of these
+  cases, one at a time:
+  - an import of `cake` added to a file of `core`,
+  - an import of `view` added to a file of `cake`,
+  - a file moved to a package two levels down,
+  - an import of the root added to a file of `routing`, which the root does not import, so that
+    only the rule about the root can catch it, and
+  - an import of `model` added to a file of `controller`. `model` imports `controller` already,
+    so this is a cycle, and it breaks none of the other rules.
+
+  Run from a checkout with a nested worktree, it reads no file of the worktree.
 
 No assumption tests are needed, since no step depends on what CakePHP does at runtime.
 
@@ -304,3 +311,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after review: step 1 tests that the startup activity registers the listener, and not
   only that the tracker runs one. Steps 3 and 4 list the six test lines that name a moved class
   in full, and the check of the test diff allows for them.
+- Changed after a second review: step 5 is tried against a cycle, and against an import of the
+  root, as well as against the other rules.
