@@ -65,10 +65,10 @@ fun CompletionResultSet.completeFromClasses(
     removeFromEnd: String = "",
     containingClasses: List<PhpClass> = arrayListOf(),
 ) {
-    classes.map { klass ->
+    classes.forEach { klass ->
         val targetName = klass.name.removeFromEnd(removeFromEnd, ignoreCase = true)
         if (hasFieldAlready(containingClasses, targetName)) {
-            return@map
+            return@forEach
         }
         val lookupElement = LookupElementBuilder.create(targetName)
                 .withIcon(PhpIcons.FIELD)
