@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.php.PRIMITIVE_TYPES
-import com.daveme.chocolateCakePHP.php.findElementAt
+import com.daveme.chocolateCakePHP.core.PRIMITIVE_TYPES
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findElementAt
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

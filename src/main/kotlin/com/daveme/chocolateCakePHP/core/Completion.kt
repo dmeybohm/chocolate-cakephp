@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.completion
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertHandler
 import com.intellij.codeInsight.completion.InsertionContext

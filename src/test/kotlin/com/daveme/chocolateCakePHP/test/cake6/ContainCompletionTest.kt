@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 
 class ContainCompletionTest : Cake6BaseTestCase() {
 

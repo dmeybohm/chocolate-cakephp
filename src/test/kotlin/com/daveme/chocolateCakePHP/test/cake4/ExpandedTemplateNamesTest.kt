@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.cell.MissingCell
 import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler

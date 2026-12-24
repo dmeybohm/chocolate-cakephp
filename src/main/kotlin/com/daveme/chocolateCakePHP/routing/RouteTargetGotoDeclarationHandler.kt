@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.routing
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

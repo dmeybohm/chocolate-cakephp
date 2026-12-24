@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeIcons
+import com.daveme.chocolateCakePHP.core.CakeIcons
 import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction

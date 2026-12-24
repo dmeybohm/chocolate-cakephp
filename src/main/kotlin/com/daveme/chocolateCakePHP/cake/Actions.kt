@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.Method

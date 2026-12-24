@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeIcons
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.ThemeConfig
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
+import com.daveme.chocolateCakePHP.core.CakeIcons
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
 import com.daveme.chocolateCakePHP.view.template.MissingViewFile
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection

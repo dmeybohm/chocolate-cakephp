@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
@@ -10,8 +9,9 @@ import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.php.ScopeAssignments
-import com.daveme.chocolateCakePHP.php.stringLiteralValue
+import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.template.TemplateContext
 import com.daveme.chocolateCakePHP.view.template.endOfRelativeName
 import com.daveme.chocolateCakePHP.view.template.inflectedTemplateName

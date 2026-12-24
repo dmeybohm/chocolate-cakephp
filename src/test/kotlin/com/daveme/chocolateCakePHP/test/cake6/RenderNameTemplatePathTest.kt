@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.template.RenderingControllers

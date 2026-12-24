@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.element
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.daveme.chocolateCakePHP.view.template.ElementMethodPattern
 import com.daveme.chocolateCakePHP.view.template.outsideViewResolution
 import com.daveme.chocolateCakePHP.view.template.templateArgumentFromLiteral

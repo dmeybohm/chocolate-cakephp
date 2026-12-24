@@ -1,20 +1,20 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
-import com.daveme.chocolateCakePHP.php.firstChildWhere
-import com.daveme.chocolateCakePHP.php.hashElementKey
-import com.daveme.chocolateCakePHP.php.hashElementValueNode
-import com.daveme.chocolateCakePHP.php.isArrayAccessExpression
-import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
-import com.daveme.chocolateCakePHP.php.isCompactCall
-import com.daveme.chocolateCakePHP.php.isFieldReference
-import com.daveme.chocolateCakePHP.php.isFunctionCall
-import com.daveme.chocolateCakePHP.php.isHashArrayElement
-import com.daveme.chocolateCakePHP.php.isMethodReference
-import com.daveme.chocolateCakePHP.php.isParameterList
-import com.daveme.chocolateCakePHP.php.isString
-import com.daveme.chocolateCakePHP.php.isVariable
-import com.daveme.chocolateCakePHP.php.parameterNodes
-import com.daveme.chocolateCakePHP.php.stringLiteralValue
+import com.daveme.chocolateCakePHP.core.firstChildWhere
+import com.daveme.chocolateCakePHP.core.hashElementKey
+import com.daveme.chocolateCakePHP.core.hashElementValueNode
+import com.daveme.chocolateCakePHP.core.isArrayAccessExpression
+import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.core.isCompactCall
+import com.daveme.chocolateCakePHP.core.isFieldReference
+import com.daveme.chocolateCakePHP.core.isFunctionCall
+import com.daveme.chocolateCakePHP.core.isHashArrayElement
+import com.daveme.chocolateCakePHP.core.isMethodReference
+import com.daveme.chocolateCakePHP.core.isParameterList
+import com.daveme.chocolateCakePHP.core.isString
+import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.parameterNodes
+import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
 
 /**

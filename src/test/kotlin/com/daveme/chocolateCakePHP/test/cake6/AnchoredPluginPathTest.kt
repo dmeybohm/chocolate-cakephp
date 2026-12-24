@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.effectivePluginName
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.template.viewFileOf

@@ -1,7 +1,5 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.composer.parseComposerJson
-import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

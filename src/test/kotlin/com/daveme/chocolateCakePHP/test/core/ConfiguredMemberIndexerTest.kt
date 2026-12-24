@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.SettingsState
 import com.daveme.chocolateCakePHP.configuredmember.AssociationType
 import com.daveme.chocolateCakePHP.configuredmember.ClassConfiguration
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberDataIndexer
@@ -11,6 +9,8 @@ import com.daveme.chocolateCakePHP.configuredmember.LoadSource
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberLoad
 import com.daveme.chocolateCakePHP.configuredmember.PropertyDeclaration
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.SettingsState
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.indexing.FileContentImpl
 import java.io.ByteArrayInputStream

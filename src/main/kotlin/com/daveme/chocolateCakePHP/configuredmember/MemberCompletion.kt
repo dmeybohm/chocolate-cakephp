@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
-import com.daveme.chocolateCakePHP.completion.hasFieldAlready
+import com.daveme.chocolateCakePHP.core.hasFieldAlready
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.jetbrains.php.PhpIcons

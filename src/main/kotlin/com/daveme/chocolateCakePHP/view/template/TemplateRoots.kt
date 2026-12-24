@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
-import com.daveme.chocolateCakePHP.effectivePluginName
-import com.daveme.chocolateCakePHP.files.findRelativeFile
-import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
-import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.effectivePluginName
+import com.daveme.chocolateCakePHP.core.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.findRelativeFile
+import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.PhpIndex

@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeViewFile
-import com.daveme.chocolateCakePHP.navigation.getScreenPoint
-import com.daveme.chocolateCakePHP.navigation.openNavigationTargets
-import com.daveme.chocolateCakePHP.navigation.showPsiFilePopupFromEditor
-import com.daveme.chocolateCakePHP.php.findElementAt
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findElementAt
+import com.daveme.chocolateCakePHP.core.getScreenPoint
+import com.daveme.chocolateCakePHP.core.openNavigationTargets
+import com.daveme.chocolateCakePHP.core.showPsiFilePopupFromEditor
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.template.actionNamesFromControllerMethod
 import com.daveme.chocolateCakePHP.view.template.actionViewFiles

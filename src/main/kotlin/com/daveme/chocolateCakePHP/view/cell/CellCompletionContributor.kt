@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view.cell
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cellActions
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
 import com.daveme.chocolateCakePHP.cake.cellNamespaces
 import com.daveme.chocolateCakePHP.cake.getCellSubclasses
 import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.intellij.openapi.util.Disposer
 

@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService

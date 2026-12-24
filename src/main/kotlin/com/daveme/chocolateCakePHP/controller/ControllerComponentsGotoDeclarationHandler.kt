@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
@@ -8,7 +7,8 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNamePosition
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameSource
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.configuredNamePosition
-import com.daveme.chocolateCakePHP.php.findParentWithClass
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findParentWithClass
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

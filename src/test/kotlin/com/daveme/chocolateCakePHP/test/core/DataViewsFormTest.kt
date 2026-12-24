@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.SettingsState
+import com.daveme.chocolateCakePHP.core.SettingsState
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.DataViewTableModel
 import com.daveme.chocolateCakePHP.ui.DataViewsForm

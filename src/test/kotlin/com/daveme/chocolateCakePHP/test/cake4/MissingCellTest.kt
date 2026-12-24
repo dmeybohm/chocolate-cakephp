@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.cell.CreateCellChoices
 import com.daveme.chocolateCakePHP.view.cell.CreateCellField
 import com.daveme.chocolateCakePHP.view.cell.CreateCellProblem

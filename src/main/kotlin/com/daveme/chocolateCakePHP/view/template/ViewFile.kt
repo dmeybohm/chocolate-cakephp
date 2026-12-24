@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.COMPONENT_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
@@ -12,14 +11,15 @@ import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
-import com.daveme.chocolateCakePHP.completion.CompleteStringParameter
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNamePosition
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameRole
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameSource
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.configuredNamePosition
-import com.daveme.chocolateCakePHP.php.absoluteClassName
+import com.daveme.chocolateCakePHP.core.CompleteStringParameter
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.absoluteClassName
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider

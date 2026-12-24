@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.element.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.navigation.ViewToControllerGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
@@ -277,7 +277,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
 
     fun `test configured vendor plugin is a plugin`() {
         updateSettings {
-            pluginConfigs = listOf(com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig(
+            pluginConfigs = listOf(com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig(
                 pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
             ))
         }

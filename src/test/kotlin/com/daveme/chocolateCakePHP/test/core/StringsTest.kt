@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.entityToTableClass
-import com.daveme.chocolateCakePHP.php.substringOrNull
+import com.daveme.chocolateCakePHP.core.substringOrNull
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.pathNormalize
 import com.daveme.chocolateCakePHP.view.template.index.removeImmediateParentDir

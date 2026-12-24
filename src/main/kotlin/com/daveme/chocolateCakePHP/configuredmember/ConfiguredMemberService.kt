@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
 import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
@@ -9,8 +7,10 @@ import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
-import com.daveme.chocolateCakePHP.php.absoluteClassName
-import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.absoluteClassName
+import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.search.GlobalSearchScope

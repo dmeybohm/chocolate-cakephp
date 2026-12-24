@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getControllerSubclasses
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.routing.ResolvedRouteTarget
 import com.daveme.chocolateCakePHP.routing.RouteContextController
 import com.daveme.chocolateCakePHP.routing.RouteControllerName

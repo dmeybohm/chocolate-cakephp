@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.DEFAULT_COMPOSER_JSON_PATH
+import com.daveme.chocolateCakePHP.core.DEFAULT_COMPOSER_JSON_PATH
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.ConfigForm
 import javax.swing.JButton

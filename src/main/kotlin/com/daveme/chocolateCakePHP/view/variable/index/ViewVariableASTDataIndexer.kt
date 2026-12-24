@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
@@ -10,15 +9,16 @@ import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
 import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.php.MethodCallParts
-import com.daveme.chocolateCakePHP.php.ScopeAssignments
-import com.daveme.chocolateCakePHP.php.collectMethodCalls
-import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
-import com.daveme.chocolateCakePHP.php.isArrayValue
-import com.daveme.chocolateCakePHP.php.isClassMethod
-import com.daveme.chocolateCakePHP.php.isModifierList
-import com.daveme.chocolateCakePHP.php.isVariable
-import com.daveme.chocolateCakePHP.php.stringLiteralValue
+import com.daveme.chocolateCakePHP.core.MethodCallParts
+import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.collectMethodCalls
+import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.core.isArrayValue
+import com.daveme.chocolateCakePHP.core.isClassMethod
+import com.daveme.chocolateCakePHP.core.isModifierList
+import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.daveme.chocolateCakePHP.view.template.index.ReferencePluginContext
 import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService

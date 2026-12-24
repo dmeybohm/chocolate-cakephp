@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.composer
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.CakePhpAutoDetector
 
 /**
  * One key found while scanning a JSON document.

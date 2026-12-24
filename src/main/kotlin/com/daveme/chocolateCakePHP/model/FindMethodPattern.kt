@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.daveme.chocolateCakePHP.cake.isProbablyQueryObject
 import com.daveme.chocolateCakePHP.cake.isProbablyTableClass
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.patterns.PatternCondition
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference

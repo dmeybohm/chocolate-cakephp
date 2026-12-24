@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.entity
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.php.keyChar
-import com.daveme.chocolateCakePHP.php.lookupCompleteType
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.keyChar
+import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.jetbrains.php.PhpIndex

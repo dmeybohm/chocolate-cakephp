@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.composer.JsonEntry
-import com.daveme.chocolateCakePHP.composer.scanJsonEntries
+import com.daveme.chocolateCakePHP.core.JsonEntry
+import com.daveme.chocolateCakePHP.core.scanJsonEntries
 import junit.framework.TestCase
 
 class JsonScannerTest : TestCase() {

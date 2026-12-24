@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.isCakeViewFile
-import com.daveme.chocolateCakePHP.navigation.CakeGotoRelatedItem
+import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.element.isElementFile
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
 import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind

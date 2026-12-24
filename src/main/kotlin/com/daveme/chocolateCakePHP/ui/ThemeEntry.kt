@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.ui
 
-import com.daveme.chocolateCakePHP.ThemeConfig
+import com.daveme.chocolateCakePHP.core.ThemeConfig
 
 data class ThemeEntry(
     var pluginPath: String,

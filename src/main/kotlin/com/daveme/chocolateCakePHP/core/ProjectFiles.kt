@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.files
+package com.daveme.chocolateCakePHP.core
 
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil

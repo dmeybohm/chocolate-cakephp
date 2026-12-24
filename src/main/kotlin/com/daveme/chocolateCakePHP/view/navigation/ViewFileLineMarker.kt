@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.view.navigation
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.cell.CellCallTemplates
 import com.daveme.chocolateCakePHP.view.cell.CellMethodPattern
 import com.daveme.chocolateCakePHP.view.cell.CreateCellAction

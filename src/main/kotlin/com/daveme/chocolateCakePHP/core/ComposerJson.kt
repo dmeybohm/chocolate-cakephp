@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.composer
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.php.removeFromEnd
 
 /**
  * The facts the plugin needs from a project's composer.json.

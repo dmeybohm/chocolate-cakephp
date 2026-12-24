@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
-import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.Key

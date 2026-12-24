@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.php
+package com.daveme.chocolateCakePHP.core
 
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeSignatureKey
 

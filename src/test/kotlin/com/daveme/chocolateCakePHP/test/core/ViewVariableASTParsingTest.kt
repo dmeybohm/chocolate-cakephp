@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
-import com.daveme.chocolateCakePHP.php.isAssignmentExpression
-import com.daveme.chocolateCakePHP.php.isClassMethod
-import com.daveme.chocolateCakePHP.php.isMethodReference
-import com.daveme.chocolateCakePHP.php.isModifierList
-import com.daveme.chocolateCakePHP.php.isParameterList
-import com.daveme.chocolateCakePHP.php.isString
-import com.daveme.chocolateCakePHP.php.isVariable
+import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.core.isAssignmentExpression
+import com.daveme.chocolateCakePHP.core.isClassMethod
+import com.daveme.chocolateCakePHP.core.isMethodReference
+import com.daveme.chocolateCakePHP.core.isModifierList
+import com.daveme.chocolateCakePHP.core.isParameterList
+import com.daveme.chocolateCakePHP.core.isString
+import com.daveme.chocolateCakePHP.core.isVariable
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil

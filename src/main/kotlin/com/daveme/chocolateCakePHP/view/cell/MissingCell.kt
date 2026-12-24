@@ -1,7 +1,5 @@
 package com.daveme.chocolateCakePHP.view.cell
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
@@ -10,10 +8,12 @@ import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.files.findRelativeFile
-import com.daveme.chocolateCakePHP.files.pathRelativeToProjectRoot
-import com.daveme.chocolateCakePHP.findPluginConfigByName
-import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.findRelativeFile
+import com.daveme.chocolateCakePHP.core.isInterpolatedString
+import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
 import com.daveme.chocolateCakePHP.view.template.cellCallResolution
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project

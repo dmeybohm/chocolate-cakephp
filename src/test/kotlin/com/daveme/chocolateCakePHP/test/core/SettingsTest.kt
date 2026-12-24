@@ -1,16 +1,16 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.CakeAutoDetectedValues
-import com.daveme.chocolateCakePHP.CakePhpAutoDetector
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.LegacyPluginConfig
-import com.daveme.chocolateCakePHP.PluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.SettingsState
-import com.daveme.chocolateCakePHP.StoredPluginConfig
-import com.daveme.chocolateCakePHP.effectivePluginName
-import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.CakeAutoDetectedValues
+import com.daveme.chocolateCakePHP.core.CakePhpAutoDetector
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.LegacyPluginConfig
+import com.daveme.chocolateCakePHP.core.PluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.SettingsState
+import com.daveme.chocolateCakePHP.core.StoredPluginConfig
+import com.daveme.chocolateCakePHP.core.effectivePluginName
+import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
