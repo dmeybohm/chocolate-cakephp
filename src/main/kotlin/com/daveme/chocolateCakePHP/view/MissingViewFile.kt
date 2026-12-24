@@ -1,14 +1,14 @@
 package com.daveme.chocolateCakePHP.view
 
+import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
+import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.core.isConcatenation
 import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.core.laterUsesOfAssignedVariable
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
-import com.daveme.chocolateCakePHP.core.templateArgumentFromLiteral
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil

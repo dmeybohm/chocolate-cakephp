@@ -6,12 +6,12 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
 import com.daveme.chocolateCakePHP.viewvariable.SourceKind
 import com.daveme.chocolateCakePHP.viewvariable.VarKind
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.daveme.chocolateCakePHP.viewvariable.viewSetKey
 import com.intellij.util.indexing.FileContentImpl
 
-class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
+class ViewVariableDataIndexerTest : Cake2BaseTestCase() {
 
     override fun setUpTestFiles() {
     }
@@ -44,7 +44,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         // Test that indexing works without exceptions
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -89,7 +89,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -124,7 +124,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -171,7 +171,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -203,7 +203,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         val controllerFile = writeFile("cake2/app/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -232,7 +232,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
         myFixture.copyFileToProject("cake2/app/View/Elements/Director/filmography.ctp")
         val viewFile = writeFile(path, code)
         val fileContent = FileContentImpl.createByFile(viewFile.virtualFile, project)
-        return ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        return ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
     }
@@ -307,7 +307,7 @@ class ViewVariableASTDataIndexerTest : Cake2BaseTestCase() {
             }
         """.trimIndent()))
         val fileContent = FileContentImpl.createByFile(myFixture.file.virtualFile, project)
-        val names = ViewVariableASTDataIndexer.map(fileContent).values
+        val names = ViewVariableDataIndexer.map(fileContent).values
             .flatMap { records -> records.calls.flatMap { it.entries } }
             .map { it.variableName }
         assertEquals(listOf("title"), names)

@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl
 
@@ -61,7 +61,7 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
         val content = FileContentImpl.createByFile(caller, project)
         assertTrue(ViewFileDataIndexer.map(content).containsKey("Elements/nav"))
-        assertTrue(ViewVariableASTDataIndexer.map(content).containsKey(elementDataKey("Elements/nav")))
+        assertTrue(ViewVariableDataIndexer.map(content).containsKey(elementDataKey("Elements/nav")))
     }
 
     fun `test view of an unconfigured root plugin has no templates directory`() {

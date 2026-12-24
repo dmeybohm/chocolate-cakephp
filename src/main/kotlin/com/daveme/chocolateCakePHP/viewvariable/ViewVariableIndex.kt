@@ -13,7 +13,7 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
     override fun getName() = VIEW_VARIABLE_INDEX_KEY
 
     override fun getIndexer(): DataIndexer<ViewVariablesKey, ViewVariablesWithRawVars, FileContent> =
-        ViewVariableASTDataIndexer
+        ViewVariableDataIndexer
 
     override fun getKeyDescriptor(): KeyDescriptor<String> =
         EnumeratorStringDescriptor.INSTANCE

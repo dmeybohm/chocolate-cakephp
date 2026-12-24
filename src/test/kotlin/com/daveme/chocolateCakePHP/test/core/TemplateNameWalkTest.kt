@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.templateNameLiterals
-import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNameLiterals
+import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
