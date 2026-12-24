@@ -322,3 +322,4 @@ Each step's PR is based on the branch of the step before it, in the worktree
 - Step 1, `code-organization-all-indexes`: done, as planned. The seam is
   `indexedStateCheckScheduler`, and the listener the activity adds ends with the tracker. With the
   registration taken out, only the test of the startup activity fails.
+- Step 2, `code-organization-member-completion`: done, as planned.

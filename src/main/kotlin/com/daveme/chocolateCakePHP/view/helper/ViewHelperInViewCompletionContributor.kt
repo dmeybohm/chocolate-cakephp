@@ -5,9 +5,9 @@ import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.completion.completeFromClasses
-import com.daveme.chocolateCakePHP.completion.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
+import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.codeInsight.completion.CompletionContributor
