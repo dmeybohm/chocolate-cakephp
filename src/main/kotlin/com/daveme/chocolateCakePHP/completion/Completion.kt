@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.completion
 
-import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.php.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertHandler
@@ -78,25 +77,7 @@ fun CompletionResultSet.completeFromClasses(
     }
 }
 
-/**
- * Offers a field for each of [members], unless one of [containingClasses] declares it already.
- */
-fun CompletionResultSet.completeFromLoadedMembers(
-    members: Map<String, MemberTypeResult>,
-    containingClasses: List<PhpClass> = arrayListOf(),
-) {
-    for ((alias, member) in members) {
-        if (hasFieldAlready(containingClasses, alias)) {
-            continue
-        }
-        val lookupElement = LookupElementBuilder.create(alias)
-                .withIcon(PhpIcons.FIELD)
-                .withTypeText(member.classFqns.joinToString("|") { it.removePrefix("\\") })
-        this.addElement(lookupElement)
-    }
-}
-
-private fun hasFieldAlready(containingClasses: List<PhpClass>, propertyName: String): Boolean =
+internal fun hasFieldAlready(containingClasses: List<PhpClass>, propertyName: String): Boolean =
     containingClasses.any {
         val hasField = it.findFieldByName(propertyName, true) != null
         if (hasField) { return@any true }
