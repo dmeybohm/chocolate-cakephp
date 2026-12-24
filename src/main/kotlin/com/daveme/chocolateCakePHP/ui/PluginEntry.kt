@@ -5,17 +5,16 @@ import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.PluginConfig
 
 data class PluginEntry(
-    var pluginName: String,
-    var namespace: String,
-    var pluginPath: String,
-    var assetPath: String = "webroot",
-    var srcPath: String = "src",
-    var cakeTwo: Boolean = false,
+    val pluginName: String,
+    val namespace: String,
+    val pluginPath: String,
+    val assetPath: String = "webroot",
+    val srcPath: String = "src",
+    val cakeTwo: Boolean = false,
 ) {
     companion object {
-        @JvmStatic
-        fun fromPluginConfig(pluginConfig: PluginConfig): PluginEntry {
-            return when (pluginConfig) {
+        fun fromPluginConfig(pluginConfig: PluginConfig): PluginEntry =
+            when (pluginConfig) {
                 is CakeTwoPluginConfig -> PluginEntry(
                     pluginName = pluginConfig.pluginName,
                     namespace = "",
@@ -32,11 +31,10 @@ data class PluginEntry(
                     srcPath = pluginConfig.srcPath,
                 )
             }
-        }
     }
 
-    fun toPluginConfig(): PluginConfig {
-        return if (cakeTwo) {
+    fun toPluginConfig(): PluginConfig =
+        if (cakeTwo) {
             CakeTwoPluginConfig(
                 pluginName = pluginName,
                 pluginPath = pluginPath,
@@ -48,8 +46,7 @@ data class PluginEntry(
                 namespace = namespace,
                 pluginPath = pluginPath,
                 assetPath = assetPath,
-                srcPath = srcPath
+                srcPath = srcPath,
             )
         }
-    }
 }
