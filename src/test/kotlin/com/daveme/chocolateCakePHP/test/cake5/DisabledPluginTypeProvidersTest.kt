@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.ViewHelperInViewTypeProvider
 import com.daveme.chocolateCakePHP.view.ViewVariableTypeProvider
+import com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewTypeProvider
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Variable

@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.core.keyChar
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldTypes
-import com.daveme.chocolateCakePHP.view.ViewHelperReceivers
+import com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

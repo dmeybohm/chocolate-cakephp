@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
@@ -11,6 +11,8 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.view.RenderingControllers
+import com.daveme.chocolateCakePHP.view.ViewFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.util.CachedValue
@@ -26,7 +28,7 @@ object ViewHelperReceivers {
     private val helpersProperty = setOf(HELPERS_PROPERTY)
 
     private val RENDERING_ALIASES_KEY = Key.create<CachedValue<Set<String>>>(
-        "com.daveme.chocolateCakePHP.view.ViewHelperReceivers.renderingAliases"
+        "com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers.renderingAliases"
     )
 
     /**

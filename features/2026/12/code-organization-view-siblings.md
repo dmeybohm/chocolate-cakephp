@@ -268,3 +268,5 @@ Each step's PR is based on the branch of the step before it, in the worktree
 
 - Step 1, `code-organization-asset-package`: done, as planned. The new id of the action was looked
   up in the IDE the tests run in, and not in `runIde`: it finds the action, with its shortcut.
+- Step 2, `code-organization-viewhelper-package`: done, as planned. `view` no longer imports
+  `configuredmember`.

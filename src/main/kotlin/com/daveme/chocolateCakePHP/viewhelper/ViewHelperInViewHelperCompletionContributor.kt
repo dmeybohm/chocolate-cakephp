@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
