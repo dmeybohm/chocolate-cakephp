@@ -11,6 +11,7 @@ import com.daveme.chocolateCakePHP.core.findElementAt
 import com.daveme.chocolateCakePHP.core.getScreenPoint
 import com.daveme.chocolateCakePHP.core.openNavigationTargets
 import com.daveme.chocolateCakePHP.core.showPsiFilePopupFromEditor
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent

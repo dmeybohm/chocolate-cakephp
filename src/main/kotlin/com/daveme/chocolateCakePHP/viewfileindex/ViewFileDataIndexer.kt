@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewfileindex
 
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.ViewConventions

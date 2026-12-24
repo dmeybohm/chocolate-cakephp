@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.FileContentImpl
 

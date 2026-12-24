@@ -9,10 +9,10 @@ import com.daveme.chocolateCakePHP.view.CreateViewFileAction
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.view.ViewReferenceKind
 import com.daveme.chocolateCakePHP.view.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.createViewActionPopupFromLocations
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.icons.AllIcons
 import com.intellij.lang.annotation.HighlightSeverity

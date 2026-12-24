@@ -10,11 +10,11 @@ import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.RelativeRender
-import com.daveme.chocolateCakePHP.view.ViewReference
 import com.daveme.chocolateCakePHP.view.ViewReferenceMatcher
 import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.templatePathsOf
+import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
