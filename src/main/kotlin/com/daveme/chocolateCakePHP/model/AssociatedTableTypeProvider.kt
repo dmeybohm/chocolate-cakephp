@@ -1,5 +1,6 @@
 package com.daveme.chocolateCakePHP.model
 
+import com.daveme.chocolateCakePHP.cake.configuredFieldSignatures
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.hasFetchTableMethodCall
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
@@ -9,7 +10,6 @@ import com.daveme.chocolateCakePHP.cake.isDefinitelyTableClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
-import com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
@@ -251,7 +251,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             .toMutableList()
         // The receiver's own type does not include the deferred controller field signature here:
         (receiver as? FieldReference)
-            ?.let { types += ControllerFieldTypeProvider.configuredFieldSignatures(it) }
+            ?.let { types += configuredFieldSignatures(it) }
         return types.distinct().joinToString("|")
     }
 
