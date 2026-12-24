@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 /**
  * A template to create for a missing cell, or to leave alone, at a project-relative path.

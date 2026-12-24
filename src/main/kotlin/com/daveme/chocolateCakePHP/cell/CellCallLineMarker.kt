@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
@@ -6,6 +6,11 @@ import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.view.ViewCallResolution
+import com.daveme.chocolateCakePHP.view.callOfThis
+import com.daveme.chocolateCakePHP.view.cellCallResolution
+import com.daveme.chocolateCakePHP.view.createLocationsOf
+import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider

@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CellName
@@ -14,6 +14,7 @@ import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
+import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir

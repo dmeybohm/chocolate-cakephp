@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInspection.ProblemsHolder

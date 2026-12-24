@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.MissingCellActionInspection
+import com.daveme.chocolateCakePHP.cell.MissingCellActionInspection
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile

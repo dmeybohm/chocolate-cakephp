@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cell.CellCallLineMarker
+import com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.cell.MissingCell
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.view.CellCallLineMarker
-import com.daveme.chocolateCakePHP.view.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.MissingCell
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker

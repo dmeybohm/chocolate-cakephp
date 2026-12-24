@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.cake.CELL_TRAIT
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
