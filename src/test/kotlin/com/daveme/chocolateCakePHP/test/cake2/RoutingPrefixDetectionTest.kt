@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.cake.detectedCakeTwoRoutingPrefixes
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.routing.CakeTwoRouteRules
 
 class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
 
@@ -10,7 +10,7 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     private fun detected(): Set<String> =
-        CakeTwoRouteRules.detectedPrefixes(project, Settings.getInstance(project))
+        detectedCakeTwoRoutingPrefixes(project, Settings.getInstance(project))
 
     fun `test detects the prefixes written in core`() {
         assertEquals(setOf("admin"), detected())

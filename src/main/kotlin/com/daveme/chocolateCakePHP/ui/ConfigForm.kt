@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.ui
 
+import com.daveme.chocolateCakePHP.cake.detectedCakeTwoRoutingPrefixes
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
 import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
-import com.daveme.chocolateCakePHP.routing.CakeTwoRouteRules
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.SearchableConfigurable
@@ -191,7 +191,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         cakeTwoAppDirectoryTextField.text = settings.cakeTwoAppDirectory
         cakeTwoRoutingPrefixesTextField.text = settings.state.cakeTwoRoutingPrefixes
         val detectedPrefixes = ApplicationManager.getApplication().runReadAction(Computable {
-            CakeTwoRouteRules.detectedPrefixes(project, settings)
+            detectedCakeTwoRoutingPrefixes(project, settings)
         })
         cakeTwoRoutingPrefixesDetectedLabel.text =
             "Detected: " + if (detectedPrefixes.isEmpty()) "none" else detectedPrefixes.joinToString(", ")
