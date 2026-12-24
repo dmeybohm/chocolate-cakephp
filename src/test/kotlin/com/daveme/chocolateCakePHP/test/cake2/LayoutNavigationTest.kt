@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.template.viewFileOf
-import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.view.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.psi.PsiFile
 
 class LayoutNavigationTest : Cake2BaseTestCase() {

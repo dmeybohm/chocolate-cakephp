@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.view.helper.ViewHelperGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class TemplateHelperTest : Cake2BaseTestCase() {

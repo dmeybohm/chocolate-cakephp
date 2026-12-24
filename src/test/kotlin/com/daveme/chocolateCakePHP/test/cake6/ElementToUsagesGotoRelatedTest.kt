@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.view.element.ElementToUsagesGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 
 class ElementToUsagesGotoRelatedTest : Cake6BaseTestCase() {
 

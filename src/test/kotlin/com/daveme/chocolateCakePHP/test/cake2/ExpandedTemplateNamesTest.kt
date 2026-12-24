@@ -2,16 +2,16 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
-import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
-import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
-import com.daveme.chocolateCakePHP.view.template.index.ViewReferenceKind
-import com.daveme.chocolateCakePHP.view.template.templateNamesFromExpression
-import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
-import com.daveme.chocolateCakePHP.view.variable.index.elementDataKey
+import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.ViewReferenceKind
+import com.daveme.chocolateCakePHP.view.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.view.elementDataKey
+import com.daveme.chocolateCakePHP.view.templateNamesFromExpression
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.application.ReadAction

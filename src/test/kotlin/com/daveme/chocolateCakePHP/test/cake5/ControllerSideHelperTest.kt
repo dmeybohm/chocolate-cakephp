@@ -4,8 +4,8 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
-import com.daveme.chocolateCakePHP.view.helper.ViewHelperGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.util.Disposer
 import com.intellij.psi.util.PsiTreeUtil

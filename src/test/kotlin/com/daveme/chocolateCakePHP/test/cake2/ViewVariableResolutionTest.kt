@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.view.ViewVariableASTDataIndexer
 import com.intellij.util.indexing.FileContentImpl
 
 class ViewVariableResolutionTest : Cake2BaseTestCase() {

@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.helper.ViewHelperGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewHelperGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredHelperTest : Cake4BaseTestCase() {

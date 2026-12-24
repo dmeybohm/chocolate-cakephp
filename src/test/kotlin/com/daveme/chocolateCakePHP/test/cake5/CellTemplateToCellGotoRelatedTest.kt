@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.navigation.ViewToControllerGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 

@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.view.cell.CreateCellChoices
-import com.daveme.chocolateCakePHP.view.cell.MissingCellInspection
-import com.daveme.chocolateCakePHP.view.cell.createCellChoicesInTests
+import com.daveme.chocolateCakePHP.view.CreateCellChoices
+import com.daveme.chocolateCakePHP.view.MissingCellInspection
+import com.daveme.chocolateCakePHP.view.createCellChoicesInTests
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiFile

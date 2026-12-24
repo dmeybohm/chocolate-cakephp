@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.view.navigation.ViewFileLineMarker
-import com.daveme.chocolateCakePHP.view.template.CreateViewFileAction
-import com.daveme.chocolateCakePHP.view.template.createViewActionPopupFromLocations
+import com.daveme.chocolateCakePHP.view.CreateViewFileAction
+import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
+import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
+import com.daveme.chocolateCakePHP.view.createViewActionPopupFromLocations
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.MethodReference

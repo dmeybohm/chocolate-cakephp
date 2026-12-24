@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.template.RenderingControllers
-import com.daveme.chocolateCakePHP.view.template.viewFileOf
+import com.daveme.chocolateCakePHP.view.RenderingControllers
+import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.psi.PsiFile
 
 class RelativeRenderLinkTest : Cake6BaseTestCase() {
