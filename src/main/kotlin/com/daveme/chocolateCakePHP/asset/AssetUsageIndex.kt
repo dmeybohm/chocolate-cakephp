@@ -8,8 +8,6 @@ import com.intellij.util.indexing.ID
 import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.KeyDescriptor
-import java.io.DataInput
-import java.io.DataOutput
 
 val ASSET_USAGE_INDEX_KEY: ID<String, List<AssetUsageData>> =
     ID.create("com.daveme.chocolateCakePHP.asset.AssetUsageIndex")
@@ -46,24 +44,3 @@ class AssetUsageIndex : FileBasedIndexExtension<String, List<AssetUsageData>>() 
     override fun dependsOnFileContent(): Boolean = true
 }
 
-object AssetUsageDataExternalizer : DataExternalizer<List<AssetUsageData>> {
-
-    override fun save(out: DataOutput, value: List<AssetUsageData>) {
-        out.writeInt(value.size)
-        value.forEach { data ->
-            out.writeByte(data.kind.ordinal)
-            out.writeInt(data.offset)
-        }
-    }
-
-    override fun read(`in`: DataInput): List<AssetUsageData> {
-        val size = `in`.readInt()
-        val kinds = AssetKind.values()
-        return List(size) {
-            AssetUsageData(
-                kind = kinds[`in`.readByte().toInt()],
-                offset = `in`.readInt(),
-            )
-        }
-    }
-}
