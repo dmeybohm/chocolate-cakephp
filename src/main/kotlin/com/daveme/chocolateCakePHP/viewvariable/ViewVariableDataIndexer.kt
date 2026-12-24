@@ -4,6 +4,7 @@ import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
 import com.daveme.chocolateCakePHP.cake.isCakeControllerFile
@@ -16,7 +17,6 @@ import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.collectMethodCalls
-import com.daveme.chocolateCakePHP.core.extractTemplateNames
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isArrayValue
 import com.daveme.chocolateCakePHP.core.isClassMethod
@@ -42,7 +42,7 @@ data class MethodDeclarationInfo(
     val astNode: ASTNode  // Keep reference to AST node for further processing
 )
 
-object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWithRawVars, FileContent> {
+object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWithRawVars, FileContent> {
 
     override fun map(inputData: FileContent): MutableMap<String, ViewVariablesWithRawVars> {
         val result = mutableMapOf<String, ViewVariablesWithRawVars>()

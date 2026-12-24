@@ -1,6 +1,9 @@
 package com.daveme.chocolateCakePHP.controller
 
+import com.daveme.chocolateCakePHP.cake.CONFIGURED_FIELD_MARKER
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.configuredFieldSignature
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
@@ -29,38 +32,12 @@ private val nonModelClassSuffixes = listOf("Controller", "Component", "Helper", 
 class ControllerFieldTypeProvider : PhpTypeProvider4 {
 
     companion object {
-        const val TYPE_PROVIDER_CHAR = '\u8312'
-        private const val CONFIGURED_FIELD_MARKER = 'c'
         private const val MODEL_CHAIN_MARKER = 'm'
         private const val MAX_MODEL_CHAIN_LENGTH = 10
-
-        fun isConfiguredFieldSignature(type: String): Boolean =
-            type.startsWith("#$TYPE_PROVIDER_CHAR$CONFIGURED_FIELD_MARKER")
-
-        /**
-         * The deferred signature of a field on a controller, completed against the
-         * members the controller is configured to load.
-         */
-        fun configuredFieldSignature(controllerClass: String, fieldName: String): String =
-            "#$TYPE_PROVIDER_CHAR$CONFIGURED_FIELD_MARKER$controllerClass$TYPE_PROVIDER_CHAR$fieldName"
-
-        /**
-         * The deferred signatures [getType] gives `$receiver->Field`, one for each controller
-         * class the receiver may be.
-         */
-        fun configuredFieldSignatures(fieldReference: FieldReference): List<String> {
-            val fieldName = fieldReference.name ?: return emptyList()
-            if (!fieldName.startsWithUppercaseCharacter() || fieldReference.firstChild is FieldReference) {
-                return emptyList()
-            }
-            return fieldReference.classReference?.type?.filterUnknown()?.types.orEmpty()
-                .filter { it.isAnyControllerClass() && it.startsWith("\\") }
-                .map { configuredFieldSignature(it, fieldName) }
-        }
     }
 
     override fun getKey(): Char {
-        return TYPE_PROVIDER_CHAR
+        return CONTROLLER_FIELD_SIGNATURE_KEY
     }
 
     override fun getType(psiElement: PsiElement): PhpType? {

@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.viewfileindex
 
+import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
-import com.daveme.chocolateCakePHP.core.extractTemplateNames
 import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isMethodReference
 import com.daveme.chocolateCakePHP.core.isParameterList

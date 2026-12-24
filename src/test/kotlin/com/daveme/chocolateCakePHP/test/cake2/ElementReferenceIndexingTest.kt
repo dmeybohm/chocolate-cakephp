@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl
 
@@ -18,7 +18,7 @@ class ElementReferenceIndexingTest : Cake2BaseTestCase() {
 
         val content = FileContentImpl.createByFile(caller, project)
         assertTrue(ViewFileDataIndexer.map(content).containsKey("Elements/nav"))
-        assertTrue(ViewVariableASTDataIndexer.map(content).containsKey(elementDataKey("Elements/nav")))
+        assertTrue(ViewVariableDataIndexer.map(content).containsKey(elementDataKey("Elements/nav")))
     }
 
     fun `test an interpolated element name is not indexed`() {
@@ -28,6 +28,6 @@ class ElementReferenceIndexingTest : Cake2BaseTestCase() {
 
         val content = FileContentImpl.createByFile(caller, project)
         assertFalse(ViewFileDataIndexer.map(content).keys.any { it.startsWith("Elements/cards") })
-        assertFalse(ViewVariableASTDataIndexer.map(content).keys.any { it.contains("Elements/cards") })
+        assertFalse(ViewVariableDataIndexer.map(content).keys.any { it.contains("Elements/cards") })
     }
 }

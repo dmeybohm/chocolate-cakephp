@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.intellij.util.indexing.FileContentImpl
 
 class ViewVariableResolutionTest : Cake2BaseTestCase() {
@@ -25,7 +25,7 @@ class ViewVariableResolutionTest : Cake2BaseTestCase() {
 
         // Index it
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 

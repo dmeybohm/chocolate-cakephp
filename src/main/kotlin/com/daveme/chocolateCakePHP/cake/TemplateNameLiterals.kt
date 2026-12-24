@@ -1,5 +1,20 @@
-package com.daveme.chocolateCakePHP.core
+package com.daveme.chocolateCakePHP.cake
 
+import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.StringPart
+import com.daveme.chocolateCakePHP.core.assignedValueNodes
+import com.daveme.chocolateCakePHP.core.isConcatenation
+import com.daveme.chocolateCakePHP.core.isDefaultMatchArm
+import com.daveme.chocolateCakePHP.core.isExpressionNode
+import com.daveme.chocolateCakePHP.core.isHeredoc
+import com.daveme.chocolateCakePHP.core.isMatchArm
+import com.daveme.chocolateCakePHP.core.isMatchExpression
+import com.daveme.chocolateCakePHP.core.isParenthesizedExpression
+import com.daveme.chocolateCakePHP.core.isString
+import com.daveme.chocolateCakePHP.core.isTernaryExpression
+import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.joinedParts
+import com.daveme.chocolateCakePHP.core.plainStringValue
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.lexer.PhpTokenTypes

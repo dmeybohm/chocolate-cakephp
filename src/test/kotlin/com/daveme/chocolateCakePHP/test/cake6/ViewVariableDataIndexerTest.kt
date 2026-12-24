@@ -1,14 +1,17 @@
-package com.daveme.chocolateCakePHP.test.cake3
+package com.daveme.chocolateCakePHP.test.cake6
 
+import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
+import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
 import com.daveme.chocolateCakePHP.viewvariable.SourceKind
 import com.daveme.chocolateCakePHP.viewvariable.VarKind
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.daveme.chocolateCakePHP.viewvariable.viewSetKey
 import com.intellij.util.indexing.FileContentImpl
 
-class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
+class ViewVariableDataIndexerTest : Cake6BaseTestCase() {
 
     override fun setUpTestFiles() {
     }
@@ -43,7 +46,7 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
         // Test that indexing works without exceptions
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -90,7 +93,7 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
         val controllerFile = myFixture.file
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -124,10 +127,10 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = writeFile("cake3/src/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake6/src6/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -173,10 +176,10 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = writeFile("cake3/src/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake6/src6/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -207,10 +210,10 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
             }
         """.trimIndent()
 
-        val controllerFile = writeFile("cake3/src/Controller/MoviesController.php", controllerCode)
+        val controllerFile = writeFile("cake6/src6/Controller/MoviesController.php", controllerCode)
         val fileContent = FileContentImpl.createByFile(controllerFile.virtualFile, project)
 
-        val indexResult = ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        val indexResult = ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
 
@@ -236,75 +239,140 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
 
     private fun indexOfViewFile(path: String, code: String): Map<String, Map<String, RawViewVar>> {
         // The element directory must exist for the element path prefix to resolve
-        myFixture.copyFileToProject("cake3/src/Template/Element/Director/filmography.ctp")
+        myFixture.copyFileToProject("cake6/templates/element/breadcrumb.php")
         val viewFile = writeFile(path, code)
         val fileContent = FileContentImpl.createByFile(viewFile.virtualFile, project)
-        return ViewVariableASTDataIndexer.map(fileContent).mapValues { (_, records) ->
+        return ViewVariableDataIndexer.map(fileContent).mapValues { (_, records) ->
             records.calls.flatMap { it.entries }.associateBy { it.variableName }
         }
     }
 
     fun `test element data array is indexed under the element data key`() {
-        val index = indexOfViewFile("cake3/src/Template/Movie/index.ctp", """
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
             <?php
             echo ${'$'}this->element('Director/filmography', ['table' => ${'$'}moviesTable, 'count' => 3]);
         """.trimIndent())
 
-        val key = elementDataKey("Element/Director/filmography")
+        val key = elementDataKey("element/Director/filmography")
         assertEquals("Only the element data key should be produced", setOf(key), index.keys)
         val vars = index[key]!!
         assertEquals(setOf("table", "count"), vars.keys)
-        assertEquals(VarKind.ARRAY, vars["table"]!!.varKind)
-        assertEquals(SourceKind.LOCAL, vars["table"]!!.varHandle.sourceKind)
-        assertEquals("moviesTable", vars["table"]!!.varHandle.symbolName)
-        assertEquals(SourceKind.LITERAL, vars["count"]!!.varHandle.sourceKind)
+
+        val table = vars["table"]!!
+        assertEquals(VarKind.ARRAY, table.varKind)
+        assertEquals(SourceKind.LOCAL, table.varHandle.sourceKind)
+        assertEquals("moviesTable", table.varHandle.symbolName)
+
+        val count = vars["count"]!!
+        assertEquals(VarKind.ARRAY, count.varKind)
+        assertEquals(SourceKind.LITERAL, count.varHandle.sourceKind)
     }
 
     fun `test element data compact call is indexed`() {
-        val index = indexOfViewFile("cake3/src/Template/Movie/index.ctp", """
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
             <?php
             ${'$'}crumbs = ['Home'];
-            echo ${'$'}this->element('Director/filmography', compact('crumbs', 'pageTitle'));
+            echo ${'$'}this->element('breadcrumb', compact('crumbs', 'pageTitle'));
         """.trimIndent())
 
-        val vars = index[elementDataKey("Element/Director/filmography")]!!
+        val vars = index[elementDataKey("element/breadcrumb")]!!
         assertEquals(setOf("crumbs", "pageTitle"), vars.keys)
         assertEquals(VarKind.COMPACT, vars["crumbs"]!!.varKind)
+        assertEquals(SourceKind.LOCAL, vars["crumbs"]!!.varHandle.sourceKind)
+        assertEquals("pageTitle", vars["pageTitle"]!!.varHandle.symbolName)
+    }
+
+    fun `test element call without data is not indexed`() {
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
+            <?php
+            echo ${'$'}this->element('breadcrumb');
+        """.trimIndent())
+        assertTrue("No keys expected, got: ${index.keys}", index.isEmpty())
+    }
+
+    fun `test variable as element data is indexed as an indirection`() {
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
+            <?php
+            ${'$'}data = ['a' => 1, 'b' => 2];
+            echo ${'$'}this->element('breadcrumb', ${'$'}data);
+        """.trimIndent())
+        val vars = index[elementDataKey("element/breadcrumb")]!!
+        val entry = vars["data"]!!
+        assertEquals(VarKind.VARIABLE_ARRAY, entry.varKind)
+        assertEquals("data", entry.varHandle.symbolName)
+    }
+
+    fun `test ternary element name attaches data to both elements`() {
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
+            <?php
+            echo ${'$'}this->element(${'$'}compact ? 'short' : 'long', ['x' => 1, 'y' => 2]);
+        """.trimIndent())
+        assertEquals(setOf(elementDataKey("element/short"), elementDataKey("element/long")), index.keys)
+        assertEquals(setOf("x", "y"), index[elementDataKey("element/short")]!!.keys)
+        assertEquals(setOf("x", "y"), index[elementDataKey("element/long")]!!.keys)
+    }
+
+    fun `test two calls to the same element in one file merge their data`() {
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
+            <?php
+            echo ${'$'}this->element('breadcrumb', ['a' => 1]);
+            echo ${'$'}this->element('breadcrumb', ['b' => 2]);
+        """.trimIndent())
+        assertEquals(setOf("a", "b"), index[elementDataKey("element/breadcrumb")]!!.keys)
     }
 
     fun `test view file set call is indexed under the view set key`() {
-        val index = indexOfViewFile("cake3/src/Template/Movie/index.ctp", """
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
             <?php
             ${'$'}this->set('fromTemplate', 'x');
             ${'$'}this->set(['other' => ${'$'}foo]);
+            ${'$'}this->set(compact('third'));
         """.trimIndent())
 
         val key = viewSetKey("Movie/index")
         assertEquals(setOf(key), index.keys)
-        assertEquals(setOf("fromTemplate", "other"), index[key]!!.keys)
-        assertEquals(VarKind.PAIR, index[key]!!["fromTemplate"]!!.varKind)
+        val vars = index[key]!!
+        assertEquals(setOf("fromTemplate", "other", "third"), vars.keys)
+        assertEquals(VarKind.PAIR, vars["fromTemplate"]!!.varKind)
+        assertEquals(VarKind.ARRAY, vars["other"]!!.varKind)
+        assertEquals(VarKind.COMPACT, vars["third"]!!.varKind)
     }
 
-    fun `test variable as element data is indexed as an indirection`() {
-        val index = indexOfViewFile("cake3/src/Template/Movie/index.ctp", """
+    fun `test view set key matches the canonical key of the file`() {
+        val settings = Settings.getInstance(project)
+        // A data view subdirectory is stripped by canonicalization, so the indexer must use it too
+        val index = indexOfViewFile("cake6/templates/Movie/json/index.php", """
             <?php
-            ${'$'}data = ['a' => 1, 'b' => 2];
-            echo ${'$'}this->element('Director/filmography', ${'$'}data);
+            ${'$'}this->set('a', 1);
+            ${'$'}this->set('b', 2);
         """.trimIndent())
-        val entry = index[elementDataKey("Element/Director/filmography")]!!["data"]!!
-        assertEquals(VarKind.VARIABLE_ARRAY, entry.varKind)
+        val viewFile = myFixture.findFileInTempDir("cake6/templates/Movie/json/index.php")!!
+        val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile)!!
+        val canonical = templateKeyOfPath(templatesDir, settings, viewFile.path)
+
+        assertEquals(setOf(viewSetKey(canonical)), index.keys)
+        assertEquals(viewSetKey("Movie/index"), index.keys.single())
+    }
+
+    fun `test element and set calls in one element file are both indexed`() {
+        val index = indexOfViewFile("cake6/templates/element/outer.php", """
+            <?php
+            ${'$'}this->set('shared', 'x');
+            echo ${'$'}this->element('inner', ['passed' => 1, 'other' => 2]);
+        """.trimIndent())
+        assertEquals(setOf(viewSetKey("element/outer"), elementDataKey("element/inner")), index.keys)
     }
 
     fun `test an interpolated element data key is not indexed`() {
-        val index = indexOfViewFile("cake3/src/Template/Movie/index.ctp", """
+        val index = indexOfViewFile("cake6/templates/Movie/index.php", """
             <?php
             echo ${'$'}this->element('breadcrumb', ["x_${'$'}y" => 1, 'count' => 3]);
         """.trimIndent())
-        assertEquals(setOf("count"), index[elementDataKey("Element/breadcrumb")]!!.keys)
+        assertEquals(setOf("count"), index[elementDataKey("element/breadcrumb")]!!.keys)
     }
 
     fun `test an interpolated view variable name is not indexed`() {
-        configure(writeFile("MoviesController.ctp", """
+        configure(writeFile("MoviesController.php", """
             <?php
             namespace App\Controller;
 
@@ -318,7 +386,7 @@ class ViewVariableASTDataIndexerTest : Cake3BaseTestCase() {
             }
         """.trimIndent()))
         val fileContent = FileContentImpl.createByFile(myFixture.file.virtualFile, project)
-        val names = ViewVariableASTDataIndexer.map(fileContent).values
+        val names = ViewVariableDataIndexer.map(fileContent).values
             .flatMap { records -> records.calls.flatMap { it.entries } }
             .map { it.variableName }
         assertEquals(listOf("title"), names)

@@ -2,15 +2,15 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.cellDirName
+import com.daveme.chocolateCakePHP.cake.isInConcatenation
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
+import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
-import com.daveme.chocolateCakePHP.core.isInConcatenation
 import com.daveme.chocolateCakePHP.core.plainContents
-import com.daveme.chocolateCakePHP.core.templateArgumentFromLiteral
-import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

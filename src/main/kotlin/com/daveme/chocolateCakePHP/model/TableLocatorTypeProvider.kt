@@ -1,14 +1,15 @@
 package com.daveme.chocolateCakePHP.model
 
+import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
+import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
 import com.daveme.chocolateCakePHP.cake.tableToEntityClass
-import com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.openapi.project.DumbService
@@ -72,13 +73,13 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                     // $this->Movies->get():
                     return PhpType().add(type.tableToEntityClass())
                 }
-                else if (ControllerFieldTypeProvider.isConfiguredFieldSignature(type)) {
+                else if (isConfiguredFieldSignature(type)) {
                     // $this->Movies->get():
                     return PhpType().add("#${key}.${name}.${type}")
                 }
-                else if (type.startsWith("#${ControllerFieldTypeProvider.TYPE_PROVIDER_CHAR}")) {
+                else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
                     // $this->Movies->Articles->get():
-                    val wrappedType = type.split(ControllerFieldTypeProvider.TYPE_PROVIDER_CHAR).last()
+                    val wrappedType = type.split(CONTROLLER_FIELD_SIGNATURE_KEY).last()
                     return PhpType().add("#${key}.${name}.${wrappedType}")
                 }
             }
@@ -104,7 +105,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
 
                 // $this->Movies->find():
                 val configuredField = classReference.type.types.firstOrNull {
-                    ControllerFieldTypeProvider.isConfiguredFieldSignature(it)
+                    isConfiguredFieldSignature(it)
                 }
                 if (configuredField != null) {
                     return PhpType().add("#${key}.${name}.${configuredField}")
@@ -153,7 +154,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         // The wrapped type of an association signature has dots of its own:
         val (_, invokingMethodName, wrappedType) = expression.split('.', limit = 3)
 
-        if (ControllerFieldTypeProvider.isConfiguredFieldSignature(wrappedType) ||
+        if (isConfiguredFieldSignature(wrappedType) ||
             wrappedType.isAssociationSignature()
         ) {
             // Resolve the field to its table classes first:

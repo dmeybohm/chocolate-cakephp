@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
+import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.core.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
@@ -78,7 +78,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
 
     fun `test an element's data keys are attached to each expanded name`() {
         val file = template("Movie/index", wideOrNarrow + "echo \$this->element(\"cards/\$type\", ['x' => 1]);")
-        val keys = ViewVariableASTDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project)).keys
+        val keys = ViewVariableDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project)).keys
         assertContainsElements(keys, elementDataKey("Elements/cards/wide"), elementDataKey("Elements/cards/narrow"))
     }
 
