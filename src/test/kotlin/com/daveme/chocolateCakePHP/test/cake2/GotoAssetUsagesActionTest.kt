@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.asset.GotoAssetUsagesAction
+import com.daveme.chocolateCakePHP.view.GotoAssetUsagesAction
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.testFramework.TestActionEvent

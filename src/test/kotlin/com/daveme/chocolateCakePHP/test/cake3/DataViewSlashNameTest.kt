@@ -2,9 +2,9 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
-import com.daveme.chocolateCakePHP.view.template.RenderingControllers
-import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.RenderingControllers
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile

@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.ViewFileIndexService
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class LayoutNavigationTest : Cake3BaseTestCase() {

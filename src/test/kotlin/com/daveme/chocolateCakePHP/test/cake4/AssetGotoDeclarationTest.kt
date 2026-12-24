@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
 
 class AssetGotoDeclarationTest : Cake4BaseTestCase() {
     override fun setUpTestFiles() {

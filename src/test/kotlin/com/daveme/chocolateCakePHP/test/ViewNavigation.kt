@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test
 
 import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
-import com.daveme.chocolateCakePHP.view.navigation.ToggleBetweenControllerAndViewAction
-import com.daveme.chocolateCakePHP.view.navigation.ViewToControllerGotoRelatedProvider
+import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
+import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.fileEditor.FileEditorManager

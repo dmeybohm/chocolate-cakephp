@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.view.template.index.ViewFileDataIndexer
+import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
 import com.intellij.util.indexing.FileContentImpl
 
 class BothVersionsLayoutNavigationTest : BaseTestCase() {

@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeConfig
-import com.daveme.chocolateCakePHP.view.asset.assetUsages
+import com.daveme.chocolateCakePHP.view.assetUsages
 
 class AssetUsagesTest : Cake5BaseTestCase() {
 

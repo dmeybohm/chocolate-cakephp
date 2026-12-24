@@ -2,11 +2,11 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.cell.CreateCellChoices
-import com.daveme.chocolateCakePHP.view.cell.CreateCellField
-import com.daveme.chocolateCakePHP.view.cell.CreateCellProblem
-import com.daveme.chocolateCakePHP.view.cell.MissingCell
-import com.daveme.chocolateCakePHP.view.cell.MissingCellTemplate
+import com.daveme.chocolateCakePHP.view.CreateCellChoices
+import com.daveme.chocolateCakePHP.view.CreateCellField
+import com.daveme.chocolateCakePHP.view.CreateCellProblem
+import com.daveme.chocolateCakePHP.view.MissingCell
+import com.daveme.chocolateCakePHP.view.MissingCellTemplate
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.MethodReference

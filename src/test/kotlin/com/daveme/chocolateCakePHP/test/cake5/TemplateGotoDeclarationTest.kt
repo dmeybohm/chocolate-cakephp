@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
 

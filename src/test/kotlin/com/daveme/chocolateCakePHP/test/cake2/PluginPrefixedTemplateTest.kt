@@ -2,11 +2,11 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.navigation.NavigateToViewPopupHandler
-import com.daveme.chocolateCakePHP.view.template.ControllerTemplateName
-import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
-import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.template.controllerTemplateNames
+import com.daveme.chocolateCakePHP.view.ControllerTemplateName
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.controllerTemplateNames
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiElement

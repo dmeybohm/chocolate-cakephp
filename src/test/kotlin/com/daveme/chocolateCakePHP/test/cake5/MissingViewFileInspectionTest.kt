@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.ThemeConfig
-import com.daveme.chocolateCakePHP.view.template.MissingViewFile
-import com.daveme.chocolateCakePHP.view.template.MissingViewFileInspection
+import com.daveme.chocolateCakePHP.view.MissingViewFile
+import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.intellij.codeInspection.InspectionManager
 import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.lang.annotation.HighlightSeverity

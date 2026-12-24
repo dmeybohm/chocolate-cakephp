@@ -5,9 +5,9 @@ import com.daveme.chocolateCakePHP.cake.entityToTableClass
 import com.daveme.chocolateCakePHP.core.substringOrNull
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.pathNormalize
-import com.daveme.chocolateCakePHP.view.template.index.removeImmediateParentDir
-import com.daveme.chocolateCakePHP.view.template.joinTemplateKey
-import com.daveme.chocolateCakePHP.view.template.resolveTemplateKey
+import com.daveme.chocolateCakePHP.view.joinTemplateKey
+import com.daveme.chocolateCakePHP.view.removeImmediateParentDir
+import com.daveme.chocolateCakePHP.view.resolveTemplateKey
 
 class StringsTest : BaseTestCase() {
 

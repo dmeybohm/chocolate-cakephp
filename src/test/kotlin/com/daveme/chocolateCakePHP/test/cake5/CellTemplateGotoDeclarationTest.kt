@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.ThemeConfig
-import com.daveme.chocolateCakePHP.view.template.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 
 class CellTemplateGotoDeclarationTest : Cake5BaseTestCase() {

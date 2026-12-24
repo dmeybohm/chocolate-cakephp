@@ -325,3 +325,7 @@ Each step's PR is based on the branch of the step before it, in the worktree
 - Step 2, `code-organization-member-completion`: done, as planned.
 - Step 3, `code-organization-core-package`: done, as planned. Outside package and import lines, the
   diff is the icon of the two actions and the four test lines that name a class in full.
+- Step 4, `code-organization-flat-view`: done, as planned. The compiler takes `templatePathSettersOf`
+  as overloads, so nothing is renamed. The imports between the packages are those of the layout's
+  table. Two files have a name that no longer says what they are about: `ContributingSourceWalk`,
+  which finds the sources of view variables, and `ExpandedNames`, which expands template names.

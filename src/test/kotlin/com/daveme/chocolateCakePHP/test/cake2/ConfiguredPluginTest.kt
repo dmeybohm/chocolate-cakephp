@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.view.asset.AssetGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.AssetGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
 class ConfiguredPluginTest : Cake2BaseTestCase() {
 
