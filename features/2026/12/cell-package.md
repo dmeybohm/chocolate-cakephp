@@ -2,10 +2,10 @@
 
 ## Status
 
-Planned 2026-12-24, not implemented. This follows
+Planned and implemented 2026-12-24. This follows
 [code-organization-view-siblings](code-organization-view-siblings.md), which left the cells in
 `view` because a package for them would have been in a cycle with it. It is a plan for two
-changes, each its own branch and PR, the second stacked on the first. See
+changes, made as separate commits of one PR. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -207,3 +207,13 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   Nothing is implemented.
 - Decided before it was written: the cycle is broken by splitting the line marker, not by
   moving the cells' data to `cake`.
+
+### Session #2
+
+Both steps are on the branch `cell-package`, as separate commits of one PR, rather than on the
+two stacked branches the plan named.
+
+- Step 1: done, as planned.
+- Step 2: done, as planned. The diff of the main source is package lines, import lines and the six
+  lines of `plugin.xml`, and the imports between the packages are those of the layout's table.
+  `view` has 24 files and 3,302 lines, and `cell` 17 and 1,449.
