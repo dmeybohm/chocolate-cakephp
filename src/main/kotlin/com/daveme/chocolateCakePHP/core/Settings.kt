@@ -29,7 +29,6 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     private val tracker = SimpleModificationTracker()
 
     override fun dispose() {
-        // nothing here
     }
 
     val cakeTemplateExtension get(): String {
