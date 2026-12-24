@@ -126,8 +126,22 @@ indexes: it runs the listeners it has been given after such a change, and
 `AllIndexesStartupActivity`, which already checks the indexes when a project opens, gives it
 `scheduleRebuildIfStateChanged`. This is the one change of the plan that is more than a move.
 
-No test covers the call today: `scheduleRebuildIfStateChanged` returns at once in a test. Add
-one that a change to the configured composer.json runs a listener given to the tracker.
+No test covers the call today, and none names `AllIndexesStartupActivity`. The rebuild now
+depends on two things, so there are two tests:
+
+- A change to the configured composer.json runs a listener given to the tracker.
+- After `AllIndexesStartupActivity` has run for a project, such a change reaches the check. The
+  first test passes with the registration missing, so it is not enough on its own.
+
+The second needs something to see, since `scheduleRebuildIfStateChanged` returns at once in a
+test. `AllIndexes.kt` has one seam of that kind already, `allIndexesRebuildRequester`. The way
+the check is scheduled gets one beside it, a `@VisibleForTesting internal var` that the activity
+calls on startup and gives to the tracker. The test puts a counter there, runs the activity,
+changes composer.json and sees the count go up.
+
+A listener is given with a parent disposable, as a message bus connection is, so that the one a
+test adds ends with the test. Check whether the fixture runs the activity itself and keeps the
+project between tests, and count from what is already there.
 
 Considered and left out: `AllIndexes.kt` in `core`, asking the platform for the plugin's indexes
 through `FileBasedIndexExtension.EXTENSION_POINT_NAME` in place of naming the keys. PhpStorm
@@ -161,6 +175,10 @@ The 19 files of the table above move to `core`. The packages `php`, `files`, `co
   `JsonScanner.kt` imports `CakePhpAutoDetector` for a link in a doc comment, and that import
   goes.
 - `plugin.xml` names `CakeIcons` in the `icon` of the two actions, and follows.
+- Four test bodies name `CakeThreeAndLaterPluginConfig` in full, with its package:
+  `PluginAwareViewKeysTest` of cake3, cake4, cake5 and cake6. Those four lines follow, and stay
+  qualified. The main source names nothing in full outside its strings, which are identifiers
+  and stay.
 - None of the names the 19 files declare, the private ones included, is declared in two of
   them, and no two of the files share a name.
 - The import order changes where a name moves, so run `./gradlew ktlintFormat` after the
@@ -181,6 +199,8 @@ The 81 files under `view` move to `view` itself, and its ten subpackages are gon
   `ConfiguredMemberFieldTypeProvider` import from it and follow. So do 192 of the 371 test
   files.
 - `plugin.xml` names a class of `view` on 27 lines.
+- Two test bodies cast to `view.navigation.NavigateToViewPopupHandler` by its full name:
+  `CellMethodLineMarkerTest` of cake5 and cake6. Those two lines follow, and stay qualified.
 - No two of the 81 files share a name. Three names are declared in two files each. Two of the
   pairs are in `view/template` together today: `templateKeysOf` and `templatePathsOf`. The third
   comes together here: `templatePathSettersOf` is public in `TemplatePathSetters.kt`, taking a
@@ -245,13 +265,17 @@ Each step runs the targeted tests for what it touches, and CI runs the full suit
 
 - Every step: the main source and the tests compile, and `./gradlew ktlintCheck` passes.
 - Step 1: `AllIndexesRebuildTest`, `PhpFilesModificationTrackerTest`, `SettingsTest`,
-  `ConfigFormTest` and `AutoDetectionGatingTest` of cake5, with the new test of the listener.
+  `ConfigFormTest` and `AutoDetectionGatingTest` of cake5, with the two new tests. With the
+  registration taken out of the activity, the second fails and the first passes.
 - Step 2: `ConfiguredComponentTest`, `ConfiguredHelperTest` and `ConfiguredNameCompletionTest`
   of cake5. The sorted declarations before and after are the same, with `hasFieldAlready`
   internal.
 - Steps 3 and 4 are moves when, outside package lines, import lines and `plugin.xml`, the diff
-  is empty, and under `src/test` every changed line starts with `import`. No file imports a
-  name of its own package.
+  of the main source is empty. Under `src/test` every changed line starts with `import`, other
+  than the four lines of step 3 and the two of step 4 that name a class in full, where only the
+  package changes. To find any the plan missed, search both source trees for
+  `com.daveme.chocolateCakePHP.` on a line that is not a package or an import line, before and
+  after. No file imports a name of its own package.
 - Step 3: `SettingsTest`, `PluginConfigSerializationTest`, `ComposerJsonTest`, `JsonScannerTest`,
   `ASTParsingTest`, `ConfigFormTest` and `PluginFormTest`. The serialization test is the check
   that saved settings read as before.
@@ -277,3 +301,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   and `AllIndexes.kt` goes to the root and not to `core`.
 - Open pull requests were not looked at: `gh` was not logged in. The open work listed is the
   two branches with worktrees.
+- Changed after review: step 1 tests that the startup activity registers the listener, and not
+  only that the tracker runs one. Steps 3 and 4 list the six test lines that name a moved class
+  in full, and the check of the test diff allows for them.
