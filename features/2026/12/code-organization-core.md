@@ -329,3 +329,6 @@ Each step's PR is based on the branch of the step before it, in the worktree
   as overloads, so nothing is renamed. The imports between the packages are those of the layout's
   table. Two files have a name that no longer says what they are about: `ContributingSourceWalk`,
   which finds the sources of view variables, and `ExpandedNames`, which expands template names.
+- Step 5, `code-organization-layer-check`: in progress. `scripts/check-package-layers.sh` is written
+  and passes on the branch. Its test, its step in the `validate` job, the section of `AGENTS.md` and
+  the five cases it has to fail in are still to do.
