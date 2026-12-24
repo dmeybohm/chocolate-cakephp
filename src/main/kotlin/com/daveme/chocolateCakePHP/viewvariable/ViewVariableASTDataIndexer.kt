@@ -129,7 +129,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
         if (names.isEmpty()) {
             return
         }
-        val vars = ViewVariableArgumentParser.parseDataArgument(call.parameters[1])
+        val vars = parseDataArgument(call.parameters[1])
         if (vars.isEmpty()) {
             return
         }
@@ -250,13 +250,13 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
      *   set($keys, $vals) / mixed            MIXED_TUPLE
      *
      * The single-argument forms are exactly the "data argument" shapes that `element()` also
-     * accepts, so they go through [ViewVariableArgumentParser]; the two-argument forms are
+     * accepts, so they go through [parseDataArgument]; the two-argument forms are
      * specific to `set()` and stay here.
      */
     internal fun parseSetCall(call: MethodCallParts): List<RawViewVar> {
         val params = call.parameters
         return when (params.size) {
-            1 -> ViewVariableArgumentParser.parseDataArgument(params[0])
+            1 -> parseDataArgument(params[0])
             2 -> parseTwoArgumentSet(call.node, params[0], params[1])
             else -> emptyList()
         }
@@ -271,7 +271,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
                     variableName = name,
                     varKind = VarKind.PAIR,
                     offset = callNode.startOffset,
-                    varHandle = ViewVariableArgumentParser.valueHandle(values)
+                    varHandle = valueHandle(values)
                 )
             )
         }
@@ -326,7 +326,7 @@ object ViewVariableASTDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesW
                     variableName = keyNames[i],
                     varKind = VarKind.TUPLE,
                     offset = keysArray.startOffset,
-                    varHandle = ViewVariableArgumentParser.valueHandle(valueNodes[i])
+                    varHandle = valueHandle(valueNodes[i])
                 ))
             }
         }

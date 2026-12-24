@@ -252,3 +252,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 2, `code-organization-entity-functions`: done, as planned but for the doc comment of
   `completeEntityField`, which also names the associations and says what null means.
   `ktlintCheck`, the layer check and the two targeted tests for cake5 pass.
+- Step 3, `code-organization-view-variable-functions`: done, as planned. `ktlintCheck`, the layer
+  check and the four targeted tests pass.
