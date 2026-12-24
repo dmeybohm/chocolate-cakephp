@@ -97,3 +97,18 @@ fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
         false
     )
 }
+
+/**
+ * Whether [file] is in the element directory of its templates directory.
+ */
+internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
+    val project = file.project
+    val templatesDir = templatesDirectoryOfViewFile(project, settings, file)
+        ?: return false
+
+    val virtualFile = file.virtualFile ?: return false
+    val viewFile = viewFileOf(project, settings, virtualFile)
+        ?: return false
+
+    return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")
+}
