@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.core
 
-
 /**
  * One key found while scanning a JSON document.
  *

@@ -207,8 +207,11 @@ fun ASTNode.plainStringValue(): String? {
     return when {
         text.startsWith("<<<") -> {
             val children = getChildren(null)
-            if (children.size < 2) null
-            else children.slice(1 until children.size - 1).joinToString("") { it.text }
+            if (children.size < 2) {
+                null
+            } else {
+                children.slice(1 until children.size - 1).joinToString("") { it.text }
+            }
         }
         text.length >= 2 && (text[0] == '\'' || text[0] == '"') && text.last() == text[0] ->
             text.substring(1, text.length - 1)

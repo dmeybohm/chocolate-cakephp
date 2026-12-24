@@ -46,10 +46,11 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)
-        val receiverClasses = if (receiverClass != null)
+        val receiverClasses = if (receiverClass != null) {
             listOf(receiverClass)
-        else
+        } else {
             resolveReceiverClasses(project, phpIndex, receiver)
+        }
         if (receiverClasses.isEmpty()) {
             return null
         }
@@ -122,10 +123,11 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         fieldName: String,
         configured: MemberTypeResult?
     ): PhpType? {
-        val convention = if (receiverClass.isAnyControllerClass())
+        val convention = if (receiverClass.isAnyControllerClass()) {
             controllerConventionType(settings, fieldName, configured?.excludedKinds.orEmpty())
-        else
+        } else {
             viewHelperTypeFromFieldName(settings, fieldName)
+        }
         // Without a class to show for it, the convention says less than the __get() type does:
         val hasClass = configured?.classFqns.orEmpty().isNotEmpty() ||
             convention.types.any { phpIndex.getClassesByFQN(it).isNotEmpty() }

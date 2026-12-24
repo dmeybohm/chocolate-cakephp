@@ -82,5 +82,4 @@ class CellDataKeyCompletionTest : Cake5BaseTestCase() {
         openView("\$name = 'Shelf';\necho \$this->cell(\$name, ['<caret>']);")
         assertNoCompletions()
     }
-
 }

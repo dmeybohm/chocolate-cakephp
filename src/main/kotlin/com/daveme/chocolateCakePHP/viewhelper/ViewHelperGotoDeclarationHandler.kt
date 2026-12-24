@@ -47,14 +47,16 @@ class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
             val phpIndex = PhpIndex.getInstance(project)
             val helperTypes = classReference.type.lookupCompleteType(project, phpIndex, null).types
                 .filter { it.startsWith("\\") && it.contains("Helper") }
-            val viewFile = if (helperTypes.isEmpty())
+            val viewFile = if (helperTypes.isEmpty()) {
                 psiElement.containingFile.originalFile.virtualFile?.let { viewFileOf(project, settings, it) }
-            else
+            } else {
                 null
-            val configured = if (viewFile != null)
+            }
+            val configured = if (viewFile != null) {
                 ViewHelperReceivers.helperMemberType(project, viewFile, fieldName)
-            else
+            } else {
                 ConfiguredMemberService.memberType(project, helperTypes, setOf(MemberKind.HELPER), fieldName)
+            }
             val result = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {
                 result += phpIndex.viewHelperClassesFromFieldName(settings, fieldName)

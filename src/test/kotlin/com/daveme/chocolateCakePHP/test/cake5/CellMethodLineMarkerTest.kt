@@ -180,5 +180,4 @@ class CellMethodLineMarkerTest : Cake5BaseTestCase() {
             targetPaths(method("display").nameIdentifier!!)
         )
     }
-
 }

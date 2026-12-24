@@ -57,8 +57,11 @@ class SettingsTest() : HeavyPlatformTestCase() {
         WriteAction.computeAndWait<VirtualFile, RuntimeException> {
             val baseDir = orCreateProjectBaseDir
             val parentPath = relativePath.substringBeforeLast('/', "")
-            val parent = if (parentPath.isEmpty()) baseDir
-                         else VfsUtil.createDirectoryIfMissing(baseDir, parentPath)!!
+            val parent = if (parentPath.isEmpty()) {
+                baseDir
+            } else {
+                VfsUtil.createDirectoryIfMissing(baseDir, parentPath)!!
+            }
             val file = parent.findOrCreateChildData(this, relativePath.substringAfterLast('/'))
             file.setBinaryContent(content.toByteArray())
             file

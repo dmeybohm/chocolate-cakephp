@@ -17,4 +17,3 @@ object ControllerFieldPattern : PatternCondition<FieldReference>("ControllerFiel
         return classRefType.isProbablyControllerClass()
     }
 }
-

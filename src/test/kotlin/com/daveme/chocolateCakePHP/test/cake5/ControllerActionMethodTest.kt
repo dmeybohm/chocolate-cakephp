@@ -98,5 +98,4 @@ class ControllerActionMethodTest : Cake5BaseTestCase() {
         assertEquals(setOf("Controllers: WidgetsController::_hidden()"), navigation.related(actionTemplate))
         assertEquals(setOf("Widgets/_hidden.php"), markedTemplates(methodName(controller, "_hidden")))
     }
-
 }

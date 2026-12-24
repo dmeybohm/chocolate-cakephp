@@ -15,4 +15,3 @@ object UpperCaseFieldPattern : PatternCondition<FieldReference>("UpperCaseFieldP
         return fieldReference.name?.startsWithUppercaseCharacter() ?: false
     }
 }
-

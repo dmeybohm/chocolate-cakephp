@@ -25,7 +25,7 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
     if (baseName.isNullOrEmpty()) {
         return null
     }
-    var parent : VirtualFile? = controllerFile.parent
+    var parent: VirtualFile? = controllerFile.parent
     val prefix = mutableListOf<String>()
     while (parent != null && parent.name != "Controller") {
         prefix.add(parent.name)

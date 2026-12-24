@@ -117,8 +117,12 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             return mutableMapOf()
         }
 
-        val methods = if (actionOwnerKind == null) emptyList() else findMethodDeclarations(rootNode)
+        val methods = if (actionOwnerKind == null) {
+            emptyList()
+        } else {
+            findMethodDeclarations(rootNode)
             .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
+        }
 
         val renderingConventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
         val viewPathAssignments = if (

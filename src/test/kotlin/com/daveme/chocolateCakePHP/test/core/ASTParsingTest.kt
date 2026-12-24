@@ -40,9 +40,9 @@ class ASTParsingTest : BasePlatformTestCase() {
         // Test cases for render calls
         val allRenderCalls = findMethodCallsByName(rootNode, "render")
         val renderCalls = allRenderCalls.filter { it.receiverText == "this" }
-        
+
         assertEquals("Should find 2 render calls on \$this", 2, renderCalls.size)
-        
+
         if (renderCalls.isNotEmpty()) {
             val firstCall = renderCalls[0]
             assertEquals("render", firstCall.methodName)
@@ -50,9 +50,9 @@ class ASTParsingTest : BasePlatformTestCase() {
             assertEquals("movie/list", firstCall.firstParameterText)
             assertTrue("Offset should be positive", firstCall.offset > 0)
         }
-        
+
         if (renderCalls.size > 1) {
-            val secondCall = renderCalls[1] 
+            val secondCall = renderCalls[1]
             assertEquals("render", secondCall.methodName)
             assertEquals("this", secondCall.receiverText)
             assertEquals("movie/detail", secondCall.firstParameterText)
@@ -129,10 +129,10 @@ class ASTParsingTest : BasePlatformTestCase() {
         val rootNode = psiFile.node
 
         val methods = findMethodDeclarations(rootNode)
-        
+
         val publicMethods = methods.filter { it.isPublic }
         assertEquals("Should find 2 public methods", 2, publicMethods.size)
-        
+
         val methodNames = publicMethods.map { it.name }.sorted()
         assertEquals(listOf("implicitPublic", "index"), methodNames)
     }
@@ -196,25 +196,25 @@ class ASTParsingTest : BasePlatformTestCase() {
         """.trimIndent()
 
         val psiFile = myFixture.configureByText(PhpFileType.INSTANCE, phpCode)
-        
+
         // PSI-based results (current implementation)
         val psiMethods = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(
             psiFile, com.jetbrains.php.lang.psi.elements.Method::class.java
         ).filter { it.name.isNotEmpty() }
-        
+
         val psiMethodRefs = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(
             psiFile, com.jetbrains.php.lang.psi.elements.MethodReference::class.java
         )
-        
+
         // AST-based results (new implementation)
         val astMethods = findMethodDeclarations(psiFile.node)
         val astRenderCalls = findMethodCallsByName(psiFile.node, "render")
-        
+
         // Compare method declarations
         assertEquals("Method count should match", psiMethods.size, astMethods.size)
-        
+
         // Compare method calls
-        val expectedRenderCalls = psiMethodRefs.count { 
+        val expectedRenderCalls = psiMethodRefs.count {
             it.name == "render" && (it.firstChild as? com.jetbrains.php.lang.psi.elements.Variable)?.name == "this"
         }
         assertEquals("Render call count should match", expectedRenderCalls, astRenderCalls.size)
@@ -226,7 +226,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         findMethodCallsRecursive(node, methodName, result)
         return result
     }
-    
+
     private fun findMethodCallsRecursive(node: ASTNode, targetMethodName: String, result: MutableList<MethodCallInfo>) {
         // Check if this node represents a method reference
         if (isMethodReference(node)) {
@@ -235,26 +235,26 @@ class ASTParsingTest : BasePlatformTestCase() {
                 result.add(methodCall)
             }
         }
-        
+
         // Recursively check child nodes
         for (child in node.getChildren(null)) {
             findMethodCallsRecursive(child, targetMethodName, result)
         }
     }
-    
+
     private fun isMethodReference(node: ASTNode): Boolean {
         return node.isMethodReference()
     }
-    
+
     private fun parseMethodCall(node: ASTNode, targetMethodName: String): MethodCallInfo? {
         // More precise parsing: find child nodes
         val children = node.getChildren(null).toList()
-        
+
         // Look for VARIABLE, arrow, identifier, parameter list pattern
         var receiverName: String? = null
         var methodName: String? = null
         var parameterValue: String? = null
-        
+
         // Parse structure based on AST: VARIABLE -> arrow -> identifier -> (...)
         for (child in children) {
             when {
@@ -282,9 +282,9 @@ class ASTParsingTest : BasePlatformTestCase() {
                 }
             }
         }
-        
+
         // Only return if method name matches target and we have all required parts
-        if (methodName?.equals(targetMethodName, ignoreCase = true) == true && 
+        if (methodName?.equals(targetMethodName, ignoreCase = true) == true &&
             receiverName != null && parameterValue != null) {
             return MethodCallInfo(
                 methodName = methodName,
@@ -293,7 +293,7 @@ class ASTParsingTest : BasePlatformTestCase() {
                 offset = node.startOffset
             )
         }
-        
+
         return null
     }
 
@@ -302,7 +302,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         findMethodDeclarationsRecursive(node, result)
         return result
     }
-    
+
     private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodInfo>) {
         // Check if this node represents a method declaration
         if (isMethodDeclaration(node)) {
@@ -311,23 +311,23 @@ class ASTParsingTest : BasePlatformTestCase() {
                 result.add(methodInfo)
             }
         }
-        
+
         // Recursively check child nodes
         for (child in node.getChildren(null)) {
             findMethodDeclarationsRecursive(child, result)
         }
     }
-    
+
     private fun isMethodDeclaration(node: ASTNode): Boolean {
         return node.isClassMethod()
     }
-    
+
     private fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
         val children = node.getChildren(null).toList()
-        
+
         var visibility = "public" // default
         var methodName: String? = null
-        
+
         // Parse structure: Modifier list, function keyword, identifier
         for (child in children) {
             when {
@@ -342,16 +342,18 @@ class ASTParsingTest : BasePlatformTestCase() {
                 }
             }
         }
-        
+
         return if (methodName != null) {
             MethodInfo(
                 name = methodName,
                 isPublic = visibility == "public",
                 offset = node.startOffset
             )
-        } else null
+        } else {
+            null
+        }
     }
-    
+
     // Data classes for test results
     data class MethodCallInfo(
         val methodName: String,

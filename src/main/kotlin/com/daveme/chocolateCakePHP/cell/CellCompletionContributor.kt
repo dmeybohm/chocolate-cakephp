@@ -108,5 +108,4 @@ class CellCompletionContributor : CompletionContributor() {
                 .withIcon(PhpIcons.METHOD)
                 .withTypeText(method.containingClass?.name)
     }
-
 }

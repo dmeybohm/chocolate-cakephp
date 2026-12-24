@@ -67,5 +67,4 @@ class CellViewVariableTest : Cake5BaseTestCase() {
         assertContainsElements(result, "\$items")
         assertDoesntContain(result, "\$fromCaller", "\$metadata")
     }
-
 }

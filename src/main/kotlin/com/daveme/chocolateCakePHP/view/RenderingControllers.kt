@@ -135,10 +135,11 @@ object RenderingControllers {
                     // plugin and template directory, and an unprefixed cell() name resolves in the app:
                     val next = when {
                         reference.isCellRender ->
-                            if (matcher.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) })
+                            if (matcher.resolvesTo(prefix, current) && renders.all { it.reachesIn(cellContext(current), settings) }) {
                                 Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
-                            else
+                            } else {
                                 continue
+                            }
                         prefix == null -> Step(including, pending + current, nextRenders, cellPath)
                         else -> Step(including, pending, nextRenders, cellPath)
                     }

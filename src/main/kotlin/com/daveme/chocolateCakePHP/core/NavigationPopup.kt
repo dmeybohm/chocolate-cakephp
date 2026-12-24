@@ -56,7 +56,7 @@ fun showPsiFilePopup(
         .toTypedArray<PsiElement>()
     PsiTargetNavigator(elements)
         .presentationProvider(CakePhpNavigationPresentationProvider())
-        .createPopup(project, title="Select Target to Navigate")
+        .createPopup(project, title = "Select Target to Navigate")
         .show(point)
 }
 
@@ -73,7 +73,7 @@ fun showPsiFilePopupFromEditor(
         .toTypedArray<PsiElement>()
     PsiTargetNavigator(elements)
         .presentationProvider(CakePhpNavigationPresentationProvider())
-        .createPopup(project, title="Select Target to Navigate")
+        .createPopup(project, title = "Select Target to Navigate")
         .showInBestPositionFor(editor)
 }
 
@@ -88,7 +88,7 @@ fun showPsiElementPopupFromEditor(
 ) {
     val popup = PsiTargetNavigator(places.toTypedArray())
         .presentationProvider(CakePhpNavigationPresentationProvider())
-        .createPopup(project, title="Select Target to Navigate")
+        .createPopup(project, title = "Select Target to Navigate")
     if (relativePoint != null) {
         popup.show(relativePoint)
     } else {
@@ -119,7 +119,7 @@ fun openNavigationTargets(
             } else {
                 val popup = PsiTargetNavigator(targetList.toTypedArray())
                     .presentationProvider(CakePhpNavigationPresentationProvider())
-                    .createPopup(project, title="Select Target to Navigate")
+                    .createPopup(project, title = "Select Target to Navigate")
                 if (relativePoint != null) {
                     popup.show(relativePoint)
                 } else {
@@ -139,11 +139,12 @@ class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiE
         val file = element.containingFile
         if (file != null) {
             val virtualFile = file.virtualFile
-            if (virtualFile != null)
+            if (virtualFile != null) {
                 return PhpPresentationUtil.getPresentablePathForFile(
                     virtualFile,
                     element.project
                 )
+            }
         }
         return super.getContainerText(element)
     }

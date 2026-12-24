@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.core
 
-
 /**
  * The facts the plugin needs from a project's composer.json.
  */
@@ -138,4 +137,3 @@ private fun membersOfLastObject(entries: List<JsonEntry>, path: List<String>): L
  */
 private fun canonicalNamespace(namespace: String): String =
     namespace.trim('\\') + "\\"
-

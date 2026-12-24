@@ -178,8 +178,11 @@ private fun templateNameNodes(
     return when {
         node.isString() || node.isHeredoc() || node.isConcatenation() -> {
             val plain = node.plainStringValue()
-            if (plain != null) listOf(TemplateNameNode(node, throughVariable, plain))
-            else expandedNames(node, ctx, visited, throughVariable)
+            if (plain != null) {
+                listOf(TemplateNameNode(node, throughVariable, plain))
+            } else {
+                expandedNames(node, ctx, visited, throughVariable)
+            }
         }
         node.isVariable() -> assignedValueNodes(node, ctx).flatMap { value ->
             if (!visited.add(value)) {

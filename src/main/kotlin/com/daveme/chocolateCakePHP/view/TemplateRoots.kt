@@ -99,10 +99,11 @@ internal class TemplateRoots(
      * The configured plugins other than [plugins], on the versions where a theme is a plugin.
      */
     fun otherPlugins(plugins: List<String>): List<String> =
-        if (conventions == ViewConventions.CakeTwo)
+        if (conventions == ViewConventions.CakeTwo) {
             emptyList()
-        else
+        } else {
             settings.pluginConfigs.map { it.effectivePluginName() }.filter { it.isNotEmpty() && it !in plugins }.distinct()
+        }
 
     fun plugin(plugin: String): List<TemplateRoot> {
         val config = settings.findPluginConfigByName(plugin)

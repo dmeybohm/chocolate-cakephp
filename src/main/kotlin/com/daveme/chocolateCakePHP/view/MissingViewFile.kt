@@ -137,8 +137,11 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
                 .flatMap { knownVariableLiterals(it.bodyExpression) }.toSet()
             is ParenthesizedExpression -> knownVariableLiterals(argument.argument)
             else ->
-                if (argument?.node?.isConcatenation() == true) knownLiterals(argument).orEmpty().toSet()
-                else emptySet()
+                if (argument?.node?.isConcatenation() == true) {
+                    knownLiterals(argument).orEmpty().toSet()
+                } else {
+                    emptySet()
+                }
         }
 
         private fun viewMethodOf(call: PsiElement): String? {

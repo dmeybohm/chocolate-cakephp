@@ -99,5 +99,4 @@ class CellCompletionTest : Cake6BaseTestCase() {
             assertDoesntContain(result, "Inventory", "Admin/Report")
         }
     }
-
 }

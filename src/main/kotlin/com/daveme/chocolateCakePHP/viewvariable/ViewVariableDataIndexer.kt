@@ -61,8 +61,11 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         if (isCakeControllerFile(psiFile)) {
             val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
             val plugin = ViewConventions.pluginOfClassFile(project, settings, virtualFile)
-            val kind = if (isCakeTwoControllerFile(settings, virtualFile)) ActionOwnerKind.CakeTwoController
-                else ActionOwnerKind.Controller
+            val kind = if (isCakeTwoControllerFile(settings, virtualFile)) {
+                ActionOwnerKind.CakeTwoController
+            } else {
+                ActionOwnerKind.Controller
+            }
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
             val cellName = cellNameFromCellFile(virtualFile) ?: return result
@@ -336,7 +339,6 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
 
     // $this->set($keys, $vals) where either is a variable
     private fun extractVariablesFromMixedTupleAssignment(keysParam: ASTNode, valsParam: ASTNode): List<RawViewVar> {
-
         val keysVariableName = if (keysParam.isVariable()) {
             keysParam.text.removePrefix("$")
         } else {

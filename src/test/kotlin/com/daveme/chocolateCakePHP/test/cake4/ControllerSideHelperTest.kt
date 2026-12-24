@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-
 class ControllerSideHelperTest : Cake4BaseTestCase() {
 
     override val controllerParent = "\\Cake\\Controller\\Controller"

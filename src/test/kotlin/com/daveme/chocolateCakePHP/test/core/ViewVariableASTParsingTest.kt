@@ -48,7 +48,7 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         findMethodDeclarationsRecursive(node, result)
         return result
     }
-    
+
     private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<ASTMethodInfo>) {
         if (node.isClassMethod()) {
             val methodInfo = parseMethodDeclaration(node)
@@ -61,13 +61,13 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
             findMethodDeclarationsRecursive(child, result)
         }
     }
-    
+
     private fun parseMethodDeclaration(node: ASTNode): ASTMethodInfo? {
         val children = node.getChildren(null).toList()
-        
+
         var visibility = "public" // default
         var methodName: String? = null
-        
+
         for (child in children) {
             when {
                 child.isModifierList() -> {
@@ -81,14 +81,16 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         }
-        
+
         return if (methodName != null) {
             ASTMethodInfo(
                 name = methodName,
                 isPublic = visibility == "public",
                 offset = node.startOffset
             )
-        } else null
+        } else {
+            null
+        }
     }
 
     // AST-based parsing for assignments
@@ -97,7 +99,7 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         findAssignmentExpressionsRecursive(node, result)
         return result
     }
-    
+
     private fun findAssignmentExpressionsRecursive(node: ASTNode, result: MutableList<ASTAssignmentInfo>) {
         if (node.isAssignmentExpression()) {
             val assignmentInfo = parseAssignmentExpression(node)
@@ -110,7 +112,7 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
             findAssignmentExpressionsRecursive(child, result)
         }
     }
-    
+
     private fun parseAssignmentExpression(node: ASTNode): ASTAssignmentInfo? {
         val children = node.getChildren(null).toList()
 
@@ -161,7 +163,9 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 valueType = valueType,
                 offset = node.startOffset
             )
-        } else null
+        } else {
+            null
+        }
     }
 
     // AST-based parsing for set() calls
@@ -170,7 +174,7 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         findSetCallsRecursive(node, result)
         return result
     }
-    
+
     private fun findSetCallsRecursive(node: ASTNode, result: MutableList<ASTSetCallInfo>) {
         if (node.isMethodReference()) {
             val setCall = parseSetCall(node)
@@ -178,22 +182,22 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 result.add(setCall)
             }
         }
-        
+
         for (child in node.getChildren(null)) {
             findSetCallsRecursive(child, result)
         }
     }
-    
+
     private fun parseSetCall(node: ASTNode): ASTSetCallInfo? {
         val children = node.getChildren(null).toList()
-        
+
         var receiverName: String? = null
         var methodName: String? = null
         var firstParameterText: String? = null
         var firstParameterType: String? = null
         var secondParameterText: String? = null
         var secondParameterType: String? = null
-        
+
         for (child in children) {
             when {
                 child.isVariable() -> {
@@ -215,9 +219,9 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         }
-        
+
         // Only return if method name is "set" and receiver is "this"
-        if (methodName?.equals("set", ignoreCase = true) == true && 
+        if (methodName?.equals("set", ignoreCase = true) == true &&
             receiverName == "this") {
             return ASTSetCallInfo(
                 receiverText = receiverName,
@@ -228,10 +232,10 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 offset = node.startOffset
             )
         }
-        
+
         return null
     }
-    
+
     private fun parseParameterList(parameterListNode: ASTNode): List<Pair<String, String>> {
         val parameters = mutableListOf<Pair<String, String>>()
         val children = parameterListNode.getChildren(null).toList()
@@ -276,24 +280,24 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 protected function init() {}
             }
         """.trimIndent()
-        
+
         val psiFile = createPhpFile(code)
-        
+
         // PSI-based approach
         val psiMethods = PsiTreeUtil.findChildrenOfType(psiFile, Method::class.java).toList()
-        
+
         // AST-based approach
         val astMethods = findMethodDeclarations(psiFile.node)
-        
+
         // Both should find 3 methods
         assertEquals(3, psiMethods.size)
         assertEquals(3, astMethods.size)
-        
+
         // Check method names match
         val psiMethodNames = psiMethods.map { it.name }.sorted()
         val astMethodNames = astMethods.map { it.name }.sorted()
         assertEquals(psiMethodNames, astMethodNames)
-        
+
         // Check visibility detection
         val astPublicMethods = astMethods.filter { it.isPublic }
         val psiPublicMethods = psiMethods.filter { it.access.isPublic }
@@ -312,30 +316,30 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         """.trimIndent()
-        
+
         val psiFile = createPhpFile(code)
-        
+
         // PSI-based approach
         val psiAssignments = PsiTreeUtil.findChildrenOfType(psiFile, AssignmentExpression::class.java).toList()
-        
-        // AST-based approach  
+
+        // AST-based approach
         val astAssignments = findAssignmentExpressions(psiFile.node)
-        
+
         // Both should find 3 assignments
         assertEquals(3, psiAssignments.size)
         assertEquals(3, astAssignments.size)
-        
+
         // Check variable names
         val astVariableNames = astAssignments.mapNotNull { it.variableName }.sorted()
         assertEquals(listOf("data", "result", "users"), astVariableNames)
-        
+
         // Check value types
         val dataAssignment = astAssignments.find { it.variableName == "data" }
         assertEquals("compact", dataAssignment?.valueType)
-        
+
         val usersAssignment = astAssignments.find { it.variableName == "users" }
         assertEquals("array", usersAssignment?.valueType)
-        
+
         val resultAssignment = astAssignments.find { it.variableName == "result" }
         assertEquals("variable", resultAssignment?.valueType)
     }
@@ -351,30 +355,30 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         """.trimIndent()
-        
+
         val psiFile = createPhpFile(code)
-        
+
         // PSI-based approach
         val psiSetCalls = PsiTreeUtil.findChildrenOfType(psiFile, MethodReference::class.java)
             .filter { it.name.equals("set", ignoreCase = true) }
             .toList()
-        
+
         // AST-based approach
         val astSetCalls = findSetCalls(psiFile.node)
-        
+
         // Both should find 3 set calls
         assertEquals(3, psiSetCalls.size)
         assertEquals(3, astSetCalls.size)
-        
+
         // Check first parameter types
         val stringCall = astSetCalls.find { it.firstParameterType == "string" }
         assertNotNull(stringCall)
         assertEquals("users", stringCall?.firstParameterText)
-        
+
         val compactCall = astSetCalls.find { it.firstParameterType == "compact" }
         assertNotNull(compactCall)
         assertTrue(compactCall?.firstParameterText?.contains("compact") == true)
-        
+
         val arrayCall = astSetCalls.find { it.firstParameterType == "array" }
         assertNotNull(arrayCall)
         assertTrue(arrayCall?.firstParameterText?.startsWith("[") == true)
@@ -390,22 +394,22 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         """.trimIndent()
-        
+
         val psiFile = createPhpFile(code)
-        
+
         // AST-based approach
         val astSetCalls = findSetCalls(psiFile.node)
-        
+
         assertEquals(2, astSetCalls.size)
-        
+
         // Check multi-parameter call
-        val multiParamCall = astSetCalls.find { 
-            it.firstParameterType == "array" && it.secondParameterType == "array" 
+        val multiParamCall = astSetCalls.find {
+            it.firstParameterType == "array" && it.secondParameterType == "array"
         }
         assertNotNull(multiParamCall)
-        
+
         // Check single parameter call
-        val singleParamCall = astSetCalls.find { 
+        val singleParamCall = astSetCalls.find {
             it.firstParameterType == "string" && it.secondParameterType == "variable"
         }
         assertNotNull(singleParamCall)
@@ -424,25 +428,25 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                 }
             }
         """.trimIndent()
-        
+
         val psiFile = createPhpFile(code)
-        
+
         // AST-based approach
         val astSetCalls = findSetCalls(psiFile.node)
         val astAssignments = findAssignmentExpressions(psiFile.node)
-        
+
         assertEquals(2, astSetCalls.size)
         assertEquals(2, astAssignments.size)
-        
+
         // Check assignments
         val compactAssignment = astAssignments.find { it.variableName == "compactData" }
         assertNotNull(compactAssignment)
         assertEquals("compact", compactAssignment?.valueType)
-        
+
         val arrayAssignment = astAssignments.find { it.variableName == "arrayData" }
         assertNotNull(arrayAssignment)
         assertEquals("array", arrayAssignment?.valueType)
-        
+
         // Check set calls use variables
         val variableSetCalls = astSetCalls.filter { it.firstParameterType == "variable" }
         assertEquals(2, variableSetCalls.size)

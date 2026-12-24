@@ -174,10 +174,11 @@ private fun pathStepsOf(method: Method): List<TemplatePathStep> =
     allTemplatePathSettersOf(method).map { TemplatePathStep(it, it.element.textRange.startOffset, isInBranch(it.element)) }
 
 private fun pathsSetBy(setter: TemplatePathSetter): List<TemplatePath> =
-    if (setter.paths.isEmpty() || !isKnownValue(setter.value))
+    if (setter.paths.isEmpty() || !isKnownValue(setter.value)) {
         listOf(TemplatePath.Unreadable)
-    else
+    } else {
         setter.paths.map { TemplatePath.Known(it) }
+    }
 
 // The setters templatePathSettersOf() reads, with those it does not, which have no value here:
 private fun allTemplatePathSettersOf(method: Method): List<TemplatePathSetter> {

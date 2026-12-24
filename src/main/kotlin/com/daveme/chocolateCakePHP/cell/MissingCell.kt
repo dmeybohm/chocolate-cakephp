@@ -203,8 +203,11 @@ fun actionParameters(data: PsiElement?): List<String> {
             }
             entry.node.elementType == PhpElementTypes.ARRAY_VALUE -> {
                 // A positional value after a keyed one, or spread, can't be a parameter:
-                if (keyed || entry.text.startsWith("...")) null
-                else ((entry as? PhpPsiElement)?.firstPsiChild as? Variable)?.name ?: "arg${names.size + 1}"
+                if (keyed || entry.text.startsWith("...")) {
+                    null
+                } else {
+                    ((entry as? PhpPsiElement)?.firstPsiChild as? Variable)?.name ?: "arg${names.size + 1}"
+                }
             }
             else -> continue
         }

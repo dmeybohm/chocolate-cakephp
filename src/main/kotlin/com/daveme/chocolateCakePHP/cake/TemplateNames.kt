@@ -6,10 +6,11 @@ import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.daveme.chocolateCakePHP.core.removeFromStart
 
 fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
-    if (convert)
+    if (convert) {
         this.camelCaseToUnderscore()
-    else
+    } else {
         this
+    }
 
 /**
  * Join the segments of a template key and normalize:
@@ -112,10 +113,11 @@ fun templateKeyOfPath(
  * An absolute name is a key from the templates directory.
  */
 fun templateKeyOfName(directory: String, name: String): String =
-    if (name.startsWith("/"))
+    if (name.startsWith("/")) {
         name.substring(1)
-    else
+    } else {
         "$directory$name"
+    }
 
 /**
  * The template key of the template the action [action] renders by default, under [defaultPath].

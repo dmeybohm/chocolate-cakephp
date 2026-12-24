@@ -250,5 +250,4 @@ class PluginSupportTest : Cake6BaseTestCase() {
         assertFalse("Should not resolve to TestPluginExtra",
             targets[0].containingFile.virtualFile.path.contains("/TestPluginExtra/"))
     }
-
 }

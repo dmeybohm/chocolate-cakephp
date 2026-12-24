@@ -61,7 +61,7 @@ class CustomFinderTest : Cake6BaseTestCase() {
 
         val result = completions()
         assertNotEmpty(result)
-        val allInstances = result.count({ it.equals("all", ignoreCase=true) })
+        val allInstances = result.count({ it.equals("all", ignoreCase = true) })
         assertEquals(1, allInstances)
     }
 

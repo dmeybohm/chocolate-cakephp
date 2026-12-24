@@ -97,10 +97,11 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             }
             fieldNames.add(0, name)
             val child = element.firstChild
-            if (child is FieldReference)
+            if (child is FieldReference) {
                 element = child
-            else
+            } else {
                 break
+            }
         }
         val result = PhpType()
         if (settings.cakeThreeOrLaterEnabled) {
@@ -257,5 +258,4 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         // We use the default signature processor exclusively:
         return emptyList()
     }
-
 }

@@ -6,5 +6,4 @@ class DataViewColumn(name: String) : ColumnInfo<String, String>(name) {
     override fun valueOf(viewFile: String): String {
         return viewFile
     }
-
 }

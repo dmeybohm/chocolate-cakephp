@@ -56,5 +56,4 @@ class CellFetchTableTest : Cake5BaseTestCase() {
         cellWithBody("\$this->fetchTable('<caret>Movies');")
         assertGoesToTableClass<TableLocatorGotoDeclarationHandler>("MoviesTable")
     }
-
 }

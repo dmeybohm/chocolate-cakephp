@@ -74,5 +74,4 @@ class CustomFinderGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getActionText(context: DataContext): String? {
         return super<GotoDeclarationHandler>.getActionText(context)
     }
-
 }

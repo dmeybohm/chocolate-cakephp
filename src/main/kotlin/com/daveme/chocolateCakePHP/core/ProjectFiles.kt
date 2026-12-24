@@ -57,7 +57,7 @@ fun pathRelativeToProjectRoot(
     if (target == projectRoot) {
         return ""
     }
-    var dir : VirtualFile? = target.parent
+    var dir: VirtualFile? = target.parent
     val pathNames = mutableListOf(target.name)
     while (dir != null && dir != projectRoot) {
         pathNames.add(dir.name)

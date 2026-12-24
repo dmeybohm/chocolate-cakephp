@@ -35,5 +35,4 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
     override fun dependsOnFileContent(): Boolean {
         return true
     }
-
 }

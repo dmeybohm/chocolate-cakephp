@@ -217,10 +217,11 @@ private fun candidates(
     return classes
         .filter { !it.isAbstract && isGlobal(it.fqn) == isCakeTwo }
         .flatMap { phpClass ->
-            val names = if (isCakeTwo)
+            val names = if (isCakeTwo) {
                 listOfNotNull(cakeTwoName(settings, phpClass, kind))
-            else
+            } else {
                 cakeThreeAndLaterNames(settings, phpClass.fqn, kind)
+            }
             names.map { it to phpClass.fqn }
         }
         .distinct()

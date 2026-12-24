@@ -31,8 +31,8 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        if (!AssetMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context)
-            && !AssetMethodPatterns.arrayForGotoDeclaration.accepts(sourceElement.context)) {
+        if (!AssetMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context) &&
+            !AssetMethodPatterns.arrayForGotoDeclaration.accepts(sourceElement.context)) {
             return PsiElement.EMPTY_ARRAY
         }
 

@@ -107,5 +107,4 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
             }
         }
     }
-
 }

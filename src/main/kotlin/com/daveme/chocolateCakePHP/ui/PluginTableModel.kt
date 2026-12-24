@@ -13,8 +13,7 @@ class PluginTableModel private constructor(
 ) :
     ListTableModel<PluginEntry>(*columns),
     SortableColumnModel,
-    TableModel
-{
+    TableModel {
     override fun setSortable(aBoolean: Boolean) {}
 
     override fun isSortable(): Boolean {
@@ -156,7 +155,6 @@ class PluginTableModel private constructor(
             )
         }
     }
-
 }
 
 private fun versionLabel(pluginEntry: PluginEntry): String =

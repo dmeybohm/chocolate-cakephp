@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-class ViewVariableTest: Cake5BaseTestCase() {
+class ViewVariableTest : Cake5BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles(

@@ -28,9 +28,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         assertGoesToFilename<TemplateGotoDeclarationHandler>("film_director.php")
     }
 
-
     fun `test TemplateGotoDeclarationHandler does not go to render calls on other objects`() {
-
         configure(controller(action = "artist", body = """
             ${'$'}someOtherObject = new SomeOtherObject();
             ${'$'}someOtherObject->render('<caret>film_director');

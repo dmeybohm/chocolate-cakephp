@@ -22,7 +22,7 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import java.io.File
 
-val VIEW_FILE_INDEX_KEY : ID<String, List<ViewReferenceData>> =
+val VIEW_FILE_INDEX_KEY: ID<String, List<ViewReferenceData>> =
     ID.create("com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex.v2")
 
 /**
@@ -181,5 +181,4 @@ object ViewFileIndexService {
         val defaultUnderPath = keysOfAction(ViewReferenceKind.TEMPLATE_PATH)
         return (named + defaultUnderPath + default.sortedWith(order)).distinct()
     }
-
 }

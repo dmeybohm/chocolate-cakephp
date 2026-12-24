@@ -18,5 +18,4 @@ object RenderMethodPattern :
         }
         return methodReference.name.equals("render", ignoreCase = true)
     }
-
 }

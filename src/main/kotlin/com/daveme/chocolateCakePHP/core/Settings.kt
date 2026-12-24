@@ -15,7 +15,7 @@ import com.intellij.util.xmlb.XmlSerializerUtil
 @Service(Service.Level.PROJECT)
 @State(
     name = "ChocolateCakePHPSettings",
-    storages = [Storage( "ChocolateCakePHP.xml")]
+    storages = [Storage("ChocolateCakePHP.xml")]
 )
 class Settings(val project: Project) : PersistentStateComponent<SettingsState>, Disposable {
 
@@ -40,17 +40,19 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     }
 
     val appDirectory get(): String {
-        return if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled)
+        return if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled) {
             getAutoDetectedValues().appDirectory
-        else
+        } else {
             state.appDirectory
+        }
     }
 
     val appNamespace get(): String {
-        val namespace = if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled)
+        val namespace = if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled) {
             getAutoDetectedValues().namespace
-        else
+        } else {
             state.appNamespace
+        }
         return namespace.absoluteClassName()
     }
 
@@ -267,5 +269,4 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             return newSettings
         }
     }
-
 }

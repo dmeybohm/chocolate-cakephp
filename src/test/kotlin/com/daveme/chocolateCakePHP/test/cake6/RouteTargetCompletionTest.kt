@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-
 class RouteTargetCompletionTest : Cake6BaseTestCase() {
 
     override fun setUpTestFiles() {

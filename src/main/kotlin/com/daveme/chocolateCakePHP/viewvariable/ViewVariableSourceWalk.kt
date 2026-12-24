@@ -195,10 +195,11 @@ internal class ViewVariableSourceWalk(
             relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
                 ?.let { current.renders + it } ?: current.renders,
         )
-        val elementData = if (current == rootNode)
+        val elementData = if (current == rootNode) {
             ViewVariableSource.ElementCallData(elementDataKey(root.templateKey), reference.file, reference.offset)
-        else
+        } else {
             null
+        }
         edges += Edge(next, current, elementData, if (inBudget) viewSetOf(reference, including) else null)
         return next
     }

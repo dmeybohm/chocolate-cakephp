@@ -72,10 +72,11 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTe
 
     // $this->view = 'template' field assignments (CakePHP 2)
     val fieldAssignmentNames = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java).flatMap { assignment ->
-        if (isFieldOfThis(assignment.variable, "view"))
+        if (isFieldOfThis(assignment.variable, "view")) {
             templateNamesFromExpression(assignment.value).map { GivenTemplateName(it, templatePaths) }
-        else
+        } else {
             emptyList()
+        }
     }
 
     val names = renderNames + viewBuilderNames + fieldAssignmentNames

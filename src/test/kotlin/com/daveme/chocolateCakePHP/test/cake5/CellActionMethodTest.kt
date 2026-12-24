@@ -97,5 +97,4 @@ class CellActionMethodTest : Cake5BaseTestCase() {
         assertContainsElements(result, "Lamp::redirect", "Lamp::display")
         assertDoesntContain(result, "Lamp::initialize")
     }
-
 }

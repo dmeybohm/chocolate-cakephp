@@ -44,12 +44,18 @@ fun knownLiterals(expression: PsiElement?): List<PsiElement>? =
 private fun knownLiterals(expression: PsiElement?, visited: MutableSet<AssignmentExpression>): List<PsiElement>? {
     return when (expression) {
         is StringLiteralExpression ->
-            if (expression.node.isInterpolatedString()) knownJoinedLiterals(expression, visited)
-            else listOf(expression)
+            if (expression.node.isInterpolatedString()) {
+                knownJoinedLiterals(expression, visited)
+            } else {
+                listOf(expression)
+            }
         is TernaryExpression ->
-            if (expression.isShort) null
-            else knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
+            if (expression.isShort) {
+                null
+            } else {
+                knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
                 knownLiterals(expression.falseVariant, visited)?.let { trueLiterals + it }
+            }
             }
         is PhpMatchExpression -> (expression.matchArms + listOfNotNull(expression.defaultMatchArm)).distinct()
             .map { knownLiterals(it.bodyExpression, visited) ?: return null }
@@ -67,8 +73,11 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
             }
         }
         else ->
-            if (expression?.node?.isConcatenation() == true) knownJoinedLiterals(expression, visited)
-            else null
+            if (expression?.node?.isConcatenation() == true) {
+                knownJoinedLiterals(expression, visited)
+            } else {
+                null
+            }
     }
 }
 

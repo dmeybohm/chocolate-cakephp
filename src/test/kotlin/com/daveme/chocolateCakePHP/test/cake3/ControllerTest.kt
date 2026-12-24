@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-
 class ControllerTest : Cake3BaseTestCase() {
 
     override val controllerParent = "Controller"
@@ -47,9 +46,7 @@ class ControllerTest : Cake3BaseTestCase() {
         assertTrue(result.contains("insidePluginComponentMethod"))
     }
 
-
     fun `test methods on a component are not magically auto-completed for ViewBuilder`() {
-
         configure(writeFile("cake3/src/Controller/MovieController.php", """
         <?php
         namespace App\Controller;
@@ -86,5 +83,4 @@ class ControllerTest : Cake3BaseTestCase() {
         assertFalse(result.contains("Director"))
         assertFalse(result.contains("MovieMetadata"))
     }
-
 }

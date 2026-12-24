@@ -240,10 +240,11 @@ object ConfiguredMemberService {
         }
         val cakeTwoBase = if (settings.cakeTwoEnabled) CakeTwoBase.ofChain(phpIndex, chain) else null
         if (cakeTwoBase != null) {
-            val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER)
+            val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER) {
                 cakeTwoPluginOfClass(phpIndex, settings, classFqn)
-            else
+            } else {
                 null
+            }
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
                 .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
         }

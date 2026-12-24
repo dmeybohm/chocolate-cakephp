@@ -42,7 +42,7 @@ fun String.tableToEntityClass(): String {
     }
     val last = parts.last().singularize()
     val newParts = parts.dropLast(2) + "Entity" + last
-    return newParts.joinToString("\\" )
+    return newParts.joinToString("\\")
 }
 
 /**
@@ -97,7 +97,8 @@ fun String.hasTableRegistryGetCall(): Boolean =
  * The name of a controller class without its `Controller` suffix, or null if it has none.
  */
 fun String.controllerBaseName(): String? =
-    if (!endsWith("Controller"))
+    if (!endsWith("Controller")) {
         null
-    else
+    } else {
         substring(0, length - "Controller".length)
+    }

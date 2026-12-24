@@ -40,12 +40,13 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
         actionTemplateKeys: () -> List<String>,
     ): List<String> {
         val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDirectory, cellName, it, settings) }
-        val action = if (rendersActionTemplate)
+        val action = if (rendersActionTemplate) {
             actionTemplateKeys().ifEmpty {
                 listOf("$cellDirectory/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")
             }
-        else
+        } else {
             emptyList()
+        }
         return (rendered + action).distinct()
     }
 

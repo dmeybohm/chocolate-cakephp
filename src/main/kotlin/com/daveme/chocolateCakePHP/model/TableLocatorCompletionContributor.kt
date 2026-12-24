@@ -117,5 +117,4 @@ class TableLocatorCompletionContributor : CompletionContributor() {
             }
         }
     }
-
 }

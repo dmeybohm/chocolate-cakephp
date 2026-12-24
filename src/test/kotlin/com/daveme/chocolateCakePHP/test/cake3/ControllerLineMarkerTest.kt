@@ -468,7 +468,7 @@ class ControllerLineMarkerTest : Cake3BaseTestCase() {
 
     // Local variable template tests
 
-    private fun markersOnThisOfMethodCall(methodName: String) : List<com.intellij.codeInsight.daemon.LineMarkerInfo<*>> {
+    private fun markersOnThisOfMethodCall(methodName: String): List<com.intellij.codeInsight.daemon.LineMarkerInfo<*>> {
         val ref = PsiTreeUtil.findChildrenOfType(myFixture.file, MethodReference::class.java)
             .find { it.name == methodName }
         assertNotNull("Expected a $methodName() call", ref)

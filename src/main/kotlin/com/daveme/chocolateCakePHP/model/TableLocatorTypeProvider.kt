@@ -53,8 +53,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                     }
                 }
             }
-        }
-        else if (name.equals("get", ignoreCase = true)) {
+        } else if (name.equals("get", ignoreCase = true)) {
             val classReference = psiElement.classReference ?: return null
             val result = PhpType()
             for (type in classReference.type.types) {
@@ -68,25 +67,20 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                     if (tableClass != null) {
                         return tableClass
                     }
-                }
-                else if (type.startsWith("\\") && type.isAnyTableClass()) {
+                } else if (type.startsWith("\\") && type.isAnyTableClass()) {
                     // $this->Movies->get():
                     return PhpType().add(type.tableToEntityClass())
-                }
-                else if (isConfiguredFieldSignature(type)) {
+                } else if (isConfiguredFieldSignature(type)) {
                     // $this->Movies->get():
                     return PhpType().add("#${key}.${name}.${type}")
-                }
-                else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
+                } else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
                     // $this->Movies->Articles->get():
                     val wrappedType = type.split(CONTROLLER_FIELD_SIGNATURE_KEY).last()
                     return PhpType().add("#${key}.${name}.${wrappedType}")
                 }
             }
             return result
-        }
-        else {
-
+        } else {
             val classReference = psiElement.classReference ?: return null
 
             // The parent of the find expression already has a type of this provider:
@@ -94,8 +88,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                 if (type.isPluginSpecificTypeForQueryBuilder()) {
                     val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
                     return PhpType().add("#${key}.${name}.${unwrappedType}")
-                }
-                else if (type.startsWith(RECURSIVE_START)) {
+                } else if (type.startsWith(RECURSIVE_START)) {
                     val wrappedType = type.split('.', limit = 3)[2]
                     return PhpType().add("#${key}.${name}.${wrappedType}")
                 }
@@ -191,7 +184,6 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             classes.forEach { klass -> result.add(klass.fqn.tableToEntityClass()) }
             return result
         }
-
 
         // todo: cache method lists
         val cakeFiveClasses = phpIndex.getClassesByFQN("\\Cake\\ORM\\Query\\SelectQuery")

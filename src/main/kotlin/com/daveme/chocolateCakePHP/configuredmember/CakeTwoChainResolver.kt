@@ -55,8 +55,12 @@ internal class CakeTwoChainResolver(
     private val appControllerIndex = indexOfClass { it.equals("\\AppController", ignoreCase = true) }
 
     // Only a controller in a plugin merges that plugin's AppController:
-    private val pluginAppControllerIndex = if (pluginName == null) -1 else indexOfClass {
+    private val pluginAppControllerIndex = if (pluginName == null) {
+        -1
+    } else {
+        indexOfClass {
         it.equals("\\${pluginName}AppController", ignoreCase = true)
+    }
     }
 
     override fun resolve(kinds: Set<MemberKind>, alias: String?, resolveLoad: (MemberLoad) -> List<String>): ChainResolution {

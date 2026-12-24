@@ -176,10 +176,11 @@ private fun mapResourcesPosition(literal: StringLiteralExpression): RouteTargetP
         ?.takeIf { hashElementWithValue(literal) == null }
         ?: literal
     val (call, index) = argumentCall(argument) ?: return null
-    return if (index == 0 && call.name == "mapResources" && isRouterCall(call))
+    return if (index == 0 && call.name == "mapResources" && isRouterCall(call)) {
         RouteTargetPosition.Resources(call)
-    else
+    } else {
         null
+    }
 }
 
 /**
@@ -195,10 +196,11 @@ private fun targetArrayCall(array: ArrayCreationExpression, cakeTwo: Boolean): P
         val options = parent.parent as? ArrayCreationExpression ?: return null
         val (call, index) = argumentCall(options) ?: return null
         val optionsIndex = if (cakeTwo && call.parameterList?.parameters?.size == 1) 0 else 1
-        return if (index == optionsIndex && call.name == "create" && isHelperCall(call, "Form"))
+        return if (index == optionsIndex && call.name == "create" && isHelperCall(call, "Form")) {
             call to RouteTargetCallKind.URL_BUILDER
-        else
+        } else {
             null
+        }
     }
     val (call, index) = argumentCall(array) ?: return null
     val name = call.name ?: return null

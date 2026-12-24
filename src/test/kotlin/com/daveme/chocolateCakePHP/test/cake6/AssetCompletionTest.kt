@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-
 class AssetCompletionTest : Cake6BaseTestCase() {
     override fun setUpTestFiles() {
         myFixture.configureByFiles(

@@ -203,5 +203,4 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
             navigation.related(layout)
         )
     }
-
 }

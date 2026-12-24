@@ -73,5 +73,4 @@ class CellToggleActionTest : Cake5BaseTestCase() {
         val presentation = performToggleAction()
         assertFalse(presentation.isEnabled)
     }
-
 }

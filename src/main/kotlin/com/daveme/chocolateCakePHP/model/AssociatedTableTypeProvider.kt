@@ -110,7 +110,6 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                     val endChar = TYPE_PROVIDER_END_CHAR
                     return PhpType().add("#${key}.v2.${fieldName}.${methodSignature}${endChar}")
                 }
-
             }
         }
 
@@ -215,7 +214,6 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 // todo add association classes?
                 return resultClasses.distinct()
             }
-
         }
         return emptyList()
     }

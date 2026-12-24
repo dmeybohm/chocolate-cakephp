@@ -56,10 +56,11 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         val resolved = rules.resolveInScope(target, routeScopeOf(position.call)) ?: return emptyList()
         val separator = contents.indexOf("::")
         val caretInValue = offset - literal.textRange.startOffset - literal.valueRange.startOffset
-        return if (separator >= 0 && caretInValue > separator + 1)
+        return if (separator >= 0 && caretInValue > separator + 1) {
             rules.actionMethodsOf(resolved)
-        else
+        } else {
             rules.controllersOf(resolved)
+        }
     }
 
     override fun getActionText(dataContext: DataContext): String? = null

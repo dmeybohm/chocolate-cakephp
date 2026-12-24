@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-
 class RouteTargetKeyCompletionTest : Cake3BaseTestCase() {
 
     private val targetKeys = arrayOf("controller", "action", "plugin", "prefix")

@@ -159,8 +159,11 @@ object ViewVariableIndexService {
             call.entries.flatMap { concreteEntries(it, psiFile) }
                 .associateBy { it.variableName }.values.toList()
         }
-        return if (elementData) calls.flatten()
-        else calls.flatten().associateBy { it.variableName }.values.toList()
+        return if (elementData) {
+            calls.flatten()
+        } else {
+            calls.flatten().associateBy { it.variableName }.values.toList()
+        }
     }
 
     /**
@@ -243,5 +246,4 @@ object ViewVariableIndexService {
             }
         }
     }
-
 }

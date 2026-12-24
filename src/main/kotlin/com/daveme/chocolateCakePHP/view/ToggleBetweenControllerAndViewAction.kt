@@ -157,12 +157,10 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
                 })
             }
             .submit(AppExecutorUtil.getAppExecutorService())
-
     }
 
     private fun getPsiFile(project: Project, e: AnActionEvent): PsiFile? {
         val virtualFile = e.dataContext.getData(CommonDataKeys.VIRTUAL_FILE) ?: return null
         return PsiManager.getInstance(project).findFile(virtualFile)
     }
-
 }

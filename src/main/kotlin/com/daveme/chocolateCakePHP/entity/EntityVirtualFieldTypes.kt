@@ -39,11 +39,12 @@ fun completeEntityField(expression: String, project: Project): PhpType? {
         return null
     }
     val phpIndex = PhpIndex.getInstance(project)
-    val classNames = if (receiverClass != null)
+    val classNames = if (receiverClass != null) {
         listOf(receiverClass)
-    else
+    } else {
         PhpType().add(receiver).lookupCompleteType(project, phpIndex, null).types
             .filter { it.startsWith("\\") && !PhpType.isPrimitiveType(it) }
+    }
     if (classNames.isEmpty()) {
         return null
     }
@@ -60,10 +61,11 @@ fun completeEntityField(expression: String, project: Project): PhpType? {
         }
         // An accessor named for an association receives the association's value:
         val getter = EntityAccessors.tableOf(project, entity).getter(entity, fieldName)
-        val type = if (getter != null)
+        val type = if (getter != null) {
             getterType(project, phpIndex, getter)
-        else
+        } else {
             associationPropertiesOf(project, phpIndex, entity)[fieldName]?.type
+        }
         result.add(type ?: return null)
     }
     return result.takeUnless { it.isEmpty }
@@ -80,10 +82,11 @@ private fun frameworkReceiverType(
     val declaresField = classNames.any { name ->
         phpIndex.getAnyByFQN(name).any { it.findFieldByName(fieldName, false) != null }
     }
-    return if (receiverClass != null || declaresField)
+    return if (receiverClass != null || declaresField) {
         null
-    else
+    } else {
         PhpType().add(UNRESOLVABLE_SIGNATURE)
+    }
 }
 
 /**

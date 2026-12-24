@@ -92,14 +92,16 @@ internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, se
         val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
         fun isControllerName(path: String) = followsRootRule && path == context.controllerName
         context.templatePaths.map { path ->
-            if (isControllerName(path))
+            if (isControllerName(path)) {
                 TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
-            else
+            } else {
                 TemplateKey(joinTemplateKey(path, inflected), plugin,
                     TemplateAnchor.UnderPath(joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }, fromDefaultPath = false))
-        } + if (isControllerName(context.defaultPath.removeSuffix("/")))
+            }
+        } + if (isControllerName(context.defaultPath.removeSuffix("/"))) {
             TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
-        else
+        } else {
             TemplateKey(context.defaultPath + inflected, plugin, TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true))
+        }
     }
 }
