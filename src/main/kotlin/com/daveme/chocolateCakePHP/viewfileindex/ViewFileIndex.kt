@@ -19,7 +19,7 @@ class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>()
         EnumeratorStringDescriptor.INSTANCE
 
     override fun getValueExternalizer(): DataExternalizer<List<ViewReferenceData>> =
-        ViewReferenceDataExternalizer
+        ViewFileDataExternalizer
 
     override fun getVersion(): Int {
         return 43

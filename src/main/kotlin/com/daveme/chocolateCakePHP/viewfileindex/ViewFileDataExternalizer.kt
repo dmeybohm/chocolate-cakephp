@@ -4,7 +4,7 @@ import com.intellij.util.io.DataExternalizer
 import java.io.DataInput
 import java.io.DataOutput
 
-object ViewReferenceDataExternalizer : DataExternalizer<List<ViewReferenceData>> {
+object ViewFileDataExternalizer : DataExternalizer<List<ViewReferenceData>> {
 
     override fun save(out: DataOutput, value: List<ViewReferenceData>) {
         out.writeInt(value.size)
