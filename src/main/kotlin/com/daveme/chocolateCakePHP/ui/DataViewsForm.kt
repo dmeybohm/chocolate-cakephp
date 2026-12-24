@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.ui
 
 import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.index.requestAllIndexesRebuild
+import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project
 import com.intellij.ui.dsl.builder.AlignX

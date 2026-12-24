@@ -313,3 +313,12 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   in full, and the check of the test diff allows for them.
 - Changed after a second review: step 5 is tried against a cycle, and against an import of the
   root, as well as against the other rules.
+
+### Session #2
+
+Each step's PR is based on the branch of the step before it, in the worktree
+`worktree/code-organization-core`.
+
+- Step 1, `code-organization-all-indexes`: done, as planned. The seam is
+  `indexedStateCheckScheduler`, and the listener the activity adds ends with the tracker. With the
+  registration taken out, only the test of the startup activity fails.
