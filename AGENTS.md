@@ -31,7 +31,7 @@ all but wildcard imports and long lines, which are done by hand.
 - A branch of an `if` or `else` that runs over several lines has braces.
 - A line is at most 120 characters, except in the tests. A chain breaks
   before its `.`, an argument list goes one argument to a line, and a
-  long condition gets a name.
+  long condition breaks after its `&&` or `||`, or gets a name.
 
 ## Package layout
 

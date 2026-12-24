@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-24, not started. This follows
+Planned 2026-12-24. Step 1 is done and step 2 is not started. This follows
 [code-organization-polish](code-organization-polish.md),
 [code-organization-objects](code-organization-objects.md) and [cell-package](cell-package.md),
 whose steps are merged. It is a plan for two changes, each its own branch and PR, stacked in
@@ -252,3 +252,17 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after review: step 2 names its tests. The form tests covered no edit and no saved
   value, and the order of the rows could not show that sorting is off. Looking at what an apply
   saves found that the data views page shares its list with the settings, which the copy fixes.
+
+### Session #2
+
+- Step 1, `code-organization-format-check`: done, as planned. `ktlintFormat` changed 175 Kotlin files,
+  and with whitespace and braces taken out each of them reads as it did before.
+- ktlint lets a long line be when it is a comment that ends in a URL, so two comments of
+  `build.gradle.kts` stay over 120.
+- Eight of the long lines were shortened by naming a part of them: in `TemplatePathSetters`,
+  `MethodTemplateNames`, `TemplateGotoDeclarationHandler`, `KnownTemplateValues`,
+  `ViewVariableIndexService` and `TemplateLookup`. The other wraps change no token but a trailing
+  comma, and the route target pattern is now two strings joined.
+- `ktlintCheck` failed for a multi-line `if` without braces, for a line of 121 characters in the main
+  source and for an unused import, and passed the same long line in a test. The layer check and the
+  CakePHP 5 tests pass.
