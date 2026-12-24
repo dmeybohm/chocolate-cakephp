@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex

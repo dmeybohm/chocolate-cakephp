@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.template.RenderingControllers
 
 class PluginAwareViewKeysTest : Cake2BaseTestCase() {

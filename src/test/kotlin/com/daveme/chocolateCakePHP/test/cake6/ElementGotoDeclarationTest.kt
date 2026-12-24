@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.element.ElementGotoDeclarationHandler
 import com.intellij.psi.PsiFile
 

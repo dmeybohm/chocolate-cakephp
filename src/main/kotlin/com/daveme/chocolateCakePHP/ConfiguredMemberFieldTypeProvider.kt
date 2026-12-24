@@ -7,10 +7,11 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.keyChar
+import com.daveme.chocolateCakePHP.core.lookupCompleteType
+import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldTypes
-import com.daveme.chocolateCakePHP.php.keyChar
-import com.daveme.chocolateCakePHP.php.lookupCompleteType
-import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.view.helper.ViewHelperReceivers
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project

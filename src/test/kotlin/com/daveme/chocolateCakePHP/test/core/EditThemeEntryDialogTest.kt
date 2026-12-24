@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.ThemeConfig
+import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.EditThemeEntryDialog
 import java.util.function.Consumer

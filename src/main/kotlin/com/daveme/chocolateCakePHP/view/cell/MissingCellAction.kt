@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.view.cell
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.php.isInterpolatedString
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.view.template.ViewFileCreatedHandler
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor

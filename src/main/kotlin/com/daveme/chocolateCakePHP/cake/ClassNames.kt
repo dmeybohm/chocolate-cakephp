@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.php.removeFromEnd
+import com.daveme.chocolateCakePHP.core.removeFromEnd
 
 const val CONTROLLER_PARENT_CLASS = "\\Cake\\Controller\\Controller"
 const val CELL_PARENT_CLASS = "\\Cake\\View\\Cell"

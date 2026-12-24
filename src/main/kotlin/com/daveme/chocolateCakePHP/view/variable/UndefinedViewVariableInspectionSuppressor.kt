@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.variable
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.daveme.chocolateCakePHP.view.variable.index.ViewVariableIndexService
 import com.intellij.codeInspection.InspectionSuppressor

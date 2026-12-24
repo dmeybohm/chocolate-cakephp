@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
-import com.daveme.chocolateCakePHP.php.plainContents
+import com.daveme.chocolateCakePHP.core.plainContents
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression

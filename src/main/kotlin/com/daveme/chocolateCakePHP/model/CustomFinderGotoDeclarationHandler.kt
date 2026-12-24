@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.customFinderMethods
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isTopLevelTableClass
-import com.daveme.chocolateCakePHP.php.lookupCompleteType
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

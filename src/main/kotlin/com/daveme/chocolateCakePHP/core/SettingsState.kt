@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.core
 
 import com.intellij.util.xmlb.annotations.OptionTag
 import com.intellij.util.xmlb.annotations.XCollection

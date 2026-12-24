@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
@@ -8,9 +7,10 @@ import com.daveme.chocolateCakePHP.cake.cellNameFromPath
 import com.daveme.chocolateCakePHP.cake.cellPathFromCellFile
 import com.daveme.chocolateCakePHP.cake.controllerBaseName
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.php.findElementAt
-import com.daveme.chocolateCakePHP.php.removeFromEnd
-import com.daveme.chocolateCakePHP.php.removeFromStart
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findElementAt
+import com.daveme.chocolateCakePHP.core.removeFromEnd
+import com.daveme.chocolateCakePHP.core.removeFromStart
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

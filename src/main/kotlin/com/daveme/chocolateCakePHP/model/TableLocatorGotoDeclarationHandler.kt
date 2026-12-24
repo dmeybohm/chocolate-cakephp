@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isProbablyCellClass
 import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableLocatorClass
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor

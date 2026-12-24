@@ -323,3 +323,5 @@ Each step's PR is based on the branch of the step before it, in the worktree
   `indexedStateCheckScheduler`, and the listener the activity adds ends with the tracker. With the
   registration taken out, only the test of the startup activity fails.
 - Step 2, `code-organization-member-completion`: done, as planned.
+- Step 3, `code-organization-core-package`: done, as planned. Outside package and import lines, the
+  diff is the icon of the two actions and the four test lines that name a class in full.

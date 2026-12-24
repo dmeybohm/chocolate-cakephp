@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.effectivePluginName
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 

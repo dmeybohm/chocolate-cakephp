@@ -1,14 +1,14 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.files.findRelativeFile
-import com.daveme.chocolateCakePHP.files.virtualFilesToPsiFiles
-import com.daveme.chocolateCakePHP.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.findRelativeFile
+import com.daveme.chocolateCakePHP.core.virtualFilesToPsiFiles
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile

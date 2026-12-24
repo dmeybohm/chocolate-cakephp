@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.project.guessProjectDir

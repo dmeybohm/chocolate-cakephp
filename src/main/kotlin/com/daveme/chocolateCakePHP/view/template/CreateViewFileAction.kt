@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.CakeIcons
-import com.daveme.chocolateCakePHP.files.createDirectoriesIfMissing
-import com.daveme.chocolateCakePHP.navigation.showErrorDialog
+import com.daveme.chocolateCakePHP.core.CakeIcons
+import com.daveme.chocolateCakePHP.core.createDirectoriesIfMissing
+import com.daveme.chocolateCakePHP.core.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction

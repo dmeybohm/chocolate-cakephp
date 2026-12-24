@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.CakeTwoPluginConfig
-import com.daveme.chocolateCakePHP.PluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
+import com.daveme.chocolateCakePHP.core.PluginConfig
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.daveme.chocolateCakePHP.ui.EditPluginEntryDialog
 import com.daveme.chocolateCakePHP.ui.PluginEntry

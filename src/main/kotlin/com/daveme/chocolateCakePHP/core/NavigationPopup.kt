@@ -1,6 +1,5 @@
-package com.daveme.chocolateCakePHP.navigation
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.CakeIcons
 import com.intellij.codeInsight.navigation.PsiTargetNavigator
 import com.intellij.codeInsight.navigation.impl.PsiTargetPresentationRenderer
 import com.intellij.openapi.application.ApplicationManager

@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.php.isConcatenation
-import com.daveme.chocolateCakePHP.php.isInterpolatedString
-import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
-import com.daveme.chocolateCakePHP.pluginPrefixOf
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.isConcatenation
+import com.daveme.chocolateCakePHP.core.isInterpolatedString
+import com.daveme.chocolateCakePHP.core.laterUsesOfAssignedVariable
+import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil

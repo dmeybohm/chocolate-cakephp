@@ -1,17 +1,17 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
-import com.daveme.chocolateCakePHP.completion.completeFromClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
-import com.daveme.chocolateCakePHP.php.getAllAncestorTypesFromFQNs
-import com.daveme.chocolateCakePHP.php.lookupCompleteType
-import com.daveme.chocolateCakePHP.php.removeFromEnd
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.completeFromClasses
+import com.daveme.chocolateCakePHP.core.getAllAncestorTypesFromFQNs
+import com.daveme.chocolateCakePHP.core.lookupCompleteType
+import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider

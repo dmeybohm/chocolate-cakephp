@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.view.variable.index
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.template.RelativeRender
 import com.daveme.chocolateCakePHP.view.template.TemplatePath
 import com.daveme.chocolateCakePHP.view.template.ViewFile

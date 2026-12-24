@@ -1,7 +1,8 @@
 package com.daveme.chocolateCakePHP
 
 import com.daveme.chocolateCakePHP.configuredmember.CONFIGURED_MEMBER_INDEX_KEY
-import com.daveme.chocolateCakePHP.index.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.asset.index.ASSET_USAGE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.template.index.VIEW_FILE_INDEX_KEY
 import com.daveme.chocolateCakePHP.view.variable.index.VIEW_VARIABLE_INDEX_KEY

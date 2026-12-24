@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.php
+package com.daveme.chocolateCakePHP.core
 
 import com.intellij.openapi.project.Project
 import com.jetbrains.php.PhpIndex

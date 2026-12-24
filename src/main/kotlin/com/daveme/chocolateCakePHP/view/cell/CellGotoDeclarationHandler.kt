@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.view.cell
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.cellDirName
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.findPluginConfigByName
-import com.daveme.chocolateCakePHP.php.plainContents
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.findPluginConfigByName
+import com.daveme.chocolateCakePHP.core.plainContents
 import com.daveme.chocolateCakePHP.view.template.cellCallResolution
 import com.daveme.chocolateCakePHP.view.template.isInConcatenation
 import com.daveme.chocolateCakePHP.view.template.outsideViewResolution

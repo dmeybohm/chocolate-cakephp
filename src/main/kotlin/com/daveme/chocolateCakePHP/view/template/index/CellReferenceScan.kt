@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.view.template.index
 
-import com.daveme.chocolateCakePHP.php.ScopeAssignments
-import com.daveme.chocolateCakePHP.php.assignedValueNodes
-import com.daveme.chocolateCakePHP.php.isFieldReference
-import com.daveme.chocolateCakePHP.php.isMethodReference
-import com.daveme.chocolateCakePHP.php.isParameterList
-import com.daveme.chocolateCakePHP.php.isVariable
-import com.daveme.chocolateCakePHP.php.laterUsesOfAssignedVariable
+import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.assignedValueNodes
+import com.daveme.chocolateCakePHP.core.isFieldReference
+import com.daveme.chocolateCakePHP.core.isMethodReference
+import com.daveme.chocolateCakePHP.core.isParameterList
+import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.laterUsesOfAssignedVariable
 import com.daveme.chocolateCakePHP.view.template.extractTemplateNames
 import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType

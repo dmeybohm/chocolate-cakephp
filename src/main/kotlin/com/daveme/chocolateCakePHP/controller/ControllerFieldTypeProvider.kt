@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
@@ -8,9 +7,10 @@ import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
-import com.daveme.chocolateCakePHP.php.lookupCompleteType
-import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.php.substringOrNull
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.lookupCompleteType
+import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
+import com.daveme.chocolateCakePHP.core.substringOrNull
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.ui
 
-import com.daveme.chocolateCakePHP.Settings
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.rebuildIndexesIfStateChanged
 import com.daveme.chocolateCakePHP.rememberIndexedState
 import com.daveme.chocolateCakePHP.requestAllIndexesRebuild

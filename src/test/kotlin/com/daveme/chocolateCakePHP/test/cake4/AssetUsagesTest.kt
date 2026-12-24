@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.CakeThreeAndLaterPluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.ThemeConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.view.asset.assetUsages
 import com.daveme.chocolateCakePHP.view.asset.isRecognizedAsset
 import com.daveme.chocolateCakePHP.view.asset.webrootOfFile

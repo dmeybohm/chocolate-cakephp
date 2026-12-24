@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.helper
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
-import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

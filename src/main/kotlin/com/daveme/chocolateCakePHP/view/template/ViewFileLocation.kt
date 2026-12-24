@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view.template
 
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.files.findRelativeFile
+import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.intellij.openapi.vfs.VirtualFile
 
 /**

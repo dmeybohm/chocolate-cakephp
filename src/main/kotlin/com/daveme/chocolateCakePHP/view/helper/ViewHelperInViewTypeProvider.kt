@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.view.helper
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
-import com.daveme.chocolateCakePHP.php.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.php.substringOrNull
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
+import com.daveme.chocolateCakePHP.core.substringOrNull
 import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.DumbService

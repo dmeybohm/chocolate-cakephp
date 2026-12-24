@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.view.element
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
-import com.daveme.chocolateCakePHP.navigation.CakeGotoRelatedItem
+import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.template.directReferencesTo
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.navigation.GotoRelatedItem

@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.php
+package com.daveme.chocolateCakePHP.core
 
 fun String.startsWithUppercaseCharacter(): Boolean =
     this.isNotEmpty() && Character.isUpperCase(this[0])

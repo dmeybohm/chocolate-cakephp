@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.view.asset.index
 
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.php.isArrayCreationExpression
-import com.daveme.chocolateCakePHP.php.isArrayValue
-import com.daveme.chocolateCakePHP.php.isFieldReference
-import com.daveme.chocolateCakePHP.php.isMethodReference
-import com.daveme.chocolateCakePHP.php.isParameterList
-import com.daveme.chocolateCakePHP.php.isString
-import com.daveme.chocolateCakePHP.php.isVariable
-import com.daveme.chocolateCakePHP.php.parameterNodes
-import com.daveme.chocolateCakePHP.php.plainStringValue
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
+import com.daveme.chocolateCakePHP.core.isArrayValue
+import com.daveme.chocolateCakePHP.core.isFieldReference
+import com.daveme.chocolateCakePHP.core.isMethodReference
+import com.daveme.chocolateCakePHP.core.isParameterList
+import com.daveme.chocolateCakePHP.core.isString
+import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.parameterNodes
+import com.daveme.chocolateCakePHP.core.plainStringValue
 import com.daveme.chocolateCakePHP.view.asset.AssetKind
 import com.daveme.chocolateCakePHP.view.asset.assetFileNameCandidates
 import com.intellij.lang.ASTNode

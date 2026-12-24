@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.view.template
 
-import com.daveme.chocolateCakePHP.php.StringPart
-import com.daveme.chocolateCakePHP.php.isConcatenation
-import com.daveme.chocolateCakePHP.php.isInterpolatedString
-import com.daveme.chocolateCakePHP.php.joinedParts
+import com.daveme.chocolateCakePHP.core.StringPart
+import com.daveme.chocolateCakePHP.core.isConcatenation
+import com.daveme.chocolateCakePHP.core.isInterpolatedString
+import com.daveme.chocolateCakePHP.core.joinedParts
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression

@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
+import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.navigation.viewFileGutterMarker
 import com.daveme.chocolateCakePHP.view.template.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.template.MethodTemplateNames

@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.view.helper
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
@@ -9,8 +8,9 @@ import com.daveme.chocolateCakePHP.configuredmember.HELPERS_PROPERTY
 import com.daveme.chocolateCakePHP.configuredmember.LoadedMembers
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
-import com.daveme.chocolateCakePHP.index.PhpFilesModificationTracker
-import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
 import com.daveme.chocolateCakePHP.view.template.RenderingControllers
 import com.daveme.chocolateCakePHP.view.template.ViewFile
 import com.intellij.openapi.project.Project

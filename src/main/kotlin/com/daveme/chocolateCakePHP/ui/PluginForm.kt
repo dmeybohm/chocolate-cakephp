@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.ui
 
-import com.daveme.chocolateCakePHP.PluginConfig
-import com.daveme.chocolateCakePHP.Settings
-import com.daveme.chocolateCakePHP.ThemeConfig
-import com.daveme.chocolateCakePHP.defaultPluginConfig
-import com.daveme.chocolateCakePHP.defaultThemeConfig
+import com.daveme.chocolateCakePHP.core.PluginConfig
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.ThemeConfig
+import com.daveme.chocolateCakePHP.core.defaultPluginConfig
+import com.daveme.chocolateCakePHP.core.defaultThemeConfig
 import com.daveme.chocolateCakePHP.requestAllIndexesRebuild
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project

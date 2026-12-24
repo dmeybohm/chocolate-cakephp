@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.routing
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
+import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement

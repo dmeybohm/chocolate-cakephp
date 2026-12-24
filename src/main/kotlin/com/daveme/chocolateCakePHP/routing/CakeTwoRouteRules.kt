@@ -1,6 +1,5 @@
 package com.daveme.chocolateCakePHP.routing
 
-import com.daveme.chocolateCakePHP.Settings
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
@@ -10,7 +9,8 @@ import com.daveme.chocolateCakePHP.cake.latinCapitalize
 import com.daveme.chocolateCakePHP.cake.pluralize
 import com.daveme.chocolateCakePHP.cake.singularize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
-import com.daveme.chocolateCakePHP.php.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
 import com.daveme.chocolateCakePHP.view.template.RenderingControllers
 import com.daveme.chocolateCakePHP.view.template.viewFileOf
 import com.intellij.openapi.project.Project

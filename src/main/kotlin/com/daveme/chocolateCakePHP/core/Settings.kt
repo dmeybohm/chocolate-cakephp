@@ -1,8 +1,5 @@
-package com.daveme.chocolateCakePHP
+package com.daveme.chocolateCakePHP.core
 
-import com.daveme.chocolateCakePHP.files.configuredDirectory
-import com.daveme.chocolateCakePHP.files.findRelativeFile
-import com.daveme.chocolateCakePHP.php.absoluteClassName
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
