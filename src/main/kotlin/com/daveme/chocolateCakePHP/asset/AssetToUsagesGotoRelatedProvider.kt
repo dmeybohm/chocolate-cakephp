@@ -1,9 +1,9 @@
 package com.daveme.chocolateCakePHP.asset
 
+import com.daveme.chocolateCakePHP.cake.isElementFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.isElementFile
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.project.DumbService

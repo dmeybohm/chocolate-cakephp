@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.isElementFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
 import com.daveme.chocolateCakePHP.core.Settings
@@ -8,22 +8,6 @@ import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
-
-/**
- * Whether [file] is in the element directory of its templates directory.
- */
-internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
-    val project = file.project
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, file)
-        ?: return false
-
-    val virtualFile = file.virtualFile ?: return false
-    val viewFile = viewFileOf(project, settings, virtualFile)
-        ?: return false
-
-    return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")
-}
 
 /**
  * Provides "Go to Related Item" navigation from element files to views/elements that use them.
