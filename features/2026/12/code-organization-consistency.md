@@ -5,28 +5,16 @@
 Planned 2026-12-24, not started. This follows
 [code-organization-polish](code-organization-polish.md),
 [code-organization-objects](code-organization-objects.md) and [cell-package](cell-package.md),
-whose steps are merged. It is a plan for three changes, each its own branch and PR, stacked in
+whose steps are merged. It is a plan for two changes, each its own branch and PR, stacked in
 the order of the steps. See [Implementation Progress](#implementation-progress).
 
 ## The problem
 
 A review of `main` at 60eab7c7, where the main source is 22,493 lines of Kotlin in 181 files and
 fifteen packages, the root and fourteen below it, rated the organization 8 of 10. The layers, the
-file names and the doc comments hold everywhere. Three things do not:
+file names and the doc comments hold everywhere. Two things do not:
 
-1. **`view` is a layer the rules do not name.** The rules name `core` and `cake`, and call every
-   other package a feature. Five features import `view`, and `view` imports no feature:
-
-   | Package | Imported by | Imports |
-   |---|---|---|
-   | `view` | `cell` (5 files), `routing` (2), `viewvariable` (2), `controller` (1), `viewhelper` (1) | `core`, `cake`, `viewfileindex` |
-   | `viewfileindex` | `view` (3 files), `viewvariable` (2), `cell` (1), the root (1) | `core`, `cake` |
-
-   The eleven files import 21 names of `view`, among them `ClassTemplateLookup`,
-   `ViewCallResolution`, `RenderingControllers`, `cellCallResolution` and `createViewFile`.
-   Nothing but the cycle check keeps `view` below them, and that check fails only once a feature
-   `view` imports also imports `view`. An import of `asset` or `model` in `view` passes today.
-2. **Nothing checks the formatting, and two styles have grown side by side.** `.editorconfig`
+1. **Nothing checks the formatting, and two styles have grown side by side.** `.editorconfig`
    turns every ktlint rule off but the two for imports. In the main source:
 
    - 155 branches of an `if` or `else` that runs over several lines have no braces, in 46
@@ -35,7 +23,7 @@ file names and the doc comments hold everywhere. Three things do not:
      longer than 140.
    - 77 smaller slips of whitespace: a blank line before a closing brace, two blank lines
      together, a file with no final newline, a newline before `{` or `else`.
-3. **The three table models of the settings pages are Java written in Kotlin.**
+2. **The three table models of the settings pages are Java written in Kotlin.**
    `PluginTableModel`, `ThemeTableModel` and `DataViewTableModel`, with `DataViewColumn`, are
    373 lines in four files. They were converted from Java with the forms and still read like it:
    block bodies that only `return`, parameters named `i`, `i1` and `o`, a `myColumns` field,
@@ -46,47 +34,20 @@ file names and the doc comments hold everywhere. Three things do not:
 
 ## Scope
 
-In scope: the rules of the package layers, the formatting ktlint checks, and the table models of
-the settings pages with the two entry classes their rows are.
+In scope: the formatting ktlint checks, and the table models of the settings pages with the two
+entry classes their rows are.
 
 Out of scope:
 
-- Moving any file. `view`, `viewfileindex`, `viewhelper` and `viewvariable` stay as they are.
+- The packages and the check of their layers. No file moves.
 - Any change in behaviour. The settings pages show the same tables and save the same settings.
-- The aesthetics of the tests. Step 2 runs the whitespace rules over them, which ktlint corrects
+- The aesthetics of the tests. Step 1 runs the whitespace rules over them, which ktlint corrects
   itself, and leaves their long lines.
 - The forms and dialogs of `ui`, other than the lines that call the table models.
 
 ## Plan
 
-### Step 1: `view` as a layer (`code-organization-view-layer`)
-
-The rules gain two packages between `cake` and the features:
-
-| Package | Holds | May import |
-|---|---|---|
-| `core` | what the other packages share | nothing of the project |
-| `cake` | what CakePHP does | `core` |
-| `viewfileindex` | the index of what renders each view file | `core`, `cake` |
-| `view` | where a template name leads, and the features of view files themselves | `core`, `cake`, `viewfileindex` |
-| a feature, or `ui` | | any of the above, and other features without a cycle |
-
-`viewfileindex` gets a rule of its own because `view` stands on it: without one, an import of a
-feature in `viewfileindex` would put that feature below `view` and no check would say so.
-
-- `scripts/check-package-layers.sh` gains two conditions beside those of `core` and `cake`,
-  with the messages `viewfileindex imports <package>, and may import only core and cake` and
-  `view imports <package>, and may import only core, cake and viewfileindex`.
-- `scripts/check-package-layers-test.sh`: the layered source gains a `view` and a
-  `viewfileindex` file, and a feature that imports `view`, as new files, so that the line
-  numbers the other tests expect stay. New tests: a feature imported in `view` fails, a feature
-  imported in `viewfileindex` fails, and `view` imported in `viewfileindex` fails.
-- `AGENTS.md`, "Package layout": a bullet for each of the two packages, and "Each other package
-  is a feature" then follows them.
-
-The main source passes the new conditions as it is. No Kotlin file changes.
-
-### Step 2: a check of the formatting (`code-organization-format-check`)
+### Step 1: a check of the formatting (`code-organization-format-check`)
 
 `.editorconfig` turns on fourteen more ktlint rules, and `./gradlew ktlintFormat` and a pass by
 hand bring the source to them. Counts are of violations at 60eab7c7, under the project's own
@@ -144,12 +105,12 @@ Rules measured and left off, with their violations in the main source, under the
 - `indent`, 79, and 83 after the trial format. Most are the continuation lines of a wrapped
   condition or chain, which the source indents by hand to read.
 - `function-expression-body`, 88 in 40 files. It is the house style, and ktlint corrects it, but
-  it is a change to 40 files of its own and not whitespace. Step 3 does it for `ui`.
+  it is a change to 40 files of its own and not whitespace. Step 2 does it for `ui`.
 - `no-multi-spaces` 52, `string-template` 53, `statement-wrapping` 29, `semicolon` 16, all in
   `core/JsonScanner.kt`, and the rules with fewer than 16.
 - `function-naming`, 6,011 in the tests, for the test names in backticks.
 
-### Step 3: the table models in the house style (`code-organization-table-models`)
+### Step 2: the table models in the house style (`code-organization-table-models`)
 
 The three classes become three functions that make a `ListTableModel`, in one file. The
 platform's class already keeps the rows, counts them, reads a cell through its column and fires
@@ -199,9 +160,13 @@ of it from `getItems()`.
 
 ### Not planned
 
-- **Folding `viewfileindex` into `view`.** The review offered it as the other way to settle the
-  cluster. It would undo [code-organization-view-siblings](code-organization-view-siblings.md),
-  and step 1 gets the same clarity from two lines of the check.
+- **Naming `view` as a layer.** The review read it as a layer the rules do not name: `cell`,
+  `routing`, `viewvariable`, `controller` and `viewhelper` import it, and it imports only
+  `core`, `cake` and `viewfileindex`. The rules already say that packages import each other only
+  downwards and never in a cycle, and the cycle check holds `view` to that: it cannot import a
+  package that imports it. A rule for one package by name would be a special case of that.
+- **Folding `viewfileindex` into `view`.** It would undo
+  [code-organization-view-siblings](code-organization-view-siblings.md).
 - **The names that drift**: `Dir` beside `Directory`, `get` on some extensions of `PhpIndex`
   and not others, three spellings of an externalizer's name.
 - **The long functions**, `ViewFileDataIndexer.map` and `TableLocatorTypeProvider.getType`, and
@@ -209,41 +174,32 @@ of it from `getItems()`.
 
 ## Open questions
 
-1. **`configuredmember` is where `viewfileindex` is.** `controller` (6 files), `viewhelper`
-   (5), `model` (3), `entity` (1) and the root (2) import it, and it imports only `core` and
-   `cake`. Step 1 could name it with the same rule, for one more condition, test and bullet.
-   Recommended, since it is the same fact about the same kind of package.
-2. **A limit for the tests' lines.** Step 2 exempts them. A limit of 160 there would be 29 lines
+1. **A limit for the tests' lines.** Step 1 exempts them. A limit of 160 there would be 29 lines
    to wrap by hand. Recommended to leave them exempt.
 
 ## Ordering against open work
 
 - `move-controller-method-line-marker`, local and not yet a PR, moves
-  `ControllerMethodLineMarker` into `view`. The file imports only `core`, `cake` and `view`
-  there, so it keeps to the rule of step 1, and `controller` then imports nothing of `view`.
-  Step 2 reformats the file where it is. Whichever merges second runs `ktlintFormat`.
+  `ControllerMethodLineMarker` into `view`. Step 1 reformats the file where it is. Whichever
+  merges second runs `ktlintFormat`.
 - `behavior-support` (#325) changes ten files of the main source and is 581 commits behind
-  `main`. `route-attributes` (#362) changes none. After step 2, a branch that merges `main` runs
+  `main`. `route-attributes` (#362) changes none. After step 1, a branch that merges `main` runs
   `./gradlew ktlintFormat` on its own files.
 
 - `rename-externalizer` (#482) renames one object in two files of `viewfileindex`, which no step
   changes by hand.
 
-Step 1 changes no Kotlin and can merge at any time. Step 2 goes before step 3, so that the new
-file of step 3 is written under the check.
+Step 1 goes before step 2, so that the new file of step 2 is written under the check.
 
 ## Verification
 
 Each step runs the targeted tests for what it touches, and CI runs the full suite on its PR.
 
-- Step 1: `scripts/check-package-layers-test.sh` passes with the new tests, and
-  `scripts/check-package-layers.sh` passes on the main source. With an import of `asset` added
-  to a file of `view`, it fails and names the file.
-- Step 2: `./gradlew ktlintCheck` passes. It fails for each of: a multi-line `if` without braces,
+- Step 1: `./gradlew ktlintCheck` passes. It fails for each of: a multi-line `if` without braces,
   a line of 121 characters in the main source, an unused import. A line of 121 characters in a
   test passes. The main source and the tests compile. After commit 1, the diff with whitespace
   ignored has only braces and removed blank lines.
-- Step 3: `PluginFormTest`, `DataViewsFormTest`, `EditPluginEntryDialogTest` and
+- Step 2: `PluginFormTest`, `DataViewsFormTest`, `EditPluginEntryDialogTest` and
   `EditThemeEntryDialogTest`, in `test/core`, with the new test of the order of the rows.
   `./gradlew ktlintCheck`.
 
@@ -255,3 +211,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 
 - Wrote this plan, on the branch `code-organization-consistency` in the worktree
   `worktree/code-organization-consistency`.
+- Changed after review: naming `view` as a layer was step 1 and is dropped. The cycle check
+  already keeps `view` below the packages that import it, and a rule for it by name would be a
+  special case. The plan is two steps.
