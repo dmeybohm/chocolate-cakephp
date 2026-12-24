@@ -35,7 +35,7 @@
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerComponentCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewHelperCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewVariableCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.ViewVariableCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.asset.AssetCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.TableLocatorCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ConfiguredNameCompletionContributor" />
@@ -68,11 +68,11 @@
 
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.ViewFileIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.view.ViewVariableIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex" />
         <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
 
-        <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.UndefinedViewVariableInspectionSuppressor" />
+        <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.UndefinedViewVariableInspectionSuppressor" />
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldInspectionSuppressor" />
 
         <localInspection language="PHP"
@@ -105,7 +105,7 @@
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewHelperTypeProvider" />
-        <typeProvider4 implementation="com.daveme.chocolateCakePHP.view.ViewVariableTypeProvider" />
+        <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.TableLocatorTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.AssociatedTableTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.ConfiguredMemberFieldTypeProvider" />

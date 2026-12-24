@@ -14,10 +14,10 @@ import com.daveme.chocolateCakePHP.view.MethodTemplateNames
 import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.TemplateRoots
 import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.ViewVariableIndexService
 import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.templateKeysOf
 import com.daveme.chocolateCakePHP.view.viewFileOf
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders

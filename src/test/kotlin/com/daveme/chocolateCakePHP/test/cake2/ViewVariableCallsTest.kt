@@ -2,15 +2,15 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.view.RawViewVar
-import com.daveme.chocolateCakePHP.view.SourceKind
-import com.daveme.chocolateCakePHP.view.VarHandle
-import com.daveme.chocolateCakePHP.view.VarKind
 import com.daveme.chocolateCakePHP.view.ViewFile
-import com.daveme.chocolateCakePHP.view.ViewVariableCall
-import com.daveme.chocolateCakePHP.view.ViewVariableIndexService
-import com.daveme.chocolateCakePHP.view.ViewVariableRawVarsExternalizer
-import com.daveme.chocolateCakePHP.view.ViewVariablesWithRawVars
+import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
+import com.daveme.chocolateCakePHP.viewvariable.SourceKind
+import com.daveme.chocolateCakePHP.viewvariable.VarHandle
+import com.daveme.chocolateCakePHP.viewvariable.VarKind
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableCall
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableRawVarsExternalizer
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariablesWithRawVars
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream

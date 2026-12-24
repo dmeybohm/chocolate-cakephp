@@ -11,10 +11,10 @@ import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.view.ViewFileIndexService
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.ViewReferenceKind
-import com.daveme.chocolateCakePHP.view.ViewVariableASTDataIndexer
 import com.daveme.chocolateCakePHP.view.actionNamesFromControllerMethod
-import com.daveme.chocolateCakePHP.view.elementDataKey
 import com.daveme.chocolateCakePHP.view.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.application.ReadAction

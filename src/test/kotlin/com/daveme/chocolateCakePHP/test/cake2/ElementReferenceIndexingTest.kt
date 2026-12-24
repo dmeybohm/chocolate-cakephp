@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.view.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.view.ViewVariableASTDataIndexer
-import com.daveme.chocolateCakePHP.view.elementDataKey
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableASTDataIndexer
+import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
 import com.intellij.util.indexing.FileContentImpl
 
 class ElementReferenceIndexingTest : Cake2BaseTestCase() {

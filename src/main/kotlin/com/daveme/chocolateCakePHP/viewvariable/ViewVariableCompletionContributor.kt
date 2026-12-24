@@ -1,8 +1,9 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.core.PRIMITIVE_TYPES
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
+import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider

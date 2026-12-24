@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewvariable
 
 import com.intellij.util.io.DataExternalizer
 import java.io.DataInput

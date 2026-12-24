@@ -1,8 +1,10 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.substringOrNull
+import com.daveme.chocolateCakePHP.view.ViewFile
+import com.daveme.chocolateCakePHP.view.viewFileOf
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement

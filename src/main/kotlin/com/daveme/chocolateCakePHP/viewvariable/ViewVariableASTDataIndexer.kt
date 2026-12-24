@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.ViewConventions
@@ -19,6 +19,11 @@ import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isVariable
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
+import com.daveme.chocolateCakePHP.view.ReferencePluginContext
+import com.daveme.chocolateCakePHP.view.ViewFileIndexService
+import com.daveme.chocolateCakePHP.view.extractTemplateNames
+import com.daveme.chocolateCakePHP.view.resolveTemplateKey
+import com.daveme.chocolateCakePHP.view.templateKeyOfName
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

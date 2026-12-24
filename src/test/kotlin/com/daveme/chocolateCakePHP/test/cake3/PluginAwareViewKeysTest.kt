@@ -4,8 +4,8 @@ import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
-import com.daveme.chocolateCakePHP.view.ViewVariableIndexService
 import com.daveme.chocolateCakePHP.view.directReferencesTo
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method

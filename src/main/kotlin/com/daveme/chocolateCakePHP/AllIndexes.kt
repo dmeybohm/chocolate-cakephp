@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.configuredmember.CONFIGURED_MEMBER_INDEX_KEY
 import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.VIEW_FILE_INDEX_KEY
-import com.daveme.chocolateCakePHP.view.VIEW_VARIABLE_INDEX_KEY
+import com.daveme.chocolateCakePHP.viewvariable.VIEW_VARIABLE_INDEX_KEY
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project

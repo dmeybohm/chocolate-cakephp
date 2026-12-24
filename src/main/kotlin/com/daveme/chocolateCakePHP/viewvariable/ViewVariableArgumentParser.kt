@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.core.firstChildWhere
 import com.daveme.chocolateCakePHP.core.hashElementKey
