@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.view
+package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
 import com.daveme.chocolateCakePHP.core.Settings
