@@ -61,7 +61,7 @@ object ViewVariableIndexService {
      * Visit every source that can contribute variables to [viewFile]: for every `element()` or
      * `render()` call in a view file that renders it, the `set()` calls before that call, and
      * for a direct call the data it passes; and every controller or cell action that renders it.
-     * [process] returns false to stop early. See [ContributingSourceWalk].
+     * [process] returns false to stop early. See [ViewVariableSourceWalk].
      */
     private fun forEachContributingSource(
         project: Project,
@@ -69,7 +69,7 @@ object ViewVariableIndexService {
         viewFile: ViewFile,
         process: (ViewVariableSource) -> Boolean
     ) {
-        val sources = sourcesCache.get(project, viewFile) { ContributingSourceWalk(project, settings, viewFile).sources() }
+        val sources = sourcesCache.get(project, viewFile) { ViewVariableSourceWalk(project, settings, viewFile).sources() }
         for (source in sources) {
             if (!process(source)) return
         }

@@ -195,6 +195,6 @@ See [LICENSE](LICENSE) and [COPYING](COPYING) for the full license text.
 
 ### Exception: Inflector.kt
 
-The file `src/main/kotlin/com/daveme/chocolateCakePHP/Inflector.kt` is licensed
+The file `src/main/kotlin/com/daveme/chocolateCakePHP/cake/Inflector.kt` is licensed
 under the MIT License.  It is a derivative work from CakePHP framework code. 
 See the file header for details.
