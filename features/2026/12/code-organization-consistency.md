@@ -167,15 +167,12 @@ of it from `getItems()`.
   package that imports it. A rule for one package by name would be a special case of that.
 - **Folding `viewfileindex` into `view`.** It would undo
   [code-organization-view-siblings](code-organization-view-siblings.md).
+- **A limit for the tests' lines.** A limit of 160 there would be 29 lines to wrap by hand.
+  Decided: the tests stay exempt, as step 1 has them.
 - **The names that drift**: `Dir` beside `Directory`, `get` on some extensions of `PhpIndex`
   and not others, three spellings of an externalizer's name.
 - **The long functions**, `ViewFileDataIndexer.map` and `TableLocatorTypeProvider.getType`, and
   `project` and `settings` passed side by side.
-
-## Open questions
-
-1. **A limit for the tests' lines.** Step 1 exempts them. A limit of 160 there would be 29 lines
-   to wrap by hand. Recommended to leave them exempt.
 
 ## Ordering against open work
 
@@ -214,3 +211,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after review: naming `view` as a layer was step 1 and is dropped. The cycle check
   already keeps `view` below the packages that import it, and a rule for it by name would be a
   special case. The plan is two steps.
+- Decided after review: the tests stay exempt from the line limit. The plan has no open question
+  left.
