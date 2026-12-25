@@ -5,7 +5,6 @@ import com.daveme.chocolateCakePHP.core.plainContents
 import com.daveme.chocolateCakePHP.core.virtualFilesToPsiFiles
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -24,14 +23,8 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
         if (sourceElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(sourceElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
         val project = sourceElement.project
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
 
         if (!AssetMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context) &&
             !AssetMethodPatterns.arrayForGotoDeclaration.accepts(sourceElement.context)) {
