@@ -405,3 +405,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   tests the step names for CakePHP 5 and the tests of configured members, helpers and view variables
   for CakePHP 2. A second run before the change and the run after it have the same 275 distinct
   entries.
+- Step 4, on `code-organization-entry-point-docs`, with a commit for each package. 53 classes get a doc
+  comment, the 32 that `plugin.xml` names and the 21 beside them, and the 16 the plan leaves are
+  the ones without. A comment inside went where the doc comment now says the same, in four files.
