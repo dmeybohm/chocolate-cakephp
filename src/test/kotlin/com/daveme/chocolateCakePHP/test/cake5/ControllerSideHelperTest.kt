@@ -101,7 +101,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         template("Movie/index", "echo \$this->element('nav');")
         assertNull(myFixture.tempDirFixture.getFile("cake5/templates/element"))
 
-        val references = ViewFileIndexService.referencingElementsInSmartReadAction(project, "element/nav")
+        val references = ViewFileIndexService.referencesTo(project, "element/nav")
         assertEquals(1, references.size)
         assertTrue(references[0].path, references[0].path.endsWith("cake5/templates/Movie/index.php"))
 

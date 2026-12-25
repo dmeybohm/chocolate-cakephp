@@ -174,7 +174,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
 
     fun `test controller indexed before the template directory exists reaches its layout`() {
         controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
-        assertEmpty(ViewFileIndexService.referencingElementsInSmartReadAction(project, "Layout/none"))
+        assertEmpty(ViewFileIndexService.referencesTo(project, "Layout/none"))
         val layout = template("$layouts/admin")
 
         assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(layout))

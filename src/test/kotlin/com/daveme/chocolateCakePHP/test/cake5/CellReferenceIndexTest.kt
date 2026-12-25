@@ -19,7 +19,7 @@ class CellReferenceIndexTest : Cake5BaseTestCase() {
     }
 
     private fun referencesTo(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
-        ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
+        ViewFileIndexService.referencesTo(project, key)
             .filter { it.kind == ViewReferenceKind.CELL_RENDER }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }
