@@ -90,12 +90,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
             renderingConventions,
             templatePathSetters.groupBy { it.containingMethodStartOffset },
         )
-        references.indexLayoutReferences(
-            scan.renderCalls,
-            scan.layoutAssignments,
-            scan.viewLayoutCalls,
-            scan.viewBuilderCalls,
-        )
+        references.indexLayoutReferences(scan)
         references.indexRenderCalls(scan.renderCalls)
         references.indexElementCalls(scan.elementCalls)
         references.indexViewFieldAssignments(scan.viewFieldAssignments)
@@ -202,6 +197,11 @@ private fun pathsOf(templatePathSetters: List<TemplatePathSetterInfo>): List<Str
     templatePathSetters.flatMap { it.values }.distinct()
 
 /**
+ * A layout name a file gives, with the reference to index for it once its plugin prefix is read.
+ */
+private class LayoutName(val name: String, val reference: (pluginPrefix: String?) -> ViewReferenceData)
+
+/**
  * The view references of one file, by the key of the template each one names.
  */
 private class SourceFileReferences(
@@ -218,70 +218,52 @@ private class SourceFileReferences(
     private val plugin = conventions.pluginOf(file, projectDir, settings)
 
     // Layout names are relative to the layout directory, whatever file names them:
-    fun indexLayoutReferences(
-        renderCalls: List<MethodCallInfo>,
-        layoutAssignments: List<FieldAssignmentInfo>,
-        viewLayoutCalls: List<MethodCallInfo>,
-        viewBuilderCalls: List<ViewBuilderCallInfo>
-    ) {
+    fun indexLayoutReferences(scan: ScannedReferences) {
         if (rendersWithoutLayout()) {
             return
         }
         for (conventions in ViewConventions.layoutConventionsOf(settings, file, isController)) {
             val layoutDirectory = conventions.layoutDirectory ?: continue
-            fun addLayout(name: String, data: (String?) -> ViewReferenceData) {
-                val (layoutName, pluginPrefix) = conventions.resolveName(name, settings)
-                if (layoutName.isNotEmpty() && !layoutName.startsWith("/")) {
-                    val key = resolveTemplateKey("$layoutDirectory/$layoutName") ?: return
-                    add(key, data(pluginPrefix))
+            for (layout in layoutNamesOf(scan, conventions)) {
+                val (layoutName, pluginPrefix) = conventions.resolveName(layout.name, settings)
+                if (layoutName.isEmpty() || layoutName.startsWith("/")) {
+                    continue
                 }
+                val key = resolveTemplateKey("$layoutDirectory/$layoutName") ?: continue
+                add(key, layout.reference(pluginPrefix))
             }
-            for (call in renderCalls) {
-                for (name in call.secondParameterValues) {
-                    addLayout(name) {
-                        ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it)
-                    }
-                }
-            }
-            for (call in viewBuilderCalls.filter { it.methodName in conventions.layoutSetters }) {
-                for (name in call.parameterValues) {
-                    addLayout(name) {
-                        ViewReferenceData(call.methodName, ViewReferenceKind.VIEW_BUILDER, call.methodNameOffset, it)
-                    }
-                }
-            }
-            if (!isController) {
-                for (call in viewLayoutCalls.filter { it.methodName in conventions.layoutSetters }) {
-                    for (name in call.firstParameterValues) {
-                        addLayout(name) {
-                            ViewReferenceData(call.methodName, ViewReferenceKind.METHOD_REFERENCE, call.offset, it)
-                        }
-                    }
-                }
-            }
-            if (isController && !conventions.readsLayoutProperty) {
-                continue
-            }
-            for (assignment in layoutAssignments) {
-                for (name in assignment.assignedValues) {
-                    addLayout(name) {
-                        ViewReferenceData(
-                            assignment.fieldName,
-                            ViewReferenceKind.FIELD_ASSIGNMENT,
-                            assignment.offset,
-                            it,
-                        )
-                    }
-                }
-            }
-            if (!isController) {
-                continue
-            }
-            for (phpClass in PsiTreeUtil.findChildrenOfType(psiFile, PhpClass::class.java)) {
-                val field = phpClass.findOwnFieldByName("layout", false) ?: continue
-                val name = field.defaultValue?.node?.stringLiteralValue() ?: continue
-                addLayout(name) { ViewReferenceData("layout", ViewReferenceKind.FIELD, field.textOffset, it) }
-            }
+        }
+    }
+
+    // The layout names the file gives where [conventions] read them:
+    private fun layoutNamesOf(scan: ScannedReferences, conventions: ViewConventions): List<LayoutName> {
+        fun namesOf(values: List<String>, methodName: String, kind: ViewReferenceKind, offset: Int) =
+            values.map { name -> LayoutName(name) { ViewReferenceData(methodName, kind, offset, it) } }
+
+        val setterCalls = scan.viewBuilderCalls.filter { it.methodName in conventions.layoutSetters }
+        val viewCalls = if (isController) {
+            emptyList()
+        } else {
+            scan.viewLayoutCalls.filter { it.methodName in conventions.layoutSetters }
+        }
+        val readsAssignments = !isController || conventions.readsLayoutProperty
+        val assignments = if (readsAssignments) scan.layoutAssignments else emptyList()
+        val classes = if (isController && conventions.readsLayoutProperty) {
+            PsiTreeUtil.findChildrenOfType(psiFile, PhpClass::class.java)
+        } else {
+            emptyList()
+        }
+        return scan.renderCalls.flatMap {
+            namesOf(it.secondParameterValues, it.methodName, ViewReferenceKind.METHOD_REFERENCE, it.offset)
+        } + setterCalls.flatMap {
+            namesOf(it.parameterValues, it.methodName, ViewReferenceKind.VIEW_BUILDER, it.methodNameOffset)
+        } + viewCalls.flatMap {
+            namesOf(it.firstParameterValues, it.methodName, ViewReferenceKind.METHOD_REFERENCE, it.offset)
+        } + assignments.flatMap {
+            namesOf(it.assignedValues, it.fieldName, ViewReferenceKind.FIELD_ASSIGNMENT, it.offset)
+        } + classes.mapNotNull { it.findOwnFieldByName("layout", false) }.flatMap {
+            val name = it.defaultValue?.node?.stringLiteralValue()
+            namesOf(listOfNotNull(name), "layout", ViewReferenceKind.FIELD, it.textOffset)
         }
     }
 

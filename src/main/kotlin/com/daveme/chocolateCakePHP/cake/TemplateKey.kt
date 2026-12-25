@@ -85,35 +85,40 @@ internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, se
     val plugin = prefix?.pluginName
     val rest = prefix?.rest ?: name
     val dotRooted = context.conventions.dotRootedPath(rest)
-    return if (dotRooted != null) {
-        listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
-    } else if (rest.startsWith('/')) {
-        listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
-    } else {
-        val inflected = inflectedTemplateName(rest)
-        val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
-        fun isControllerName(path: String) = followsRootRule && path == context.controllerName
-        context.templatePaths.map { path ->
-            if (isControllerName(path)) {
-                TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
-            } else {
-                TemplateKey(
-                    joinTemplateKey(path, inflected),
-                    plugin,
-                    TemplateAnchor.UnderPath(
-                        joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" },
-                        fromDefaultPath = false,
-                    ),
-                )
-            }
-        } + if (isControllerName(context.defaultPath.removeSuffix("/"))) {
-            TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
+    return when {
+        dotRooted != null -> listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
+        rest.startsWith('/') -> listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
+        else -> keysUnderPaths(rest, plugin, context)
+    }
+}
+
+// The keys of the name [rest], in [plugin] if its prefix names one, under each template path of
+// [context] and then under the default path:
+private fun keysUnderPaths(rest: String, plugin: String?, context: TemplateContext): List<TemplateKey> {
+    val inflected = inflectedTemplateName(rest)
+    val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
+    fun isControllerName(path: String) = followsRootRule && path == context.controllerName
+
+    val underTemplatePaths = context.templatePaths.map { path ->
+        if (isControllerName(path)) {
+            TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
         } else {
+            val directory = joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }
             TemplateKey(
-                context.defaultPath + inflected,
+                joinTemplateKey(path, inflected),
                 plugin,
-                TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true),
+                TemplateAnchor.UnderPath(directory, fromDefaultPath = false),
             )
         }
     }
+    val underDefaultPath = if (isControllerName(context.defaultPath.removeSuffix("/"))) {
+        TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
+    } else {
+        TemplateKey(
+            context.defaultPath + inflected,
+            plugin,
+            TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true),
+        )
+    }
+    return underTemplatePaths + underDefaultPath
 }
