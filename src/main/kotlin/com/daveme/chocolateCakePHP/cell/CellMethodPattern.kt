@@ -12,11 +12,13 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * A call that makes a cell: `$this->cell('Inventory')` in a template or a class with `CellTrait`, or
+ * `$this->_View->cell('Inventory')` in a helper.
+ */
 object CellMethodPattern :
     PatternCondition<MethodReference>("CellMethodPattern") {
 
-    // $this->cell('Inventory') in a template or a class with CellTrait
-    // $this->_View->cell('Inventory') in a helper
     override fun accepts(
         methodReference: MethodReference,
         context: ProcessingContext

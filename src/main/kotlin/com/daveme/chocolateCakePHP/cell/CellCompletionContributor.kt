@@ -24,12 +24,14 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Completes the cell name in `$this->cell('Inventory')`, and the action in `$this->cell('Inventory::recent')`.
+ */
 class CellCompletionContributor : CompletionContributor() {
 
     init {
         val completionProvider = CellCompletionProvider()
 
-        // $this->cell('<caret>')
         val stringLiteralPattern = psiElement(LeafPsiElement::class.java)
             .withParent(
                 psiElement(StringLiteralExpression::class.java)
