@@ -12,22 +12,37 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
 // $this->Html in a template, from ViewHelperInViewTypeProvider:
-private const val VIEW_HELPER_IN_VIEW_SIGNATURE = "#\u8315"
+private const val VIEW_HELPER_IN_VIEW_SIGNATURE = "#${ViewHelperInViewTypeProvider.TYPE_PROVIDER_CHAR}"
 
+/**
+ * Types the helpers read from another helper, such as `$this->Html` inside a helper class or
+ * `$this->Form->Html` in a template.
+ */
 class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
 
-    override fun getKey(): Char = '茔'
+    companion object {
+        private const val TYPE_PROVIDER_CHAR = '\u8314'
+
+        private fun helperSignature(receiverClass: String, fieldName: String): String =
+            "#$TYPE_PROVIDER_CHAR$receiverClass$TYPE_PROVIDER_CHAR$fieldName"
+
+        /**
+         * The receiver class and the field name of a signature [helperSignature] gave.
+         */
+        private fun helperSignatureParts(signature: String): Pair<String, String>? {
+            val receiverClass = signature.substring(2).substringBefore(TYPE_PROVIDER_CHAR)
+            val fieldName = signature.substring(2).substringAfter(TYPE_PROVIDER_CHAR, "")
+            return if (receiverClass.isEmpty() || fieldName.isEmpty()) null else receiverClass to fieldName
+        }
+    }
+
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun complete(expression: String, project: Project): PhpType? {
         if (DumbService.getInstance(project).isDumb) {
             return null
         }
-        val signature = expression.substring(2)
-        val receiverClass = signature.substringBefore(getKey())
-        val fieldName = signature.substringAfter(getKey(), "")
-        if (receiverClass.isEmpty() || fieldName.isEmpty()) {
-            return null
-        }
+        val (receiverClass, fieldName) = helperSignatureParts(expression) ?: return null
         val settings = Settings.getInstance(project)
         return configuredHelperType(settings, listOf(receiverClass), fieldName)
     }
@@ -56,7 +71,7 @@ class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
             }
             if (type.startsWith("\\")) {
                 // Defer lookup to complete() to consult the helpers the helper loads.
-                result.add("#" + getKey() + type + getKey() + fieldReferenceName)
+                result.add(helperSignature(type, fieldReferenceName))
             } else {
                 result.add(viewHelperTypeFromFieldName(settings, fieldReferenceName))
             }
@@ -64,8 +79,11 @@ class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
         return if (result.isEmpty) null else result
     }
 
-    override fun getBySignature(s: String, set: Set<String>, i: Int, project: Project): Collection<PhpNamedElement> {
-        // We use the default signature processor exclusively:
-        return emptyList()
-    }
+    // We use the default signature processor exclusively:
+    override fun getBySignature(
+        expression: String,
+        visited: Set<String>,
+        depth: Int,
+        project: Project
+    ): Collection<PhpNamedElement> = emptyList()
 }
