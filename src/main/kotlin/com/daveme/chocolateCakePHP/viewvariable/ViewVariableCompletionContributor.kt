@@ -61,7 +61,7 @@ class ViewVariableCompletionContributor : CompletionContributor() {
                 ?: return
             val file = psiFile.originalFile.virtualFile
                 ?: return
-            val viewFile = viewFileOf(project, settings, file)
+            val viewFile = viewFileOf(settings, file)
                 ?: return
 
             val viewVarValues = ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(

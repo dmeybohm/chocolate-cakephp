@@ -49,7 +49,7 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(layout))
         assertEquals(setOf("Controllers: PostsController::viewAll()"), navigation.related(template))
-        val viewFile = viewFileOf(project, Settings.getInstance(project), template.virtualFile)
+        val viewFile = viewFileOf(Settings.getInstance(project), template.virtualFile)
         assertEquals("Shop", viewFile?.plugin)
     }
 
@@ -66,6 +66,6 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
     fun `test view of an unconfigured root plugin has no templates directory`() {
         val template = writeFile("cake2/plugins/Forum/View/Posts/index.ctp", "<?php echo 1;")
-        assertNull(templatesDirOfViewFile(project, Settings.getInstance(project), template.virtualFile))
+        assertNull(templatesDirOfViewFile(Settings.getInstance(project), template.virtualFile))
     }
 }

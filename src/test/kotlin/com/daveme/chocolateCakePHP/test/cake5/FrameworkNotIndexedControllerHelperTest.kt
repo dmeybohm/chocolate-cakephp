@@ -23,7 +23,7 @@ class FrameworkNotIndexedControllerHelperTest : Cake5BaseTestCase() {
             class MovieController extends AppController {}
         """.trimIndent())
         val layout = writeFile("cake5/templates/layout/default.php", "<?php echo 1;")
-        val viewFile = viewFileOf(project, Settings.getInstance(project), layout.virtualFile)!!
+        val viewFile = viewFileOf(Settings.getInstance(project), layout.virtualFile)!!
         assertEquals(
             setOf("\\App\\Controller\\AppController", "\\App\\Controller\\MovieController"),
             RenderingControllers.of(project, viewFile).toSet()

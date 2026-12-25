@@ -195,7 +195,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         cakeTwoAppDirectoryTextField.text = settings.cakeTwoAppDirectory
         cakeTwoRoutingPrefixesTextField.text = settings.state.cakeTwoRoutingPrefixes
         val detectedPrefixes = ApplicationManager.getApplication().runReadAction(Computable {
-            detectedCakeTwoRoutingPrefixes(project, settings)
+            detectedCakeTwoRoutingPrefixes(settings)
         })
         cakeTwoRoutingPrefixesDetectedLabel.text =
             "Detected: " + if (detectedPrefixes.isEmpty()) "none" else detectedPrefixes.joinToString(", ")

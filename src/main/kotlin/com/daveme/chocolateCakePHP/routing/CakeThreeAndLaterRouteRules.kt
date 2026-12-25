@@ -168,7 +168,7 @@ fun routeContextOf(settings: Settings, element: PsiElement): List<RouteContextCo
     }
     // During completion the element is in a copy of the file, so look up the original:
     val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
-    val viewFile = viewFileOf(project, settings, file) ?: return emptyList()
+    val viewFile = viewFileOf(settings, file) ?: return emptyList()
     val phpIndex = PhpIndex.getInstance(project)
     return RenderingControllers.of(project, viewFile)
         .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }

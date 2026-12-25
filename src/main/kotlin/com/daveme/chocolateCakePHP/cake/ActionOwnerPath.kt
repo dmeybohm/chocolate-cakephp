@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 
@@ -37,11 +36,11 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
     )
 }
 
-fun actionOwnerPathFromFile(project: Project, settings: Settings, file: VirtualFile): ActionOwnerPath? {
+fun actionOwnerPathFromFile(settings: Settings, file: VirtualFile): ActionOwnerPath? {
     controllerPathFromControllerFile(file)?.let { return it }
     if (!settings.cakeThreeOrLaterEnabled) {
         return null
     }
-    val projectDir = project.guessProjectDir() ?: return null
+    val projectDir = settings.project.guessProjectDir() ?: return null
     return cellPathFromCellFile(projectDir, file)
 }

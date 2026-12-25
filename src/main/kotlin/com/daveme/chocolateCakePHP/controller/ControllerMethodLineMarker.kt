@@ -230,7 +230,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile ?: return
         val virtualFile = file.virtualFile ?: return
 
-        val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return
+        val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return
         val relatedLookupInfo = RelatedLookupInfo(
             project = project,
             file = file,

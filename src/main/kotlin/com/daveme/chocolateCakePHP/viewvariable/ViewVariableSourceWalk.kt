@@ -180,7 +180,7 @@ internal class ViewVariableSourceWalk(
         if (method == null || !method.isValid) {
             return null
         }
-        val plugin = ViewConventions.pluginOfClassFile(project, settings, reference.file)
+        val plugin = ViewConventions.pluginOfClassFile(settings, reference.file)
         val cellName = reference.cellName
         return if (!reference.nameWithoutExtension.isAnyControllerClass() && cellName != null) {
             cellActionKey(cellName, method.name, plugin)
@@ -197,7 +197,7 @@ internal class ViewVariableSourceWalk(
     private fun addEdge(step: Step, inBudget: Boolean): Node? {
         val reference = step.reference
         val current = step.node
-        val including = viewFileOf(project, settings, reference.file) ?: return null
+        val including = viewFileOf(settings, reference.file) ?: return null
         val prefix = reference.pluginPrefix
         if (prefix != null && !matcher.resolvesTo(prefix, current.viewFile)) {
             return null
@@ -222,7 +222,7 @@ internal class ViewVariableSourceWalk(
         if (including == root) {
             return null
         }
-        val templatesDir = templatesDirOfViewFile(project, settings, reference.file) ?: return null
+        val templatesDir = templatesDirOfViewFile(settings, reference.file) ?: return null
         val key = templateKeyOfPath(templatesDir, settings, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }

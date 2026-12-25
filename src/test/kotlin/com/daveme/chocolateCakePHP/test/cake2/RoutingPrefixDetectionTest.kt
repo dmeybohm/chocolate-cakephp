@@ -10,7 +10,7 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     private fun detected(): Set<String> =
-        detectedCakeTwoRoutingPrefixes(project, Settings.getInstance(project))
+        detectedCakeTwoRoutingPrefixes(Settings.getInstance(project))
 
     fun `test detects the prefixes written in core`() {
         assertEquals(setOf("admin"), detected())

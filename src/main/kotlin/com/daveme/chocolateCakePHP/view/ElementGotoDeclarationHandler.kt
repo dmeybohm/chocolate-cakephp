@@ -47,7 +47,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val containingFile = psiElement.containingFile
 
         val virtualFile = containingFile.originalFile.virtualFile
-        if (virtualFile != null && viewFileOf(project, settings, virtualFile) != null) {
+        if (virtualFile != null && viewFileOf(settings, virtualFile) != null) {
             return names.flatMap { name ->
                 viewCallResolution(project, settings, virtualFile, "element", name)?.files(project).orEmpty()
             }.distinct().toTypedArray()

@@ -61,11 +61,11 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
                 return
             }
             val containingFile = psiElement.containingFile
-            if (!isCakeViewFile(psiElement.project, settings, containingFile)) {
+            if (!isCakeViewFile(settings, containingFile)) {
                 return
             }
             val viewFile = containingFile.originalFile.virtualFile?.let {
-                viewFileOf(psiElement.project, settings, it)
+                viewFileOf(settings, it)
             }
             val loaded = if (viewFile != null) {
                 ViewHelperReceivers.loadedHelpers(psiElement.project, viewFile)

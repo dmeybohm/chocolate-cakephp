@@ -160,7 +160,7 @@ data class MissingCell(
  * app's for a call outside a view file.
  */
 fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile): TemplatesDir? =
-    templatesDirOfViewFile(project, settings, file) ?: appTemplatesDir(settings)
+    templatesDirOfViewFile(settings, file) ?: appTemplatesDir(settings)
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null

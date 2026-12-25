@@ -94,7 +94,7 @@ fun viewCallResolution(
     method: String,
     name: String,
 ): ViewCallResolution? {
-    val calling = viewFileOf(project, settings, callingFile) ?: return null
+    val calling = viewFileOf(settings, callingFile) ?: return null
     val projectDir = project.guessProjectDir() ?: return null
     val conventions = calling.conventions
     val (path, prefixPlugin) = conventions.resolveName(name, settings)
@@ -234,7 +234,7 @@ fun cellCallResolution(
     cellName: CellName,
     templateKey: String,
 ): ViewCallResolution? {
-    val templatesDir = templatesDirOfViewFile(project, settings, callingFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(settings, callingFile) ?: return null
     return cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
 }
 

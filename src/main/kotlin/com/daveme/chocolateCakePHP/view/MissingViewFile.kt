@@ -68,7 +68,7 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
             val file = call.containingFile?.originalFile?.virtualFile ?: return emptyList()
             val known = knownVariableLiterals(templateArgumentOf(call))
             val isReported = { literal: TemplateNameLiteral -> isReported(literal, known, settings) }
-            val names = if (viewFileOf(project, settings, file) != null) {
+            val names = if (viewFileOf(settings, file) != null) {
                 val method = viewMethodOf(call) ?: return emptyList()
                 if (method == "element" && elementOptionsAreUnread(call as MethodReference)) {
                     return emptyList()

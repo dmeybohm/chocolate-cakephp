@@ -56,7 +56,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         if (psiFile == null) {
             e.presentation.isEnabledAndVisible = false
         } else {
-            val isViewFile = isCakeViewFile(project, settings, psiFile)
+            val isViewFile = isCakeViewFile(settings, psiFile)
             val isControllerFile = isCakeControllerFile(psiFile)
             val isCellFile = settings.cakeThreeOrLaterEnabled && psiFile.virtualFile?.let { isCakeCellFile(it) } == true
 
@@ -72,7 +72,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val psiFile = PsiManager.getInstance(project).findFile(virtualFile) ?: return
         val settings = Settings.getInstance(project)
 
-        if (isCakeViewFile(project, settings, psiFile)) {
+        if (isCakeViewFile(settings, psiFile)) {
             tryToNavigateFromView(project, settings, virtualFile, e)
         } else if (isCakeControllerFile(psiFile) || (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile))) {
             tryToNavigateToView(project, settings, virtualFile, psiFile, e)
@@ -134,7 +134,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val inputEvent = e.inputEvent as? MouseEvent
         val point = inputEvent?.screenPoint()
 
-        val viewFile = viewFileOf(project, settings, virtualFile) ?: return
+        val viewFile = viewFileOf(settings, virtualFile) ?: return
 
         ReadAction.nonBlocking<List<PsiElement>> {
             val list = directReferencesTo(project, settings, viewFile)

@@ -102,7 +102,7 @@ private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> 
  * file is: a plugin's view uses the app's webroot as well.
  */
 fun appWebrootOfViewFile(project: Project, settings: Settings, viewFile: VirtualFile): VirtualFile? {
-    val templatesDir = templatesDirOfViewFile(project, settings, viewFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(settings, viewFile) ?: return null
     if (templatesDir.conventions == ViewConventions.CakeTwo) {
         val appDirectory = cakeTwoAppDirectoryAbove(templatesDir.directory, settings)
             ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
@@ -141,7 +141,7 @@ fun resolveAssetFiles(
     if (name.isEmpty() || isExternalAssetUrl(name)) {
         return emptyList()
     }
-    templatesDirOfViewFile(project, settings, viewFile) ?: return emptyList()
+    templatesDirOfViewFile(settings, viewFile) ?: return emptyList()
 
     val prefix = settings.pluginPrefixOf(name)
     val path = prefix?.rest ?: name

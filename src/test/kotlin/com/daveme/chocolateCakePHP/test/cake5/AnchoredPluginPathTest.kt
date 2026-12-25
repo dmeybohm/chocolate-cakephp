@@ -36,27 +36,27 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     fun `test configured plugin under the root is recognised`() {
         val template = pluginTemplate("cake5/vendor/acme/blog")
-        assertEquals("Blog", viewFileOf(project, settings, template)?.plugin)
+        assertEquals("Blog", viewFileOf(settings, template)?.plugin)
         assertTrue(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy of the configured path outside the root is not the plugin`() {
         val template = pluginTemplate("examples/vendor/acme/blog")
-        assertNull(viewFileOf(project, settings, template)?.plugin)
+        assertNull(viewFileOf(settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy in another plugin's vendor directory is not the plugin`() {
         writeFile("cake5/plugins/Foo/src/FooPlugin.php", "<?php namespace Foo; class FooPlugin {}")
         val template = pluginTemplate("cake5/plugins/Foo/vendor/acme/blog")
-        assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
+        assertFalse("Blog" == viewFileOf(settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
     fun `test copy in a package's vendor directory is not the plugin`() {
         writeFile("cake5/packages/Parent/src/ParentPlugin.php", "<?php namespace Parent; class ParentPlugin {}")
         val template = pluginTemplate("cake5/packages/Parent/vendor/acme/blog")
-        assertFalse("Blog" == viewFileOf(project, settings, template)?.plugin)
+        assertFalse("Blog" == viewFileOf(settings, template)?.plugin)
         assertFalse(isInConfiguredPlugin(template, settings))
     }
 
@@ -66,7 +66,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
             pluginConfigs = listOf(blog.copy(pluginPath = "cake5/vendor/acme/blog"))
         }
         val template = pluginTemplate("cake5/vendor/acme/blog")
-        assertEquals("Blog", viewFileOf(project, settings, template)?.plugin)
+        assertEquals("Blog", viewFileOf(settings, template)?.plugin)
         assertTrue(isInConfiguredPlugin(template, settings))
     }
 
@@ -74,7 +74,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
         configure(pluginNamespaces = listOf("\\Legacy"))
         val appTemplate = writeFile("cake5/templates/Pages/home.php", "<?php echo 1;").virtualFile
         assertFalse(isInConfiguredPlugin(appTemplate, settings))
-        assertNull(viewFileOf(project, settings, appTemplate)?.plugin)
+        assertNull(viewFileOf(settings, appTemplate)?.plugin)
     }
 
     fun `test blank configured path has no templates directory`() {

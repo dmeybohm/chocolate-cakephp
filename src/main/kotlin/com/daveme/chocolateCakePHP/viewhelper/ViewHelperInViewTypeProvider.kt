@@ -65,7 +65,7 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         if (!classReference.textMatches("\$this")) {
             return null
         }
-        val viewFile = viewFileOf(psiElement.project, settings, psiElement.containingFile) ?: return null
+        val viewFile = viewFileOf(settings, psiElement.containingFile) ?: return null
         // A view's helpers can depend on what renders it, so the signature carries the view
         // file for complete() to find its receivers:
         return PhpType().add(

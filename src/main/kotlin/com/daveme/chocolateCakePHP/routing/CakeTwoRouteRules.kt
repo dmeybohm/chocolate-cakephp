@@ -50,7 +50,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
      * settings.
      */
     private val prefixes: Set<String> by lazy {
-        detectedCakeTwoRoutingPrefixes(project, settings) + settings.cakeTwoRoutingPrefixes
+        detectedCakeTwoRoutingPrefixes(settings) + settings.cakeTwoRoutingPrefixes
     }
 
     /**
@@ -300,7 +300,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         }
         // During completion the element is in a copy of the file, so look up the original:
         val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
-        val viewFile = viewFileOf(project, settings, file) ?: return emptyList()
+        val viewFile = viewFileOf(settings, file) ?: return emptyList()
         val (prefix, _) = splitPrefix(viewFile.templateKey.substringAfterLast('/'))
         return RenderingControllers.of(project, viewFile)
             .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }

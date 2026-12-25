@@ -30,7 +30,7 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
             return null
         }
         val psiFile = psiElement.containingFile ?: return null
-        val viewFile = viewFileOf(psiElement.project, settings, psiFile) ?: return null
+        val viewFile = viewFileOf(settings, psiFile) ?: return null
 
         if (psiElement.textMatches("\$this")) {
             return viewType(settings)

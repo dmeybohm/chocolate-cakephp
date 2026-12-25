@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.CakePhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.Key
@@ -63,12 +62,12 @@ data class ViewFile(val conventions: ViewConventions, val templateKey: String, v
  * [file] as a view file, when it is one. A file in the app's override directory for a
  * plugin belongs to that plugin, under the key it has in the plugin.
  */
-fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFile? {
-    val templatesDir = templatesDirOfViewFile(project, settings, file) ?: return null
+fun viewFileOf(settings: Settings, file: VirtualFile): ViewFile? {
+    val templatesDir = templatesDirOfViewFile(settings, file) ?: return null
     val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
     val key = templateKeyOfPath(templatesDir, settings, relativePath)
-    val plugin = conventions.pluginOf(file, project.guessProjectDir(), settings)
+    val plugin = conventions.pluginOf(file, settings.project.guessProjectDir(), settings)
         ?: return ViewFile(conventions, key, null)
     return ViewFile(conventions, key.removePrefix(conventions.overridePrefix(plugin)), plugin)
 }
@@ -79,19 +78,19 @@ private val VIEW_FILE_KEY = Key.create<CachedValue<ViewFile?>>("com.daveme.choco
  * [file] as a view file, when it is one, kept until a file is moved or renamed, or the roots or
  * the settings change.
  */
-fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
+fun viewFileOf(settings: Settings, file: PsiFile): ViewFile? {
     val original = file.originalFile
     val virtualFile = original.virtualFile ?: return null
-    return CachedValuesManager.getManager(project).getCachedValue(
+    return CachedValuesManager.getManager(settings.project).getCachedValue(
         original,
         VIEW_FILE_KEY,
         {
             CachedValueProvider.Result.create(
-                viewFileOf(project, settings, virtualFile),
+                viewFileOf(settings, virtualFile),
                 VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS,
-                ProjectRootManager.getInstance(project),
+                ProjectRootManager.getInstance(settings.project),
                 settings.modificationTracker,
-                project.getService(CakePhpFilesModificationTracker::class.java),
+                settings.project.getService(CakePhpFilesModificationTracker::class.java),
             )
         },
         false
@@ -102,12 +101,11 @@ fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
  * Whether [file] is in the element directory of its templates directory.
  */
 internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
-    val project = file.project
-    val templatesDir = templatesDirOfViewFile(project, settings, file)
+    val templatesDir = templatesDirOfViewFile(settings, file)
         ?: return false
 
     val virtualFile = file.virtualFile ?: return false
-    val viewFile = viewFileOf(project, settings, virtualFile)
+    val viewFile = viewFileOf(settings, virtualFile)
         ?: return false
 
     return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")

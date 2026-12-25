@@ -83,7 +83,7 @@ class ViewReferenceMatcher(private val project: Project, private val settings: S
         viewFile: ViewFile,
         acceptsUnreadablePaths: Boolean,
     ): Boolean {
-        val calling = viewFileOf(project, settings, callingFile) ?: return false
+        val calling = viewFileOf(settings, callingFile) ?: return false
         val render = relativeRenderOf(project, settings, callingFile, call.relativeName, calling, viewFile)
             ?: return false
         val renderers = RenderingControllers.renderers(project, calling)
@@ -104,7 +104,7 @@ class ViewReferenceMatcher(private val project: Project, private val settings: S
         val extensions = listOf(settings.cakeTwoTemplateExtension, settings.cakeTemplateExtension, "php").distinct()
         extensions.any { extension ->
             FilenameIndex.getVirtualFilesByName("$name.$extension", GlobalSearchScope.projectScope(project)).any {
-                viewFileOf(project, settings, it) == viewFile
+                viewFileOf(settings, it) == viewFile
             }
         }
     }
@@ -182,7 +182,7 @@ fun ownDirectoryContext(
     calling: ViewFile,
     callingFile: VirtualFile,
 ): TemplateContext? {
-    val elementPrefix = templatesDirOfViewFile(project, settings, callingFile)
+    val elementPrefix = templatesDirOfViewFile(settings, callingFile)
         ?.let { "${it.conventions.elementDirectory}/" }
         ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
@@ -210,7 +210,7 @@ private fun relativeRendersTo(
         }
         .mapNotNull { (file, data) ->
             val name = data.relativeName ?: return@mapNotNull null
-            val calling = viewFileOf(project, settings, file) ?: return@mapNotNull null
+            val calling = viewFileOf(settings, file) ?: return@mapNotNull null
             val order = when {
                 isBeside(project, settings, file, calling, name, viewFile) -> 0
                 ".." !in name -> 1

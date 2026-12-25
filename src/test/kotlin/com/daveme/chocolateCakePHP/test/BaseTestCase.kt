@@ -511,7 +511,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The view file of the template [file].
      */
     protected fun viewFile(file: PsiFile): ViewFile =
-        viewFileOf(project, Settings.getInstance(project), file.virtualFile)!!
+        viewFileOf(Settings.getInstance(project), file.virtualFile)!!
 
     /**
      * The names of the view variables the index has for the template [file].

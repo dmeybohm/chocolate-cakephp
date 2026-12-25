@@ -347,7 +347,7 @@ class ViewVariableDataIndexerTest : Cake5BaseTestCase() {
             ${'$'}this->set('b', 2);
         """.trimIndent())
         val viewFile = myFixture.findFileInTempDir("cake5/templates/Movie/json/index.php")!!
-        val templatesDir = templatesDirOfViewFile(project, settings, viewFile)!!
+        val templatesDir = templatesDirOfViewFile(settings, viewFile)!!
         val canonical = templateKeyOfPath(templatesDir, settings, viewFile.path)
 
         assertEquals(setOf(viewSetKey(canonical)), index.keys)

@@ -74,7 +74,7 @@ class AssetCompletionContributor : CompletionContributor() {
             }
 
             // Plugin paths are relative to the app root:
-            val appRoot = appRootDirectoryFromViewFile(project, settings, virtualFile) ?: return
+            val appRoot = appRootDirectoryFromViewFile(settings, virtualFile) ?: return
             for (config in settings.pluginAndThemeConfigs) {
                 val path = "${config.pluginPath}/${config.assetPath}/${kind.directory}"
                 val pluginDirectory = findRelativeFile(appRoot, path) ?: continue

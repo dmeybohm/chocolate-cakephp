@@ -40,7 +40,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
         }
 
         val virtualFile = file.virtualFile ?: return emptyList()
-        val viewFile = viewFileOf(project, settings, virtualFile)
+        val viewFile = viewFileOf(settings, virtualFile)
             ?: return emptyList()
 
         val referencingElements = directReferencesTo(project, settings, viewFile)

@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findRelativeFile
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
@@ -28,7 +27,6 @@ fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
     }
 
 fun templatesDirOfViewFile(
-    project: Project,
     settings: Settings,
     file: VirtualFile
 ): TemplatesDir? {
@@ -40,7 +38,7 @@ fun templatesDirOfViewFile(
     val hasCakeThree = settings.cakeThreeOrLaterEnabled && file.name.endsWith(settings.cakeTemplateExtension)
     val hasCakeTwo = settings.cakeTwoEnabled && file.name.endsWith(settings.cakeTwoTemplateExtension)
 
-    val projectDir = project.guessProjectDir() ?: return null
+    val projectDir = settings.project.guessProjectDir() ?: return null
     var child: VirtualFile? = file.parent
     while (child != null && child != projectDir) {
         val parent = child.parent
@@ -77,12 +75,10 @@ private fun isCakeTwoTemplatesDirectory(directory: VirtualFile, settings: Settin
 }
 
 fun templatesDirOfViewFile(
-    project: Project,
     settings: Settings,
     file: PsiFile
 ): TemplatesDir? {
     return templatesDirOfViewFile(
-        project,
         settings,
         file.originalFile.virtualFile ?: return null
     )
@@ -103,11 +99,10 @@ fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile
  * For CakePHP 2, this is the parent of the View directory.
  */
 private fun pluginRootDirectoryFromViewFile(
-    project: Project,
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
-    val templatesDir = templatesDirOfViewFile(project, settings, virtualFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return null
     return pluginRootDirectoryFromTemplatesDir(templatesDir)
 }
 
@@ -115,16 +110,15 @@ private fun pluginRootDirectoryFromViewFile(
  * The application root directory, which configured plugin and theme paths are relative to.
  */
 fun appRootDirectoryFromViewFile(
-    project: Project,
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
-    pluginRootDirectoryFromViewFile(project, settings, virtualFile) ?: return null
+    pluginRootDirectoryFromViewFile(settings, virtualFile) ?: return null
     return settings.rootDirectory
 }
 
-fun isCakeViewFile(project: Project, settings: Settings, file: PsiFile): Boolean =
-    templatesDirOfViewFile(project, settings, file) != null
+fun isCakeViewFile(settings: Settings, file: PsiFile): Boolean =
+    templatesDirOfViewFile(settings, file) != null
 
 private fun isTemplateDir(currentDir: VirtualFile): Boolean {
     return currentDir.name == "templates" ||

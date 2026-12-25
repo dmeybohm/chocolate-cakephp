@@ -126,7 +126,7 @@ object RenderingControllers {
                         continue
                     }
                     val includingFile = element.containingFile?.virtualFile ?: continue
-                    val including = viewFileOf(project, settings, includingFile) ?: continue
+                    val including = viewFileOf(settings, includingFile) ?: continue
                     val prefix = reference.pluginPrefix
                     if (prefix != null && !matcher.resolvesTo(prefix, current)) {
                         continue

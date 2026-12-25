@@ -105,12 +105,12 @@ class ClassTemplateLookup private constructor(
          */
         fun of(project: Project, settings: Settings, file: PsiFile): ClassTemplateLookup? {
             val virtualFile = file.originalFile.virtualFile ?: return null
-            val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return null
+            val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             val templatesDirConventions = templatesDirsOfSourceFile(settings, file.originalFile)
                 .map { it.conventions }
                 .ifEmpty { return null }
-            val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
+            val conventions = ViewConventions.ofRenderingFile(settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
             return ClassTemplateLookup(
                 project,
