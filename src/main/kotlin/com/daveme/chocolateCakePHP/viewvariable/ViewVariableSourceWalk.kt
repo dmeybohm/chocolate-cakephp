@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.RelativeRender
@@ -222,7 +222,7 @@ internal class ViewVariableSourceWalk(
         if (including == root) {
             return null
         }
-        val templatesDir = templatesDirectoryOfViewFile(project, settings, reference.file) ?: return null
+        val templatesDir = templatesDirOfViewFile(project, settings, reference.file) ?: return null
         val key = templateKeyOfPath(templatesDir, settings, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }

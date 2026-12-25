@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 import com.daveme.chocolateCakePHP.cake.cakeTwoPluginName
 import com.daveme.chocolateCakePHP.cake.isCakeTwoController
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
@@ -31,7 +31,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
 
     private fun assertRecognised(pluginDir: String) {
         val view = view(pluginDir)
-        assertNotNull(templatesDirectoryOfViewFile(project, settings, view))
+        assertNotNull(templatesDirOfViewFile(project, settings, view))
         assertEquals("Shop", viewFileOf(project, settings, view)?.plugin)
         assertTrue(isInConfiguredPlugin(view, settings))
         val controller = controller("Posts", directory = "$pluginDir/Controller").virtualFile
@@ -46,7 +46,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         val view = view("examples/lib/Shop")
         val controller = controller("Posts", directory = "examples/lib/Shop/Controller").virtualFile
 
-        assertNull(templatesDirectoryOfViewFile(project, settings, view))
+        assertNull(templatesDirOfViewFile(project, settings, view))
         assertNull(cakeTwoPluginName(view, projectDir, settings))
         assertFalse(isInConfiguredPlugin(view, settings))
         assertFalse(isCakeTwoController(controller, settings))

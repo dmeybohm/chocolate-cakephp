@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.matchesCakeTwoAppDirectory
 import com.daveme.chocolateCakePHP.cake.pluginRootDirectoryFromTemplatesDir
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeOrPluginConfig
 import com.daveme.chocolateCakePHP.core.findRelativeFile
@@ -102,7 +102,7 @@ private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> 
  * file is: a plugin's view uses the app's webroot as well.
  */
 fun appWebrootOfViewFile(project: Project, settings: Settings, viewFile: VirtualFile): VirtualFile? {
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(project, settings, viewFile) ?: return null
     if (templatesDir.conventions == ViewConventions.CakeTwo) {
         val appDirectory = cakeTwoAppDirectoryAbove(templatesDir.directory, settings)
             ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
@@ -141,7 +141,7 @@ fun resolveAssetFiles(
     if (name.isEmpty() || isExternalAssetUrl(name)) {
         return emptyList()
     }
-    templatesDirectoryOfViewFile(project, settings, viewFile) ?: return emptyList()
+    templatesDirOfViewFile(project, settings, viewFile) ?: return emptyList()
 
     val prefix = settings.pluginPrefixOf(name)
     val path = prefix?.rest ?: name

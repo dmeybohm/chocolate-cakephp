@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.viewvariable.RawViewVar
 import com.daveme.chocolateCakePHP.viewvariable.SourceKind
@@ -347,7 +347,7 @@ class ViewVariableDataIndexerTest : Cake6BaseTestCase() {
             ${'$'}this->set('b', 2);
         """.trimIndent())
         val viewFile = myFixture.findFileInTempDir("cake6/templates/Movie/json/index.php")!!
-        val templatesDir = templatesDirectoryOfViewFile(project, settings, viewFile)!!
+        val templatesDir = templatesDirOfViewFile(project, settings, viewFile)!!
         val canonical = templateKeyOfPath(templatesDir, settings, viewFile.path)
 
         assertEquals(setOf(viewSetKey(canonical)), index.keys)

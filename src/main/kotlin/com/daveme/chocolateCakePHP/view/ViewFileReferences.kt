@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
@@ -182,7 +182,7 @@ fun ownDirectoryContext(
     calling: ViewFile,
     callingFile: VirtualFile,
 ): TemplateContext? {
-    val elementPrefix = templatesDirectoryOfViewFile(project, settings, callingFile)
+    val elementPrefix = templatesDirOfViewFile(project, settings, callingFile)
         ?.let { "${it.conventions.elementDirectory}/" }
         ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {

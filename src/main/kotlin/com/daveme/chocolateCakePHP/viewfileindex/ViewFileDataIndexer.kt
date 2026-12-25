@@ -19,7 +19,7 @@ import com.daveme.chocolateCakePHP.cake.templateKeyOfAction
 import com.daveme.chocolateCakePHP.cake.templateKeyOfName
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.MethodDeclaration
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
@@ -348,7 +348,7 @@ private class SourceFileReferences(
             return
         }
 
-        val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return
+        val templatesDir = templatesDirOfViewFile(project, settings, file) ?: return
         val directory = templatesDir.conventions.elementDirectory + "/"
         val sourceConventions = ViewConventions.ofSourceFile(project, settings, file, isController)
 

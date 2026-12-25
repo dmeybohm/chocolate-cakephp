@@ -9,7 +9,7 @@ import com.jetbrains.php.lang.psi.elements.Method
 /**
  * Tests that themed views in CakePHP 2 correctly resolve to their controllers.
  *
- * The fix ensures that templatesDirectoryOfViewFile() returns the theme directory
+ * The fix ensures that templatesDirOfViewFile() returns the theme directory
  * (e.g., "MyTheme") rather than the "Themed" directory, allowing proper view-to-controller
  * resolution for themed views.
  */
