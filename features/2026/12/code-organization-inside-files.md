@@ -157,23 +157,38 @@ one name less from `viewfileindex`.
 
 ### Step 3: one loop over the children (`code-organization-child-loops`)
 
-`core/ASTNodes.kt` gains one function:
+`core/ASTNodes.kt` gains two functions, and `firstChildWhere(node, predicate)`, which is the
+second of them under another name, goes:
 
 ```kotlin
 /**
- * The direct children of this node, in order.
+ * Calls [action] on each direct child of this node, in order.
  */
-fun ASTNode.children(): Sequence<ASTNode> = generateSequence(firstChildNode) { it.treeNext }
+inline fun ASTNode.forEachChild(action: (ASTNode) -> Unit) {
+    var child = firstChildNode
+    while (child != null) {
+        action(child)
+        child = child.treeNext
+    }
+}
+
+/**
+ * The first direct child of this node that [predicate] accepts.
+ */
+inline fun ASTNode.firstChildOrNull(predicate: (ASTNode) -> Boolean): ASTNode? {
+    forEachChild { if (predicate(it)) return it }
+    return null
+}
 ```
 
 The 45 loops become what each one is:
 
 | The loop | After |
 |---|---|
-| visits each child, or recurses into it | `for (child in node.children())` |
-| returns the first child that matches | `node.children().firstOrNull { ... }` |
-| collects the children that match | `node.children().filter { ... }.toList()` |
-| fills two or three variables from a `when` | `for (child in node.children())`, with the `when` as it is |
+| visits each child, or recurses into it | `node.forEachChild { child -> ... }` |
+| returns the first child that matches | `node.firstChildOrNull { ... }` |
+| collects the children that match | `forEachChild`, with the `if` and the `add` as they are |
+| fills two or three variables from a `when` | `forEachChild`, with the `when` as it is |
 
 | File | Loops |
 |---|---|
@@ -188,14 +203,14 @@ The 45 loops become what each one is:
 | `viewvariable/ViewVariableArguments.kt` | 1 |
 
 Step 2 takes three of them away first, with the second copy of the method scan.
-`firstChildWhere(node, predicate)`, in `core/ASTNodes.kt`, becomes `children().firstOrNull` at
-its callers and goes. `getMethodName` and `getMethodNameOffset`, in `ViewReferenceScan.kt`, are
-the same loop twice, and become one line each over one private function that finds the
-identifier.
+`getMethodName` and `getMethodNameOffset`, in `ViewReferenceScan.kt`, are the same loop twice,
+and become one line each over one private function that finds the identifier.
 
-The indexers run over every PHP file of a project. A sequence costs one iterator for each walk
-of a node's children, where the loop cost nothing, so `ViewVariablePerformanceTest` is run before
-and after, and the step is dropped if it shows.
+Both functions are `inline`, so a call compiles to the loop it replaces. The indexers run over
+every PHP file of a project, and a sequence of the children would have cost an iterator and two
+lambdas for each node walked. This costs nothing, and there is nothing to measure. An inline
+lambda can return from the function it is in, which 13 of the loops do. It could not `break` or
+`continue` before Kotlin 2.2, and no loop does either.
 
 The other loops of the form `while (x != null)` walk up the parents of a node or along its
 siblings from a point, and stay.
@@ -205,13 +220,21 @@ siblings from a point, and stay.
 | Function | Lines | After |
 |---|---|---|
 | `ViewFileDataIndexer.map` | 101 | The seven lists it gathers become a private class, made by one function that scans the file, with `isEmpty`. `map` is the guards, the scan, and the calls that index. |
-| `TableLocatorTypeProvider.getType` | 98 | A `when` on the method name over three private functions: for `fetchTable()`, for `get()` on a locator or a table, and for a finder. |
+| `TableLocatorTypeProvider.getType` | 98 | A `when` on the method name over three private functions: for `fetchTable()`, for `get()` on a locator or a table, and for every other method. |
 | `templatesDirectoryOfViewFile` | 75 | The three `if (enabled) { test } else { false }` become `enabled && test`. What tells a CakePHP 2 templates directory, with its plugins and themes, becomes a private function the loop calls. |
 | `RawViewVar.resolveLiteralType` and the two `resolveExpressionTypeFrom...` | 55, 30, 37 | One private function gives the element at the handle's offset, or null. The six `val result = PhpType()`, `result.add(...)`, `return result` become `PhpType().add(...)`. |
 
-Two things are kept as they are, though they read like slips. The `get()` branch of
-`TableLocatorTypeProvider.getType` returns an empty type and not null when no receiver type
-matches, and the finder branch returns null for an incomplete type under a `TODO`.
+The third branch of `TableLocatorTypeProvider.getType` is not for `find()` alone. Whatever the
+method is named, it first looks for a receiver whose type this provider gave, and wraps that
+type again under the new method name. That is how the table of a query is carried through a
+chain, such as `find('ownedBy')->find('list')->where('foo', 'bar')`, and `complete` then asks
+whether `where()` returns a query. Only what follows is for `find()` on a table. The function the
+branch becomes keeps both parts in that order, and is named for a call on a query or a table,
+not for a finder.
+
+Two things are kept as they are, though they read like slips. The `get()` branch returns an
+empty type and not null when no receiver type matches, and the `find()` part of the third
+branch returns null for an incomplete type under a `TODO`.
 
 ### Step 5: the names (`code-organization-names`)
 
@@ -359,12 +382,13 @@ unless a directory is given.
 - Step 3: every test of an index: `ViewVariable*Test`, `ViewFileDataIndexerVariableTest`,
   `CellReferenceIndexTest`, `ElementReferenceIndexingTest`, `ViewBuilderTemplatePathTest`,
   `AssetUsagesTest`, `RenderBackLinksTest`, and `core/ConfiguredMemberIndexerTest`,
-  `core/ASTParsingTest`, `core/StringNodesTest` and `core/TemplateNameWalkTest`.
-  `ViewVariablePerformanceTest` before and after. The same tests in `cake2`, for the scans that
-  only CakePHP 2 reaches.
+  `core/ASTParsingTest`, `core/StringNodesTest` and `core/TemplateNameWalkTest`. The same tests
+  in `cake2`, for the scans that only CakePHP 2 reaches.
 - Step 4: `FetchTableTest`, `GetTableLocatorTest`, `StaticTableRegistryGetTableLocatorTest`,
-  `LocatorAwareTraitTest`, `TableLocatorPluginNotationTest`, `CellFetchTableTest` and
-  `CustomFinderTest` for the type provider. The index tests of step 3 for `map`.
+  `LocatorAwareTraitTest`, `TableLocatorPluginNotationTest` and `CellFetchTableTest` for the
+  type provider, and `CustomFinderTest` for its third branch: its tests complete a finder after
+  `find('ownedBy')->find('list')` and after `->where('foo', 'bar')`, and do not offer `ownedBy`
+  after `->toArray()`. The index tests of step 3 for `map`.
   `NestedAppDirectoryTest` and `PluginSupportTest`, and the tests of `cake2` and `cake3`, for
   `templatesDirectoryOfViewFile`, whose CakePHP 2 and 3 branches `cake5` does not reach.
   `ViewVariableResolutionTest` and `ViewVariableTest` for `RawViewVar`.
@@ -384,3 +408,9 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Decided before it was written: the loops over child nodes and the `project` parameter, the two
   widest changes, are both in the plan, as steps 3 and 6. The last plan had left the second out.
 - Nothing is implemented. The plan is to be reviewed first.
+- Changed after review: step 3 was a sequence of the children, with `ViewVariablePerformanceTest`
+  run before and after to see what it cost. That test measures no time, as its own comment says.
+  The step is two inline functions instead, which cost nothing, and the gate is gone.
+- Changed after review: step 4 called the third branch of `TableLocatorTypeProvider.getType` the
+  one for a finder. It also carries the table of a query through every other method of a chain,
+  and the step now says so and names what `CustomFinderTest` checks of it.
