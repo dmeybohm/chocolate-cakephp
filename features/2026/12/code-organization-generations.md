@@ -411,3 +411,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 5, on `code-organization-settings-properties`, as planned. The shared condition is
   `usesDetectedApp`. More than the ten properties the plan counted had no type once the CakePHP 2
   and 3+ flags are included, and all of them have one now.
+- Changed after review: `PluginConfigsMemo` is gone, and `pluginConfigs` is worked out on each read.
+  The memo had to name every setting the classification of a legacy entry reads, and compared the
+  whole stored list on each read to save one pass over it.
