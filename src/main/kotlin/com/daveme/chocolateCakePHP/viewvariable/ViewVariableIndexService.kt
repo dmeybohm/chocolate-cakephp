@@ -48,6 +48,11 @@ data class ViewVariableCall(val offset: Int, val entries: List<RawViewVar>)
 data class ViewVariablesWithRawVars(val calls: MutableList<ViewVariableCall> = mutableListOf())
 
 /**
+ * The records of one file under a key of the index.
+ */
+private data class FileRecords(val file: VirtualFile, val records: ViewVariablesWithRawVars)
+
+/**
  * The variables a view file is given and their types, read from [ViewVariableIndex].
  */
 object ViewVariableIndexService {
@@ -124,8 +129,8 @@ object ViewVariableIndexService {
     private fun lookupRawVars(
         project: Project,
         source: ViewVariableSource,
-    ): List<Pair<VirtualFile, ViewVariablesWithRawVars>> {
-        val result = mutableListOf<Pair<VirtualFile, ViewVariablesWithRawVars>>()
+    ): List<FileRecords> {
+        val result = mutableListOf<FileRecords>()
         val scope = GlobalSearchScope.allScope(project)
         val inFile = when (source) {
             is ViewVariableSource.ViewSet -> source.file
@@ -134,22 +139,22 @@ object ViewVariableIndexService {
         }
         FileBasedIndex.getInstance().processValues(VIEW_VARIABLE_INDEX_KEY, source.key, inFile,
             { file, records ->
-                result.add(file to records)
+                result.add(FileRecords(file, records))
                 true
             }, scope)
         if (source is ViewVariableSource.ViewSet) {
             return result.map { (file, records) ->
                 val calls = records.calls.filterTo(mutableListOf()) { it.offset < source.visibleBefore }
-                file to ViewVariablesWithRawVars(calls)
+                FileRecords(file, ViewVariablesWithRawVars(calls))
             }
         }
         if (source is ViewVariableSource.ElementCallData) {
             return result.map { (file, records) ->
                 val calls = records.calls.filterTo(mutableListOf()) { it.offset == source.callOffset }
-                file to ViewVariablesWithRawVars(calls)
+                FileRecords(file, ViewVariablesWithRawVars(calls))
             }
         }
-        return result.sortedBy { it.first.path }
+        return result.sortedBy { it.file.path }
     }
 
     /**

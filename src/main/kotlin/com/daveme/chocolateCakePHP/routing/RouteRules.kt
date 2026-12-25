@@ -46,6 +46,11 @@ internal val queryTargetKey = RouteTargetKey("?", "query", RouteTargetKeyValue.A
 internal val fragmentTargetKey = RouteTargetKey("#", "fragment", RouteTargetKeyValue.STRING)
 
 /**
+ * A controller class, with how a route target names it.
+ */
+internal data class NamedController(val phpClass: PhpClass, val name: RouteControllerName)
+
+/**
  * How one CakePHP version reads the route targets of a project.
  */
 internal abstract class RouteRules(protected val settings: Settings) {
@@ -55,7 +60,7 @@ internal abstract class RouteRules(protected val settings: Settings) {
     /**
      * The controllers a route target can name, with how it names them.
      */
-    abstract val controllers: List<Pair<PhpClass, RouteControllerName>>
+    abstract val controllers: List<NamedController>
 
     /**
      * The route target the array of [position] spells out.

@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.lang.psi.elements.Method
@@ -36,14 +35,6 @@ fun parseCellName(cell: String): CellName? {
     }
     return CellName(plugin, name, action)
 }
-
-/**
- * The namespaces cells live in: the app namespace and each configured plugin namespace,
- * paired with the plugin name to prefix the cell name with (null for the app).
- */
-fun cellNamespaces(settings: Settings): List<Pair<String?, String>> =
-    listOf(null to settings.appNamespace) +
-        settings.cakeThreeAndLaterPluginConfigs.map { it.effectivePluginName() to it.namespace }
 
 /**
  * The actions of a cell class: its public, non-static methods, inherited ones included,

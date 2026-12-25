@@ -51,6 +51,11 @@ data class ViewReferenceData(
 )
 
 /**
+ * An entry of the index, with the file it is for.
+ */
+data class IndexedViewReference(val file: VirtualFile, val data: ViewReferenceData)
+
+/**
  * A place in a file that names a template, with its element.
  */
 data class ViewReference(
@@ -125,12 +130,12 @@ object ViewFileIndexService {
      * The entries of the relative `render()` calls in view files whose name ends with [end], each
      * with its file, without opening the files.
      */
-    fun relativeRenders(project: Project, end: String): List<Pair<VirtualFile, ViewReferenceData>> {
-        val result = mutableListOf<Pair<VirtualFile, ViewReferenceData>>()
+    fun relativeRenders(project: Project, end: String): List<IndexedViewReference> {
+        val result = mutableListOf<IndexedViewReference>()
         FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, relativeRenderKey(end), null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
-                referenceDataList.mapTo(result) { indexedFile to it }
+                referenceDataList.mapTo(result) { IndexedViewReference(indexedFile, it) }
                 true
             },
             GlobalSearchScope.projectScope(project)

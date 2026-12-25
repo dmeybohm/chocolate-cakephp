@@ -89,19 +89,24 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTe
 }
 
 /**
+ * An expression that gives template names, and the template paths they can be under.
+ */
+internal data class TemplateExpression(val expression: PsiElement?, val templatePaths: List<String>)
+
+/**
  * The expression giving the template names of [call], and the template paths that can be set
  * when it renders, or null when [call] gives no template name. A `$this->render()` call renders
  * at once, so only the paths set before it apply. A `setTemplate()` call on the view builder and
  * a `$this->view` assignment take every path set in their method.
  */
-internal fun templateExpressionOf(call: PsiElement): Pair<PsiElement?, List<String>>? =
+internal fun templateExpressionOf(call: PsiElement): TemplateExpression? =
     when {
         call is MethodReference && RenderMethodPattern.accepts(call, ProcessingContext()) ->
-            call.parameters.firstOrNull() to templatePathsBefore(call)
+            TemplateExpression(call.parameters.firstOrNull(), templatePathsBefore(call))
         call is MethodReference && call.name == "setTemplate" && isCalledOnViewBuilder(call) ->
-            call.parameters.firstOrNull() to templatePathsOfContainingMethod(call)
+            TemplateExpression(call.parameters.firstOrNull(), templatePathsOfContainingMethod(call))
         call is AssignmentExpression && isFieldOfThis(call.variable, "view") ->
-            call.value to templatePathsOfContainingMethod(call)
+            TemplateExpression(call.value, templatePathsOfContainingMethod(call))
         else -> null
     }
 

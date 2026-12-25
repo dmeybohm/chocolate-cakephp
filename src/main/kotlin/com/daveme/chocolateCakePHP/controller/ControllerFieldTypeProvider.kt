@@ -32,6 +32,12 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 private val nonModelClassSuffixes = listOf("Controller", "Component", "Helper", "View")
 
 /**
+ * What a model chain signature says: the names of the fields, and the types of the receiver they
+ * start from.
+ */
+private data class ModelChainSignatureParts(val fieldNames: List<String>, val receiverTypes: List<String>)
+
+/**
  * Types the components, tables and models read from a controller, such as `$this->Flash` and
  * `$this->Movies->Articles`, and the associations read from a CakePHP 2 model.
  */
@@ -53,14 +59,14 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         /**
          * The field names and the receiver types of a signature [modelChainSignature] gave.
          */
-        private fun modelChainSignatureParts(signature: String): Pair<List<String>, List<String>>? {
+        private fun modelChainSignatureParts(signature: String): ModelChainSignatureParts? {
             val chain = signature.removePrefix(MODEL_CHAIN_PREFIX)
             val fieldNames = chain.substringBefore(CONTROLLER_FIELD_SIGNATURE_KEY).split('.')
             val receiverTypes = chain.substringAfter(CONTROLLER_FIELD_SIGNATURE_KEY, "")
             if (fieldNames.any { it.isEmpty() } || receiverTypes.isEmpty()) {
                 return null
             }
-            return fieldNames to receiverTypes.split('|').filter { it.isNotEmpty() }
+            return ModelChainSignatureParts(fieldNames, receiverTypes.split('|').filter { it.isNotEmpty() })
         }
     }
 

@@ -86,6 +86,11 @@ private fun tokenize(json: String): List<Token> {
 }
 
 /**
+ * The unescaped text of a string literal, and the index scanning goes on from.
+ */
+private data class ScannedString(val text: String, val next: Int)
+
+/**
  * Read a string literal starting just after its opening quote. Returns the
  * unescaped text and the index just past the closing quote.
  *
@@ -94,17 +99,17 @@ private fun tokenize(json: String): List<Token> {
  * tokenizer) so that a missing quote cannot swallow the rest of the document.
  * An unterminated string on the last line runs to the end of input.
  */
-private fun readString(json: String, start: Int): Pair<String, Int> {
+private fun readString(json: String, start: Int): ScannedString {
     val sb = StringBuilder()
     val n = json.length
     var i = start
     while (i < n) {
         val c = json[i]
         if (c == '"') {
-            return sb.toString() to i + 1
+            return ScannedString(sb.toString(), i + 1)
         }
         if (c == '\n' || c == '\r') {
-            return sb.toString() to i
+            return ScannedString(sb.toString(), i)
         }
         if (c == '\\' && i + 1 < n) {
             when (val esc = json[i + 1]) {
@@ -129,7 +134,7 @@ private fun readString(json: String, start: Int): Pair<String, Int> {
             sb.append(c); i++
         }
     }
-    return sb.toString() to n
+    return ScannedString(sb.toString(), n)
 }
 
 /**

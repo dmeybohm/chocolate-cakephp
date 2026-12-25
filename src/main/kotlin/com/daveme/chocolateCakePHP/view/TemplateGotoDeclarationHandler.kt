@@ -202,7 +202,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val context = lookup.context(paths)
         val keys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
         val resolutions = keys.mapNotNull { lookup.resolution(it) } +
-            keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
+            keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.resolution } }
         return resolutions.flatMap { it.files(project) }
             .distinct()
             .toTypedArray()

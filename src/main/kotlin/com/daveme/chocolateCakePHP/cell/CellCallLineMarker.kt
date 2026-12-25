@@ -22,6 +22,11 @@ import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
+ * Where the templates of a cell name are looked for.
+ */
+private data class CellResolution(val cellName: CellName, val resolution: ViewCallResolution)
+
+/**
  * Gutter icons in view files for the `cell()` calls, which name a cell and through it the
  * templates it renders.
  */
@@ -48,17 +53,17 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
 
         val names = templateNamesFromExpression(call.parameters.firstOrNull())
         val cellResolutions = cellResolutions(settings, file, call, names)
-        val resolutions = cellResolutions.map { it.second }
+        val resolutions = cellResolutions.map { it.resolution }
         val locations = createLocationsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
         // Only a name whose action CakePHP reads as parseCellName does can have its action added:
         val actionCellNames = names.filter { namesItsAction(it) }.mapNotNull { parseCellName(it) }.toSet()
-        val actionResolutions = cellResolutions.filter { it.first in actionCellNames }
+        val actionResolutions = cellResolutions.filter { it.cellName in actionCellNames }
         result.add(viewFileGutterMarker(
             element,
             files,
             locations,
-            createActions = cellCreateActions(call, actionResolutions.map { it.first }.distinct()),
+            createActions = cellCreateActions(call, actionResolutions.map { it.cellName }.distinct()),
             onViewFileCreated = CreateMissingCellActionHandler(call, cellNamesByCreatePath(actionResolutions)),
         ))
     }
@@ -68,7 +73,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         file: VirtualFile,
         call: MethodReference,
         names: List<String>,
-    ): List<Pair<CellName, ViewCallResolution>> {
+    ): List<CellResolution> {
         val cellDirectory = viewFileOf(settings, file)?.conventions?.cellDirectory ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
@@ -81,7 +86,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
             }
             templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(settings, file, cellName, it) }
-                .map { cellName to it }
+                .map { CellResolution(cellName, it) }
         }
     }
 
@@ -95,7 +100,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
     }
 
     // The cell name each create path was resolved for, by the path the create actions offer:
-    private fun cellNamesByCreatePath(resolutions: List<Pair<CellName, ViewCallResolution>>): Map<String, CellName> =
+    private fun cellNamesByCreatePath(resolutions: List<CellResolution>): Map<String, CellName> =
         resolutions
             .flatMap { (cellName, resolution) -> resolution.createLocations.map { it.fullPath to cellName } }
             .toMap()

@@ -14,6 +14,11 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
 /**
+ * What a variable signature says: the view file the variable is read in, and its name.
+ */
+private data class VariableSignatureParts(val viewFile: ViewFile, val variableName: String)
+
+/**
  * Types `$this` in a template as its view, and any other variable, such as `$movies`, as what the
  * controllers and templates that render it set.
  */
@@ -29,14 +34,14 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
         /**
          * The view file and the variable name of a signature [variableSignature] gave.
          */
-        private fun variableSignatureParts(signature: String): Pair<ViewFile, String>? {
+        private fun variableSignatureParts(signature: String): VariableSignatureParts? {
             val encoded = signature.substringOrNull(2) ?: return null
             if (encoded.contains(TYPE_PROVIDER_CHAR)) {
                 // ensure no recursion:
                 return null
             }
             val viewFile = ViewFile.decode(encoded.substringBeforeLast(SEPARATOR), SEPARATOR) ?: return null
-            return viewFile to encoded.substringAfterLast(SEPARATOR)
+            return VariableSignatureParts(viewFile, encoded.substringAfterLast(SEPARATOR))
         }
     }
 

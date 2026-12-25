@@ -104,6 +104,18 @@ private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
 private val cakeThreeAndLaterTemplateDirectoryNames = setOf("templates", "Template")
 
 /**
+ * The namespace of the app, whose [plugin] is null, or of a CakePHP 3+ plugin.
+ */
+data class UnitNamespace(val plugin: String?, val namespace: String)
+
+/**
+ * The namespaces of the app and of each configured CakePHP 3+ plugin, the app's first.
+ */
+fun unitNamespaces(settings: Settings): List<UnitNamespace> =
+    listOf(UnitNamespace(null, settings.appNamespace)) +
+        settings.cakeThreeAndLaterPluginConfigs.map { UnitNamespace(it.effectivePluginName(), it.namespace) }
+
+/**
  * The CakePHP 3+ plugin [file] belongs to, from its path: a configured plugin's path, a directory
  * under the `plugins` directory, or the app's [overrideDirectory] for a plugin. Null for a file of
  * the app itself.
@@ -120,8 +132,8 @@ fun cakeThreeAndLaterPluginName(
     var current: VirtualFile? = file.parent
     while (current != null && current != projectDir) {
         val directory = current
-        configuredDirectories.firstOrNull { it.first == directory }
-            ?.let { return it.second.effectivePluginName() }
+        configuredDirectories.firstOrNull { (configuredDirectory, _) -> configuredDirectory == directory }
+            ?.let { (_, config) -> return config.effectivePluginName() }
         val parent = directory.parent
         if (parent?.name == "plugins") {
             return directory.name

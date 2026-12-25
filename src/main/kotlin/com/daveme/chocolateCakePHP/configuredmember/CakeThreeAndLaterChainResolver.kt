@@ -1,6 +1,11 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
 /**
+ * The `initialize()` loads of an alias in one class, with the configuration of that class.
+ */
+private class InitializeLoads(val configuration: ClassConfiguration, val loads: List<MemberLoad>)
+
+/**
  * Resolves the members of a CakePHP 3 or later class chain, most-derived class first, where an
  * `initialize()` load or a property array replaces an ancestor's load of the same alias.
  */
@@ -20,12 +25,16 @@ internal class CakeThreeAndLaterChainResolver(private val configurations: List<C
             val nearest = configurations.zip(loadsByClass).firstNotNullOfOrNull { (configuration, loads) ->
                 loads.filter { it.alias == eachAlias && it.isInitializeLoad }
                     .ifEmpty { null }
-                    ?.let { configuration to it }
+                    ?.let { InitializeLoads(configuration, it) }
             }
-            val initializeLoads = nearest?.second.orEmpty()
+            val initializeLoads = nearest?.loads.orEmpty()
             val otherLoads = allLoads.filter { it.alias == eachAlias && !it.isInitializeLoad }
             val fqns = (initializeLoads + otherLoads).flatMap(resolveLoad).toSet()
-            fqns to (nearest != null && initializeLoads.all { determinesMember(it, nearest.first) })
+            ChainMember(
+                classFqns = fqns,
+                isDetermined = nearest != null &&
+                    initializeLoads.all { determinesMember(it, nearest.configuration) },
+            )
         }
         val incompleteKinds = configurations.flatMap { it.declarations }.filter { !it.isComplete }.map { it.kind }
         val initializeKinds = allLoads.filter { it.isInitializeLoad }.map { it.kind }.toSet() - incompleteKinds.toSet()

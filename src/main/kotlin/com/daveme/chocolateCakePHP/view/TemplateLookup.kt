@@ -27,6 +27,11 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 
 /**
+ * Where the data view of a template for the data view extension [extension] is looked for.
+ */
+data class DataViewResolution(val extension: String, val resolution: ViewCallResolution)
+
+/**
  * Where the templates named in a controller or cell class are looked for: in the class's plugin,
  * then the app, in each kind of templates directory the class can render from.
  */
@@ -63,14 +68,14 @@ class ClassTemplateLookup private constructor(
      * Where the data views of the template [key] are looked for, one for each data view extension,
      * or none for a cell.
      */
-    fun dataViewResolutions(key: TemplateKey): List<Pair<String, ViewCallResolution>> =
+    fun dataViewResolutions(key: TemplateKey): List<DataViewResolution> =
         if (ownerPath is CellPath) {
             emptyList()
         } else {
             settings.dataViewExtensions.mapNotNull { extension ->
                 templatesDirConventions.mapNotNull { dirConventions ->
                     key.dataViewKey(extension, dirConventions)?.let { resolution(dirConventions, it, key.plugin) }
-                }.reduceOrNull { a, b -> a + b }?.let { extension to it }
+                }.reduceOrNull { a, b -> a + b }?.let { DataViewResolution(extension, it) }
             }
         }
 
@@ -205,9 +210,8 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
     val defaultResolution = resolution(defaultKey) ?: return null
     val others = keys.drop(1).mapNotNull { key -> resolution(key)?.let { key to it } }
     val dataViews = keys.flatMap { dataViewResolutions(it) }
-        .groupBy({ it.first }, { it.second })
+        .groupBy({ it.extension }, { it.resolution })
         .mapValues { (_, resolutions) -> resolutions.reduce { a, b -> a + b } }
-        .toList()
 
     val defaultLabel = names.actionName?.name ?: labelOf(defaultKey)
     val defaultLocations = labelled(defaultResolution, "Default", defaultLabel)
@@ -219,7 +223,7 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
     val dataViewLocations = dataViews.flatMap { (extension, resolution) ->
         resolution.createLocations.map { it.copy(label = extension.uppercase()) }
     }
-    val files = (listOf(defaultResolution) + others.map { it.second } + dataViews.map { it.second })
+    val files = (listOf(defaultResolution) + others.map { (_, resolution) -> resolution } + dataViews.values)
         .flatMap { it.files(settings.project) }
         .distinct()
     return ActionViewFiles(files, ViewFileLocations(defaultLocations.take(1), otherLocations, dataViewLocations))
@@ -249,7 +253,7 @@ fun controllerTemplateNames(settings: Settings, call: PsiElement): List<Controll
         val keys = templateKeysOf(literal.name, context, settings)
         val resolutions = keys.mapNotNull { lookup.resolution(it) }.ifEmpty { null } ?: return@mapNotNull null
         // A data view of the name renders in its place:
-        val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
+        val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.resolution } }
         ControllerTemplateName(
             literal,
             (resolutions + dataViews).flatMap { it.files(settings.project) }.distinct(),

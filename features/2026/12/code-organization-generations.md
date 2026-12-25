@@ -419,3 +419,8 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   skips it. A read of `pluginConfigs` was measured at 0.4 µs with 50 configs, and at 8 µs with 200
   configs and 200 legacy namespaces, where it was 83 µs. `possibleTableClasses` took 61 µs and
   146 µs in the same cases, so the memo is not needed for it.
+- After step 5, on `code-organization-named-pairs`: a `Pair` or `Triple` that a function returns or
+  takes, or that is read by `first` and `second`, is a small class with named properties. The list of
+  the app's and the plugins' namespaces, which `cell` and `routing` each built, is `unitNamespaces`
+  in `cake`. Left as pairs are the entries of maps and of the `Inflector` tables, the two keys made
+  of two values, and pairs unpacked in the function that makes them.

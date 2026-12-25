@@ -212,13 +212,18 @@ private fun configuringClassOf(phpIndex: PhpIndex, phpClass: PhpClass): Configur
     return null
 }
 
-// The names of the classes of [kind] that can be loaded, with the class each one names.
+/**
+ * A name a member can be loaded by, with the class it names.
+ */
+private data class LoadableName(val name: String, val classFqn: String)
+
+// The names of the classes of [kind] that can be loaded.
 private fun candidates(
     phpIndex: PhpIndex,
     settings: Settings,
     kind: MemberKind,
     isCakeTwo: Boolean
-): List<Pair<String, String>> {
+): List<LoadableName> {
     val classes = when (kind) {
         MemberKind.COMPONENT -> phpIndex.componentSubclasses(settings)
         MemberKind.HELPER -> phpIndex.viewHelperSubclasses(settings)
@@ -232,7 +237,7 @@ private fun candidates(
             } else {
                 cakeThreeAndLaterNames(settings, phpClass.fqn, kind)
             }
-            names.map { it to phpClass.fqn }
+            names.map { LoadableName(it, phpClass.fqn) }
         }
         .distinct()
 }

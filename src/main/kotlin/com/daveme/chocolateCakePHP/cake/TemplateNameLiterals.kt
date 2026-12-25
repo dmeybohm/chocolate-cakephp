@@ -204,6 +204,9 @@ private fun templateNameNodes(
     }
 }
 
+// A value of one part of a joined name, and the nodes it came from:
+private class PartValue(val text: String, val nodes: List<ASTNode>)
+
 // A name for each combination of the values of the parts [joined], an interpolated string or
 // a concatenation, is joined from:
 private fun expandedNames(
@@ -213,17 +216,16 @@ private fun expandedNames(
     throughVariable: Boolean,
 ): List<TemplateNameNode> {
     val parts = joined.joinedParts() ?: return emptyList()
-    // Each value is its text and the nodes it came from:
     val partValues = parts.map { part ->
         when (part) {
-            is StringPart.Text -> listOf(part.text to emptyList())
+            is StringPart.Text -> listOf(PartValue(part.text, emptyList()))
             is StringPart.Hole ->
                 templateNameNodes(part.node, ctx, visited, throughVariable)
-                    .map { it.name to listOf(it.node) + it.holeNodes }
+                    .map { PartValue(it.name, listOf(it.node) + it.holeNodes) }
         }
     }
-    return expandTemplateNames(partValues) { it.first }.map { expanded ->
-        TemplateNameNode(joined, throughVariable, expanded.name, expanded.values.flatMap { it.second })
+    return expandTemplateNames(partValues) { it.text }.map { expanded ->
+        TemplateNameNode(joined, throughVariable, expanded.name, expanded.values.flatMap { it.nodes })
     }
 }
 

@@ -24,7 +24,7 @@ private val FIELD_NAME = Regex("[a-z_][A-Za-z0-9_]*")
  */
 fun completeEntityField(expression: String, project: Project): PhpType? {
     val (receiver, fieldName) = fieldSignatureParts(expression)
-        ?.takeIf { FIELD_NAME.matches(it.second) }
+        ?.takeIf { FIELD_NAME.matches(it.fieldName) }
         ?: return null
     val receiverClass = classOfReceiverSignature(receiver)
     if (receiverClass != null && receiverClass.isNeverAnEntity()) {
