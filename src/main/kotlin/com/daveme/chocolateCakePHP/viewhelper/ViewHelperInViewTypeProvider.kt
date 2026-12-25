@@ -18,13 +18,31 @@ import com.jetbrains.php.lang.psi.elements.PhpNamedElement
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
+/**
+ * Types the helpers read from a template's view, such as `$this->Html` in `templates/Movies/index.php`.
+ */
 class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
 
     companion object {
-        private const val VIEW_FILE_MARKER = 'v'
+        const val TYPE_PROVIDER_CHAR = '\u8315'
+        private const val VIEW_FILE_PREFIX = "#${TYPE_PROVIDER_CHAR}v"
+
+        private fun helperSignature(viewFile: ViewFile, fieldName: String): String =
+            VIEW_FILE_PREFIX + viewFile.encode(TYPE_PROVIDER_CHAR) + TYPE_PROVIDER_CHAR + fieldName
+
+        /**
+         * The view file and the field name of a signature [helperSignature] gave.
+         */
+        private fun helperSignatureParts(signature: String): Pair<ViewFile, String>? {
+            val encoded = signature.removePrefix(VIEW_FILE_PREFIX)
+            val viewFile = ViewFile.decode(encoded.substringBeforeLast(TYPE_PROVIDER_CHAR), TYPE_PROVIDER_CHAR)
+                ?: return null
+            val fieldName = encoded.substringAfterLast(TYPE_PROVIDER_CHAR, "").ifEmpty { return null }
+            return viewFile to fieldName
+        }
     }
 
-    override fun getKey(): Char = '茕'
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun complete(expression: String, project: Project): PhpType? {
         if (DumbService.getInstance(project).isDumb) {
@@ -35,10 +53,8 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         if (!settings.enabled) {
             return null
         }
-        if (signature.firstOrNull() == VIEW_FILE_MARKER) {
-            val viewFile = ViewFile.decode(signature.substring(1).substringBeforeLast(key), key)
-                ?: return null
-            val fieldName = signature.substringAfterLast(key, "").ifEmpty { return null }
+        if (expression.startsWith(VIEW_FILE_PREFIX)) {
+            val (viewFile, fieldName) = helperSignatureParts(expression) ?: return null
             // A view loads any helper by name, so one its receivers do not load keeps its convention type:
             return withConventionType(
                 settings, ViewHelperReceivers.helperMemberType(project, viewFile, fieldName), fieldName
@@ -66,16 +82,13 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         val viewFile = viewFileOf(settings, psiElement.containingFile) ?: return null
         // A view's helpers can depend on what renders it, so the signature carries the view
         // file for complete() to find its receivers:
-        return PhpType().add(
-            "#" + getKey() + VIEW_FILE_MARKER + viewFile.encode(getKey()) +
-                getKey() + fieldReferenceName
-        )
+        return PhpType().add(helperSignature(viewFile, fieldReferenceName))
     }
 
     override fun getBySignature(
-        s: String,
-        set: Set<String>,
-        i: Int,
+        expression: String,
+        visited: Set<String>,
+        depth: Int,
         project: Project
     ): Collection<PhpNamedElement>? = null
 }
