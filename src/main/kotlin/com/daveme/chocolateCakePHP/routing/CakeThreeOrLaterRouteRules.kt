@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.latinCapitalize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.cake.unitNamespaces
 import com.daveme.chocolateCakePHP.cake.viewFileOf
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
@@ -88,7 +88,7 @@ internal class CakeThreeOrLaterRouteRules(settings: Settings) : RouteRules(setti
         if (scopePlugin != null) {
             names.add(scopePlugin)
         } else {
-            settings.cakeThreeAndLaterPluginConfigs.mapTo(names) { it.effectivePluginName() }
+            settings.cakeThreeOrLaterPluginConfigs.mapTo(names) { it.effectivePluginName() }
             controllers.mapNotNullTo(names) { it.name.plugin }
         }
         return names.filter { it.isNotBlank() }
@@ -274,7 +274,7 @@ fun controllerClassFqn(settings: Settings, target: ResolvedRouteTarget): String?
     val controller = target.controller ?: return null
     val namespace = when (plugin) {
         null -> settings.appNamespace
-        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig)?.namespace
+        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeOrLaterPluginConfig)?.namespace
             ?: ("\\" + plugin.replace('/', '\\'))
     }
     val prefixPath = prefix?.let { prefixNamespace(settings, it) + "\\" } ?: ""

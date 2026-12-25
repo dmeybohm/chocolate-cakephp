@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.cellCallResolution
@@ -22,8 +22,8 @@ class RootLevelViewCallResolutionTest : Cake6BaseTestCase() {
         updateSettings {
             composerJsonPath = "composer.json"
             pluginConfigs = listOf(
-                CakeThreeAndLaterPluginConfig(pluginName = "Shop", namespace = "\\Acme\\Shop", pluginPath = "vendor/acme/shop"),
-                CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"),
+                CakeThreeOrLaterPluginConfig(pluginName = "Shop", namespace = "\\Acme\\Shop", pluginPath = "vendor/acme/shop"),
+                CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"),
             )
         }
         myFixture.copyFileToProject("cake6/composer.json", "composer.json")

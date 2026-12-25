@@ -122,8 +122,8 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             return synthesizePluginEntries(state.pluginNamespaces, configs)
         }
 
-    val cakeThreeAndLaterPluginConfigs: List<CakeThreeAndLaterPluginConfig>
-        get() = pluginConfigs.filterIsInstance<CakeThreeAndLaterPluginConfig>()
+    val cakeThreeOrLaterPluginConfigs: List<CakeThreeOrLaterPluginConfig>
+        get() = pluginConfigs.filterIsInstance<CakeThreeOrLaterPluginConfig>()
 
     val themeConfigs: List<ThemeConfig> get() = state.themeConfigs
 
@@ -137,10 +137,10 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         if (pluginNamespaces.isEmpty()) {
             return pluginConfigs
         }
-        val configuredNamespaces = pluginConfigs.filterIsInstance<CakeThreeAndLaterPluginConfig>()
+        val configuredNamespaces = pluginConfigs.filterIsInstance<CakeThreeOrLaterPluginConfig>()
             .mapTo(HashSet()) { it.namespace }
         return pluginConfigs + pluginNamespaces.filter { it !in configuredNamespaces }
-            .map { CakeThreeAndLaterPluginConfig(namespace = it, pluginPath = "") }
+            .map { CakeThreeOrLaterPluginConfig(namespace = it, pluginPath = "") }
     }
 
     /**
@@ -156,7 +156,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     private fun classifyLegacyPluginConfig(legacy: LegacyPluginConfig): PluginConfig? {
         val hasNamespace = legacy.namespace.isNotBlank() && legacy.namespace != "\\"
         if (hasNamespace || !pluginPathIsCakeTwo(legacy.pluginPath)) {
-            return CakeThreeAndLaterPluginConfig(
+            return CakeThreeOrLaterPluginConfig(
                 pluginName = legacy.pluginName,
                 namespace = legacy.namespace,
                 srcPath = legacy.srcPath,

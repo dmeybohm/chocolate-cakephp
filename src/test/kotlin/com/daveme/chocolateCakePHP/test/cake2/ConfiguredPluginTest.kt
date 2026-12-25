@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake2
 
 import com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 
@@ -22,7 +22,7 @@ class ConfiguredPluginTest : Cake2BaseTestCase() {
         updateSettings {
             pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "Shop", pluginPath = "lib/Shop"),
-                CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
+                CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "lib/Blog"),
             )
         }
     }

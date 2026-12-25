@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
@@ -12,7 +12,7 @@ class ViewCallResolutionTest : Cake4BaseTestCase() {
     private val blog = "cake4/plugins/Blog/templates"
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
     }
 
@@ -140,14 +140,14 @@ class ViewCallResolutionTest : Cake4BaseTestCase() {
     }
 
     fun `test a lower-case configured plugin is a prefix`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("element/other", directory = "cake4/plugins/lower/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake4/plugins/lower/templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "lower.box"))
     }
 
     fun `test a vendor-namespaced prefix names its configured plugin`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("element/other", directory = "cake4/plugins/Vendored/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake4/plugins/Vendored/templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "Acme/Vendored.box"))

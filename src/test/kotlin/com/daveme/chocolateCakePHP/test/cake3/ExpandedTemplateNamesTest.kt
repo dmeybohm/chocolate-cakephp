@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cell.CellCallLineMarker
 import com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.cell.MissingCell
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -229,7 +229,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
     }
 
     fun `test a plugin hole names the plugin's element`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         template("Element/card", directory = "cake3/plugins/Blog/src/Template")
         val file = template("Movie/index", "\$plugin = 'Blog';\necho \$this->element(\"\$plugin.card\");")
         assertEquals(setOf("plugins/Blog/src/Template/Element/card.ctp"), markerTargets(viewMarker(file, "element")).toSet())

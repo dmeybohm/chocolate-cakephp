@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.intellij.psi.PsiFile
@@ -14,7 +14,7 @@ class CellTemplateGotoDeclarationTest : Cake5BaseTestCase() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blog/.keep", "")
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun targets(file: PsiFile, literal: String): List<String> =

@@ -59,7 +59,7 @@ data class SettingsState(
 
     @XCollection(elementTypes = [
         CakeTwoPluginConfig::class,
-        CakeThreeAndLaterPluginConfig::class,
+        CakeThreeOrLaterPluginConfig::class,
         LegacyPluginConfig::class,
     ])
     var pluginConfigs: List<StoredPluginConfig> = listOf(),

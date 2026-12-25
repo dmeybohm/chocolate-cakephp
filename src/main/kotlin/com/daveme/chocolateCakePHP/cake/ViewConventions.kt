@@ -166,7 +166,7 @@ sealed class ViewConventions(val id: Char) {
         override val fallbackReceivers = listOf("\\AppController")
     }
 
-    class CakeThreeAndLater private constructor(
+    class CakeThreeOrLater private constructor(
         id: Char,
         private val fixedExtension: String?,
         override val templatesDirDepth: Int,
@@ -182,7 +182,7 @@ sealed class ViewConventions(val id: Char) {
         override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
 
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeThreeAndLaterPluginName(file, projectDir, settings, overrideDirectory)
+            cakeThreeOrLaterPluginName(file, projectDir, settings, overrideDirectory)
 
         override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
 
@@ -193,7 +193,7 @@ sealed class ViewConventions(val id: Char) {
         override val fallbackReceivers = emptyList<String>()
 
         internal companion object {
-            val three = CakeThreeAndLater(
+            val three = CakeThreeOrLater(
                 '3',
                 fixedExtension = null,
                 templatesDirDepth = 2,
@@ -207,7 +207,7 @@ sealed class ViewConventions(val id: Char) {
                 readsHelpersProperty = true,
             )
 
-            val fourAndLater = CakeThreeAndLater(
+            val fourOrLater = CakeThreeOrLater(
                 '4',
                 fixedExtension = "php",
                 templatesDirDepth = 1,
@@ -224,10 +224,10 @@ sealed class ViewConventions(val id: Char) {
     }
 
     companion object {
-        internal val cakeThree get() = CakeThreeAndLater.three
-        internal val cakeFourAndLater get() = CakeThreeAndLater.fourAndLater
+        internal val cakeThree get() = CakeThreeOrLater.three
+        internal val cakeFourOrLater get() = CakeThreeOrLater.fourOrLater
 
-        fun ofId(id: Char): ViewConventions? = listOf(CakeTwo, cakeThree, cakeFourAndLater).firstOrNull { it.id == id }
+        fun ofId(id: Char): ViewConventions? = listOf(CakeTwo, cakeThree, cakeFourOrLater).firstOrNull { it.id == id }
 
         /**
          * The plugin of a controller or cell class file, or null for the app.
@@ -240,7 +240,7 @@ sealed class ViewConventions(val id: Char) {
          */
         fun ofRenderingFile(settings: Settings, file: VirtualFile): ViewConventions =
             templatesDirOfViewFile(settings, file)?.conventions
-                ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
+                ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourOrLater
 
         /**
          * The conventions of a file that refers to views: a view file, or a controller.
@@ -269,7 +269,7 @@ sealed class ViewConventions(val id: Char) {
             return when (ofSourceFile(settings, file, isController)) {
                 null -> emptyList()
                 CakeTwo -> listOf(CakeTwo)
-                else -> listOf(cakeThree, cakeFourAndLater)
+                else -> listOf(cakeThree, cakeFourOrLater)
             }
         }
     }

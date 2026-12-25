@@ -176,7 +176,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
         val result = PhpType()
-        cakeThreeAndLaterClasses(PhpIndex.getInstance(project), settings, firstFieldName, targetFieldName)
+        cakeThreeOrLaterClasses(PhpIndex.getInstance(project), settings, firstFieldName, targetFieldName)
             .forEach { result.add(it.fqn) }
         return result.takeUnless { it.isEmpty }
     }
@@ -245,7 +245,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return result.takeUnless { it.isEmpty }
     }
 
-    private fun cakeThreeAndLaterClasses(
+    private fun cakeThreeOrLaterClasses(
         phpIndex: PhpIndex,
         settings: Settings,
         firstFieldName: String,

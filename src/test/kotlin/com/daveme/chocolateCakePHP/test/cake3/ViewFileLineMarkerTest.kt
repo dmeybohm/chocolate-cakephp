@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeIcons
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.intellij.codeInsight.daemon.LineMarkerInfo
@@ -15,7 +15,7 @@ class ViewFileLineMarkerTest : Cake3BaseTestCase() {
     private val blog = "cake3/plugins/Blog/src/Template"
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 

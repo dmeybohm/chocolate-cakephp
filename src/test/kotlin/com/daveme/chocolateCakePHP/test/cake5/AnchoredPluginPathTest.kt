@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.viewFileOf
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
@@ -17,7 +17,7 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
     private val settings get() = Settings.getInstance(project)
 
-    private val blog = CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Acme\\Blog", pluginPath = "vendor/acme/blog")
+    private val blog = CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Acme\\Blog", pluginPath = "vendor/acme/blog")
 
     override fun setUpTestFiles() {
         writeFile("cake5/src5/Application.php", "<?php namespace App; class Application {}")
@@ -85,10 +85,10 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
         val legacy = settings.pluginConfigs.single { it.pluginPath.isEmpty() }
         // The app's templates directory is not taken for the plugin's. The plugin has no root at
         // all only because the fixture has no `plugins/Legacy` either:
-        assertEmpty(pluginTemplateRoots(legacy.effectivePluginName(), ViewConventions.cakeFourAndLater))
+        assertEmpty(pluginTemplateRoots(legacy.effectivePluginName(), ViewConventions.cakeFourOrLater))
         assertEquals(
             listOf("cake5/vendor/acme/blog/templates"),
-            pluginTemplatesDirs("Blog", ViewConventions.cakeFourAndLater)
+            pluginTemplatesDirs("Blog", ViewConventions.cakeFourOrLater)
         )
     }
 
@@ -97,9 +97,9 @@ class AnchoredPluginPathTest : Cake5BaseTestCase() {
 
         assertEquals(
             listOf("cake5/vendor/acme/blog/templates"),
-            pluginTemplateRoots("Blog", ViewConventions.cakeFourAndLater)
+            pluginTemplateRoots("Blog", ViewConventions.cakeFourOrLater)
         )
-        assertEmpty(pluginTemplatesDirs("Blog", ViewConventions.cakeFourAndLater))
+        assertEmpty(pluginTemplatesDirs("Blog", ViewConventions.cakeFourOrLater))
     }
 
     fun `test navigation from an app controller reaches a configured plugin template`() {

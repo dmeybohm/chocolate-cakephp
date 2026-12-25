@@ -48,7 +48,7 @@ internal sealed class ClassConventions {
 internal val Settings.classConventions: List<ClassConventions>
     get() = listOfNotNull(
         CakeTwoClassConventions.takeIf { cakeTwoEnabled },
-        CakeThreeAndLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
+        CakeThreeOrLaterClassConventions.takeIf { cakeThreeOrLaterEnabled },
     )
 
 internal object CakeTwoClassConventions : ClassConventions() {
@@ -94,7 +94,7 @@ internal object CakeTwoClassConventions : ClassConventions() {
             phpIndex.allSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != APP_COMPONENT_CLASS }
 }
 
-private object CakeThreeAndLaterClassConventions : ClassConventions() {
+private object CakeThreeOrLaterClassConventions : ClassConventions() {
 
     override fun helperFqns(settings: Settings, name: String) =
         inFrameworkAppAndPlugins(settings, "View\\Helper\\${name}Helper")
@@ -129,5 +129,5 @@ private object CakeThreeAndLaterClassConventions : ClassConventions() {
 
     private fun inAppAndPlugins(settings: Settings, relativeName: String) =
         listOf("${settings.appNamespace}\\$relativeName") +
-            settings.cakeThreeAndLaterPluginConfigs.map { "${it.namespace}\\$relativeName" }
+            settings.cakeThreeOrLaterPluginConfigs.map { "${it.namespace}\\$relativeName" }
 }

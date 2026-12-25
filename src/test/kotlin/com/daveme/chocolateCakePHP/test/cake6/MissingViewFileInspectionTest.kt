@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.view.MissingViewFile
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
@@ -181,7 +181,7 @@ class MissingViewFileInspectionTest : Cake6BaseTestCase() {
     }
 
     fun `test a missing element of a configured plugin is highlighted`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         writeFile("cake6/plugins/Blog/templates/element/.keep", "")
         assertEquals(listOf("'Blog.sidebar'"), warned(template("Movie/index", "echo \$this->element('Blog.sidebar');")))
     }

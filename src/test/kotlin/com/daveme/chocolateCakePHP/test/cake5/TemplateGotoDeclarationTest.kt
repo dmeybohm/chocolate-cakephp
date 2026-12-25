@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
 class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
@@ -8,7 +8,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     override val controllerParent = "\\Cake\\Controller\\Controller"
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles(
             "cake5/src5/Controller/AppController.php",
             "cake5/src5/Controller/MovieController.php",
@@ -340,7 +340,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test render in a controller with a wrong-case prefix that inflects to a plugin's name stays in the app`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("Movie/film_director", directory = "cake5/plugins/lower/templates")
         template("Movie/lower.film_director")
         configure(controller(action = "artist", body = "\$this->render('<caret>Lower.filmDirector');"))
@@ -348,7 +348,7 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplate with a wrong-case prefix that inflects to a plugin's name is under the template path`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("Movie/Nested/lower.custom")
         configure(controller(action = "artist", body = """
             ${'$'}this->viewBuilder()->setTemplatePath('Movie/Nested');

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
@@ -27,8 +27,8 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
     private val settings get() = Settings.getInstance(project)
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
     }
 
     private fun sourceController(source: String, namespace: String, members: String, name: String = "Articles") =
@@ -277,7 +277,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
 
     fun `test configured vendor plugin is a plugin`() {
         updateSettings {
-            pluginConfigs = listOf(com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig(
+            pluginConfigs = listOf(com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig(
                 pluginName = "Vendored", namespace = "\\Vendored", pluginPath = "vendor/acme/vendored"
             ))
         }

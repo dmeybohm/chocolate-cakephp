@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
@@ -13,7 +13,7 @@ class ViewCallResolutionTest : Cake6BaseTestCase() {
 
     override fun setUpTestFiles() {
         myFixture.configureByFiles("cake6/src6/Controller/AppController.php")
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun resolve(file: PsiFile, kind: ViewCallKind, name: String): ViewCallResolution? =
@@ -140,14 +140,14 @@ class ViewCallResolutionTest : Cake6BaseTestCase() {
     }
 
     fun `test a lower-case configured plugin is a prefix`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("element/other", directory = "cake6/plugins/lower/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake6/plugins/lower/templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "lower.box"))
     }
 
     fun `test a vendor-namespaced prefix names its configured plugin`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("element/other", directory = "cake6/plugins/Vendored/templates")
         val file = template("Movie/index")
         assertEquals(listOf("cake6/plugins/Vendored/templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "Acme/Vendored.box"))

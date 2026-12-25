@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperGotoDeclarationHandler
@@ -169,7 +169,7 @@ class ControllerSideHelperTest : Cake6BaseTestCase() {
 
     private fun setPluginPath(pluginPath: String) {
         updateSettings {
-            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
+            pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(namespace = "\\TestPlugin", pluginPath = pluginPath))
         }
     }
 

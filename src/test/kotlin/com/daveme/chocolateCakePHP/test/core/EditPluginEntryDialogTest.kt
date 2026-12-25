@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.PluginConfig
 import com.daveme.chocolateCakePHP.test.BaseTestCase
@@ -19,7 +19,7 @@ class EditPluginEntryDialogTest : BaseTestCase() {
     private val sourcePath = "Source Path from Plugin Path"
     private val assetPath = "Asset Path from Plugin Path"
 
-    private val blog = CakeThreeAndLaterPluginConfig(
+    private val blog = CakeThreeOrLaterPluginConfig(
         pluginName = "Blog",
         namespace = "\\Blog",
         pluginPath = "plugins/Blog",

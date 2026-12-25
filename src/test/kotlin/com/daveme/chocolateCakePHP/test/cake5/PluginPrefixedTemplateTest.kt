@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.core.CakeIcons
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.daveme.chocolateCakePHP.view.ControllerTemplateName
@@ -43,7 +43,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         myFixture.configureByFiles("cake5/src5/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blog/.keep", "")
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.enableInspections(MissingViewFileInspection())
     }
 
@@ -409,7 +409,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     // The fallback to the other plugins
 
     fun `test a prefixed name only a theme in the plugin settings has is found`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Pages/other", directory = dark)
         val file = controller("Pages", body = "\$this->render('Blog.other');")
         assertEquals(listOf("plugins/Dark/templates/Pages/other.php"), targets(file))
@@ -417,13 +417,13 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a prefixed name only a theme in the plugin settings has in its override directory is found`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("plugin/Blog/Pages/other", directory = dark)
         assertEquals(listOf("plugins/Dark/templates/plugin/Blog/Pages/other.php"), targets(controller("Pages", body = "\$this->render('Blog.other');")))
     }
 
     fun `test a prefixed name the plugin has is not looked for in the other plugins`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("Pages/other", directory = dark)
         template("Pages/other", directory = blog)
         val file = controller("Pages", body = "\$this->render('Blog.other');")
@@ -432,7 +432,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test another plugin's name in a plugin controller is not looked for in the controller's plugin`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
         template("Pages/x", directory = blog)
         val file = controller("Pages", namespace = "Blog\\Controller", directory = "cake5/plugins/Blog/src/Controller", body = "\$this->render('Other.x');")
         assertEmpty(targets(file, "Other.x"))
@@ -440,7 +440,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test another plugin's name in a plugin cell is not looked for in the cell's plugin`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Other", namespace = "\\Other", pluginPath = "plugins/Other"))
         template("cell/Lamp/x", directory = blog)
         val file = sourceClass("View/Cell/LampCell", "public function display() { \$this->viewBuilder()->setTemplate('Other.x'); }",
             parent = "\\Cake\\View\\Cell", source = "cake5/plugins/Blog/src", namespace = "Blog")
@@ -449,7 +449,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
     }
 
     fun `test a prefixed element in a plugin's view file reaches that plugin's override directory for the prefix`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Dark", namespace = "\\Dark", pluginPath = "plugins/Dark"))
         template("plugin/Blog/element/sidebar", directory = dark)
         assertEmpty(warned(template("Pages/index", "echo \$this->element('Blog.sidebar');", directory = dark)))
     }

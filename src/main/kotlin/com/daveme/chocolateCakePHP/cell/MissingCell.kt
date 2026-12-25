@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.daveme.chocolateCakePHP.core.findRelativeFile
@@ -126,7 +126,7 @@ private fun sourcePath(settings: Settings, projectDir: VirtualFile, cellName: Ce
         val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
         return pathRelativeToProjectRoot(projectDir, appDir)
     }
-    val config = settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig ?: return null
+    val config = settings.findPluginConfigByName(plugin) as? CakeThreeOrLaterPluginConfig ?: return null
     if (config.namespace.trim('\\').isBlank()) {
         return null
     }
@@ -162,7 +162,7 @@ fun cellCallTemplatesDir(settings: Settings, file: VirtualFile): TemplatesDir? =
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
     appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }
-        ?.let { return TemplatesDir(it, ViewConventions.cakeFourAndLater) }
+        ?.let { return TemplatesDir(it, ViewConventions.cakeFourOrLater) }
     appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeThree) }
     return null
 }
