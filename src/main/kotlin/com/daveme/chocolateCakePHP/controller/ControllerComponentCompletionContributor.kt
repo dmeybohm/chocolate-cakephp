@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
+import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.core.completeFromClasses
-import com.daveme.chocolateCakePHP.core.getAllAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionContributor
@@ -84,7 +84,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
             val controllerClassNames = type.types.filter { it.isAnyControllerClass() }
             if (controllerClassNames.isNotEmpty()) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
-                val containingClasses = phpIndex.getAllAncestorTypesFromFQNs(controllerClassNames)
+                val containingClasses = phpIndex.allAncestorTypesFromFQNs(controllerClassNames)
 
                 val loaded = ConfiguredMemberService.loadedMembers(
                     fieldReference.project,
@@ -96,7 +96,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
                     return
                 }
 
-                val componentSubclasses = phpIndex.getComponentSubclasses(settings).filter {
+                val componentSubclasses = phpIndex.componentSubclasses(settings).filter {
                     it.name.removeFromEnd("Component", ignoreCase = true) !in loaded.members
                 }
                 completionResultSet.completeFromClasses(

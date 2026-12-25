@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
-import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
+import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
@@ -80,7 +80,7 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
 
             // The view lazy loads any helper by name, so the convention list stays:
             val phpIndex = PhpIndex.getInstance(psiElement.project)
-            val viewHelperClasses = phpIndex.getViewHelperSubclasses(settings).filter {
+            val viewHelperClasses = phpIndex.viewHelperSubclasses(settings).filter {
                 it.name.removeFromEnd("Helper", ignoreCase = true) !in loaded.members
             }
             completionResultSet.completeFromClasses(viewHelperClasses, "Helper")

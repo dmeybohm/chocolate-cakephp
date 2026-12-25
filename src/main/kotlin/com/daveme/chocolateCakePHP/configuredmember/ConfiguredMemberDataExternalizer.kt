@@ -4,7 +4,7 @@ import com.intellij.util.io.DataExternalizer
 import java.io.DataInput
 import java.io.DataOutput
 
-object ConfiguredMemberExternalizer : DataExternalizer<ClassConfiguration> {
+object ConfiguredMemberDataExternalizer : DataExternalizer<ClassConfiguration> {
 
     private const val NO_ASSOCIATION_TYPE = -1
 

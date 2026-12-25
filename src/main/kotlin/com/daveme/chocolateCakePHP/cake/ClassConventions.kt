@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -83,15 +83,15 @@ internal object CakeTwoClassConventions : ClassConventions() {
     override fun viewFqn(settings: Settings) = "\\AppView"
 
     override fun helperSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(APP_HELPER_CLASS).filter { it.name !in helperBlackList }
+        phpIndex.allSubclassesRecursively(APP_HELPER_CLASS).filter { it.name !in helperBlackList }
 
     override fun modelSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(APP_MODEL_CLASS)
+        phpIndex.allSubclassesRecursively(APP_MODEL_CLASS)
 
     // The framework's own components extend Component rather than AppComponent:
     override fun componentSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(APP_COMPONENT_CLASS) +
-            phpIndex.getAllSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != APP_COMPONENT_CLASS }
+        phpIndex.allSubclassesRecursively(APP_COMPONENT_CLASS) +
+            phpIndex.allSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != APP_COMPONENT_CLASS }
 }
 
 private object CakeThreeAndLaterClassConventions : ClassConventions() {
@@ -116,13 +116,13 @@ private object CakeThreeAndLaterClassConventions : ClassConventions() {
     override fun viewFqn(settings: Settings) = "${settings.appNamespace}\\View\\AppView"
 
     override fun helperSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(HELPER_PARENT_CLASS)
+        phpIndex.allSubclassesRecursively(HELPER_PARENT_CLASS)
 
     override fun modelSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(TABLE_PARENT_CLASS)
+        phpIndex.allSubclassesRecursively(TABLE_PARENT_CLASS)
 
     override fun componentSubclasses(phpIndex: PhpIndex) =
-        phpIndex.getAllSubclassesRecursively(COMPONENT_PARENT_CLASS)
+        phpIndex.allSubclassesRecursively(COMPONENT_PARENT_CLASS)
 
     private fun inFrameworkAppAndPlugins(settings: Settings, relativeName: String) =
         listOf("\\Cake\\$relativeName") + inAppAndPlugins(settings, relativeName)

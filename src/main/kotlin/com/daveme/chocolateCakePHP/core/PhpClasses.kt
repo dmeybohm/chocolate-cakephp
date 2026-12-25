@@ -25,7 +25,7 @@ val PRIMITIVE_TYPES: Set<String> = setOf(
 /**
  * The classes that extend [fqn] at any depth.
  */
-fun PhpIndex.getAllSubclassesRecursively(
+fun PhpIndex.allSubclassesRecursively(
     fqn: String
 ): Collection<PhpClass> {
     val result = mutableSetOf<PhpClass>()
@@ -56,7 +56,7 @@ fun PhpIndex.getAllSubclassesRecursively(
  * The classes named in [classes], each with its parent class, its traits and the interfaces it
  * implements.
  */
-fun PhpIndex.getAllAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
+fun PhpIndex.allAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
     val result = ArrayList<PhpClass>()
     classes.forEach {
         val directClasses = getClassesByFQN(it)
@@ -101,16 +101,16 @@ fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiE
 /**
  * The class a string literal or a `::class` constant names, or null for any other element.
  */
-fun PsiElement.getStringifiedClassOrNull(): String? = when (this) {
+fun PsiElement.stringifiedClassOrNull(): String? = when (this) {
     is StringLiteralExpression -> this.contents.absoluteClassName()
-    is ClassConstantReference -> this.getStaticClassRefOrNull()
+    is ClassConstantReference -> this.staticClassRefOrNull()
     else -> null
 }
 
 /**
  * The class a `::class` constant names, or null for any other constant.
  */
-fun ClassConstantReference.getStaticClassRefOrNull(): String? {
+fun ClassConstantReference.staticClassRefOrNull(): String? {
     if (!PhpLangUtil.equalsClassConstantNames(this.name, "class")) {
         return null
     }

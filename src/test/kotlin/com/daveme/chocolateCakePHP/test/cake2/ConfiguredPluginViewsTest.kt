@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
@@ -66,6 +66,6 @@ class ConfiguredPluginViewsTest : Cake2BaseTestCase() {
 
     fun `test view of an unconfigured root plugin has no templates directory`() {
         val template = writeFile("cake2/plugins/Forum/View/Posts/index.ctp", "<?php echo 1;")
-        assertNull(templatesDirectoryOfViewFile(project, Settings.getInstance(project), template.virtualFile))
+        assertNull(templatesDirOfViewFile(project, Settings.getInstance(project), template.virtualFile))
     }
 }

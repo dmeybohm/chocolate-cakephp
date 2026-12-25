@@ -27,7 +27,7 @@ fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
         )
     }
 
-fun templatesDirectoryOfViewFile(
+fun templatesDirOfViewFile(
     project: Project,
     settings: Settings,
     file: VirtualFile
@@ -76,12 +76,12 @@ private fun isCakeTwoTemplatesDirectory(directory: VirtualFile, settings: Settin
     return isBelowApp && parent.name == "Themed" && grandparent?.name == "View"
 }
 
-fun templatesDirectoryOfViewFile(
+fun templatesDirOfViewFile(
     project: Project,
     settings: Settings,
     file: PsiFile
 ): TemplatesDir? {
-    return templatesDirectoryOfViewFile(
+    return templatesDirOfViewFile(
         project,
         settings,
         file.originalFile.virtualFile ?: return null
@@ -107,7 +107,7 @@ private fun pluginRootDirectoryFromViewFile(
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, virtualFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(project, settings, virtualFile) ?: return null
     return pluginRootDirectoryFromTemplatesDir(templatesDir)
 }
 
@@ -124,7 +124,7 @@ fun appRootDirectoryFromViewFile(
 }
 
 fun isCakeViewFile(project: Project, settings: Settings, file: PsiFile): Boolean =
-    templatesDirectoryOfViewFile(project, settings, file) != null
+    templatesDirOfViewFile(project, settings, file) != null
 
 private fun isTemplateDir(currentDir: VirtualFile): Boolean {
     return currentDir.name == "templates" ||

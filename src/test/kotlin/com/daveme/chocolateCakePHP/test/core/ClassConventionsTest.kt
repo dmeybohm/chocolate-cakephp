@@ -2,11 +2,11 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
-import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
-import com.daveme.chocolateCakePHP.cake.getModelSubclasses
-import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
+import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.modelFieldClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.modelSubclasses
 import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
@@ -113,7 +113,7 @@ class ClassConventionsTest : BaseTestCase() {
         assertTypes(viewType(settings))
         assertTypes(componentOrModelTypeFromFieldName(settings, "Lamp"))
         assertClasses(phpIndex.viewHelperClassesFromFieldName(settings, "Lamp"))
-        assertClasses(phpIndex.getComponentSubclasses(settings))
+        assertClasses(phpIndex.componentSubclasses(settings))
     }
 
     fun `test classes by name with both versions enabled`() {
@@ -142,9 +142,9 @@ class ClassConventionsTest : BaseTestCase() {
         writeClasses()
         enable(cakeTwo = true, cakeThreeOrLater = false)
 
-        assertClasses(phpIndex.getViewHelperSubclasses(settings), "\\LampHelper")
-        assertClasses(phpIndex.getModelSubclasses(settings), "\\Lamp")
-        val components = phpIndex.getComponentSubclasses(settings).map { it.fqn }
+        assertClasses(phpIndex.viewHelperSubclasses(settings), "\\LampHelper")
+        assertClasses(phpIndex.modelSubclasses(settings), "\\Lamp")
+        val components = phpIndex.componentSubclasses(settings).map { it.fqn }
         assertEquals("\\LampComponent", components.first())
         assertSameElements(components, "\\LampComponent", "\\CoreComponent")
     }
@@ -153,7 +153,7 @@ class ClassConventionsTest : BaseTestCase() {
         writeClasses()
         enable(cakeTwo = true, cakeThreeOrLater = true)
 
-        val helpers = phpIndex.getViewHelperSubclasses(settings).map { it.fqn }
+        val helpers = phpIndex.viewHelperSubclasses(settings).map { it.fqn }
         assertEquals("\\LampHelper", helpers.first())
         assertSameElements(
             helpers,
@@ -161,7 +161,7 @@ class ClassConventionsTest : BaseTestCase() {
             "\\Cake\\View\\Helper\\LampHelper", "\\App\\View\\Helper\\LampHelper", "\\Blog\\View\\Helper\\LampHelper",
         )
         assertSameElements(
-            phpIndex.getModelSubclasses(settings).map { it.fqn },
+            phpIndex.modelSubclasses(settings).map { it.fqn },
             "\\Lamp", "\\App\\Model\\Table\\Lamp", "\\Blog\\Model\\Table\\Lamp",
         )
     }

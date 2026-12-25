@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isTableLocatorInterface
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
+import com.daveme.chocolateCakePHP.cake.modelSubclasses
 import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
 import com.daveme.chocolateCakePHP.core.CompleteStringParameter
 import com.daveme.chocolateCakePHP.core.Settings
@@ -87,7 +87,7 @@ class TableLocatorCompletionContributor : CompletionContributor() {
             }
             val stringLiteral = completionParameters.position.parent as? StringLiteralExpression ?: return
             val resultSet = completionResultSet.withPrefixMatcher(literalPrefix(stringLiteral, completionParameters))
-            for (tableClass in phpIndex.getModelSubclasses(settings)) {
+            for (tableClass in phpIndex.modelSubclasses(settings)) {
                 for (alias in tableAliasesFromClassFqn(settings, tableClass.fqn)) {
                     resultSet.addElement(
                         LookupElementBuilder.create(alias)

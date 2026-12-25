@@ -11,7 +11,7 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.core.PhpFilesModificationTracker
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
@@ -42,7 +42,7 @@ object ViewHelperReceivers {
             {
                 val phpIndex = PhpIndex.getInstance(project)
                 val classes = listOf(CONTROLLER_PARENT_CLASS, CELL_PARENT_CLASS)
-                    .flatMap { phpIndex.getAllSubclassesRecursively(it) }
+                    .flatMap { phpIndex.allSubclassesRecursively(it) }
                     .map { it.fqn }
                     .distinct()
                 val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER))

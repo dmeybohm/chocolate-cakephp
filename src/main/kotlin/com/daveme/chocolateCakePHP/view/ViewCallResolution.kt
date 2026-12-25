@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.unresolvedTemplateKeysOf
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
@@ -234,7 +234,7 @@ fun cellCallResolution(
     cellName: CellName,
     templateKey: String,
 ): ViewCallResolution? {
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, callingFile) ?: return null
+    val templatesDir = templatesDirOfViewFile(project, settings, callingFile) ?: return null
     return cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
 }
 

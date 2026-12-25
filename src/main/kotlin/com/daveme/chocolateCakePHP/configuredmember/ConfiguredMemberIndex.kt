@@ -23,7 +23,7 @@ class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration
         EnumeratorStringDescriptor.INSTANCE
 
     override fun getValueExternalizer(): DataExternalizer<ClassConfiguration> =
-        ConfiguredMemberExternalizer
+        ConfiguredMemberDataExternalizer
 
     override fun getVersion(): Int {
         return 6

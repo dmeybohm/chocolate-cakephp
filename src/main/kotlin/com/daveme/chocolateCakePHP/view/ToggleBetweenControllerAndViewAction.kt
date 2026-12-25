@@ -8,8 +8,8 @@ import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findElementAt
-import com.daveme.chocolateCakePHP.core.getScreenPoint
 import com.daveme.chocolateCakePHP.core.openNavigationTargets
+import com.daveme.chocolateCakePHP.core.screenPoint
 import com.daveme.chocolateCakePHP.core.showPsiFilePopupFromEditor
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -52,7 +52,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             return
         }
 
-        val psiFile = getPsiFile(project, e)
+        val psiFile = psiFileOf(project, e)
         if (psiFile == null) {
             e.presentation.isEnabledAndVisible = false
         } else {
@@ -132,7 +132,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
     ) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
         val inputEvent = e.inputEvent as? MouseEvent
-        val point = inputEvent?.getScreenPoint()
+        val point = inputEvent?.screenPoint()
 
         val viewFile = viewFileOf(project, settings, virtualFile) ?: return
 
@@ -159,7 +159,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             .submit(AppExecutorUtil.getAppExecutorService())
     }
 
-    private fun getPsiFile(project: Project, e: AnActionEvent): PsiFile? {
+    private fun psiFileOf(project: Project, e: AnActionEvent): PsiFile? {
         val virtualFile = e.dataContext.getData(CommonDataKeys.VIRTUAL_FILE) ?: return null
         return PsiManager.getInstance(project).findFile(virtualFile)
     }

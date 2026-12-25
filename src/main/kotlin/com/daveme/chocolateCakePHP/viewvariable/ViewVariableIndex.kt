@@ -19,7 +19,7 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
         EnumeratorStringDescriptor.INSTANCE
 
     override fun getValueExternalizer(): DataExternalizer<ViewVariablesWithRawVars> =
-        ViewVariableRawVarsExternalizer
+        ViewVariableDataExternalizer
 
     override fun getVersion(): Int {
         return 30

@@ -57,8 +57,8 @@ private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellRefere
     // A render() with no template renders the action's own template, so it is indexed like
     // a bare cell() call. The cell() call itself is left out when an indexed render() stands
     // for it: chained directly, or as the only later use of the variable it is assigned to.
-    val methodName = getMethodName(node) ?: return null
-    val offset = getMethodNameOffset(node) ?: return null
+    val methodName = methodNameOf(node) ?: return null
+    val offset = methodNameOffsetOf(node) ?: return null
     if (methodName.equals("cell", ignoreCase = true)) {
         if (!isCellCall(node) || isReceiverOfIndexedRender(node, ctx) || isOnlyRenderedThroughVariable(node, ctx)) {
             return null
@@ -96,7 +96,7 @@ private fun renderTemplates(renderNode: ASTNode, ctx: ScopeAssignments): List<St
 }
 
 private fun isCellCall(node: ASTNode): Boolean {
-    if (getMethodName(node)?.equals("cell", ignoreCase = true) != true) {
+    if (methodNameOf(node)?.equals("cell", ignoreCase = true) != true) {
         return false
     }
     val receiver = node.firstChildNode ?: return false
@@ -105,7 +105,7 @@ private fun isCellCall(node: ASTNode): Boolean {
         receiver.isFieldReference() -> {
             val fieldReceiver = receiver.firstChildNode
             fieldReceiver != null && fieldReceiver.isVariable() && fieldReceiver.text == "\$this" &&
-                getIdentifierText(receiver) == "_View"
+                identifierTextOf(receiver) == "_View"
         }
         else -> false
     }
@@ -115,7 +115,7 @@ private fun isReceiverOfIndexedRender(node: ASTNode, ctx: ScopeAssignments): Boo
     val parent = node.treeParent ?: return false
     return parent.isMethodReference() &&
         parent.firstChildNode == node &&
-        getMethodName(parent)?.equals("render", ignoreCase = true) == true &&
+        methodNameOf(parent)?.equals("render", ignoreCase = true) == true &&
         renderTemplates(parent, ctx) != null
 }
 
@@ -135,5 +135,5 @@ private fun firstParameterNode(node: ASTNode): ASTNode? =
         it.elementType != TokenType.WHITE_SPACE && it.elementType != PhpTokenTypes.opCOMMA
     }
 
-private fun getIdentifierText(node: ASTNode): String? =
+private fun identifierTextOf(node: ASTNode): String? =
     node.firstChildOrNull { it.elementType == PhpTokenTypes.IDENTIFIER }?.text

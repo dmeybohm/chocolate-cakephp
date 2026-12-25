@@ -4,9 +4,9 @@ import com.daveme.chocolateCakePHP.cake.CONFIGURED_FIELD_MARKER
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignature
-import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
+import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
@@ -158,7 +158,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         val result = PhpType()
 
         if (settings.cakeThreeOrLaterEnabled) {
-            val cakeThreeAndLaterClasses = getCakeThreeAndLaterClasses(index, settings, firstFieldName, targetFieldName)
+            val cakeThreeAndLaterClasses = cakeThreeAndLaterClasses(index, settings, firstFieldName, targetFieldName)
             if (cakeThreeAndLaterClasses.size > 0) {
                 cakeThreeAndLaterClasses.forEach { result.add(it.fqn) }
             }
@@ -245,13 +245,13 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return result.takeUnless { it.isEmpty }
     }
 
-    private fun getCakeThreeAndLaterClasses(phpIndex: PhpIndex, settings: Settings,
+    private fun cakeThreeAndLaterClasses(phpIndex: PhpIndex, settings: Settings,
                                     firstFieldName: String, targetFieldName: String): Collection<PhpClass> {
-        val firstClasses = phpIndex.getPossibleTableClasses(settings, firstFieldName)
+        val firstClasses = phpIndex.possibleTableClasses(settings, firstFieldName)
         if (firstClasses.size == 0) {
             return listOf()
         }
-        return phpIndex.getPossibleTableClasses(settings, targetFieldName)
+        return phpIndex.possibleTableClasses(settings, targetFieldName)
     }
 
     override fun getBySignature(

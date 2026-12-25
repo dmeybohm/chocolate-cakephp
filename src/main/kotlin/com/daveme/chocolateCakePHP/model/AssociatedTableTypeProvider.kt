@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignatures
-import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.hasFetchTableMethodCall
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.hasTableRegistryGetCall
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isDefinitelyTableClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
+import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
@@ -133,7 +133,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             "v1" -> {
                 val receiverSignature = possibleTableName.substringAfter('.', "")
                     .substringBefore(TYPE_PROVIDER_END_CHAR)
-                getConfiguredAssociationType(
+                configuredAssociationType(
                     project,
                     phpIndex,
                     settings,
@@ -141,7 +141,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                     receiverTableClasses(project, phpIndex, receiverSignature)
                 )
             }
-            "v3" -> getConfiguredAssociationType(
+            "v3" -> configuredAssociationType(
                 project,
                 phpIndex,
                 settings,
@@ -208,7 +208,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             )
             val resultClasses = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {
-                resultClasses += phpIndex.getPossibleTableClasses(settings, possibleTableName)
+                resultClasses += phpIndex.possibleTableClasses(settings, possibleTableName)
             }
             if (resultClasses.isNotEmpty()) {
                 // todo add association classes?
@@ -218,7 +218,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         return emptyList()
     }
 
-    private fun getConfiguredAssociationType(
+    private fun configuredAssociationType(
         project: Project,
         phpIndex: PhpIndex,
         settings: Settings,
@@ -237,7 +237,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             result.add(configured.type)
         }
         if (configured == null || !configured.hasInitializeLoad) {
-            getAllPossibleAssociationTableClassesFromName(phpIndex, settings, associationName)
+            possibleAssociationTableClasses(phpIndex, settings, associationName)
                 ?.let { result.add(it) }
         }
         return if (result.isEmpty) null else result
@@ -265,12 +265,12 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             .filter { it.startsWith("\\") && it.isAnyTableClass() }
     }
 
-    private fun getAllPossibleAssociationTableClassesFromName(
+    private fun possibleAssociationTableClasses(
         phpIndex: PhpIndex,
         settings: Settings,
         possibleTableName: String
     ): PhpType? {
-        val resultClasses = phpIndex.getPossibleTableClasses(settings, possibleTableName)
+        val resultClasses = phpIndex.possibleTableClasses(settings, possibleTableName)
         if (resultClasses.isNotEmpty()) {
             val result = associationClassesType()
             resultClasses.forEach { result.add(it.fqn) }

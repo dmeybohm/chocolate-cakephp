@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
-import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
+import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
@@ -65,7 +65,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
 
             val type = classReference.type
             val phpIndex = PhpIndex.getInstance(psiElement.project)
-            val viewHelperSubclasses = phpIndex.getViewHelperSubclasses(settings)
+            val viewHelperSubclasses = phpIndex.viewHelperSubclasses(settings)
             val filtered = viewHelperSubclasses.filter { !type.types.contains(it.fqn) }
 
             val isCurrentFileAViewHelper = filtered.size < viewHelperSubclasses.size

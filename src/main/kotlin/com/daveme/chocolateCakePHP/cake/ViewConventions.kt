@@ -236,7 +236,7 @@ sealed class ViewConventions(val id: Char) {
          * The conventions of a file that renders templates: a view file, or a controller or cell class.
          */
         fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): ViewConventions =
-            templatesDirectoryOfViewFile(project, settings, file)?.conventions
+            templatesDirOfViewFile(project, settings, file)?.conventions
                 ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
 
         /**
@@ -251,7 +251,7 @@ sealed class ViewConventions(val id: Char) {
             if (isController) {
                 return ofRenderingFile(project, settings, file)
             }
-            return templatesDirectoryOfViewFile(project, settings, file)?.conventions
+            return templatesDirOfViewFile(project, settings, file)?.conventions
         }
 
         /**
@@ -264,7 +264,7 @@ sealed class ViewConventions(val id: Char) {
             file: VirtualFile,
             isController: Boolean,
         ): List<ViewConventions> {
-            templatesDirectoryOfViewFile(project, settings, file)?.let { return listOf(it.conventions) }
+            templatesDirOfViewFile(project, settings, file)?.let { return listOf(it.conventions) }
             return when (ofSourceFile(project, settings, file, isController)) {
                 null -> emptyList()
                 CakeTwo -> listOf(CakeTwo)

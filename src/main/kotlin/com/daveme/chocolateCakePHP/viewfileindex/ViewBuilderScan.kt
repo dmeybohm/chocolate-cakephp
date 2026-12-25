@@ -91,7 +91,7 @@ private fun parseViewBuilderCall(
     //         -> receiver: METHOD_REFERENCE (viewBuilder)
     //             -> receiver: VARIABLE ($this)
 
-    val methodName = getMethodName(node)?.let { name ->
+    val methodName = methodNameOf(node)?.let { name ->
         viewBuilderMethods.firstOrNull { it.equals(name, ignoreCase = true) }
     } ?: return null  // Early exit for non-target methods
 
@@ -122,7 +122,7 @@ private fun parseViewBuilderCall(
     if (receiverMethodRef?.let { isViewBuilderChain(it) } != true) {
         return null
     }
-    val methodNameOffset = getMethodNameOffset(node) ?: return null
+    val methodNameOffset = methodNameOffsetOf(node) ?: return null
 
     return ViewBuilderCallInfo(
         methodName = methodName,
@@ -140,7 +140,7 @@ private fun isViewBuilderChain(node: ASTNode): Boolean {
         if (isViewBuilderMethodCall(current)) {
             return true
         }
-        current = getReceiverMethodRef(current)
+        current = receiverMethodRefOf(current)
     }
     return false
 }
@@ -148,7 +148,7 @@ private fun isViewBuilderChain(node: ASTNode): Boolean {
 /**
  * Get the receiver METHOD_REFERENCE from a METHOD_REFERENCE node
  */
-private fun getReceiverMethodRef(node: ASTNode): ASTNode? =
+private fun receiverMethodRefOf(node: ASTNode): ASTNode? =
     node.firstChildOrNull { it.isMethodReference() }
 
 private fun isViewBuilderMethodCall(node: ASTNode): Boolean {

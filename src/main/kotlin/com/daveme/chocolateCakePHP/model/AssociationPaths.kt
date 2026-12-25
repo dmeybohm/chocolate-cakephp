@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
+import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
@@ -86,7 +86,7 @@ fun associationTargetTables(project: Project, tables: Collection<String>, alias:
     val result = configured?.classes.orEmpty().map { it.fqn }.toMutableList()
     if (configured == null || !configured.hasInitializeLoad) {
         PhpIndex.getInstance(project)
-            .getPossibleTableClasses(Settings.getInstance(project), alias)
+            .possibleTableClasses(Settings.getInstance(project), alias)
             .mapTo(result) { it.fqn }
     }
     return result.distinct()

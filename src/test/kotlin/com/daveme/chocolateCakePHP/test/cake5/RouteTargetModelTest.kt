@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.cake.getControllerSubclasses
+import com.daveme.chocolateCakePHP.cake.controllerSubclasses
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.routing.ResolvedRouteTarget
 import com.daveme.chocolateCakePHP.routing.RouteContextController
@@ -229,7 +229,7 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
     }
 
     fun `test controller subclasses leave out the app controller`() {
-        val names = phpIndex.getControllerSubclasses(settings).map { it.fqn }.toSet()
+        val names = phpIndex.controllerSubclasses(settings).map { it.fqn }.toSet()
         assertContainsElements(
             names,
             "\\App\\Controller\\MovieController",

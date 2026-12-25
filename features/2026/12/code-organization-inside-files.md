@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. In progress: steps 1 to 4 are implemented. This follows
+Planned 2026-12-25. In progress: steps 1 to 5 are implemented. This follows
 [code-organization-consistency](code-organization-consistency.md), whose steps are merged. It is a
 plan for six changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -463,3 +463,4 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   use it.
 - Step 4, on `code-organization-long-functions`, as planned. All the tests of `cake2` and
   `cake3` were run for `templatesDirectoryOfViewFile`.
+- Step 5, on `code-organization-names`, as planned.

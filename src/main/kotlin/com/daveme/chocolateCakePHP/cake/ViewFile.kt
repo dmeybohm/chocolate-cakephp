@@ -64,7 +64,7 @@ data class ViewFile(val conventions: ViewConventions, val templateKey: String, v
  * plugin belongs to that plugin, under the key it has in the plugin.
  */
 fun viewFileOf(project: Project, settings: Settings, file: VirtualFile): ViewFile? {
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return null
+    val templatesDir = templatesDirOfViewFile(project, settings, file) ?: return null
     val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
     val key = templateKeyOfPath(templatesDir, settings, relativePath)
@@ -103,7 +103,7 @@ fun viewFileOf(project: Project, settings: Settings, file: PsiFile): ViewFile? {
  */
 internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
     val project = file.project
-    val templatesDir = templatesDirectoryOfViewFile(project, settings, file)
+    val templatesDir = templatesDirOfViewFile(project, settings, file)
         ?: return false
 
     val virtualFile = file.virtualFile ?: return false

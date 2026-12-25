@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.getAllAncestorTypesFromFQNs
+import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.jetbrains.php.PhpIndex
 
@@ -17,7 +17,7 @@ class PhpClassesTest : BaseTestCase() {
             }
         """.trimIndent())
 
-        val ancestors = PhpIndex.getInstance(project).getAllAncestorTypesFromFQNs(listOf("\\Lamp"))
+        val ancestors = PhpIndex.getInstance(project).allAncestorTypesFromFQNs(listOf("\\Lamp"))
 
         assertEquals(listOf("\\Lamp", "\\Light", "\\Dimming", "\\Switchable"), ancestors.map { it.fqn })
     }

@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeTwoControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateKeyOfName
 import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
@@ -86,7 +86,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         settings: Settings
     ) {
         // VFS-only checks first: most PHP files are not under a templates directory
-        val templatesDir = templatesDirectoryOfViewFile(project, settings, virtualFile) ?: return
+        val templatesDir = templatesDirOfViewFile(project, settings, virtualFile) ?: return
         val text = inputData.contentAsText
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return

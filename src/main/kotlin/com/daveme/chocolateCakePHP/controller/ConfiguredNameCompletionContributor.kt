@@ -7,10 +7,10 @@ import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
-import com.daveme.chocolateCakePHP.cake.getComponentSubclasses
-import com.daveme.chocolateCakePHP.cake.getModelSubclasses
-import com.daveme.chocolateCakePHP.cake.getViewHelperSubclasses
+import com.daveme.chocolateCakePHP.cake.componentSubclasses
+import com.daveme.chocolateCakePHP.cake.modelSubclasses
 import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
+import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNamePosition
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameRole
@@ -220,9 +220,9 @@ private fun candidates(
     isCakeTwo: Boolean
 ): List<Pair<String, String>> {
     val classes = when (kind) {
-        MemberKind.COMPONENT -> phpIndex.getComponentSubclasses(settings)
-        MemberKind.HELPER -> phpIndex.getViewHelperSubclasses(settings)
-        MemberKind.TABLE, MemberKind.ASSOCIATION -> phpIndex.getModelSubclasses(settings)
+        MemberKind.COMPONENT -> phpIndex.componentSubclasses(settings)
+        MemberKind.HELPER -> phpIndex.viewHelperSubclasses(settings)
+        MemberKind.TABLE, MemberKind.ASSOCIATION -> phpIndex.modelSubclasses(settings)
     }
     return classes
         .filter { !it.isAbstract && isGlobal(it.fqn) == isCakeTwo }

@@ -7,7 +7,7 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
+import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
@@ -160,7 +160,7 @@ data class MissingCell(
  * app's for a call outside a view file.
  */
 fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile): TemplatesDir? =
-    templatesDirectoryOfViewFile(project, settings, file) ?: appTemplatesDir(settings)
+    templatesDirOfViewFile(project, settings, file) ?: appTemplatesDir(settings)
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
     val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
