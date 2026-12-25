@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.cake.isTopLevelTableClass
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
@@ -69,9 +68,5 @@ class CustomFinderGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         return phpIndex.customFinderMethods(tableTypes, sourceElement.text).toTypedArray()
-    }
-
-    override fun getActionText(context: DataContext): String? {
-        return super<GotoDeclarationHandler>.getActionText(context)
     }
 }

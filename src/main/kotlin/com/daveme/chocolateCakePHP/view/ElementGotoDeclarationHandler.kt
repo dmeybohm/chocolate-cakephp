@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
@@ -63,6 +62,4 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
             }?.files(project).orEmpty()
         }.distinct().toTypedArray()
     }
-
-    override fun getActionText(dataContext: DataContext): String? = null
 }

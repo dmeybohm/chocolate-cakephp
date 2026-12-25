@@ -8,7 +8,6 @@ import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
@@ -86,9 +85,5 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
         return PhpIndex.getInstance(sourceElement.project)
             .getClassesByFQN(tableClass)
             .toTypedArray()
-    }
-
-    override fun getActionText(context: DataContext): String? {
-        return super<GotoDeclarationHandler>.getActionText(context)
     }
 }

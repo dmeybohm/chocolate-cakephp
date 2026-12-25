@@ -8,7 +8,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
@@ -65,6 +64,4 @@ class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
         }
         return PsiElement.EMPTY_ARRAY
     }
-
-    override fun getActionText(dataContext: DataContext): String? = null
 }

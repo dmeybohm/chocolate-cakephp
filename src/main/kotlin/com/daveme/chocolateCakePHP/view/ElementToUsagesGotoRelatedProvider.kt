@@ -85,20 +85,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
 
     private fun computeContainerName(element: PsiElement): String? {
         val file = element.containingFile
-        val vFile = file?.virtualFile ?: return null
-
         // "Movie" for "templates/Movie/index.php"
-        val parent = vFile.parent ?: return null
-        val grandParent = parent.parent
-
-        return if (grandParent != null &&
-            (parent.name == "element" || parent.name == "Element" || parent.name == "Elements")
-        ) {
-            // Element in root: just show "element"
-            parent.name
-        } else {
-            // View or nested element: show parent directory
-            parent.name
-        }
+        return file?.virtualFile?.parent?.name
     }
 }

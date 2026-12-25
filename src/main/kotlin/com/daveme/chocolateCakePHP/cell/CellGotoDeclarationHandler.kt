@@ -14,7 +14,6 @@ import com.daveme.chocolateCakePHP.core.plainContents
 import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.outsideViewResolution
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
@@ -103,6 +102,4 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
             }?.files(project).orEmpty()
         }.distinct().toTypedArray()
     }
-
-    override fun getActionText(dataContext: DataContext): String? = null
 }

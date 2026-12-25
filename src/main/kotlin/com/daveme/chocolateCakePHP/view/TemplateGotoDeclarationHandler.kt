@@ -9,13 +9,13 @@ import com.daveme.chocolateCakePHP.cake.templateNamesOfClickedLiteral
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -130,7 +130,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
             val containingMethod = PsiTreeUtil.getParentOfType(
                 methodRef,
-                com.jetbrains.php.lang.psi.elements.Method::class.java
+                Method::class.java
             )
             val chainedSetTemplate = findChainedSetTemplate(methodRef, containingMethod)
 
@@ -166,7 +166,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
      */
     private fun findChainedSetTemplate(
         setTemplatePathRef: MethodReference,
-        containingMethod: com.jetbrains.php.lang.psi.elements.Method?
+        containingMethod: Method?
     ): MethodReference? {
         if (containingMethod == null) return null
 
@@ -203,6 +203,4 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             .distinct()
             .toTypedArray()
     }
-
-    override fun getActionText(dataContext: DataContext): String? = null
 }
