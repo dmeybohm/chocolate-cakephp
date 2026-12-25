@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.viewvariable
 
-import com.daveme.chocolateCakePHP.core.firstChildWhere
+import com.daveme.chocolateCakePHP.core.firstChildOrNull
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.hashElementKey
 import com.daveme.chocolateCakePHP.core.hashElementValueNode
 import com.daveme.chocolateCakePHP.core.isArrayAccessExpression
@@ -45,8 +46,7 @@ internal fun parseDataArgument(node: ASTNode): List<RawViewVar> {
  */
 private fun parseArrayCreation(arrayNode: ASTNode): List<RawViewVar> {
     val variables = mutableListOf<RawViewVar>()
-    var child = arrayNode.firstChildNode
-    while (child != null) {
+    arrayNode.forEachChild { child ->
         if (child.isHashArrayElement()) {
             val key = hashElementKey(child)
             if (key != null) {
@@ -59,7 +59,6 @@ private fun parseArrayCreation(arrayNode: ASTNode): List<RawViewVar> {
                 variables.add(RawViewVar(key, VarKind.ARRAY, child.startOffset, handle))
             }
         }
-        child = child.treeNext
     }
     return variables
 }
@@ -68,7 +67,7 @@ private fun parseArrayCreation(arrayNode: ASTNode): List<RawViewVar> {
  * `compact('foo', 'bar')` -> COMPACT entries; each name is also the local symbol to resolve.
  */
 private fun parseCompactCall(compactNode: ASTNode): List<RawViewVar> {
-    val paramList = firstChildWhere(compactNode) { it.isParameterList() } ?: return emptyList()
+    val paramList = compactNode.firstChildOrNull { it.isParameterList() } ?: return emptyList()
     return paramList.parameterNodes().mapNotNull { paramNode ->
         val name = paramNode.stringLiteralValue() ?: return@mapNotNull null
         RawViewVar(

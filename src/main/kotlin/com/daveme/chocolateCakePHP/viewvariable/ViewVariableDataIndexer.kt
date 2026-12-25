@@ -17,6 +17,7 @@ import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.collectMethodCalls
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isArrayValue
 import com.daveme.chocolateCakePHP.core.isVariable
@@ -230,8 +231,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         val variables = mutableListOf<RawViewVar>()
 
         val keyNames = mutableListOf<String>()
-        var keyChild = keysArray.firstChildNode
-        while (keyChild != null) {
+        keysArray.forEachChild { keyChild ->
             if (keyChild.isArrayValue()) {
                 val valueChild = keyChild.firstChildNode
                 if (valueChild != null) {
@@ -241,19 +241,16 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
                     }
                 }
             }
-            keyChild = keyChild.treeNext
         }
 
         val valueNodes = mutableListOf<ASTNode>()
-        var valueChild = valuesArray.firstChildNode
-        while (valueChild != null) {
+        valuesArray.forEachChild { valueChild ->
             if (valueChild.isArrayValue()) {
                 val actualValue = valueChild.firstChildNode
                 if (actualValue != null) {
                     valueNodes.add(actualValue)
                 }
             }
-            valueChild = valueChild.treeNext
         }
 
         for (i in keyNames.indices) {

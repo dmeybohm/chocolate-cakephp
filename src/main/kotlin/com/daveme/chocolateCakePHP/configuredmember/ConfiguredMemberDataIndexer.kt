@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.configuredmember
 
 import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.firstChildOrNull
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.getStaticClassRefOrNull
 import com.daveme.chocolateCakePHP.core.hashElementKey
 import com.daveme.chocolateCakePHP.core.hashElementValueNode
@@ -115,8 +117,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
     }
 
     private fun collectMethodCallLoads(node: ASTNode, methodName: String?, out: MutableList<MemberLoad>) {
-        var child = node.firstChildNode
-        while (child != null) {
+        node.forEachChild { child ->
             when {
                 // Nested classes get their own key:
                 child.isClass() -> {}
@@ -129,7 +130,6 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
                     collectMethodCallLoads(child, methodName, out)
                 }
             }
-            child = child.treeNext
         }
     }
 
@@ -211,8 +211,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
         if (!arrayNode.isArrayCreationExpression()) {
             return
         }
-        var child = arrayNode.firstChildNode
-        while (child != null) {
+        arrayNode.forEachChild { child ->
             if (child.isHashArrayElement()) {
                 val key = hashElementKey(child)
                 val value = hashElementValueNode(child)
@@ -230,7 +229,6 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
                     ).readArray(value)
                 }
             }
-            child = child.treeNext
         }
     }
 
@@ -253,8 +251,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
          */
         fun readArray(arrayNode: ASTNode): Boolean {
             var isComplete = true
-            var child = arrayNode.firstChildNode
-            while (child != null) {
+            arrayNode.forEachChild { child ->
                 if (child.isArrayValue()) {
                     val loadedName = child.firstChildNode?.let { literalString(it) }
                     if (loadedName != null) {
@@ -276,7 +273,6 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
                         isComplete = false
                     }
                 }
-                child = child.treeNext
             }
             return isComplete
         }
@@ -308,15 +304,13 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
             if (!arrayNode.isArrayCreationExpression()) {
                 return null
             }
-            var child = arrayNode.firstChildNode
-            while (child != null) {
+            arrayNode.forEachChild { child ->
                 if (child.isHashArrayElement()) {
                     return hashElementKey(child)?.takeIf { it.isNotEmpty() }
                 }
                 if (child.isArrayValue()) {
                     return null
                 }
-                child = child.treeNext
             }
             return null
         }
@@ -359,14 +353,8 @@ private fun optionValue(options: ASTNode, key: String): ASTNode? {
     if (!options.isArrayCreationExpression()) {
         return null
     }
-    var child = options.firstChildNode
-    while (child != null) {
-        if (child.isHashArrayElement() && hashElementKey(child) == key) {
-            return hashElementValueNode(child)
-        }
-        child = child.treeNext
-    }
-    return null
+    return options.firstChildOrNull { it.isHashArrayElement() && hashElementKey(it) == key }
+        ?.let { hashElementValueNode(it) }
 }
 
 private fun literalString(node: ASTNode): String? =

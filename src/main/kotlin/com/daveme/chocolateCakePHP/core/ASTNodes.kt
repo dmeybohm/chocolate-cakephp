@@ -83,6 +83,25 @@ fun ASTNode.isClosure() = this.elementType == PhpElementTypes.CLOSURE
 fun ASTNode.isScopeNode() = this.isClassMethod() || this.isFunction() || this.isClosure()
 
 /**
+ * Calls [action] on each direct child of this node, in order, without making a list of them.
+ */
+inline fun ASTNode.forEachChild(action: (ASTNode) -> Unit) {
+    var child = firstChildNode
+    while (child != null) {
+        action(child)
+        child = child.treeNext
+    }
+}
+
+/**
+ * The first direct child of this node that [predicate] accepts.
+ */
+inline fun ASTNode.firstChildOrNull(predicate: (ASTNode) -> Boolean): ASTNode? {
+    forEachChild { if (predicate(it)) return it }
+    return null
+}
+
+/**
  * The syntactic parts of a METHOD_REFERENCE node such as `$this->set('a', $b)`.
  *
  * [receiverName] is the bare variable name of the receiver ("this" for `$this->...`), or null
@@ -108,15 +127,13 @@ data class MethodCallParts(
  */
 fun ASTNode.parameterNodes(): List<ASTNode> {
     val result = mutableListOf<ASTNode>()
-    var child = firstChildNode
-    while (child != null) {
+    forEachChild { child ->
         if (child.elementType != TokenType.WHITE_SPACE &&
             child.elementType != PhpTokenTypes.opCOMMA &&
             child.psi !is PsiComment
         ) {
             result.add(child)
         }
-        child = child.treeNext
     }
     return result
 }
@@ -131,14 +148,12 @@ fun ASTNode.readMethodCall(): MethodCallParts? {
     var receiverName: String? = null
     var methodName: String? = null
     var parameters: List<ASTNode> = emptyList()
-    var child = firstChildNode
-    while (child != null) {
+    forEachChild { child ->
         when {
             child.isVariable() -> receiverName = child.text.removePrefix("$")
             child.elementType == PhpTokenTypes.IDENTIFIER -> methodName = child.text
             child.isParameterList() -> parameters = child.parameterNodes()
         }
-        child = child.treeNext
     }
     return MethodCallParts(this, receiverName, methodName, parameters)
 }
@@ -162,10 +177,8 @@ private fun collectMethodCallsInto(
     if (parts != null && predicate(parts)) {
         result.add(parts)
     }
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         collectMethodCallsInto(child, result, predicate)
-        child = child.treeNext
     }
 }
 
@@ -192,10 +205,8 @@ fun ASTNode.methodDeclarations(): List<MethodDeclaration> {
 
 private fun collectMethodDeclarationsInto(node: ASTNode, result: MutableList<MethodDeclaration>) {
     node.methodDeclaration()?.let { result.add(it) }
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         collectMethodDeclarationsInto(child, result)
-        child = child.treeNext
     }
 }
 
@@ -209,23 +220,19 @@ fun ASTNode.methodDeclaration(): MethodDeclaration? {
     var isPublic = true  // PHP default visibility is public if unspecified
     var methodName: String? = null
 
-    var child = firstChildNode
-    while (child != null) {
+    forEachChild { child ->
         when {
             child.isModifierList() -> {
-                var modifier = child.firstChildNode
-                while (modifier != null) {
+                child.forEachChild { modifier ->
                     when (modifier.elementType) {
                         PhpTokenTypes.kwPUBLIC -> isPublic = true
                         PhpTokenTypes.kwPRIVATE,
                         PhpTokenTypes.kwPROTECTED -> isPublic = false
                     }
-                    modifier = modifier.treeNext
                 }
             }
             child.elementType == PhpTokenTypes.IDENTIFIER -> methodName = child.text
         }
-        child = child.treeNext
     }
 
     return methodName?.let { MethodDeclaration(node = this, name = it, isPublic = isPublic) }
@@ -240,14 +247,7 @@ fun ASTNode.stringLiteralValue(): String? {
     if (isString()) {
         return plainStringValue()
     }
-    var child = firstChildNode
-    while (child != null) {
-        if (child.isString()) {
-            return child.plainStringValue()
-        }
-        child = child.treeNext
-    }
-    return null
+    return firstChildOrNull { it.isString() }?.plainStringValue()
 }
 
 /**
@@ -385,13 +385,11 @@ fun ASTNode.isConcatenation() = this.elementType == PhpElementTypes.CONCATENATIO
  */
 fun ASTNode.concatenationOperands(): List<ASTNode> {
     val result = mutableListOf<ASTNode>()
-    var child = firstChildNode
-    while (child != null) {
+    forEachChild { child ->
         when {
             child.isConcatenation() -> result += child.concatenationOperands()
             child.firstChildNode != null && child.psi !is PsiComment -> result += child
         }
-        child = child.treeNext
     }
     return result
 }
@@ -409,15 +407,13 @@ fun ASTNode.isCompactCall(): Boolean {
     if (!isFunctionCall()) {
         return false
     }
-    var child = firstChildNode
-    while (child != null) {
+    forEachChild { child ->
         if (child.isParameterList()) {
             return false
         }
         if (child.text.trim().removePrefix("\\").equals("compact", ignoreCase = true)) {
             return true
         }
-        child = child.treeNext
     }
     return false
 }
@@ -426,21 +422,10 @@ fun ASTNode.isCompactCall(): Boolean {
  * The string key of a `'key' => value` hash element, or null when the key is not a literal.
  */
 internal fun hashElementKey(hashElement: ASTNode): String? =
-    firstChildWhere(hashElement) { it.isArrayKey() }?.stringLiteralValue()
+    hashElement.firstChildOrNull { it.isArrayKey() }?.stringLiteralValue()
 
 /**
  * The value expression node of a `'key' => value` hash element.
  */
 internal fun hashElementValueNode(hashElement: ASTNode): ASTNode? =
-    firstChildWhere(hashElement) { it.isArrayValue() }?.firstChildNode
-
-internal fun firstChildWhere(node: ASTNode, predicate: (ASTNode) -> Boolean): ASTNode? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (predicate(child)) {
-            return child
-        }
-        child = child.treeNext
-    }
-    return null
-}
+    hashElement.firstChildOrNull { it.isArrayValue() }?.firstChildNode
