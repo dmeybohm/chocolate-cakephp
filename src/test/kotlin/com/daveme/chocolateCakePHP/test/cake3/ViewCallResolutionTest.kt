@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
@@ -12,7 +12,7 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
     private val blog = "cake3/plugins/Blog/src/Template"
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 
@@ -152,14 +152,14 @@ class ViewCallResolutionTest : Cake3BaseTestCase() {
     }
 
     fun `test a lower-case configured plugin is a prefix`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "lower", namespace = "\\Lower", pluginPath = "plugins/lower"))
         template("Element/other", directory = "cake3/plugins/lower/src/Template")
         val file = template("Movie/index")
         assertEquals(listOf("cake3/plugins/lower/src/Template/Element/box.ctp"), creates(file, ViewCallKind.ELEMENT, "lower.box"))
     }
 
     fun `test a vendor-namespaced prefix names its configured plugin`() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"))
         template("Element/other", directory = "cake3/plugins/Vendored/src/Template")
         val file = template("Movie/index")
         assertEquals(listOf("cake3/plugins/Vendored/src/Template/Element/box.ctp"), creates(file, ViewCallKind.ELEMENT, "Acme/Vendored.box"))

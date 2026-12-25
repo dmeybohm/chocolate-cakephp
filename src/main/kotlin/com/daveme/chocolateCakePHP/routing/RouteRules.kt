@@ -24,7 +24,7 @@ fun usesCakeTwoRouteRules(settings: Settings, file: VirtualFile?): Boolean = whe
  */
 internal fun routeRulesOf(settings: Settings, file: VirtualFile?): RouteRules? = when {
     usesCakeTwoRouteRules(settings, file) -> CakeTwoRouteRules(settings)
-    settings.cakeThreeOrLaterEnabled -> CakeThreeAndLaterRouteRules(settings)
+    settings.cakeThreeOrLaterEnabled -> CakeThreeOrLaterRouteRules(settings)
     else -> null
 }
 

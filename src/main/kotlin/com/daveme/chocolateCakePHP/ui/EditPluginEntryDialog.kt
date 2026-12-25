@@ -15,7 +15,7 @@ import com.intellij.util.ui.JBUI
 import java.util.function.Consumer
 import javax.swing.JComponent
 
-private const val CAKE_THREE_AND_LATER_VERSION = "CakePHP 3+"
+private const val CAKE_THREE_OR_LATER_VERSION = "CakePHP 3+"
 private const val CAKE_TWO_VERSION = "CakePHP 2"
 private const val PLUGIN_NAME_TOOLTIP =
     "The name used in CakePHP dot notation, e.g., 'MyPlugin' for MyPlugin.element_name"
@@ -27,7 +27,7 @@ class EditPluginEntryDialog(
     private val existingEntries: List<PluginEntry>,
     private val editingIndex: Int,
 ) : DialogWrapper(project, true, true) {
-    private val versionComboBox = ComboBox(arrayOf(CAKE_THREE_AND_LATER_VERSION, CAKE_TWO_VERSION))
+    private val versionComboBox = ComboBox(arrayOf(CAKE_THREE_OR_LATER_VERSION, CAKE_TWO_VERSION))
     private val pluginNameTextField = JBTextField()
     private val namespaceTextField = JBTextField()
     private val pluginPathTextField = JBTextField()
@@ -59,7 +59,7 @@ class EditPluginEntryDialog(
         } else {
             project != null && Settings.getInstance(project).pluginPathIsCakeTwo(initialEntry.pluginPath)
         }
-        versionComboBox.selectedItem = if (cakeTwo) CAKE_TWO_VERSION else CAKE_THREE_AND_LATER_VERSION
+        versionComboBox.selectedItem = if (cakeTwo) CAKE_TWO_VERSION else CAKE_THREE_OR_LATER_VERSION
 
         pluginNameTextField.text = initialEntry.pluginName
         pluginNameTextField.toolTipText = PLUGIN_NAME_TOOLTIP

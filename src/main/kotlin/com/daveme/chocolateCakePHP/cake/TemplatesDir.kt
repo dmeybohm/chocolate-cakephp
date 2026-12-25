@@ -21,7 +21,7 @@ fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
         )
         is SrcDirectory -> listOfNotNull(
             findRelativeFile(topDir.directory.parent, "templates")
-                ?.let { TemplatesDir(it, ViewConventions.cakeFourAndLater) },
+                ?.let { TemplatesDir(it, ViewConventions.cakeFourOrLater) },
             findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },
         )
     }
@@ -43,7 +43,7 @@ fun templatesDirOfViewFile(
     while (child != null && child != projectDir) {
         val parent = child.parent
         if (hasCakeFourOrLater && parent?.name == "templates") {
-            return TemplatesDir(parent, ViewConventions.cakeFourAndLater)
+            return TemplatesDir(parent, ViewConventions.cakeFourOrLater)
         }
         if (hasCakeThree && parent != null && matchesAppDirectory(parent, settings) && child.name == "Template") {
             return TemplatesDir(child, ViewConventions.cakeThree)

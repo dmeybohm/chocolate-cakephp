@@ -43,7 +43,7 @@ data class CakeTwoPluginConfig(
  * A CakePHP 3 or later plugin, whose classes are under a namespace.
  */
 @Tag("CakeThreePluginConfig")
-data class CakeThreeAndLaterPluginConfig(
+data class CakeThreeOrLaterPluginConfig(
 
     @Property
     override val pluginName: String = "",
@@ -89,7 +89,7 @@ data class LegacyPluginConfig(
  * `\Vendor\MyPlugin`.
  */
 fun PluginConfig.effectivePluginName(): String {
-    if (pluginName.isNotEmpty() || this !is CakeThreeAndLaterPluginConfig) {
+    if (pluginName.isNotEmpty() || this !is CakeThreeOrLaterPluginConfig) {
         return pluginName
     }
     // Backwards compat: derive from namespace
@@ -109,7 +109,7 @@ data class ThemeConfig(
     override val assetPath: String = "webroot"
 ) : ThemeOrPluginConfig
 
-fun defaultPluginConfig(): PluginConfig = CakeThreeAndLaterPluginConfig()
+fun defaultPluginConfig(): PluginConfig = CakeThreeOrLaterPluginConfig()
 
 fun defaultThemeConfig(): ThemeConfig = ThemeConfig()
 
@@ -139,7 +139,7 @@ fun Settings.pluginPrefixOf(name: String): PluginPrefix? {
     }
     val prefix = name.substring(0, dotIndex)
     val config = findPluginConfigByName(prefix)
-        ?: cakeThreeAndLaterPluginConfigs.takeIf { prefix.contains('/') }?.firstOrNull { config ->
+        ?: cakeThreeOrLaterPluginConfigs.takeIf { prefix.contains('/') }?.firstOrNull { config ->
             config.namespace.trim('\\').replace('\\', '/') == prefix
         }
         ?: return null

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -14,7 +14,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
     private val navigation by lazy { ViewNavigation(myFixture) }
 
     override fun setUpTestFiles() {
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
         myFixture.configureByFiles("cake3/src/Controller/AppController.php")
     }
 

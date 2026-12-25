@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeConfig
 import com.intellij.psi.PsiFile
@@ -79,8 +79,8 @@ class AssetGotoDeclarationTest : Cake5BaseTestCase() {
         val settings = Settings.getInstance(project)
         val state = settings.state.copy()
         state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(pluginName = "TestPlugin", namespace = "\\TestPlugin", pluginPath = "plugins/TestPlugin"),
-            CakeThreeAndLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"),
+            CakeThreeOrLaterPluginConfig(pluginName = "TestPlugin", namespace = "\\TestPlugin", pluginPath = "plugins/TestPlugin"),
+            CakeThreeOrLaterPluginConfig(namespace = "\\Acme\\Vendored", pluginPath = "plugins/Vendored"),
         )
         state.themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/MyTheme"))
         settings.loadState(state)

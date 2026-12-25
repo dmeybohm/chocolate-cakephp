@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.intellij.psi.PsiFile
@@ -21,7 +21,7 @@ class RenderBackLinksTest : Cake4BaseTestCase() {
         myFixture.configureByFiles("cake4/src4/Controller/AppController.php")
         writeFile("$templatesDirectory/.keep", "")
         writeFile("$blog/.keep", "")
-        configurePlugin(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        configurePlugin(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun blogController(name: String, body: String): PsiFile =

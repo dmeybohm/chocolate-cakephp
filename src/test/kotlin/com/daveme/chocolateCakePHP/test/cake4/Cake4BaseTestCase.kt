@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 
 abstract class Cake4BaseTestCase : BaseTestCase() {
@@ -20,7 +20,7 @@ abstract class Cake4BaseTestCase : BaseTestCase() {
             cakeThreeOrLaterForceEnabled = true
             cakeTwoForceEnabled = false
             appDirectory = "src4"
-            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(
+            pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(
                 pluginName = "TestPlugin",
                 namespace = "\\TestPlugin",
                 pluginPath = "vendor/test/test_plugin"

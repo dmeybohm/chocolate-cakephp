@@ -89,6 +89,14 @@ A declaration that only its own file uses is `private`.
 A function that takes the settings takes no `project` beside them, and
 reads `settings.project`.
 
+## Names
+
+- A name says which CakePHP versions it covers. A version alone, as
+  `CakeTwo`, means that version only.
+- A name that covers a version and those after it says `OrLater`:
+  `cakeThreeOrLaterEnabled`, `CakeThreeOrLaterRouteRules`,
+  `CAKE_THREE_OR_LATER_VERSION`. No other word is used for this.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans

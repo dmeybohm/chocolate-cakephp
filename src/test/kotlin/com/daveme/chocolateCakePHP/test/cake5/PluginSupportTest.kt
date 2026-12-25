@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
 import com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 
@@ -35,14 +35,14 @@ class PluginSupportTest : Cake5BaseTestCase() {
         // Configure the TestPlugin
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreeAndLaterPluginConfig(
+                CakeThreeOrLaterPluginConfig(
                     pluginName = "TestPlugin",
                     namespace = "\\TestPlugin",
                     pluginPath = "plugins/TestPlugin",
                     srcPath = "src",
                     assetPath = "webroot"
                 ),
-                CakeThreeAndLaterPluginConfig(
+                CakeThreeOrLaterPluginConfig(
                     pluginName = "TestPluginExtra",
                     namespace = "\\TestPluginExtra",
                     pluginPath = "plugins/TestPluginExtra",
@@ -56,7 +56,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
     fun `test element of a plugin with no template directory goes nowhere`() {
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreeAndLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+                CakeThreeOrLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
             )
         }
 
@@ -71,7 +71,7 @@ class PluginSupportTest : Cake5BaseTestCase() {
     fun `test render of a plugin with no template directory goes nowhere`() {
         updateSettings {
             pluginConfigs = listOf(
-                CakeThreeAndLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
+                CakeThreeOrLaterPluginConfig(pluginName = "NoTemplates", pluginPath = "plugins/NoTemplates")
             )
         }
 

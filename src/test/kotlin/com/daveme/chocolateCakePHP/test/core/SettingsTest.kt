@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.core.CakeAutoDetectedValues
 import com.daveme.chocolateCakePHP.core.CakePhpAutoDetector
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.core.PluginConfig
@@ -320,27 +320,27 @@ class SettingsTest() : HeavyPlatformTestCase() {
     // ========== effectivePluginName() Tests ==========
 
     fun `test effectivePluginName returns pluginName when set`() {
-        val config = CakeThreeAndLaterPluginConfig(pluginName = "MyPlugin", namespace = "\\Vendor\\SomethingElse")
+        val config = CakeThreeOrLaterPluginConfig(pluginName = "MyPlugin", namespace = "\\Vendor\\SomethingElse")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName derives from namespace when pluginName is empty`() {
-        val config = CakeThreeAndLaterPluginConfig(namespace = "\\Vendor\\MyPlugin")
+        val config = CakeThreeOrLaterPluginConfig(namespace = "\\Vendor\\MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles namespace without backslash prefix`() {
-        val config = CakeThreeAndLaterPluginConfig(namespace = "Vendor\\MyPlugin")
+        val config = CakeThreeOrLaterPluginConfig(namespace = "Vendor\\MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles simple namespace`() {
-        val config = CakeThreeAndLaterPluginConfig(namespace = "MyPlugin")
+        val config = CakeThreeOrLaterPluginConfig(namespace = "MyPlugin")
         assertEquals("MyPlugin", config.effectivePluginName())
     }
 
     fun `test effectivePluginName handles empty namespace`() {
-        val config = CakeThreeAndLaterPluginConfig(namespace = "")
+        val config = CakeThreeOrLaterPluginConfig(namespace = "")
         assertEquals("", config.effectivePluginName())
     }
 
@@ -360,7 +360,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
             it.pluginConfigs = listOf(LegacyPluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo"))
         }
         assertEquals(
-            listOf(CakeThreeAndLaterPluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo")),
+            listOf(CakeThreeOrLaterPluginConfig(namespace = "\\Foo", pluginPath = "app/Plugin/Foo")),
             settings.pluginConfigs,
         )
     }
@@ -385,7 +385,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         assertEquals(
             listOf(
                 CakeTwoPluginConfig(pluginName = "Blog", pluginPath = "legacy/Plugin/Blog"),
-                CakeThreeAndLaterPluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),
+                CakeThreeOrLaterPluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),
             ),
             settings.pluginConfigs,
         )
@@ -405,7 +405,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
             it.cakeThreeOrLaterForceEnabled = true
             it.pluginConfigs = listOf(LegacyPluginConfig(pluginPath = "plugins/Foo"))
         }
-        assertEquals(listOf(CakeThreeAndLaterPluginConfig(pluginPath = "plugins/Foo")), settings.pluginConfigs)
+        assertEquals(listOf(CakeThreeOrLaterPluginConfig(pluginPath = "plugins/Foo")), settings.pluginConfigs)
     }
 
     fun `test cakephp 2 legacy entry with no name and no path is dropped`() {
@@ -422,15 +422,15 @@ class SettingsTest() : HeavyPlatformTestCase() {
             it.pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
                 CakeTwoPluginConfig(pluginName = "Search", pluginPath = "app/Plugin/Search"),
-                CakeThreeAndLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
+                CakeThreeOrLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
             )
         }
         assertEquals(
             listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
                 CakeTwoPluginConfig(pluginName = "Search", pluginPath = "app/Plugin/Search"),
-                CakeThreeAndLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
-                CakeThreeAndLaterPluginConfig(namespace = "\\Shop", pluginPath = ""),
+                CakeThreeOrLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"),
+                CakeThreeOrLaterPluginConfig(namespace = "\\Shop", pluginPath = ""),
             ),
             settings.pluginConfigs,
         )
@@ -438,11 +438,11 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test pluginConfigs follows a stored list edited in place`() {
         val settings = Settings.getInstance(project)
-        val stored = mutableListOf<StoredPluginConfig>(CakeThreeAndLaterPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
+        val stored = mutableListOf<StoredPluginConfig>(CakeThreeOrLaterPluginConfig(pluginName = "Blog", pluginPath = "plugins/Blog"))
         settings.state.pluginConfigs = stored
         assertEquals(listOf("Blog"), settings.pluginConfigs.map { it.pluginName })
 
-        stored += CakeThreeAndLaterPluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop")
+        stored += CakeThreeOrLaterPluginConfig(pluginName = "Shop", pluginPath = "plugins/Shop")
         assertEquals(listOf("Blog", "Shop"), settings.pluginConfigs.map { it.pluginName })
     }
 
@@ -450,10 +450,10 @@ class SettingsTest() : HeavyPlatformTestCase() {
         val settings = Settings.getInstance(project)
         val namespaces = mutableListOf("\\Blog")
         settings.state.pluginNamespaces = namespaces
-        assertEquals(listOf("\\Blog"), settings.cakeThreeAndLaterPluginConfigs.map { it.namespace })
+        assertEquals(listOf("\\Blog"), settings.cakeThreeOrLaterPluginConfigs.map { it.namespace })
 
         namespaces += "\\Shop"
-        assertEquals(listOf("\\Blog", "\\Shop"), settings.cakeThreeAndLaterPluginConfigs.map { it.namespace })
+        assertEquals(listOf("\\Blog", "\\Shop"), settings.cakeThreeOrLaterPluginConfigs.map { it.namespace })
     }
 
     // ========== findPluginConfigByName() Tests ==========
@@ -461,7 +461,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName finds by pluginName`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\BlogPlugin", pluginPath = "plugins/Blog")
+            CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\BlogPlugin", pluginPath = "plugins/Blog")
         )
 
         val result = settings.findPluginConfigByName("Blog")
@@ -473,31 +473,31 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName backwards compat derives from namespace`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(namespace = "\\Vendor\\MyPlugin", pluginPath = "plugins/MyPlugin")
+            CakeThreeOrLaterPluginConfig(namespace = "\\Vendor\\MyPlugin", pluginPath = "plugins/MyPlugin")
         )
 
         // Should find by deriving plugin name from namespace
         val result = settings.findPluginConfigByName("MyPlugin")
         assertNotNull(result)
-        assertEquals("\\Vendor\\MyPlugin", (result as CakeThreeAndLaterPluginConfig).namespace)
+        assertEquals("\\Vendor\\MyPlugin", (result as CakeThreeOrLaterPluginConfig).namespace)
     }
 
     fun `test findPluginConfigByName backwards compat with simple namespace`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(namespace = "Blog", pluginPath = "plugins/Blog")
+            CakeThreeOrLaterPluginConfig(namespace = "Blog", pluginPath = "plugins/Blog")
         )
 
         val result = settings.findPluginConfigByName("Blog")
         assertNotNull(result)
-        assertEquals("Blog", (result as CakeThreeAndLaterPluginConfig).namespace)
+        assertEquals("Blog", (result as CakeThreeOrLaterPluginConfig).namespace)
         assertEquals("plugins/Blog", result.pluginPath)
     }
 
     fun `test findPluginConfigByName returns null when no match`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(pluginName = "MyPlugin", pluginPath = "plugins/MyPlugin")
+            CakeThreeOrLaterPluginConfig(pluginName = "MyPlugin", pluginPath = "plugins/MyPlugin")
         )
 
         val result = settings.findPluginConfigByName("NonExistent")
@@ -507,7 +507,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test findPluginConfigByName pluginName takes precedence over namespace derivation`() {
         val settings = Settings.getInstance(project)
         settings.state.pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(pluginName = "DebugKit", namespace = "\\CakePHP\\DebugKit", pluginPath = "vendor/cakephp/debug_kit")
+            CakeThreeOrLaterPluginConfig(pluginName = "DebugKit", namespace = "\\CakePHP\\DebugKit", pluginPath = "vendor/cakephp/debug_kit")
         )
 
         // Should find by explicit pluginName

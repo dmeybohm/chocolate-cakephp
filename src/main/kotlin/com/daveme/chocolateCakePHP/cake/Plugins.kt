@@ -101,7 +101,7 @@ private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
             settings.configuredDirectory(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) }
         }
 
-private val cakeThreeAndLaterTemplateDirectoryNames = setOf("templates", "Template")
+private val cakeThreeOrLaterTemplateDirectoryNames = setOf("templates", "Template")
 
 /**
  * The namespace of the app, whose [plugin] is null, or of a CakePHP 3+ plugin.
@@ -113,20 +113,20 @@ data class UnitNamespace(val plugin: String?, val namespace: String)
  */
 fun unitNamespaces(settings: Settings): List<UnitNamespace> =
     listOf(UnitNamespace(null, settings.appNamespace)) +
-        settings.cakeThreeAndLaterPluginConfigs.map { UnitNamespace(it.effectivePluginName(), it.namespace) }
+        settings.cakeThreeOrLaterPluginConfigs.map { UnitNamespace(it.effectivePluginName(), it.namespace) }
 
 /**
  * The CakePHP 3+ plugin [file] belongs to, from its path: a configured plugin's path, a directory
  * under the `plugins` directory, or the app's [overrideDirectory] for a plugin. Null for a file of
  * the app itself.
  */
-fun cakeThreeAndLaterPluginName(
+fun cakeThreeOrLaterPluginName(
     file: VirtualFile,
     projectDir: VirtualFile?,
     settings: Settings,
     overrideDirectory: String
 ): String? {
-    val configuredDirectories = settings.cakeThreeAndLaterPluginConfigs
+    val configuredDirectories = settings.cakeThreeOrLaterPluginConfigs
         .filter { it.effectivePluginName().isNotBlank() }
         .mapNotNull { config -> settings.configuredDirectory(config.pluginPath)?.let { it to config } }
     var current: VirtualFile? = file.parent
@@ -138,7 +138,7 @@ fun cakeThreeAndLaterPluginName(
         if (parent?.name == "plugins") {
             return directory.name
         }
-        if (parent?.name == overrideDirectory && parent.parent?.name in cakeThreeAndLaterTemplateDirectoryNames) {
+        if (parent?.name == overrideDirectory && parent.parent?.name in cakeThreeOrLaterTemplateDirectoryNames) {
             return directory.name
         }
         current = parent

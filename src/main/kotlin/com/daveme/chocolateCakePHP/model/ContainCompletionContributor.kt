@@ -77,7 +77,7 @@ class ContainCompletionContributor : CompletionContributor() {
             val tableClasses = phpIndex.allSubclassesRecursively(TABLE_PARENT_CLASS)
 
             val allowedPrefixes = mutableListOf(settings.appNamespace)
-            settings.cakeThreeAndLaterPluginConfigs.forEach { allowedPrefixes.add(it.namespace) }
+            settings.cakeThreeOrLaterPluginConfigs.forEach { allowedPrefixes.add(it.namespace) }
 
             tableClasses.forEach { phpClass ->
                 val fqn = phpClass.fqn

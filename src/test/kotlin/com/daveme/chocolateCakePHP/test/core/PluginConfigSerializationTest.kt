@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.LegacyPluginConfig
 import com.daveme.chocolateCakePHP.core.SettingsState
@@ -18,7 +18,7 @@ class PluginConfigSerializationTest : TestCase() {
             cakeTwoForceEnabled = true,
             pluginConfigs = listOf(
                 CakeTwoPluginConfig(pluginName = "DebugKit", pluginPath = "app/Plugin/DebugKit"),
-                CakeThreeAndLaterPluginConfig(
+                CakeThreeOrLaterPluginConfig(
                     pluginName = "Blog",
                     namespace = "\\Vendor\\Blog",
                     srcPath = "lib",
@@ -100,7 +100,7 @@ class PluginConfigSerializationTest : TestCase() {
             cakeTwoForceEnabled = true,
             autoDetect = false,
             cakeThreeOrLaterForceEnabled = true,
-            pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\Blog")),
+            pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(pluginName = "Blog", namespace = "\\Vendor\\Blog")),
         )
         assertEquals(expected, XmlSerializer.deserialize(saved, SettingsState::class.java))
 

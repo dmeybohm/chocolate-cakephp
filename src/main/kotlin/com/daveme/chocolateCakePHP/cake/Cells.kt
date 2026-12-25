@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.intellij.openapi.vfs.VirtualFile
@@ -52,7 +52,7 @@ fun cellActions(cellClass: PhpClass): List<Method> =
 fun cellClassFqn(settings: Settings, cellName: CellName): String {
     val namespace = when (val plugin = cellName.plugin) {
         null -> settings.appNamespace
-        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig)?.namespace
+        else -> (settings.findPluginConfigByName(plugin) as? CakeThreeOrLaterPluginConfig)?.namespace
             ?: ("\\" + plugin.replace('/', '\\'))
     }
     return "${namespace}\\View\\Cell\\${cellName.name.replace('/', '\\')}Cell"

@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.BaseTestCase
 import com.jetbrains.php.PhpIndex
@@ -26,7 +26,7 @@ class ClassConventionsTest : BaseTestCase() {
         cakeTwoForceEnabled = cakeTwo
         cakeThreeOrLaterForceEnabled = cakeThreeOrLater
         appNamespace = "\\App"
-        pluginConfigs = listOf(CakeThreeAndLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"))
+        pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(namespace = "\\Blog", pluginPath = "plugins/Blog"))
     }
 
     private fun assertTypes(type: PhpType, vararg expected: String) =

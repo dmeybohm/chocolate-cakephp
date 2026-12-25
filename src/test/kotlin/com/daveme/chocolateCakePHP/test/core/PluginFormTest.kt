@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.SettingsState
@@ -14,7 +14,7 @@ class PluginFormTest : BaseTestCase() {
         autoDetect = false
         cakeThreeOrLaterForceEnabled = true
         pluginConfigs = listOf(
-            CakeThreeAndLaterPluginConfig(
+            CakeThreeOrLaterPluginConfig(
                 pluginName = "Blog",
                 namespace = "\\Blog",
                 pluginPath = "plugins/Blog",
@@ -77,7 +77,7 @@ class PluginFormTest : BaseTestCase() {
         resetSettings { blogPlugin() }
         val form = PluginForm(project)
         form.createComponent()
-        val edited = CakeThreeAndLaterPluginConfig(
+        val edited = CakeThreeOrLaterPluginConfig(
             pluginName = "News",
             namespace = "\\News",
             pluginPath = "plugins/News",
@@ -95,7 +95,7 @@ class PluginFormTest : BaseTestCase() {
         resetSettings { blogPlugin() }
         val form = PluginForm(project)
         form.createComponent()
-        val edited = CakeThreeAndLaterPluginConfig(
+        val edited = CakeThreeOrLaterPluginConfig(
             pluginName = "Blog",
             namespace = "Blog",
             pluginPath = "plugins/Blog",

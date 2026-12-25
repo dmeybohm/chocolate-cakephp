@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnits
-import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
+import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
@@ -115,7 +115,7 @@ internal class TemplateRoots(
                 .filter { it.plugin == plugin }
                 .mapNotNull { root(it.directory, "View") }
             ViewConventions.cakeThree -> {
-                val srcPath = (config as? CakeThreeAndLaterPluginConfig)?.srcPath ?: "src"
+                val srcPath = (config as? CakeThreeOrLaterPluginConfig)?.srcPath ?: "src"
                 directories.mapNotNull { root(it, "$srcPath/Template") }
             }
             else -> directories.mapNotNull { root(it, "templates") }
