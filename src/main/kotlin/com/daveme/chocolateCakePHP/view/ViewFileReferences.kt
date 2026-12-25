@@ -236,10 +236,10 @@ fun indexedReferencesTo(
     viewFile: ViewFile,
     acceptsRelative: (VirtualFile, ViewReferenceData) -> Boolean,
 ): List<ViewReference> {
-    val direct = ViewFileIndexService.referencingElementsInSmartReadAction(settings.project, viewFile.templateKey)
+    val direct = ViewFileIndexService.referencesTo(settings.project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
-        .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(settings.project, it) }
+        .flatMap { ViewFileIndexService.referencesTo(settings.project, it) }
         .filter { hasDataView(settings, it, viewFile) }
     return (direct + throughDataView + relativeRendersTo(settings, viewFile, acceptsRelative))
         .distinctBy { listOf(it.path, it.offset, it.kind, it.pluginPrefix, it.relativeName) }

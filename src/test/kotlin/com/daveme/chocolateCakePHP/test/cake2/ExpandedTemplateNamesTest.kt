@@ -55,7 +55,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
-        ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
+        ViewFileIndexService.referencesTo(project, key)
             .filter { it.kind == ViewReferenceKind.METHOD_REFERENCE }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }

@@ -110,7 +110,7 @@ object ViewFileIndexService {
      * The references to the template [templateKey]. Call it in a read action, with the indexes
      * ready.
      */
-    fun referencingElementsInSmartReadAction(
+    fun referencesTo(
         project: Project,
         templateKey: String
     ): List<ViewReference> {

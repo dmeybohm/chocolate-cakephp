@@ -96,6 +96,8 @@ reads `settings.project`.
 - A name that covers a version and those after it says `OrLater`:
   `cakeThreeOrLaterEnabled`, `CakeThreeOrLaterRouteRules`,
   `CAKE_THREE_OR_LATER_VERSION`. No other word is used for this.
+- A name does not say when to call the function or whose type it gives.
+  The doc comment does.
 
 ## Feature log
 

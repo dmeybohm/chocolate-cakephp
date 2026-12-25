@@ -515,7 +515,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The names of the view variables the index has for the template [file].
      */
     protected fun viewVariablesOf(file: PsiFile): Set<String> =
-        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
+        ViewVariableIndexService.variables(
             Settings.getInstance(project), viewFile(file)
         ).keys
 

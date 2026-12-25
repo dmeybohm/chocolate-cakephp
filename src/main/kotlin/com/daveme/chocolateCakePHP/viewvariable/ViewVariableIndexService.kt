@@ -86,7 +86,12 @@ object ViewVariableIndexService {
         }
     }
 
-    fun lookupVariableTypeFromViewPathInSmartReadAction(
+    /**
+     * The type of the variable [variableName] in [viewFile], which is the union of its types over
+     * every source that sets it, or an empty type when none does. Call it in a read action, with
+     * the indexes ready.
+     */
+    fun variableType(
         settings: Settings,
         viewFile: ViewFile,
         variableName: String,
@@ -97,14 +102,14 @@ object ViewVariableIndexService {
         return RecursionManager.doPreventingRecursion(Pair(viewFile, variableName), false) {
             val result = PhpType()
             forEachContributingSource(settings, viewFile) { source ->
-                lookupVariableTypeByKey(settings.project, source, variableName)?.let { result.add(it) }
+                variableTypeFromSource(settings.project, source, variableName)?.let { result.add(it) }
                 true
             }
             result
         } ?: PhpType()
     }
 
-    private fun lookupVariableTypeByKey(
+    private fun variableTypeFromSource(
         project: Project,
         source: ViewVariableSource,
         variableName: String
@@ -186,10 +191,10 @@ object ViewVariableIndexService {
      *
      * Sources are alternatives: a `set()` in another file or passed element data may not apply
      * on every render, so a variable's type is the union over every source that sets it, like
-     * [lookupVariableTypeFromViewPathInSmartReadAction]. Within one source, `set()` calls
-     * overwrite in call order.
+     * [variableType]. Within one source, `set()` calls overwrite in call order. Call it in a read
+     * action, with the indexes ready.
      */
-    fun lookupVariablesFromViewPathInSmartReadAction(
+    fun variables(
         settings: Settings,
         viewFile: ViewFile,
     ): ViewVariables {
@@ -215,17 +220,17 @@ object ViewVariableIndexService {
     }
 
     /**
-     * Check if a variable exists in the view path without resolving its type.
-     * This is faster than lookupVariableTypeFromViewPathInSmartReadAction as it avoids type resolution.
+     * Whether [viewFile] is given the variable [variableName]. This is faster than [variableType], as
+     * it resolves no type. Call it in a read action, with the indexes ready.
      */
-    fun variableExistsInViewPath(
+    fun hasVariable(
         settings: Settings,
         viewFile: ViewFile,
         variableName: String
     ): Boolean =
-        variableName in namesCache.get(settings.project, viewFile) { variableNamesInViewPath(settings, viewFile) }
+        variableName in namesCache.get(settings.project, viewFile) { variableNames(settings, viewFile) }
 
-    private fun variableNamesInViewPath(
+    private fun variableNames(
         settings: Settings,
         viewFile: ViewFile,
     ): Set<ViewVariableName> {

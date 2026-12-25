@@ -56,7 +56,7 @@ class PluginAwareViewKeysTest : Cake4BaseTestCase() {
         sourceController(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
 
     private fun exists(file: PsiFile, name: String) =
-        ViewVariableIndexService.variableExistsInViewPath(settings, viewFile(file), name)
+        ViewVariableIndexService.hasVariable(settings, viewFile(file), name)
 
     private fun relatedOwners(file: PsiFile): Set<String> =
         ViewToControllerGotoRelatedProvider().getItems(file.firstChild).mapNotNull { item ->

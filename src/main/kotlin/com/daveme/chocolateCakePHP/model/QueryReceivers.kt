@@ -13,6 +13,6 @@ fun queryReceiverTables(methodReference: MethodReference): List<String> {
     val classReference = methodReference.classReference ?: return emptyList()
     return classReference.type.lookupCompleteType(project, PhpIndex.getInstance(project), null).types
         .filter { it.startsWith("\\") && it.isAnyTableClass() }
-        .map { it.unwrapFromPluginSpecificTypeForQueryBuilder() }
+        .map { it.tableOfQueryBuilderType() }
         .distinct()
 }

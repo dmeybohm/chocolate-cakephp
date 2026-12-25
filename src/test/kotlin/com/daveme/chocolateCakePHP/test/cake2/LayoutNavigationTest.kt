@@ -100,7 +100,7 @@ class LayoutNavigationTest : Cake2BaseTestCase() {
         val layout = template("Layouts/admin", "echo \$this->element('shared', ['passed' => 1]);")
         val element = template("Elements/shared")
         val settings = Settings.getInstance(project)
-        fun variables(file: PsiFile) = ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
+        fun variables(file: PsiFile) = ViewVariableIndexService.variables(
             settings, viewFileOf(settings, file.virtualFile)!!
         ).keys
 

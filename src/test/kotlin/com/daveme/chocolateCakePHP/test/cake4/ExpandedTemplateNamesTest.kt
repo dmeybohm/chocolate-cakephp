@@ -67,7 +67,7 @@ class ExpandedTemplateNamesTest : Cake4BaseTestCase() {
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
-        ViewFileIndexService.referencingElementsInSmartReadAction(project, key)
+        ViewFileIndexService.referencesTo(project, key)
             .filter { it.kind == ViewReferenceKind.METHOD_REFERENCE }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }
@@ -343,7 +343,7 @@ class ExpandedTemplateNamesTest : Cake4BaseTestCase() {
     fun `test an expanded render on a cell is indexed under its template`() {
         configure(template("Movie/index", "\$x = 'pact';\necho \$this->cell('Inventory')->render(\"com\$x\");"))
         val references = ReadAction.compute<List<String>, Nothing> {
-            ViewFileIndexService.referencingElementsInSmartReadAction(project, "cell/Inventory/compact")
+            ViewFileIndexService.referencesTo(project, "cell/Inventory/compact")
                 .filter { it.kind == ViewReferenceKind.CELL_RENDER }
                 .mapNotNull { it.psiElement?.text }
         }
