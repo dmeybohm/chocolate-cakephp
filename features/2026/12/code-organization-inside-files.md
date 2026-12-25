@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. Not yet implemented. This follows
+Planned 2026-12-25. In progress: step 1 is implemented. This follows
 [code-organization-consistency](code-organization-consistency.md), whose steps are merged. It is a
 plan for six changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -15,7 +15,7 @@ the doc comments and the formatting hold, and CI checks the layers and the forma
 left is inside the files, and most of it is in the files the earlier plans moved without
 rewriting: the scans of the indexes, the type providers of `model` and `RawViewVar.kt`.
 
-1. **A file shows more than other files use.** 18 top-level declarations and 4 member functions
+1. **A file shows more than other files use.** 18 top-level declarations and 3 member functions
    are public or `internal` and named in no other file, in the main source or the tests. A reader
    of `cake/TemplatesDir.kt` cannot tell `directoryInTemplatesDir`, which one function of the file
    calls, from `templatesDirectoryOfViewFile`, which 37 lines of the project name.
@@ -66,7 +66,6 @@ first finding:
 - `ElementToUsagesGotoRelatedProvider.computeContainerName` ends in an `if` whose two branches
   both give `parent.name`.
 - `ViewReferenceScan.kt` has a private `isMethodDeclaration` that only calls `isClassMethod`.
-- Nothing reads `TableAssociationLoad.declaringClassFqn`.
 
 ## Scope
 
@@ -108,11 +107,9 @@ and the tests for each name, and the compiler has the last word on each:
 | `viewvariable/ViewVariablePsiScope.kt` | `enclosingScope` |
 | `core/Settings.kt` | `Settings.classifyLegacyPluginConfig` |
 | `entity/EntityAccessors.kt` | `EntityAccessors.isFrameworkEntityType`, `isEntityClass` |
-| `view/ViewFileReferences.kt` | `ViewReferenceMatcher.directlyReaches` |
 
 The slips go with it: the 7 class names get imports, the 11 overrides of `getActionText` and
-`isMethodDeclaration` go, `computeContainerName` gives `parent.name`, and
-`TableAssociationLoad` loses the property nothing reads.
+`isMethodDeclaration` go, and `computeContainerName` gives `parent.name`.
 
 `AGENTS.md` gains a line under "Objects and functions": a declaration that only its own file
 uses is `private`.
@@ -450,3 +447,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   a parameter list in `ViewReferenceScan.kt`, stops after the second parameter, and the step now
   says how the limit is kept. Checking the rest for the same found that one of the 45, in
   `AssetUsageDataIndexer.kt`, walks siblings and not children. It stays, and the count is 44.
+
+### Session #2
+
+- Step 1, on `code-organization-tidy`. The compiler had the last word on two things the plan had
+  wrong, and the plan above is corrected. `ViewReferenceMatcher.directlyReaches` is called from
+  outside its class, in the same file, so it stays public. `TableAssociationLoad.declaringClassFqn`
+  is read by destructuring, in `EntityAssociationProperty.targets`, so it stays.
