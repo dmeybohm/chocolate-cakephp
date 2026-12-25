@@ -3,6 +3,7 @@ package com.daveme.chocolateCakePHP.test.cake6
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.psi.PsiFile
@@ -29,8 +30,8 @@ class RootLevelViewCallResolutionTest : Cake6BaseTestCase() {
         myFixture.copyFileToProject("cake6/src6/Controller/AppController.php", "src6/Controller/AppController.php")
     }
 
-    private fun creates(file: PsiFile, method: String, name: String): List<String> =
-        viewCallResolution(Settings.getInstance(project), file.virtualFile, method, name)!!
+    private fun creates(file: PsiFile, kind: ViewCallKind, name: String): List<String> =
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, kind, name)!!
             .createLocations.map { it.fullPath }
 
     private fun cellCreates(file: PsiFile, cell: String, templateKey: String): List<String> =
@@ -44,13 +45,13 @@ class RootLevelViewCallResolutionTest : Cake6BaseTestCase() {
     fun `test an element in an app template only app controllers render creates in the app`() {
         controller("Movie", members = "public function index() {}")
         val file = template("Movie/index")
-        assertEquals(listOf("templates/element/box.php"), creates(file, "element", "box"))
+        assertEquals(listOf("templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "box"))
     }
 
     fun `test a render in an app template only app controllers render creates in the app`() {
         controller("Movie", members = "public function index() {}")
         val file = template("Movie/index")
-        assertEquals(listOf("templates/Movie/other.php"), creates(file, "render", "other"))
+        assertEquals(listOf("templates/Movie/other.php"), creates(file, ViewCallKind.RENDER, "other"))
     }
 
     fun `test an element in a template a plugin controller renders creates in the plugin or the app`() {
@@ -58,19 +59,19 @@ class RootLevelViewCallResolutionTest : Cake6BaseTestCase() {
         val file = template("Articles/index", directory = blog)
         assertEquals(
             listOf("plugins/Blog/templates/element/box.php", "templates/element/box.php"),
-            creates(file, "element", "box")
+            creates(file, ViewCallKind.ELEMENT, "box")
         )
     }
 
     fun `test a prefixed element whose plugin has a directory creates in the plugin`() {
         template("element/other", directory = blog)
         val file = template("Movie/index")
-        assertEquals(listOf("plugins/Blog/templates/element/box.php"), creates(file, "element", "Blog.box"))
+        assertEquals(listOf("plugins/Blog/templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "Blog.box"))
     }
 
     fun `test a prefixed element whose plugin has no directory creates in the app`() {
         val file = template("Movie/index")
-        assertEquals(listOf("templates/element/box.php"), creates(file, "element", "Shop.box"))
+        assertEquals(listOf("templates/element/box.php"), creates(file, ViewCallKind.ELEMENT, "Shop.box"))
     }
 
     fun `test an app cell creates its template in the app`() {

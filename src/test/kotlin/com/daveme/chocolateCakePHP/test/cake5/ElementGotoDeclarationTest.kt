@@ -22,6 +22,11 @@ class ElementGotoDeclarationTest : Cake5BaseTestCase() {
         assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
     }
 
+    fun `test ElementGotoDeclarationHandler ignores the case of the method`() {
+        configure(template("Movie/artist", "\$this->Element('<caret>Director/filmography');"))
+        assertGoesToFilename<ElementGotoDeclarationHandler>("filmography.php")
+    }
+
     fun `test ElementGotoDeclarationHandler does not go to render calls on other objects`() {
         configure(template("Movie/artist", """
         ${'$'}obj = new SomeOtherObject();

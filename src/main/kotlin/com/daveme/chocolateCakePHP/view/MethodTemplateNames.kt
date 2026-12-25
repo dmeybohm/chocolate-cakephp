@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -64,7 +63,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTe
     val templatePaths = templatePathsOf(templatePathSetters)
 
     // A render() renders at once, so only the paths before it apply:
-    val renderNames = renderCalls.filter { it.name == "render" }.flatMap { call ->
+    val renderNames = renderCalls.filter { it.name == ViewCallKind.RENDER.methodName }.flatMap { call ->
         val pathsBefore = templatePathsBefore(templatePathSetters, call.textRange.startOffset)
         templateNamesFromExpression(call.parameterList?.getParameter(0)).map { GivenTemplateName(it, pathsBefore) }
     }
@@ -101,7 +100,7 @@ internal data class TemplateExpression(val expression: PsiElement?, val template
  */
 internal fun templateExpressionOf(call: PsiElement): TemplateExpression? =
     when {
-        call is MethodReference && RenderMethodPattern.accepts(call, ProcessingContext()) ->
+        call is MethodReference && ViewCallKind.of(call) == ViewCallKind.RENDER ->
             TemplateExpression(call.parameters.firstOrNull(), templatePathsBefore(call))
         call is MethodReference && call.name == "setTemplate" && isCalledOnViewBuilder(call) ->
             TemplateExpression(call.parameters.firstOrNull(), templatePathsOfContainingMethod(call))

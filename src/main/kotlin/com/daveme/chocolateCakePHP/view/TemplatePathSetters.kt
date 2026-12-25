@@ -156,7 +156,7 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
         ?.let { if (hook >= 0) pathStepsWithParentCalls(phpClass, it) else pathStepsOf(it) }
         .orEmpty()
     // A render() renders at once, so only the paths before it apply:
-    val rendersAtOnce = (element as? MethodReference)?.name.equals("render", ignoreCase = true)
+    val rendersAtOnce = (element as? MethodReference)?.name.equals(ViewCallKind.RENDER.methodName, ignoreCase = true)
     val declaredStep = declaredViewPath(phpClass, readsProperty)
         ?.let { TemplatePathStep(it, 0, isConditional = false) }
     val steps = listOfNotNull(declaredStep) +

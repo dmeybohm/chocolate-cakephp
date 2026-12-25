@@ -11,6 +11,7 @@ import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ToggleBetweenControllerAndViewAction
+import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.controllerTemplateNames
 import com.daveme.chocolateCakePHP.view.viewCallResolution
@@ -487,7 +488,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         template("element/sidebar", directory = dark)
         template("element/sidebar", directory = blog)
         val caller = template("Pages/index", "echo \$this->element('Blog.sidebar');")
-        val files = viewCallResolution(settings, caller.virtualFile, "element", "Blog.sidebar")!!
+        val files = viewCallResolution(settings, caller.virtualFile, ViewCallKind.ELEMENT, "Blog.sidebar")!!
             .files(project).map { it.virtualFile.path.substringAfter("/cake5/") }
         assertEquals(listOf("plugins/Blog/templates/element/sidebar.php", "plugins/Dark/templates/element/sidebar.php"), files)
     }

@@ -5,7 +5,6 @@ import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
-import com.intellij.util.ProcessingContext
 
 /**
  * Gutter icons in view files for the `element()` and `render()` calls that name other view
@@ -18,12 +17,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         result: MutableCollection<in RelatedItemLineMarkerInfo<*>>
     ) {
         val call = callOfThis(element) ?: return
-        val context = ProcessingContext()
-        val method = when {
-            ElementMethodPattern.accepts(call, context) -> "element"
-            RenderMethodPattern.accepts(call, context) -> "render"
-            else -> return
-        }
+        val kind = ViewCallKind.of(call) ?: return
 
         val project = element.project
         if (DumbService.getInstance(project).isDumb) {
@@ -35,7 +29,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         }
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
-        val resolutions = viewCallNames(settings, file, method, call)
+        val resolutions = viewCallNames(settings, file, kind, call)
             .distinctBy { it.literal.name }
             .map { it.resolution }
         val locations = createLocationsOf(resolutions) ?: return

@@ -13,7 +13,6 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -69,7 +68,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
         val parameterList = argument.parent as? ParameterList ?: return null
         val method = parameterList.parent as? MethodReference ?: return null
-        if (!RenderMethodPattern.accepts(method, ProcessingContext())) {
+        if (ViewCallKind.of(method) != ViewCallKind.RENDER) {
             return null
         }
         if (parameterList.parameters.getOrNull(0) != argument) {
@@ -85,7 +84,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val file = psiElement.containingFile.originalFile.virtualFile ?: return null
         return names.flatMap { name ->
-            viewCallResolution(settings, file, "render", name)?.files(project).orEmpty()
+            viewCallResolution(settings, file, ViewCallKind.RENDER, name)?.files(project).orEmpty()
         }.distinct().toTypedArray<PsiElement>()
     }
 

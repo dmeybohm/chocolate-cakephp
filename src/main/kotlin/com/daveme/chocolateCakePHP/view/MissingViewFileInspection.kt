@@ -54,6 +54,6 @@ class MissingViewFileInspection : PhpInspection() {
     }
 
     private companion object {
-        val METHOD_NAMES = setOf("element", "render", "settemplate")
+        val METHOD_NAMES = ViewCallKind.values().map { it.methodName }.toSet() + "settemplate"
     }
 }

@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile
@@ -116,7 +117,7 @@ class PluginControllerSlashNameTest : Cake2BaseTestCase() {
     fun `test a name with a slash in a plugin's data view is not under the data view directory`() {
         blogController("echo 1;")
         val file = template("Articles/json/index", directory = blog)
-        val resolution = viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", "Sub/viewAll")!!
+        val resolution = viewCallResolution(Settings.getInstance(project), file.virtualFile, ViewCallKind.RENDER, "Sub/viewAll")!!
         assertEquals(
             listOf("app/Plugin/Blog/View/Sub/viewAll.ctp", "app/View/Sub/viewAll.ctp"),
             resolution.createLocations.map { fixturePath(it.fullPath) }
