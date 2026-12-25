@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.configuredmember.AssociationType
 import com.daveme.chocolateCakePHP.configuredmember.ClassConfiguration
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberDataExternalizer
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberDataIndexer
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberExternalizer
 import com.daveme.chocolateCakePHP.configuredmember.DeclaredValue
 import com.daveme.chocolateCakePHP.configuredmember.LoadSource
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
@@ -592,8 +592,8 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
         """, "\\App\\Foo\\Configured")
 
         val bytes = ByteArrayOutputStream()
-        ConfiguredMemberExternalizer.save(DataOutputStream(bytes), configuration)
-        val read = ConfiguredMemberExternalizer.read(DataInputStream(ByteArrayInputStream(bytes.toByteArray())))
+        ConfiguredMemberDataExternalizer.save(DataOutputStream(bytes), configuration)
+        val read = ConfiguredMemberDataExternalizer.read(DataInputStream(ByteArrayInputStream(bytes.toByteArray())))
         assertEquals(configuration, read)
     }
 

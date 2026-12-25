@@ -8,8 +8,8 @@ import com.daveme.chocolateCakePHP.viewvariable.SourceKind
 import com.daveme.chocolateCakePHP.viewvariable.VarHandle
 import com.daveme.chocolateCakePHP.viewvariable.VarKind
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableCall
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataExternalizer
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableRawVarsExternalizer
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariablesWithRawVars
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import java.io.ByteArrayInputStream
@@ -309,8 +309,8 @@ class ViewVariableCallsTest : Cake4BaseTestCase() {
             ViewVariableCall(40, listOf(raw.copy(offset = 50, varHandle = raw.varHandle.copy(offset = 50)))),
             ViewVariableCall(60, listOf(raw.copy(varKind = VarKind.ARRAY)))))
         val bytes = ByteArrayOutputStream()
-        ViewVariableRawVarsExternalizer.save(DataOutputStream(bytes), records)
-        val restored = ViewVariableRawVarsExternalizer.read(DataInputStream(ByteArrayInputStream(bytes.toByteArray())))
+        ViewVariableDataExternalizer.save(DataOutputStream(bytes), records)
+        val restored = ViewVariableDataExternalizer.read(DataInputStream(ByteArrayInputStream(bytes.toByteArray())))
         assertEquals(records, restored)
         assertEquals(records.hashCode(), restored.hashCode())
     }

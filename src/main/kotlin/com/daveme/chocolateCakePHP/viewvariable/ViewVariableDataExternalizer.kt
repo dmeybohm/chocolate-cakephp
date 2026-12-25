@@ -4,7 +4,7 @@ import com.intellij.util.io.DataExternalizer
 import java.io.DataInput
 import java.io.DataOutput
 
-object ViewVariableRawVarsExternalizer : DataExternalizer<ViewVariablesWithRawVars> {
+object ViewVariableDataExternalizer : DataExternalizer<ViewVariablesWithRawVars> {
     override fun save(out: DataOutput, value: ViewVariablesWithRawVars) {
         out.writeInt(value.calls.size)
         for (call in value.calls) {
