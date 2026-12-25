@@ -142,8 +142,8 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
 
     override fun getBySignature(
         expression: String,
-        set: Set<String>,
-        i: Int,
+        visited: Set<String>,
+        depth: Int,
         project: Project
     ): Collection<PhpNamedElement> = emptyList()
 

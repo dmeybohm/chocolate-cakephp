@@ -194,7 +194,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
 
     override fun getBySignature(
         expression: String,
-        set: Set<String>,
+        visited: Set<String>,
         depth: Int,
         project: Project
     ): Collection<PhpNamedElement?> {
@@ -208,7 +208,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         }
         val association = associationBySignature(expression) as? DeferredAssociation.OfTable
             ?: return emptyList()
-        return associationTableClasses(settings, association, set)
+        return associationTableClasses(settings, association, visited)
     }
 
     private fun associationTableClasses(
