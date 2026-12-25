@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. In progress: step 1 is implemented. This follows
+Planned 2026-12-25. In progress: steps 1 and 2 are implemented. This follows
 [code-organization-consistency](code-organization-consistency.md), whose steps are merged. It is a
 plan for six changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -454,3 +454,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   wrong, and the plan above is corrected. `ViewReferenceMatcher.directlyReaches` is called from
   outside its class, in the same file, so it stays public. `TableAssociationLoad.declaringClassFqn`
   is read by destructuring, in `EntityAssociationProperty.targets`, so it stays.
+- Step 2, on `code-organization-one-copy`. `ASTParsingTest` and `ViewVariableASTParsingTest` did
+  not name the old functions, as the plan says: each had a private copy of the method scan, and
+  tested that. They now test `ASTNode.methodDeclarations()`.

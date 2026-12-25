@@ -19,28 +19,15 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.collectMethodCalls
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isArrayValue
-import com.daveme.chocolateCakePHP.core.isClassMethod
-import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
-import com.daveme.chocolateCakePHP.viewfileindex.ReferencePluginContext
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
-import com.jetbrains.php.lang.lexer.PhpTokenTypes
-
-/**
- * A method declaration, with its node.
- */
-data class MethodDeclarationInfo(
-    val name: String,
-    val isPublic: Boolean,
-    val offset: Int,
-    val astNode: ASTNode  // Keep reference to AST node for further processing
-)
 
 object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWithRawVars, FileContent> {
 
@@ -137,7 +124,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             return
         }
         for (name in names) {
-            val elementName = ReferencePluginContext(conventions, settings).split(name).first
+            val elementName = conventions.resolveName(name, settings).first
             if (elementName.isEmpty()) {
                 continue
             }
@@ -169,7 +156,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
     ) {
         val rootNode = psiFile.node ?: return
 
-        val publicMethods = findMethodDeclarations(rootNode)
+        val publicMethods = rootNode.methodDeclarations()
             .filter { it.isPublic && isActionName(it.name, kind) }
 
         if (publicMethods.isEmpty()) {
@@ -179,66 +166,12 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         publicMethods.forEach { method ->
             val variables = ViewVariablesWithRawVars()
 
-            method.astNode.collectMethodCalls { it.isThisCall("set") }.forEach { call ->
+            method.node.collectMethodCalls { it.isThisCall("set") }.forEach { call ->
                 val entries = parseSetCall(call)
                 if (entries.isNotEmpty()) variables.calls.add(ViewVariableCall(call.node.startOffset, entries))
             }
 
             result[actionKey(method.name)] = variables
-        }
-    }
-
-    private fun findMethodDeclarations(node: ASTNode): List<MethodDeclarationInfo> {
-        val result = mutableListOf<MethodDeclarationInfo>()
-        findMethodDeclarationsRecursive(node, result)
-        return result
-    }
-
-    private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodDeclarationInfo>) {
-        if (node.isClassMethod()) {
-            val methodInfo = parseMethodDeclaration(node)
-            if (methodInfo != null) {
-                result.add(methodInfo)
-            }
-        }
-
-        var child = node.firstChildNode
-        while (child != null) {
-            findMethodDeclarationsRecursive(child, result)
-            child = child.treeNext
-        }
-    }
-
-    private fun parseMethodDeclaration(node: ASTNode): MethodDeclarationInfo? {
-        var isPublic = true  // PHP default visibility is public if unspecified
-        var methodName: String? = null
-
-        var child = node.firstChildNode
-        while (child != null) {
-            when {
-                child.isModifierList() -> {
-                    var m = child.firstChildNode
-                    while (m != null) {
-                        when (m.elementType) {
-                            PhpTokenTypes.kwPUBLIC -> isPublic = true
-                            PhpTokenTypes.kwPRIVATE,
-                            PhpTokenTypes.kwPROTECTED -> isPublic = false
-                        }
-                        m = m.treeNext
-                    }
-                }
-                child.elementType == PhpTokenTypes.IDENTIFIER -> methodName = child.text
-            }
-            child = child.treeNext
-        }
-
-        return methodName?.let {
-            MethodDeclarationInfo(
-                name = it,
-                isPublic = isPublic,
-                offset = node.startOffset,
-                astNode = node
-            )
         }
     }
 

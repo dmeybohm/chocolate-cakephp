@@ -170,6 +170,68 @@ private fun collectMethodCallsInto(
 }
 
 /**
+ * A method declaration, by its CLASS_METHOD node.
+ */
+data class MethodDeclaration(
+    val node: ASTNode,
+    val name: String,
+    val isPublic: Boolean
+) {
+    val offset: Int
+        get() = node.startOffset
+}
+
+/**
+ * The method declarations at or below this node, in document order.
+ */
+fun ASTNode.methodDeclarations(): List<MethodDeclaration> {
+    val result = mutableListOf<MethodDeclaration>()
+    collectMethodDeclarationsInto(this, result)
+    return result
+}
+
+private fun collectMethodDeclarationsInto(node: ASTNode, result: MutableList<MethodDeclaration>) {
+    node.methodDeclaration()?.let { result.add(it) }
+    var child = node.firstChildNode
+    while (child != null) {
+        collectMethodDeclarationsInto(child, result)
+        child = child.treeNext
+    }
+}
+
+/**
+ * The method this node declares, or null when it declares none or has no name.
+ */
+fun ASTNode.methodDeclaration(): MethodDeclaration? {
+    if (!isClassMethod()) {
+        return null
+    }
+    var isPublic = true  // PHP default visibility is public if unspecified
+    var methodName: String? = null
+
+    var child = firstChildNode
+    while (child != null) {
+        when {
+            child.isModifierList() -> {
+                var modifier = child.firstChildNode
+                while (modifier != null) {
+                    when (modifier.elementType) {
+                        PhpTokenTypes.kwPUBLIC -> isPublic = true
+                        PhpTokenTypes.kwPRIVATE,
+                        PhpTokenTypes.kwPROTECTED -> isPublic = false
+                    }
+                    modifier = modifier.treeNext
+                }
+            }
+            child.elementType == PhpTokenTypes.IDENTIFIER -> methodName = child.text
+        }
+        child = child.treeNext
+    }
+
+    return methodName?.let { MethodDeclaration(node = this, name = it, isPublic = isPublic) }
+}
+
+/**
  * The unquoted value of a STRING node, or of a wrapper node (such as ARRAY_KEY or ARRAY_VALUE)
  * whose direct child is a STRING. Null for anything else, so a variable such as `$key` is never
  * mistaken for a literal.
