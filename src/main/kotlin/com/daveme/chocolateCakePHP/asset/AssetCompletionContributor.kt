@@ -11,6 +11,7 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -66,66 +67,42 @@ class AssetCompletionContributor : CompletionContributor() {
 
             val virtualFile = completionParameters.originalFile.virtualFile ?: return
             val kind = AssetKind.fromMethodName(methodName) ?: return
-            val subdirectory = kind.directory
-            val extension = kind.extension
-            val stripExtension = extension.isNotEmpty()
 
-            val assetSubdir = appWebrootOfViewFile(project, settings, virtualFile)?.findChild(subdirectory)
-            if (assetSubdir != null) {
-                for (file in assetSubdir.children) {
-                    if (!file.isDirectory && !file.name.startsWith(".")) {
-                        val displayName = if (stripExtension && file.name.endsWith(extension)) {
-                            file.name.substring(0, file.name.length - extension.length)
-                        } else {
-                            file.name
-                        }
-
-                        val lookupElement = LookupElementBuilder.create(displayName as Any)
-                            .withIcon(file.fileType.icon)
-                            .withTypeText(file.name)
-
-                        result.addElement(lookupElement)
-                    }
-                }
+            val appDirectory = appWebrootOfViewFile(project, settings, virtualFile)?.findChild(kind.directory)
+            if (appDirectory != null) {
+                addFilesOf(appDirectory, kind, null, result)
             }
 
             // Plugin paths are relative to the app root:
-            val appRoot = appRootDirectoryFromViewFile(project, settings, virtualFile)
-            if (appRoot != null) {
-                for (config in settings.pluginAndThemeConfigs) {
-                    val pluginWebrootPath = "${config.pluginPath}/${config.assetPath}/$subdirectory"
-                    val pluginWebroot = findRelativeFile(appRoot, pluginWebrootPath)
-                    if (pluginWebroot != null) {
-                        val pluginName = when (config) {
-                            is PluginConfig -> config.effectivePluginName().ifEmpty { null }
-                            else -> null
-                        }
+            val appRoot = appRootDirectoryFromViewFile(project, settings, virtualFile) ?: return
+            for (config in settings.pluginAndThemeConfigs) {
+                val path = "${config.pluginPath}/${config.assetPath}/${kind.directory}"
+                val pluginDirectory = findRelativeFile(appRoot, path) ?: continue
+                // A theme has no plugin name, and its assets are named without a prefix:
+                val pluginName = (config as? PluginConfig)?.effectivePluginName()?.ifEmpty { null }
+                addFilesOf(pluginDirectory, kind, pluginName, result)
+            }
+        }
 
-                        for (file in pluginWebroot.children) {
-                            if (!file.isDirectory && !file.name.startsWith(".")) {
-                                val baseName = if (stripExtension && file.name.endsWith(extension)) {
-                                    file.name.substring(0, file.name.length - extension.length)
-                                } else {
-                                    file.name
-                                }
-
-                                // A theme has no plugin name, and its assets are named without a prefix:
-                                val displayName = if (pluginName != null) {
-                                    "$pluginName.$baseName"
-                                } else {
-                                    baseName
-                                }
-
-                                val lookupElement = LookupElementBuilder.create(displayName as Any)
-                                    .withIcon(file.fileType.icon)
-                                    .withTypeText(file.name)
-                                    .withTailText(if (pluginName != null) " (plugin)" else null, true)
-
-                                result.addElement(lookupElement)
-                            }
-                        }
-                    }
+        // The files of [directory] as assets of [kind], each prefixed with [pluginName] unless it is null:
+        private fun addFilesOf(
+            directory: VirtualFile,
+            kind: AssetKind,
+            pluginName: String?,
+            result: CompletionResultSet
+        ) {
+            for (file in directory.children) {
+                if (file.isDirectory || file.name.startsWith(".")) {
+                    continue
                 }
+                val baseName = file.name.removeSuffix(kind.extension)
+                val displayName = if (pluginName != null) "$pluginName.$baseName" else baseName
+                result.addElement(
+                    LookupElementBuilder.create(displayName as Any)
+                        .withIcon(file.fileType.icon)
+                        .withTypeText(file.name)
+                        .withTailText(if (pluginName != null) " (plugin)" else null, true)
+                )
             }
         }
     }
