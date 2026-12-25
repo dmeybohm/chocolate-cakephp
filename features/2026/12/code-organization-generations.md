@@ -370,6 +370,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - The consistency plan did not plan to name `view` as a layer, and #494 names the shared
   features in `AGENTS.md`. The two agree: what was decided against is a check of those packages
   by name in `scripts/check-package-layers.sh`, and none is added.
+- Merged `main` at 789076d3, which has #495. It splits `ConfigForm.createComponent` into a function
+  for each section of the page and corrects the one `indent` violation of `ConfigForm.kt`, so
+  the main source has 86 in 25 files where the plan says 87 in 26. The other counts of the two
+  rules are as measured.
 - Changed after review: step 3 said each signature goes to the companion of its provider. The
   formats of the controller fields that `model` reads are in `cake`, and stay there, since
   `model` cannot import `controller` for them. The companion is for a format only its provider
