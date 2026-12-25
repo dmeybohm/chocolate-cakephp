@@ -112,8 +112,8 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
 
         // A query already has a type of this provider, which carries its table through the chain:
         for (type in receiver.type.types) {
-            if (type.isPluginSpecificTypeForQueryBuilder()) {
-                val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
+            if (type.isQueryBuilderType()) {
+                val unwrappedType = type.tableOfQueryBuilderType()
                 return PhpType().add(callSignature(name, unwrappedType))
             } else if (isCallSignature(type)) {
                 val (_, wrappedType) = callSignatureParts(type)
@@ -147,7 +147,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         val result = PhpType()
         receiverType.types
             .filter { it.startsWith("\\") && it.isAnyTableClass() }
-            .forEach { result.add(it.wrapInPluginSpecificTypeForQueryBuilder()) }
+            .forEach { result.add(it.asQueryBuilderType()) }
         return result
     }
 
@@ -209,7 +209,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             val method = klass.findMethodByName(invokingMethodName) ?: return@forEach
             val returnType = method.type.lookupCompleteType(project, phpIndex, null)
             if (returnType.types.any { it.contains("Query", ignoreCase = true) }) {
-                result.add(wrappedType.wrapInPluginSpecificTypeForQueryBuilder())
+                result.add(wrappedType.asQueryBuilderType())
             }
         }
 

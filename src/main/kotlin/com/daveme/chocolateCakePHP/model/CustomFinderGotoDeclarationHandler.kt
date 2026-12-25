@@ -55,7 +55,7 @@ class CustomFinderGotoDeclarationHandler : GotoDeclarationHandler {
         val completedType = reference.type.lookupCompleteType(sourceElement.project, phpIndex, null)
         val unwrappedTypes = completedType.types.mapNotNull { type ->
             when {
-                type.isPluginSpecificTypeForQueryBuilder() -> type.unwrapFromPluginSpecificTypeForQueryBuilder()
+                type.isQueryBuilderType() -> type.tableOfQueryBuilderType()
                 type.isAnyTableClass() -> type
                 else -> null
             }

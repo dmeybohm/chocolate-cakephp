@@ -15,14 +15,13 @@ private const val QUERY_BUILDER_PREFIX = "${PLUGIN_SPECIFIC_NAMESPACE}\\QueryBui
 /**
  * The type that marks a query as built from this table class.
  */
-fun String.wrapInPluginSpecificTypeForQueryBuilder(): String =
-    QUERY_BUILDER_PREFIX + this
+fun String.asQueryBuilderType(): String = QUERY_BUILDER_PREFIX + this
 
 /**
  * The table class this type marks a query as built from, or the type unchanged if it is not such a
  * type.
  */
-fun String.unwrapFromPluginSpecificTypeForQueryBuilder(): String =
+fun String.tableOfQueryBuilderType(): String =
     if (this.startsWith(QUERY_BUILDER_PREFIX)) {
         this.substring(QUERY_BUILDER_PREFIX.length)
     } else {
@@ -32,5 +31,4 @@ fun String.unwrapFromPluginSpecificTypeForQueryBuilder(): String =
 /**
  * Whether this type marks which table a query was built from.
  */
-fun String.isPluginSpecificTypeForQueryBuilder(): Boolean =
-    this.startsWith(QUERY_BUILDER_PREFIX)
+fun String.isQueryBuilderType(): Boolean = this.startsWith(QUERY_BUILDER_PREFIX)
