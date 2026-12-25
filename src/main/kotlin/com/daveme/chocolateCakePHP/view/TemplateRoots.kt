@@ -10,7 +10,6 @@ import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.jetbrains.php.PhpIndex
 
@@ -36,7 +35,6 @@ internal data class TemplateRoot(val base: VirtualFile, val subPath: String, val
  * conventions of one CakePHP version.
  */
 internal class TemplateRoots(
-    private val project: Project,
     private val settings: Settings,
     private val conventions: ViewConventions,
 ) {
@@ -86,7 +84,7 @@ internal class TemplateRoots(
             ViewConventions.CakeTwo -> "\\View" to "lib/Cake/View/View.php"
             else -> VIEW_CLASS to "src/View/View.php"
         }
-        return PhpIndex.getInstance(project).getClassesByFQN(fqn).mapNotNull { phpClass ->
+        return PhpIndex.getInstance(settings.project).getClassesByFQN(fqn).mapNotNull { phpClass ->
             val file = phpClass.containingFile?.virtualFile ?: return@mapNotNull null
             if (!file.path.endsWith("/$pathInFramework")) {
                 return@mapNotNull null

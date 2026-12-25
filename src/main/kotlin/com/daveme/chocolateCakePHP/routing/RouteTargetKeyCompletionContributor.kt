@@ -43,7 +43,7 @@ class RouteTargetKeyCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            val rules = routeRulesOf(project, settings, literal.containingFile?.originalFile?.virtualFile) ?: return
+            val rules = routeRulesOf(settings, literal.containingFile?.originalFile?.virtualFile) ?: return
             val position = routeTargetKeyPositionOf(literal) ?: return
             val method = position.call.name ?: return
 

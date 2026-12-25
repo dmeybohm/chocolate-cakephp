@@ -9,7 +9,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeOrPluginConfig
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 
@@ -101,8 +100,8 @@ private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> 
  * The app's webroot, which an unprefixed asset name in [viewFile] resolves in, wherever the view
  * file is: a plugin's view uses the app's webroot as well.
  */
-fun appWebrootOfViewFile(project: Project, settings: Settings, viewFile: VirtualFile): VirtualFile? {
-    val templatesDir = templatesDirOfViewFile(project, settings, viewFile) ?: return null
+fun appWebrootOfViewFile(settings: Settings, viewFile: VirtualFile): VirtualFile? {
+    val templatesDir = templatesDirOfViewFile(settings, viewFile) ?: return null
     if (templatesDir.conventions == ViewConventions.CakeTwo) {
         val appDirectory = cakeTwoAppDirectoryAbove(templatesDir.directory, settings)
             ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
@@ -132,7 +131,6 @@ private fun themeWebroots(settings: Settings, appWebroot: VirtualFile?): List<Vi
  * and the same-named file in each theme, since which theme is active is decided at runtime.
  */
 fun resolveAssetFiles(
-    project: Project,
     settings: Settings,
     viewFile: VirtualFile,
     kind: AssetKind,
@@ -141,7 +139,7 @@ fun resolveAssetFiles(
     if (name.isEmpty() || isExternalAssetUrl(name)) {
         return emptyList()
     }
-    templatesDirOfViewFile(project, settings, viewFile) ?: return emptyList()
+    templatesDirOfViewFile(settings, viewFile) ?: return emptyList()
 
     val prefix = settings.pluginPrefixOf(name)
     val path = prefix?.rest ?: name
@@ -157,7 +155,7 @@ fun resolveAssetFiles(
     val webroots = if (plugin != null) {
         listOfNotNull(configuredWebroot(settings, plugin))
     } else {
-        val appWebroot = appWebrootOfViewFile(project, settings, viewFile)
+        val appWebroot = appWebrootOfViewFile(settings, viewFile)
         listOfNotNull(appWebroot) + themeWebroots(settings, appWebroot)
     }
     return webroots

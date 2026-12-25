@@ -66,13 +66,12 @@ object ViewVariableIndexService {
      * [process] returns false to stop early. See [ViewVariableSourceWalk].
      */
     private fun forEachContributingSource(
-        project: Project,
         settings: Settings,
         viewFile: ViewFile,
         process: (ViewVariableSource) -> Boolean
     ) {
-        val sources = sourcesCache.get(project, viewFile) {
-            ViewVariableSourceWalk(project, settings, viewFile).sources()
+        val sources = sourcesCache.get(settings.project, viewFile) {
+            ViewVariableSourceWalk(settings, viewFile).sources()
         }
         for (source in sources) {
             if (!process(source)) return
@@ -80,7 +79,6 @@ object ViewVariableIndexService {
     }
 
     fun lookupVariableTypeFromViewPathInSmartReadAction(
-        project: Project,
         settings: Settings,
         viewFile: ViewFile,
         variableName: String,
@@ -90,8 +88,8 @@ object ViewVariableIndexService {
         // would otherwise recurse without end; the inner frame yields no type instead.
         return RecursionManager.doPreventingRecursion(Pair(viewFile, variableName), false) {
             val result = PhpType()
-            forEachContributingSource(project, settings, viewFile) { source ->
-                lookupVariableTypeByKey(project, source, variableName)?.let { result.add(it) }
+            forEachContributingSource(settings, viewFile) { source ->
+                lookupVariableTypeByKey(settings.project, source, variableName)?.let { result.add(it) }
                 true
             }
             result
@@ -179,16 +177,15 @@ object ViewVariableIndexService {
      * overwrite in call order.
      */
     fun lookupVariablesFromViewPathInSmartReadAction(
-        project: Project,
         settings: Settings,
         viewFile: ViewFile,
     ): ViewVariables {
         val result = ViewVariables()
-        forEachContributingSource(project, settings, viewFile) { source ->
-            lookupRawVars(project, source).forEach { (file, records) ->
-                val sourcePsiFile = PsiManager.getInstance(project).findFile(file)
+        forEachContributingSource(settings, viewFile) { source ->
+            lookupRawVars(settings.project, source).forEach { (file, records) ->
+                val sourcePsiFile = PsiManager.getInstance(settings.project).findFile(file)
                 sourceEntries(records, sourcePsiFile, source is ViewVariableSource.ElementCallData).forEach { entry ->
-                    val resolvedType = PhpType().also { it.add(entry.resolveType(project, sourcePsiFile)) }
+                    val resolvedType = PhpType().also { it.add(entry.resolveType(settings.project, sourcePsiFile)) }
                     val previous = result[entry.variableName]
                     if (previous != null) {
                         resolvedType.add(previous.phpType)
@@ -209,21 +206,19 @@ object ViewVariableIndexService {
      * This is faster than lookupVariableTypeFromViewPathInSmartReadAction as it avoids type resolution.
      */
     fun variableExistsInViewPath(
-        project: Project,
         settings: Settings,
         viewFile: ViewFile,
         variableName: String
     ): Boolean =
-        variableName in namesCache.get(project, viewFile) { variableNamesInViewPath(project, settings, viewFile) }
+        variableName in namesCache.get(settings.project, viewFile) { variableNamesInViewPath(settings, viewFile) }
 
     private fun variableNamesInViewPath(
-        project: Project,
         settings: Settings,
         viewFile: ViewFile,
     ): Set<ViewVariableName> {
         val names = HashSet<ViewVariableName>()
-        forEachContributingSource(project, settings, viewFile) { source ->
-            addVariableNamesOfSource(project, source, names)
+        forEachContributingSource(settings, viewFile) { source ->
+            addVariableNamesOfSource(settings.project, source, names)
             true
         }
         return names

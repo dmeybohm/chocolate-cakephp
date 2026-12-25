@@ -27,7 +27,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
@@ -71,7 +70,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
                 .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
         }
 
-        val renderingConventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
+        val renderingConventions = ViewConventions.ofRenderingFile(settings, virtualFile)
         val viewPathAssignments = if (
             !renderingConventions.readsViewPathProperty || !text.contains("viewPath")
         ) {
@@ -83,7 +82,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val templatePathSetters = templatePathSettersOf(scan.viewBuilderCalls, viewPathAssignments)
 
         val references = SourceFileReferences(
-            project, projectDir, settings, psiFile, isController, renderingConventions,
+            projectDir, settings, psiFile, isController, renderingConventions,
             templatePathSetters.groupBy { it.containingMethodStartOffset }
         )
         references.indexLayoutReferences(
@@ -198,7 +197,6 @@ private fun pathsOf(templatePathSetters: List<TemplatePathSetterInfo>): List<Str
  * The view references of one file, by the key of the template each one names.
  */
 private class SourceFileReferences(
-    private val project: Project,
     private val projectDir: VirtualFile,
     private val settings: Settings,
     private val psiFile: PsiFile,
@@ -221,7 +219,7 @@ private class SourceFileReferences(
         if (rendersWithoutLayout()) {
             return
         }
-        for (conventions in ViewConventions.layoutConventionsOf(project, settings, file, isController)) {
+        for (conventions in ViewConventions.layoutConventionsOf(settings, file, isController)) {
             val layoutDirectory = conventions.layoutDirectory ?: continue
             fun addLayout(name: String, data: (String?) -> ViewReferenceData) {
                 val (layoutName, pluginPrefix) = conventions.resolveName(name, settings)
@@ -285,7 +283,7 @@ private class SourceFileReferences(
         if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(file)) {
             return true
         }
-        val viewFile = viewFileOf(project, settings, file) ?: return false
+        val viewFile = viewFileOf(settings, file) ?: return false
         return viewFile.conventions.isCellKey(viewFile.templateKey) && !viewFile.conventions.cellTemplatesNameLayouts
     }
 
@@ -297,7 +295,7 @@ private class SourceFileReferences(
         val defaultPath = defaultPathOfSourceFile(projectDir, file)
             ?: return
 
-        val isViewFile = viewFileOf(project, settings, file) != null
+        val isViewFile = viewFileOf(settings, file) != null
         for (renderCall in renderCalls) {
             // render() renders at once, so a path set after it does not apply to it:
             val paths = pathsOf(templatePathsByMethod[renderCall.containingMethodStartOffset].orEmpty()
@@ -348,9 +346,9 @@ private class SourceFileReferences(
             return
         }
 
-        val templatesDir = templatesDirOfViewFile(project, settings, file) ?: return
+        val templatesDir = templatesDirOfViewFile(settings, file) ?: return
         val directory = templatesDir.conventions.elementDirectory + "/"
-        val sourceConventions = ViewConventions.ofSourceFile(project, settings, file, isController)
+        val sourceConventions = ViewConventions.ofSourceFile(settings, file, isController)
 
         for (elementCall in elementCalls) {
             for (parameterText in elementCall.firstParameterValues) {

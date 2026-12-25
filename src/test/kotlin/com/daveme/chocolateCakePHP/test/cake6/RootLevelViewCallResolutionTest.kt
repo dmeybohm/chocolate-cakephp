@@ -30,11 +30,11 @@ class RootLevelViewCallResolutionTest : Cake6BaseTestCase() {
     }
 
     private fun creates(file: PsiFile, method: String, name: String): List<String> =
-        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)!!
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, method, name)!!
             .createLocations.map { it.fullPath }
 
     private fun cellCreates(file: PsiFile, cell: String, templateKey: String): List<String> =
-        cellCallResolution(project, Settings.getInstance(project), file.virtualFile, parseCellName(cell)!!, templateKey)!!
+        cellCallResolution(Settings.getInstance(project), file.virtualFile, parseCellName(cell)!!, templateKey)!!
             .createLocations.map { it.fullPath }
 
     private fun blogController(name: String = "Articles") =

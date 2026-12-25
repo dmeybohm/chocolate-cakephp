@@ -50,7 +50,7 @@ class PluginPrefixedTemplateTest : Cake3BaseTestCase() {
         val calls: List<PsiElement> =
             PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
                 PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
-        return calls.flatMap { controllerTemplateNames(project, settings, it) }.first { it.literal.name == name }
+        return calls.flatMap { controllerTemplateNames(settings, it) }.first { it.literal.name == name }
     }
 
     private fun creates(file: PsiFile, name: String = "Blog.other"): List<String> =
@@ -477,7 +477,7 @@ class PluginPrefixedTemplateTest : Cake3BaseTestCase() {
         updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("Cell/Lamp/display", directory = dark)
         val caller = template("Pages/index", "echo \$this->cell('Blog.Lamp');")
-        val files = cellCallResolution(project, settings, caller.virtualFile, parseCellName("Blog.Lamp")!!, "Cell/Lamp/display")!!
+        val files = cellCallResolution(settings, caller.virtualFile, parseCellName("Blog.Lamp")!!, "Cell/Lamp/display")!!
             .files(project).map { it.virtualFile.path.substringAfter("/cake3/") }
         assertEquals(listOf("plugins/Dark/src/Template/Cell/Lamp/display.ctp"), files)
     }
@@ -487,7 +487,7 @@ class PluginPrefixedTemplateTest : Cake3BaseTestCase() {
         template("Element/sidebar", directory = dark)
         template("Element/sidebar", directory = blog)
         val caller = template("Pages/index", "echo \$this->element('Blog.sidebar');")
-        val files = viewCallResolution(project, settings, caller.virtualFile, "element", "Blog.sidebar")!!
+        val files = viewCallResolution(settings, caller.virtualFile, "element", "Blog.sidebar")!!
             .files(project).map { it.virtualFile.path.substringAfter("/cake3/") }
         assertEquals(listOf("plugins/Blog/src/Template/Element/sidebar.ctp", "plugins/Dark/src/Template/Element/sidebar.ctp"), files)
     }

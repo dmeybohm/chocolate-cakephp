@@ -14,7 +14,6 @@ import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
@@ -30,7 +29,7 @@ private const val OBJECT_CLASS = "\\CakeObject"
 /**
  * The route target rules of CakePHP 2.
  */
-internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRules(project, settings) {
+internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
 
     /**
      * The concrete subclasses of `Controller` in a unit's `Controller` directory, except the
@@ -50,7 +49,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
      * settings.
      */
     private val prefixes: Set<String> by lazy {
-        detectedCakeTwoRoutingPrefixes(project, settings) + settings.cakeTwoRoutingPrefixes
+        detectedCakeTwoRoutingPrefixes(settings) + settings.cakeTwoRoutingPrefixes
     }
 
     /**
@@ -300,9 +299,9 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
         }
         // During completion the element is in a copy of the file, so look up the original:
         val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
-        val viewFile = viewFileOf(project, settings, file) ?: return emptyList()
+        val viewFile = viewFileOf(settings, file) ?: return emptyList()
         val (prefix, _) = splitPrefix(viewFile.templateKey.substringAfterLast('/'))
-        return RenderingControllers.of(project, viewFile)
+        return RenderingControllers.of(settings.project, viewFile)
             .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }
             .flatMap { phpIndex.getClassesByFQN(it) }
             .mapNotNull { phpClass ->

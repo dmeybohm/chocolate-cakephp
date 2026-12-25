@@ -68,12 +68,12 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
             val file = call.containingFile?.originalFile?.virtualFile ?: return emptyList()
             val known = knownVariableLiterals(templateArgumentOf(call))
             val isReported = { literal: TemplateNameLiteral -> isReported(literal, known, settings) }
-            val names = if (viewFileOf(project, settings, file) != null) {
+            val names = if (viewFileOf(settings, file) != null) {
                 val method = viewMethodOf(call) ?: return emptyList()
                 if (method == "element" && elementOptionsAreUnread(call as MethodReference)) {
                     return emptyList()
                 }
-                viewCallNames(project, settings, file, method, call as MethodReference)
+                viewCallNames(settings, file, method, call as MethodReference)
                     .filter { isReported(it.literal) }
                     .filter { !it.resolution.isPartlyUnknown && it.resolution.files(project).isEmpty() }
                     .map { it.literal to it.resolution.createLocations }
@@ -81,7 +81,7 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
                 if (rendersFromUnreadPaths(call)) {
                     return emptyList()
                 }
-                controllerTemplateNames(project, settings, call)
+                controllerTemplateNames(settings, call)
                     .filter { isReported(it.literal) && it.files.isEmpty() }
                     .map { it.literal to it.createLocations }
             }

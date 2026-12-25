@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.core.Settings
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -23,9 +22,9 @@ fun usesCakeTwoRouteRules(settings: Settings, file: VirtualFile?): Boolean = whe
  * The rules the route targets written in [file] follow, or null when no CakePHP version is
  * enabled.
  */
-internal fun routeRulesOf(project: Project, settings: Settings, file: VirtualFile?): RouteRules? = when {
-    usesCakeTwoRouteRules(settings, file) -> CakeTwoRouteRules(project, settings)
-    settings.cakeThreeOrLaterEnabled -> CakeThreeAndLaterRouteRules(project, settings)
+internal fun routeRulesOf(settings: Settings, file: VirtualFile?): RouteRules? = when {
+    usesCakeTwoRouteRules(settings, file) -> CakeTwoRouteRules(settings)
+    settings.cakeThreeOrLaterEnabled -> CakeThreeAndLaterRouteRules(settings)
     else -> null
 }
 
@@ -49,9 +48,9 @@ internal val fragmentTargetKey = RouteTargetKey("#", "fragment", RouteTargetKeyV
 /**
  * How one CakePHP version reads the route targets of a project.
  */
-internal abstract class RouteRules(protected val project: Project, protected val settings: Settings) {
+internal abstract class RouteRules(protected val settings: Settings) {
 
-    protected val phpIndex: PhpIndex = PhpIndex.getInstance(project)
+    protected val phpIndex: PhpIndex = PhpIndex.getInstance(settings.project)
 
     /**
      * The controllers a route target can name, with how it names them.

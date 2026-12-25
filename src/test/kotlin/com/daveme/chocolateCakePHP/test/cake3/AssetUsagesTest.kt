@@ -35,7 +35,7 @@ class AssetUsagesTest : Cake3BaseTestCase() {
 
     private fun usagesOf(assetPath: String): List<String> {
         val file = myFixture.findFileInTempDir("cake3/$assetPath")!!
-        return assetUsages(project, Settings.getInstance(project), file)
+        return assetUsages(Settings.getInstance(project), file)
             .map { "${it.containingFile.name}:${it.contents}" }
     }
 

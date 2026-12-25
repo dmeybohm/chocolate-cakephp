@@ -56,7 +56,7 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
         sourceController(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
 
     private fun exists(file: PsiFile, name: String) =
-        ViewVariableIndexService.variableExistsInViewPath(project, settings, viewFile(file), name)
+        ViewVariableIndexService.variableExistsInViewPath(settings, viewFile(file), name)
 
     private fun relatedOwners(file: PsiFile): Set<String> =
         ViewToControllerGotoRelatedProvider().getItems(file.firstChild).mapNotNull { item ->
@@ -197,15 +197,15 @@ class PluginAwareViewKeysTest : Cake5BaseTestCase() {
         val caller = "\$this->cell('Blog.Widget');"
         val appCaller = template("Pages/home", caller)
         val appWidget = template("$cell/Widget/display")
-        assertTrue(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
+        assertTrue(directReferencesTo(settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
 
         val blogWidget = template("$cell/Widget/display", directory = blog)
-        assertFalse(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
-        assertTrue(directReferencesTo(project, settings, viewFile(blogWidget)).any { it.file == appCaller.virtualFile })
+        assertFalse(directReferencesTo(settings, viewFile(appWidget)).any { it.file == appCaller.virtualFile })
+        assertTrue(directReferencesTo(settings, viewFile(blogWidget)).any { it.file == appCaller.virtualFile })
 
         val pluginCaller = template("Pages/home", "\$this->cell('Widget');", directory = blog)
-        assertFalse(directReferencesTo(project, settings, viewFile(blogWidget)).any { it.file == pluginCaller.virtualFile })
-        assertTrue(directReferencesTo(project, settings, viewFile(appWidget)).any { it.file == pluginCaller.virtualFile })
+        assertFalse(directReferencesTo(settings, viewFile(blogWidget)).any { it.file == pluginCaller.virtualFile })
+        assertTrue(directReferencesTo(settings, viewFile(appWidget)).any { it.file == pluginCaller.virtualFile })
     }
 
     fun `test override template resolves to the plugin's controller`() {

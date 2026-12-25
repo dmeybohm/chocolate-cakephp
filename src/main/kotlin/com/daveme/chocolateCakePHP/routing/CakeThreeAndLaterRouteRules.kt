@@ -12,7 +12,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.daveme.chocolateCakePHP.view.RenderingControllers
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
@@ -24,7 +23,7 @@ private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyV
 /**
  * The route target rules of CakePHP 3 and later.
  */
-internal class CakeThreeAndLaterRouteRules(project: Project, settings: Settings) : RouteRules(project, settings) {
+internal class CakeThreeAndLaterRouteRules(settings: Settings) : RouteRules(settings) {
 
     override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
         phpIndex.controllerSubclasses(settings).mapNotNull { phpClass ->
@@ -168,7 +167,7 @@ fun routeContextOf(settings: Settings, element: PsiElement): List<RouteContextCo
     }
     // During completion the element is in a copy of the file, so look up the original:
     val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
-    val viewFile = viewFileOf(project, settings, file) ?: return emptyList()
+    val viewFile = viewFileOf(settings, file) ?: return emptyList()
     val phpIndex = PhpIndex.getInstance(project)
     return RenderingControllers.of(project, viewFile)
         .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }

@@ -201,7 +201,7 @@ class ClassTemplateLookupTest : Cake5BaseTestCase() {
         val settings = Settings.getInstance(project)
         val calls = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
             PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
-        val psiKeys = calls.flatMap { call: PsiElement -> controllerTemplateNames(project, settings, call) }
+        val psiKeys = calls.flatMap { call: PsiElement -> controllerTemplateNames(settings, call) }
             .flatMap { name -> name.createLocations.map { it.pathInTemplatesDir.substringBeforeLast('.') } }
             .toSet()
         assertEquals(

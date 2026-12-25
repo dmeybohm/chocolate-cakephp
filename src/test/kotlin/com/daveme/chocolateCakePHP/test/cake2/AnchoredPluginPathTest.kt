@@ -31,8 +31,8 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
 
     private fun assertRecognised(pluginDir: String) {
         val view = view(pluginDir)
-        assertNotNull(templatesDirOfViewFile(project, settings, view))
-        assertEquals("Shop", viewFileOf(project, settings, view)?.plugin)
+        assertNotNull(templatesDirOfViewFile(settings, view))
+        assertEquals("Shop", viewFileOf(settings, view)?.plugin)
         assertTrue(isInConfiguredPlugin(view, settings))
         val controller = controller("Posts", directory = "$pluginDir/Controller").virtualFile
         assertTrue(isCakeTwoController(controller, settings))
@@ -46,7 +46,7 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         val view = view("examples/lib/Shop")
         val controller = controller("Posts", directory = "examples/lib/Shop/Controller").virtualFile
 
-        assertNull(templatesDirOfViewFile(project, settings, view))
+        assertNull(templatesDirOfViewFile(settings, view))
         assertNull(cakeTwoPluginName(view, projectDir, settings))
         assertFalse(isInConfiguredPlugin(view, settings))
         assertFalse(isCakeTwoController(controller, settings))

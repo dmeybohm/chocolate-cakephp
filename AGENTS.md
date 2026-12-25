@@ -74,6 +74,9 @@ nothing but the prefix at the call sites, write functions.
 
 A declaration that only its own file uses is `private`.
 
+A function that takes the settings takes no `project` beside them, and
+reads `settings.project`.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans

@@ -70,7 +70,7 @@ data class MissingCellAction(
                 return null
             }
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
-            val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
+            val templatesDir = cellCallTemplatesDir(settings, file) ?: return null
             val cellClass = PhpIndex.getInstance(project)
                 .getClassesByFQN(cellClassFqn(settings, cellName))
                 .singleOrNull()

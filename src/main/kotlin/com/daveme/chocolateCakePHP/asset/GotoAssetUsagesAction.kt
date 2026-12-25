@@ -43,7 +43,7 @@ class GotoAssetUsagesAction : AnAction() {
         val point = (e.inputEvent as? MouseEvent)?.screenPoint()
 
         ReadAction.nonBlocking<List<PsiElement>> {
-            assetUsages(project, settings, file)
+            assetUsages(settings, file)
         }
             .inSmartMode(project)
             .expireWith(settings)

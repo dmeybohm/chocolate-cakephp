@@ -223,9 +223,9 @@ data class RawViewVar(
     private fun lookupAsViewVariableOfFile(project: Project, sourceFile: PsiFile, symbolName: String): PhpType? {
         val settings = Settings.getInstance(project)
         val file = sourceFile.originalFile.virtualFile ?: return null
-        val viewFile = viewFileOf(project, settings, file) ?: return null
+        val viewFile = viewFileOf(settings, file) ?: return null
         return ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(
-            project, settings, viewFile, symbolName
+            settings, viewFile, symbolName
         )
     }
 

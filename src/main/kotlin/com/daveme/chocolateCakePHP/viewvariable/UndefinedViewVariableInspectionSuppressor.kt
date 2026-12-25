@@ -6,7 +6,6 @@ import com.intellij.codeInspection.InspectionSuppressor
 import com.intellij.codeInspection.SuppressQuickFix
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.progress.ProcessCanceledException
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.Variable
 
@@ -20,19 +19,18 @@ class UndefinedViewVariableInspectionSuppressor : InspectionSuppressor {
         val project = element.project
         val settings = Settings.getInstance(project)
         if (!settings.enabled) return false
-        return findVariable(project, settings, variable)
+        return findVariable(settings, variable)
     }
 
     private fun findVariable(
-        project: Project,
         settings: Settings,
         variable: Variable
     ): Boolean {
         val psiFile = variable.containingFile ?: return false
-        val viewFile = viewFileOf(project, settings, psiFile) ?: return false
+        val viewFile = viewFileOf(settings, psiFile) ?: return false
 
         try {
-            return ViewVariableIndexService.variableExistsInViewPath(project, settings, viewFile, variable.name)
+            return ViewVariableIndexService.variableExistsInViewPath(settings, viewFile, variable.name)
         } catch (e: ProcessCanceledException) {
             throw e
         } catch (e: Exception) {

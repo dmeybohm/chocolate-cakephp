@@ -56,7 +56,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         if (psiFile == null) {
             e.presentation.isEnabledAndVisible = false
         } else {
-            val isViewFile = isCakeViewFile(project, settings, psiFile)
+            val isViewFile = isCakeViewFile(settings, psiFile)
             val isControllerFile = isCakeControllerFile(psiFile)
             val isCellFile = settings.cakeThreeOrLaterEnabled && psiFile.virtualFile?.let { isCakeCellFile(it) } == true
 
@@ -72,15 +72,14 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val psiFile = PsiManager.getInstance(project).findFile(virtualFile) ?: return
         val settings = Settings.getInstance(project)
 
-        if (isCakeViewFile(project, settings, psiFile)) {
-            tryToNavigateFromView(project, settings, virtualFile, e)
+        if (isCakeViewFile(settings, psiFile)) {
+            tryToNavigateFromView(settings, virtualFile, e)
         } else if (isCakeControllerFile(psiFile) || (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile))) {
-            tryToNavigateToView(project, settings, virtualFile, psiFile, e)
+            tryToNavigateToView(settings, virtualFile, psiFile, e)
         }
     }
 
     private fun tryToNavigateToView(
-        project: Project,
         settings: Settings,
         virtualFile: VirtualFile,
         psiFile: PsiFile,
@@ -90,7 +89,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val offset = editor.caretModel.offset
         val element = psiFile.findElementAt(offset)
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java) ?: return
-        val lookup = ClassTemplateLookup.of(project, settings, psiFile) ?: return
+        val lookup = ClassTemplateLookup.of(settings, psiFile) ?: return
 
         val kind = actionOwnerKindOf(settings, virtualFile) ?: return
         val isAction = isActionMethod(method, kind)
@@ -102,7 +101,7 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         when (files.size) {
             0 -> {
                 val context = SimpleDataContext.builder()
-                    .add(CommonDataKeys.PROJECT, project)
+                    .add(CommonDataKeys.PROJECT, settings.project)
                     .build()
                 val popup = JBPopupFactory.getInstance()
                     .createActionGroupPopup(
@@ -116,16 +115,15 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             }
             1 -> {
                 val first = files.first().virtualFile
-                OpenFileDescriptor(project, first).navigate(true)
+                OpenFileDescriptor(settings.project, first).navigate(true)
             }
             else -> {
-                showPsiFilePopupFromEditor(files.toList(), project, editor)
+                showPsiFilePopupFromEditor(files.toList(), settings.project, editor)
             }
         }
     }
 
     private fun tryToNavigateFromView(
-        project: Project,
         settings: Settings,
         virtualFile: VirtualFile,
         e: AnActionEvent,
@@ -134,10 +132,10 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
         val inputEvent = e.inputEvent as? MouseEvent
         val point = inputEvent?.screenPoint()
 
-        val viewFile = viewFileOf(project, settings, virtualFile) ?: return
+        val viewFile = viewFileOf(settings, virtualFile) ?: return
 
         ReadAction.nonBlocking<List<PsiElement>> {
-            val list = directReferencesTo(project, settings, viewFile)
+            val list = directReferencesTo(settings, viewFile)
             val acc = ArrayList<PsiElement>(list.size)
             for (p in list) {
                 ProgressManager.checkCanceled()
@@ -149,10 +147,10 @@ class ToggleBetweenControllerAndViewAction : AnAction() {
             }
             acc
         }
-            .inSmartMode(project)                        // wait until indices are ready
+            .inSmartMode(settings.project)                        // wait until indices are ready
             .expireWith(settings)                         // cancel if settings removed
             .finishOnUiThread(ModalityState.defaultModalityState()) { targets ->
-                openNavigationTargets(project, targets, editor, point?.let {
+                openNavigationTargets(settings.project, targets, editor, point?.let {
                     RelativePoint(Point(max(0, it.x - 400), it.y))
                 })
             }

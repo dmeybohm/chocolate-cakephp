@@ -65,7 +65,7 @@ object RenderingControllers {
     private class Search(private val project: Project, private val maxRelativeRenders: Int) {
         private val settings = Settings.getInstance(project)
         private val phpIndex = PhpIndex.getInstance(project)
-        private val matcher = ViewReferenceMatcher(project, settings)
+        private val matcher = ViewReferenceMatcher(settings)
 
         /**
          * A file the walk has reached, with the files it passed through by unprefixed names, which
@@ -103,7 +103,7 @@ object RenderingControllers {
                     }
                     continue
                 }
-                val references = indexedReferencesTo(project, settings, current) { _, _ ->
+                val references = indexedReferencesTo(settings, current) { _, _ ->
                     relativeRenders++ < maxRelativeRenders
                 }
                 for (reference in references) {
@@ -126,13 +126,12 @@ object RenderingControllers {
                         continue
                     }
                     val includingFile = element.containingFile?.virtualFile ?: continue
-                    val including = viewFileOf(project, settings, includingFile) ?: continue
+                    val including = viewFileOf(settings, includingFile) ?: continue
                     val prefix = reference.pluginPrefix
                     if (prefix != null && !matcher.resolvesTo(prefix, current)) {
                         continue
                     }
                     val nextRenders = relativeRenderOf(
-                        project,
                         settings,
                         includingFile,
                         reference.relativeName,

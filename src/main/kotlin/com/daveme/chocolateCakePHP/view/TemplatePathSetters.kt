@@ -89,7 +89,7 @@ fun templatePathSettersOf(method: Method): List<TemplatePathSetter> {
 private fun readsViewPathProperty(element: PsiElement): Boolean {
     val file = element.containingFile?.originalFile?.virtualFile ?: return false
     val project = element.project
-    return ViewConventions.ofRenderingFile(project, Settings.getInstance(project), file).readsViewPathProperty
+    return ViewConventions.ofRenderingFile(Settings.getInstance(project), file).readsViewPathProperty
 }
 
 /**
@@ -135,7 +135,7 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
     val project = element.project
     val settings = Settings.getInstance(project)
     val file = phpClass.containingFile?.originalFile?.virtualFile ?: return unreadable
-    val ownerPath = actionOwnerPathFromFile(project, settings, file) ?: return unreadable
+    val ownerPath = actionOwnerPathFromFile(settings, file) ?: return unreadable
     val kind = actionOwnerKindOf(settings, file) ?: return unreadable
     val readsProperty = readsViewPathProperty(phpClass)
     val hooks = if (readsProperty) listOf("beforeFilter") else listOf("initialize", "beforeFilter")

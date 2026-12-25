@@ -36,15 +36,15 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
 
         val file = psiElement.containingFile ?: return emptyList()
 
-        if (!isCakeViewFile(project, settings, file)) {
+        if (!isCakeViewFile(settings, file)) {
             return emptyList()
         }
 
         val virtualFile = file.virtualFile ?: return emptyList()
-        val viewFile = viewFileOf(project, settings, virtualFile)
+        val viewFile = viewFileOf(settings, virtualFile)
             ?: return emptyList()
 
-        val referencingElements = directReferencesTo(project, settings, viewFile)
+        val referencingElements = directReferencesTo(settings, viewFile)
 
         return referencingElements.mapNotNull { reference ->
             val element = reference.psiElement?.takeIf { it.isValid } ?: return@mapNotNull null
@@ -54,7 +54,7 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
                 else -> {
                     val containingFile = element.containingFile
                     when {
-                        containingFile == null || !isCakeViewFile(project, settings, containingFile) -> "Controllers"
+                        containingFile == null || !isCakeViewFile(settings, containingFile) -> "Controllers"
                         isElementFile(containingFile, settings) -> "Elements"
                         else -> "Views"
                     }

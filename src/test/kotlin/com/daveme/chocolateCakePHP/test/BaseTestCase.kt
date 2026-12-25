@@ -373,7 +373,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         // A class's templates are looked up only with a templates directory to render from:
         writeFile("$templatesDirectory/.keep", "")
         val settings = Settings.getInstance(project)
-        return ClassTemplateLookup.of(project, settings, file)!!.templateKeysOf(names, settings).map { it.key }
+        return ClassTemplateLookup.of(settings, file)!!.templateKeysOf(names, settings).map { it.key }
     }
 
     /**
@@ -511,21 +511,21 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The view file of the template [file].
      */
     protected fun viewFile(file: PsiFile): ViewFile =
-        viewFileOf(project, Settings.getInstance(project), file.virtualFile)!!
+        viewFileOf(Settings.getInstance(project), file.virtualFile)!!
 
     /**
      * The names of the view variables the index has for the template [file].
      */
     protected fun viewVariablesOf(file: PsiFile): Set<String> =
         ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
-            project, Settings.getInstance(project), viewFile(file)
+            Settings.getInstance(project), viewFile(file)
         ).keys
 
     /**
      * The fixture paths of the files the index links to the template [file].
      */
     protected fun referringPaths(file: PsiFile): Set<String> =
-        directReferencesTo(project, Settings.getInstance(project), viewFile(file)).map { fixturePath(it.path) }.toSet()
+        directReferencesTo(Settings.getInstance(project), viewFile(file)).map { fixturePath(it.path) }.toSet()
 
     /**
      * The group and fixture path of each item [provider] relates to [element].
@@ -546,7 +546,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * [conventions], whether or not the directory exists.
      */
     protected fun pluginTemplateRoots(plugin: String, conventions: ViewConventions): List<String> =
-        TemplateRoots(project, Settings.getInstance(project), conventions).plugin(plugin)
+        TemplateRoots(Settings.getInstance(project), conventions).plugin(plugin)
             .map { it.path(project.guessProjectDir()!!) }
 
     /**
@@ -554,7 +554,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * [conventions].
      */
     protected fun pluginTemplatesDirs(plugin: String, conventions: ViewConventions): List<String> =
-        TemplateRoots(project, Settings.getInstance(project), conventions).plugin(plugin)
+        TemplateRoots(Settings.getInstance(project), conventions).plugin(plugin)
             .filter { it.templatesDir() != null }
             .map { it.path(project.guessProjectDir()!!) }
 

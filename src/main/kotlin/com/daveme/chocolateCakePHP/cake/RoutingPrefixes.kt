@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
@@ -16,8 +15,8 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
  * app's `Config/core.php` and `Config/bootstrap.php` leave written, and the literal `prefix` keys
  * of the `Router::connect()` calls in each unit's `Config/routes.php`.
  */
-fun detectedCakeTwoRoutingPrefixes(project: Project, settings: Settings): Set<String> {
-    val psiManager = PsiManager.getInstance(project)
+fun detectedCakeTwoRoutingPrefixes(settings: Settings): Set<String> {
+    val psiManager = PsiManager.getInstance(settings.project)
     val result = linkedSetOf<String>()
     val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return result
     for (path in listOf("Config/core.php", "Config/bootstrap.php")) {

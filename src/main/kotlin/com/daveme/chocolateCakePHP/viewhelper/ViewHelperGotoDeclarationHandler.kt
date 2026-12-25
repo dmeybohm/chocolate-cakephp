@@ -47,7 +47,7 @@ class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
             val helperTypes = classReference.type.lookupCompleteType(project, phpIndex, null).types
                 .filter { it.startsWith("\\") && it.contains("Helper") }
             val viewFile = if (helperTypes.isEmpty()) {
-                psiElement.containingFile.originalFile.virtualFile?.let { viewFileOf(project, settings, it) }
+                psiElement.containingFile.originalFile.virtualFile?.let { viewFileOf(settings, it) }
             } else {
                 null
             }

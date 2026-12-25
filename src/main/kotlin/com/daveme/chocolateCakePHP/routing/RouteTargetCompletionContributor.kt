@@ -40,7 +40,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
                 return
             }
             val settings = Settings.getInstance(project)
-            val rules = routeRulesOf(project, settings, literal.containingFile?.originalFile?.virtualFile) ?: return
+            val rules = routeRulesOf(settings, literal.containingFile?.originalFile?.virtualFile) ?: return
             val position = routeTargetPositionOf(literal) ?: return
 
             // Target strings contain `.`, `/` and `::`, so match against all of the typed text:

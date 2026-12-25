@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 
@@ -229,29 +228,28 @@ sealed class ViewConventions(val id: Char) {
         /**
          * The plugin of a controller or cell class file, or null for the app.
          */
-        fun pluginOfClassFile(project: Project, settings: Settings, file: VirtualFile): String? =
-            ofRenderingFile(project, settings, file).pluginOf(file, project.guessProjectDir(), settings)
+        fun pluginOfClassFile(settings: Settings, file: VirtualFile): String? =
+            ofRenderingFile(settings, file).pluginOf(file, settings.project.guessProjectDir(), settings)
 
         /**
          * The conventions of a file that renders templates: a view file, or a controller or cell class.
          */
-        fun ofRenderingFile(project: Project, settings: Settings, file: VirtualFile): ViewConventions =
-            templatesDirOfViewFile(project, settings, file)?.conventions
+        fun ofRenderingFile(settings: Settings, file: VirtualFile): ViewConventions =
+            templatesDirOfViewFile(settings, file)?.conventions
                 ?: if (isCakeTwoControllerFile(settings, file)) CakeTwo else cakeFourAndLater
 
         /**
          * The conventions of a file that refers to views: a view file, or a controller.
          */
         fun ofSourceFile(
-            project: Project,
             settings: Settings,
             file: VirtualFile,
             isController: Boolean,
         ): ViewConventions? {
             if (isController) {
-                return ofRenderingFile(project, settings, file)
+                return ofRenderingFile(settings, file)
             }
-            return templatesDirOfViewFile(project, settings, file)?.conventions
+            return templatesDirOfViewFile(settings, file)?.conventions
         }
 
         /**
@@ -259,13 +257,12 @@ sealed class ViewConventions(val id: Char) {
          * tell a CakePHP 3 controller from a later one, so such a controller can name the layouts of both.
          */
         fun layoutConventionsOf(
-            project: Project,
             settings: Settings,
             file: VirtualFile,
             isController: Boolean,
         ): List<ViewConventions> {
-            templatesDirOfViewFile(project, settings, file)?.let { return listOf(it.conventions) }
-            return when (ofSourceFile(project, settings, file, isController)) {
+            templatesDirOfViewFile(settings, file)?.let { return listOf(it.conventions) }
+            return when (ofSourceFile(settings, file, isController)) {
                 null -> emptyList()
                 CakeTwo -> listOf(CakeTwo)
                 else -> listOf(cakeThree, cakeFourAndLater)

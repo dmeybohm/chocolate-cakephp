@@ -18,7 +18,7 @@ class RelativeRenderLinkTest : Cake4BaseTestCase() {
 
     private fun controllers(file: PsiFile): List<String> {
         val settings = Settings.getInstance(project)
-        return RenderingControllers.of(project, viewFileOf(project, settings, file.virtualFile)!!)
+        return RenderingControllers.of(project, viewFileOf(settings, file.virtualFile)!!)
     }
 
     fun `test a relative render from outside the controller directory does not link the decoy`() {

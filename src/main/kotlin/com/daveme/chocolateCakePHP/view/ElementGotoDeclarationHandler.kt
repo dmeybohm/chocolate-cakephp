@@ -47,9 +47,9 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val containingFile = psiElement.containingFile
 
         val virtualFile = containingFile.originalFile.virtualFile
-        if (virtualFile != null && viewFileOf(project, settings, virtualFile) != null) {
+        if (virtualFile != null && viewFileOf(settings, virtualFile) != null) {
             return names.flatMap { name ->
-                viewCallResolution(project, settings, virtualFile, "element", name)?.files(project).orEmpty()
+                viewCallResolution(settings, virtualFile, "element", name)?.files(project).orEmpty()
             }.distinct().toTypedArray()
         }
 
@@ -57,7 +57,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         return names.flatMap { name ->
             val prefix = settings.pluginPrefixOf(name)
             val elementName = prefix?.rest ?: name
-            outsideViewResolution(project, settings, containingFile, prefix?.pluginName) {
+            outsideViewResolution(settings, containingFile, prefix?.pluginName) {
                 "${it.elementDirectory}/$elementName"
             }?.files(project).orEmpty()
         }.distinct().toTypedArray()

@@ -15,7 +15,6 @@ import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.templatePathsOf
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -60,7 +59,6 @@ sealed class ViewVariableSource {
  * as one, since what names it says nothing about the variables it gets.
  */
 internal class ViewVariableSourceWalk(
-    private val project: Project,
     private val settings: Settings,
     private val root: ViewFile,
 ) {
@@ -79,7 +77,7 @@ internal class ViewVariableSourceWalk(
 
     private class Step(val reference: ViewReference, val node: Node)
 
-    private val matcher = ViewReferenceMatcher(project, settings)
+    private val matcher = ViewReferenceMatcher(settings)
     private val rootNode = Node(root, emptySet(), emptySet())
     private val edges = mutableListOf<Edge>()
     private val actions = linkedSetOf<ViewVariableSource>()
@@ -101,7 +99,7 @@ internal class ViewVariableSourceWalk(
             }
             return references.getOrPut(viewFile.templateKey) {
                 // A cell template renders in its own view, so its callers' variables do not reach it
-                indexedReferencesTo(project, settings, viewFile) { file, call ->
+                indexedReferencesTo(settings, viewFile) { file, call ->
                     // Decided here, so that a call that does not reach the file costs no lookup:
                     matcher.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
                 }.filterNot { it.isCellRender }
@@ -180,7 +178,7 @@ internal class ViewVariableSourceWalk(
         if (method == null || !method.isValid) {
             return null
         }
-        val plugin = ViewConventions.pluginOfClassFile(project, settings, reference.file)
+        val plugin = ViewConventions.pluginOfClassFile(settings, reference.file)
         val cellName = reference.cellName
         return if (!reference.nameWithoutExtension.isAnyControllerClass() && cellName != null) {
             cellActionKey(cellName, method.name, plugin)
@@ -197,7 +195,7 @@ internal class ViewVariableSourceWalk(
     private fun addEdge(step: Step, inBudget: Boolean): Node? {
         val reference = step.reference
         val current = step.node
-        val including = viewFileOf(project, settings, reference.file) ?: return null
+        val including = viewFileOf(settings, reference.file) ?: return null
         val prefix = reference.pluginPrefix
         if (prefix != null && !matcher.resolvesTo(prefix, current.viewFile)) {
             return null
@@ -205,7 +203,7 @@ internal class ViewVariableSourceWalk(
         val next = Node(
             including,
             if (prefix == null) current.pending + current.viewFile else current.pending,
-            relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
+            relativeRenderOf(settings, reference.file, reference.relativeName, including, current.viewFile)
                 ?.let { current.renders + it } ?: current.renders,
         )
         val elementData = if (current == rootNode) {
@@ -222,7 +220,7 @@ internal class ViewVariableSourceWalk(
         if (including == root) {
             return null
         }
-        val templatesDir = templatesDirOfViewFile(project, settings, reference.file) ?: return null
+        val templatesDir = templatesDirOfViewFile(settings, reference.file) ?: return null
         val key = templateKeyOfPath(templatesDir, settings, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }

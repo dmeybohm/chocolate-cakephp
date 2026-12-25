@@ -2,7 +2,6 @@ package com.daveme.chocolateCakePHP.asset
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.progress.ProgressManager
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
@@ -15,10 +14,10 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
  * The string literals in asset helper calls that name [assetFile]: each call whose name goto
  * declaration resolves to the file. Needs a read action and smart mode.
  */
-fun assetUsages(project: Project, settings: Settings, assetFile: VirtualFile): List<StringLiteralExpression> {
+fun assetUsages(settings: Settings, assetFile: VirtualFile): List<StringLiteralExpression> {
     webrootOfFile(settings, assetFile) ?: return emptyList()
 
-    val psiManager = PsiManager.getInstance(project)
+    val psiManager = PsiManager.getInstance(settings.project)
     val result = mutableListOf<StringLiteralExpression>()
     FileBasedIndex.getInstance().processValues(
         ASSET_USAGE_INDEX_KEY,
@@ -36,14 +35,14 @@ fun assetUsages(project: Project, settings: Settings, assetFile: VirtualFile): L
                 if (literal.textRange.startOffset != usage.offset || !isAssetCallArgument(literal, usage.kind)) {
                     continue
                 }
-                val targets = resolveAssetFiles(project, settings, callingFile, usage.kind, literal.contents)
+                val targets = resolveAssetFiles(settings, callingFile, usage.kind, literal.contents)
                 if (assetFile in targets && literal !in result) {
                     result.add(literal)
                 }
             }
             true
         },
-        GlobalSearchScope.projectScope(project)
+        GlobalSearchScope.projectScope(settings.project)
     )
     return result.sortedWith(compareBy({ it.containingFile.virtualFile.path }, { it.textOffset }))
 }

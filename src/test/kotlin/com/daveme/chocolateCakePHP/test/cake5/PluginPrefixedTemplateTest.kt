@@ -50,7 +50,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         val calls: List<PsiElement> =
             PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" || it.name == "setTemplate" } +
                 PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
-        return calls.flatMap { controllerTemplateNames(project, settings, it) }.first { it.literal.name == name }
+        return calls.flatMap { controllerTemplateNames(settings, it) }.first { it.literal.name == name }
     }
 
     private fun creates(file: PsiFile, name: String = "Blog.other"): List<String> =
@@ -477,7 +477,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         updateSettings { themeConfigs = listOf(ThemeConfig(pluginPath = "plugins/Dark")) }
         template("cell/Lamp/display", directory = dark)
         val caller = template("Pages/index", "echo \$this->cell('Blog.Lamp');")
-        val files = cellCallResolution(project, settings, caller.virtualFile, parseCellName("Blog.Lamp")!!, "cell/Lamp/display")!!
+        val files = cellCallResolution(settings, caller.virtualFile, parseCellName("Blog.Lamp")!!, "cell/Lamp/display")!!
             .files(project).map { it.virtualFile.path.substringAfter("/cake5/") }
         assertEquals(listOf("plugins/Dark/templates/cell/Lamp/display.php"), files)
     }
@@ -487,7 +487,7 @@ class PluginPrefixedTemplateTest : Cake5BaseTestCase() {
         template("element/sidebar", directory = dark)
         template("element/sidebar", directory = blog)
         val caller = template("Pages/index", "echo \$this->element('Blog.sidebar');")
-        val files = viewCallResolution(project, settings, caller.virtualFile, "element", "Blog.sidebar")!!
+        val files = viewCallResolution(settings, caller.virtualFile, "element", "Blog.sidebar")!!
             .files(project).map { it.virtualFile.path.substringAfter("/cake5/") }
         assertEquals(listOf("plugins/Blog/templates/element/sidebar.php", "plugins/Dark/templates/element/sidebar.php"), files)
     }

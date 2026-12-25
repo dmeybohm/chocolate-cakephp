@@ -24,7 +24,6 @@ import com.daveme.chocolateCakePHP.core.isVariable
 import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.DataIndexer
@@ -48,7 +47,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
 
         if (isCakeControllerFile(psiFile)) {
             val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
-            val plugin = ViewConventions.pluginOfClassFile(project, settings, virtualFile)
+            val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             val kind = if (isCakeTwoControllerFile(settings, virtualFile)) {
                 ActionOwnerKind.CakeTwoController
             } else {
@@ -57,10 +56,10 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
             val cellName = cellNameFromCellFile(virtualFile) ?: return result
-            val plugin = ViewConventions.pluginOfClassFile(project, settings, virtualFile)
+            val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
-            indexViewFile(result, inputData, psiFile, virtualFile, project, settings)
+            indexViewFile(result, inputData, psiFile, virtualFile, settings)
         }
 
         return result
@@ -82,11 +81,10 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         inputData: FileContent,
         psiFile: PsiFile,
         virtualFile: VirtualFile,
-        project: Project,
         settings: Settings
     ) {
         // VFS-only checks first: most PHP files are not under a templates directory
-        val templatesDir = templatesDirOfViewFile(project, settings, virtualFile) ?: return
+        val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return
         val text = inputData.contentAsText
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return

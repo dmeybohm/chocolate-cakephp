@@ -56,7 +56,7 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
 
         val viewFile = sourceElement.containingFile.virtualFile ?: return null
         val kind = AssetKind.fromMethodName(method.name) ?: return PsiElement.EMPTY_ARRAY
-        val files = resolveAssetFiles(project, settings, viewFile, kind, name)
+        val files = resolveAssetFiles(settings, viewFile, kind, name)
         return virtualFilesToPsiFiles(project, files).toTypedArray()
     }
 }

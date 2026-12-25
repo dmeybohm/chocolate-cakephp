@@ -81,7 +81,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val file = psiElement.containingFile.originalFile.virtualFile ?: return null
         return names.flatMap { name ->
-            viewCallResolution(project, settings, file, "render", name)?.files(project).orEmpty()
+            viewCallResolution(settings, file, "render", name)?.files(project).orEmpty()
         }.distinct().toTypedArray<PsiElement>()
     }
 
@@ -194,7 +194,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
         val project = psiElement.project
-        val lookup = ClassTemplateLookup.of(project, settings, containingFile) ?: return null
+        val lookup = ClassTemplateLookup.of(settings, containingFile) ?: return null
         val context = lookup.context(paths)
         val keys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
         val resolutions = keys.mapNotNull { lookup.resolution(it) } +

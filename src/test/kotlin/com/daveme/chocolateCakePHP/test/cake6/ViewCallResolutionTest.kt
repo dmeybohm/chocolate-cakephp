@@ -16,7 +16,7 @@ class ViewCallResolutionTest : Cake6BaseTestCase() {
     }
 
     private fun resolve(file: PsiFile, method: String, name: String): ViewCallResolution? =
-        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, method, name)
 
     private fun candidates(file: PsiFile, method: String, name: String): List<String> =
         resolve(file, method, name)!!.candidates.map { it.location.fullPath }

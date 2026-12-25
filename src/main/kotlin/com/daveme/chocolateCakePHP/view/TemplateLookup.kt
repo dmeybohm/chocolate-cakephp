@@ -21,7 +21,6 @@ import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findRelativeFile
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
@@ -32,7 +31,6 @@ import com.intellij.psi.PsiFile
  * then the app, in each kind of templates directory the class can render from.
  */
 class ClassTemplateLookup private constructor(
-    val project: Project,
     private val settings: Settings,
     private val projectDir: VirtualFile,
     private val conventions: ViewConventions,
@@ -91,7 +89,7 @@ class ClassTemplateLookup private constructor(
         }
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
-        val roots = TemplateRoots(project, settings, dirConventions)
+        val roots = TemplateRoots(settings, dirConventions)
         val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(dirConventions, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
@@ -103,17 +101,16 @@ class ClassTemplateLookup private constructor(
          * The lookup of the controller or cell class in [file], or null when [file] holds no such
          * class or the class has no templates directory to render from.
          */
-        fun of(project: Project, settings: Settings, file: PsiFile): ClassTemplateLookup? {
+        fun of(settings: Settings, file: PsiFile): ClassTemplateLookup? {
             val virtualFile = file.originalFile.virtualFile ?: return null
-            val ownerPath = actionOwnerPathFromFile(project, settings, virtualFile) ?: return null
-            val projectDir = project.guessProjectDir() ?: return null
+            val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return null
+            val projectDir = settings.project.guessProjectDir() ?: return null
             val templatesDirConventions = templatesDirsOfSourceFile(settings, file.originalFile)
                 .map { it.conventions }
                 .ifEmpty { return null }
-            val conventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
+            val conventions = ViewConventions.ofRenderingFile(settings, virtualFile)
             val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
             return ClassTemplateLookup(
-                project,
                 settings,
                 projectDir,
                 conventions,
@@ -132,19 +129,18 @@ class ClassTemplateLookup private constructor(
  * conventions.
  */
 fun outsideViewResolution(
-    project: Project,
     settings: Settings,
     file: PsiFile,
     plugin: String?,
     keyOf: (ViewConventions) -> String,
 ): ViewCallResolution? {
-    val projectDir = project.guessProjectDir() ?: return null
+    val projectDir = settings.project.guessProjectDir() ?: return null
     val templatesDirConventions = templatesDirsOfSourceFile(settings, file.originalFile)
         .map { it.conventions }
         .ifEmpty { return null }
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
-        val roots = TemplateRoots(project, settings, dirConventions)
+        val roots = TemplateRoots(settings, dirConventions)
         val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
@@ -224,7 +220,7 @@ fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplat
         resolution.createLocations.map { it.copy(label = extension.uppercase()) }
     }
     val files = (listOf(defaultResolution) + others.map { it.second } + dataViews.map { it.second })
-        .flatMap { it.files(project) }
+        .flatMap { it.files(settings.project) }
         .distinct()
     return ActionViewFiles(files, ViewFileLocations(defaultLocations.take(1), otherLocations, dataViewLocations))
 }
@@ -244,9 +240,9 @@ data class ControllerTemplateName(
  * `$this->render()` call, a `setTemplate()` call on the view builder, or a `$this->view`
  * assignment.
  */
-fun controllerTemplateNames(project: Project, settings: Settings, call: PsiElement): List<ControllerTemplateName> {
+fun controllerTemplateNames(settings: Settings, call: PsiElement): List<ControllerTemplateName> {
     val file = call.containingFile?.originalFile ?: return emptyList()
-    val lookup = ClassTemplateLookup.of(project, settings, file) ?: return emptyList()
+    val lookup = ClassTemplateLookup.of(settings, file) ?: return emptyList()
     val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
     val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
@@ -256,7 +252,7 @@ fun controllerTemplateNames(project: Project, settings: Settings, call: PsiEleme
         val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.second } }
         ControllerTemplateName(
             literal,
-            (resolutions + dataViews).flatMap { it.files(project) }.distinct(),
+            (resolutions + dataViews).flatMap { it.files(settings.project) }.distinct(),
             resolutions.flatMap { it.createLocations }.distinctBy { it.fullPath },
         )
     }

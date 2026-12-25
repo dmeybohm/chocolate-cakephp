@@ -16,7 +16,7 @@ class ViewCallResolutionTest : Cake2BaseTestCase() {
     }
 
     private fun resolve(file: PsiFile, method: String, name: String): ViewCallResolution? =
-        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, method, name)
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, method, name)
 
     // The project's places, leaving out the framework's templates in the attached library:
     private fun candidates(file: PsiFile, method: String, name: String): List<String> =
