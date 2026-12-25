@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. In progress: steps 1 to 3 are implemented. This follows
+Planned 2026-12-25. In progress: steps 1 to 4 are implemented. This follows
 [code-organization-consistency](code-organization-consistency.md), whose steps are merged. It is a
 plan for six changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -461,3 +461,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   that a lambda assigns, inline or not, so `parseMethodCall`, `parseFieldAssignment` and
   `parseViewBuilderCall` read what their loop found into a `val`, or through `let`, before they
   use it.
+- Step 4, on `code-organization-long-functions`, as planned. All the tests of `cake2` and
+  `cake3` were run for `templatesDirectoryOfViewFile`.
