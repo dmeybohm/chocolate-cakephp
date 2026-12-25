@@ -106,7 +106,7 @@ private fun knownJoinedLiterals(
  * in a block that holds the use, does not reach it.
  */
 private fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
-    val name = variable.name ?: return null
+    val name = variable.name
     if (name == "this") {
         return null
     }
