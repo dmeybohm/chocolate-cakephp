@@ -38,7 +38,7 @@ class PluginPrefixedTemplateTest : Cake2BaseTestCase() {
         val calls: List<PsiElement> =
             PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).filter { it.name == "render" } +
                 PsiTreeUtil.findChildrenOfType(file, AssignmentExpression::class.java)
-        return calls.flatMap { controllerTemplateNames(project, settings, it) }.first { it.literal.name == name }
+        return calls.flatMap { controllerTemplateNames(settings, it) }.first { it.literal.name == name }
     }
 
     private fun creates(file: PsiFile, name: String): List<String> =

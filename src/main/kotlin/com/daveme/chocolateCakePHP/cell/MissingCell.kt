@@ -143,7 +143,7 @@ data class MissingCell(
             cellName: CellName,
             templateKey: String,
         ): MissingCellTemplate? {
-            val resolution = cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
+            val resolution = cellCallResolution(settings, templatesDir.conventions, cellName, templateKey)
                 ?: return null
             val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
             if (existing != null) {

@@ -88,14 +88,13 @@ data class ViewCallResolution(
  * own templates. Neither is a place the name can be created at.
  */
 fun viewCallResolution(
-    project: Project,
     settings: Settings,
     callingFile: VirtualFile,
     method: String,
     name: String,
 ): ViewCallResolution? {
     val calling = viewFileOf(settings, callingFile) ?: return null
-    val projectDir = project.guessProjectDir() ?: return null
+    val projectDir = settings.project.guessProjectDir() ?: return null
     val conventions = calling.conventions
     val (path, prefixPlugin) = conventions.resolveName(name, settings)
     if (path.isEmpty()) {
@@ -106,7 +105,7 @@ fun viewCallResolution(
     if (!isElement && !method.equals("render", ignoreCase = true)) {
         return null
     }
-    val renderers = RenderingControllers.renderers(project, calling)
+    val renderers = RenderingControllers.renderers(settings.project, calling)
     val rootedPath = when {
         isElement -> elementPrefix + path
         path.startsWith("/") -> path.substring(1)
@@ -120,7 +119,7 @@ fun viewCallResolution(
             return null
         }
         val contexts = if (renderers.isEmpty()) {
-            listOf(ownDirectoryContext(project, settings, calling, callingFile) ?: return null)
+            listOf(ownDirectoryContext(settings, calling, callingFile) ?: return null)
         } else {
             renderers.mapNotNull { it.context(conventions) }
         }
@@ -129,7 +128,7 @@ fun viewCallResolution(
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
 
-    val roots = TemplateRoots(project, settings, conventions)
+    val roots = TemplateRoots(settings, conventions)
     return pluginsByPath.mapNotNull { (relativePath, contextPlugins) ->
         if (relativePath == null) {
             return@mapNotNull null
@@ -138,7 +137,7 @@ fun viewCallResolution(
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
         val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
-            routingPrefixesOf(project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
+            routingPrefixesOf(settings.project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
         } else {
             emptyList()
         }
@@ -202,7 +201,6 @@ data class ViewCallName(val literal: TemplateNameLiteral, val resolution: ViewCa
  * it is looked for, leaving out a name that names no file there.
  */
 fun viewCallNames(
-    project: Project,
     settings: Settings,
     callingFile: VirtualFile,
     method: String,
@@ -211,7 +209,7 @@ fun viewCallNames(
     val resolutions = HashMap<String, ViewCallResolution?>()
     return templateNameLiterals(call.parameters.firstOrNull()).mapNotNull { literal ->
         val resolution = resolutions.getOrPut(literal.name) {
-            viewCallResolution(project, settings, callingFile, method, literal.name)
+            viewCallResolution(settings, callingFile, method, literal.name)
         }
         resolution?.let { ViewCallName(literal, it) }
     }
@@ -228,14 +226,13 @@ fun viewCallNames(
  * then the app and its themes.
  */
 fun cellCallResolution(
-    project: Project,
     settings: Settings,
     callingFile: VirtualFile,
     cellName: CellName,
     templateKey: String,
 ): ViewCallResolution? {
     val templatesDir = templatesDirOfViewFile(settings, callingFile) ?: return null
-    return cellCallResolution(project, settings, templatesDir.conventions, cellName, templateKey)
+    return cellCallResolution(settings, templatesDir.conventions, cellName, templateKey)
 }
 
 /**
@@ -244,17 +241,16 @@ fun cellCallResolution(
  * has.
  */
 fun cellCallResolution(
-    project: Project,
     settings: Settings,
     conventions: ViewConventions,
     cellName: CellName,
     templateKey: String,
 ): ViewCallResolution? {
-    val projectDir = project.guessProjectDir() ?: return null
+    val projectDir = settings.project.guessProjectDir() ?: return null
     if (templateKey.isEmpty()) {
         return null
     }
-    val roots = TemplateRoots(project, settings, conventions)
+    val roots = TemplateRoots(settings, conventions)
     val plugin = cellName.plugin
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null

@@ -190,7 +190,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         useAltLabel: Boolean = false,
     ): RelatedItemLineMarkerInfo<PsiElement>? {
         val settings = relatedLookupInfo.settings
-        val lookup = ClassTemplateLookup.of(project, settings, relatedLookupInfo.file) ?: return null
+        val lookup = ClassTemplateLookup.of(settings, relatedLookupInfo.file) ?: return null
         val viewFiles = lookup.actionViewFiles(settings, names) ?: return null
         return viewFileGutterMarker(element, viewFiles.files, viewFiles.locations, useAltLabel)
     }

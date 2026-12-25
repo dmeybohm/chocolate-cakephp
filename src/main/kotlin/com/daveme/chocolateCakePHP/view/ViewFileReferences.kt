@@ -17,7 +17,6 @@ import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceData
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.vfs.VirtualFile
@@ -31,9 +30,9 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 /**
  * The framework's rule for whether a view name reaches a view file, remembering what it finds.
  */
-class ViewReferenceMatcher(private val project: Project, private val settings: Settings) {
-    private val projectDir = project.guessProjectDir()
-    private val fileIndex = ProjectFileIndex.getInstance(project)
+class ViewReferenceMatcher(private val settings: Settings) {
+    private val projectDir = settings.project.guessProjectDir()
+    private val fileIndex = ProjectFileIndex.getInstance(settings.project)
     private val existing = HashMap<ViewFile, Boolean>()
 
     /**
@@ -84,12 +83,12 @@ class ViewReferenceMatcher(private val project: Project, private val settings: S
         acceptsUnreadablePaths: Boolean,
     ): Boolean {
         val calling = viewFileOf(settings, callingFile) ?: return false
-        val render = relativeRenderOf(project, settings, callingFile, call.relativeName, calling, viewFile)
+        val render = relativeRenderOf(settings, callingFile, call.relativeName, calling, viewFile)
             ?: return false
-        val renderers = RenderingControllers.renderers(project, calling)
+        val renderers = RenderingControllers.renderers(settings.project, calling)
         if (renderers.isEmpty()) {
             return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
-                ownDirectoryContext(project, settings, calling, callingFile)
+                ownDirectoryContext(settings, calling, callingFile)
                     ?.let { render.reachesIn(it, settings) } == true
         }
         return renderers.any { renderer ->
@@ -102,8 +101,9 @@ class ViewReferenceMatcher(private val project: Project, private val settings: S
     private fun exists(viewFile: ViewFile): Boolean = existing.getOrPut(viewFile) {
         val name = viewFile.templateKey.substringAfterLast('/')
         val extensions = listOf(settings.cakeTwoTemplateExtension, settings.cakeTemplateExtension, "php").distinct()
+        val projectScope = GlobalSearchScope.projectScope(settings.project)
         extensions.any { extension ->
-            FilenameIndex.getVirtualFilesByName("$name.$extension", GlobalSearchScope.projectScope(project)).any {
+            FilenameIndex.getVirtualFilesByName("$name.$extension", projectScope).any {
                 viewFileOf(settings, it) == viewFile
             }
         }
@@ -139,7 +139,6 @@ data class RelativeRender(
  * there is no such name.
  */
 fun relativeRenderOf(
-    project: Project,
     settings: Settings,
     callingFile: VirtualFile,
     relativeName: String?,
@@ -151,13 +150,12 @@ fun relativeRenderOf(
         dataViewDirectoryOf(callingFile, settings),
         name,
         viewFile.templateKey,
-        isBeside(project, settings, callingFile, calling, name, viewFile),
+        isBeside(settings, callingFile, calling, name, viewFile),
     )
 }
 
 // A name that goes through a parent directory needs no one directory:
 private fun isBeside(
-    project: Project,
     settings: Settings,
     callingFile: VirtualFile,
     calling: ViewFile,
@@ -167,7 +165,7 @@ private fun isBeside(
     if (".." in calling.conventions.resolveName(name, settings).first.split('/')) {
         return false
     }
-    val context = ownDirectoryContext(project, settings, calling, callingFile) ?: return false
+    val context = ownDirectoryContext(settings, calling, callingFile) ?: return false
     return relativePathOf(name, context, dataViewDirectoryOf(callingFile, settings), settings) == viewFile.templateKey
 }
 
@@ -177,7 +175,6 @@ private fun isBeside(
  * directory.
  */
 fun ownDirectoryContext(
-    project: Project,
     settings: Settings,
     calling: ViewFile,
     callingFile: VirtualFile,
@@ -197,14 +194,13 @@ fun ownDirectoryContext(
  * most of them may not reach it, and only the files of the calls [accepts] takes are opened.
  */
 private fun relativeRendersTo(
-    project: Project,
     settings: Settings,
     viewFile: ViewFile,
     accepts: (VirtualFile, ViewReferenceData) -> Boolean,
 ): List<ViewReference> {
     val parts = viewFile.templateKey.split('/')
     return parts.indices
-        .flatMap { ViewFileIndexService.relativeRenders(project, parts.drop(it).joinToString("/")) }
+        .flatMap { ViewFileIndexService.relativeRenders(settings.project, parts.drop(it).joinToString("/")) }
         .filter { (_, data) ->
             data.pluginPrefix == null || viewFile.plugin == null || data.pluginPrefix == viewFile.plugin
         }
@@ -212,7 +208,7 @@ private fun relativeRendersTo(
             val name = data.relativeName ?: return@mapNotNull null
             val calling = viewFileOf(settings, file) ?: return@mapNotNull null
             val order = when {
-                isBeside(project, settings, file, calling, name, viewFile) -> 0
+                isBeside(settings, file, calling, name, viewFile) -> 0
                 ".." !in name -> 1
                 else -> 2
             }
@@ -220,7 +216,7 @@ private fun relativeRendersTo(
         }
         .sortedWith(compareBy({ it.first }, { it.second.path }, { it.third.offset }))
         .filter { (_, file, data) -> accepts(file, data) }
-        .mapNotNull { (_, file, data) -> ViewFileIndexService.referencingElement(project, file, data) }
+        .mapNotNull { (_, file, data) -> ViewFileIndexService.referencingElement(settings.project, file, data) }
 }
 
 /**
@@ -229,24 +225,23 @@ private fun relativeRendersTo(
  * which [acceptsRelative] takes, given the calling file and the call before the file is opened.
  */
 fun indexedReferencesTo(
-    project: Project,
     settings: Settings,
     viewFile: ViewFile,
     acceptsRelative: (VirtualFile, ViewReferenceData) -> Boolean,
 ): List<ViewReference> {
-    val direct = ViewFileIndexService.referencingElementsInSmartReadAction(project, viewFile.templateKey)
+    val direct = ViewFileIndexService.referencingElementsInSmartReadAction(settings.project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
-        .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(project, it) }
-        .filter { hasDataView(project, settings, it, viewFile) }
-    return (direct + throughDataView + relativeRendersTo(project, settings, viewFile, acceptsRelative))
+        .flatMap { ViewFileIndexService.referencingElementsInSmartReadAction(settings.project, it) }
+        .filter { hasDataView(settings, it, viewFile) }
+    return (direct + throughDataView + relativeRendersTo(settings, viewFile, acceptsRelative))
         .distinctBy { listOf(it.path, it.offset, it.kind, it.pluginPrefix, it.relativeName) }
 }
 
-private fun hasDataView(project: Project, settings: Settings, reference: ViewReference, viewFile: ViewFile): Boolean {
+private fun hasDataView(settings: Settings, reference: ViewReference, viewFile: ViewFile): Boolean {
     val names = templateNamesOf(settings, reference) ?: return false
     val file = reference.psiElement?.containingFile ?: return false
-    return ClassTemplateLookup.of(project, settings, file)
+    return ClassTemplateLookup.of(settings, file)
         ?.hasDataView(names, reference.pluginPrefix, viewFile.templateKey, viewFile.conventions) == true
 }
 
@@ -302,9 +297,9 @@ fun templatePathsOf(
 /**
  * The references that reach [viewFile], each taken as one hop.
  */
-fun directReferencesTo(project: Project, settings: Settings, viewFile: ViewFile): List<ViewReference> {
-    val matcher = ViewReferenceMatcher(project, settings)
-    return indexedReferencesTo(project, settings, viewFile) { file, call ->
+fun directReferencesTo(settings: Settings, viewFile: ViewFile): List<ViewReference> {
+    val matcher = ViewReferenceMatcher(settings)
+    return indexedReferencesTo(settings, viewFile) { file, call ->
         matcher.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = false)
     }.filter { it.relativeName != null || matcher.directlyReaches(it, viewFile) }
 }

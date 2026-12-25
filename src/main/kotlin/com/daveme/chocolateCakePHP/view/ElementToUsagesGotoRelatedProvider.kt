@@ -43,7 +43,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
         val viewFile = viewFileOf(settings, virtualFile)
             ?: return emptyList()
 
-        val referencingElements = directReferencesTo(project, settings, viewFile)
+        val referencingElements = directReferencesTo(settings, viewFile)
             .mapNotNull { it.psiElement }
             .filter { it.isValid }
 

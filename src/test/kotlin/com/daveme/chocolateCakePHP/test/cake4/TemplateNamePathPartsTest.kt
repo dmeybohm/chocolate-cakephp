@@ -29,7 +29,7 @@ class TemplateNamePathPartsTest : Cake4BaseTestCase() {
     }
 
     private fun renderResolution(file: PsiFile, name: String) =
-        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", name)
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", name)
 
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 

@@ -79,7 +79,7 @@ internal class ViewVariableSourceWalk(
 
     private class Step(val reference: ViewReference, val node: Node)
 
-    private val matcher = ViewReferenceMatcher(project, settings)
+    private val matcher = ViewReferenceMatcher(settings)
     private val rootNode = Node(root, emptySet(), emptySet())
     private val edges = mutableListOf<Edge>()
     private val actions = linkedSetOf<ViewVariableSource>()
@@ -101,7 +101,7 @@ internal class ViewVariableSourceWalk(
             }
             return references.getOrPut(viewFile.templateKey) {
                 // A cell template renders in its own view, so its callers' variables do not reach it
-                indexedReferencesTo(project, settings, viewFile) { file, call ->
+                indexedReferencesTo(settings, viewFile) { file, call ->
                     // Decided here, so that a call that does not reach the file costs no lookup:
                     matcher.relativelyReaches(file, call, viewFile, acceptsUnreadablePaths = true)
                 }.filterNot { it.isCellRender }
@@ -205,7 +205,7 @@ internal class ViewVariableSourceWalk(
         val next = Node(
             including,
             if (prefix == null) current.pending + current.viewFile else current.pending,
-            relativeRenderOf(project, settings, reference.file, reference.relativeName, including, current.viewFile)
+            relativeRenderOf(settings, reference.file, reference.relativeName, including, current.viewFile)
                 ?.let { current.renders + it } ?: current.renders,
         )
         val elementData = if (current == rootNode) {

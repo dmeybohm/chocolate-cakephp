@@ -127,7 +127,7 @@ class AnchoredPluginPathTest : Cake6BaseTestCase() {
         writeFile("cake6/templates/Pages/home.php", "<?php echo 1;")
         val controller = controller("Pages", body = "\$this->render('Blog.Posts/missing');", parent = "\\Cake\\Controller\\Controller")
         val call = PsiTreeUtil.findChildrenOfType(controller, MethodReference::class.java).single { it.name == "render" }
-        val names = controllerTemplateNames(project, settings, call).single()
+        val names = controllerTemplateNames(settings, call).single()
         assertEquals("cake6/vendor/acme/blog/templates/Posts/missing.php", names.createLocations.first().fullPath)
     }
 }

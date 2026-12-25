@@ -35,7 +35,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         }
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
-        val resolutions = viewCallNames(project, settings, file, method, call)
+        val resolutions = viewCallNames(settings, file, method, call)
             .distinctBy { it.literal.name }
             .map { it.resolution }
         val locations = createLocationsOf(resolutions) ?: return

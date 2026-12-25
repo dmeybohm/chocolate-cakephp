@@ -34,7 +34,7 @@ class PluginControllerSlashNameTest : Cake4BaseTestCase() {
     private fun goto(file: PsiFile, name: String = "Sub/viewAll") = gotoPathsAt(TemplateGotoDeclarationHandler(), file, name)
 
     private fun renderCreates(file: PsiFile, name: String): List<String> =
-        viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", name)!!
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", name)!!
             .createLocations.map { fixturePath(it.fullPath) }
 
     // Controllers and cells

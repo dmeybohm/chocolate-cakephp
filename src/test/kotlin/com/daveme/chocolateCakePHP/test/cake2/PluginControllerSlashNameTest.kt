@@ -116,7 +116,7 @@ class PluginControllerSlashNameTest : Cake2BaseTestCase() {
     fun `test a name with a slash in a plugin's data view is not under the data view directory`() {
         blogController("echo 1;")
         val file = template("Articles/json/index", directory = blog)
-        val resolution = viewCallResolution(project, Settings.getInstance(project), file.virtualFile, "render", "Sub/viewAll")!!
+        val resolution = viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", "Sub/viewAll")!!
         assertEquals(
             listOf("app/Plugin/Blog/View/Sub/viewAll.ctp", "app/View/Sub/viewAll.ctp"),
             resolution.createLocations.map { fixturePath(it.fullPath) }

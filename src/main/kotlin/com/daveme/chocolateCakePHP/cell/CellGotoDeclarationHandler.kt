@@ -89,7 +89,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
             return cellNames.flatMap { cellName ->
                 val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings)
                     ?: return@flatMap emptyList()
-                cellCallResolution(project, settings, file, cellName, key)?.files(project).orEmpty()
+                cellCallResolution(settings, file, cellName, key)?.files(project).orEmpty()
             }.distinct().toTypedArray()
         }
         // Outside a view file, such as in a helper:
@@ -97,7 +97,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         val renderedTemplate = renderedTemplateName(template, settings)
         return cellNames.flatMap { cellName ->
             val plugin = cellName.plugin?.takeIf { settings.findPluginConfigByName(it) != null }
-            outsideViewResolution(project, settings, containingFile, plugin) {
+            outsideViewResolution(settings, containingFile, plugin) {
                 "${it.cellDirName}/${cellName.name}/$renderedTemplate"
             }?.files(project).orEmpty()
         }.distinct().toTypedArray()

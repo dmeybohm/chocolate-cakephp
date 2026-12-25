@@ -44,7 +44,7 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
         val viewFile = viewFileOf(settings, virtualFile)
             ?: return emptyList()
 
-        val referencingElements = directReferencesTo(project, settings, viewFile)
+        val referencingElements = directReferencesTo(settings, viewFile)
 
         return referencingElements.mapNotNull { reference ->
             val element = reference.psiElement?.takeIf { it.isValid } ?: return@mapNotNull null
