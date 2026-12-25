@@ -13,7 +13,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.util.ProcessingContext
@@ -59,13 +58,7 @@ class CellCompletionContributor : CompletionContributor() {
                 return
             }
             val project = stringLiteral.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.cakeThreeOrLaterEnabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return
 
             // The cell string has `.`, `/` and `::` separators, so match against all of it
             val valueRange = stringLiteral.valueRange

@@ -15,7 +15,6 @@ import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.actionSystem.AnAction
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
@@ -42,13 +41,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         }
 
         val project = element.project
-        if (DumbService.getInstance(project).isDumb) {
-            return
-        }
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
         val names = templateNamesFromExpression(call.parameters.firstOrNull())

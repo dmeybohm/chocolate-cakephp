@@ -15,7 +15,6 @@ import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
 import com.daveme.chocolateCakePHP.view.cellCallResolution
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
@@ -75,11 +74,8 @@ data class MissingCell(
          */
         fun of(call: MethodReference): MissingCell? {
             val project = call.project
-            if (DumbService.getInstance(project).isDumb) {
-                return null
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.cakeThreeOrLaterEnabled || !CellMethodPattern.accepts(call, ProcessingContext())) {
+            val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return null
+            if (!CellMethodPattern.accepts(call, ProcessingContext())) {
                 return null
             }
             val literal = call.parameters.firstOrNull() as? StringLiteralExpression ?: return null

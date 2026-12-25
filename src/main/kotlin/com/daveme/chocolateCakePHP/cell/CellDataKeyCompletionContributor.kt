@@ -15,7 +15,6 @@ import com.intellij.codeInsight.completion.InsertionContext
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.icons.AllIcons
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -53,13 +52,9 @@ class CellDataKeyCompletionContributor : CompletionContributor() {
             val literal = parameters.position.parent as? StringLiteralExpression ?: return
             val position = dataKeyPositionOf(literal) ?: return
             val project = literal.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.cakeThreeOrLaterEnabled || settings.cakeMajorVersion < 5) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)
+                ?.takeIf { it.cakeThreeOrLaterEnabled && it.cakeMajorVersion >= 5 }
+                ?: return
 
             val cellArgument = position.call.parameterList?.parameters?.getOrNull(0)
                 as? StringLiteralExpression ?: return
