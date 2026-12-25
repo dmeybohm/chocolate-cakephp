@@ -20,6 +20,9 @@ import javax.swing.JComponent
 private const val EDIT_PLUGIN_CONFIG_TITLE = "Edit Plugin Config"
 private const val EDIT_THEME_CONFIG_TITLE = "Edit Theme Config"
 
+/**
+ * The settings page of the app's plugins and themes.
+ */
 class PluginForm(private val project: Project) : SearchableConfigurable {
     private lateinit var pluginTableView: TableView<PluginEntry>
     private lateinit var themeTableView: TableView<ThemeEntry>

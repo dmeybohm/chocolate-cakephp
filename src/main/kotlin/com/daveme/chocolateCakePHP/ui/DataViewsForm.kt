@@ -15,6 +15,9 @@ import javax.swing.JComponent
 private const val EDIT_ENTRY_TITLE = "Data View Extension"
 private const val EDIT_ENTRY_LABEL = "Data view extension"
 
+/**
+ * The settings page of the data view extensions, such as `json` and `xml`.
+ */
 class DataViewsForm(private val project: Project) : SearchableConfigurable {
     private lateinit var tableView: TableView<String>
     private lateinit var dataViewTableModel: ListTableModel<String>

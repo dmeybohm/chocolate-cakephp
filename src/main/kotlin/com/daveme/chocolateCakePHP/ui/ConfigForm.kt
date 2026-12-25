@@ -30,6 +30,9 @@ import javax.swing.JTextField
 
 private const val ROUTING_PREFIXES_TOOLTIP = "Comma separated, added to the detected prefixes"
 
+/**
+ * The main settings page: the CakePHP versions, and the namespace and directories of the app.
+ */
 class ConfigForm(private val project: Project) : SearchableConfigurable {
     private val composerJsonPathTextField = JBTextField()
     private val enableAutoDetectCheckBox = JBCheckBox("Auto-detect CakePHP from composer.json")
