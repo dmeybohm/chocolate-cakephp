@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25, and being implemented. This follows
+Planned 2026-12-25. All five steps are implemented. This follows
 [code-organization-inside-files](code-organization-inside-files.md), whose steps are merged. It is
 a plan for five changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -408,3 +408,14 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 4, on `code-organization-entry-point-docs`, with a commit for each package. 53 classes get a doc
   comment, the 32 that `plugin.xml` names and the 21 beside them, and the 16 the plan leaves are
   the ones without. A comment inside went where the doc comment now says the same, in four files.
+- Step 5, on `code-organization-settings-properties`, as planned. The shared condition is
+  `usesDetectedApp`. More than the ten properties the plan counted had no type once the CakePHP 2
+  and 3+ flags are included, and all of them have one now.
+- Changed after review: `PluginConfigsMemo` is gone, and `pluginConfigs` is worked out on each read.
+  The memo had to name every setting the classification of a legacy entry reads, and compared the
+  whole stored list on each read to save one pass over it.
+- Changed after review: without the memo, each legacy namespace was looked for in the whole list of
+  configs on every read. They are looked up in a set now, and a project with no legacy namespaces
+  skips it. A read of `pluginConfigs` was measured at 0.4 µs with 50 configs, and at 8 µs with 200
+  configs and 200 legacy namespaces, where it was 83 µs. `possibleTableClasses` took 61 µs and
+  146 µs in the same cases, so the memo is not needed for it.
