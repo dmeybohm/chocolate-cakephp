@@ -23,4 +23,4 @@ fun PhpType.lookupCompleteType(
  * complete.
  */
 fun PhpType.lookupCompleteType(project: Project, visited: Set<String>?): PhpType =
-    lookupCompleteType(project, PhpIndex.getInstance(project), visited)
+    if (this.isComplete) this else lookupCompleteType(project, PhpIndex.getInstance(project), visited)
