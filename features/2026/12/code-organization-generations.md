@@ -395,3 +395,13 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - The log showed one thing the plan did not say. `complete` is also given a `v1` cut off after the
   name, `#K.v1.Movies`, and types it by the name alone. It is read as an `InChain` with no receiver,
   and `AssociationSignatureTest` has a test for it.
+- Step 3, on `code-organization-type-providers`, with a commit for each provider and one that renames
+  the parameters of `getBySignature` in the other two. The platform's names are `expression`,
+  `visited`, `depth` and `project`, read from the classes of the PHP plugin that implement
+  `PhpTypeProvider4`, since the interface itself carries none.
+- The nested table and the parts of a configured field are written and read in
+  `cake/ControllerFieldSignatures.kt`, as planned.
+- What the five providers give from `getType` and `complete` was logged before and after, over the
+  tests the step names for CakePHP 5 and the tests of configured members, helpers and view variables
+  for CakePHP 2. A second run before the change and the run after it have the same 275 distinct
+  entries.
