@@ -1,11 +1,14 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.cake.CONFIGURED_FIELD_MARKER
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
 import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignature
+import com.daveme.chocolateCakePHP.cake.configuredFieldSignatureParts
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
+import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
+import com.daveme.chocolateCakePHP.cake.nestedTableSignature
+import com.daveme.chocolateCakePHP.cake.nestedTableSignatureParts
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
@@ -13,7 +16,6 @@ import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
-import com.daveme.chocolateCakePHP.core.substringOrNull
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
@@ -29,11 +31,37 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
 private val nonModelClassSuffixes = listOf("Controller", "Component", "Helper", "View")
 
+/**
+ * Types the components, tables and models read from a controller, such as `$this->Flash` and
+ * `$this->Movies->Articles`, and the associations read from a CakePHP 2 model.
+ */
 class ControllerFieldTypeProvider : PhpTypeProvider4 {
 
     companion object {
-        private const val MODEL_CHAIN_MARKER = 'm'
+        private const val MODEL_CHAIN_PREFIX = "#${CONTROLLER_FIELD_SIGNATURE_KEY}m"
         private const val MAX_MODEL_CHAIN_LENGTH = 10
+
+        // The fields of a chain such as $this->Movie->Director, and the types of the receiver it
+        // starts from, so complete() can resolve each link against the class the previous one gave:
+        private fun modelChainSignature(fieldNames: List<String>, receiver: PhpTypedElement): String {
+            val receiverTypes = receiver.type.types
+                .filter { !it.contains(CONTROLLER_FIELD_SIGNATURE_KEY) && !it.contains('|') }
+            return MODEL_CHAIN_PREFIX + fieldNames.joinToString(".") +
+                CONTROLLER_FIELD_SIGNATURE_KEY + receiverTypes.joinToString("|")
+        }
+
+        /**
+         * The field names and the receiver types of a signature [modelChainSignature] gave.
+         */
+        private fun modelChainSignatureParts(signature: String): Pair<List<String>, List<String>>? {
+            val chain = signature.removePrefix(MODEL_CHAIN_PREFIX)
+            val fieldNames = chain.substringBefore(CONTROLLER_FIELD_SIGNATURE_KEY).split('.')
+            val receiverTypes = chain.substringAfter(CONTROLLER_FIELD_SIGNATURE_KEY, "")
+            if (fieldNames.any { it.isEmpty() } || receiverTypes.isEmpty()) {
+                return null
+            }
+            return fieldNames to receiverTypes.split('|').filter { it.isNotEmpty() }
+        }
     }
 
     override fun getKey(): Char = CONTROLLER_FIELD_SIGNATURE_KEY
@@ -86,7 +114,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         psiElement: FieldReference,
         settings: Settings
     ): PhpType? {
-        var element = psiElement as? FieldReference ?: return null
+        var element = psiElement
         val fieldNames = mutableListOf<String>()
         while (element.firstChild != null) {
             val name = element.name
@@ -104,22 +132,13 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         val result = PhpType()
         if (settings.cakeThreeOrLaterEnabled) {
             // Defer lookup to complete.
-            result.add("#" + getKey() + element.name + getKey() + psiElement.name)
+            result.add(nestedTableSignature(fieldNames.first(), fieldNames.last()))
         }
         if (settings.cakeTwoEnabled) {
             val receiver = element.classReference ?: return result.takeUnless { it.isEmpty }
             result.add(modelChainSignature(fieldNames, receiver))
         }
         return result.takeUnless { it.isEmpty }
-    }
-
-    // The fields of a chain such as $this->Movie->Director, and the types of the receiver it
-    // starts from, so complete() can resolve each link against the class the previous one gave:
-    private fun modelChainSignature(fieldNames: List<String>, receiver: PhpTypedElement): String {
-        val receiverTypes = receiver.type.types
-            .filter { !it.contains(getKey()) && !it.contains('|') }
-        return "#" + getKey() + MODEL_CHAIN_MARKER + fieldNames.joinToString(".") +
-            getKey() + receiverTypes.joinToString("|")
     }
 
     private fun isThisInPossibleModel(fieldReference: FieldReference): Boolean {
@@ -137,45 +156,23 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
 
-        val indexOfSign  = expression.indexOf(getKey())
-        if (expression.getOrNull(indexOfSign + 1) == CONFIGURED_FIELD_MARKER) {
-            return completeConfiguredField(expression.substring(indexOfSign + 2), project)
+        if (isConfiguredFieldSignature(expression)) {
+            val (receiverClass, fieldName) = configuredFieldSignatureParts(expression) ?: return null
+            return configuredFieldType(receiverClass, fieldName, project)
         }
-        if (expression.getOrNull(indexOfSign + 1) == MODEL_CHAIN_MARKER) {
-            return completeModelChain(expression.substring(indexOfSign + 2), project)
+        if (expression.startsWith(MODEL_CHAIN_PREFIX)) {
+            val (fieldNames, receiverTypes) = modelChainSignatureParts(expression) ?: return null
+            return modelChainType(fieldNames, receiverTypes, project)
         }
-        val indexOfDelimiter = expression.indexOf(getKey(), indexOfSign + 1)
-        val firstFieldName = expression.substringOrNull(indexOfSign + 1, indexOfDelimiter)
-            ?: return null
-        val targetFieldName = expression.substringOrNull(indexOfDelimiter + 1)
-            ?: return null
-
-        val index = PhpIndex.getInstance(project)
+        val (firstFieldName, targetFieldName) = nestedTableSignatureParts(expression) ?: return null
         val settings = Settings.getInstance(project)
-
+        if (!settings.cakeThreeOrLaterEnabled) {
+            return null
+        }
         val result = PhpType()
-
-        if (settings.cakeThreeOrLaterEnabled) {
-            val cakeThreeAndLaterClasses = cakeThreeAndLaterClasses(index, settings, firstFieldName, targetFieldName)
-            if (cakeThreeAndLaterClasses.size > 0) {
-                cakeThreeAndLaterClasses.forEach { result.add(it.fqn) }
-            }
-        }
-
-        if (result.types.size > 0) {
-            return result
-        } else {
-            return null
-        }
-    }
-
-    private fun completeConfiguredField(signature: String, project: Project): PhpType? {
-        val receiverClass = signature.substringBefore(getKey())
-        val fieldName = signature.substringAfter(getKey(), "")
-        if (receiverClass.isEmpty() || fieldName.isEmpty()) {
-            return null
-        }
-        return configuredFieldType(receiverClass, fieldName, project)
+        cakeThreeAndLaterClasses(PhpIndex.getInstance(project), settings, firstFieldName, targetFieldName)
+            .forEach { result.add(it.fqn) }
+        return result.takeUnless { it.isEmpty }
     }
 
     private fun configuredFieldType(receiverClass: String, fieldName: String, project: Project): PhpType {
@@ -196,17 +193,13 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return result
     }
 
-    private fun completeModelChain(signature: String, project: Project): PhpType? {
-        val fieldNames = signature.substringBefore(getKey()).split('.')
-        val receiverSignature = signature.substringAfter(getKey(), "")
-        if (fieldNames.any { it.isEmpty() } || fieldNames.size > MAX_MODEL_CHAIN_LENGTH ||
-            receiverSignature.isEmpty()
-        ) {
+    private fun modelChainType(fieldNames: List<String>, receiverTypes: List<String>, project: Project): PhpType? {
+        if (fieldNames.size > MAX_MODEL_CHAIN_LENGTH) {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)
         val receiverType = PhpType()
-        receiverSignature.split('|').filter { it.isNotEmpty() }.forEach { receiverType.add(it) }
+        receiverTypes.forEach { receiverType.add(it) }
         var receivers = receiverType.lookupCompleteType(project, phpIndex, null).types
             .filter { it.startsWith("\\") }
         var result: PhpType? = null
@@ -250,19 +243,17 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         targetFieldName: String
     ): Collection<PhpClass> {
         val firstClasses = phpIndex.possibleTableClasses(settings, firstFieldName)
-        if (firstClasses.size == 0) {
-            return listOf()
+        if (firstClasses.isEmpty()) {
+            return emptyList()
         }
         return phpIndex.possibleTableClasses(settings, targetFieldName)
     }
 
+    // We use the default signature processor exclusively:
     override fun getBySignature(
         expression: String,
-        set: Set<String>,
-        i: Int,
+        visited: Set<String>,
+        depth: Int,
         project: Project
-    ): Collection<PhpNamedElement> {
-        // We use the default signature processor exclusively:
-        return emptyList()
-    }
+    ): Collection<PhpNamedElement> = emptyList()
 }
