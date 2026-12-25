@@ -7,6 +7,7 @@ import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isMethodReference
 import com.daveme.chocolateCakePHP.core.isParameterList
 import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.methodDeclaration
 import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
@@ -54,7 +55,7 @@ private fun findViewBuilderCallsRecursive(
 ) {
     val isMethod = node.isClassMethod()
     val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
-    val currentMethodName = if (isMethod) parseMethodDeclaration(node)?.name else containingMethodName
+    val currentMethodName = if (isMethod) node.methodDeclaration()?.name else containingMethodName
 
     var child = node.firstChildNode
     while (child != null) {

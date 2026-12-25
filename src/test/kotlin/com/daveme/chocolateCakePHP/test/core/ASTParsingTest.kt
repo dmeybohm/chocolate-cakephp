@@ -1,12 +1,11 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isIdentifier
 import com.daveme.chocolateCakePHP.core.isMethodReference
-import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isParameterList
 import com.daveme.chocolateCakePHP.core.isString
 import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.intellij.lang.ASTNode
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jetbrains.php.lang.PhpFileType
@@ -128,7 +127,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         val psiFile = myFixture.configureByText(PhpFileType.INSTANCE, phpCode)
         val rootNode = psiFile.node
 
-        val methods = findMethodDeclarations(rootNode)
+        val methods = rootNode.methodDeclarations()
 
         val publicMethods = methods.filter { it.isPublic }
         assertEquals("Should find 2 public methods", 2, publicMethods.size)
@@ -207,7 +206,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         )
 
         // AST-based results (new implementation)
-        val astMethods = findMethodDeclarations(psiFile.node)
+        val astMethods = psiFile.node.methodDeclarations()
         val astRenderCalls = findMethodCallsByName(psiFile.node, "render")
 
         // Compare method declarations
@@ -297,74 +296,11 @@ class ASTParsingTest : BasePlatformTestCase() {
         return null
     }
 
-    private fun findMethodDeclarations(node: ASTNode): List<MethodInfo> {
-        val result = mutableListOf<MethodInfo>()
-        findMethodDeclarationsRecursive(node, result)
-        return result
-    }
-
-    private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodInfo>) {
-        // Check if this node represents a method declaration
-        if (isMethodDeclaration(node)) {
-            val methodInfo = parseMethodDeclaration(node)
-            if (methodInfo != null) {
-                result.add(methodInfo)
-            }
-        }
-
-        // Recursively check child nodes
-        for (child in node.getChildren(null)) {
-            findMethodDeclarationsRecursive(child, result)
-        }
-    }
-
-    private fun isMethodDeclaration(node: ASTNode): Boolean {
-        return node.isClassMethod()
-    }
-
-    private fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
-        val children = node.getChildren(null).toList()
-
-        var visibility = "public" // default
-        var methodName: String? = null
-
-        // Parse structure: Modifier list, function keyword, identifier
-        for (child in children) {
-            when {
-                child.isModifierList() -> {
-                    val modifierText = child.text.trim()
-                    if (modifierText in listOf("private", "protected", "public")) {
-                        visibility = modifierText
-                    }
-                }
-                child.isIdentifier() -> {
-                    methodName = child.text
-                }
-            }
-        }
-
-        return if (methodName != null) {
-            MethodInfo(
-                name = methodName,
-                isPublic = visibility == "public",
-                offset = node.startOffset
-            )
-        } else {
-            null
-        }
-    }
-
     // Data classes for test results
     data class MethodCallInfo(
         val methodName: String,
         val receiverText: String?,
         val firstParameterText: String?,
-        val offset: Int
-    )
-
-    data class MethodInfo(
-        val name: String,
-        val isPublic: Boolean,
         val offset: Int
     )
 }

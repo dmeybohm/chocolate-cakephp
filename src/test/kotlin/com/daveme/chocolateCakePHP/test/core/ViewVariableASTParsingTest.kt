@@ -2,12 +2,11 @@ package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isAssignmentExpression
-import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isMethodReference
-import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isParameterList
 import com.daveme.chocolateCakePHP.core.isString
 import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -18,12 +17,6 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 // Data structures for AST-level parsing
-data class ASTMethodInfo(
-    val name: String,
-    val isPublic: Boolean,
-    val offset: Int
-)
-
 data class ASTAssignmentInfo(
     val variableName: String?,
     val valueText: String?,
@@ -41,57 +34,6 @@ data class ASTSetCallInfo(
 )
 
 class ViewVariableASTParsingTest : BasePlatformTestCase() {
-
-    // AST-based parsing implementation for methods
-    private fun findMethodDeclarations(node: ASTNode): List<ASTMethodInfo> {
-        val result = mutableListOf<ASTMethodInfo>()
-        findMethodDeclarationsRecursive(node, result)
-        return result
-    }
-
-    private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<ASTMethodInfo>) {
-        if (node.isClassMethod()) {
-            val methodInfo = parseMethodDeclaration(node)
-            if (methodInfo != null) {
-                result.add(methodInfo)
-            }
-        }
-
-        for (child in node.getChildren(null)) {
-            findMethodDeclarationsRecursive(child, result)
-        }
-    }
-
-    private fun parseMethodDeclaration(node: ASTNode): ASTMethodInfo? {
-        val children = node.getChildren(null).toList()
-
-        var visibility = "public" // default
-        var methodName: String? = null
-
-        for (child in children) {
-            when {
-                child.isModifierList() -> {
-                    val modifierText = child.text.trim()
-                    if (modifierText in listOf("private", "protected", "public")) {
-                        visibility = modifierText
-                    }
-                }
-                child.elementType == PhpTokenTypes.IDENTIFIER -> {
-                    methodName = child.text
-                }
-            }
-        }
-
-        return if (methodName != null) {
-            ASTMethodInfo(
-                name = methodName,
-                isPublic = visibility == "public",
-                offset = node.startOffset
-            )
-        } else {
-            null
-        }
-    }
 
     // AST-based parsing for assignments
     private fun findAssignmentExpressions(node: ASTNode): List<ASTAssignmentInfo> {
@@ -287,7 +229,7 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         val psiMethods = PsiTreeUtil.findChildrenOfType(psiFile, Method::class.java).toList()
 
         // AST-based approach
-        val astMethods = findMethodDeclarations(psiFile.node)
+        val astMethods = psiFile.node.methodDeclarations()
 
         // Both should find 3 methods
         assertEquals(3, psiMethods.size)

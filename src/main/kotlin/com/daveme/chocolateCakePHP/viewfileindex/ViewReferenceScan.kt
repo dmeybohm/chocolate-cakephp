@@ -7,9 +7,9 @@ import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isExpressionNode
 import com.daveme.chocolateCakePHP.core.isFieldReference
 import com.daveme.chocolateCakePHP.core.isMethodReference
-import com.daveme.chocolateCakePHP.core.isModifierList
 import com.daveme.chocolateCakePHP.core.isParameterList
 import com.daveme.chocolateCakePHP.core.isVariable
+import com.daveme.chocolateCakePHP.core.methodDeclaration
 import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
@@ -24,15 +24,6 @@ data class MethodCallInfo(
     val offset: Int,
     val secondParameterValues: List<String> = emptyList(),
     val containingMethodStartOffset: Int = -1  // Offset of containing CLASS_METHOD node, or -1 outside one
-)
-
-/**
- * A method declaration.
- */
-data class MethodInfo(
-    val name: String,
-    val isPublic: Boolean,
-    val offset: Int
 )
 
 /**
@@ -136,61 +127,6 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
 }
 
 /**
- * The method declarations at or below [node].
- */
-internal fun findMethodDeclarations(node: ASTNode): List<MethodInfo> {
-    val result = mutableListOf<MethodInfo>()
-    findMethodDeclarationsRecursive(node, result)
-    return result
-}
-
-private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodInfo>) {
-    if (node.isClassMethod()) {
-        val methodInfo = parseMethodDeclaration(node)
-        if (methodInfo != null) {
-            result.add(methodInfo)
-        }
-    }
-
-    var child = node.firstChildNode
-    while (child != null) {
-        findMethodDeclarationsRecursive(child, result)
-        child = child.treeNext
-    }
-}
-
-/**
- * The method [node] declares, or null when it has no name.
- */
-internal fun parseMethodDeclaration(node: ASTNode): MethodInfo? {
-    var isPublic = true  // PHP default visibility is public if unspecified
-    var methodName: String? = null
-
-    var child = node.firstChildNode
-    while (child != null) {
-        when {
-            child.isModifierList() -> {
-                var m = child.firstChildNode
-                while (m != null) {
-                    when (m.elementType) {
-                        PhpTokenTypes.kwPUBLIC    -> isPublic = true
-                        PhpTokenTypes.kwPRIVATE,
-                        PhpTokenTypes.kwPROTECTED -> isPublic = false
-                    }
-                    m = m.treeNext
-                }
-            }
-            child.elementType == PhpTokenTypes.IDENTIFIER -> methodName = child.text
-        }
-        child = child.treeNext
-    }
-
-    return methodName?.let {
-        MethodInfo(name = it, isPublic = isPublic, offset = node.startOffset)
-    }
-}
-
-/**
  * The assignments to the field [fieldName] of `$this` at or below [node] that have a literal value.
  */
 internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: ScopeAssignments): List<FieldAssignmentInfo> {
@@ -209,7 +145,7 @@ private fun findFieldAssignmentsRecursive(
 ) {
     val isMethod = node.isClassMethod()
     val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
-    val currentMethodName = if (isMethod) parseMethodDeclaration(node)?.name else containingMethodName
+    val currentMethodName = if (isMethod) node.methodDeclaration()?.name else containingMethodName
 
     if (node.isAssignmentExpression()) {
         val fieldAssignment = parseFieldAssignment(node, targetFieldName, ctx)

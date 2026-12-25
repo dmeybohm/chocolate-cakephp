@@ -21,8 +21,10 @@ import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.templatesDirectoryOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
+import com.daveme.chocolateCakePHP.core.MethodDeclaration
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -32,25 +34,6 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileContent
 import com.jetbrains.php.lang.psi.elements.PhpClass
-
-/**
- * How the view names in one file resolve, by the conventions of its CakePHP version.
- */
-class ReferencePluginContext(val conventions: ViewConventions, private val settings: Settings) {
-
-    /**
-     * A view name without its plugin prefix, and the plugin the prefix names.
-     */
-    fun split(name: String): Pair<String, String?> = conventions.resolveName(name, settings)
-}
-
-private fun referencePluginContext(
-    project: Project,
-    settings: Settings,
-    file: VirtualFile,
-    isController: Boolean
-): ReferencePluginContext? =
-    ViewConventions.ofSourceFile(project, settings, file, isController)?.let { ReferencePluginContext(it, settings) }
 
 object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileContent> {
 
@@ -122,8 +105,8 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val methods = if (actionOwnerKind == null) {
             emptyList()
         } else {
-            findMethodDeclarations(rootNode)
-            .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
+            rootNode.methodDeclarations()
+                .filter { it.isPublic && isActionName(it.name, actionOwnerKind) }
         }
 
         val renderingConventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
@@ -341,11 +324,11 @@ private class SourceFileReferences(
 
         val templatesDir = templatesDirectoryOfViewFile(project, settings, file) ?: return
         val directory = templatesDir.conventions.elementDirectory + "/"
-        val pluginContext = referencePluginContext(project, settings, file, isController)
+        val sourceConventions = ViewConventions.ofSourceFile(project, settings, file, isController)
 
         for (elementCall in elementCalls) {
             for (parameterText in elementCall.firstParameterValues) {
-                val (name, plugin) = pluginContext?.split(parameterText) ?: (parameterText to null)
+                val (name, plugin) = sourceConventions?.resolveName(parameterText, settings) ?: (parameterText to null)
                 if (name.isEmpty()) {
                     continue
                 }
@@ -420,7 +403,7 @@ private class SourceFileReferences(
     // An action that renders by default may end up with its own name under the path:
     fun indexActionsUnderTemplatePaths(
         templatePathSetters: List<TemplatePathSetterInfo>,
-        renderingMethods: List<MethodInfo>,
+        renderingMethods: List<MethodDeclaration>,
     ) {
         val renderingMethodOffsets = renderingMethods.map { it.offset }.toSet()
         for (setter in templatePathSetters) {
@@ -468,7 +451,7 @@ private class SourceFileReferences(
         }
     }
 
-    fun indexImplicitRender(methods: List<MethodInfo>) {
+    fun indexImplicitRender(methods: List<MethodDeclaration>) {
         // todo check for $this->autoRender = false
         if (methods.isEmpty()) {
             return
