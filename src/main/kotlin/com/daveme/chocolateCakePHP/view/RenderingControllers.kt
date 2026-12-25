@@ -118,7 +118,7 @@ object RenderingControllers {
                             matcher.resolvesTo(reference.pluginPrefix ?: plugin, current) &&
                             pendingResolve(pending, plugin)
                         ) {
-                            templatePathsOf(settings, reference, plugin, current)
+                            renderingTemplatePaths(settings, reference, plugin, current)
                                 .map { rendererOf(phpClass, plugin, it) }
                                 .filter { reachesByRenders(it, current.conventions, renders) }
                                 .mapTo(controllers) { if (cellPath != null) it.copy(path = cellPath) else it }

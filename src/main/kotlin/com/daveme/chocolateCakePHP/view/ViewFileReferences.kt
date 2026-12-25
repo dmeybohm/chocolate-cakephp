@@ -274,7 +274,7 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
  * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
  * of them when none does, as for a name with a leading slash.
  */
-fun templatePathsOf(
+fun renderingTemplatePaths(
     settings: Settings,
     reference: ViewReference,
     plugin: String?,
