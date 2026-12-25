@@ -351,6 +351,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `git log --follow` finds for it. The two ktlint rules were measured and trial formatted in this
   worktree, and the trial was reverted. `main` has since gained #494, which changes `AGENTS.md`
   alone, so the counts stand.
-- Open, for a review of the plan: whether `indent` goes on, which the consistency plan decided
-  against, and whether step 4 draws its line in the right place. Across steps 2 to 4, 59 of the
+- Decided after review: `indent` goes on, as step 1 has it, though the consistency plan left it
+  off.
+- Decided after review: step 4 draws its line in the right place. Across steps 2 to 4, 59 of the
   75 get a doc comment and 16 stay without.
+- The consistency plan did not plan to name `view` as a layer, and #494 names the shared
+  features in `AGENTS.md`. The two agree: what was decided against is a check of those packages
+  by name in `scripts/check-package-layers.sh`, and none is added.
