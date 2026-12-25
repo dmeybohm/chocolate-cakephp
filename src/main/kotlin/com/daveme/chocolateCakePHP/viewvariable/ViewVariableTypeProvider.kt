@@ -13,11 +13,34 @@ import com.jetbrains.php.lang.psi.elements.Variable
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
+/**
+ * Types `$this` in a template as its view, and any other variable, such as `$movies`, as what the
+ * controllers and templates that render it set.
+ */
 class ViewVariableTypeProvider : PhpTypeProvider4 {
 
-    private val SEPARATOR = '\u8300'
+    companion object {
+        private const val TYPE_PROVIDER_CHAR = '\u8313'
+        private const val SEPARATOR = '\u8300'
 
-    override fun getKey(): Char = '\u8313'
+        private fun variableSignature(viewFile: ViewFile, variableName: String): String =
+            "#$TYPE_PROVIDER_CHAR${viewFile.encode(SEPARATOR)}$SEPARATOR$variableName"
+
+        /**
+         * The view file and the variable name of a signature [variableSignature] gave.
+         */
+        private fun variableSignatureParts(signature: String): Pair<ViewFile, String>? {
+            val encoded = signature.substringOrNull(2) ?: return null
+            if (encoded.contains(TYPE_PROVIDER_CHAR)) {
+                // ensure no recursion:
+                return null
+            }
+            val viewFile = ViewFile.decode(encoded.substringBeforeLast(SEPARATOR), SEPARATOR) ?: return null
+            return viewFile to encoded.substringAfterLast(SEPARATOR)
+        }
+    }
+
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun getType(psiElement: PsiElement): PhpType? {
         if (psiElement !is Variable) {
@@ -34,8 +57,7 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
             return viewType(settings)
         }
 
-        val incompleteType = "#${getKey()}" + viewFile.encode(SEPARATOR) + SEPARATOR + psiElement.name
-        return PhpType().add(incompleteType)
+        return PhpType().add(variableSignature(viewFile, psiElement.name))
     }
 
     override fun complete(
@@ -46,19 +68,7 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
             return null
         }
 
-        if (expression.length < 3) {
-            return null
-        }
-        val encoded = expression.substringOrNull(2)
-            ?: return null
-        if (encoded.contains(getKey())) {
-            // ensure no recursion:
-            return null
-        }
-        val viewFile = ViewFile.decode(encoded.substringBeforeLast(SEPARATOR), SEPARATOR)
-            ?: return null
-        val varName = encoded.substringAfterLast(SEPARATOR)
-
+        val (viewFile, variableName) = variableSignatureParts(expression) ?: return null
         val settings = Settings.getInstance(project)
         if (!settings.enabled) {
             return null
@@ -67,21 +77,16 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
         val type = ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(
             settings,
             viewFile,
-            varName
+            variableName
         )
-        if (type.types.size > 0) {
-            return type
-        }
-        return null
+        return type.takeUnless { it.isEmpty }
     }
 
+    // We use the default signature processor exclusively:
     override fun getBySignature(
         expression: String,
-        set: Set<String>,
-        i: Int,
+        visited: Set<String>,
+        depth: Int,
         project: Project
-    ): Collection<PhpNamedElement> {
-        // We use the default signature processor exclusively:
-        return emptyList()
-    }
+    ): Collection<PhpNamedElement> = emptyList()
 }
