@@ -130,7 +130,7 @@ fun viewCallResolution(
         if (relativePath == null) {
             return@mapNotNull null
         }
-        val filename = addViewFilenameExtension(conventions, relativePath, settings, convertCase = false)
+        val filename = addViewFilenameExtension(conventions, relativePath, settings)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
         val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
@@ -252,7 +252,7 @@ fun cellCallResolution(
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
-    val filename = addViewFilenameExtension(conventions, templateKey, settings, convertCase = false)
+    val filename = addViewFilenameExtension(conventions, templateKey, settings)
     val paths = TemplateRootPaths(projectDir, filename)
     return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }

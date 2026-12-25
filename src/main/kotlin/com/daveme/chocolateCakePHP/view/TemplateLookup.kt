@@ -98,7 +98,7 @@ class ClassTemplateLookup private constructor(
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
         val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(
             dirConventions,
@@ -155,7 +155,7 @@ fun outsideViewResolution(
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
+        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
         val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }

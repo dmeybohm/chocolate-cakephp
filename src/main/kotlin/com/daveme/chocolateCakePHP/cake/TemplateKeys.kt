@@ -5,10 +5,9 @@ import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.daveme.chocolateCakePHP.core.removeFromStart
 
 /**
- * Join the segments of a template key and normalize:
- * - trims whitespace
- * - removes leading/trailing slashes in segments
- * - collapses repeated slashes
+ * The template key the parts of [segments] make in order, or an empty string when they have none.
+ * A part has no whitespace around it, and an empty one is left out, so the key has no slash at
+ * either end and no two in a row.
  *
  * Examples:
  *  joinTemplateKey("Admin/Users", "edit") -> "Admin/Users/edit"
@@ -21,7 +20,6 @@ fun joinTemplateKey(vararg segments: String?): String {
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .flatMap { seg ->
-            // split to remove accidental doubles inside a single segment
             seg.split('/').asSequence()
         }
         .map { it.trim() }

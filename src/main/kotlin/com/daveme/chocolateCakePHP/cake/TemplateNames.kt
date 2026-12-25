@@ -3,20 +3,11 @@ package com.daveme.chocolateCakePHP.cake
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 
-private fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
-    if (convert) {
-        this.camelCaseToUnderscore()
-    } else {
-        this
-    }
-
-fun addViewFilenameExtension(
-    conventions: ViewConventions,
-    name: String,
-    settings: Settings,
-    convertCase: Boolean
-): String =
-    "${name.conditionalCamelCaseToUnderscore(convertCase)}.${conventions.templateExtension(settings)}"
+/**
+ * [name] as written, with the extension of a view file by [conventions].
+ */
+fun addViewFilenameExtension(conventions: ViewConventions, name: String, settings: Settings): String =
+    "$name.${conventions.templateExtension(settings)}"
 
 /**
  * The template name CakePHP looks up for a name given in code. The part after a plugin prefix
