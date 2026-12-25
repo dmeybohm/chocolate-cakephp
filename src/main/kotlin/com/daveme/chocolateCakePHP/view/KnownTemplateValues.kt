@@ -153,7 +153,7 @@ private fun takesNamesByValue(call: PsiElement?): Boolean {
     return isViewCall || reference.name in BUILDER_NAME_METHODS && isCalledOnViewBuilder(reference)
 }
 
-private val VIEW_NAME_METHODS = setOf("element", "render")
+private val VIEW_NAME_METHODS = ViewCallKind.values().map { it.methodName }.toSet()
 
 private val BUILDER_NAME_METHODS = templatePathSetterMethods + "setTemplate"
 

@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile
@@ -29,7 +30,7 @@ class TemplateNamePathPartsTest : Cake3BaseTestCase() {
     }
 
     private fun renderResolution(file: PsiFile, name: String) =
-        viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", name)
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, ViewCallKind.RENDER, name)
 
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 

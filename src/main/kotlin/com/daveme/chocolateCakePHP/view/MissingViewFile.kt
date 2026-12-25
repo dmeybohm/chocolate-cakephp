@@ -12,7 +12,6 @@ import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.ArrayHashElement
@@ -69,11 +68,12 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
             val known = knownVariableLiterals(templateArgumentOf(call))
             val isReported = { literal: TemplateNameLiteral -> isReported(literal, known, settings) }
             val names = if (viewFileOf(settings, file) != null) {
-                val method = viewMethodOf(call) ?: return emptyList()
-                if (method == "element" && elementOptionsAreUnread(call as MethodReference)) {
+                val reference = call as? MethodReference ?: return emptyList()
+                val kind = ViewCallKind.of(reference) ?: return emptyList()
+                if (kind == ViewCallKind.ELEMENT && elementOptionsAreUnread(reference)) {
                     return emptyList()
                 }
-                viewCallNames(settings, file, method, call as MethodReference)
+                viewCallNames(settings, file, kind, reference)
                     .filter { isReported(it.literal) }
                     .filter { !it.resolution.isPartlyUnknown && it.resolution.files(project).isEmpty() }
                     .map { it.literal to it.resolution.createLocations }
@@ -142,16 +142,6 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
                 } else {
                     emptySet()
                 }
-        }
-
-        private fun viewMethodOf(call: PsiElement): String? {
-            val reference = call as? MethodReference ?: return null
-            val context = ProcessingContext()
-            return when {
-                ElementMethodPattern.accepts(reference, context) -> "element"
-                RenderMethodPattern.accepts(reference, context) -> "render"
-                else -> null
-            }
         }
 
         // A name reached through a variable whose value is not known, or built from one, may never

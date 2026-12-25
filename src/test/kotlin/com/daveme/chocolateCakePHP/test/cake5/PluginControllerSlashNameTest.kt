@@ -5,6 +5,7 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.view.ViewCallKind
 import com.daveme.chocolateCakePHP.view.viewCallResolution
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiFile
@@ -34,7 +35,7 @@ class PluginControllerSlashNameTest : Cake5BaseTestCase() {
     private fun goto(file: PsiFile, name: String = "Sub/viewAll") = gotoPathsAt(TemplateGotoDeclarationHandler(), file, name)
 
     private fun renderCreates(file: PsiFile, name: String): List<String> =
-        viewCallResolution(Settings.getInstance(project), file.virtualFile, "render", name)!!
+        viewCallResolution(Settings.getInstance(project), file.virtualFile, ViewCallKind.RENDER, name)!!
             .createLocations.map { fixturePath(it.fullPath) }
 
     // Controllers and cells

@@ -76,8 +76,8 @@ data class ViewCallResolution(
 }
 
 /**
- * Where [name], passed to the view method [method] (`element` or `render`) in [callingFile], is
- * looked for, or null when the call names no file there.
+ * Where [name], passed to a view call of the kind [kind] in [callingFile], is looked for, or null
+ * when the call names no file there.
  *
  * A name with no prefix naming a configured plugin is looked for in the plugins of the
  * controllers rendering the calling file, and a prefixed name in its plugin, then in the app and
@@ -90,7 +90,7 @@ data class ViewCallResolution(
 fun viewCallResolution(
     settings: Settings,
     callingFile: VirtualFile,
-    method: String,
+    kind: ViewCallKind,
     name: String,
 ): ViewCallResolution? {
     val calling = viewFileOf(settings, callingFile) ?: return null
@@ -101,10 +101,7 @@ fun viewCallResolution(
         return null
     }
     val elementPrefix = "${conventions.elementDirectory}/"
-    val isElement = method.equals("element", ignoreCase = true)
-    if (!isElement && !method.equals("render", ignoreCase = true)) {
-        return null
-    }
+    val isElement = kind == ViewCallKind.ELEMENT
     val renderers = RenderingControllers.renderers(settings.project, calling)
     val rootedPath = when {
         isElement -> elementPrefix + path
@@ -197,19 +194,19 @@ internal fun TemplateRoots.lookUp(
 data class ViewCallName(val literal: TemplateNameLiteral, val resolution: ViewCallResolution)
 
 /**
- * The names the call [call] of the view method [method] in [callingFile] gives, each with where
- * it is looked for, leaving out a name that names no file there.
+ * The names the view call [call], of the kind [kind], in [callingFile] gives, each with where it is
+ * looked for, leaving out a name that names no file there.
  */
 fun viewCallNames(
     settings: Settings,
     callingFile: VirtualFile,
-    method: String,
+    kind: ViewCallKind,
     call: MethodReference,
 ): List<ViewCallName> {
     val resolutions = HashMap<String, ViewCallResolution?>()
     return templateNameLiterals(call.parameters.firstOrNull()).mapNotNull { literal ->
         val resolution = resolutions.getOrPut(literal.name) {
-            viewCallResolution(settings, callingFile, method, literal.name)
+            viewCallResolution(settings, callingFile, kind, literal.name)
         }
         resolution?.let { ViewCallName(literal, it) }
     }

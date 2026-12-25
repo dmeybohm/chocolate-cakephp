@@ -9,7 +9,6 @@ import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
-import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -38,7 +37,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val argument = templateArgumentFromLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY
         val parameterList = argument.parent as? ParameterList ?: return PsiElement.EMPTY_ARRAY
         val methodRef = parameterList.parent as? MethodReference ?: return PsiElement.EMPTY_ARRAY
-        if (!ElementMethodPattern.accepts(methodRef, ProcessingContext())) {
+        if (ViewCallKind.of(methodRef) != ViewCallKind.ELEMENT) {
             return PsiElement.EMPTY_ARRAY
         }
         if (parameterList.parameters.getOrNull(0) != argument) {
@@ -52,7 +51,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         val virtualFile = containingFile.originalFile.virtualFile
         if (virtualFile != null && viewFileOf(settings, virtualFile) != null) {
             return names.flatMap { name ->
-                viewCallResolution(settings, virtualFile, "element", name)?.files(project).orEmpty()
+                viewCallResolution(settings, virtualFile, ViewCallKind.ELEMENT, name)?.files(project).orEmpty()
             }.distinct().toTypedArray()
         }
 
