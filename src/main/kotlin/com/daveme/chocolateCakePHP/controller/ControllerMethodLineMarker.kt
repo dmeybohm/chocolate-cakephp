@@ -20,6 +20,10 @@ import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Marks the actions of a controller or cell, and the calls in them that name a template, with the view
+ * files they render.
+ */
 class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
 
     /**

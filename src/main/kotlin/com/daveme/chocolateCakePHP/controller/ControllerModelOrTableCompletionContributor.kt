@@ -26,6 +26,10 @@ import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Completes the tables and models of a controller, such as `$this->Movies`, and the associations read
+ * from them, such as `$this->Movies->Articles`.
+ */
 class ControllerModelOrTableCompletionContributor : CompletionContributor() {
 
     init {

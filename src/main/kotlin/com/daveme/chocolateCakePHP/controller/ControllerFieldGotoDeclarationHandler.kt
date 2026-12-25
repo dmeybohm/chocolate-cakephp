@@ -17,6 +17,10 @@ import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Goes from a component, table or model read as a field, such as `$this->Flash` or
+ * `$this->Movies->Articles`, to its class.
+ */
 class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(psiElement: PsiElement?, i: Int, editor: Editor): Array<PsiElement>? {

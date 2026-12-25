@@ -24,9 +24,11 @@ import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Completes the components of a controller, such as `$this->Flash`.
+ */
 class ControllerComponentCompletionContributor : CompletionContributor() {
     init {
-        // When typing $this-><caret>
         val fieldInControllerPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
             .withParent(
                 PlatformPatterns.psiElement(FieldReference::class.java)
