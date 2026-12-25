@@ -112,20 +112,29 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         get() = state.cakeTwoRoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     /**
+     * The settings that decide which CakePHP version a legacy plugin entry is for.
+     */
+    private data class LegacyInputs(
+        val cakeTwoAppDirectory: String,
+        val cakeTwoEnabled: Boolean,
+        val cakeThreeOrLaterEnabled: Boolean,
+    )
+
+    /**
      * The plugin configs of one stored list, with copies of what they were worked out from.
      */
     private class PluginConfigsMemo(
         val stored: List<StoredPluginConfig>,
         val namespaces: List<String>,
-        val legacyInputs: Triple<String, Boolean, Boolean>?,
+        val legacyInputs: LegacyInputs?,
         val configs: List<PluginConfig>,
     )
 
     @Volatile
     private var pluginConfigsMemo: PluginConfigsMemo? = null
 
-    // What classifyLegacyPluginConfig() reads beside the entry itself:
-    private fun legacyInputs() = Triple(cakeTwoAppDirectory, cakeTwoEnabled, cakeThreeOrLaterEnabled)
+    private fun legacyInputs(): LegacyInputs =
+        LegacyInputs(cakeTwoAppDirectory, cakeTwoEnabled, cakeThreeOrLaterEnabled)
 
     val pluginConfigs: List<PluginConfig>
         get() {
