@@ -27,13 +27,13 @@ rewriting: the scans of the indexes, the type providers of `model` and `RawViewV
      field name.
    - `viewfileindex/ViewReferenceScan.kt` and `ViewVariableDataIndexer` both find the methods a
      file declares: `findMethodDeclarations`, `findMethodDeclarationsRecursive` and
-     `parseMethodDeclaration`, about 50 lines each, the same but for the class they fill, `MethodInfo`
-     in one and `MethodDeclarationInfo` in the other.
+     `parseMethodDeclaration`, about 50 lines each, the same but for the class they fill,
+     `MethodInfo` in one and `MethodDeclarationInfo` in the other.
    - `AssetCompletionContributor.addCompletions` is 93 lines, and lists the files of a directory
      as completions twice, once for the app and once for each plugin.
    - `ReferencePluginContext`, in `ViewFileDataIndexer.kt`, is a class of one function, which
      calls `ViewConventions.resolveName`. `viewvariable` imports it to make one and call it.
-3. **45 loops over the children of a node are written out**, in 9 files: `var child =
+3. **44 loops over the children of a node are written out**, in 9 files: `var child =
    node.firstChildNode`, `while (child != null)`, and `child = child.treeNext` at the end. Each
    is four lines around what the loop does, and in a `when` the last of them is easy to leave out
    of a branch. `ViewReferenceScan.kt` has 11, `core/ASTNodes.kt` 7.
@@ -181,7 +181,7 @@ inline fun ASTNode.firstChildOrNull(predicate: (ASTNode) -> Boolean): ASTNode? {
 }
 ```
 
-The 45 loops become what each one is:
+The 44 loops become what each one is:
 
 | The loop | After |
 |---|---|
@@ -189,6 +189,7 @@ The 45 loops become what each one is:
 | returns the first child that matches | `node.firstChildOrNull { ... }` |
 | collects the children that match | `forEachChild`, with the `if` and the `add` as they are |
 | fills two or three variables from a `when` | `forEachChild`, with the `when` as it is |
+| reads the first two parameters, and stops | `forEachChild`, with the limit moved into the `if` |
 
 | File | Loops |
 |---|---|
@@ -199,7 +200,7 @@ The 45 loops become what each one is:
 | `configuredmember/ConfiguredMemberDataIndexer.kt` | 5 |
 | `viewfileindex/CellReferenceScan.kt` | 4 |
 | `core/VariableAssignments.kt` | 4 |
-| `asset/AssetUsageDataIndexer.kt` | 3 |
+| `asset/AssetUsageDataIndexer.kt` | 2 |
 | `viewvariable/ViewVariableArguments.kt` | 1 |
 
 Step 2 takes three of them away first, with the second copy of the method scan.
@@ -212,8 +213,33 @@ lambdas for each node walked. This costs nothing, and there is nothing to measur
 lambda can return from the function it is in, which 13 of the loops do. It could not `break` or
 `continue` before Kotlin 2.2, and no loop does either.
 
-The other loops of the form `while (x != null)` walk up the parents of a node or along its
-siblings from a point, and stay.
+One loop is not a plain walk. In `parseMethodCall`, in `ViewReferenceScan.kt`, the loop over a
+parameter list runs `while (paramChild != null && parameterIndex < 2)`: the first parameter
+names the view and the second the layout, and it stops there. `forEachChild` visits every
+child, and the body as it is would give a third parameter to `secondParameterValues`. So the
+limit goes into the body's condition:
+
+```kotlin
+child.forEachChild { parameter ->
+    if (parameterIndex < 2 &&
+        parameter.elementType != TokenType.WHITE_SPACE &&
+        parameter.elementType != PhpTokenTypes.opCOMMA
+    ) {
+        ...
+        parameterIndex++
+    }
+}
+```
+
+The children after the second parameter are visited and nothing is done with them, where
+before the loop ended. `extractTemplateNames` is called for the same two nodes.
+
+The count is of loops that start at `firstChildNode`, have no other condition, advance in
+their last line and do not read the loop variable afterwards. A script checked each, and the
+parameter loop is the one that differs. `AssetUsageDataIndexer.kt` has a third loop that
+advances with `treeNext` and starts at `receiver.treeNext`, the node after a receiver. It walks
+siblings and not children, and stays, with the other loops of the form `while (x != null)` that
+walk up the parents of a node or along its siblings from a point.
 
 ### Step 4: the long functions (`code-organization-long-functions`)
 
@@ -335,6 +361,12 @@ It can be dropped without loss to the five before it.
 - **The other functions of 50 lines or more.** 20, most of them the `addCompletions` or
   `getGotoDeclarationTargets` of one feature: its guards, then its work. The two type provider
   methods of `AssociatedTableTypeProvider`, of 78 and 65 lines, are the next to look at.
+- **`parameterNodes()` for the three loops over a parameter list.** `parseMethodCall`,
+  `parseViewBuilderCall` and `firstParameterNode`, of `CellReferenceScan.kt`, each skip the
+  whitespace and the commas of a parameter list by hand. `ASTNode.parameterNodes()`, in `core`, does that and
+  skips comments too, so with it `render(/* the view */ 'index')` would be indexed, where today
+  the comment is taken for the first parameter. That is a fix, with a test of its own, and not a
+  step of a plan that changes no behaviour.
 - **`ConfiguredNamePosition.kt` in `configuredmember`.** Only
   `controller/ConfiguredNameCompletionContributor` uses it. The view split plan left that
   contributor for a later look, and where the two belong is one question, not a step of this
@@ -414,3 +446,7 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after review: step 4 called the third branch of `TableLocatorTypeProvider.getType` the
   one for a finder. It also carries the table of a query through every other method of a chain,
   and the step now says so and names what `CustomFinderTest` checks of it.
+- Changed after review: step 3 counted 45 loops and converted each the same way. One of them, over
+  a parameter list in `ViewReferenceScan.kt`, stops after the second parameter, and the step now
+  says how the limit is kept. Checking the rest for the same found that one of the 45, in
+  `AssetUsageDataIndexer.kt`, walks siblings and not children. It stays, and the count is 44.
