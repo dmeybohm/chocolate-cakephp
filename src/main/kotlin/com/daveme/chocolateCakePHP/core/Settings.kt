@@ -12,6 +12,10 @@ import com.intellij.openapi.util.SimpleModificationTracker
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.util.xmlb.XmlSerializerUtil
 
+/**
+ * The settings of the plugin for a project: the saved ones, and what is detected where auto-detection
+ * is on.
+ */
 @Service(Service.Level.PROJECT)
 @State(
     name = "ChocolateCakePHPSettings",

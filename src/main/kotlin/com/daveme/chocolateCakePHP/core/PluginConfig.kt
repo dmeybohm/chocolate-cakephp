@@ -3,6 +3,9 @@ package com.daveme.chocolateCakePHP.core
 import com.intellij.util.xmlb.annotations.Property
 import com.intellij.util.xmlb.annotations.Tag
 
+/**
+ * A directory of the project that holds a plugin or a theme, with its assets.
+ */
 interface ThemeOrPluginConfig {
     val pluginPath: String
     val assetPath: String
@@ -94,6 +97,9 @@ fun PluginConfig.effectivePluginName(): String {
     return cleanNamespace.substringAfterLast("\\", cleanNamespace)
 }
 
+/**
+ * A configured theme.
+ */
 @Tag("ThemeConfig")
 data class ThemeConfig(
     @Property

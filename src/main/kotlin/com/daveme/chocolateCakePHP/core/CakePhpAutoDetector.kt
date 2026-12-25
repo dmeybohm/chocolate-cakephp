@@ -7,6 +7,9 @@ import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import java.nio.charset.StandardCharsets
 
+/**
+ * What the project's files say of its CakePHP app: the versions, the namespace and the app directory.
+ */
 data class CakeAutoDetectedValues(
     val cakeTwoPresent: Boolean = false,
     val cakeThreeOrLaterPresent: Boolean = false,
@@ -17,6 +20,10 @@ data class CakeAutoDetectedValues(
     val appDirectory: String = DEFAULT_APP_DIRECTORY,
 )
 
+/**
+ * Reads the CakePHP versions and the app directory from `composer.json`, and the namespace from
+ * `config/app.php`.
+ */
 @Service(Service.Level.PROJECT)
 class CakePhpAutoDetector(val project: Project) {
     val autoDetectedValues: CakeAutoDetectedValues
