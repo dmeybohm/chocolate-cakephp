@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. Being implemented, a step at a time. This follows
+Planned and implemented 2026-12-25, a PR for each step. This follows
 [code-organization-generations](code-organization-generations.md), whose steps are merged. It is a
 plan for seven changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -526,3 +526,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   word is used for this" instead.
 - Step 6, `code-organization-plain-names`: done as planned. The two private functions of
   `ViewVariableIndexService` are now `variableTypeFromSource` and `variableNames`.
+- Step 7, `code-organization-ast-files`: done as planned. `isModifierList` is the one private test that
+  moved, and none had to become `internal`.
