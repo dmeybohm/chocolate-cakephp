@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned 2026-12-25. Being implemented, a step at a time. This follows
 [code-organization-generations](code-organization-generations.md), whose steps are merged. It is a
 plan for seven changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -499,3 +499,11 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   compares a name with `"render"` too, and neither it nor `MethodTemplateNames.kt` was in the
   table of the step. Both take the word from `ViewCallKind.RENDER.methodName` and keep their
   test, so the search finds the two words in `ViewCallKind.kt` alone.
+
+### Session #2
+
+- Step 1, `code-organization-view-call-kinds`: done as planned. No test had a call written in
+  another case that goto declaration reads, so `ElementGotoDeclarationTest` and
+  `TemplateGotoDeclarationTest` of CakePHP 5 got one each first, and both passed before the
+  change. `viewMethodOf` goes, so step 2 does not move it. The source is compiled as Kotlin 1.8,
+  which has no `entries` on an enum, so the kinds are read with `values()`.
