@@ -11,17 +11,8 @@ import java.io.IOException
  * The PSI files of [files] without repeats, leaving out a file that has none.
  */
 fun virtualFilesToPsiFiles(project: Project, files: Collection<VirtualFile>): Collection<PsiFile> {
-    val psiFiles = LinkedHashSet<PsiFile>()
     val psiManager = PsiManager.getInstance(project)
-
-    for (file in files) {
-        val psiFile = psiManager.findFile(file)
-        if (psiFile != null) {
-            psiFiles.add(psiFile)
-        }
-    }
-
-    return psiFiles
+    return files.mapNotNullTo(LinkedHashSet()) { psiManager.findFile(it) }
 }
 
 /**
@@ -31,9 +22,7 @@ fun findRelativeFile(dir: VirtualFile?, childPath: String): VirtualFile? {
     if (dir == null) {
         return null
     }
-    val pathPartsList = childPath.split("/".toRegex())
-    val pathPartsArray = pathPartsList.filter { it.isNotEmpty() }.toTypedArray()
-    return VfsUtil.findRelativeFile(dir, *pathPartsArray)
+    return VfsUtil.findRelativeFile(dir, *childPath.split('/').filter { it.isNotEmpty() }.toTypedArray())
 }
 
 /**
