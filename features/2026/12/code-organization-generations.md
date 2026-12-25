@@ -157,11 +157,14 @@ are:
 
 `K` is the key and `E` the end character.
 
-- The companion gets a private sealed type with a case for each format, a function that writes a
-  case as its signature, and two that read one: from the expression `complete` is given, and from
-  the one `getBySignature` is given. The offsets say the second is two characters shorter, which
-  is confirmed from what the platform passes before it is relied on. The offsets are in those two
-  functions and nowhere else.
+- The class gets a sealed type with a case for each format, and its companion a function that
+  writes a case as its signature and two that read one: from the expression `complete` is given,
+  and from the one `getBySignature` is given. The offsets say the second is two characters
+  shorter, which is confirmed from what the platform passes before it is relied on. The offsets
+  are in those two functions and nowhere else.
+- The type and the three functions are `internal`, with `@VisibleForTesting`. The tests make the
+  cases and read them back, and a function that is `internal` cannot take or give a type that is
+  private.
 - `getType` becomes its guards and a `when` over the receiver, with a private function for each
   kind of receiver, as `TableLocatorTypeProvider.getType` is since the inside files plan. Each
   keeps the comment that shows the PHP it is for.
@@ -180,8 +183,8 @@ to the companion of `AssociatedTableTypeProvider`, with the rest of the format.
 them, cover the three formats through completion. They do not say which format a case goes
 through, and an offset that is off by one fails as "no completions".
 
-One new test class in `test/core`, `AssociationSignatureTest`, for the functions of the companion,
-which become `internal` with `@VisibleForTesting`:
+One new test class in `test/core`, `AssociationSignatureTest`, for the sealed type and the three
+functions of the companion:
 
 | Test | Checks |
 |---|---|
@@ -210,12 +213,20 @@ first two tests use those strings as written.
   its own key, in place of `getKey()`.
 - **One set of names for the parameters of `getBySignature`**, in all seven providers: the
   platform's own, read from `PhpTypeProvider4` in the PHP plugin the build pins.
-- **Each signature written in one function of the companion and read in one.**
-  `ControllerFieldTypeProvider` has three: a configured field, which `cake` already writes with
-  `configuredFieldSignature`, a chain of models, and a nested table. The two view helper
-  providers have one each, and `ViewVariableTypeProvider` one, which `ViewFile.encode` and
-  `decode` already do most of. `TableLocatorTypeProvider` has one, `#K.method.wrapped`, read
-  with `split('.', limit = 3)`.
+- **Each signature written in one place and read in one.** Which place depends on who reads the
+  format:
+  - A format only its own provider reads is written and read in the companion of the provider,
+    as `AGENTS.md` has it. That is the chain of models of `ControllerFieldTypeProvider`, the one
+    format of each view helper provider, the one of `ViewVariableTypeProvider`, which
+    `ViewFile.encode` and `decode` already do most of, and `#K.method.wrapped` of
+    `TableLocatorTypeProvider`, read with `split('.', limit = 3)`.
+  - A format another package reads stays in `cake/ControllerFieldSignatures.kt`, which has the
+    key of the controller fields, `configuredFieldSignature` and `isConfiguredFieldSignature`.
+    `model` calls each of them, and by `AGENTS.md` it imports no feature but the shared ones, so
+    they cannot go to the companion of a class of `controller`. The other two formats
+    `model` reads join them there: the read of a configured field, which `complete` does by
+    hand, and the nested table of `ControllerFieldTypeProvider`, which `TableLocatorTypeProvider`
+    reads with `split(CONTROLLER_FIELD_SIGNATURE_KEY).last()`. Each gives what it gives today.
 - **The slips of an earlier hand**: `if (result.types.size > 0) { return result } else { return
   null }`, `.size == 0`, `listOf()`, `private val SEPARATOR` as a property of the instance, and
   `var element = psiElement as? FieldReference ?: return null` over a parameter that is one.
@@ -305,7 +316,8 @@ The review also raised these. Each was decided before, or is decided here.
 - **The other rules the consistency plan measured.** `function-signature`,
   `argument-list-wrapping` and the rest would rewrite how the source wraps.
 - **Moving a signature format to `configuredmember`**, which the core plan said could be planned
-  on its own. Steps 2 and 3 keep each format with the provider that defines it.
+  on its own. Steps 2 and 3 keep each format where it is defined: with its provider, or in `cake`
+  for the formats of the controller fields that `model` reads.
 - **Changing a format or a key.** See the scope.
 
 ## Ordering against open work
@@ -358,3 +370,9 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - The consistency plan did not plan to name `view` as a layer, and #494 names the shared
   features in `AGENTS.md`. The two agree: what was decided against is a check of those packages
   by name in `scripts/check-package-layers.sh`, and none is added.
+- Changed after review: step 3 said each signature goes to the companion of its provider. The
+  formats of the controller fields that `model` reads are in `cake`, and stay there, since
+  `model` cannot import `controller` for them. The companion is for a format only its provider
+  reads.
+- Changed after review: the sealed type of step 2 was private, and the tests could not have
+  named it. It is `internal`, as the functions are.
