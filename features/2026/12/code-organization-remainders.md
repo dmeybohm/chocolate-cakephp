@@ -515,3 +515,9 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `TemplateGotoDeclarationHandler`, the three of `processValues` in the two index services, and that
   of `RawViewVar` in `ViewVariableDataExternalizer`. An arrow with two spaces after it in
   `core/Completion.kt` went with the others.
+- Step 4, `code-organization-layout-names`: done as planned, except that `indexLayoutReferences` takes
+  the `ScannedReferences` of the file rather than four lists of it, as it passes them all on to
+  `layoutNamesOf`. What `ViewFileDataIndexer.map` gives was logged before the step and after it, for
+  the 302 files that `LayoutNavigationTest`, `ViewFileDataIndexerVariableTest`,
+  `ViewBuilderTemplatePathTest` and `ViewPathTest` index, for every version. The two logs are the
+  same.
