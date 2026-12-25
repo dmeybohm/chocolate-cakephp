@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. In progress: steps 1 to 5 are implemented. This follows
+Planned 2026-12-25. Implemented, in six stacked branches. This follows
 [code-organization-consistency](code-organization-consistency.md), whose steps are merged. It is a
 plan for six changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -464,3 +464,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 4, on `code-organization-long-functions`, as planned. All the tests of `cake2` and
   `cake3` were run for `templatesDirectoryOfViewFile`.
 - Step 5, on `code-organization-names`, as planned.
+- Step 6, on `code-organization-settings-project`, as planned, with a commit for `cake`,
+  `viewfileindex`, `view`, and the features with the root. Five private functions of
+  `ControllerMethodLineMarker` took a `project` only to hand it on, and lost it too.
