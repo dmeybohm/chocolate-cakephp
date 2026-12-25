@@ -92,13 +92,22 @@ private fun sourceMethodPosition(literal: StringLiteralExpression): ConfiguredNa
     )
 }
 
+/**
+ * An entry of an array that lists members to load, and what a string literal in it is.
+ */
+private data class ListedEntry(
+    val entries: ArrayCreationExpression,
+    val entry: PsiElement,
+    val role: ConfiguredNameRole,
+)
+
 private fun arrayPosition(literal: StringLiteralExpression): ConfiguredNamePosition? {
     val wrapper = literal.parent ?: return null
     val (entries, entry, role) = when (val container = wrapper.parent) {
-        is ArrayCreationExpression -> Triple(container, wrapper, ConfiguredNameRole.ENTRY_NAME)
+        is ArrayCreationExpression -> ListedEntry(container, wrapper, ConfiguredNameRole.ENTRY_NAME)
         is ArrayHashElement -> when {
             container.key == literal ->
-                Triple(
+                ListedEntry(
                     container.parent as? ArrayCreationExpression ?: return null,
                     container,
                     ConfiguredNameRole.ALIAS_KEY,
@@ -109,7 +118,7 @@ private fun arrayPosition(literal: StringLiteralExpression): ConfiguredNamePosit
                 if (aliasEntry.value != options) {
                     return null
                 }
-                Triple(
+                ListedEntry(
                     aliasEntry.parent as? ArrayCreationExpression ?: return null,
                     aliasEntry,
                     ConfiguredNameRole.CLASS_NAME,

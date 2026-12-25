@@ -44,11 +44,16 @@ data class LoadedMembers(
 )
 
 /**
- * The members one receiver's class chain configures, by alias, with whether the configuration
- * determined each one, and the kinds it determines completely.
+ * The classes a class chain resolves one member to, and whether its configuration determines them.
+ */
+internal data class ChainMember(val classFqns: Set<String>, val isDetermined: Boolean)
+
+/**
+ * The members one receiver's class chain configures, by alias, and the kinds it determines
+ * completely.
  */
 internal class ChainResolution(
-    val members: Map<String, Pair<Set<String>, Boolean>>,
+    val members: Map<String, ChainMember>,
     val initializeKinds: Set<MemberKind>,
     val excludesUnloaded: Set<MemberKind> = emptySet(),
 )
@@ -207,13 +212,13 @@ object ConfiguredMemberService {
         if (perReceiver.all { it == null } && excludedKinds.isEmpty()) {
             return null
         }
-        val fqns = perReceiver.filterNotNull().flatMap { it.first }.toSet()
+        val fqns = perReceiver.filterNotNull().flatMap { it.classFqns }.toSet()
         val phpIndex = PhpIndex.getInstance(project)
         return MemberTypeResult(
             classFqns = fqns,
             classes = fqns.flatMap { phpIndex.getClassesByFQN(it) },
             hasInitializeLoad = perReceiver.indices.all { index ->
-                perReceiver[index]?.second ?: excluded[index]
+                perReceiver[index]?.isDetermined ?: excluded[index]
             },
             excludedKinds = excludedKinds,
         )

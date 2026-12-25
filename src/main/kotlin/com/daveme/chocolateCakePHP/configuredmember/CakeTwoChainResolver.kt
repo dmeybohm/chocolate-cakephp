@@ -68,7 +68,7 @@ internal class CakeTwoChainResolver(
         alias: String?,
         resolveLoad: (MemberLoad) -> List<String>,
     ): ChainResolution {
-        val members = mutableMapOf<String, Pair<Set<String>, Boolean>>()
+        val members = mutableMapOf<String, ChainMember>()
         val knownKinds = mutableSetOf<MemberKind>()
         for (kind in kinds) {
             val kindLoads = kindLoads(kind) ?: continue
@@ -85,8 +85,11 @@ internal class CakeTwoChainResolver(
                     kind == MemberKind.ASSOCIATION -> load.source == LoadSource.PROPERTY_ARRAY
                     else -> kindLoads.isKnown
                 }
-                val (fqns, existing) = members[load.alias] ?: (emptySet<String>() to false)
-                members[load.alias] = (fqns + resolveLoad(load)) to (existing || isAuthoritative)
+                val existing = members[load.alias] ?: ChainMember(emptySet(), false)
+                members[load.alias] = ChainMember(
+                    classFqns = existing.classFqns + resolveLoad(load),
+                    isDetermined = existing.isDetermined || isAuthoritative,
+                )
             }
         }
         return ChainResolution(
