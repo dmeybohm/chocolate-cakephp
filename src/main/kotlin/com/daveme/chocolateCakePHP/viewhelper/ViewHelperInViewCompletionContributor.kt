@@ -22,6 +22,9 @@ import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Completes the helpers of a template, such as `$this->Html`.
+ */
 class ViewHelperInViewCompletionContributor : CompletionContributor() {
     init {
         extend(

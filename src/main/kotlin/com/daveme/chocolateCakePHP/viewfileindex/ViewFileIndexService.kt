@@ -97,6 +97,9 @@ data class ViewReference(
  */
 fun relativeRenderKey(end: String): String = "render:$end"
 
+/**
+ * What renders a template, read from [ViewFileIndex].
+ */
 object ViewFileIndexService {
     /**
      * The references to the template [templateKey]. Call it in a read action, with the indexes

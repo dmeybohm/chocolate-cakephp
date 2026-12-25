@@ -17,6 +17,9 @@ import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Completes the association names in calls such as `$query->contain('Articles.Authors')`.
+ */
 class ContainCompletionContributor : CompletionContributor() {
     init {
         extend(

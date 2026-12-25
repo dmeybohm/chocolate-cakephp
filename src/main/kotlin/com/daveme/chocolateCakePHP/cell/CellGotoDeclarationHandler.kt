@@ -23,6 +23,10 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Goes from the name in `$this->cell('Inventory')` to the cell's class or action, and from the one in
+ * `$this->cell('Inventory')->render('compact')` to the template.
+ */
 class CellGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(psiElement: PsiElement?, i: Int, editor: Editor): Array<PsiElement>? {

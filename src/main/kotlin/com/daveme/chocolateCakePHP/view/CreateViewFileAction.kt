@@ -34,6 +34,10 @@ fun interface ViewFileCreatedHandler {
     fun viewFileCreated(project: Project, destinationPath: String): Navigatable?
 }
 
+/**
+ * Creates the view file at [destinationPath] and opens it, asking for the path first when [allowEdit]
+ * is set.
+ */
 class CreateViewFileAction(
     val destinationPath: String = "",
     title: String = "Create Default View File",

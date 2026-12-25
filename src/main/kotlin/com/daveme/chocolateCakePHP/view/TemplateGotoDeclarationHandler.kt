@@ -21,6 +21,10 @@ import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Goes from a template name to its view file, in `$this->render('index')`, `$this->view = 'index'` and
+ * `$this->viewBuilder()->setTemplate('index')`.
+ */
 class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(

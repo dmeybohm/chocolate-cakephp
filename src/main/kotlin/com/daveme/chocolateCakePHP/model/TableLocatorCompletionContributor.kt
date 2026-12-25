@@ -28,6 +28,10 @@ import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
+/**
+ * Completes the table name in `$this->fetchTable('Movies')` and
+ * `$this->getTableLocator()->get('Movies')`.
+ */
 class TableLocatorCompletionContributor : CompletionContributor() {
 
     init {

@@ -16,6 +16,10 @@ import com.intellij.psi.PsiFile
 import com.intellij.ui.awt.RelativePoint
 import java.awt.event.MouseEvent
 
+/**
+ * Opens the view files of a line marker when it is clicked, or offers to create one when there are none
+ * or Ctrl is held.
+ */
 class NavigateToViewPopupHandler(
     val locations: ViewFileLocations,
     val targets: List<PsiFile>,

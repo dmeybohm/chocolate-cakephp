@@ -19,6 +19,10 @@ import com.jetbrains.php.lang.PhpLanguage
 import com.jetbrains.php.lang.psi.elements.Field
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Goes from a name that configures a member, such as the one in `$this->loadComponent('Flash')` or in
+ * the `$components` and `$helpers` properties, to the class it loads.
+ */
 class ControllerComponentsGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(psiElement: PsiElement?, i: Int, editor: Editor): Array<PsiElement>? {

@@ -8,6 +8,10 @@ import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.KeyDescriptor
 
+/**
+ * The references to each template, by its template key, from calls such as `$this->render('index')` and
+ * from the actions that render it by their name.
+ */
 class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>() {
 
     override fun getName() = VIEW_FILE_INDEX_KEY

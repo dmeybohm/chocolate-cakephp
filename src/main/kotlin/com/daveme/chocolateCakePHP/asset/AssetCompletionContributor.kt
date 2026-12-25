@@ -18,6 +18,10 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Completes the asset names in calls such as `$this->Html->css('movie')`, from the app's webroot and from
+ * those of its plugins and themes.
+ */
 class AssetCompletionContributor : CompletionContributor() {
     init {
         // $this->Html->css('movie')

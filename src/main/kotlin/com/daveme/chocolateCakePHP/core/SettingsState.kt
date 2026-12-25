@@ -13,6 +13,9 @@ private const val DEFAULT_CAKE_THREE_OR_LATER_MAJOR_VERSION = 5
 
 const val DEFAULT_COMPOSER_JSON_PATH = "composer.json"
 
+/**
+ * The settings as they are saved in the project's `ChocolateCakePHP.xml`.
+ */
 data class SettingsState(
     var composerJsonPath: String = DEFAULT_COMPOSER_JSON_PATH,
     var cakeTemplateExtension: String = DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION,

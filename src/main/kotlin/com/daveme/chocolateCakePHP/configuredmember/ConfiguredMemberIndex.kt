@@ -12,6 +12,10 @@ import com.intellij.util.io.KeyDescriptor
 val CONFIGURED_MEMBER_INDEX_KEY: ID<String, ClassConfiguration> =
     ID.create("com.daveme.chocolateCakePHP.configuredmemberindex.ConfiguredMemberIndex")
 
+/**
+ * The members each class is configured to load, by the name of the class, from calls such as
+ * `$this->loadComponent('Flash')` and properties such as `$components`.
+ */
 class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration>() {
 
     override fun getName() = CONFIGURED_MEMBER_INDEX_KEY

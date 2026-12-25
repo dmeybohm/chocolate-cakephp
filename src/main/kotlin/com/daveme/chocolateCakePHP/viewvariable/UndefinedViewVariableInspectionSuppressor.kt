@@ -9,6 +9,9 @@ import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Suppresses PhpStorm's undefined variable inspection for the variables a template is given.
+ */
 class UndefinedViewVariableInspectionSuppressor : InspectionSuppressor {
 
     override fun isSuppressedFor(element: PsiElement, toolId: String): Boolean {
