@@ -39,25 +39,20 @@ fun viewFileGutterMarker(
     useAltLabel: Boolean = false,
     createActions: List<AnAction> = emptyList(),
     onViewFileCreated: ViewFileCreatedHandler? = null,
-): RelatedItemLineMarkerInfo<PsiElement> =
-    if (files.isEmpty()) {
-        NavigationGutterIconBuilder
-            .create(AllIcons.Actions.AddFile)
-            .setTargets(files)
-            .setTooltipText("Click to create view file")
-            .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(
-                element,
-                NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated),
-            )
+): RelatedItemLineMarkerInfo<PsiElement> {
+    val icon = if (files.isEmpty()) AllIcons.Actions.AddFile else CakeIcons.LOGO_PNG
+    val tooltip = if (files.isEmpty()) {
+        "Click to create view file"
     } else {
-        NavigationGutterIconBuilder
-            .create(CakeIcons.LOGO_PNG)
-            .setTooltipText("Click to navigate to view file, Ctrl-Click to create")
-            .setTargets(files)
-            .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
-            .createLineMarkerInfo(
-                element,
-                NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated),
-            )
+        "Click to navigate to view file, Ctrl-Click to create"
     }
+    return NavigationGutterIconBuilder
+        .create(icon)
+        .setTargets(files)
+        .setTooltipText(tooltip)
+        .setTargetRenderer { PsiTargetPresentationRenderer<PsiElement>() }
+        .createLineMarkerInfo(
+            element,
+            NavigateToViewPopupHandler(locations, files, useAltLabel, createActions, onViewFileCreated),
+        )
+}
