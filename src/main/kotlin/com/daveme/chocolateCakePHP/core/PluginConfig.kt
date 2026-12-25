@@ -103,11 +103,9 @@ data class ThemeConfig(
     override val assetPath: String = "webroot"
 ) : ThemeOrPluginConfig
 
-fun defaultPluginConfig(): PluginConfig =
-    CakeThreeAndLaterPluginConfig()
+fun defaultPluginConfig(): PluginConfig = CakeThreeAndLaterPluginConfig()
 
-fun defaultThemeConfig(): ThemeConfig =
-    ThemeConfig()
+fun defaultThemeConfig(): ThemeConfig = ThemeConfig()
 
 /**
  * The plugin that [pluginName] names in dot notation, such as `MyPlugin` in `MyPlugin.sidebar`, or

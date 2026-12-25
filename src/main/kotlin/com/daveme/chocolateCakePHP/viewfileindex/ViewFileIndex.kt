@@ -21,8 +21,7 @@ class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>()
     override fun getValueExternalizer(): DataExternalizer<List<ViewReferenceData>> =
         ViewFileDataExternalizer
 
-    override fun getVersion(): Int =
-        43
+    override fun getVersion(): Int = 43
 
     override fun getInputFilter(): FileBasedIndex.InputFilter =
         FileBasedIndex.InputFilter { file ->
@@ -30,6 +29,5 @@ class ViewFileIndex : FileBasedIndexExtension<String, List<ViewReferenceData>>()
             isEqual
         }
 
-    override fun dependsOnFileContent(): Boolean =
-        true
+    override fun dependsOnFileContent(): Boolean = true
 }

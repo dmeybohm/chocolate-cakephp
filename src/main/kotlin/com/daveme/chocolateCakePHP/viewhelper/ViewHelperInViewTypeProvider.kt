@@ -24,8 +24,7 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         private const val VIEW_FILE_MARKER = 'v'
     }
 
-    override fun getKey(): Char =
-        '茕'
+    override fun getKey(): Char = '茕'
 
     override fun complete(expression: String, project: Project): PhpType? {
         if (DumbService.getInstance(project).isDumb) {
@@ -73,8 +72,12 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         )
     }
 
-    override fun getBySignature(s: String, set: Set<String>, i: Int, project: Project): Collection<PhpNamedElement>? =
-        null
+    override fun getBySignature(
+        s: String,
+        set: Set<String>,
+        i: Int,
+        project: Project
+    ): Collection<PhpNamedElement>? = null
 }
 
 /**

@@ -129,8 +129,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         get() = cakeMajorVersion?.takeIf { attachesFramework }
             ?.let { RealCakeVendorProjectDescriptor.forVersion(it) }
 
-    override fun getTestDataPath(): String =
-        "src/test/fixtures"
+    override fun getTestDataPath(): String = "src/test/fixtures"
 
     override fun getProjectDescriptor(): LightProjectDescriptor? =
         realVendorDescriptor ?: super.getProjectDescriptor()

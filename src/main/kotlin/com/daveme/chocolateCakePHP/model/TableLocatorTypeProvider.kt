@@ -29,8 +29,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         const val RECURSIVE_START = "#$TYPE_PROVIDER_CHAR"
     }
 
-    override fun getKey(): Char =
-        TYPE_PROVIDER_CHAR
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun getType(psiElement: PsiElement?): PhpType? {
         if (psiElement !is MethodReference) {
@@ -201,6 +200,5 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         p1: MutableSet<String>?,
         p2: Int,
         p3: Project?
-    ): MutableCollection<out PhpNamedElement> =
-        mutableListOf()
+    ): MutableCollection<out PhpNamedElement> = mutableListOf()
 }

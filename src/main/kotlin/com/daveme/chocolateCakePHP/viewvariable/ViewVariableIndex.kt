@@ -21,8 +21,7 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
     override fun getValueExternalizer(): DataExternalizer<ViewVariablesWithRawVars> =
         ViewVariableDataExternalizer
 
-    override fun getVersion(): Int =
-        30
+    override fun getVersion(): Int = 30
 
     override fun getInputFilter(): FileBasedIndex.InputFilter =
         FileBasedIndex.InputFilter { file ->
@@ -30,6 +29,5 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
             isEqual
         }
 
-    override fun dependsOnFileContent(): Boolean =
-        true
+    override fun dependsOnFileContent(): Boolean = true
 }

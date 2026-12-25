@@ -33,8 +33,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         const val TYPE_PROVIDER_END_CHAR = '\u8301'
     }
 
-    override fun getKey(): Char =
-        TYPE_PROVIDER_CHAR
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun getType(psiElement: PsiElement): PhpType? {
         val fieldReference = psiElement as? FieldReference ?: return null

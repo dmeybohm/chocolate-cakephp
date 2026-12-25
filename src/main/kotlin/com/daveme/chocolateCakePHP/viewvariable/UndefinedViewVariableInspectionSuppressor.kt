@@ -42,6 +42,5 @@ class UndefinedViewVariableInspectionSuppressor : InspectionSuppressor {
     override fun getSuppressActions(
         element: PsiElement?,
         toolId: String
-    ): Array<SuppressQuickFix> =
-        arrayOf()
+    ): Array<SuppressQuickFix> = arrayOf()
 }

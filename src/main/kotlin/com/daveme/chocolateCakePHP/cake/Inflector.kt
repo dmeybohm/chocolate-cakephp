@@ -277,8 +277,6 @@ fun String.underscoreToCamelCase(): String =
         }
         .joinToString("")
 
-fun String.singularize(): String =
-    Inflector.singularize(this)
+fun String.singularize(): String = Inflector.singularize(this)
 
-fun String.pluralize(): String =
-    Inflector.pluralize(this)
+fun String.pluralize(): String = Inflector.pluralize(this)

@@ -36,8 +36,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         private const val MAX_MODEL_CHAIN_LENGTH = 10
     }
 
-    override fun getKey(): Char =
-        CONTROLLER_FIELD_SIGNATURE_KEY
+    override fun getKey(): Char = CONTROLLER_FIELD_SIGNATURE_KEY
 
     override fun getType(psiElement: PsiElement): PhpType? {
         if (psiElement !is FieldReference) {
@@ -244,8 +243,12 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         return result.takeUnless { it.isEmpty }
     }
 
-    private fun cakeThreeAndLaterClasses(phpIndex: PhpIndex, settings: Settings,
-        firstFieldName: String, targetFieldName: String): Collection<PhpClass> {
+    private fun cakeThreeAndLaterClasses(
+        phpIndex: PhpIndex,
+        settings: Settings,
+        firstFieldName: String,
+        targetFieldName: String
+    ): Collection<PhpClass> {
         val firstClasses = phpIndex.possibleTableClasses(settings, firstFieldName)
         if (firstClasses.size == 0) {
             return listOf()

@@ -394,6 +394,5 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         assertEquals(2, variableSetCalls.size)
     }
 
-    private fun createPhpFile(content: String): PsiFile =
-        myFixture.configureByText("TestFile.php", content)
+    private fun createPhpFile(content: String): PsiFile = myFixture.configureByText("TestFile.php", content)
 }

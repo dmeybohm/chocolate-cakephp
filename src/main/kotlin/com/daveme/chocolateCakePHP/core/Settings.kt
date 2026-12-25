@@ -235,11 +235,9 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             false
         }
 
-    override fun hashCode(): Int =
-        state.hashCode()
+    override fun hashCode(): Int = state.hashCode()
 
-    override fun getState(): SettingsState =
-        this.state
+    override fun getState(): SettingsState = this.state
 
     override fun loadState(newState: SettingsState) {
         XmlSerializerUtil.copyBean(newState, this.state)
@@ -249,12 +247,10 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     companion object {
 
         @JvmStatic
-        fun getInstance(project: Project): Settings =
-            project.getService(Settings::class.java)
+        fun getInstance(project: Project): Settings = project.getService(Settings::class.java)
 
         @JvmStatic
-        fun getDefaults(project: Project): Settings =
-            Settings(project)
+        fun getDefaults(project: Project): Settings = Settings(project)
 
         @JvmStatic
         fun fromSettings(settings: Settings): Settings {
