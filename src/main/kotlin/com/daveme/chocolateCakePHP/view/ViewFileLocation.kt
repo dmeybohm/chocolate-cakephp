@@ -24,6 +24,9 @@ data class ViewFileLocation(
         findRelativeFile(templatesDir.directory, this.pathInTemplatesDir)
 }
 
+/**
+ * The places the view files of an action or a template name are or could be created, the default first.
+ */
 data class ViewFileLocations(
     val defaults: List<ViewFileLocation>,
     val others: List<ViewFileLocation>,

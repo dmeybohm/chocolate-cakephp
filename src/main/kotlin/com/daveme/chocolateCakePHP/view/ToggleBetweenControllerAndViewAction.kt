@@ -35,6 +35,10 @@ import java.awt.Point
 import java.awt.event.MouseEvent
 import kotlin.math.max
 
+/**
+ * Goes from an action of a controller or cell to the view files it renders, and from a view file to what
+ * renders it.
+ */
 class ToggleBetweenControllerAndViewAction : AnAction() {
 
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
