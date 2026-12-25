@@ -6,6 +6,11 @@ import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 
 /**
+ * A view name without its plugin prefix, and the plugin the prefix names, or null without one.
+ */
+data class ViewName(val name: String, val plugin: String?)
+
+/**
  * The conventions one CakePHP version uses for view files: which plugin a file belongs to, how
  * view names resolve to plugins, and which classes supply a view's helpers.
  */
@@ -32,13 +37,12 @@ sealed class ViewConventions(val id: Char) {
     abstract fun overridePrefix(plugin: String): String
 
     /**
-     * A view name without its plugin prefix, and the plugin the prefix names, if it names a
-     * configured plugin. Without a prefix, the name resolves in the plugin of whatever renders
-     * the view.
+     * The view name [name] with its plugin prefix read, if it names a configured plugin. Without a
+     * prefix, the name resolves in the plugin of whatever renders the view.
      */
-    open fun resolveName(name: String, settings: Settings): Pair<String, String?> {
-        val prefix = settings.pluginPrefixOf(name) ?: return name to null
-        return prefix.rest to prefix.pluginName
+    open fun resolveName(name: String, settings: Settings): ViewName {
+        val prefix = settings.pluginPrefixOf(name) ?: return ViewName(name, null)
+        return ViewName(prefix.rest, prefix.pluginName)
     }
 
     /**

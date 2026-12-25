@@ -123,7 +123,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             return
         }
         for (name in names) {
-            val elementName = conventions.resolveName(name, settings).first
+            val elementName = conventions.resolveName(name, settings).name
             if (elementName.isEmpty()) {
                 continue
             }

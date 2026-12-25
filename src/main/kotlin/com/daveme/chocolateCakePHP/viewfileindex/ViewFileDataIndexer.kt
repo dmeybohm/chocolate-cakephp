@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.viewfileindex
 
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.ViewConventions
+import com.daveme.chocolateCakePHP.cake.ViewName
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
@@ -352,7 +353,8 @@ private class SourceFileReferences(
 
         for (elementCall in elementCalls) {
             for (parameterText in elementCall.firstParameterValues) {
-                val (name, plugin) = sourceConventions?.resolveName(parameterText, settings) ?: (parameterText to null)
+                val (name, plugin) = sourceConventions?.resolveName(parameterText, settings)
+                    ?: ViewName(parameterText, null)
                 if (name.isEmpty()) {
                     continue
                 }

@@ -6,6 +6,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.latinCapitalize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
+import com.daveme.chocolateCakePHP.cake.unitNamespaces
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeThreeAndLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
@@ -225,14 +226,6 @@ fun resolveInContext(target: RouteTarget, candidates: List<RouteContextControlle
 }
 
 /**
- * The namespaces controllers live under, paired with the plugin name a route target uses for
- * each: the app namespace (null) and each configured plugin's namespace.
- */
-private fun controllerNamespaces(settings: Settings): List<Pair<String?, String>> =
-    listOf(null to settings.appNamespace) +
-        settings.cakeThreeAndLaterPluginConfigs.map { it.effectivePluginName() to it.namespace }
-
-/**
  * How a route target names [phpClass], or null when the class is not a controller under a
  * `Controller` namespace. A namespace not configured as a plugin is taken as the plugin's name
  * with `\` as `/`, which is how CakePHP maps a plugin name to its namespace.
@@ -249,9 +242,9 @@ fun routeControllerNameFromClass(settings: Settings, phpClass: PhpClass): RouteC
     val namespace = fqn.substring(0, separatorIndex)
     val plugin = when {
         namespace.equals(settings.appNamespace, ignoreCase = true) -> null
-        else -> controllerNamespaces(settings)
-            .firstOrNull { (name, ns) -> name != null && ns.equals(namespace, ignoreCase = true) }
-            ?.first
+        else -> unitNamespaces(settings)
+            .firstOrNull { it.plugin != null && it.namespace.equals(namespace, ignoreCase = true) }
+            ?.plugin
             ?: namespace.removePrefix("\\").replace('\\', '/').ifEmpty { return null }
     }
     val rest = fqn.substring(separatorIndex + "\\Controller\\".length)

@@ -162,7 +162,7 @@ private fun isBeside(
     name: String,
     viewFile: ViewFile,
 ): Boolean {
-    if (".." in calling.conventions.resolveName(name, settings).first.split('/')) {
+    if (".." in calling.conventions.resolveName(name, settings).name.split('/')) {
         return false
     }
     val context = ownDirectoryContext(settings, calling, callingFile) ?: return false
