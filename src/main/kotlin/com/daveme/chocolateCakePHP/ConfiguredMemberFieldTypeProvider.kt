@@ -83,8 +83,8 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         }
         val isView = receiverClass.isViewClassName()
         val configured = ConfiguredMemberService.memberType(settings.project, listOf(receiverClass), kinds, fieldName)
-        val determined = configured != null && configured.hasInitializeLoad
-        if (determined && configured!!.classFqns.isNotEmpty()) {
+        val determined = configured?.hasInitializeLoad == true
+        if (configured != null && determined && configured.classFqns.isNotEmpty()) {
             return configured.type
         }
         // In a template, ViewHelperInViewTypeProvider knows which classes render it, so for a helper

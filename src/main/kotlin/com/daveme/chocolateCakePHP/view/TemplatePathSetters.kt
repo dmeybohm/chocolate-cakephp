@@ -80,7 +80,9 @@ fun templatePathSettersOf(method: Method): List<TemplatePathSetter> {
         ?.takeIf { readsViewPathProperty(method) }
         .orEmpty()
         // A compound assignment gives only a part of the path:
-        .map { it.variable!! to if (it is SelfAssignmentExpression) null else it.value }
+        .mapNotNull { assignment ->
+            assignment.variable?.let { it to if (assignment is SelfAssignmentExpression) null else assignment.value }
+        }
     return (calls + assignments)
         .map { (element, value) -> TemplatePathSetter(element, value, templateNamesFromExpression(value)) }
         .sortedBy { it.element.textRange.endOffset }

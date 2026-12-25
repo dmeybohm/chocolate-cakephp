@@ -137,11 +137,16 @@ object ViewVariableIndexService {
             is ViewVariableSource.ElementCallData -> source.file
             is ViewVariableSource.ControllerAction -> null
         }
-        FileBasedIndex.getInstance().processValues(VIEW_VARIABLE_INDEX_KEY, source.key, inFile,
+        FileBasedIndex.getInstance().processValues(
+            VIEW_VARIABLE_INDEX_KEY,
+            source.key,
+            inFile,
             { file, records ->
                 result.add(FileRecords(file, records))
                 true
-            }, scope)
+            },
+            scope,
+        )
         if (source is ViewVariableSource.ViewSet) {
             return result.map { (file, records) ->
                 val calls = records.calls.filterTo(mutableListOf()) { it.offset < source.visibleBefore }

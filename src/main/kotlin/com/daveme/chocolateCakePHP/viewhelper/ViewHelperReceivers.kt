@@ -69,7 +69,10 @@ object ViewHelperReceivers {
      */
     fun loadedHelpers(project: Project, viewFile: ViewFile): LoadedMembers {
         val loaded = ConfiguredMemberService.loadedMembers(
-            project, of(project, viewFile), setOf(MemberKind.HELPER), ignoredProperties(viewFile)
+            project,
+            of(project, viewFile),
+            setOf(MemberKind.HELPER),
+            ignoredProperties(viewFile),
         )
         return loaded.copy(members = loaded.members.mapValues { (alias, member) ->
             helperMemberType(project, viewFile, alias) ?: member
@@ -101,7 +104,11 @@ object ViewHelperReceivers {
         val cellFqns = if (callersDetermine) {
             cells.keys.flatMap { cell ->
                 ConfiguredMemberService.memberTypeOutsideInitialize(
-                    project, cell, setOf(MemberKind.HELPER), fieldName, ignored(cell)
+                    project,
+                    cell,
+                    setOf(MemberKind.HELPER),
+                    fieldName,
+                    ignored(cell),
                 )?.classFqns.orEmpty()
             }
         } else {

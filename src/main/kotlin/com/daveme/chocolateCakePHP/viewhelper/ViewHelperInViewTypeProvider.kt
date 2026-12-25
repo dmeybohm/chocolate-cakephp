@@ -62,7 +62,9 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
             val (viewFile, fieldName) = helperSignatureParts(expression) ?: return null
             // A view loads any helper by name, so one its receivers do not load keeps its convention type:
             return withConventionType(
-                settings, ViewHelperReceivers.helperMemberType(project, viewFile, fieldName), fieldName
+                settings,
+                ViewHelperReceivers.helperMemberType(project, viewFile, fieldName),
+                fieldName,
             )
         }
         return configuredHelperType(settings, viewType(settings).types, signature)

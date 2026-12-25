@@ -72,7 +72,7 @@ data class ViewReference(
 ) {
     val nameWithoutExtension: String by lazy { File(path).nameWithoutExtension }
     val cellName: String? by lazy { cellNameFromPath(path) }
-    val controllerPath: ControllerPath? by lazy {  controllerPathFromPath() }
+    val controllerPath: ControllerPath? by lazy { controllerPathFromPath() }
     val psiElement: PsiElement? get() = elementPointer.element
     val isCellRender: Boolean get() = kind == ViewReferenceKind.CELL_RENDER
 
@@ -115,13 +115,16 @@ object ViewFileIndexService {
         templateKey: String
     ): List<ViewReference> {
         val result = mutableListOf<ViewReference>()
-        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, templateKey, null,
+        FileBasedIndex.getInstance().processValues(
+            VIEW_FILE_INDEX_KEY,
+            templateKey,
+            null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
                 referenceDataList.mapNotNullTo(result) { referencingElement(project, indexedFile, it) }
                 true
             },
-            GlobalSearchScope.projectScope(project)
+            GlobalSearchScope.projectScope(project),
         )
         return result
     }
@@ -132,13 +135,16 @@ object ViewFileIndexService {
      */
     fun relativeRenders(project: Project, end: String): List<IndexedViewReference> {
         val result = mutableListOf<IndexedViewReference>()
-        FileBasedIndex.getInstance().processValues(VIEW_FILE_INDEX_KEY, relativeRenderKey(end), null,
+        FileBasedIndex.getInstance().processValues(
+            VIEW_FILE_INDEX_KEY,
+            relativeRenderKey(end),
+            null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
                 referenceDataList.mapTo(result) { IndexedViewReference(indexedFile, it) }
                 true
             },
-            GlobalSearchScope.projectScope(project)
+            GlobalSearchScope.projectScope(project),
         )
         return result
     }

@@ -97,8 +97,14 @@ class ClassTemplateLookup private constructor(
         val roots = TemplateRoots(settings, dirConventions)
         val templatePath = addViewFilenameExtension(dirConventions, key, settings, convertCase = false)
         val paths = TemplateRootPaths(projectDir, templatePath)
-        return roots.lookUp(dirConventions, listOfNotNull(keyPlugin ?: plugin), listOf(paths), paths,
-            createInApp = true, notFallingBackTo = listOfNotNull(plugin))
+        return roots.lookUp(
+            dirConventions,
+            listOfNotNull(keyPlugin ?: plugin),
+            listOf(paths),
+            paths,
+            createInApp = true,
+            notFallingBackTo = listOfNotNull(plugin),
+        )
     }
 
     companion object {

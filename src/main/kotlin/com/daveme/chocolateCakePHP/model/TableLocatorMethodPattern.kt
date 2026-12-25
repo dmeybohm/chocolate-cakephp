@@ -17,16 +17,14 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
  *     TableRegistry::getTableLocator()->get("Movies")
  *     TableRegistry::get("Movies")
  */
-object TableLocatorMethodPattern :
-    PatternCondition<MethodReference>("TableLocatorMethodPattern") {
+object TableLocatorMethodPattern : PatternCondition<MethodReference>("TableLocatorMethodPattern") {
     override fun accepts(methodReference: MethodReference, context: ProcessingContext): Boolean {
         if (!"get".equals(methodReference.name, ignoreCase = true) &&
             !"fetchTable".equals(methodReference.name, ignoreCase = true)
         ) {
             return false
         }
-        val settings =
-            Settings.getInstance(methodReference.project)
+        val settings = Settings.getInstance(methodReference.project)
         if (!settings.cakeThreeOrLaterEnabled) {
             return false
         }

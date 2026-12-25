@@ -18,14 +18,9 @@ fun PhpType.lookupCompleteType(
         phpIndex.completeType(project, this, visited)
     }
 
-fun PhpType.lookupCompleteType(
-    project: Project,
-    visited: Set<String>?
-): PhpType {
-    return if (this.isComplete) {
-        this
-    } else {
-        val phpIndex = PhpIndex.getInstance(project)
-        return lookupCompleteType(project, phpIndex, visited)
-    }
-}
+/**
+ * This type with its signatures resolved by the PHP index of [project], or unchanged when it is
+ * complete.
+ */
+fun PhpType.lookupCompleteType(project: Project, visited: Set<String>?): PhpType =
+    lookupCompleteType(project, PhpIndex.getInstance(project), visited)

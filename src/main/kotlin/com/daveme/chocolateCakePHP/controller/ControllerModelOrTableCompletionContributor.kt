@@ -101,8 +101,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 return
             }
 
-            val settings =
-                Settings.getInstance(fieldReference.project)
+            val settings = Settings.getInstance(fieldReference.project)
             if (!settings.enabled) {
                 return
             }
