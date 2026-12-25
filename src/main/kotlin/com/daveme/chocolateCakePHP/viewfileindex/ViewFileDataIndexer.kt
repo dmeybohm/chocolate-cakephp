@@ -83,11 +83,18 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val templatePathSetters = templatePathSettersOf(scan.viewBuilderCalls, viewPathAssignments)
 
         val references = SourceFileReferences(
-            projectDir, settings, psiFile, isController, renderingConventions,
-            templatePathSetters.groupBy { it.containingMethodStartOffset }
+            projectDir,
+            settings,
+            psiFile,
+            isController,
+            renderingConventions,
+            templatePathSetters.groupBy { it.containingMethodStartOffset },
         )
         references.indexLayoutReferences(
-            scan.renderCalls, scan.layoutAssignments, scan.viewLayoutCalls, scan.viewBuilderCalls
+            scan.renderCalls,
+            scan.layoutAssignments,
+            scan.viewLayoutCalls,
+            scan.viewBuilderCalls,
         )
         references.indexRenderCalls(scan.renderCalls)
         references.indexElementCalls(scan.elementCalls)
@@ -339,8 +346,13 @@ private class SourceFileReferences(
 
     // A view file's context has no controller name:
     private fun templateContextOf(defaultPath: String, paths: List<String>) =
-        TemplateContext(conventions = conventions, plugin = plugin, templatePaths = paths, defaultPath = defaultPath,
-            controllerName = controllerPathFromControllerFile(file)?.name)
+        TemplateContext(
+            conventions = conventions,
+            plugin = plugin,
+            templatePaths = paths,
+            defaultPath = defaultPath,
+            controllerName = controllerPathFromControllerFile(file)?.name,
+        )
 
     fun indexElementCalls(elementCalls: List<MethodCallInfo>) {
         if (elementCalls.isEmpty()) {

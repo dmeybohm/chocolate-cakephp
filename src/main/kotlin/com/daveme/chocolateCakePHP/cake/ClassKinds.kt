@@ -33,9 +33,7 @@ fun PhpType.isProbablyTableLocatorClass(): Boolean =
             it.equals("\\Cake\\ORM\\Locator\\LocatorInterface", ignoreCase = true)
         }
     } else {
-        this.types.any { it.contains("Locator", ignoreCase = true) ||
-            it.hasGetTableLocatorMethodCall()
-        }
+        this.types.any { it.contains("Locator", ignoreCase = true) || it.hasGetTableLocatorMethodCall() }
     }
 
 /**

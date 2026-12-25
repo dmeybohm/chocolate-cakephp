@@ -55,10 +55,16 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val configured = when {
             controllerTypes.isNotEmpty() -> ConfiguredMemberService.memberType(
-                project, controllerTypes, setOf(MemberKind.COMPONENT, MemberKind.TABLE), fieldName
+                project,
+                controllerTypes,
+                setOf(MemberKind.COMPONENT, MemberKind.TABLE),
+                fieldName,
             )
             tableTypes.isNotEmpty() -> ConfiguredMemberService.memberType(
-                project, tableTypes, setOf(MemberKind.ASSOCIATION), fieldName
+                project,
+                tableTypes,
+                setOf(MemberKind.ASSOCIATION),
+                fieldName,
             )
             else -> null
         }

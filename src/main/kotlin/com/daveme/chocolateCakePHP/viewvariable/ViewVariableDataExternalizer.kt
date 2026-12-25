@@ -25,8 +25,12 @@ object ViewVariableDataExternalizer : DataExternalizer<ViewVariablesWithRawVars>
         val calls = MutableList(input.readInt()) {
             val offset = input.readInt()
             val entries = List(input.readInt()) {
-                RawViewVar(input.readUTF(), VarKind.values()[input.readInt()], input.readInt(),
-                    VarHandle(SourceKind.values()[input.readInt()], input.readUTF(), input.readInt()))
+                RawViewVar(
+                    input.readUTF(),
+                    VarKind.values()[input.readInt()],
+                    input.readInt(),
+                    VarHandle(SourceKind.values()[input.readInt()], input.readUTF(), input.readInt()),
+                )
             }
             ViewVariableCall(offset, entries)
         }

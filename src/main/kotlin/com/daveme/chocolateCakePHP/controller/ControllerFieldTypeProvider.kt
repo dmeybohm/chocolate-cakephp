@@ -231,7 +231,10 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
         val models = receivers.filter { phpIndex.isCakeTwoModel(it) }
         if (models.isNotEmpty()) {
             val configured = ConfiguredMemberService.memberType(
-                project, models, setOf(MemberKind.ASSOCIATION), fieldName
+                project,
+                models,
+                setOf(MemberKind.ASSOCIATION),
+                fieldName,
             )
             configured?.let { result.add(it.type) }
             // An association bound from another receiver with bindModel() still resolves by name:
