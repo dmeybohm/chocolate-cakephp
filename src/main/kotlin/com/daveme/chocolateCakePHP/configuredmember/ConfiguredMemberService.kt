@@ -150,7 +150,7 @@ object ConfiguredMemberService {
     }
 
     /**
-     * The associations configured by the chains of [tableFqns]. As in [CakeThreeAndLaterChainResolver],
+     * The associations configured by the chains of [tableFqns]. As in [CakeThreeOrLaterChainResolver],
      * the nearest class's `initialize()` loads of an alias replace its ancestors', and loads
      * outside `initialize()` are kept from every class.
      */
@@ -258,7 +258,7 @@ object ConfiguredMemberService {
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
                 .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
         }
-        return CakeThreeAndLaterChainResolver(configurations)
+        return CakeThreeOrLaterChainResolver(configurations)
             .resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
     }
 

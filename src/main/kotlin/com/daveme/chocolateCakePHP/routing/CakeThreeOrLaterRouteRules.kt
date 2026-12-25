@@ -24,7 +24,7 @@ private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyV
 /**
  * The route target rules of CakePHP 3 and later.
  */
-internal class CakeThreeAndLaterRouteRules(settings: Settings) : RouteRules(settings) {
+internal class CakeThreeOrLaterRouteRules(settings: Settings) : RouteRules(settings) {
 
     override val controllers: List<NamedController> by lazy {
         phpIndex.controllerSubclasses(settings).mapNotNull { phpClass ->

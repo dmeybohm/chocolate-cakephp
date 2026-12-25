@@ -9,7 +9,7 @@ private class InitializeLoads(val configuration: ClassConfiguration, val loads: 
  * Resolves the members of a CakePHP 3 or later class chain, most-derived class first, where an
  * `initialize()` load or a property array replaces an ancestor's load of the same alias.
  */
-internal class CakeThreeAndLaterChainResolver(private val configurations: List<ClassConfiguration>) : ChainResolver {
+internal class CakeThreeOrLaterChainResolver(private val configurations: List<ClassConfiguration>) : ChainResolver {
 
     override fun resolve(
         kinds: Set<MemberKind>,
