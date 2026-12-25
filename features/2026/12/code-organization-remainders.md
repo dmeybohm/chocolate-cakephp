@@ -20,7 +20,7 @@ step 5 replaces the rule. What is left is seven things:
 
 1. **The kind of a view call is a string.** `viewCallResolution` and `viewCallNames` take
    `method: String`, which is `"element"` or `"render"`, and `viewCallResolution` returns null
-   for any other. Beside `ViewCallResolution.kt`, the two words are written in 8 files of `view`:
+   for any other. Beside `ViewCallResolution.kt`, the two words are written in 10 files of `view`:
 
    | File | Writes |
    |---|---|
@@ -28,6 +28,7 @@ step 5 replaces the rule. What is left is seven things:
    | `ViewFileLineMarker.kt`, `MissingViewFile.kt` | the same `when` that turns the pattern that accepts a call into its word |
    | `ElementGotoDeclarationHandler.kt`, `TemplateGotoDeclarationHandler.kt` | the word as an argument |
    | `KnownTemplateValues.kt`, `MissingViewFileInspection.kt` | a set of the two words each, `VIEW_NAME_METHODS` and `METHOD_NAMES` |
+   | `MethodTemplateNames.kt`, `TemplatePathSetters.kt` | a test of a call's name against `"render"`, with no test of what it is called on |
 
    The two objects are `PatternCondition`s, and the objects plan counted them as values
    something needs. Nothing needs them as that: each of their 7 uses calls
@@ -169,10 +170,16 @@ and the name of the method, ignoring case.
 | `method == "element"` in `MissingViewFile.allOf` | `kind == ViewCallKind.ELEMENT` |
 | `VIEW_NAME_METHODS` in `KnownTemplateValues.kt` | the method names of the entries |
 | `METHOD_NAMES` in `MissingViewFileInspection` | the method names of the entries, and `"settemplate"` |
+| `it.name == "render"` in `actionNamesFromControllerMethod`, of `MethodTemplateNames.kt` | `it.name == ViewCallKind.RENDER.methodName` |
+| `name.equals("render", ignoreCase = true)` in `TemplatePathSetters.kt` | `name.equals(ViewCallKind.RENDER.methodName, ignoreCase = true)` |
 
 `RenderMethodPattern` is read for a controller's `$this->render()` too, in
 `MethodTemplateNames.kt`. The kind is of the call and not of the file it is in, as the pattern
 was.
+
+The last two rows keep their own test and take only the word from the kind. Neither tests what
+the call is on, and the first compares the case, so `ViewCallKind.of` in their place would
+change which calls they take.
 
 What stays a string:
 
@@ -180,6 +187,8 @@ What stays a string:
   `isThisCall("element")` in `viewvariable`. `view` imports `viewfileindex`, so the index cannot
   name a type of `view`, and a scan of the text of a file is about the word.
 - `ViewReferenceData.methodName`, which the index stores.
+- `"render"` in `cell/CellCallTemplates.kt` and `cell/CellGotoDeclarationHandler.kt`. It is the
+  `render()` of a cell, called on what `cell()` gives and not on `$this`, and is another method.
 
 #### Tests
 
@@ -220,7 +229,15 @@ The six companions of the type providers stay as they are: their private functio
 read a signature, which is what `AGENTS.md` gives a companion.
 
 `AGENTS.md` gains a line under "Objects and functions", after the paragraph on what a companion
-holds: a private function that a companion's functions call is a private function of the file.
+holds: a private function of a companion is held to the same. One that neither makes or finds
+an instance nor reads or writes a format only the class defines is a private function of the
+file, whether the class calls it or the companion does.
+
+The line does not reach the type providers. `variableSignature` and `variableSignatureParts` of
+`ViewVariableTypeProvider` are private, and stay in its companion, because they write and read
+its signature. Of the 16 that move, 13 are called by a companion's `of` or `allOf` and the 3 of
+`ConfiguredMemberFieldTypeProvider` by the methods of the class, so the line is about what a
+function does and not about what calls it.
 
 #### Tests
 
@@ -408,8 +425,10 @@ The review also raised these. Each was decided before, or is decided here.
 - **The other long functions.** `ViewHelperReceivers.helperMemberType`, of 45 lines, and
   `ConfiguredMemberFieldTypeProvider.fieldTypeOnClass`, of 50, are each one decision with its
   cases, and the comments in them say which case is which.
-- **`it.name == "render"` in `actionNamesFromControllerMethod`.** It compares the case, where
-  PHP and `RenderMethodPattern` do not. Making it follow them is a fix, with a test of its own.
+- **Making the two name tests of step 1 follow `ViewCallKind.of`.** `actionNamesFromControllerMethod`
+  compares the case of `render`, where PHP does not, and neither it nor `TemplatePathSetters.kt`
+  tests that the call is on `$this`. Step 1 gives them the word and leaves the tests. Changing
+  what they take is a fix, with a test of its own.
 - **The signatures of `accepts` on four lines.** They fit on one. ktlint's `function-signature`
   would decide it, and the consistency plan left that rule off.
 - **The long names that say what a function does**, as
@@ -437,8 +456,8 @@ suite on its PR.
 
 - Step 1: `ViewCallResolutionTest`, `ElementGotoDeclarationTest`, `TemplateGotoDeclarationTest`,
   `ViewFileLineMarkerTest`, `RootLevelViewFileLineMarkerTest` and `MissingViewFileInspectionTest`.
-  A search of `view` for `"element"` and `"render"` finds them in `ViewCallKind.kt` and in the
-  one comparison under Not planned.
+  A search of `view` for `"element"` and `"render"` finds them in `ViewCallKind.kt` and nowhere
+  else.
 - Step 2: `MissingViewFileInspectionTest`, the tests of the missing cell and its action, and
   `ConfiguredHelperTest` and `ConfiguredComponentTest`.
 - Step 3: the main source compiles, and after each commit the tests of the file it changes. A
@@ -472,3 +491,11 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   into `AGENTS.md`. The rule goes instead. Every `AndLater` becomes `OrLater`, with the forms
   in capitals, as a step of its own, step 5, and the "Names" section says the one word. The
   plain names are step 6 and `ASTNodes.kt` step 7.
+- Changed after review: the line step 2 adds to `AGENTS.md` said a private function that a
+  companion's functions call goes to the file. That would have taken the signature functions out
+  of the companions of the type providers, which the step keeps. The line is now about what the
+  function does, and names the two things a companion keeps.
+- Changed after review: the search that verifies step 1 could not pass. `TemplatePathSetters.kt`
+  compares a name with `"render"` too, and neither it nor `MethodTemplateNames.kt` was in the
+  table of the step. Both take the word from `ViewCallKind.RENDER.methodName` and keep their
+  test, so the search finds the two words in `ViewCallKind.kt` alone.
