@@ -28,6 +28,11 @@ class TemplateGotoDeclarationTest : Cake5BaseTestCase() {
         assertGoesToFilename<TemplateGotoDeclarationHandler>("film_director.php")
     }
 
+    fun `test TemplateGotoDeclarationHandler ignores the case of the method`() {
+        configure(controller(action = "artist", body = "\$this->Render('<caret>film_director');"))
+        assertGoesToFilename<TemplateGotoDeclarationHandler>("film_director.php")
+    }
+
     fun `test TemplateGotoDeclarationHandler does not go to render calls on other objects`() {
         configure(controller(action = "artist", body = """
             ${'$'}someOtherObject = new SomeOtherObject();
