@@ -1,12 +1,12 @@
 package com.daveme.chocolateCakePHP.model
 
-import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
+import com.daveme.chocolateCakePHP.cake.nestedTableSignatureParts
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
 import com.daveme.chocolateCakePHP.cake.tableToEntityClass
@@ -22,16 +22,35 @@ import com.jetbrains.php.lang.psi.elements.PhpNamedElement
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
+/**
+ * Types the calls that lead from a table to its entities: `$this->fetchTable('Movies')` as the table
+ * class, `$this->Movies->find()` as a query that knows its table, and `$this->Movies->get($id)` as
+ * the entity.
+ */
 class TableLocatorTypeProvider : PhpTypeProvider4 {
 
     companion object {
-        const val TYPE_PROVIDER_CHAR = '\u8316'
-        const val RECURSIVE_START = "#$TYPE_PROVIDER_CHAR"
+        private const val TYPE_PROVIDER_CHAR = '\u8316'
+
+        // A method called on a table or a query, and the type that says which table it is for:
+        private fun callSignature(methodName: String?, wrappedType: String): String =
+            "#$TYPE_PROVIDER_CHAR.$methodName.$wrappedType"
+
+        private fun isCallSignature(type: String): Boolean = type.startsWith("#$TYPE_PROVIDER_CHAR")
+
+        /**
+         * The method name and the wrapped type of a signature [callSignature] gave.
+         */
+        private fun callSignatureParts(signature: String): Pair<String, String> {
+            // The wrapped type of an association signature has dots of its own:
+            val (_, methodName, wrappedType) = signature.split('.', limit = 3)
+            return methodName to wrappedType
+        }
     }
 
     override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
-    override fun getType(psiElement: PsiElement?): PhpType? {
+    override fun getType(psiElement: PsiElement): PhpType? {
         if (psiElement !is MethodReference) {
             return null
         }
@@ -58,6 +77,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
     // get() on a table locator gives a table, and on a table an entity:
     private fun typeOfGet(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType {
         for (type in receiver.type.types) {
+            val nestedTable = nestedTableSignatureParts(type)?.second
             if (
                 type.hasGetTableLocatorMethodCall() ||
                 (call.isStatic && type.isTableRegistryClass())
@@ -73,11 +93,10 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                 return PhpType().add(type.tableToEntityClass())
             } else if (isConfiguredFieldSignature(type)) {
                 // $this->Movies->get():
-                return PhpType().add("#${key}.${call.name}.${type}")
-            } else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
+                return PhpType().add(callSignature(call.name, type))
+            } else if (nestedTable != null) {
                 // $this->Movies->Articles->get():
-                val wrappedType = type.split(CONTROLLER_FIELD_SIGNATURE_KEY).last()
-                return PhpType().add("#${key}.${call.name}.${wrappedType}")
+                return PhpType().add(callSignature(call.name, nestedTable))
             }
         }
         return PhpType()
@@ -90,10 +109,10 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         for (type in receiver.type.types) {
             if (type.isPluginSpecificTypeForQueryBuilder()) {
                 val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
-                return PhpType().add("#${key}.${name}.${unwrappedType}")
-            } else if (type.startsWith(RECURSIVE_START)) {
-                val wrappedType = type.split('.', limit = 3)[2]
-                return PhpType().add("#${key}.${name}.${wrappedType}")
+                return PhpType().add(callSignature(name, unwrappedType))
+            } else if (isCallSignature(type)) {
+                val (_, wrappedType) = callSignatureParts(type)
+                return PhpType().add(callSignature(name, wrappedType))
             }
         }
         if (!name.equals("find", ignoreCase = true)) {
@@ -103,14 +122,14 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         // $this->Movies->find():
         val configuredField = receiver.type.types.firstOrNull { isConfiguredFieldSignature(it) }
         if (configuredField != null) {
-            return PhpType().add("#${key}.${name}.${configuredField}")
+            return PhpType().add(callSignature(name, configuredField))
         }
 
         // $this->Movies->Reviews->find():
         val associationField = receiver.type.types
             .firstOrNull { AssociatedTableTypeProvider.isAssociationSignature(it) }
         if (associationField != null) {
-            return PhpType().add("#${key}.${name}.${associationField}")
+            return PhpType().add(callSignature(name, associationField))
         }
 
         // TODO: handle incomplete types here by deferring lookup to
@@ -137,8 +156,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             return PhpType()
         }
 
-        // The wrapped type of an association signature has dots of its own:
-        val (_, invokingMethodName, wrappedType) = expression.split('.', limit = 3)
+        val (invokingMethodName, wrappedType) = callSignatureParts(expression)
 
         if (isConfiguredFieldSignature(wrappedType) ||
             AssociatedTableTypeProvider.isAssociationSignature(wrappedType)
@@ -151,7 +169,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
                     if (invokingMethodName.equals("get", ignoreCase = true)) {
                         result.add(tableClass.tableToEntityClass())
                     } else {
-                        result.add(complete("#${key}.${invokingMethodName}.${tableClass}", project))
+                        result.add(complete(callSignature(invokingMethodName, tableClass), project))
                     }
                 }
             return result
@@ -193,10 +211,11 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         return result
     }
 
+    // We use the default signature processor exclusively:
     override fun getBySignature(
-        p0: String?,
-        p1: MutableSet<String>?,
-        p2: Int,
-        p3: Project?
-    ): MutableCollection<out PhpNamedElement> = mutableListOf()
+        expression: String,
+        visited: Set<String>,
+        depth: Int,
+        project: Project
+    ): Collection<PhpNamedElement> = emptyList()
 }
