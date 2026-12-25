@@ -9,6 +9,10 @@ import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Goes from an association name in a call such as `$query->contain('Articles.Authors')` to its table
+ * class.
+ */
 class ContainGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getGotoDeclarationTargets(
         sourceElement: PsiElement?,

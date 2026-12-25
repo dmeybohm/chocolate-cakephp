@@ -8,6 +8,9 @@ import com.intellij.patterns.PatternCondition
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
+/**
+ * A `find()` call on a table or a query, such as `$this->Movies->find('published')`.
+ */
 object FindMethodPattern :
     PatternCondition<MethodReference>("FindMethodPattern") {
     override fun accepts(

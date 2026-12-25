@@ -19,6 +19,10 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Completes the finder name in `$table->find('published')`, from the `findPublished()` methods of the
+ * table.
+ */
 class CustomFinderCompletionContributor : CompletionContributor() {
     init {
         val completionProvider = CustomFinderCompletionProvider()

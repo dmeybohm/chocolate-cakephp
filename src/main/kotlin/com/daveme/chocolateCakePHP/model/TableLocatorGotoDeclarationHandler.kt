@@ -18,6 +18,10 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
+/**
+ * Goes from the table name in `$this->fetchTable('Movies')`, `$this->getTableLocator()->get('Movies')`
+ * or `TableRegistry::get('Movies')` to the table class.
+ */
 class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(
