@@ -107,19 +107,19 @@ data class MissingCellAction(
             val cellName = parseCellName(literal.contents) ?: return null
             return of(call, cellName)
         }
-
-        private fun extendsCell(cellClass: PhpClass): Boolean {
-            val seen = mutableSetOf<String>()
-            var current: PhpClass? = cellClass
-            while (current != null && seen.add(current.fqn)) {
-                if (current.fqn.equals(CELL_PARENT_CLASS, ignoreCase = true)) {
-                    return true
-                }
-                current = current.superClass
-            }
-            return false
-        }
     }
+}
+
+private fun extendsCell(cellClass: PhpClass): Boolean {
+    val seen = mutableSetOf<String>()
+    var current: PhpClass? = cellClass
+    while (current != null && seen.add(current.fqn)) {
+        if (current.fqn.equals(CELL_PARENT_CLASS, ignoreCase = true)) {
+            return true
+        }
+        current = current.superClass
+    }
+    return false
 }
 
 /**

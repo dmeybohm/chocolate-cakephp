@@ -65,10 +65,10 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
             val rendersActionTemplate = renders.isEmpty() || renders.size < uses.size || names.any { it.isEmpty() }
             return CellCallTemplates(names.flatten().distinct(), rendersActionTemplate)
         }
-
-        private fun renderOf(receiver: PsiElement): MethodReference? {
-            val render = receiver.parent as? MethodReference ?: return null
-            return render.takeIf { it.classReference == receiver && it.name.equals("render", ignoreCase = true) }
-        }
     }
+}
+
+private fun renderOf(receiver: PsiElement): MethodReference? {
+    val render = receiver.parent as? MethodReference ?: return null
+    return render.takeIf { it.classReference == receiver && it.name.equals("render", ignoreCase = true) }
 }
