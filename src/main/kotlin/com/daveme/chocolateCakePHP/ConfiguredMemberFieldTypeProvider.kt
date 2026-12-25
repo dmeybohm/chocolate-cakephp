@@ -8,8 +8,11 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.UNRESOLVABLE_FIELD_SIGNATURE
+import com.daveme.chocolateCakePHP.core.classOfReceiverSignature
+import com.daveme.chocolateCakePHP.core.classesOfReceiverSignature
+import com.daveme.chocolateCakePHP.core.fieldSignatureParts
 import com.daveme.chocolateCakePHP.core.keyChar
-import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.entity.completeEntityField
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers
@@ -35,9 +38,10 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
 
     override fun complete(expression: String, project: Project): PhpType? {
         // PhpStorm reports an error for two providers sharing a key, so this one answers for entities too:
-        val (receiver, fieldName) = parseFieldSignature(expression)
+        val (receiver, fieldName) = fieldSignatureParts(expression)
+            ?.takeIf { it.second.startsWithUppercaseCharacter() }
             ?: return completeEntityField(expression, project)
-        val receiverClass = classOfReceiver(receiver)
+        val receiverClass = classOfReceiverSignature(receiver)
         val settings = Settings.getInstance(project)
         if (receiverClass == null && !(settings.cakeTwoEnabled && isChainWithinBounds(expression))) {
             return null
@@ -49,7 +53,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         val receiverClasses = if (receiverClass != null) {
             listOf(receiverClass)
         } else {
-            resolveReceiverClasses(project, phpIndex, receiver)
+            classesOfReceiverSignature(project, phpIndex, receiver)
         }
         if (receiverClasses.isEmpty()) {
             return null
@@ -62,10 +66,6 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         }
         return result
     }
-
-    private fun resolveReceiverClasses(project: Project, phpIndex: PhpIndex, receiver: String): List<String> =
-        PhpType().add(receiver).lookupCompleteType(project, phpIndex, null).types
-            .filter { it.startsWith("\\") && !PhpType.isPrimitiveType(it) }
 
     // The type of the field on one class, or null if native resolution should provide it.
     private fun fieldTypeOnClass(
@@ -95,7 +95,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             fieldName in ViewHelperReceivers.aliasesOfRenderingClasses(project)
         ) {
             return PhpType().apply {
-                add(UNRESOLVABLE_SIGNATURE)
+                add(UNRESOLVABLE_FIELD_SIGNATURE)
                 configured?.let { add(it.type) }
             }
         }
@@ -150,42 +150,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
 
     companion object {
 
-        private val CLASS_RECEIVER_KEYS = setOf(
-            PhpTypeSignatureKey.CLASS.keyChar,
-            PhpTypeSignatureKey.POLYMORPHIC_CLASS.keyChar,
-        )
-
         private const val MAX_CHAIN_LENGTH = 10
-
-        // An empty type would leave the field to native resolution, so this completes to nothing instead:
-        private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.keyChar}"
-
-        /**
-         * The receiver signature and field name of a native field signature, such as
-         * `#C\\App\\Controller\\MoviesController` and `Movies` for
-         * `#P#C\\App\\Controller\\MoviesController.Movies`.
-         */
-        fun parseFieldSignature(expression: String): Pair<String, String>? {
-            if (expression.length < 6 || expression[2] != '#') {
-                return null
-            }
-            val separator = expression.lastIndexOf('.')
-            if (separator < 5) {
-                return null
-            }
-            val fieldName = expression.substring(separator + 1)
-            if (!fieldName.startsWithUppercaseCharacter()) {
-                return null
-            }
-            return expression.substring(2, separator) to fieldName
-        }
-
-        private fun classOfReceiver(receiver: String): String? {
-            if (receiver[1] !in CLASS_RECEIVER_KEYS || receiver.getOrNull(2) != '\\') {
-                return null
-            }
-            return receiver.substring(2)
-        }
 
         private fun isChainWithinBounds(expression: String): Boolean {
             val prefix = "#${PhpTypeSignatureKey.FIELD.keyChar}"

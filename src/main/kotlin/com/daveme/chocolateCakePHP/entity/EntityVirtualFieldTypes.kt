@@ -1,26 +1,20 @@
 package com.daveme.chocolateCakePHP.entity
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.keyChar
+import com.daveme.chocolateCakePHP.core.UNRESOLVABLE_FIELD_SIGNATURE
+import com.daveme.chocolateCakePHP.core.classOfReceiverSignature
+import com.daveme.chocolateCakePHP.core.classesOfReceiverSignature
+import com.daveme.chocolateCakePHP.core.fieldSignatureParts
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
-import com.jetbrains.php.lang.psi.resolve.types.PhpTypeSignatureKey
-
-private val CLASS_RECEIVER_KEYS = setOf(
-    PhpTypeSignatureKey.CLASS.keyChar,
-    PhpTypeSignatureKey.POLYMORPHIC_CLASS.keyChar,
-)
 
 private val NON_ENTITY_SUFFIXES = listOf(
     "Controller", "Table", "Component", "Helper", "View", "Cell", "Behavior",
 )
-
-// An empty type would leave the field to native resolution, so this completes to nothing instead:
-private val UNRESOLVABLE_SIGNATURE = "#${PhpTypeSignatureKey.FIELD.keyChar}"
 
 private val FIELD_NAME = Regex("[a-z_][A-Za-z0-9_]*")
 
@@ -29,8 +23,10 @@ private val FIELD_NAME = Regex("[a-z_][A-Za-z0-9_]*")
  * field signature, or null to leave the field to native resolution.
  */
 fun completeEntityField(expression: String, project: Project): PhpType? {
-    val (receiver, fieldName) = parseFieldSignature(expression) ?: return null
-    val receiverClass = classOfReceiver(receiver)
+    val (receiver, fieldName) = fieldSignatureParts(expression)
+        ?.takeIf { FIELD_NAME.matches(it.second) }
+        ?: return null
+    val receiverClass = classOfReceiverSignature(receiver)
     if (receiverClass != null && receiverClass.isNeverAnEntity()) {
         return null
     }
@@ -42,8 +38,7 @@ fun completeEntityField(expression: String, project: Project): PhpType? {
     val classNames = if (receiverClass != null) {
         listOf(receiverClass)
     } else {
-        PhpType().add(receiver).lookupCompleteType(project, phpIndex, null).types
-            .filter { it.startsWith("\\") && !PhpType.isPrimitiveType(it) }
+        classesOfReceiverSignature(project, phpIndex, receiver)
     }
     if (classNames.isEmpty()) {
         return null
@@ -85,7 +80,7 @@ private fun frameworkReceiverType(
     return if (receiverClass != null || declaresField) {
         null
     } else {
-        PhpType().add(UNRESOLVABLE_SIGNATURE)
+        PhpType().add(UNRESOLVABLE_FIELD_SIGNATURE)
     }
 }
 
@@ -97,28 +92,6 @@ fun getterType(project: Project, phpIndex: PhpIndex, getter: Method): PhpType {
     getter.typeDeclaration?.let { stated.add(it.type) }
     getter.docComment?.returnTag?.let { stated.add(it.type) }
     return (if (stated.isEmpty) getter.type else stated).lookupCompleteType(project, phpIndex, null)
-}
-
-private fun parseFieldSignature(expression: String): Pair<String, String>? {
-    if (expression.length < 6 || expression[2] != '#') {
-        return null
-    }
-    val separator = expression.lastIndexOf('.')
-    if (separator < 5) {
-        return null
-    }
-    val fieldName = expression.substring(separator + 1)
-    if (!FIELD_NAME.matches(fieldName)) {
-        return null
-    }
-    return expression.substring(2, separator) to fieldName
-}
-
-private fun classOfReceiver(receiver: String): String? {
-    if (receiver[1] !in CLASS_RECEIVER_KEYS || receiver.getOrNull(2) != '\\') {
-        return null
-    }
-    return receiver.substring(2)
 }
 
 private fun String.isNeverAnEntity(): Boolean =
