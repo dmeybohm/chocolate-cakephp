@@ -387,3 +387,11 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   264 violations, one fewer than the trial, since #495 corrected one. The 55 multiline strings it
   changed in the tests all end in `.trimIndent()`, and give the same text as before. By hand, beyond
   the two files the plan names, the parameters of `cakeThreeAndLaterClasses` go one to a line.
+- Step 2, on `code-organization-association-signatures`. The sealed type is `DeferredAssociation`, with
+  `InChain` for `v1`, `OfTable` for `v2` and `OfThis` for `v3`. What the platform passes was logged
+  before the rewrite, for the association tests of CakePHP 3 to 6 and `CustomFinderTest`: `getBySignature`
+  is given the signature without `#K`, two characters shorter. The log of the same tests after the
+  rewrite has the same signatures and expressions, 492 lines of 53 kinds.
+- The log showed one thing the plan did not say. `complete` is also given a `v1` cut off after the
+  name, `#K.v1.Movies`, and types it by the name alone. It is read as an `InChain` with no receiver,
+  and `AssociationSignatureTest` has a test for it.
