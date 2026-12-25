@@ -26,6 +26,7 @@ import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
+import com.intellij.lang.ASTNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
@@ -54,51 +55,12 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
         val rootNode = psiFile.node ?: return mutableMapOf()
         val ctx = ScopeAssignments()
-        val renderCalls = findMethodCallsByName(rootNode, "render", ctx)
-            .filter { it.receiverText == "this" }
-        val elementCalls = findMethodCallsByName(rootNode, "element", ctx)
-            .filter { it.receiverText == "this" && it.firstParameterValues.isNotEmpty() }
-        val viewLayoutCalls = if (!inputData.contentAsText.contains("layout", ignoreCase = true)) {
-            emptyList()
-        } else {
-            listOf("setLayout", "layout").flatMap { name ->
-                findMethodCallsByName(rootNode, name, ctx)
-                    .filter { it.receiverText == "this" && it.firstParameterValues.isNotEmpty() }
-                    .map { it.copy(methodName = name) }
-            }
-        }
-        val viewFieldAssignments = findFieldAssignments(rootNode, "view", ctx)
-            .filter { it.receiverText == "this" && it.assignedValues.isNotEmpty() }
-        val layoutAssignments = findFieldAssignments(rootNode, "layout", ctx)
-            .filter { it.receiverText == "this" && it.assignedValues.isNotEmpty() }
-
-        val viewBuilderCalls = if (!inputData.contentAsText.contains("viewBuilder", ignoreCase = true)) {
-            emptyList()
-        } else {
-            findViewBuilderCalls(rootNode, ctx)
-                .filter { it.parameterValues.isNotEmpty() }
-        }
-
-        val cellReferences = if (!settings.cakeThreeOrLaterEnabled ||
-            !inputData.contentAsText.contains("cell", ignoreCase = true)
-        ) {
-            emptyList()
-        } else {
-            findCellReferences(rootNode, ctx)
-        }
+        val text = inputData.contentAsText
+        val scan = scanViewReferences(rootNode, text, settings, ctx)
 
         val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
         val isController = actionOwnerKind != null
-        if (
-            renderCalls.isEmpty() &&
-            elementCalls.isEmpty() &&
-            viewFieldAssignments.isEmpty() &&
-            layoutAssignments.isEmpty() &&
-            viewLayoutCalls.isEmpty() &&
-            viewBuilderCalls.isEmpty() &&
-            cellReferences.isEmpty() &&
-            !isController
-        ) {
+        if (scan.isEmpty() && !isController) {
             return mutableMapOf()
         }
 
@@ -111,26 +73,28 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
         val renderingConventions = ViewConventions.ofRenderingFile(project, settings, virtualFile)
         val viewPathAssignments = if (
-            !renderingConventions.readsViewPathProperty || !inputData.contentAsText.contains("viewPath")
+            !renderingConventions.readsViewPathProperty || !text.contains("viewPath")
         ) {
             emptyList()
         } else {
             findFieldAssignments(rootNode, "viewPath", ctx)
                 .filter { it.fieldName == "viewPath" }
         }
-        val templatePathSetters = templatePathSettersOf(viewBuilderCalls, viewPathAssignments)
+        val templatePathSetters = templatePathSettersOf(scan.viewBuilderCalls, viewPathAssignments)
 
         val references = SourceFileReferences(
             project, projectDir, settings, psiFile, isController, renderingConventions,
             templatePathSetters.groupBy { it.containingMethodStartOffset }
         )
-        references.indexLayoutReferences(renderCalls, layoutAssignments, viewLayoutCalls, viewBuilderCalls)
-        references.indexRenderCalls(renderCalls)
-        references.indexElementCalls(elementCalls)
-        references.indexViewFieldAssignments(viewFieldAssignments)
-        references.indexViewBuilderCalls(viewBuilderCalls)
+        references.indexLayoutReferences(
+            scan.renderCalls, scan.layoutAssignments, scan.viewLayoutCalls, scan.viewBuilderCalls
+        )
+        references.indexRenderCalls(scan.renderCalls)
+        references.indexElementCalls(scan.elementCalls)
+        references.indexViewFieldAssignments(scan.viewFieldAssignments)
+        references.indexViewBuilderCalls(scan.viewBuilderCalls)
         references.indexActionsUnderTemplatePaths(templatePathSetters, methods)
-        references.indexCellReferences(cellReferences)
+        references.indexCellReferences(scan.cellReferences)
 
         if (isController) {
             references.indexImplicitRender(methods)
@@ -138,6 +102,68 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
 
         return references.byTemplateKey
     }
+}
+
+/**
+ * The calls and assignments of one file that name a view, a layout, an element or a cell.
+ */
+private class ScannedReferences(
+    val renderCalls: List<MethodCallInfo>,
+    val elementCalls: List<MethodCallInfo>,
+    val viewLayoutCalls: List<MethodCallInfo>,
+    val viewFieldAssignments: List<FieldAssignmentInfo>,
+    val layoutAssignments: List<FieldAssignmentInfo>,
+    val viewBuilderCalls: List<ViewBuilderCallInfo>,
+    val cellReferences: List<CellReferenceInfo>,
+) {
+    fun isEmpty(): Boolean =
+        renderCalls.isEmpty() &&
+            elementCalls.isEmpty() &&
+            viewLayoutCalls.isEmpty() &&
+            viewFieldAssignments.isEmpty() &&
+            layoutAssignments.isEmpty() &&
+            viewBuilderCalls.isEmpty() &&
+            cellReferences.isEmpty()
+}
+
+// The text of the file is searched first, to not walk it for calls it does not have:
+private fun scanViewReferences(
+    rootNode: ASTNode,
+    text: CharSequence,
+    settings: Settings,
+    ctx: ScopeAssignments
+): ScannedReferences {
+    fun callsOnThis(methodName: String) =
+        findMethodCallsByName(rootNode, methodName, ctx).filter { it.receiverText == "this" }
+
+    fun assignmentsOnThis(fieldName: String) =
+        findFieldAssignments(rootNode, fieldName, ctx)
+            .filter { it.receiverText == "this" && it.assignedValues.isNotEmpty() }
+
+    val hasLayout = text.contains("layout", ignoreCase = true)
+    val hasViewBuilder = text.contains("viewBuilder", ignoreCase = true)
+    val hasCell = settings.cakeThreeOrLaterEnabled && text.contains("cell", ignoreCase = true)
+    return ScannedReferences(
+        renderCalls = callsOnThis("render"),
+        elementCalls = callsOnThis("element").filter { it.firstParameterValues.isNotEmpty() },
+        viewLayoutCalls = if (hasLayout) {
+            listOf("setLayout", "layout").flatMap { name ->
+                callsOnThis(name)
+                    .filter { it.firstParameterValues.isNotEmpty() }
+                    .map { it.copy(methodName = name) }
+            }
+        } else {
+            emptyList()
+        },
+        viewFieldAssignments = assignmentsOnThis("view"),
+        layoutAssignments = assignmentsOnThis("layout"),
+        viewBuilderCalls = if (hasViewBuilder) {
+            findViewBuilderCalls(rootNode, ctx).filter { it.parameterValues.isNotEmpty() }
+        } else {
+            emptyList()
+        },
+        cellReferences = if (hasCell) findCellReferences(rootNode, ctx) else emptyList(),
+    )
 }
 
 private fun templatePathSettersOf(
