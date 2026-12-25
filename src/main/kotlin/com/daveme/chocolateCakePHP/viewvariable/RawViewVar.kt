@@ -229,48 +229,24 @@ data class RawViewVar(
         )
     }
 
-    private fun resolveLiteralType(sourceFile: PsiFile?): PhpType {
-        if (sourceFile == null) {
-            return createFallbackType()
-        }
+    private fun elementAtHandle(sourceFile: PsiFile?): PsiElement? =
+        sourceFile?.findElementAt(varHandle.offset)
 
-        val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
-        if (psiElementAtOffset == null) {
-            return createFallbackType()
-        }
+    private fun resolveLiteralType(sourceFile: PsiFile?): PhpType {
+        val psiElementAtOffset = elementAtHandle(sourceFile) ?: return createFallbackType()
 
         // The offset might point to the content of a string literal, so we need to find the parent
         var current: PsiElement? = psiElementAtOffset
         while (current != null) {
             when (current) {
-                is StringLiteralExpression -> {
-                    val result = PhpType()
-                    result.add("string")
-                    return result
-                }
+                is StringLiteralExpression -> return PhpType().add("string")
                 is PhpExpression -> {
                     val text = current.text.trim()
                     when {
-                        text == "true" || text == "false" -> {
-                            val result = PhpType()
-                            result.add("bool")
-                            return result
-                        }
-                        text == "null" -> {
-                            val result = PhpType()
-                            result.add("null")
-                            return result
-                        }
-                        text.toIntOrNull() != null -> {
-                            val result = PhpType()
-                            result.add("int")
-                            return result
-                        }
-                        text.toDoubleOrNull() != null -> {
-                            val result = PhpType()
-                            result.add("float")
-                            return result
-                        }
+                        text == "true" || text == "false" -> return PhpType().add("bool")
+                        text == "null" -> return PhpType().add("null")
+                        text.toIntOrNull() != null -> return PhpType().add("int")
+                        text.toDoubleOrNull() != null -> return PhpType().add("float")
                     }
                 }
             }
@@ -286,14 +262,7 @@ data class RawViewVar(
     }
 
     private fun resolveExpressionTypeFromPair(project: Project, sourceFile: PsiFile?): PhpType {
-        if (sourceFile == null) {
-            return createFallbackType()
-        }
-
-        val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
-        if (psiElementAtOffset == null) {
-            return createFallbackType()
-        }
+        val psiElementAtOffset = elementAtHandle(sourceFile) ?: return createFallbackType()
 
         // The offset is at an inner part of a chained call, and the whole expression is the child of the
         // ParameterList: $this->set('name', $this->getTable()->get('Movies'))
@@ -317,14 +286,7 @@ data class RawViewVar(
     }
 
     private fun resolveExpressionTypeFromArray(project: Project, sourceFile: PsiFile?): PhpType {
-        if (sourceFile == null) {
-            return createFallbackType()
-        }
-
-        val psiElementAtOffset = sourceFile.findElementAt(varHandle.offset)
-        if (psiElementAtOffset == null) {
-            return createFallbackType()
-        }
+        val psiElementAtOffset = elementAtHandle(sourceFile) ?: return createFallbackType()
 
         // The offset is inside the expression, and the whole expression is the great-grandchild of the
         // array: $this->set(['name' => $this->property])
@@ -354,9 +316,5 @@ data class RawViewVar(
         return createFallbackType()
     }
 
-    private fun createFallbackType(): PhpType {
-        val fallbackType = PhpType()
-        fallbackType.add("mixed")
-        return fallbackType
-    }
+    private fun createFallbackType(): PhpType = PhpType().add("mixed")
 }
