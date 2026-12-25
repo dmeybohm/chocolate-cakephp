@@ -27,7 +27,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
@@ -83,7 +82,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val templatePathSetters = templatePathSettersOf(scan.viewBuilderCalls, viewPathAssignments)
 
         val references = SourceFileReferences(
-            project, projectDir, settings, psiFile, isController, renderingConventions,
+            projectDir, settings, psiFile, isController, renderingConventions,
             templatePathSetters.groupBy { it.containingMethodStartOffset }
         )
         references.indexLayoutReferences(
@@ -198,7 +197,6 @@ private fun pathsOf(templatePathSetters: List<TemplatePathSetterInfo>): List<Str
  * The view references of one file, by the key of the template each one names.
  */
 private class SourceFileReferences(
-    private val project: Project,
     private val projectDir: VirtualFile,
     private val settings: Settings,
     private val psiFile: PsiFile,
