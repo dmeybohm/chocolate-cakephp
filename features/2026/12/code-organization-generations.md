@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25, and being implemented. This follows
+Planned 2026-12-25. All five steps are implemented. This follows
 [code-organization-inside-files](code-organization-inside-files.md), whose steps are merged. It is
 a plan for five changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -408,3 +408,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 4, on `code-organization-entry-point-docs`, with a commit for each package. 53 classes get a doc
   comment, the 32 that `plugin.xml` names and the 21 beside them, and the 16 the plan leaves are
   the ones without. A comment inside went where the doc comment now says the same, in four files.
+- Step 5, on `code-organization-settings-properties`, as planned. The shared condition is
+  `usesDetectedApp`. More than the ten properties the plan counted had no type once the CakePHP 2
+  and 3+ flags are included, and all of them have one now.
