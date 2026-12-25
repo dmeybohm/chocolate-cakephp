@@ -1,15 +1,15 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.cake.getModelSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
+import com.daveme.chocolateCakePHP.cake.modelSubclasses
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.core.completeFromClasses
-import com.daveme.chocolateCakePHP.core.getAllAncestorTypesFromFQNs
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.intellij.codeInsight.completion.CompletionContributor
@@ -125,7 +125,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             val controllerClassNames = type.types.filter { it.isAnyControllerClass() }
             if (controllerClassNames.size > 0) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
-                val containingClasses = phpIndex.getAllAncestorTypesFromFQNs(controllerClassNames)
+                val containingClasses = phpIndex.allAncestorTypesFromFQNs(controllerClassNames)
                 val loaded = ConfiguredMemberService.loadedMembers(
                     fieldReference.project,
                     controllerClassNames,
@@ -136,7 +136,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                     return
                 }
 
-                val modelSubclasses = phpIndex.getModelSubclasses(settings).filter {
+                val modelSubclasses = phpIndex.modelSubclasses(settings).filter {
                     it.name.removeFromEnd("Table", ignoreCase = true) !in loaded.members
                 }
                 completionResultSet.completeFromClasses(
@@ -154,7 +154,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         ) {
             val project = fieldReferenceChild.project
             val phpIndex = PhpIndex.getInstance(project)
-            val modelClasses = phpIndex.getModelSubclasses(settings)
+            val modelClasses = phpIndex.modelSubclasses(settings)
 
             // Resolve the preceding $this->FieldReference by type, so an alias of a table works:
             val receiverTypes = fieldReferenceChild.type.lookupCompleteType(project, phpIndex, null).types
@@ -216,7 +216,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 return
             }
             completionResultSet.completeFromClasses(
-                phpIndex.getModelSubclasses(settings).filter { it.name !in loaded.members },
+                phpIndex.modelSubclasses(settings).filter { it.name !in loaded.members },
                 removeFromEnd = "Table"
             )
         }

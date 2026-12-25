@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
-import com.daveme.chocolateCakePHP.core.getStaticClassRefOrNull
+import com.daveme.chocolateCakePHP.core.staticClassRefOrNull
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.ArrayHashElement
@@ -208,7 +208,7 @@ private fun classNameOption(options: ArrayCreationExpression): String? =
         .firstOrNull { (it.key as? StringLiteralExpression)?.contents == "className" }
         ?.value
         ?.let {
-            (it as? StringLiteralExpression)?.contents ?: (it as? ClassConstantReference)?.getStaticClassRefOrNull()
+            (it as? StringLiteralExpression)?.contents ?: (it as? ClassConstantReference)?.staticClassRefOrNull()
         }
 
 // The builder's setters return it, so it can be any number of calls back in a chain:

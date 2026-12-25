@@ -1,8 +1,8 @@
 package com.daveme.chocolateCakePHP.asset
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getScreenPoint
 import com.daveme.chocolateCakePHP.core.openNavigationTargets
+import com.daveme.chocolateCakePHP.core.screenPoint
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -40,7 +40,7 @@ class GotoAssetUsagesAction : AnAction() {
         val file = e.getData(CommonDataKeys.VIRTUAL_FILE) ?: return
         val settings = Settings.getInstance(project)
         val editor = e.getData(CommonDataKeys.EDITOR)
-        val point = (e.inputEvent as? MouseEvent)?.getScreenPoint()
+        val point = (e.inputEvent as? MouseEvent)?.screenPoint()
 
         ReadAction.nonBlocking<List<PsiElement>> {
             assetUsages(project, settings, file)

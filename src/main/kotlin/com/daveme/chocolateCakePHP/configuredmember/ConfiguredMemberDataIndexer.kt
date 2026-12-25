@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.core.MethodCallParts
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.firstChildOrNull
 import com.daveme.chocolateCakePHP.core.forEachChild
-import com.daveme.chocolateCakePHP.core.getStaticClassRefOrNull
 import com.daveme.chocolateCakePHP.core.hashElementKey
 import com.daveme.chocolateCakePHP.core.hashElementValueNode
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
@@ -14,6 +13,7 @@ import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isHashArrayElement
 import com.daveme.chocolateCakePHP.core.isString
 import com.daveme.chocolateCakePHP.core.readMethodCall
+import com.daveme.chocolateCakePHP.core.staticClassRefOrNull
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
 import com.intellij.psi.util.PsiTreeUtil
@@ -324,7 +324,7 @@ object ConfiguredMemberDataIndexer : DataIndexer<String, ClassConfiguration, Fil
             val classNameNode = options?.let { optionValue(it, "className") }
             // A string is kept as written; it is not necessarily an FQN.
             val className = classNameNode?.let {
-                literalString(it) ?: (it.psi as? ClassConstantReference)?.getStaticClassRefOrNull()
+                literalString(it) ?: (it.psi as? ClassConstantReference)?.staticClassRefOrNull()
             }
             // CakePHP 2 has no such option; its associations come from property arrays and bindModel():
             val propertyNameNode = options

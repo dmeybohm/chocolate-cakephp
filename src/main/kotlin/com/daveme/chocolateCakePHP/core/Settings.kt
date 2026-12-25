@@ -41,7 +41,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     val appDirectory get(): String {
         return if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled) {
-            getAutoDetectedValues().appDirectory
+            autoDetectedValues().appDirectory
         } else {
             state.appDirectory
         }
@@ -49,7 +49,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     val appNamespace get(): String {
         val namespace = if (state.autoDetect && !state.cakeThreeOrLaterForceEnabled) {
-            getAutoDetectedValues().namespace
+            autoDetectedValues().namespace
         } else {
             state.appNamespace
         }
@@ -92,15 +92,15 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         get() = state.cakeTwoRoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     val cakeTwoEnabled get() = cakeTwoForceEnabled ||
-            (state.autoDetect && getAutoDetectedValues().cakeTwoPresent)
-    val cakeTwoDetected get() = getAutoDetectedValues().cakeTwoPresent
+            (state.autoDetect && autoDetectedValues().cakeTwoPresent)
+    val cakeTwoDetected get() = autoDetectedValues().cakeTwoPresent
     val cakeTwoForceEnabled get() = state.cakeTwoForceEnabled
     val cakeThreeOrLaterEnabled get() = cakeThreeOrLaterForceEnabled ||
-            (state.autoDetect && getAutoDetectedValues().cakeThreeOrLaterPresent)
+            (state.autoDetect && autoDetectedValues().cakeThreeOrLaterPresent)
 
-    val cakeThreeOrLaterDetected get() = getAutoDetectedValues().cakeThreeOrLaterPresent
+    val cakeThreeOrLaterDetected get() = autoDetectedValues().cakeThreeOrLaterPresent
     val cakeThreeOrLaterDetectedMajorVersion: Int?
-        get() = if (state.autoDetect) getAutoDetectedValues().cakeThreeOrLaterMajorVersion else null
+        get() = if (state.autoDetect) autoDetectedValues().cakeThreeOrLaterMajorVersion else null
 
     /**
      * The CakePHP 3+ major version the project uses: the one composer.json allows when it is
@@ -109,7 +109,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val cakeMajorVersion: Int get() = cakeThreeOrLaterDetectedMajorVersion ?: state.cakeMajorVersion
     val cakeThreeOrLaterForceEnabled get() = state.cakeThreeOrLaterForceEnabled
 
-    private fun getAutoDetectedValues(): CakeAutoDetectedValues =
+    private fun autoDetectedValues(): CakeAutoDetectedValues =
         project.getService(CakePhpAutoDetector::class.java).autoDetectedValues
 
     private fun synthesizePluginEntries(

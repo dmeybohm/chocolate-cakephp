@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiTreeUtil
@@ -201,10 +201,10 @@ object RenderingControllers {
 
         private fun allControllers(conventions: ViewConventions): List<PhpClass> {
             val framework = conventions.frameworkControllerClass
-                ?.let { phpIndex.getAllSubclassesRecursively(it) }
+                ?.let { phpIndex.allSubclassesRecursively(it) }
                 .orEmpty()
             val app = conventions.appControllerClass?.let {
-                phpIndex.getClassesByFQN(it) + phpIndex.getAllSubclassesRecursively(it)
+                phpIndex.getClassesByFQN(it) + phpIndex.allSubclassesRecursively(it)
             }.orEmpty()
             return (framework + app).filter { isProjectController(it) }.distinctBy { it.fqn }
         }

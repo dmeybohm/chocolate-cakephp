@@ -32,7 +32,7 @@ fun showErrorDialog(error: String, dialogTitle: String) {
 /**
  * Where on the screen the event happened, or null when it has no component.
  */
-fun MouseEvent.getScreenPoint(): Point? {
+fun MouseEvent.screenPoint(): Point? {
     val point = this.point
     val component = this.component
     return if (component != null) {

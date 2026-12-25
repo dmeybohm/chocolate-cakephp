@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.routing
 
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
-import com.daveme.chocolateCakePHP.cake.getControllerSubclasses
+import com.daveme.chocolateCakePHP.cake.controllerSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.latinCapitalize
@@ -27,7 +27,7 @@ private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyV
 internal class CakeThreeAndLaterRouteRules(project: Project, settings: Settings) : RouteRules(project, settings) {
 
     override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
-        phpIndex.getControllerSubclasses(settings).mapNotNull { phpClass ->
+        phpIndex.controllerSubclasses(settings).mapNotNull { phpClass ->
             routeControllerNameFromClass(settings, phpClass)?.let { phpClass to it }
         }
     }
@@ -323,7 +323,7 @@ fun routeTargetControllers(phpIndex: PhpIndex, settings: Settings, target: Resol
     if (target.controller == null) {
         return emptyList()
     }
-    return phpIndex.getControllerSubclasses(settings).filter { phpClass ->
+    return phpIndex.controllerSubclasses(settings).filter { phpClass ->
         routeControllerNameFromClass(settings, phpClass)?.let { target.matches(settings, it) } ?: false
     }
 }

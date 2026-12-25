@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.cake.singularize
 import com.daveme.chocolateCakePHP.cake.underscoreToCamelCase
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.daveme.chocolateCakePHP.view.RenderingControllers
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
@@ -37,7 +37,7 @@ internal class CakeTwoRouteRules(project: Project, settings: Settings) : RouteRu
      * app's and each plugin's base controller.
      */
     override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
-        phpIndex.getAllSubclassesRecursively(CONTROLLER_CLASS)
+        phpIndex.allSubclassesRecursively(CONTROLLER_CLASS)
             .filter { !it.isAbstract }
             .mapNotNull { phpClass -> controllerName(phpClass)?.let { phpClass to it } }
             .filter { (_, name) ->

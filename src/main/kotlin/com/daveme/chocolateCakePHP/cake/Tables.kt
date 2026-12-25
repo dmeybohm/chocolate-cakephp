@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.absoluteClassName
-import com.daveme.chocolateCakePHP.core.getStringifiedClassOrNull
+import com.daveme.chocolateCakePHP.core.stringifiedClassOrNull
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -34,7 +34,7 @@ fun PhpIndex.isCakeTwoModel(fqn: String): Boolean {
 /**
  * The classes of the table [possibleTableName] in the app and in each configured plugin.
  */
-fun PhpIndex.getPossibleTableClasses(settings: Settings, possibleTableName: String): Collection<PhpClass> {
+fun PhpIndex.possibleTableClasses(settings: Settings, possibleTableName: String): Collection<PhpClass> {
     val resultClasses = mutableListOf<PhpClass>()
     val possibleAppNamespaceClass = "${settings.appNamespace}\\Model\\Table\\${possibleTableName}Table"
     resultClasses += this.getClassesByFQN(possibleAppNamespaceClass)
@@ -75,7 +75,7 @@ fun tableClassFqnFromLocatorCall(settings: Settings, methodReference: MethodRefe
         ?.value
     val fromOption = when (classNameOption) {
         is StringLiteralExpression -> tableClassFqnFromAlias(settings, classNameOption.contents)
-        else -> classNameOption?.getStringifiedClassOrNull()
+        else -> classNameOption?.stringifiedClassOrNull()
     }
     if (fromOption != null && fromOption.length < 255) {
         return fromOption

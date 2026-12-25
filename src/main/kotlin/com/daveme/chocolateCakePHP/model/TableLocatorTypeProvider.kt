@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
-import com.daveme.chocolateCakePHP.cake.getPossibleTableClasses
 import com.daveme.chocolateCakePHP.cake.hasGetTableLocatorMethodCall
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
+import com.daveme.chocolateCakePHP.cake.possibleTableClasses
 import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
 import com.daveme.chocolateCakePHP.cake.tableToEntityClass
 import com.daveme.chocolateCakePHP.core.Settings
@@ -54,7 +54,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
     private fun typeOfFetchTable(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType? {
         val isOnControllerOrCell = receiver.type.filterUnknown().types
             .any { it.isAnyControllerClass() || it.isAnyCellClass() }
-        return if (isOnControllerOrCell) getTableClass(call, settings) else null
+        return if (isOnControllerOrCell) tableClassOf(call, settings) else null
     }
 
     // get() on a table locator gives a table, and on a table an entity:
@@ -66,7 +66,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             ) {
                 // $this->getTableLocator()->get("Movies")
                 // TableRegistry::get("Movies")
-                val tableClass = getTableClass(call, settings)
+                val tableClass = tableClassOf(call, settings)
                 if (tableClass != null) {
                     return tableClass
                 }
@@ -131,7 +131,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
     private fun String.isAssociationSignature(): Boolean =
         startsWith("#${AssociatedTableTypeProvider.TYPE_PROVIDER_CHAR}")
 
-    private fun getTableClass(methodRef: MethodReference, settings: Settings): PhpType? {
+    private fun tableClassOf(methodRef: MethodReference, settings: Settings): PhpType? {
         val tableClass = tableClassFqnFromLocatorCall(settings, methodRef) ?: return null
         return PhpType().add(tableClass)
     }
@@ -177,7 +177,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         } else if (
             invokingMethodName.equals("get", ignoreCase = true)
         ) {
-            val classes = phpIndex.getPossibleTableClasses(settings, wrappedType)
+            val classes = phpIndex.possibleTableClasses(settings, wrappedType)
             classes.forEach { klass -> result.add(klass.fqn.tableToEntityClass()) }
             return result
         }

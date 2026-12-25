@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
@@ -71,7 +71,7 @@ class ContainCompletionContributor : CompletionContributor() {
             phpIndex: PhpIndex,
             excludedNames: Set<String>
         ) {
-            val tableClasses = phpIndex.getAllSubclassesRecursively(TABLE_PARENT_CLASS)
+            val tableClasses = phpIndex.allSubclassesRecursively(TABLE_PARENT_CLASS)
 
             val allowedPrefixes = mutableListOf(settings.appNamespace)
             settings.cakeThreeAndLaterPluginConfigs.forEach { allowedPrefixes.add(it.namespace) }

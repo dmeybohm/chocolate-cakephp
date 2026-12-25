@@ -203,12 +203,12 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
 /**
  * Get the method name from a METHOD_REFERENCE node
  */
-internal fun getMethodName(node: ASTNode): String? = methodIdentifierOf(node)?.text
+internal fun methodNameOf(node: ASTNode): String? = methodIdentifierOf(node)?.text
 
 /**
  * The offset of the method name in a METHOD_REFERENCE node.
  */
-internal fun getMethodNameOffset(node: ASTNode): Int? = methodIdentifierOf(node)?.startOffset
+internal fun methodNameOffsetOf(node: ASTNode): Int? = methodIdentifierOf(node)?.startOffset
 
 private fun methodIdentifierOf(node: ASTNode): ASTNode? =
     node.firstChildOrNull { it.elementType == PhpTokenTypes.IDENTIFIER }

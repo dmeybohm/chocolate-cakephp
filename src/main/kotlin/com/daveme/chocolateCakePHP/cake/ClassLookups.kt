@@ -1,26 +1,26 @@
 package com.daveme.chocolateCakePHP.cake
 
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.getAllSubclassesRecursively
+import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
-fun PhpIndex.getViewHelperSubclasses(settings: Settings): Collection<PhpClass> =
+fun PhpIndex.viewHelperSubclasses(settings: Settings): Collection<PhpClass> =
     settings.classConventions.flatMapTo(mutableSetOf()) { it.helperSubclasses(this) }
 
-fun PhpIndex.getModelSubclasses(settings: Settings): Collection<PhpClass> =
+fun PhpIndex.modelSubclasses(settings: Settings): Collection<PhpClass> =
     settings.classConventions.flatMapTo(mutableSetOf()) { it.modelSubclasses(this) }
 
-fun PhpIndex.getComponentSubclasses(settings: Settings): Collection<PhpClass> =
+fun PhpIndex.componentSubclasses(settings: Settings): Collection<PhpClass> =
     settings.classConventions.flatMapTo(mutableSetOf()) { it.componentSubclasses(this) }
 
-fun PhpIndex.getCellSubclasses(settings: Settings): Collection<PhpClass> {
+fun PhpIndex.cellSubclasses(settings: Settings): Collection<PhpClass> {
     if (!settings.cakeThreeOrLaterEnabled) {
         return emptyList()
     }
-    return getAllSubclassesRecursively(CELL_PARENT_CLASS)
+    return allSubclassesRecursively(CELL_PARENT_CLASS)
 }
 
 /**
@@ -28,11 +28,11 @@ fun PhpIndex.getCellSubclasses(settings: Settings): Collection<PhpClass> {
  * controller, leaving out the framework's own, `AppController` and classes not named as
  * controllers.
  */
-fun PhpIndex.getControllerSubclasses(settings: Settings): Collection<PhpClass> {
+fun PhpIndex.controllerSubclasses(settings: Settings): Collection<PhpClass> {
     if (!settings.cakeThreeOrLaterEnabled) {
         return emptyList()
     }
-    return getAllSubclassesRecursively(CONTROLLER_PARENT_CLASS).filter {
+    return allSubclassesRecursively(CONTROLLER_PARENT_CLASS).filter {
         !it.isAbstract && it.name != "AppController" && it.name.endsWith("Controller") &&
             !it.fqn.startsWith("\\Cake\\", ignoreCase = true)
     }
