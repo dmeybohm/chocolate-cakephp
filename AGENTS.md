@@ -49,6 +49,10 @@ and packages import each other only downwards, never in a cycle.
 
 CI checks this with `scripts/check-package-layers.sh`.
 
+Three features are shared, and other features import them:
+`viewfileindex`, `configuredmember` and `view`. The rest import no
+feature but these. The script does not check this beyond the cycles.
+
 ## Objects and functions
 
 A function is top-level unless something has to hold it. Its name
