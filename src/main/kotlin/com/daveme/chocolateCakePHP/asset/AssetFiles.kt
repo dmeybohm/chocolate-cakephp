@@ -58,7 +58,7 @@ private fun assetPathWithExtension(kind: AssetKind, path: String): String {
  * The name of the file an asset name ends up at, read from the name alone, or null for an
  * external URL.
  */
-fun assetFileName(kind: AssetKind, name: String): String? {
+private fun assetFileName(kind: AssetKind, name: String): String? {
     if (name.isEmpty() || isExternalAssetUrl(name)) {
         return null
     }

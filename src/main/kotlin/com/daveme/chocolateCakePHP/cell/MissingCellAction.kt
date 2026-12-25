@@ -136,7 +136,7 @@ fun namesItsAction(cell: String): Boolean {
  * Adds [missingAction]'s method at the end of its class, and returns where to open it: just
  * inside the method's braces. Must be called in a write action.
  */
-fun addMissingCellAction(project: Project, missingAction: MissingCellAction): Navigatable? {
+private fun addMissingCellAction(project: Project, missingAction: MissingCellAction): Navigatable? {
     val cellClass = missingAction.cellClass
     val closingBrace = cellClass.lastChild?.takeIf { it.text == "}" } ?: return null
     val returnType = if (missingAction.returnsVoid) ": void" else ""

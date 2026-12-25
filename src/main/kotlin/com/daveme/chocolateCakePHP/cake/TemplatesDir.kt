@@ -129,7 +129,7 @@ fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile
  * For CakePHP 3, this is the parent of the parent of the Template directory (parent of src).
  * For CakePHP 2, this is the parent of the View directory.
  */
-fun pluginRootDirectoryFromViewFile(
+private fun pluginRootDirectoryFromViewFile(
     project: Project,
     settings: Settings,
     virtualFile: VirtualFile
@@ -185,7 +185,7 @@ fun defaultPathOfSourceFile(
  * The path of the directory [sourceFile] under the templates directory it is in, with a trailing
  * slash, or null when it is in none.
  */
-fun directoryInTemplatesDir(
+private fun directoryInTemplatesDir(
     projectDir: VirtualFile,
     sourceFile: VirtualFile
 ): String? {

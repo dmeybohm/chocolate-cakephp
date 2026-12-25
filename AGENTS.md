@@ -72,6 +72,8 @@ A constant that only the object's own functions read is not a reason.
 If taking away the `object` line and its closing brace would lose
 nothing but the prefix at the call sites, write functions.
 
+A declaration that only its own file uses is `private`.
+
 ## Feature log
 
 When planning how to implement a feature, we should store the plans

@@ -235,7 +235,7 @@ object Inflector {
     }
 }
 
-val matchUpperCase = Regex("([A-Z])")
+private val matchUpperCase = Regex("([A-Z])")
 
 /**
  * This name in lower case with an underscore before each capital but the first, such as

@@ -145,7 +145,7 @@ internal fun findMethodDeclarations(node: ASTNode): List<MethodInfo> {
 }
 
 private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<MethodInfo>) {
-    if (isMethodDeclaration(node)) {
+    if (node.isClassMethod()) {
         val methodInfo = parseMethodDeclaration(node)
         if (methodInfo != null) {
             result.add(methodInfo)
@@ -157,10 +157,6 @@ private fun findMethodDeclarationsRecursive(node: ASTNode, result: MutableList<M
         findMethodDeclarationsRecursive(child, result)
         child = child.treeNext
     }
-}
-
-private fun isMethodDeclaration(node: ASTNode): Boolean {
-    return node.isClassMethod()
 }
 
 /**

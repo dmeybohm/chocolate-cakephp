@@ -10,7 +10,6 @@ import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
@@ -71,9 +70,5 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
             }
         }
         return result.distinct().toTypedArray()
-    }
-
-    override fun getActionText(dataContext: DataContext): String? {
-        return null
     }
 }

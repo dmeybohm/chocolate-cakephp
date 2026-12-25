@@ -51,10 +51,10 @@ object EntityAccessors {
         return cache.getOrPut(phpClass.fqn) { buildTable(phpClass) }
     }
 
-    fun isFrameworkEntityType(fqn: String): Boolean =
+    private fun isFrameworkEntityType(fqn: String): Boolean =
         fqn.equals(ORM_ENTITY, ignoreCase = true) || fqn.equals(ENTITY_INTERFACE, ignoreCase = true)
 
-    fun isEntityClass(phpClass: PhpClass): Boolean =
+    private fun isEntityClass(phpClass: PhpClass): Boolean =
         classChain(phpClass).any { each ->
             each.fqn.equals(ORM_ENTITY, ignoreCase = true) ||
                 each.interfaceNames.any { it.equals(ENTITY_INTERFACE, ignoreCase = true) }

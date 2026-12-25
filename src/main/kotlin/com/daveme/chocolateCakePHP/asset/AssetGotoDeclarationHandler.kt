@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.plainContents
 import com.daveme.chocolateCakePHP.core.virtualFilesToPsiFiles
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
@@ -60,6 +59,4 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
         val files = resolveAssetFiles(project, settings, viewFile, kind, name)
         return virtualFilesToPsiFiles(project, files).toTypedArray()
     }
-
-    override fun getActionText(context: DataContext): String? = null
 }

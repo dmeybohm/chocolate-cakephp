@@ -80,7 +80,7 @@ fun showPsiFilePopupFromEditor(
 /**
  * Offers [places] in a popup at [relativePoint], or placed for [editor] when it is null.
  */
-fun showPsiElementPopupFromEditor(
+private fun showPsiElementPopupFromEditor(
     places: List<PsiElement>,
     project: Project,
     editor: Editor,
@@ -134,7 +134,7 @@ fun openNavigationTargets(
  * How a target is shown in a navigation popup: a place in a controller by the method it is in, and
  * any other call by its file.
  */
-class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiElement>() {
+private class CakePhpNavigationPresentationProvider : PsiTargetPresentationRenderer<PsiElement>() {
     override fun getContainerText(element: PsiElement): String? {
         val file = element.containingFile
         if (file != null) {

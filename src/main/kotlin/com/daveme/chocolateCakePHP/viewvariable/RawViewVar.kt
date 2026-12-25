@@ -9,7 +9,9 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.ParameterList
+import com.jetbrains.php.lang.psi.elements.PhpExpression
 import com.jetbrains.php.lang.psi.elements.PhpTypedElement
+import com.jetbrains.php.lang.psi.elements.Statement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 
@@ -241,12 +243,12 @@ data class RawViewVar(
         var current: PsiElement? = psiElementAtOffset
         while (current != null) {
             when (current) {
-                is com.jetbrains.php.lang.psi.elements.StringLiteralExpression -> {
+                is StringLiteralExpression -> {
                     val result = PhpType()
                     result.add("string")
                     return result
                 }
-                is com.jetbrains.php.lang.psi.elements.PhpExpression -> {
+                is PhpExpression -> {
                     val text = current.text.trim()
                     when {
                         text == "true" || text == "false" -> {
@@ -274,7 +276,7 @@ data class RawViewVar(
             }
 
             // Don't walk up too far - stop at statement level
-            if (current is com.jetbrains.php.lang.psi.elements.Statement) {
+            if (current is Statement) {
                 break
             }
             current = current.parent
@@ -333,11 +335,11 @@ data class RawViewVar(
 
         while (current != null) {
             val grandparent = current.parent?.parent
-            if (grandparent is com.jetbrains.php.lang.psi.elements.ArrayCreationExpression) {
+            if (grandparent is ArrayCreationExpression) {
                 break
             }
 
-            if (current is com.jetbrains.php.lang.psi.elements.ArrayCreationExpression) {
+            if (current is ArrayCreationExpression) {
                 break
             }
 
