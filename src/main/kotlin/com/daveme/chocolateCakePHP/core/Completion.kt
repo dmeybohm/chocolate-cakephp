@@ -65,10 +65,10 @@ fun CompletionResultSet.completeFromClasses(
     removeFromEnd: String = "",
     containingClasses: List<PhpClass> = arrayListOf(),
 ) {
-    classes.map { klass ->
+    classes.forEach { klass ->
         val targetName = klass.name.removeFromEnd(removeFromEnd, ignoreCase = true)
         if (hasFieldAlready(containingClasses, targetName)) {
-            return@map
+            return@forEach
         }
         val lookupElement = LookupElementBuilder.create(targetName)
                 .withIcon(PhpIcons.FIELD)
@@ -79,7 +79,7 @@ fun CompletionResultSet.completeFromClasses(
 
 internal fun hasFieldAlready(containingClasses: List<PhpClass>, propertyName: String): Boolean =
     containingClasses.any {
-        val hasField = it.findFieldByName(propertyName, true) != null
+        val hasField = it.findFieldByName(propertyName, false) != null
         if (hasField) { return@any true }
         val docComment = it.docComment ?: return@any false
         // todo: filter private properties

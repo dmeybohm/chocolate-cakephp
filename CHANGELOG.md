@@ -64,6 +64,7 @@
 - Link a template named by the condition of a short ternary, as in `render($name ?: 'index')`, back to the code that names it
 - Create the missing view file from a name assigned to the variable a short ternary tests, as in `$name = 'index'; $this->render($name ?: 'other');`
 - Stop looking for a controller's templates in the other version's templates directory when both CakePHP 2 and CakePHP 3+ are enabled
+- Stop offering a component twice in a controller's completion when the controller declares it as a field, or an interface it implements declares it with `@property`
 
 ## [1.1.0] - 2026-04-09
 
