@@ -8,6 +8,10 @@ import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Goes from a field an entity does not declare, such as `$user->full_name`, to its accessors, such as
+ * `_getFullName()`, or to the class of the association it reads.
+ */
 class EntityVirtualFieldGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(psiElement: PsiElement?, i: Int, editor: Editor): Array<PsiElement>? {

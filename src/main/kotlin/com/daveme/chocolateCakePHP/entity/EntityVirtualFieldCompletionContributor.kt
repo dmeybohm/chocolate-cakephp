@@ -15,6 +15,10 @@ import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Completes the fields an entity does not declare: the ones its accessors give, such as
+ * `$user->full_name` for `_getFullName()`, and its associations.
+ */
 class EntityVirtualFieldCompletionContributor : CompletionContributor() {
 
     init {

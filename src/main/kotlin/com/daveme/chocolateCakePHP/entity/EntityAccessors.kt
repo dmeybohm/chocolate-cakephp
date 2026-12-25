@@ -34,6 +34,9 @@ class EntityAccessorTable(
         setters[field]?.let { phpClass.findMethodByName(it) }
 }
 
+/**
+ * The entity classes a receiver may be, and the accessor methods each has.
+ */
 object EntityAccessors {
 
     private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<String, EntityAccessorTable>>>(

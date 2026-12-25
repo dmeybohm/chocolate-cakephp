@@ -9,6 +9,10 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Suppresses PhpStorm's undefined field inspection for the fields an entity's accessors and
+ * associations give.
+ */
 class EntityVirtualFieldInspectionSuppressor : InspectionSuppressor {
 
     override fun isSuppressedFor(element: PsiElement, toolId: String): Boolean {
