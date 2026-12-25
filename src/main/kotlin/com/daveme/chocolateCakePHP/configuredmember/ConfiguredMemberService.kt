@@ -68,6 +68,10 @@ data class TableAssociationLoad(
     val load: MemberLoad,
 )
 
+/**
+ * The components, helpers, tables and associations a class loads, with those of its ancestors, read
+ * from [ConfiguredMemberIndex].
+ */
 object ConfiguredMemberService {
 
     private val frameworkBaseClasses = setOf(
