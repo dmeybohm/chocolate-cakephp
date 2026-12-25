@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.cake.TemplateKey
+import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
 import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
 import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
@@ -201,15 +201,15 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         settings: Settings,
         names: List<String>,
         paths: List<String>,
-        isLookedUp: (TemplateKey) -> Boolean = { true },
+        isLookedUp: (AnchoredTemplateKey) -> Boolean = { true },
     ): Array<PsiElement>? {
         val containingFile = psiElement.containingFile
         val project = psiElement.project
         val lookup = ClassTemplateLookup.of(settings, containingFile) ?: return null
         val context = lookup.context(paths)
-        val keys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
-        val resolutions = keys.mapNotNull { lookup.resolution(it) } +
-            keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.resolution } }
+        val anchoredKeys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
+        val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) } +
+            anchoredKeys.flatMap { anchoredKey -> lookup.dataViewResolutions(anchoredKey).map { it.resolution } }
         return resolutions.flatMap { it.files(project) }
             .distinct()
             .toTypedArray()

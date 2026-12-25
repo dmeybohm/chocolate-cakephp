@@ -43,7 +43,7 @@ sealed interface TemplateAnchor {
  * the plugin its prefix names. [written] is the key before its `.`, `..` and empty parts were
  * resolved.
  */
-data class TemplateKey(
+data class AnchoredTemplateKey(
     val key: String,
     val plugin: String?,
     val anchor: TemplateAnchor,
@@ -72,39 +72,43 @@ data class TemplateKey(
  * for a template path equal to the controller's name, compared as written. The parts of each path are
  * resolved after that, and a path above the templates directory is left out.
  */
-fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> =
+fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<AnchoredTemplateKey> =
     unresolvedTemplateKeysOf(name, context, settings)
-        .mapNotNull { key -> resolveTemplateKey(key.key)?.let { key.copy(key = it) } }
+        .mapNotNull { anchoredKey -> resolveTemplateKey(anchoredKey.key)?.let { anchoredKey.copy(key = it) } }
 
 /**
  * The keys [templateKeysOf] gives, before the parts of their paths are resolved, with those that
  * are above the templates directory.
  */
-internal fun unresolvedTemplateKeysOf(name: String, context: TemplateContext, settings: Settings): List<TemplateKey> {
+internal fun unresolvedTemplateKeysOf(
+    name: String,
+    context: TemplateContext,
+    settings: Settings,
+): List<AnchoredTemplateKey> {
     val prefix = settings.pluginPrefixOf(name)
     val plugin = prefix?.pluginName
     val rest = prefix?.rest ?: name
     val dotRooted = context.conventions.dotRootedPath(rest)
     return when {
-        dotRooted != null -> listOf(TemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
-        rest.startsWith('/') -> listOf(TemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
+        dotRooted != null -> listOf(AnchoredTemplateKey(dotRooted, plugin, TemplateAnchor.ByLeadingDot))
+        rest.startsWith('/') -> listOf(AnchoredTemplateKey(rest.substring(1), plugin, TemplateAnchor.ByLeadingSlash))
         else -> keysUnderPaths(rest, plugin, context)
     }
 }
 
 // The keys of the name [rest], in [plugin] if its prefix names one, under each template path of
 // [context] and then under the default path:
-private fun keysUnderPaths(rest: String, plugin: String?, context: TemplateContext): List<TemplateKey> {
+private fun keysUnderPaths(rest: String, plugin: String?, context: TemplateContext): List<AnchoredTemplateKey> {
     val inflected = inflectedTemplateName(rest)
     val followsRootRule = (plugin ?: context.plugin) != null && rest.contains('/') && context.controllerName != null
     fun isControllerName(path: String) = followsRootRule && path == context.controllerName
 
     val underTemplatePaths = context.templatePaths.map { path ->
         if (isControllerName(path)) {
-            TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
+            AnchoredTemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = false))
         } else {
             val directory = joinTemplateKey(path).let { if (it.isEmpty()) "" else "$it/" }
-            TemplateKey(
+            AnchoredTemplateKey(
                 joinTemplateKey(path, inflected),
                 plugin,
                 TemplateAnchor.UnderPath(directory, fromDefaultPath = false),
@@ -112,9 +116,9 @@ private fun keysUnderPaths(rest: String, plugin: String?, context: TemplateConte
         }
     }
     val underDefaultPath = if (isControllerName(context.defaultPath.removeSuffix("/"))) {
-        TemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
+        AnchoredTemplateKey(inflected, plugin, TemplateAnchor.ByRootRule(fromDefaultPath = true))
     } else {
-        TemplateKey(
+        AnchoredTemplateKey(
             context.defaultPath + inflected,
             plugin,
             TemplateAnchor.UnderPath(context.defaultPath, fromDefaultPath = true),

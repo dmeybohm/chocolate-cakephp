@@ -295,12 +295,12 @@ private class SourceFileReferences(
                 if (isViewFile && addRelativeRender(renderCall, name)) {
                     continue
                 }
-                for (key in templateKeysOf(name, context, settings)) {
-                    add(key.key, ViewReferenceData(
+                for (anchoredKey in templateKeysOf(name, context, settings)) {
+                    add(anchoredKey.key, ViewReferenceData(
                         methodName = renderCall.methodName,
                         kind = ViewReferenceKind.METHOD_REFERENCE,
                         offset = renderCall.offset,
-                        pluginPrefix = key.plugin
+                        pluginPrefix = anchoredKey.plugin
                     ))
                 }
             }
@@ -376,12 +376,12 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[assignment.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (assignedValue in assignment.assignedValues) {
-                for (key in templateKeysOf(assignedValue, context, settings)) {
-                    add(key.key, ViewReferenceData(
+                for (anchoredKey in templateKeysOf(assignedValue, context, settings)) {
+                    add(anchoredKey.key, ViewReferenceData(
                         methodName = assignment.fieldName,
                         kind = ViewReferenceKind.FIELD_ASSIGNMENT,
                         offset = assignment.offset,
-                        pluginPrefix = key.plugin
+                        pluginPrefix = anchoredKey.plugin
                     ))
                 }
             }
@@ -415,7 +415,9 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[call.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (name in call.parameterValues) {
-                templateKeysOf(name, context, settings).forEach { addCall(call, "/" + it.key, it.plugin) }
+                templateKeysOf(name, context, settings).forEach { anchoredKey ->
+                    addCall(call, "/" + anchoredKey.key, anchoredKey.plugin)
+                }
             }
         }
     }

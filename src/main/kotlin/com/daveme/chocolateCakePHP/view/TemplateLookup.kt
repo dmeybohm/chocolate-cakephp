@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerPath
+import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
 import com.daveme.chocolateCakePHP.cake.AppDirectory
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
 import com.daveme.chocolateCakePHP.cake.SrcDirectory
 import com.daveme.chocolateCakePHP.cake.TemplateAnchor
 import com.daveme.chocolateCakePHP.cake.TemplateContext
-import com.daveme.chocolateCakePHP.cake.TemplateKey
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.TopSourceDirectory
@@ -57,24 +57,26 @@ class ClassTemplateLookup private constructor(
         )
 
     /**
-     * Where the template [key] is looked for, or null when it is looked for nowhere. A key with a
+     * Where the template [anchoredKey] is looked for, or null when it is looked for nowhere. A key with a
      * plugin is looked for in that plugin, and never in the class's own.
      */
-    fun resolution(key: TemplateKey): ViewCallResolution? =
-        templatesDirConventions.mapNotNull { dirConventions -> resolution(dirConventions, key.key, key.plugin) }
+    fun resolution(anchoredKey: AnchoredTemplateKey): ViewCallResolution? =
+        templatesDirConventions
+            .mapNotNull { dirConventions -> resolution(dirConventions, anchoredKey.key, anchoredKey.plugin) }
             .reduceOrNull { a, b -> a + b }
 
     /**
-     * Where the data views of the template [key] are looked for, one for each data view extension,
+     * Where the data views of the template [anchoredKey] are looked for, one for each data view extension,
      * or none for a cell.
      */
-    fun dataViewResolutions(key: TemplateKey): List<DataViewResolution> =
+    fun dataViewResolutions(anchoredKey: AnchoredTemplateKey): List<DataViewResolution> =
         if (ownerPath is CellPath) {
             emptyList()
         } else {
             settings.dataViewExtensions.mapNotNull { extension ->
                 templatesDirConventions.mapNotNull { dirConventions ->
-                    key.dataViewKey(extension, dirConventions)?.let { resolution(dirConventions, it, key.plugin) }
+                    anchoredKey.dataViewKey(extension, dirConventions)
+                        ?.let { resolution(dirConventions, it, anchoredKey.plugin) }
                 }.reduceOrNull { a, b -> a + b }?.let { DataViewResolution(extension, it) }
             }
         }
@@ -89,8 +91,9 @@ class ClassTemplateLookup private constructor(
         dataViewKey: String,
         conventions: ViewConventions,
     ): Boolean =
-        ownerPath !is CellPath && templateKeysOf(names, settings).any { key ->
-            key.plugin == prefix && settings.dataViewExtensions.any { key.dataViewKey(it, conventions) == dataViewKey }
+        ownerPath !is CellPath && templateKeysOf(names, settings).any { anchoredKey ->
+            anchoredKey.plugin == prefix &&
+                settings.dataViewExtensions.any { anchoredKey.dataViewKey(it, conventions) == dataViewKey }
         }
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
@@ -198,11 +201,11 @@ data class ActionViewFiles(val files: List<PsiFile>, val locations: ViewFileLoca
  * The keys of the template names [names], the default first: an action's own template, then the
  * names its calls give, then an action's own template under each template path.
  */
-fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<TemplateKey> {
+fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<AnchoredTemplateKey> {
     fun keysOf(name: GivenTemplateName) = templateKeysOf(name.name, context(name.templatePaths), settings)
-    val actionKeys = names.actionName?.let(::keysOf).orEmpty()
-    val actionDefault = actionKeys.filter { it.anchor.fromDefaultPath }
-    return actionDefault + names.names.flatMap(::keysOf) + (actionKeys - actionDefault.toSet())
+    val actionAnchoredKeys = names.actionName?.let(::keysOf).orEmpty()
+    val actionDefault = actionAnchoredKeys.filter { it.anchor.fromDefaultPath }
+    return actionDefault + names.names.flatMap(::keysOf) + (actionAnchoredKeys - actionDefault.toSet())
 }
 
 /**
@@ -211,21 +214,22 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
  * is the default, and under each template path after the other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
-    val keys = templateKeysOf(names, settings)
-    val defaultKey = keys.firstOrNull() ?: return null
-    val defaultResolution = resolution(defaultKey) ?: return null
-    val others = keys.drop(1).mapNotNull { key -> resolution(key)?.let { key to it } }
-    val dataViews = keys.flatMap { dataViewResolutions(it) }
+    val anchoredKeys = templateKeysOf(names, settings)
+    val defaultAnchoredKey = anchoredKeys.firstOrNull() ?: return null
+    val defaultResolution = resolution(defaultAnchoredKey) ?: return null
+    val others = anchoredKeys.drop(1)
+        .mapNotNull { anchoredKey -> resolution(anchoredKey)?.let { anchoredKey to it } }
+    val dataViews = anchoredKeys.flatMap { dataViewResolutions(it) }
         .groupBy({ it.extension }, { it.resolution })
         .mapValues { (_, resolutions) -> resolutions.reduce { a, b -> a + b } }
 
-    val defaultLabel = names.actionName?.name ?: labelOf(defaultKey)
+    val defaultLabel = names.actionName?.name ?: labelOf(defaultAnchoredKey)
     val defaultLocations = labelled(defaultResolution, "Default", defaultLabel)
     if (defaultLocations.isEmpty()) {
         return null
     }
     val otherLocations = defaultLocations.drop(1) +
-        others.flatMap { (key, resolution) -> labelOf(key).let { labelled(resolution, it, it) } }
+        others.flatMap { (anchoredKey, resolution) -> labelOf(anchoredKey).let { labelled(resolution, it, it) } }
     val dataViewLocations = dataViews.flatMap { (extension, resolution) ->
         resolution.createLocations.map { it.copy(label = extension.uppercase()) }
     }
@@ -256,10 +260,13 @@ fun controllerTemplateNames(settings: Settings, call: PsiElement): List<Controll
     val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
     val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
-        val keys = templateKeysOf(literal.name, context, settings)
-        val resolutions = keys.mapNotNull { lookup.resolution(it) }.ifEmpty { null } ?: return@mapNotNull null
+        val anchoredKeys = templateKeysOf(literal.name, context, settings)
+        val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) }.ifEmpty { null }
+            ?: return@mapNotNull null
         // A data view of the name renders in its place:
-        val dataViews = keys.flatMap { key -> lookup.dataViewResolutions(key).map { it.resolution } }
+        val dataViews = anchoredKeys.flatMap { anchoredKey ->
+            lookup.dataViewResolutions(anchoredKey).map { it.resolution }
+        }
         ControllerTemplateName(
             literal,
             (resolutions + dataViews).flatMap { it.files(settings.project) }.distinct(),
@@ -269,12 +276,16 @@ fun controllerTemplateNames(settings: Settings, call: PsiElement): List<Controll
 }
 
 // A key under the default path by its name there, and any other by its path from the templates root:
-private fun labelOf(key: TemplateKey): String {
-    val anchor = key.anchor
-    return if (anchor is TemplateAnchor.UnderPath && anchor.fromDefaultPath && key.key.startsWith(anchor.path)) {
-        key.key.removePrefix(anchor.path)
+private fun labelOf(anchoredKey: AnchoredTemplateKey): String {
+    val anchor = anchoredKey.anchor
+    return if (
+        anchor is TemplateAnchor.UnderPath &&
+        anchor.fromDefaultPath &&
+        anchoredKey.key.startsWith(anchor.path)
+    ) {
+        anchoredKey.key.removePrefix(anchor.path)
     } else {
-        "/" + key.key
+        "/" + anchoredKey.key
     }
 }
 

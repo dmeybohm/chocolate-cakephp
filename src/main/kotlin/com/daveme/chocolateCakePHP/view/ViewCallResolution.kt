@@ -269,16 +269,16 @@ internal fun relativePathOf(
     settings: Settings,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
-    val key = unresolvedTemplateKeysOf(name, context, settings).first()
-    val takesDataViewDirectory = when (val anchor = key.anchor) {
+    val anchoredKey = unresolvedTemplateKeysOf(name, context, settings).first()
+    val takesDataViewDirectory = when (val anchor = anchoredKey.anchor) {
         is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDirectory/")
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
     return if (dataViewDirectory != null && takesDataViewDirectory) {
-        key.dataViewKey(dataViewDirectory, context.conventions)
+        anchoredKey.dataViewKey(dataViewDirectory, context.conventions)
     } else {
-        resolveTemplateKey(key.key)
+        resolveTemplateKey(anchoredKey.key)
     }
 }
 
