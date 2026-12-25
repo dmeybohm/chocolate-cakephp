@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned 2026-12-25. Nothing is implemented. This follows
+Planned 2026-12-25, and being implemented. This follows
 [code-organization-inside-files](code-organization-inside-files.md), whose steps are merged. It is
 a plan for five changes, each its own branch and PR, stacked in the order of the steps. See
 [Implementation Progress](#implementation-progress).
@@ -380,3 +380,10 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   reads.
 - Changed after review: the sealed type of step 2 was private, and the tests could not have
   named it. It is `internal`, as the functions are.
+
+### Session #2
+
+- Step 1, on `code-organization-format-rules`, in the three commits planned. `ktlintFormat` corrected
+  264 violations, one fewer than the trial, since #495 corrected one. The 55 multiline strings it
+  changed in the tests all end in `.trimIndent()`, and give the same text as before. By hand, beyond
+  the two files the plan names, the parameters of `cakeThreeAndLaterClasses` go one to a line.
