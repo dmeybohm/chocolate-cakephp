@@ -36,7 +36,7 @@ class CompleteStringParameter(
         }
         val closeQuote = when (startChar) {
             '\'' -> "'"
-            '"' ->  "\""
+            '"' -> "\""
             else -> null
         }
 
@@ -63,7 +63,7 @@ class CompleteStringParameter(
 fun CompletionResultSet.completeFromClasses(
     classes: Collection<PhpClass>,
     removeFromEnd: String = "",
-    containingClasses: List<PhpClass> = arrayListOf(),
+    containingClasses: List<PhpClass> = emptyList(),
 ) {
     classes.forEach { klass ->
         val targetName = klass.name.removeFromEnd(removeFromEnd, ignoreCase = true)
@@ -79,11 +79,7 @@ fun CompletionResultSet.completeFromClasses(
 
 internal fun hasFieldAlready(containingClasses: List<PhpClass>, propertyName: String): Boolean =
     containingClasses.any {
-        val hasField = it.findFieldByName(propertyName, false) != null
-        if (hasField) { return@any true }
-        val docComment = it.docComment ?: return@any false
         // todo: filter private properties
-        return@any docComment.propertyTags.any {
-            it.property?.name == propertyName
-        }
+        it.findFieldByName(propertyName, false) != null ||
+            it.docComment?.propertyTags.orEmpty().any { tag -> tag.property?.name == propertyName }
     }

@@ -11,7 +11,7 @@ import com.jetbrains.php.lang.psi.elements.PhpClass
  */
 fun CompletionResultSet.completeFromLoadedMembers(
     members: Map<String, MemberTypeResult>,
-    containingClasses: List<PhpClass> = arrayListOf(),
+    containingClasses: List<PhpClass> = emptyList(),
 ) {
     for ((alias, member) in members) {
         if (hasFieldAlready(containingClasses, alias)) {
