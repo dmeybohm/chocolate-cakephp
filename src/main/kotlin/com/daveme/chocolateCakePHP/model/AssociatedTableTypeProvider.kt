@@ -134,7 +134,6 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 val receiverSignature = possibleTableName.substringAfter('.', "")
                     .substringBefore(TYPE_PROVIDER_END_CHAR)
                 configuredAssociationType(
-                    project,
                     phpIndex,
                     settings,
                     associationName,
@@ -142,7 +141,6 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 )
             }
             "v3" -> configuredAssociationType(
-                project,
                 phpIndex,
                 settings,
                 associationName,
@@ -219,14 +217,13 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
     }
 
     private fun configuredAssociationType(
-        project: Project,
         phpIndex: PhpIndex,
         settings: Settings,
         associationName: String,
         receiverTables: List<String>
     ): PhpType? {
         val configured = ConfiguredMemberService.memberType(
-            project,
+            settings.project,
             receiverTables,
             setOf(MemberKind.ASSOCIATION),
             associationName

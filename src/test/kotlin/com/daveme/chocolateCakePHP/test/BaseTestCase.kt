@@ -518,7 +518,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      */
     protected fun viewVariablesOf(file: PsiFile): Set<String> =
         ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
-            project, Settings.getInstance(project), viewFile(file)
+            Settings.getInstance(project), viewFile(file)
         ).keys
 
     /**

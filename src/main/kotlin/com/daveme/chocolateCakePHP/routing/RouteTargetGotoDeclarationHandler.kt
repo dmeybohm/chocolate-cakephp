@@ -24,7 +24,7 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val settings = Settings.getInstance(project)
         val literal = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val rules = routeRulesOf(project, settings, literal.containingFile?.virtualFile)
+        val rules = routeRulesOf(settings, literal.containingFile?.virtualFile)
             ?: return PsiElement.EMPTY_ARRAY
         val position = routeTargetPositionOf(literal) ?: return PsiElement.EMPTY_ARRAY
 

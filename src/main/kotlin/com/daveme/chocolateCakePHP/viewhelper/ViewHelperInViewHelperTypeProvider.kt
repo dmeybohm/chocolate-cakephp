@@ -31,7 +31,7 @@ class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
             return null
         }
         val settings = Settings.getInstance(project)
-        return configuredHelperType(project, settings, listOf(receiverClass), fieldName)
+        return configuredHelperType(settings, listOf(receiverClass), fieldName)
     }
 
     override fun getType(psiElement: PsiElement): PhpType? {

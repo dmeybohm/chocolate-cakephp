@@ -46,7 +46,7 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
                 settings, ViewHelperReceivers.helperMemberType(project, viewFile, fieldName), fieldName
             )
         }
-        return configuredHelperType(project, settings, viewType(settings).types, signature)
+        return configuredHelperType(settings, viewType(settings).types, signature)
     }
 
     override fun getType(psiElement: PsiElement): PhpType? {
@@ -84,13 +84,12 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
  * they load, plus the helpers by convention unless an initialize load determined the type.
  */
 fun configuredHelperType(
-    project: Project,
     settings: Settings,
     receiverClasses: Collection<String>,
     fieldName: String
 ): PhpType = withConventionType(
     settings,
-    ConfiguredMemberService.memberType(project, receiverClasses, setOf(MemberKind.HELPER), fieldName),
+    ConfiguredMemberService.memberType(settings.project, receiverClasses, setOf(MemberKind.HELPER), fieldName),
     fieldName
 )
 

@@ -101,7 +101,7 @@ class LayoutNavigationTest : Cake2BaseTestCase() {
         val element = template("Elements/shared")
         val settings = Settings.getInstance(project)
         fun variables(file: PsiFile) = ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
-            project, settings, viewFileOf(settings, file.virtualFile)!!
+            settings, viewFileOf(settings, file.virtualFile)!!
         ).keys
 
         assertEquals(emptySet<String>(), variables(layout))

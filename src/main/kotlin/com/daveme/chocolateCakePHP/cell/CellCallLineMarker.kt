@@ -16,7 +16,6 @@ import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.project.DumbService
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
@@ -48,7 +47,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
         val names = templateNamesFromExpression(call.parameters.firstOrNull())
-        val cellResolutions = cellResolutions(project, settings, file, call, names)
+        val cellResolutions = cellResolutions(settings, file, call, names)
         val resolutions = cellResolutions.map { it.second }
         val locations = createLocationsOf(resolutions) ?: return
         val files = resolutions.flatMap { it.files(project) }.distinct()
@@ -65,7 +64,6 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
     }
 
     private fun cellResolutions(
-        project: Project,
         settings: Settings,
         file: VirtualFile,
         call: MethodReference,
@@ -76,7 +74,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
             val actionTemplateKeys = {
                 ViewFileIndexService.actionTemplateKeys(
-                    project,
+                    settings.project,
                     cellClassFqn(settings, cellName),
                     cellName.actionOrDefault,
                 )

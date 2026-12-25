@@ -33,9 +33,9 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     private fun view(key: String) = ViewFile(ViewConventions.ofId('2')!!, key, null)
     private fun caller(code: String) = writeFile("$root/Movie/review.$extension", "<?php " + code)
     private fun variables(key: String = elementKey) =
-        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(project, settings, view(key))
+        ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(settings, view(key))
     private fun exists(name: String) =
-        ViewVariableIndexService.variableExistsInViewPath(project, settings, view(elementKey), name)
+        ViewVariableIndexService.variableExistsInViewPath(settings, view(elementKey), name)
 
     fun `test reused array container retains both calls`() {
         caller("""
@@ -96,7 +96,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         assertEquals(setOf("first", "second"), vars.keys)
         assertEquals(setOf("int", "string"), vars["first"]!!.phpType.concreteTypeNames())
         assertEquals(setOf("int", "string"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "first").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "first").concreteTypeNames())
     }
 
     fun `test set merges expanded entries in call order`() {
@@ -115,13 +115,13 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         assertEquals(setOf("string"), vars["title"]!!.phpType.concreteTypeNames())
         assertEquals(setOf("string"), vars["first"]!!.phpType.concreteTypeNames())
         assertEquals(setOf("string"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "title").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "title").concreteTypeNames())
     }
 
     fun `test set reaches rendered elements but not the setting file`() {
         caller("${'$'}this->set('title', 1); ${'$'}this->element('review');")
         assertFalse(variables("Movie/review").containsKey("title"))
-        assertFalse(ViewVariableIndexService.variableExistsInViewPath(project, settings, view("Movie/review"), "title"))
+        assertFalse(ViewVariableIndexService.variableExistsInViewPath(settings, view("Movie/review"), "title"))
         assertTrue(variables().containsKey("title"))
     }
 
@@ -132,7 +132,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         """)
         assertTrue(exists("title"))
         assertEquals(setOf("int"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "fromSet").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "fromSet").concreteTypeNames())
     }
 
     fun `test controller set preserves expanded calls and concrete overrides`() {
@@ -154,7 +154,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("${'$'}this->element('review', compact('movie'));")
         assertEquals(setOf("int"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "movie").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
     fun `test compact ignores same-named variable inside a closure`() {
@@ -164,7 +164,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             ${'$'}this->element('review', compact('movie'));
         """)
         assertEquals(setOf("int"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "movie").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
     fun `test compact ignores same-named assignment after the call`() {
@@ -174,7 +174,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             ${'$'}movie = new \\DateTime();
         """)
         assertEquals(setOf("int"), ViewVariableIndexService
-            .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(elementKey), "movie").concreteTypeNames())
+            .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
     fun `test indirect compact name is case insensitive`() {
@@ -200,7 +200,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     }
 
     private fun typeOf(name: String, key: String = elementKey) = ViewVariableIndexService
-        .lookupVariableTypeFromViewPathInSmartReadAction(project, settings, view(key), name).concreteTypeNames()
+        .lookupVariableTypeFromViewPathInSmartReadAction(settings, view(key), name).concreteTypeNames()
 
     fun `test set after element call is not visible`() {
         caller("${'$'}this->set('early', 1); ${'$'}this->element('review'); ${'$'}this->set('late', 2);")
@@ -214,7 +214,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         writeFile("$root/Movie/other.$extension", "<?php echo 1;")
         caller("${'$'}this->set('early', 1); ${'$'}this->render('other'); ${'$'}this->set('late', 2);")
         assertEquals(setOf("early"), variables("Movie/other").keys)
-        assertFalse(ViewVariableIndexService.variableExistsInViewPath(project, settings, view("Movie/other"), "late"))
+        assertFalse(ViewVariableIndexService.variableExistsInViewPath(settings, view("Movie/other"), "late"))
         assertEquals(emptySet<String>(), typeOf("late", "Movie/other"))
     }
 

@@ -15,7 +15,6 @@ import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
 import com.daveme.chocolateCakePHP.view.templatePathsOf
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -60,7 +59,6 @@ sealed class ViewVariableSource {
  * as one, since what names it says nothing about the variables it gets.
  */
 internal class ViewVariableSourceWalk(
-    private val project: Project,
     private val settings: Settings,
     private val root: ViewFile,
 ) {

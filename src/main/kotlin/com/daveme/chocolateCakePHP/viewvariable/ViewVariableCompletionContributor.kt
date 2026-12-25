@@ -65,7 +65,6 @@ class ViewVariableCompletionContributor : CompletionContributor() {
                 ?: return
 
             val viewVarValues = ViewVariableIndexService.lookupVariablesFromViewPathInSmartReadAction(
-                project,
                 settings,
                 viewFile
             )

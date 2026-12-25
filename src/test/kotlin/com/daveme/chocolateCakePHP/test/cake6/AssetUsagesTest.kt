@@ -38,7 +38,7 @@ class AssetUsagesTest : Cake6BaseTestCase() {
     private fun usagesOf(assetPath: String): List<String> {
         val file = myFixture.findFileInTempDir("cake6/$assetPath")
         assertNotNull("missing $assetPath", file)
-        return assetUsages(project, Settings.getInstance(project), file!!)
+        return assetUsages(Settings.getInstance(project), file!!)
             .map { "${it.containingFile.name}:${it.contents}" }
     }
 

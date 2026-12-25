@@ -67,7 +67,6 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
         }
 
         val type = ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(
-            project,
             settings,
             viewFile,
             varName

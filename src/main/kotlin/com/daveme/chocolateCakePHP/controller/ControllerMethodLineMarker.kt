@@ -13,7 +13,6 @@ import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
 import com.intellij.openapi.project.DumbService
-import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.FieldReference
@@ -27,7 +26,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * A marker on the name of an action with all of its view files.
      */
     private fun markerForAllViewFilesInAction(
-        project: Project,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement
     ): RelatedItemLineMarkerInfo<*>? {
@@ -52,7 +50,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             ?: return null
         // A method that is not an action has only the templates it names, so its default is a template name:
         return relatedItemLineMarkerInfo(
-            project,
             actionNames,
             relatedLookupInfo,
             element,
@@ -64,7 +61,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * A marker on the `$this` of a `$this->render()` call.
      */
     private fun markerForSingleRenderCallInAction(
-        project: Project,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement,
     ): RelatedItemLineMarkerInfo<*>? {
@@ -80,7 +76,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             ?: return null
 
         return relatedItemLineMarkerInfo(
-            project,
             actionNames,
             relatedLookupInfo,
             element,
@@ -92,7 +87,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * A marker on the `$this` of a `$this->viewBuilder()->setTemplate()` call.
      */
     private fun markerForSingleViewBuilderCallInAction(
-        project: Project,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement,
     ): RelatedItemLineMarkerInfo<*>? {
@@ -118,7 +112,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             ?: return null
 
         return relatedItemLineMarkerInfo(
-            project,
             actionNames,
             relatedLookupInfo,
             element,
@@ -147,7 +140,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
      * A marker on the `$this` of a `$this->view = 'template'` assignment.
      */
     private fun markerForViewAssignment(
-        project: Project,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement,
     ): RelatedItemLineMarkerInfo<*>? {
@@ -174,7 +166,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             ?: return null
 
         return relatedItemLineMarkerInfo(
-            project,
             actionNames,
             relatedLookupInfo,
             element,
@@ -183,7 +174,6 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
     }
 
     private fun relatedItemLineMarkerInfo(
-        project: Project,
         names: MethodTemplateNames,
         relatedLookupInfo: RelatedLookupInfo,
         element: PsiElement,
@@ -232,22 +222,21 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
 
         val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return
         val relatedLookupInfo = RelatedLookupInfo(
-            project = project,
             file = file,
             settings = settings,
             ownerPath = ownerPath
         )
 
-        val allViewFilesMarker = markerForAllViewFilesInAction(project, relatedLookupInfo, element)
+        val allViewFilesMarker = markerForAllViewFilesInAction(relatedLookupInfo, element)
         addLineMarkerUnique(result, allViewFilesMarker)
 
-        val renderViewMarker = markerForSingleRenderCallInAction(project, relatedLookupInfo, element)
+        val renderViewMarker = markerForSingleRenderCallInAction(relatedLookupInfo, element)
         addLineMarkerUnique(result, renderViewMarker)
 
-        val viewBuilderMarker = markerForSingleViewBuilderCallInAction(project, relatedLookupInfo, element)
+        val viewBuilderMarker = markerForSingleViewBuilderCallInAction(relatedLookupInfo, element)
         addLineMarkerUnique(result, viewBuilderMarker)
 
-        val viewAssignmentMarker = markerForViewAssignment(project, relatedLookupInfo, element)
+        val viewAssignmentMarker = markerForViewAssignment(relatedLookupInfo, element)
         addLineMarkerUnique(result, viewAssignmentMarker)
     }
 }

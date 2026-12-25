@@ -25,7 +25,7 @@ class AssetToUsagesGotoRelatedProvider : GotoRelatedProvider() {
         }
         val assetFile = psiElement.containingFile?.virtualFile ?: return emptyList()
 
-        return assetUsages(project, settings, assetFile).map { literal ->
+        return assetUsages(settings, assetFile).map { literal ->
             val callingFile = literal.containingFile
             val virtualFile = callingFile.virtualFile
             val viewFile = viewFileOf(settings, virtualFile)

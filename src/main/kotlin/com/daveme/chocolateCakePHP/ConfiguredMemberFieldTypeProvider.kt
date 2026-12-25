@@ -62,14 +62,13 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         // receiver class, so one class without an answer leaves them all to native resolution:
         val result = PhpType()
         for (each in receiverClasses) {
-            result.add(fieldTypeOnClass(project, settings, phpIndex, each, fieldName) ?: return null)
+            result.add(fieldTypeOnClass(settings, phpIndex, each, fieldName) ?: return null)
         }
         return result
     }
 
     // The type of the field on one class, or null if native resolution should provide it.
     private fun fieldTypeOnClass(
-        project: Project,
         settings: Settings,
         phpIndex: PhpIndex,
         receiverClass: String,
@@ -83,7 +82,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
         val isView = receiverClass.isViewClassName()
-        val configured = ConfiguredMemberService.memberType(project, listOf(receiverClass), kinds, fieldName)
+        val configured = ConfiguredMemberService.memberType(settings.project, listOf(receiverClass), kinds, fieldName)
         val determined = configured != null && configured.hasInitializeLoad
         if (determined && configured!!.classFqns.isNotEmpty()) {
             return configured.type
@@ -92,7 +91,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         // one of them may configure, neither __get() nor the convention should add to its answer:
         if (settings.cakeThreeOrLaterEnabled &&
             receiverClass.equals("${settings.appNamespace}\\View\\AppView", ignoreCase = true) &&
-            fieldName in ViewHelperReceivers.aliasesOfRenderingClasses(project)
+            fieldName in ViewHelperReceivers.aliasesOfRenderingClasses(settings.project)
         ) {
             return PhpType().apply {
                 add(UNRESOLVABLE_FIELD_SIGNATURE)

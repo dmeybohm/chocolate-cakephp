@@ -16,7 +16,6 @@ import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.core.pathRelativeToProjectRoot
 import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.intellij.openapi.project.DumbService
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
@@ -90,7 +89,7 @@ data class MissingCell(
             val cellName = parseCellName(literal.contents) ?: return null
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
-            val templatesDir = cellCallTemplatesDir(project, settings, file) ?: return null
+            val templatesDir = cellCallTemplatesDir(settings, file) ?: return null
             val cellDirectory = templatesDir.conventions.cellDirectory ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
@@ -105,7 +104,7 @@ data class MissingCell(
             val templateKeys = CellCallTemplates.of(call)
                 .templateKeys(cellDirectory, cellName, settings) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
-                templateOf(project, settings, projectDir, templatesDir, cellName, key)
+                templateOf(settings, projectDir, templatesDir, cellName, key)
             }
             return MissingCell(
                 cellName = cellName,
@@ -136,7 +135,6 @@ data class MissingCell(
         }
 
         private fun templateOf(
-            project: Project,
             settings: Settings,
             projectDir: VirtualFile,
             templatesDir: TemplatesDir,
@@ -159,7 +157,7 @@ data class MissingCell(
  * The templates directory a `cell()` call in [file] renders from: the one [file] is in, or the
  * app's for a call outside a view file.
  */
-fun cellCallTemplatesDir(project: Project, settings: Settings, file: VirtualFile): TemplatesDir? =
+fun cellCallTemplatesDir(settings: Settings, file: VirtualFile): TemplatesDir? =
     templatesDirOfViewFile(settings, file) ?: appTemplatesDir(settings)
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {

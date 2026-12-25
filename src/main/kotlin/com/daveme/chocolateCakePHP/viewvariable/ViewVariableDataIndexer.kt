@@ -24,7 +24,6 @@ import com.daveme.chocolateCakePHP.core.isVariable
 import com.daveme.chocolateCakePHP.core.methodDeclarations
 import com.daveme.chocolateCakePHP.core.stringLiteralValue
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.util.indexing.DataIndexer
@@ -60,7 +59,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
-            indexViewFile(result, inputData, psiFile, virtualFile, project, settings)
+            indexViewFile(result, inputData, psiFile, virtualFile, settings)
         }
 
         return result
@@ -82,7 +81,6 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         inputData: FileContent,
         psiFile: PsiFile,
         virtualFile: VirtualFile,
-        project: Project,
         settings: Settings
     ) {
         // VFS-only checks first: most PHP files are not under a templates directory

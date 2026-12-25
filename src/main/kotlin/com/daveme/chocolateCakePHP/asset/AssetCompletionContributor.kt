@@ -68,7 +68,7 @@ class AssetCompletionContributor : CompletionContributor() {
             val virtualFile = completionParameters.originalFile.virtualFile ?: return
             val kind = AssetKind.fromMethodName(methodName) ?: return
 
-            val appDirectory = appWebrootOfViewFile(project, settings, virtualFile)?.findChild(kind.directory)
+            val appDirectory = appWebrootOfViewFile(settings, virtualFile)?.findChild(kind.directory)
             if (appDirectory != null) {
                 addFilesOf(appDirectory, kind, null, result)
             }

@@ -225,7 +225,7 @@ data class RawViewVar(
         val file = sourceFile.originalFile.virtualFile ?: return null
         val viewFile = viewFileOf(settings, file) ?: return null
         return ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(
-            project, settings, viewFile, symbolName
+            settings, viewFile, symbolName
         )
     }
 
