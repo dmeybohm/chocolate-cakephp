@@ -146,28 +146,25 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         depth: Int,
         project: Project
     ): Collection<PhpNamedElement> = emptyList()
-
-    companion object {
-
-        private const val MAX_CHAIN_LENGTH = 10
-
-        private fun isChainWithinBounds(expression: String): Boolean {
-            val prefix = "#${PhpTypeSignatureKey.FIELD.keyChar}"
-            var depth = 0
-            while (expression.startsWith(prefix, depth * prefix.length)) {
-                depth++
-            }
-            return depth <= MAX_CHAIN_LENGTH
-        }
-
-        private fun String.isViewClassName(): Boolean = endsWith("View", ignoreCase = true)
-
-        private fun memberKindsForReceiver(receiverClass: String): Set<MemberKind>? =
-            when {
-                receiverClass.isAnyControllerClass() -> setOf(MemberKind.COMPONENT, MemberKind.TABLE)
-                receiverClass.isViewClassName() ||
-                    receiverClass.endsWith("Helper", ignoreCase = true) -> setOf(MemberKind.HELPER)
-                else -> null
-            }
-    }
 }
+
+private const val MAX_CHAIN_LENGTH = 10
+
+private fun isChainWithinBounds(expression: String): Boolean {
+    val prefix = "#${PhpTypeSignatureKey.FIELD.keyChar}"
+    var depth = 0
+    while (expression.startsWith(prefix, depth * prefix.length)) {
+        depth++
+    }
+    return depth <= MAX_CHAIN_LENGTH
+}
+
+private fun String.isViewClassName(): Boolean = endsWith("View", ignoreCase = true)
+
+private fun memberKindsForReceiver(receiverClass: String): Set<MemberKind>? =
+    when {
+        receiverClass.isAnyControllerClass() -> setOf(MemberKind.COMPONENT, MemberKind.TABLE)
+        receiverClass.isViewClassName() ||
+            receiverClass.endsWith("Helper", ignoreCase = true) -> setOf(MemberKind.HELPER)
+        else -> null
+    }

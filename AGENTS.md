@@ -67,6 +67,11 @@ functions that make or find an instance of it, such as
 `ClassTemplateLookup.of`, and what reads or writes a format only the
 class defines, such as the signatures of a type provider.
 
+A private function of a companion is held to the same. One that
+neither makes or finds an instance nor reads or writes a format only
+the class defines is a private function of the file, whether the class
+calls it or the companion does.
+
 An `object` needs one of these reasons:
 
 - It is a value something needs: it implements a type, it is a case

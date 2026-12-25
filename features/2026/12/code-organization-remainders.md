@@ -507,3 +507,5 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   `TemplateGotoDeclarationTest` of CakePHP 5 got one each first, and both passed before the
   change. `viewMethodOf` goes, so step 2 does not move it. The source is compiled as Kotlin 1.8,
   which has no `entries` on an enum, so the kinds are read with `values()`.
+- Step 2, `code-organization-companion-helpers`: done as planned, with 15 functions to move, as step 1
+  took `viewMethodOf`. The functions of `MissingViewFile` have their constants above them.

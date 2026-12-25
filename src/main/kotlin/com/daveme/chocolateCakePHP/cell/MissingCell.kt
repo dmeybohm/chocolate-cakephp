@@ -115,42 +115,41 @@ data class MissingCell(
                 actionParameters = actionParameters(call.parameters.getOrNull(1)),
             )
         }
-
-        // The app's source directory, or a plugin's when it is configured with a namespace
-        // and its directory exists:
-        private fun sourcePath(settings: Settings, projectDir: VirtualFile, cellName: CellName): String? {
-            val plugin = cellName.plugin
-            if (plugin == null) {
-                val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
-                return pathRelativeToProjectRoot(projectDir, appDir)
-            }
-            val config = settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig ?: return null
-            if (config.namespace.trim('\\').isBlank()) {
-                return null
-            }
-            val pluginDir = settings.configuredDirectory(config.pluginPath) ?: return null
-            return listOf(pathRelativeToProjectRoot(projectDir, pluginDir), config.srcPath.trim('/'))
-                .filter { it.isNotEmpty() }
-                .joinToString("/")
-        }
-
-        private fun templateOf(
-            settings: Settings,
-            projectDir: VirtualFile,
-            templatesDir: TemplatesDir,
-            cellName: CellName,
-            templateKey: String,
-        ): MissingCellTemplate? {
-            val resolution = cellCallResolution(settings, templatesDir.conventions, cellName, templateKey)
-                ?: return null
-            val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
-            if (existing != null) {
-                return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)
-            }
-            val createPath = resolution.createLocations.firstOrNull() ?: return null
-            return MissingCellTemplate(createPath.fullPath, exists = false)
-        }
     }
+}
+
+// The app's source directory, or a plugin's when it is configured with a namespace
+// and its directory exists:
+private fun sourcePath(settings: Settings, projectDir: VirtualFile, cellName: CellName): String? {
+    val plugin = cellName.plugin
+    if (plugin == null) {
+        val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
+        return pathRelativeToProjectRoot(projectDir, appDir)
+    }
+    val config = settings.findPluginConfigByName(plugin) as? CakeThreeAndLaterPluginConfig ?: return null
+    if (config.namespace.trim('\\').isBlank()) {
+        return null
+    }
+    val pluginDir = settings.configuredDirectory(config.pluginPath) ?: return null
+    return listOf(pathRelativeToProjectRoot(projectDir, pluginDir), config.srcPath.trim('/'))
+        .filter { it.isNotEmpty() }
+        .joinToString("/")
+}
+
+private fun templateOf(
+    settings: Settings,
+    projectDir: VirtualFile,
+    templatesDir: TemplatesDir,
+    cellName: CellName,
+    templateKey: String,
+): MissingCellTemplate? {
+    val resolution = cellCallResolution(settings, templatesDir.conventions, cellName, templateKey) ?: return null
+    val existing = resolution.candidates.firstNotNullOfOrNull { it.toVirtualFile() }
+    if (existing != null) {
+        return MissingCellTemplate(pathRelativeToProjectRoot(projectDir, existing), exists = true)
+    }
+    val createPath = resolution.createLocations.firstOrNull() ?: return null
+    return MissingCellTemplate(createPath.fullPath, exists = false)
 }
 
 /**
