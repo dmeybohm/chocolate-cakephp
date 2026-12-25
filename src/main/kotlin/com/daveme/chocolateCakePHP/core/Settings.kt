@@ -111,55 +111,15 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val cakeTwoRoutingPrefixes: List<String>
         get() = state.cakeTwoRoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    /**
-     * The settings that decide which CakePHP version a legacy plugin entry is for.
-     */
-    private data class LegacyInputs(
-        val cakeTwoAppDirectory: String,
-        val cakeTwoEnabled: Boolean,
-        val cakeThreeOrLaterEnabled: Boolean,
-    )
-
-    /**
-     * The plugin configs of one stored list, with copies of what they were worked out from.
-     */
-    private class PluginConfigsMemo(
-        val stored: List<StoredPluginConfig>,
-        val namespaces: List<String>,
-        val legacyInputs: LegacyInputs?,
-        val configs: List<PluginConfig>,
-    )
-
-    @Volatile
-    private var pluginConfigsMemo: PluginConfigsMemo? = null
-
-    private fun legacyInputs(): LegacyInputs =
-        LegacyInputs(cakeTwoAppDirectory, cakeTwoEnabled, cakeThreeOrLaterEnabled)
-
     val pluginConfigs: List<PluginConfig>
         get() {
-            val stored = state.pluginConfigs
-            val namespaces = state.pluginNamespaces
-            val memo = pluginConfigsMemo
-            if (memo != null && memo.stored == stored && memo.namespaces == namespaces &&
-                (memo.legacyInputs == null || memo.legacyInputs == legacyInputs())
-            ) {
-                return memo.configs
-            }
-            val legacyInputs = if (stored.any { it is LegacyPluginConfig }) legacyInputs() else null
-            val pluginConfigs = stored.mapNotNull {
+            val configs = state.pluginConfigs.mapNotNull {
                 when (it) {
                     is PluginConfig -> it
                     is LegacyPluginConfig -> classifyLegacyPluginConfig(it)
                 }
             }
-            val configs = if (namespaces.isEmpty()) {
-                pluginConfigs
-            } else {
-                synthesizePluginEntries(namespaces, pluginConfigs)
-            }
-            pluginConfigsMemo = PluginConfigsMemo(stored.toList(), namespaces.toList(), legacyInputs, configs)
-            return configs
+            return synthesizePluginEntries(state.pluginNamespaces, configs)
         }
 
     val cakeThreeAndLaterPluginConfigs: List<CakeThreeAndLaterPluginConfig>
