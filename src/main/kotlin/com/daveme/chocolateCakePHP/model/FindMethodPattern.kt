@@ -11,8 +11,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 /**
  * A `find()` call on a table or a query, such as `$this->Movies->find('published')`.
  */
-object FindMethodPattern :
-    PatternCondition<MethodReference>("FindMethodPattern") {
+object FindMethodPattern : PatternCondition<MethodReference>("FindMethodPattern") {
     override fun accepts(
         methodReference: MethodReference,
         context: ProcessingContext
@@ -20,8 +19,7 @@ object FindMethodPattern :
         if (!"find".equals(methodReference.name, ignoreCase = true)) {
             return false
         }
-        val settings =
-            Settings.getInstance(methodReference.project)
+        val settings = Settings.getInstance(methodReference.project)
         if (!settings.cakeThreeOrLaterEnabled) {
             return false
         }

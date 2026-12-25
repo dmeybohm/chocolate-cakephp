@@ -16,8 +16,7 @@ import com.jetbrains.php.lang.psi.elements.Variable
  * A call that makes a cell: `$this->cell('Inventory')` in a template or a class with `CellTrait`, or
  * `$this->_View->cell('Inventory')` in a helper.
  */
-object CellMethodPattern :
-    PatternCondition<MethodReference>("CellMethodPattern") {
+object CellMethodPattern : PatternCondition<MethodReference>("CellMethodPattern") {
 
     override fun accepts(
         methodReference: MethodReference,

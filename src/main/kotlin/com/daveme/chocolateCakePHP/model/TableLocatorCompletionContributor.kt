@@ -76,8 +76,7 @@ class TableLocatorCompletionContributor : CompletionContributor() {
                 return
             }
 
-            val settings =
-                Settings.getInstance(methodReference.project)
+            val settings = Settings.getInstance(methodReference.project)
             if (!settings.cakeThreeOrLaterEnabled) {
                 return
             }
