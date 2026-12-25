@@ -47,6 +47,9 @@ data class ViewVariableCall(val offset: Int, val entries: List<RawViewVar>)
  */
 data class ViewVariablesWithRawVars(val calls: MutableList<ViewVariableCall> = mutableListOf())
 
+/**
+ * The variables a view file is given and their types, read from [ViewVariableIndex].
+ */
 object ViewVariableIndexService {
 
     // A source has an offset in a file, which an edit moves before the file is saved:

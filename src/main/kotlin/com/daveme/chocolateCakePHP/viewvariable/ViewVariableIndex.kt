@@ -8,6 +8,10 @@ import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.KeyDescriptor
 
+/**
+ * The variables each action and view file sets with calls such as `$this->set('movies', $movies)`, and
+ * those passed to each element.
+ */
 class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariablesWithRawVars>() {
 
     override fun getName() = VIEW_VARIABLE_INDEX_KEY

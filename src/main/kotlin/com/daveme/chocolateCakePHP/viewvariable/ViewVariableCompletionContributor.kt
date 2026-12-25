@@ -18,6 +18,10 @@ import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.ConstantReference
 import com.jetbrains.php.lang.psi.elements.Variable
 
+/**
+ * Completes the variables a template is given, such as `$movies` for `$this->set('movies', $movies)` in
+ * the action that renders it.
+ */
 class ViewVariableCompletionContributor : CompletionContributor() {
     init {
         extend(
