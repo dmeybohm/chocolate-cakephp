@@ -33,7 +33,7 @@ class UndefinedViewVariableInspectionSuppressor : InspectionSuppressor {
         val viewFile = viewFileOf(settings, psiFile) ?: return false
 
         try {
-            return ViewVariableIndexService.variableExistsInViewPath(settings, viewFile, variable.name)
+            return ViewVariableIndexService.hasVariable(settings, viewFile, variable.name)
         } catch (e: ProcessCanceledException) {
             throw e
         } catch (e: Exception) {

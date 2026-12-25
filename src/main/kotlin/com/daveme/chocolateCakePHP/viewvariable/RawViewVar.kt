@@ -222,7 +222,7 @@ data class RawViewVar(
         val settings = Settings.getInstance(project)
         val file = sourceFile.originalFile.virtualFile ?: return null
         val viewFile = viewFileOf(settings, file) ?: return null
-        return ViewVariableIndexService.lookupVariableTypeFromViewPathInSmartReadAction(settings, viewFile, symbolName)
+        return ViewVariableIndexService.variableType(settings, viewFile, symbolName)
     }
 
     private fun elementAtHandle(sourceFile: PsiFile?): PsiElement? =
