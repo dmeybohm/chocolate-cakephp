@@ -27,6 +27,16 @@ private const val CONTROLLER_CLASS = "\\Controller"
 private const val OBJECT_CLASS = "\\CakeObject"
 
 /**
+ * A controller whose request a URL is built in, with its class.
+ */
+private data class RequestController(val context: RouteContextController, val phpClass: PhpClass)
+
+/**
+ * The name of an action method: its routing prefix, or null without one, and the action.
+ */
+private data class ActionMethodName(val prefix: String?, val action: String)
+
+/**
  * The route target rules of CakePHP 2.
  */
 internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
@@ -35,10 +45,10 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
      * The concrete subclasses of `Controller` in a unit's `Controller` directory, except the
      * app's and each plugin's base controller.
      */
-    override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
+    override val controllers: List<NamedController> by lazy {
         phpIndex.allSubclassesRecursively(CONTROLLER_CLASS)
             .filter { !it.isAbstract }
-            .mapNotNull { phpClass -> controllerName(phpClass)?.let { phpClass to it } }
+            .mapNotNull { phpClass -> controllerName(phpClass)?.let { NamedController(phpClass, it) } }
             .filter { (_, name) ->
                 name.name != "App" && (name.plugin == null || name.name != camelize(name.plugin) + "App")
             }
@@ -181,7 +191,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
         if (target.controller == null) {
             return emptyList()
         }
-        return controllers.filter { (_, name) -> matches(target, name) }.map { it.first }
+        return controllers.filter { (_, name) -> matches(target, name) }.map { it.phpClass }
     }
 
     /**
@@ -218,7 +228,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                 val actionName = when (prefix) {
                     RouteValue.Unknown -> name
                     is RouteValue.Known -> when (val prefixName = prefix.name) {
-                        null -> name.takeIf { splitPrefix(it).first == null }
+                        null -> name.takeIf { splitPrefix(it).prefix == null }
                         else -> withoutPrefix(name, prefixName)
                     }
                 } ?: continue
@@ -288,19 +298,20 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
      * name, or every controller of the view file's plugin that renders it, with the prefix from
      * the view file's name and an unknown action. Empty anywhere else.
      */
-    private fun contextOf(element: PsiElement): List<Pair<RouteContextController, PhpClass>> {
+    private fun contextOf(element: PsiElement): List<RequestController> {
         val enclosingClass = PsiTreeUtil.getParentOfType(element, PhpClass::class.java)
         if (enclosingClass != null) {
             val name = controllerName(enclosingClass) ?: return emptyList()
             val method = PsiTreeUtil.getParentOfType(element, Method::class.java)
                 ?.takeIf { it.access.isPublic && !it.isStatic }
-            val (prefix, action) = method?.name?.let { splitPrefix(it) } ?: (null to null)
-            return listOf(RouteContextController(name.plugin, prefix, name.name, action) to enclosingClass)
+            val methodName = method?.name?.let { splitPrefix(it) }
+            val context = RouteContextController(name.plugin, methodName?.prefix, name.name, methodName?.action)
+            return listOf(RequestController(context, enclosingClass))
         }
         // During completion the element is in a copy of the file, so look up the original:
         val file = element.containingFile?.originalFile?.virtualFile ?: return emptyList()
         val viewFile = viewFileOf(settings, file) ?: return emptyList()
-        val (prefix, _) = splitPrefix(viewFile.templateKey.substringAfterLast('/'))
+        val prefix = splitPrefix(viewFile.templateKey.substringAfterLast('/')).prefix
         return RenderingControllers.of(settings.project, viewFile)
             .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }
             .flatMap { phpIndex.getClassesByFQN(it) }
@@ -309,9 +320,9 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                 if (!samePlugin(name.plugin, viewFile.plugin)) {
                     return@mapNotNull null
                 }
-                RouteContextController(name.plugin, prefix, name.name, null) to phpClass
+                RequestController(RouteContextController(name.plugin, prefix, name.name, null), phpClass)
             }
-            .distinctBy { it.second }
+            .distinctBy { it.phpClass }
     }
 
     /**
@@ -381,8 +392,9 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
     }
 
     // `admin_index` with `admin` listed is the action `index` with the prefix `admin`:
-    private fun splitPrefix(name: String): Pair<String?, String> =
-        prefixes.firstNotNullOfOrNull { prefix -> withoutPrefix(name, prefix)?.let { prefix to it } } ?: (null to name)
+    private fun splitPrefix(name: String): ActionMethodName =
+        prefixes.firstNotNullOfOrNull { prefix -> withoutPrefix(name, prefix)?.let { ActionMethodName(prefix, it) } }
+            ?: ActionMethodName(null, name)
 
     // `admin_index` without the prefix `admin` is `index`; null for a name not written with the prefix
     private fun withoutPrefix(name: String, prefix: String): String? =

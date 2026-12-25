@@ -185,12 +185,17 @@ private fun mapResourcesPosition(literal: StringLiteralExpression): RouteTargetP
 }
 
 /**
+ * A call that takes a route target array, with where the target is written.
+ */
+private data class TargetArrayCall(val call: MethodReference, val kind: RouteTargetCallKind)
+
+/**
  * The call [array] is the route target of, with where it is written, or null.
  */
 private fun targetArrayCall(
     array: ArrayCreationExpression,
     cakeTwo: Boolean,
-): Pair<MethodReference, RouteTargetCallKind>? {
+): TargetArrayCall? {
     val parent = hashElementWithValue(array)
     if (parent != null) {
         // $this->Form->create($context, ['url' => [...]])
@@ -201,42 +206,48 @@ private fun targetArrayCall(
         val (call, index) = argumentCall(options) ?: return null
         val optionsIndex = if (cakeTwo && call.parameterList?.parameters?.size == 1) 0 else 1
         return if (index == optionsIndex && call.name == "create" && isHelperCall(call, "Form")) {
-            call to RouteTargetCallKind.URL_BUILDER
+            TargetArrayCall(call, RouteTargetCallKind.URL_BUILDER)
         } else {
             null
         }
     }
     val (call, index) = argumentCall(array) ?: return null
     val name = call.name ?: return null
-    return when {
+    val kind = when {
         index == 1 && (name in routeBuilderTargetMethods || name == "redirect") && isRouteBuilderCall(call) ->
-            call to RouteTargetCallKind.ROUTE_BUILDER
+            RouteTargetCallKind.ROUTE_BUILDER
         index == 0 && (name == "url" || name == "normalize") && isRouterCall(call) ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         index == 0 && name == "build" && isHelperCall(call, "Url") ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         index == 0 && name == "redirect" && isControllerCall(call) ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         index == 1 && name == "link" && isHelperCall(call, "Html") ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         index == 1 && name == "postLink" && isHelperCall(call, "Form") ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         cakeTwo && index == 0 && name == "url" && isHelperCall(call, "Html") ->
-            call to RouteTargetCallKind.URL_BUILDER
+            RouteTargetCallKind.URL_BUILDER
         cakeTwo && index == 1 && name == "postButton" && isHelperCall(call, "Form") ->
-            call to RouteTargetCallKind.URL_BUILDER
-        else -> null
+            RouteTargetCallKind.URL_BUILDER
+        else -> return null
     }
+    return TargetArrayCall(call, kind)
 }
 
 // A key or value sits inside a wrapper node of the hash element, which getValue() unwraps:
 private fun hashElementWithValue(element: PsiElement): ArrayHashElement? =
     PsiTreeUtil.getParentOfType(element, ArrayHashElement::class.java, true)?.takeIf { it.value == element }
 
-private fun argumentCall(argument: PsiElement): Pair<MethodReference, Int>? {
+/**
+ * A call, and the index of one of its arguments.
+ */
+private data class ArgumentOfCall(val call: MethodReference, val index: Int)
+
+private fun argumentCall(argument: PsiElement): ArgumentOfCall? {
     val parameterList = argument.parent as? ParameterList ?: return null
     val call = parameterList.parent as? MethodReference ?: return null
-    return call to parameterList.parameters.indexOf(argument)
+    return ArgumentOfCall(call, parameterList.parameters.indexOf(argument))
 }
 
 /**

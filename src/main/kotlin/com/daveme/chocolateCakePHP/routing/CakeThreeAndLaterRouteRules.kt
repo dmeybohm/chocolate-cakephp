@@ -26,9 +26,9 @@ private val methodKey = RouteTargetKey("_method", "HTTP method", RouteTargetKeyV
  */
 internal class CakeThreeAndLaterRouteRules(settings: Settings) : RouteRules(settings) {
 
-    override val controllers: List<Pair<PhpClass, RouteControllerName>> by lazy {
+    override val controllers: List<NamedController> by lazy {
         phpIndex.controllerSubclasses(settings).mapNotNull { phpClass ->
-            routeControllerNameFromClass(settings, phpClass)?.let { phpClass to it }
+            routeControllerNameFromClass(settings, phpClass)?.let { NamedController(phpClass, it) }
         }
     }
 
@@ -89,7 +89,7 @@ internal class CakeThreeAndLaterRouteRules(settings: Settings) : RouteRules(sett
             names.add(scopePlugin)
         } else {
             settings.cakeThreeAndLaterPluginConfigs.mapTo(names) { it.effectivePluginName() }
-            controllers.mapNotNullTo(names) { it.second.plugin }
+            controllers.mapNotNullTo(names) { it.name.plugin }
         }
         return names.filter { it.isNotBlank() }
     }
@@ -143,7 +143,7 @@ internal class CakeThreeAndLaterRouteRules(settings: Settings) : RouteRules(sett
         val inPrefix = target.copy(controller = null, action = null)
         return controllers
             .filter { (_, name) -> matches(inPrefix, name) }
-            .mapNotNull { it.first.containingFile?.containingDirectory }
+            .mapNotNull { it.phpClass.containingFile?.containingDirectory }
             .distinct()
     }
 }
