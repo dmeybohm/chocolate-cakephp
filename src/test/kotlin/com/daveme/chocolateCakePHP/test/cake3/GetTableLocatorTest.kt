@@ -78,7 +78,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}locator = ${'$'}this->getTableLocator();
                 ${'$'}result = ${'$'}locator->get('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -92,7 +92,7 @@ class GetTableLocatorTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}locator = ${'$'}this->getTableLocator();
                 ${'$'}result = ${'$'}locator->get('Articles')-><caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

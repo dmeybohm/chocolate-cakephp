@@ -11,13 +11,12 @@ fun PhpType.lookupCompleteType(
     project: Project,
     phpIndex: PhpIndex,
     visited: Set<String>?
-): PhpType {
-    return if (this.isComplete) {
+): PhpType =
+    if (this.isComplete) {
         this
     } else {
         phpIndex.completeType(project, this, visited)
     }
-}
 
 fun PhpType.lookupCompleteType(
     project: Project,

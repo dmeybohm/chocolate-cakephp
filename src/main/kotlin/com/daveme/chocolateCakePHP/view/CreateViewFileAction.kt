@@ -40,17 +40,16 @@ class CreateViewFileAction(
     val allowEdit: Boolean = false,
     val onCreated: ViewFileCreatedHandler? = null,
 ) : AnAction(
-    title,
-    "Create view file",
-    CakeIcons.LOGO_PNG
-) {
+        title,
+        "Create view file",
+        CakeIcons.LOGO_PNG
+    ) {
 
     private val _title = title
     val title: String get() = _title
 
-    override fun getActionUpdateThread(): ActionUpdateThread {
-        return ActionUpdateThread.EDT
-    }
+    override fun getActionUpdateThread(): ActionUpdateThread =
+        ActionUpdateThread.EDT
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.getData(CommonDataKeys.PROJECT) ?: return

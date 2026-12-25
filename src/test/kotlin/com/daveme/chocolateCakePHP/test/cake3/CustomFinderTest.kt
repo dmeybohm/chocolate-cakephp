@@ -17,7 +17,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}moviesTable = TableRegistry::getTableLocator()->get('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -42,7 +42,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -56,7 +56,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -71,7 +71,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}moviesTable->find('ownedBy')->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -85,7 +85,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}moviesTable->find('ownedBy')->find('list')->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -100,7 +100,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->find('list');
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -115,7 +115,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->find('list')->where('foo', 'bar');
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -130,7 +130,7 @@ class CustomFinderTest : Cake3BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->getTableLocator()->get('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->toArray();
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

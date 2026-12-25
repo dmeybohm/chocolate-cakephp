@@ -34,8 +34,8 @@ data class ViewFileLocations(
 
     val all: Sequence<ViewFileLocation>
         get() = defaults.asSequence() +
-                others.asSequence() +
-                dataViews.asSequence()
+            others.asSequence() +
+            dataViews.asSequence()
 }
 
 /**

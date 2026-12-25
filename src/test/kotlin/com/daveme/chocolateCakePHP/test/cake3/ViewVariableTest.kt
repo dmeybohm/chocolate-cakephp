@@ -128,9 +128,9 @@ class ViewVariableTest : Cake3BaseTestCase() {
         // Verify variables are available (should have 2: $moviesTable and $title)
         val result = completionsInView("Movie/direct_call_test", "echo \$<caret>")
         assertTrue("Should contain \$moviesTable, but got: $result",
-                   result.contains("\$moviesTable"))
+            result.contains("\$moviesTable"))
         assertTrue("Should contain \$title, but got: $result",
-                   result.contains("\$title"))
+            result.contains("\$title"))
 
         // Verify type from direct method call is resolved
         val typeText = typeTextOf("\$moviesTable")
@@ -139,7 +139,7 @@ class ViewVariableTest : Cake3BaseTestCase() {
         // The implementation now finds the outermost MethodReference to get the final return type
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain MoviesTable (from chained getTableLocator()->get() call), but got: ${typeText}",
-                   typeText?.contains("MoviesTable") == true)
+            typeText?.contains("MoviesTable") == true)
     }
 
     fun `test property access in set resolves type correctly`() {
@@ -180,7 +180,7 @@ class ViewVariableTest : Cake3BaseTestCase() {
 
         assertNotNull(typeText)
         assertTrue("Type should be string or mixed, but got: ${typeText}",
-                   typeText == "string" || typeText == "mixed")
+            typeText == "string" || typeText == "mixed")
     }
 
     fun `test single variable in array set`() {

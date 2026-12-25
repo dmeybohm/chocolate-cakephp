@@ -18,7 +18,7 @@ class AssociatedTableTest : Cake6BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->Articles-><caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -76,7 +76,7 @@ class AssociatedTableTest : Cake6BaseTestCase() {
             body = """
                 ${'$'}articles = ${'$'}this->fetchTable('Articles');
                 ${'$'}articles->Movies->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

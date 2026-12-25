@@ -254,21 +254,20 @@ fun String.camelCaseToUnderscore(): String {
 /**
  * This string with its first letter in upper case, whatever the locale of the IDE.
  */
-fun String.latinCapitalize(): String {
-    return replaceFirstChar {
+fun String.latinCapitalize(): String =
+    replaceFirstChar {
         if (it.isLowerCase()) {
             it.titlecase(Locale.US)
         } else {
             it.toString()
         }
     }
-}
 
 /**
  * This name with each word after the first capitalized, such as `movieReviews` for `movie_reviews`.
  */
-fun String.underscoreToCamelCase(): String {
-    return this.split('_')
+fun String.underscoreToCamelCase(): String =
+    this.split('_')
         .mapIndexed { index, s ->
             if (index == 0) {
                 s
@@ -277,12 +276,9 @@ fun String.underscoreToCamelCase(): String {
             }
         }
         .joinToString("")
-}
 
-fun String.singularize(): String {
-    return Inflector.singularize(this)
-}
+fun String.singularize(): String =
+    Inflector.singularize(this)
 
-fun String.pluralize(): String {
-    return Inflector.pluralize(this)
-}
+fun String.pluralize(): String =
+    Inflector.pluralize(this)

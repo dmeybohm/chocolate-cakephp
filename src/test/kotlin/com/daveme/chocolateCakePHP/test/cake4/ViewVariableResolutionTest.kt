@@ -47,6 +47,6 @@ class ViewVariableResolutionTest : Cake4BaseTestCase() {
 
         // The type should contain "int" since the parameter is typed as int
         assertTrue("Type should contain 'int' but got: $typeString",
-                   typeString.contains("int", ignoreCase = true) || typeString.contains("integer", ignoreCase = true))
+            typeString.contains("int", ignoreCase = true) || typeString.contains("integer", ignoreCase = true))
     }
 }

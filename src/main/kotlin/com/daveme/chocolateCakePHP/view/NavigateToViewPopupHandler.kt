@@ -63,9 +63,8 @@ class NavigateToViewPopupHandler(
         }
     }
 
-    private fun validTargets(): List<PsiFile> {
-        return targets.filter { it.isValid }
-    }
+    private fun validTargets(): List<PsiFile> =
+        targets.filter { it.isValid }
 
     private fun navigateToDestination(
         project: Project,

@@ -54,12 +54,11 @@ object CellMethodPattern :
  * The `cell()` calls a receiver evaluates to: the call itself, or the `cell()` calls assigned to
  * a variable before its use in the same scope.
  */
-fun cellCallsFromReceiver(receiver: PsiElement?): List<MethodReference> {
-    return when (receiver) {
+fun cellCallsFromReceiver(receiver: PsiElement?): List<MethodReference> =
+    when (receiver) {
         is MethodReference -> listOfNotNull(receiver.takeIf { CellMethodPattern.accepts(it, ProcessingContext()) })
         is Variable -> precedingAssignments(receiver)
             .mapNotNull { it.value as? MethodReference }
             .filter { CellMethodPattern.accepts(it, ProcessingContext()) }
         else -> emptyList()
     }
-}

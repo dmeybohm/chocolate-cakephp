@@ -92,11 +92,11 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         get() = state.cakeTwoRoutingPrefixes.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     val cakeTwoEnabled get() = cakeTwoForceEnabled ||
-            (state.autoDetect && autoDetectedValues().cakeTwoPresent)
+        (state.autoDetect && autoDetectedValues().cakeTwoPresent)
     val cakeTwoDetected get() = autoDetectedValues().cakeTwoPresent
     val cakeTwoForceEnabled get() = state.cakeTwoForceEnabled
     val cakeThreeOrLaterEnabled get() = cakeThreeOrLaterForceEnabled ||
-            (state.autoDetect && autoDetectedValues().cakeThreeOrLaterPresent)
+        (state.autoDetect && autoDetectedValues().cakeThreeOrLaterPresent)
 
     val cakeThreeOrLaterDetected get() = autoDetectedValues().cakeThreeOrLaterPresent
     val cakeThreeOrLaterDetectedMajorVersion: Int?
@@ -133,7 +133,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
      */
     fun pluginPathIsCakeTwo(pluginPath: String): Boolean =
         pluginPath.startsWith(cakeTwoAppDirectory.trimEnd('/') + "/") ||
-                (cakeTwoEnabled && !cakeThreeOrLaterEnabled)
+            (cakeTwoEnabled && !cakeThreeOrLaterEnabled)
 
     /**
      * The typed plugin config a legacy entry stands for, or null if it identifies nothing.
@@ -220,7 +220,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val pluginAndThemeConfigs: Sequence<ThemeOrPluginConfig>
         get() {
             return themeConfigs.asSequence() +
-                    pluginConfigs.asSequence()
+                pluginConfigs.asSequence()
         }
 
     val enabled: Boolean
@@ -228,21 +228,18 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
             return cakeThreeOrLaterEnabled || cakeTwoEnabled
         }
 
-    override fun equals(other: Any?): Boolean {
-        return if (other is Settings) {
+    override fun equals(other: Any?): Boolean =
+        if (other is Settings) {
             this.state == other.state
         } else {
             false
         }
-    }
 
-    override fun hashCode(): Int {
-        return state.hashCode()
-    }
+    override fun hashCode(): Int =
+        state.hashCode()
 
-    override fun getState(): SettingsState {
-        return this.state
-    }
+    override fun getState(): SettingsState =
+        this.state
 
     override fun loadState(newState: SettingsState) {
         XmlSerializerUtil.copyBean(newState, this.state)
@@ -252,14 +249,12 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     companion object {
 
         @JvmStatic
-        fun getInstance(project: Project): Settings {
-            return project.getService(Settings::class.java)
-        }
+        fun getInstance(project: Project): Settings =
+            project.getService(Settings::class.java)
 
         @JvmStatic
-        fun getDefaults(project: Project): Settings {
-            return Settings(project)
-        }
+        fun getDefaults(project: Project): Settings =
+            Settings(project)
 
         @JvmStatic
         fun fromSettings(settings: Settings): Settings {

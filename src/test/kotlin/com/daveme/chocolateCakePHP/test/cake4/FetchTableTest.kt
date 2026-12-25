@@ -45,7 +45,7 @@ class FetchTableTest : Cake4BaseTestCase() {
             body = """
                 ${'$'}articles = ${'$'}this->fetchTable('Articles');
                 ${'$'}articles-><caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

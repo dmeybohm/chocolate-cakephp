@@ -33,27 +33,27 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
 
         // When typing $this-><caret>
         val fieldInControllerPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
-                .withParent(
-                        PlatformPatterns.psiElement(FieldReference::class.java)
-                                .with(ControllerFieldPattern)
-                )
+            .withParent(
+                PlatformPatterns.psiElement(FieldReference::class.java)
+                    .with(ControllerFieldPattern)
+            )
 
         // When typing $this->Movie-><caret>
         val nestedPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
-                .withParent(
+            .withParent(
+                PlatformPatterns.psiElement(FieldReference::class.java)
+                    .withFirstChild(
                         PlatformPatterns.psiElement(FieldReference::class.java)
-                                .withFirstChild(
-                                        PlatformPatterns.psiElement(FieldReference::class.java)
-                                                .with(UpperCaseFieldPattern)
-                                )
-                )
+                            .with(UpperCaseFieldPattern)
+                    )
+            )
 
         // When typing $this-><caret> inside a CakePHP 2 model
         val fieldOnVariablePattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
-                .withParent(
-                        PlatformPatterns.psiElement(FieldReference::class.java)
-                                .withFirstChild(PlatformPatterns.psiElement(Variable::class.java))
-                )
+            .withParent(
+                PlatformPatterns.psiElement(FieldReference::class.java)
+                    .withFirstChild(PlatformPatterns.psiElement(Variable::class.java))
+            )
         val modelProvider = CakeTwoModelAssociationCompletionProvider()
         extend(CompletionType.BASIC, fieldOnVariablePattern, modelProvider)
         extend(CompletionType.SMART, fieldOnVariablePattern, modelProvider)
@@ -140,9 +140,9 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                     it.name.removeFromEnd("Table", ignoreCase = true) !in loaded.members
                 }
                 completionResultSet.completeFromClasses(
-                        modelSubclasses,
-                        removeFromEnd = "Table",
-                        containingClasses = containingClasses,
+                    modelSubclasses,
+                    removeFromEnd = "Table",
+                    containingClasses = containingClasses,
                 )
             }
         }
@@ -161,7 +161,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 .filter { it.startsWith("\\") }
             val tableTypes = receiverTypes
                 .filter { it.isAnyTableClass() && phpIndex.getClassesByFQN(it).isNotEmpty() } +
-                    receiverTypes.filter { settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(it) }
+                receiverTypes.filter { settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(it) }
 
             // A receiver that does not resolve to a table or model, even by convention, has no
             // associations:
@@ -175,8 +175,8 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             }
             val loadedAliases = loaded.members.keys
             completionResultSet.completeFromClasses(
-                    modelClasses.filter { it.name.removeFromEnd("Table", ignoreCase = true) !in loadedAliases },
-                    removeFromEnd = "Table"
+                modelClasses.filter { it.name.removeFromEnd("Table", ignoreCase = true) !in loadedAliases },
+                removeFromEnd = "Table"
             )
         }
     }

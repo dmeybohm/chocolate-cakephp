@@ -200,9 +200,9 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
                         childText.contains("compact(", ignoreCase = true)) {
                         parameters.add(Pair(child.text, "compact"))
                     } else if (child.text.isNotBlank() &&
-                               child.elementType != PhpTokenTypes.chLPAREN &&
-                               child.elementType != PhpTokenTypes.chRPAREN &&
-                               child.elementType != PhpTokenTypes.opCOMMA) {
+                        child.elementType != PhpTokenTypes.chLPAREN &&
+                        child.elementType != PhpTokenTypes.chRPAREN &&
+                        child.elementType != PhpTokenTypes.opCOMMA) {
                         // Some other non-whitespace parameter
                         parameters.add(Pair(child.text, "unknown"))
                     }
@@ -394,7 +394,6 @@ class ViewVariableASTParsingTest : BasePlatformTestCase() {
         assertEquals(2, variableSetCalls.size)
     }
 
-    private fun createPhpFile(content: String): PsiFile {
-        return myFixture.configureByText("TestFile.php", content)
-    }
+    private fun createPhpFile(content: String): PsiFile =
+        myFixture.configureByText("TestFile.php", content)
 }

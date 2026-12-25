@@ -103,21 +103,18 @@ data class ThemeConfig(
     override val assetPath: String = "webroot"
 ) : ThemeOrPluginConfig
 
-fun defaultPluginConfig(): PluginConfig {
-    return CakeThreeAndLaterPluginConfig()
-}
+fun defaultPluginConfig(): PluginConfig =
+    CakeThreeAndLaterPluginConfig()
 
-fun defaultThemeConfig(): ThemeConfig {
-    return ThemeConfig()
-}
+fun defaultThemeConfig(): ThemeConfig =
+    ThemeConfig()
 
 /**
  * The plugin that [pluginName] names in dot notation, such as `MyPlugin` in `MyPlugin.sidebar`, or
  * null when none is configured.
  */
-fun Settings.findPluginConfigByName(pluginName: String): PluginConfig? {
-    return pluginConfigs.find { it.effectivePluginName() == pluginName }
-}
+fun Settings.findPluginConfigByName(pluginName: String): PluginConfig? =
+    pluginConfigs.find { it.effectivePluginName() == pluginName }
 
 /**
  * A name split at a prefix that names a configured plugin, such as `Plugin.rest`.

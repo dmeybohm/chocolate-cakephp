@@ -51,15 +51,15 @@ class CustomFinderGotoDeclarationHandler : GotoDeclarationHandler {
         val reference = methodReference.classReference ?: return PsiElement.EMPTY_ARRAY
         val completedType = reference.type.lookupCompleteType(sourceElement.project, phpIndex, null)
         val tableTypes = completedType.types.mapNotNull { type ->
-                when {
-                    type.isPluginSpecificTypeForQueryBuilder() -> type.unwrapFromPluginSpecificTypeForQueryBuilder()
-                    type.isAnyTableClass() -> type
-                    else -> null
-                }
+            when {
+                type.isPluginSpecificTypeForQueryBuilder() -> type.unwrapFromPluginSpecificTypeForQueryBuilder()
+                type.isAnyTableClass() -> type
+                else -> null
             }
+        }
             .filter {
                 it.startsWith("\\") &&  // only full-formed classes
-                        !it.isTopLevelTableClass() // more specific types only
+                    !it.isTopLevelTableClass() // more specific types only
             }
             .distinct()
 

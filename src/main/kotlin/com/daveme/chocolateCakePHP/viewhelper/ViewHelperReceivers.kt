@@ -108,7 +108,7 @@ object ViewHelperReceivers {
             cells.values.flatMap { it?.classFqns.orEmpty() }
         }
         val fqns = viewClassType?.classFqns.orEmpty() +
-                controllers.flatMap { it?.classFqns.orEmpty() } + cellFqns
+            controllers.flatMap { it?.classFqns.orEmpty() } + cellFqns
         if (fqns.isEmpty()) {
             return null
         }
@@ -118,7 +118,7 @@ object ViewHelperReceivers {
             classFqns = fqns,
             classes = fqns.flatMap { phpIndex.getClassesByFQN(it) },
             hasInitializeLoad = callersDetermine || isDeterminedByCells ||
-                    (perReceiver.isNotEmpty() && perReceiver.values.all { it.determinesHelper() }),
+                (perReceiver.isNotEmpty() && perReceiver.values.all { it.determinesHelper() }),
         )
     }
 

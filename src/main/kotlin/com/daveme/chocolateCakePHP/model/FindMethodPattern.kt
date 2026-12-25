@@ -24,7 +24,7 @@ object FindMethodPattern :
         }
         val classRefType = methodReference.classReference?.type ?: return false
         return classRefType.isProbablyControllerClass() ||
-                classRefType.isProbablyTableClass() ||
-                classRefType.isProbablyQueryObject()
+            classRefType.isProbablyTableClass() ||
+            classRefType.isProbablyQueryObject()
     }
 }

@@ -27,7 +27,7 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
     override fun tearDown() {
         try {
             PropertiesComponent.getInstance(project).unsetValue(INDEXED_STATE_KEY)
-        PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
+            PropertiesComponent.getInstance(project).unsetValue(ENABLED_WHEN_INDEXED_KEY)
             loadSettings {}
         } finally {
             super.tearDown()

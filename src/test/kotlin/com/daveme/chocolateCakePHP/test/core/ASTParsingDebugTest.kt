@@ -9,9 +9,8 @@ import com.jetbrains.php.lang.PhpFileType
  */
 class ASTParsingDebugTest : BasePlatformTestCase() {
 
-    override fun getTestDataPath(): String {
-        return "src/test/fixtures"
-    }
+    override fun getTestDataPath(): String =
+        "src/test/fixtures"
 
     fun `test simple AST node traversal`() {
         val phpCode = """

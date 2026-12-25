@@ -34,7 +34,7 @@ fun PhpType.isProbablyTableLocatorClass(): Boolean =
         }
     } else {
         this.types.any { it.contains("Locator", ignoreCase = true) ||
-                it.hasGetTableLocatorMethodCall()
+            it.hasGetTableLocatorMethodCall()
         }
     }
 

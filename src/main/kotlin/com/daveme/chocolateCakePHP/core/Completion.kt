@@ -71,8 +71,8 @@ fun CompletionResultSet.completeFromClasses(
             return@forEach
         }
         val lookupElement = LookupElementBuilder.create(targetName)
-                .withIcon(PhpIcons.FIELD)
-                .withTypeText(klass.type.toString().substring(1))
+            .withIcon(PhpIcons.FIELD)
+            .withTypeText(klass.type.toString().substring(1))
         this.addElement(lookupElement)
     }
 }

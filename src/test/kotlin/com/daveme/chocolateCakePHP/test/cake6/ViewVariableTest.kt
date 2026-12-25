@@ -40,7 +40,7 @@ class ViewVariableTest : Cake6BaseTestCase() {
         // Should have MoviesTable type (from fetchTable type provider via PSI)
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain MoviesTable, but got: ${typeText}",
-                   typeText?.contains("MoviesTable") == true)
+            typeText?.contains("MoviesTable") == true)
     }
 
     fun `test variable list is communicated from nested controller to view`() {
@@ -101,9 +101,9 @@ class ViewVariableTest : Cake6BaseTestCase() {
         // Verify variables are available (should have 2: $moviesTable and $title)
         val result = completionsInView("Movie/direct_call_test", "echo \$<caret>")
         assertTrue("Should contain \$moviesTable, but got: $result",
-                   result.contains("\$moviesTable"))
+            result.contains("\$moviesTable"))
         assertTrue("Should contain \$title, but got: $result",
-                   result.contains("\$title"))
+            result.contains("\$title"))
 
         // Verify type from direct method call is resolved
         val typeText = typeTextOf("\$moviesTable")
@@ -111,7 +111,7 @@ class ViewVariableTest : Cake6BaseTestCase() {
         // Verify type is resolved correctly from direct method call
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain MoviesTable (from direct fetchTable call), but got: ${typeText}",
-                   typeText?.contains("MoviesTable") == true)
+            typeText?.contains("MoviesTable") == true)
     }
 
     fun `test property access in set resolves type correctly`() {
@@ -159,7 +159,7 @@ class ViewVariableTest : Cake6BaseTestCase() {
         // Accept either mixed or string as valid
         assertNotNull(typeText)
         assertTrue("Type should be string or mixed, but got: ${typeText}",
-                   typeText == "string" || typeText == "mixed")
+            typeText == "string" || typeText == "mixed")
     }
 
     fun `test single variable in array set`() {
@@ -368,7 +368,7 @@ class ViewVariableTest : Cake6BaseTestCase() {
         assertTrue("compact view var missing: $result", result.contains("\$metadata"))
         val crumbsType = typeTextOf("\$crumbs")
         assertTrue("Expected an array type for crumbs, got: $crumbsType",
-                   crumbsType == "string[]" || crumbsType == "array")
+            crumbsType == "string[]" || crumbsType == "array")
     }
 
     fun `test type of variable passed to element chains through the template`() {
