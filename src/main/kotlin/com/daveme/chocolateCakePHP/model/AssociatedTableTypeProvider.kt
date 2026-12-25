@@ -25,12 +25,84 @@ import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.Variable
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
+import org.jetbrains.annotations.VisibleForTesting
 
+/**
+ * Types an association of a table, such as `$this->Movies->Articles`, as the association and the
+ * table class it leads to.
+ */
 class AssociatedTableTypeProvider : PhpTypeProvider4 {
 
     companion object {
-        const val TYPE_PROVIDER_CHAR = '\u8317'
-        const val TYPE_PROVIDER_END_CHAR = '\u8301'
+        private const val TYPE_PROVIDER_CHAR = '\u8317'
+        private const val END_CHAR = '\u8301'
+
+        fun isAssociationSignature(type: String): Boolean = type.startsWith("#$TYPE_PROVIDER_CHAR")
+
+        @VisibleForTesting
+        internal fun signatureOf(association: DeferredAssociation): String =
+            when (association) {
+                is DeferredAssociation.InChain ->
+                    "#$TYPE_PROVIDER_CHAR.v1.${association.name}.${association.receiverSignature}$END_CHAR"
+                is DeferredAssociation.OfTable ->
+                    "#$TYPE_PROVIDER_CHAR.v2.${association.name}.${association.tableSignature}$END_CHAR"
+                is DeferredAssociation.OfThis ->
+                    "#$TYPE_PROVIDER_CHAR.v3.${association.name}.${association.tableClass}"
+            }
+
+        /**
+         * Reads a signature as [complete] is given it, whole.
+         */
+        @VisibleForTesting
+        internal fun associationToComplete(expression: String): DeferredAssociation? =
+            expression.substringOrNull(2)?.let { associationBySignature(it) }
+
+        /**
+         * Reads a signature as [getBySignature] is given it, without the `#` and the key.
+         */
+        @VisibleForTesting
+        internal fun associationBySignature(expression: String): DeferredAssociation? {
+            val version = expression.substringOrNull(1, 3) ?: return null
+            val fields = expression.substringOrNull(4) ?: return null
+            val name = fields.substringBefore('.')
+            return when (version) {
+                // The platform also asks for this one cut off after the name, with no receiver:
+                "v1" -> DeferredAssociation.InChain(name, fields.substringAfter('.', "").substringBefore(END_CHAR))
+                "v2" -> {
+                    val tableSignature = fields.substringAfter('.', "").substringBefore(END_CHAR, "")
+                    if (name.isEmpty() || tableSignature.isEmpty()) {
+                        null
+                    } else {
+                        DeferredAssociation.OfTable(name, tableSignature)
+                    }
+                }
+                "v3" -> DeferredAssociation.OfThis(name, fields.substringAfter('.'))
+                else -> null
+            }
+        }
+    }
+
+    /**
+     * An association whose type is worked out once the indexes can be read.
+     */
+    @VisibleForTesting
+    internal sealed interface DeferredAssociation {
+        val name: String
+
+        /**
+         * `$this->Articles` where another field is read from it, as in `$this->Articles->Movies`.
+         */
+        data class InChain(override val name: String, val receiverSignature: String) : DeferredAssociation
+
+        /**
+         * `$movies->Articles`, on a variable, a field or a call that gives a table.
+         */
+        data class OfTable(override val name: String, val tableSignature: String) : DeferredAssociation
+
+        /**
+         * `$this->Authors` inside a table class.
+         */
+        data class OfThis(override val name: String, val tableClass: String) : DeferredAssociation
     }
 
     override fun getKey(): Char = TYPE_PROVIDER_CHAR
@@ -38,80 +110,66 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
     override fun getType(psiElement: PsiElement): PhpType? {
         val fieldReference = psiElement as? FieldReference ?: return null
         val fieldName = fieldReference.name ?: return null
-        if (fieldName.isEmpty()) return null
-
         val settings = Settings.getInstance(fieldReference.project)
-        if (!settings.cakeThreeOrLaterEnabled) {
+        if (!settings.cakeThreeOrLaterEnabled || !fieldName.startsWithUppercaseCharacter()) {
             return null
         }
+        val association = deferredAssociation(fieldReference, fieldName) ?: return null
+        return PhpType().add(signatureOf(association))
+    }
 
-        // $this->Authors inside a table class:
-        val receiverTable = thisTableClass(fieldReference)
-        if (fieldName.startsWithUppercaseCharacter() && receiverTable != null) {
-            return PhpType().add("#${key}.v3.${fieldName}.${receiverTable}")
+    private fun deferredAssociation(fieldReference: FieldReference, fieldName: String): DeferredAssociation? {
+        val ownTable = thisTableClass(fieldReference)
+        if (ownTable != null) {
+            return DeferredAssociation.OfThis(fieldName, ownTable)
         }
-
-        // $this->Articles->Movies:
-        if (fieldName.startsWithUppercaseCharacter() &&
-            fieldReference.parent is FieldReference
-        ) {
-            val parent = fieldReference.parent as? FieldReference ?: return null
-            val parentFieldName = parent.name ?: return null
-            if (!parentFieldName.startsWithUppercaseCharacter()) {
-                return null
-            }
-            val receiverSignature = receiverSignature(fieldReference.firstChild)
-            val endChar = TYPE_PROVIDER_END_CHAR
-            return PhpType().add("#${key}.v1.${fieldName}.${receiverSignature}${endChar}")
+        val parent = fieldReference.parent
+        if (parent is FieldReference) {
+            return associationInChain(fieldReference, fieldName, parent)
         }
+        val tableSignature = when (val receiver = fieldReference.firstChild) {
+            is Variable -> tableSignatureOfVariable(receiver)
+            is FieldReference -> receiverSignature(receiver) // $this->Movies->Articles
+            is MethodReference -> tableSignatureOfCall(receiver)
+            else -> null
+        }
+        return tableSignature?.let { DeferredAssociation.OfTable(fieldName, it) }
+    }
 
-        if (!fieldName.startsWithUppercaseCharacter()) {
+    // $this->Articles->Movies:
+    private fun associationInChain(
+        fieldReference: FieldReference,
+        fieldName: String,
+        parent: FieldReference
+    ): DeferredAssociation? {
+        val parentFieldName = parent.name ?: return null
+        if (!parentFieldName.startsWithUppercaseCharacter()) {
             return null
         }
-        when (fieldReference.firstChild) {
-            is Variable -> {
-                // $movies = $this->fetchTable("Movies");
-                // $movies->Articles
-                //
-                // $movies = TableRegistry::get("Movies");
-                // $movies->Articles
-                //
-                // $movies = $this->getTableLocator()->get("Movies");
-                // $movies->Articles
-                val variable = fieldReference.firstChild as Variable
-                val variableSignature = variable.signature
-                val hasFetchTable = variableSignature.hasFetchTableMethodCall() ||
-                    variableSignature.hasGetTableLocatorMethodCall() ||
-                    variableSignature.hasTableRegistryGetCall()
-                val endChar = TYPE_PROVIDER_END_CHAR
-                if (hasFetchTable)  {
-                    return PhpType().add("#${key}.v2.${fieldName}.${variableSignature}${endChar}")
-                }
-            }
-            is FieldReference -> {
-                // $this->Movies->Articles
-                val innerSignature = receiverSignature(fieldReference.firstChild)
-                val endChar = TYPE_PROVIDER_END_CHAR
-                return PhpType().add("#${key}.v2.${fieldName}.${innerSignature}${endChar}")
-            }
-            is MethodReference -> {
-                // $this->fetchTable("Movies")->Articles
-                // $this->getTableLocator()->get("Movies")->Articles
-                // TableRegistry::get("Movies")->Articles
-                val methodReference = fieldReference.firstChild as MethodReference
-                if (
-                    methodReference.name.equals("fetchTable", ignoreCase = true) ||
-                    isTableLocatorCall(methodReference) ||
-                    isTableRegistryGetCall(methodReference)
-                ) {
-                    val methodSignature = methodReference.signature
-                    val endChar = TYPE_PROVIDER_END_CHAR
-                    return PhpType().add("#${key}.v2.${fieldName}.${methodSignature}${endChar}")
-                }
-            }
+        return DeferredAssociation.InChain(fieldName, receiverSignature(fieldReference.firstChild))
+    }
+
+    // $movies = $this->fetchTable("Movies");
+    // $movies->Articles
+    //
+    // $movies = TableRegistry::get("Movies");
+    // $movies->Articles
+    //
+    // $movies = $this->getTableLocator()->get("Movies");
+    // $movies->Articles
+    private fun tableSignatureOfVariable(variable: Variable): String? =
+        variable.signature.takeIf {
+            it.hasFetchTableMethodCall() || it.hasGetTableLocatorMethodCall() || it.hasTableRegistryGetCall()
         }
 
-        return null
+    // $this->fetchTable("Movies")->Articles
+    // $this->getTableLocator()->get("Movies")->Articles
+    // TableRegistry::get("Movies")->Articles
+    private fun tableSignatureOfCall(call: MethodReference): String? {
+        val givesTable = call.name.equals("fetchTable", ignoreCase = true) ||
+            isTableLocatorCall(call) ||
+            isTableRegistryGetCall(call)
+        return if (givesTable) call.signature else null
     }
 
     override fun complete(expression: String, project: Project): PhpType? {
@@ -119,33 +177,19 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             return null
         }
 
-        val version = expression.substringOrNull(3, 5) ?: return null
-        val possibleTableName = expression.substringOrNull(6) ?: return null
+        val association = associationToComplete(expression) ?: return null
         val settings = Settings.getInstance(project)
         if (!settings.cakeThreeOrLaterEnabled) {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)
-        val associationName = possibleTableName.substringBefore('.')
-        return when (version) {
-            "v1" -> {
-                val receiverSignature = possibleTableName.substringAfter('.', "")
-                    .substringBefore(TYPE_PROVIDER_END_CHAR)
-                configuredAssociationType(
-                    phpIndex,
-                    settings,
-                    associationName,
-                    receiverTableClasses(project, phpIndex, receiverSignature)
-                )
-            }
-            "v3" -> configuredAssociationType(
-                phpIndex,
-                settings,
-                associationName,
-                listOf(possibleTableName.substringAfter('.'))
-            )
-            else -> null
+        val receiverTables = when (association) {
+            is DeferredAssociation.InChain ->
+                receiverTableClasses(project, phpIndex, association.receiverSignature)
+            is DeferredAssociation.OfThis -> listOf(association.tableClass)
+            is DeferredAssociation.OfTable -> return null
         }
+        return configuredAssociationType(phpIndex, settings, association.name, receiverTables)
     }
 
     override fun getBySignature(
@@ -162,34 +206,27 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         if (!settings.cakeThreeOrLaterEnabled) {
             return emptyList()
         }
-        val version = expression.substringOrNull(1, 3)
+        val association = associationBySignature(expression) as? DeferredAssociation.OfTable
             ?: return emptyList()
-        if (version != "v2") {
-            return emptyList()
-        }
-        val tableEnd = expression.substringOrNull(4)?.indexOf('.')
-        if (tableEnd == null || tableEnd <= 0) {
-            return emptyList()
-        }
-        val possibleTableName = expression.substringOrNull(4, tableEnd + 4)
-            ?: return emptyList()
-        val endChar = TYPE_PROVIDER_END_CHAR
-        val signatureEnd = expression.substringOrNull(tableEnd + 5)?.indexOf(endChar)
-            ?: return emptyList()
-        if (signatureEnd <= 0) {
-            return emptyList()
-        }
-        val signature = expression.substring(tableEnd + 5, signatureEnd + tableEnd + 5)
+        return associationTableClasses(settings, association, set)
+    }
+
+    private fun associationTableClasses(
+        settings: Settings,
+        association: DeferredAssociation.OfTable,
+        visited: Set<String>
+    ): Collection<PhpNamedElement> {
+        val project = settings.project
         val phpIndex = PhpIndex.getInstance(project)
 
         // TODO I think we can't use getBySignature here because getBySignature() isn't
         //      implemented on the TableLocatorTypeProvider, but that may work better
         val varType = PhpType()
-        signature.split("|")
+        association.tableSignature.split("|")
             .filter { !it.contains(TYPE_PROVIDER_CHAR) } // avoid recursion
             .forEach { varType.add(it) }
 
-        val completeType = varType.lookupCompleteType(project, phpIndex, set)
+        val completeType = varType.lookupCompleteType(project, phpIndex, visited)
         if (completeType.types.isEmpty()) {
             return emptyList()
         }
@@ -200,11 +237,11 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 project,
                 tableTypes,
                 setOf(MemberKind.ASSOCIATION),
-                possibleTableName
+                association.name
             )
             val resultClasses = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {
-                resultClasses += phpIndex.possibleTableClasses(settings, possibleTableName)
+                resultClasses += phpIndex.possibleTableClasses(settings, association.name)
             }
             if (resultClasses.isNotEmpty()) {
                 // todo add association classes?

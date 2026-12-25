@@ -107,7 +107,8 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         }
 
         // $this->Movies->Reviews->find():
-        val associationField = receiver.type.types.firstOrNull { it.isAssociationSignature() }
+        val associationField = receiver.type.types
+            .firstOrNull { AssociatedTableTypeProvider.isAssociationSignature(it) }
         if (associationField != null) {
             return PhpType().add("#${key}.${name}.${associationField}")
         }
@@ -126,9 +127,6 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         return result
     }
 
-    private fun String.isAssociationSignature(): Boolean =
-        startsWith("#${AssociatedTableTypeProvider.TYPE_PROVIDER_CHAR}")
-
     private fun tableClassOf(methodRef: MethodReference, settings: Settings): PhpType? {
         val tableClass = tableClassFqnFromLocatorCall(settings, methodRef) ?: return null
         return PhpType().add(tableClass)
@@ -143,7 +141,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         val (_, invokingMethodName, wrappedType) = expression.split('.', limit = 3)
 
         if (isConfiguredFieldSignature(wrappedType) ||
-            wrappedType.isAssociationSignature()
+            AssociatedTableTypeProvider.isAssociationSignature(wrappedType)
         ) {
             // Resolve the field to its table classes first:
             val result = PhpType()
