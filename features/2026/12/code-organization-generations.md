@@ -414,3 +414,8 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after review: `PluginConfigsMemo` is gone, and `pluginConfigs` is worked out on each read.
   The memo had to name every setting the classification of a legacy entry reads, and compared the
   whole stored list on each read to save one pass over it.
+- Changed after review: without the memo, each legacy namespace was looked for in the whole list of
+  configs on every read. They are looked up in a set now, and a project with no legacy namespaces
+  skips it. A read of `pluginConfigs` was measured at 0.4 µs with 50 configs, and at 8 µs with 200
+  configs and 200 legacy namespaces, where it was 83 µs. `possibleTableClasses` took 61 µs and
+  146 µs in the same cases, so the memo is not needed for it.

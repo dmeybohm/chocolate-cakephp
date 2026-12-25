@@ -134,16 +134,13 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
         pluginNamespaces: List<String>,
         pluginConfigs: List<PluginConfig>
     ): List<PluginConfig> {
-        val result = pluginConfigs.toMutableList()
-        for (pluginNamespace in pluginNamespaces) {
-            if (pluginConfigs.none { it is CakeThreeAndLaterPluginConfig && it.namespace == pluginNamespace }) {
-                result += CakeThreeAndLaterPluginConfig(
-                    namespace = pluginNamespace,
-                    pluginPath = ""
-                )
-            }
+        if (pluginNamespaces.isEmpty()) {
+            return pluginConfigs
         }
-        return result
+        val configuredNamespaces = pluginConfigs.filterIsInstance<CakeThreeAndLaterPluginConfig>()
+            .mapTo(HashSet()) { it.namespace }
+        return pluginConfigs + pluginNamespaces.filter { it !in configuredNamespaces }
+            .map { CakeThreeAndLaterPluginConfig(namespace = it, pluginPath = "") }
     }
 
     /**
