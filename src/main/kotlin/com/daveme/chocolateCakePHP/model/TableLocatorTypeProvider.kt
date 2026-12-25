@@ -17,6 +17,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.MethodReference
+import com.jetbrains.php.lang.psi.elements.PhpExpression
 import com.jetbrains.php.lang.psi.elements.PhpNamedElement
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
@@ -41,94 +42,90 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             return null
         }
 
+        val receiver = psiElement.classReference ?: return null
         val name = psiElement.name
-        if (name.equals("fetchTable", ignoreCase = true)) {
-            val classReference = psiElement.classReference ?: return null
-            val referenceType = classReference.type.filterUnknown()
-            for (type in referenceType.types) {
-                if (type.isAnyControllerClass() || type.isAnyCellClass()) {
-                    val tableClass = getTableClass(psiElement, settings)
-                    if (tableClass != null) {
-                        return tableClass
-                    }
-                }
-            }
-        } else if (name.equals("get", ignoreCase = true)) {
-            val classReference = psiElement.classReference ?: return null
-            val result = PhpType()
-            for (type in classReference.type.types) {
-                if (
-                    type.hasGetTableLocatorMethodCall() ||
-                    (psiElement.isStatic && type.isTableRegistryClass())
-                ) {
-                    // $this->getTableLocator()->get("Movies")
-                    // TableRegistry::get("Movies")
-                    val tableClass = getTableClass(psiElement, settings)
-                    if (tableClass != null) {
-                        return tableClass
-                    }
-                } else if (type.startsWith("\\") && type.isAnyTableClass()) {
-                    // $this->Movies->get():
-                    return PhpType().add(type.tableToEntityClass())
-                } else if (isConfiguredFieldSignature(type)) {
-                    // $this->Movies->get():
-                    return PhpType().add("#${key}.${name}.${type}")
-                } else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
-                    // $this->Movies->Articles->get():
-                    val wrappedType = type.split(CONTROLLER_FIELD_SIGNATURE_KEY).last()
-                    return PhpType().add("#${key}.${name}.${wrappedType}")
-                }
-            }
-            return result
-        } else {
-            val classReference = psiElement.classReference ?: return null
+        return when {
+            name.equals("fetchTable", ignoreCase = true) -> typeOfFetchTable(psiElement, receiver, settings)
+            name.equals("get", ignoreCase = true) -> typeOfGet(psiElement, receiver, settings)
+            else -> typeOfQueryOrTableCall(psiElement, receiver)
+        }
+    }
 
-            // The parent of the find expression already has a type of this provider:
-            for (type in classReference.type.types) {
-                if (type.isPluginSpecificTypeForQueryBuilder()) {
-                    val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
-                    return PhpType().add("#${key}.${name}.${unwrappedType}")
-                } else if (type.startsWith(RECURSIVE_START)) {
-                    val wrappedType = type.split('.', limit = 3)[2]
-                    return PhpType().add("#${key}.${name}.${wrappedType}")
-                }
-            }
-            if (name.equals("find", ignoreCase = true)) {
-                val classRefType = classReference.type.filterUnknown()
+    private fun typeOfFetchTable(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType? {
+        val isOnControllerOrCell = receiver.type.filterUnknown().types
+            .any { it.isAnyControllerClass() || it.isAnyCellClass() }
+        return if (isOnControllerOrCell) getTableClass(call, settings) else null
+    }
 
-                // $this->Movies->find():
-                val configuredField = classReference.type.types.firstOrNull {
-                    isConfiguredFieldSignature(it)
+    // get() on a table locator gives a table, and on a table an entity:
+    private fun typeOfGet(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType {
+        for (type in receiver.type.types) {
+            if (
+                type.hasGetTableLocatorMethodCall() ||
+                (call.isStatic && type.isTableRegistryClass())
+            ) {
+                // $this->getTableLocator()->get("Movies")
+                // TableRegistry::get("Movies")
+                val tableClass = getTableClass(call, settings)
+                if (tableClass != null) {
+                    return tableClass
                 }
-                if (configuredField != null) {
-                    return PhpType().add("#${key}.${name}.${configuredField}")
-                }
-
-                // $this->Movies->Reviews->find():
-                val associationField = classReference.type.types.firstOrNull { it.isAssociationSignature() }
-                if (associationField != null) {
-                    return PhpType().add("#${key}.${name}.${associationField}")
-                }
-
-                // TODO: handle incomplete types here by deferring lookup to
-                //       complete method
-                if (!classRefType.isComplete) {
-                    return null
-                }
-
-                val result = PhpType()
-                for (eachClassRefType in classRefType.types) {
-                    if (eachClassRefType.startsWith("\\") &&
-                        eachClassRefType.isAnyTableClass()
-                    ) {
-                        result.add(eachClassRefType.wrapInPluginSpecificTypeForQueryBuilder())
-                    }
-                }
-                return result
+            } else if (type.startsWith("\\") && type.isAnyTableClass()) {
+                // $this->Movies->get():
+                return PhpType().add(type.tableToEntityClass())
+            } else if (isConfiguredFieldSignature(type)) {
+                // $this->Movies->get():
+                return PhpType().add("#${key}.${call.name}.${type}")
+            } else if (type.startsWith("#${CONTROLLER_FIELD_SIGNATURE_KEY}")) {
+                // $this->Movies->Articles->get():
+                val wrappedType = type.split(CONTROLLER_FIELD_SIGNATURE_KEY).last()
+                return PhpType().add("#${key}.${call.name}.${wrappedType}")
             }
         }
+        return PhpType()
+    }
 
-        return null
+    private fun typeOfQueryOrTableCall(call: MethodReference, receiver: PhpExpression): PhpType? {
+        val name = call.name
+
+        // A query already has a type of this provider, which carries its table through the chain:
+        for (type in receiver.type.types) {
+            if (type.isPluginSpecificTypeForQueryBuilder()) {
+                val unwrappedType = type.unwrapFromPluginSpecificTypeForQueryBuilder()
+                return PhpType().add("#${key}.${name}.${unwrappedType}")
+            } else if (type.startsWith(RECURSIVE_START)) {
+                val wrappedType = type.split('.', limit = 3)[2]
+                return PhpType().add("#${key}.${name}.${wrappedType}")
+            }
+        }
+        if (!name.equals("find", ignoreCase = true)) {
+            return null
+        }
+
+        // $this->Movies->find():
+        val configuredField = receiver.type.types.firstOrNull { isConfiguredFieldSignature(it) }
+        if (configuredField != null) {
+            return PhpType().add("#${key}.${name}.${configuredField}")
+        }
+
+        // $this->Movies->Reviews->find():
+        val associationField = receiver.type.types.firstOrNull { it.isAssociationSignature() }
+        if (associationField != null) {
+            return PhpType().add("#${key}.${name}.${associationField}")
+        }
+
+        // TODO: handle incomplete types here by deferring lookup to
+        //       complete method
+        val receiverType = receiver.type.filterUnknown()
+        if (!receiverType.isComplete) {
+            return null
+        }
+
+        val result = PhpType()
+        receiverType.types
+            .filter { it.startsWith("\\") && it.isAnyTableClass() }
+            .forEach { result.add(it.wrapInPluginSpecificTypeForQueryBuilder()) }
+        return result
     }
 
     private fun String.isAssociationSignature(): Boolean =
