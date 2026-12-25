@@ -58,7 +58,7 @@ fun PhpType.isDefinitelyTableClass(): Boolean =
 /**
  * Whether this type is complete and is the table registry.
  */
-fun PhpType.isDefinitelyTableRegistryClass(): Boolean =
+private fun PhpType.isDefinitelyTableRegistryClass(): Boolean =
     this.isComplete && this.types.any { it.isTableRegistryClass() }
 
 /**

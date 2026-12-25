@@ -134,7 +134,7 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
     return parentPsiDir.add(psiFile) as? PsiFile
 }
 
-fun String.mnemonicEscape(): String =
+private fun String.mnemonicEscape(): String =
     this.replace("_", "__")
 
 fun createViewActionPopupFromLocations(

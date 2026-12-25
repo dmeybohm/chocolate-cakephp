@@ -19,7 +19,7 @@ import com.jetbrains.php.lang.psi.elements.Variable
 /**
  * The nearest enclosing method, function or closure, else the containing file.
  */
-internal fun enclosingScope(element: PsiElement): PsiElement =
+private fun enclosingScope(element: PsiElement): PsiElement =
     PsiTreeUtil.getParentOfType(element, Function::class.java) ?: element.containingFile
 
 /**

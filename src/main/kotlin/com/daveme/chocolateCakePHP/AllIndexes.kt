@@ -41,7 +41,7 @@ fun requestAllIndexesRebuild() {
  * The settings the indexes are built from, once detection is applied: whether the plugin is
  * enabled, the versions enabled, the major version, the namespace and the app directories.
  */
-fun indexedStateOf(settings: Settings): String =
+private fun indexedStateOf(settings: Settings): String =
     listOf(
         settings.enabled,
         settings.cakeTwoEnabled,
@@ -86,7 +86,7 @@ fun rebuildIndexesIfStateChanged(project: Project, rebuild: () -> Unit = ::reque
 /**
  * Runs [rebuildIndexesIfStateChanged] in the background.
  */
-fun scheduleRebuildIfStateChanged(project: Project) {
+private fun scheduleRebuildIfStateChanged(project: Project) {
     val application = ApplicationManager.getApplication()
     // A rebuild in the middle of a test reindexes the fixture project under it:
     if (application.isUnitTestMode) {

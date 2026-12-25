@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.daveme.chocolateCakePHP.core.removeFromEnd
 import com.daveme.chocolateCakePHP.core.removeFromStart
 
-fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
+private fun String.conditionalCamelCaseToUnderscore(convert: Boolean): String =
     if (convert) {
         this.camelCaseToUnderscore()
     } else {

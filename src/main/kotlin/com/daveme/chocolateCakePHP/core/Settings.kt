@@ -138,7 +138,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     /**
      * The typed plugin config a legacy entry stands for, or null if it identifies nothing.
      */
-    fun classifyLegacyPluginConfig(legacy: LegacyPluginConfig): PluginConfig? {
+    private fun classifyLegacyPluginConfig(legacy: LegacyPluginConfig): PluginConfig? {
         val hasNamespace = legacy.namespace.isNotBlank() && legacy.namespace != "\\"
         if (hasNamespace || !pluginPathIsCakeTwo(legacy.pluginPath)) {
             return CakeThreeAndLaterPluginConfig(

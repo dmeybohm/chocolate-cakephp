@@ -94,7 +94,7 @@ internal object CakeTwoClassConventions : ClassConventions() {
             phpIndex.getAllSubclassesRecursively(COMPONENT_BASE_CLASS).filter { it.fqn != APP_COMPONENT_CLASS }
 }
 
-internal object CakeThreeAndLaterClassConventions : ClassConventions() {
+private object CakeThreeAndLaterClassConventions : ClassConventions() {
 
     override fun helperFqns(settings: Settings, name: String) =
         inFrameworkAppAndPlugins(settings, "View\\Helper\\${name}Helper")

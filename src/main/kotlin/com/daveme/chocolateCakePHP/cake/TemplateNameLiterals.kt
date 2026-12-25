@@ -122,7 +122,7 @@ internal fun extractTemplateNames(node: ASTNode, ctx: ScopeAssignments): List<St
 /**
  * A template name, given by the node of the string or concatenation that spells it.
  */
-internal data class TemplateNameNode(
+private data class TemplateNameNode(
     /**
      * A string, or a concatenation building the name.
      */
@@ -163,7 +163,7 @@ internal data class TemplateNameNode(
  * The walk reads the AST and touches neither PSI nor the project, so the indexes run it as
  * well as the gutter markers, and they always agree.
  */
-internal fun templateNameNodes(node: ASTNode, ctx: ScopeAssignments): List<TemplateNameNode> =
+private fun templateNameNodes(node: ASTNode, ctx: ScopeAssignments): List<TemplateNameNode> =
     templateNameNodes(node, ctx, HashSet(), throughVariable = false)
 
 // [visited] holds the assigned values already expanded on the current path, and stops cycles

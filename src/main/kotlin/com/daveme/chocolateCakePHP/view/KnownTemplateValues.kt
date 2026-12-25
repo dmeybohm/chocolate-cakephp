@@ -105,7 +105,7 @@ private fun knownJoinedLiterals(
  * or one no assignment reaches. An assignment that a later one replaces on the way to the use,
  * in a block that holds the use, does not reach it.
  */
-fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
+private fun knownAssignments(variable: Variable): List<AssignmentExpression>? {
     val name = variable.name ?: return null
     if (name == "this") {
         return null

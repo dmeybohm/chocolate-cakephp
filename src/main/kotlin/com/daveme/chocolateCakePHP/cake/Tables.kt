@@ -48,7 +48,7 @@ fun PhpIndex.getPossibleTableClasses(settings: Settings, possibleTableName: Stri
 /**
  * The class a table locator alias names, or null if the alias can't name a class.
  */
-fun tableClassFqnFromAlias(settings: Settings, alias: String): String? {
+private fun tableClassFqnFromAlias(settings: Settings, alias: String): String? {
     if (alias.isEmpty() || alias.length >= 255) {
         return null
     }
