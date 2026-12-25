@@ -15,6 +15,9 @@ import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Goes from a helper read in a template or another helper, such as `$this->Html`, to its class.
+ */
 class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
 
     override fun getGotoDeclarationTargets(psiElement: PsiElement?, i: Int, editor: Editor): Array<PsiElement>? {

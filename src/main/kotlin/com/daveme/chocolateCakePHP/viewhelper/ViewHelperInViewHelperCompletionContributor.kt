@@ -19,6 +19,9 @@ import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
 
+/**
+ * Completes the helpers of another helper, such as `$this->Html` inside a helper class.
+ */
 class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
 
     init {
