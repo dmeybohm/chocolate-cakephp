@@ -62,7 +62,7 @@ fun ASTNode.isString() = this.elementType == PhpElementTypes.STRING
 fun ASTNode.isHeredoc() = this.elementType == PhpElementTypes.HEREDOC
 fun ASTNode.isArrayCreationExpression() = this.elementType == PhpElementTypes.ARRAY_CREATION_EXPRESSION
 fun ASTNode.isFunctionCall() = this.elementType == PhpElementTypes.FUNCTION_CALL
-fun ASTNode.isModifierList() = this.elementType == PhpElementTypes.MODIFIER_LIST
+private fun ASTNode.isModifierList() = this.elementType == PhpElementTypes.MODIFIER_LIST
 fun ASTNode.isArrayAccessExpression() = this.elementType == PhpElementTypes.ARRAY_ACCESS_EXPRESSION
 fun ASTNode.isHashArrayElement() = this.elementType == PhpElementTypes.HASH_ARRAY_ELEMENT
 fun ASTNode.isArrayKey() = this.elementType == PhpElementTypes.ARRAY_KEY
@@ -72,8 +72,8 @@ fun ASTNode.isMatchExpression() = this.elementType == PhpElementTypes.MATCH_EXPR
 fun ASTNode.isMatchArm() = this.elementType == PhpElementTypes.MATCH_ARM
 fun ASTNode.isParenthesizedExpression() = this.elementType == PhpElementTypes.PARENTHESIZED_EXPRESSION
 fun ASTNode.isDefaultMatchArm() = this.elementType == PhpElementTypes.DEFAULT_MATCH_ARM
-fun ASTNode.isFunction() = equalsAlphaIgnoreCase(this.elementType.toString(), FUNCTION)
-fun ASTNode.isClosure() = this.elementType == PhpElementTypes.CLOSURE
+private fun ASTNode.isFunction() = equalsAlphaIgnoreCase(this.elementType.toString(), FUNCTION)
+private fun ASTNode.isClosure() = this.elementType == PhpElementTypes.CLOSURE
 
 /**
  * A node that introduces a new local variable scope: a method, a function, or a closure.

@@ -347,8 +347,6 @@ It can be dropped without loss to the five before it.
 - **The types only their own file names.** Twelve, such as `CakeTwoUnit`, `PluginPrefix` and
   `ViewCallName`. Each is what a public function returns, so it is public.
 - **The properties of a data class that only its file reads.** A property is part of the value.
-- **`ASTNode.isFunction` and `isClosure`.** Only `isScopeNode` uses them. They are two of 24
-  tests of a node's type in one list, and read better as part of it.
 - **What is public for the tests.** 24 declarations are named only in their own file and in the
   tests, most of them in `AllIndexes.kt`, `core/ComposerJson.kt` and
   `routing/CakeThreeAndLaterRouteRules.kt`.
@@ -467,3 +465,7 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Step 6, on `code-organization-settings-project`, as planned, with a commit for `cake`,
   `viewfileindex`, `view`, and the features with the root. Five private functions of
   `ControllerMethodLineMarker` took a `project` only to hand it on, and lost it too.
+- Changed after review: `ASTNode.isFunction` and `isClosure` were left public, as part of the list
+  of tests of a node's type. The rule step 1 adds to `AGENTS.md` has no such exception, so they
+  are private, and keep their place in the list. So is `isModifierList`, whose last uses in other
+  files went with the second copy of the method scan in step 2.
