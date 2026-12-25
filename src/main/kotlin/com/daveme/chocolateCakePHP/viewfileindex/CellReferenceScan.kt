@@ -3,6 +3,8 @@ package com.daveme.chocolateCakePHP.viewfileindex
 import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
 import com.daveme.chocolateCakePHP.core.assignedValueNodes
+import com.daveme.chocolateCakePHP.core.firstChildOrNull
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.isFieldReference
 import com.daveme.chocolateCakePHP.core.isMethodReference
 import com.daveme.chocolateCakePHP.core.isParameterList
@@ -42,10 +44,8 @@ private fun findCellReferencesRecursive(
             result.add(cellReference)
         }
     }
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         findCellReferencesRecursive(child, result, ctx)
-        child = child.treeNext
     }
 }
 
@@ -130,33 +130,10 @@ private fun firstParameterValues(node: ASTNode, ctx: ScopeAssignments): List<Str
     return extractTemplateNames(parameter, ctx)
 }
 
-private fun firstParameterNode(node: ASTNode): ASTNode? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (child.isParameterList()) {
-            var paramChild = child.firstChildNode
-            while (paramChild != null) {
-                if (paramChild.elementType != TokenType.WHITE_SPACE &&
-                    paramChild.elementType != PhpTokenTypes.opCOMMA
-                ) {
-                    return paramChild
-                }
-                paramChild = paramChild.treeNext
-            }
-            return null
-        }
-        child = child.treeNext
+private fun firstParameterNode(node: ASTNode): ASTNode? =
+    node.firstChildOrNull { it.isParameterList() }?.firstChildOrNull {
+        it.elementType != TokenType.WHITE_SPACE && it.elementType != PhpTokenTypes.opCOMMA
     }
-    return null
-}
 
-private fun getIdentifierText(node: ASTNode): String? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (child.elementType == PhpTokenTypes.IDENTIFIER) {
-            return child.text
-        }
-        child = child.treeNext
-    }
-    return null
-}
+private fun getIdentifierText(node: ASTNode): String? =
+    node.firstChildOrNull { it.elementType == PhpTokenTypes.IDENTIFIER }?.text

@@ -1,6 +1,7 @@
 package com.daveme.chocolateCakePHP.asset
 
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.isArrayCreationExpression
 import com.daveme.chocolateCakePHP.core.isArrayValue
 import com.daveme.chocolateCakePHP.core.isFieldReference
@@ -35,10 +36,8 @@ object AssetUsageDataIndexer : DataIndexer<String, List<AssetUsageData>, FileCon
         if (node.isMethodReference()) {
             recordCall(node, result)
         }
-        var child = node.firstChildNode
-        while (child != null) {
+        node.forEachChild { child ->
             visit(child, result)
-            child = child.treeNext
         }
     }
 
@@ -80,12 +79,10 @@ object AssetUsageDataIndexer : DataIndexer<String, List<AssetUsageData>, FileCon
             return emptyList()
         }
         val result = mutableListOf<ASTNode>()
-        var child = parameter.firstChildNode
-        while (child != null) {
+        parameter.forEachChild { child ->
             if (child.isArrayValue()) {
                 child.firstChildNode?.takeIf { it.isString() }?.let { result.add(it) }
             }
-            child = child.treeNext
         }
         return result
     }

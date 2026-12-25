@@ -77,12 +77,10 @@ private fun collectAssignmentsRecursive(node: ASTNode, result: MutableMap<String
             result.getOrPut(name) { mutableListOf() }.add(node)
         }
     }
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         if (!child.isScopeNode()) {
             collectAssignmentsRecursive(child, result)
         }
-        child = child.treeNext
     }
 }
 
@@ -91,28 +89,18 @@ private fun collectAssignmentsRecursive(node: ASTNode, result: MutableMap<String
  */
 private fun assignmentValueNode(assignment: ASTNode): ASTNode? {
     var afterAssign = false
-    var child = assignment.firstChildNode
-    while (child != null) {
+    assignment.forEachChild { child ->
         if (child.elementType == PhpTokenTypes.opASGN) {
             afterAssign = true
         } else if (afterAssign && isExpressionNode(child)) {
             return child
         }
-        child = child.treeNext
     }
     return null
 }
 
-private fun firstExpressionChild(node: ASTNode): ASTNode? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (isExpressionNode(child)) {
-            return child
-        }
-        child = child.treeNext
-    }
-    return null
-}
+private fun firstExpressionChild(node: ASTNode): ASTNode? =
+    node.firstChildOrNull { isExpressionNode(it) }
 
 // Composite nodes are expressions; leaf tokens (operators, whitespace, comments) are not.
 internal fun isExpressionNode(node: ASTNode): Boolean {
@@ -170,11 +158,9 @@ private fun collectVariableUses(node: ASTNode, variableText: String, after: Int,
         }
         return
     }
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         if (!child.isScopeNode()) {
             collectVariableUses(child, variableText, after, result)
         }
-        child = child.treeNext
     }
 }

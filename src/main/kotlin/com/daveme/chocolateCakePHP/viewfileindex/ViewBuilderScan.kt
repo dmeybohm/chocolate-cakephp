@@ -3,6 +3,8 @@ package com.daveme.chocolateCakePHP.viewfileindex
 import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.firstChildOrNull
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isMethodReference
 import com.daveme.chocolateCakePHP.core.isParameterList
@@ -57,10 +59,8 @@ private fun findViewBuilderCallsRecursive(
     val currentMethodOffset = if (isMethod) node.startOffset else containingMethodOffset
     val currentMethodName = if (isMethod) node.methodDeclaration()?.name else containingMethodName
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset, currentMethodName)
-        child = child.treeNext
     }
 
     // Calls in a chain share a start offset, so the receivers go first to keep source order
@@ -98,32 +98,28 @@ private fun parseViewBuilderCall(
     var parameterValues: List<String> = emptyList()
     var receiverMethodRef: ASTNode? = null
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         when {
             child.isMethodReference() -> {
                 receiverMethodRef = child
             }
             child.isParameterList() -> {
                 val significantChildren = mutableListOf<ASTNode>()
-                var paramChild = child.firstChildNode
-                while (paramChild != null) {
+                child.forEachChild { paramChild ->
                     if (paramChild.elementType != TokenType.WHITE_SPACE &&
                         paramChild.elementType != PhpTokenTypes.opCOMMA
                     ) {
                         significantChildren.add(paramChild)
                     }
-                    paramChild = paramChild.treeNext
                 }
                 if (significantChildren.size == 1) {
                     parameterValues = extractTemplateNames(significantChildren[0], ctx)
                 }
             }
         }
-        child = child.treeNext
     }
 
-    if (receiverMethodRef == null || !isViewBuilderChain(receiverMethodRef)) {
+    if (receiverMethodRef?.let { isViewBuilderChain(it) } != true) {
         return null
     }
     val methodNameOffset = getMethodNameOffset(node) ?: return null
@@ -152,23 +148,14 @@ private fun isViewBuilderChain(node: ASTNode): Boolean {
 /**
  * Get the receiver METHOD_REFERENCE from a METHOD_REFERENCE node
  */
-private fun getReceiverMethodRef(node: ASTNode): ASTNode? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (child.isMethodReference()) {
-            return child
-        }
-        child = child.treeNext
-    }
-    return null
-}
+private fun getReceiverMethodRef(node: ASTNode): ASTNode? =
+    node.firstChildOrNull { it.isMethodReference() }
 
 private fun isViewBuilderMethodCall(node: ASTNode): Boolean {
     var receiverVariable: String? = null
     var methodName: String? = null
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         when {
             child.isVariable() -> {
                 receiverVariable = child.text.removePrefix("$")
@@ -177,7 +164,6 @@ private fun isViewBuilderMethodCall(node: ASTNode): Boolean {
                 methodName = child.text
             }
         }
-        child = child.treeNext
     }
 
     return receiverVariable == "this" && methodName.equals("viewBuilder", ignoreCase = true)

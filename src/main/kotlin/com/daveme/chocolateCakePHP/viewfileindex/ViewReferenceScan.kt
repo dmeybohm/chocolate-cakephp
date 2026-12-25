@@ -2,6 +2,8 @@ package com.daveme.chocolateCakePHP.viewfileindex
 
 import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.core.ScopeAssignments
+import com.daveme.chocolateCakePHP.core.firstChildOrNull
+import com.daveme.chocolateCakePHP.core.forEachChild
 import com.daveme.chocolateCakePHP.core.isAssignmentExpression
 import com.daveme.chocolateCakePHP.core.isClassMethod
 import com.daveme.chocolateCakePHP.core.isExpressionNode
@@ -63,11 +65,8 @@ private fun findMethodCallsRecursive(
         }
     }
 
-    // Walked by sibling, here and in the other scans, to not allocate a list for every node:
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         findMethodCallsRecursive(child, targetMethodName, result, ctx, currentMethodOffset)
-        child = child.treeNext
     }
 }
 
@@ -81,8 +80,7 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
     var parameterValues: List<String> = emptyList()
     var secondParameterValues: List<String> = emptyList()
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         when {
             child.isVariable() -> {
                 receiverName = child.text.removePrefix("$")
@@ -93,37 +91,34 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
             child.isParameterList() -> {
                 // The first parameter names the view or element, and render()'s second the layout:
                 var parameterIndex = 0
-                var paramChild = child.firstChildNode
-                while (paramChild != null && parameterIndex < 2) {
-                    if (paramChild.elementType != TokenType.WHITE_SPACE &&
-                        paramChild.elementType != PhpTokenTypes.opCOMMA
+                child.forEachChild { parameter ->
+                    if (parameterIndex < 2 &&
+                        parameter.elementType != TokenType.WHITE_SPACE &&
+                        parameter.elementType != PhpTokenTypes.opCOMMA
                     ) {
                         if (parameterIndex == 0) {
-                            parameterValues = extractTemplateNames(paramChild, ctx)
+                            parameterValues = extractTemplateNames(parameter, ctx)
                         } else {
-                            secondParameterValues = extractTemplateNames(paramChild, ctx)
+                            secondParameterValues = extractTemplateNames(parameter, ctx)
                         }
                         parameterIndex++
                     }
-                    paramChild = paramChild.treeNext
                 }
             }
         }
-        child = child.treeNext
     }
 
-    if (methodName?.equals(targetMethodName, ignoreCase = true) == true &&
-        receiverName != null && (parameterValues.isNotEmpty() || secondParameterValues.isNotEmpty())) {
-        return MethodCallInfo(
-            methodName = methodName,
-            receiverText = receiverName,
-            firstParameterValues = parameterValues,
-            offset = node.startOffset,
-            secondParameterValues = secondParameterValues
-        )
+    val calledName = methodName?.takeIf { it.equals(targetMethodName, ignoreCase = true) } ?: return null
+    if (receiverName == null || (parameterValues.isEmpty() && secondParameterValues.isEmpty())) {
+        return null
     }
-
-    return null
+    return MethodCallInfo(
+        methodName = calledName,
+        receiverText = receiverName,
+        firstParameterValues = parameterValues,
+        offset = node.startOffset,
+        secondParameterValues = secondParameterValues
+    )
 }
 
 /**
@@ -157,10 +152,8 @@ private fun findFieldAssignmentsRecursive(
         }
     }
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         findFieldAssignmentsRecursive(child, targetFieldName, result, ctx, currentMethodOffset, currentMethodName)
-        child = child.treeNext
     }
 }
 
@@ -170,8 +163,7 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
     var fieldReference: ASTNode? = null
     var assignedValues: List<String> = emptyList()
 
-    var child = node.firstChildNode
-    while (child != null) {
+    node.forEachChild { child ->
         when {
             fieldReference == null && child.isFieldReference() -> {
                 fieldReference = child
@@ -180,63 +172,43 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
                 assignedValues = extractTemplateNames(child, ctx)
             }
         }
-        child = child.treeNext
     }
 
-    if (fieldReference != null && assignedValues.isNotEmpty()) {
-        var receiverName: String? = null
-        var fieldName: String? = null
+    val field = fieldReference ?: return null
+    if (assignedValues.isEmpty()) {
+        return null
+    }
 
-        var refChild = fieldReference.firstChildNode
-        while (refChild != null) {
-            when {
-                refChild.isVariable() -> {
-                    receiverName = refChild.text.removePrefix("$")
-                }
-                refChild.elementType == PhpTokenTypes.IDENTIFIER -> {
-                    fieldName = refChild.text
-                }
-            }
-            refChild = refChild.treeNext
-        }
-
-        if (receiverName == "this" && fieldName?.equals(targetFieldName, ignoreCase = true) == true) {
-            return FieldAssignmentInfo(
-                fieldName = fieldName,
-                receiverText = receiverName,
-                assignedValues = assignedValues,
-                offset = fieldReference.startOffset
-            )
+    var receiverName: String? = null
+    var fieldName: String? = null
+    field.forEachChild { child ->
+        when {
+            child.isVariable() -> receiverName = child.text.removePrefix("$")
+            child.elementType == PhpTokenTypes.IDENTIFIER -> fieldName = child.text
         }
     }
 
-    return null
+    val assignedName = fieldName?.takeIf { it.equals(targetFieldName, ignoreCase = true) } ?: return null
+    if (receiverName != "this") {
+        return null
+    }
+    return FieldAssignmentInfo(
+        fieldName = assignedName,
+        receiverText = receiverName,
+        assignedValues = assignedValues,
+        offset = field.startOffset
+    )
 }
 
 /**
  * Get the method name from a METHOD_REFERENCE node
  */
-internal fun getMethodName(node: ASTNode): String? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (child.elementType == PhpTokenTypes.IDENTIFIER) {
-            return child.text
-        }
-        child = child.treeNext
-    }
-    return null
-}
+internal fun getMethodName(node: ASTNode): String? = methodIdentifierOf(node)?.text
 
 /**
  * The offset of the method name in a METHOD_REFERENCE node.
  */
-internal fun getMethodNameOffset(node: ASTNode): Int? {
-    var child = node.firstChildNode
-    while (child != null) {
-        if (child.elementType == PhpTokenTypes.IDENTIFIER) {
-            return child.startOffset
-        }
-        child = child.treeNext
-    }
-    return null
-}
+internal fun getMethodNameOffset(node: ASTNode): Int? = methodIdentifierOf(node)?.startOffset
+
+private fun methodIdentifierOf(node: ASTNode): ASTNode? =
+    node.firstChildOrNull { it.elementType == PhpTokenTypes.IDENTIFIER }
