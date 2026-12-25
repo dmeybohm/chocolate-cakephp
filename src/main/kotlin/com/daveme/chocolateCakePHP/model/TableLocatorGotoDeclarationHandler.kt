@@ -64,7 +64,7 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             val isTableLocatorContext = type.isProbablyTableLocatorClass() ||
                 type.types.any {
                     it.hasGetTableLocatorMethodCall() ||
-                    (methodReference.isStatic && it.isTableRegistryClass())
+                        (methodReference.isStatic && it.isTableRegistryClass())
                 }
             if (!isTableLocatorContext) {
                 return PsiElement.EMPTY_ARRAY

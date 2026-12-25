@@ -18,8 +18,8 @@ fun CompletionResultSet.completeFromLoadedMembers(
             continue
         }
         val lookupElement = LookupElementBuilder.create(alias)
-                .withIcon(PhpIcons.FIELD)
-                .withTypeText(member.classFqns.joinToString("|") { it.removePrefix("\\") })
+            .withIcon(PhpIcons.FIELD)
+            .withTypeText(member.classFqns.joinToString("|") { it.removePrefix("\\") })
         this.addElement(lookupElement)
     }
 }

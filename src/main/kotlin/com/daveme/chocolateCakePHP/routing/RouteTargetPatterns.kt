@@ -244,14 +244,13 @@ private fun argumentCall(argument: PsiElement): Pair<MethodReference, Int>? {
  * parameter of a `scope()`, `prefix()` or `plugin()` closure, which is often untyped, or the
  * static `Router::` form.
  */
-private fun isRouteBuilderCall(call: MethodReference): Boolean {
-    return when (val receiver = call.classReference) {
+private fun isRouteBuilderCall(call: MethodReference): Boolean =
+    when (val receiver = call.classReference) {
         is ClassReference -> isRouterReference(receiver)
         is Variable -> isRouteBuilderVariable(receiver)
         is PhpTypedElement -> receiver.type.types.any { it.equals(ROUTE_BUILDER_CLASS, ignoreCase = true) }
         else -> false
     }
-}
 
 private fun isRouteBuilderVariable(variable: Variable): Boolean {
     if (variable.type.types.any { it.equals(ROUTE_BUILDER_CLASS, ignoreCase = true) }) {

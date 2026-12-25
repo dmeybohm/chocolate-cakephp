@@ -17,9 +17,7 @@ class ViewVariableTypeProvider : PhpTypeProvider4 {
 
     private val SEPARATOR = '\u8300'
 
-    override fun getKey(): Char {
-        return '\u8313'
-    }
+    override fun getKey(): Char = '\u8313'
 
     override fun getType(psiElement: PsiElement): PhpType? {
         if (psiElement !is Variable) {

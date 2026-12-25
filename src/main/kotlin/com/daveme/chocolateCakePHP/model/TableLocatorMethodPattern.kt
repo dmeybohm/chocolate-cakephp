@@ -28,8 +28,8 @@ object TableLocatorMethodPattern :
         }
         val type = methodReference.classReference?.type ?: return false
         return type.isProbablyTableLocatorClass() ||
-                type.isProbablyControllerClass() ||
-                type.isProbablyCellClass() ||
-                type.isProbablyTableRegistryClass()
+            type.isProbablyControllerClass() ||
+            type.isProbablyCellClass() ||
+            type.isProbablyTableRegistryClass()
     }
 }

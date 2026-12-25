@@ -70,9 +70,7 @@ private fun findMethodCallsRecursive(
     }
 }
 
-private fun isMethodReference(node: ASTNode): Boolean {
-    return node.isMethodReference()
-}
+private fun isMethodReference(node: ASTNode): Boolean = node.isMethodReference()
 
 private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeAssignments): MethodCallInfo? {
     var receiverName: String? = null

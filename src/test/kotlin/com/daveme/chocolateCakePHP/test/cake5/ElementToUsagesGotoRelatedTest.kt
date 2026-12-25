@@ -32,7 +32,7 @@ class ElementToUsagesGotoRelatedTest : Cake5BaseTestCase() {
         // Verify the view file is in the results
         val fileNames = items.map { it.element?.containingFile?.name }
         assertTrue("Should contain index_with_elements.php, found: $fileNames",
-                   fileNames.contains("index_with_elements.php"))
+            fileNames.contains("index_with_elements.php"))
     }
 
     fun `test element file navigates to another element that uses it`() {
@@ -54,7 +54,7 @@ class ElementToUsagesGotoRelatedTest : Cake5BaseTestCase() {
 
         val fileNames = items.map { it.element?.containingFile?.name }
         assertTrue("Should contain layout_header.php, found: $fileNames",
-                   fileNames.contains("layout_header.php"))
+            fileNames.contains("layout_header.php"))
     }
 
     fun `test element used by both views and elements shows both`() {
@@ -78,8 +78,8 @@ class ElementToUsagesGotoRelatedTest : Cake5BaseTestCase() {
 
         val fileNames = items.map { it.element?.containingFile?.name }
         assertTrue("Should contain both view and element references, found: $fileNames",
-                   fileNames.contains("index_with_elements.php") &&
-                   fileNames.contains("layout_header.php"))
+            fileNames.contains("index_with_elements.php") &&
+                fileNames.contains("layout_header.php"))
     }
 
     fun `test related items are grouped correctly`() {
@@ -112,9 +112,9 @@ class ElementToUsagesGotoRelatedTest : Cake5BaseTestCase() {
         val elementFileNames = elementItems.mapNotNull { it.element?.containingFile?.name }
 
         assertTrue("Views group should contain index_with_elements.php",
-                   viewFileNames.contains("index_with_elements.php"))
+            viewFileNames.contains("index_with_elements.php"))
         assertTrue("Elements group should contain layout_header.php",
-                   elementFileNames.contains("layout_header.php"))
+            elementFileNames.contains("layout_header.php"))
     }
 
     fun `test nested element navigation`() {
@@ -136,7 +136,7 @@ class ElementToUsagesGotoRelatedTest : Cake5BaseTestCase() {
 
         val fileNames = items.map { it.element?.containingFile?.name }
         assertTrue("Should contain element_with_params.php, found: $fileNames",
-                   fileNames.contains("element_with_params.php"))
+            fileNames.contains("element_with_params.php"))
     }
 
     fun `test non-element file returns empty`() {

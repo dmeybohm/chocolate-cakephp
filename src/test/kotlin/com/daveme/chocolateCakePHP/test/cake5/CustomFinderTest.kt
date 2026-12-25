@@ -17,7 +17,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -42,7 +42,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -56,7 +56,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -71,7 +71,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->find('ownedBy')->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -85,7 +85,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
             body = """
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}moviesTable->find('ownedBy')->find('list')->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -100,7 +100,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->find('list');
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -115,7 +115,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->find('list')->where('foo', 'bar');
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -130,7 +130,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
                 ${'$'}moviesTable = ${'$'}this->fetchTable('Movies');
                 ${'$'}foo = ${'$'}moviesTable->find('ownedBy')->toArray();
                 ${'$'}foo->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()
@@ -145,7 +145,7 @@ class CustomFinderTest : Cake5BaseTestCase() {
                     'className' => MoviesTable::class,
                 ]);
                 ${'$'}myMovies->find('<caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

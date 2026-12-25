@@ -120,11 +120,10 @@ fun appRootDirectoryFromViewFile(
 fun isCakeViewFile(settings: Settings, file: PsiFile): Boolean =
     templatesDirOfViewFile(settings, file) != null
 
-private fun isTemplateDir(currentDir: VirtualFile): Boolean {
-    return currentDir.name == "templates" ||
-            currentDir.name == "Template" ||
-            currentDir.name == "View"
-}
+private fun isTemplateDir(currentDir: VirtualFile): Boolean =
+    currentDir.name == "templates" ||
+        currentDir.name == "Template" ||
+        currentDir.name == "View"
 
 /**
  * The directory a relative template name in [sourceFile] is put under when no template path is

@@ -63,8 +63,8 @@ data class RawViewVar(
     /**
      * The type of the variable, read from [sourceFile], the file that sets it.
      */
-    fun resolveType(project: Project, sourceFile: PsiFile? = null): PhpType {
-        return when (varKind) {
+    fun resolveType(project: Project, sourceFile: PsiFile? = null): PhpType =
+        when (varKind) {
             VarKind.PAIR -> resolvePairType(project, sourceFile)
             VarKind.ARRAY -> resolveArrayType(project, sourceFile)
             VarKind.COMPACT -> resolveCompactType(project, sourceFile)
@@ -74,7 +74,6 @@ data class RawViewVar(
             VarKind.VARIABLE_COMPACT -> resolveVariableCompactType()
             VarKind.MIXED_TUPLE -> resolveMixedTupleType()
         }
-    }
 
     private fun resolvePairType(project: Project, sourceFile: PsiFile?): PhpType {
         // $this->set('name', $value)
@@ -117,8 +116,8 @@ data class RawViewVar(
         return createFallbackType()
     }
 
-    private fun resolveByHandle(project: Project, sourceFile: PsiFile?, varKind: VarKind): PhpType {
-        return when (varHandle.sourceKind) {
+    private fun resolveByHandle(project: Project, sourceFile: PsiFile?, varKind: VarKind): PhpType =
+        when (varHandle.sourceKind) {
             SourceKind.PARAM -> {
                 // resolveLocalVariableType checks both assignments and parameters
                 resolveLocalVariableType(project, sourceFile)
@@ -146,7 +145,6 @@ data class RawViewVar(
             }
             SourceKind.UNKNOWN -> createFallbackType()
         }
-    }
 
     /**
      * Type of the local `$symbolName` whose use sits at the handle offset. The source may be a

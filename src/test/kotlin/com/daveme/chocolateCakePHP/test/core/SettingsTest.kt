@@ -46,7 +46,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
                 }
             }
         }
-    """.trimIndent()
+        """.trimIndent()
 
     /**
      * Write a file under the project base directory, creating parent

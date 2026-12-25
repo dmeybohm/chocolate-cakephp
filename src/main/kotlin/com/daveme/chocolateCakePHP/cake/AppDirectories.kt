@@ -29,17 +29,15 @@ fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSour
  * Handles both simple ("app") and nested ("src/app") paths.
  * For nested paths, verifies the directory hierarchy from bottom to top.
  */
-internal fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean {
-    return matchesNestedAppDirectory(directory, settings.cakeTwoAppDirectory)
-}
+internal fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
+    matchesNestedAppDirectory(directory, settings.cakeTwoAppDirectory)
 
 /**
  * Check if the directory matches the appDirectory setting (CakePHP 3+).
  * Handles both simple ("src") and nested ("foo/src") paths.
  */
-internal fun matchesAppDirectory(directory: VirtualFile, settings: Settings): Boolean {
-    return matchesNestedAppDirectory(directory, settings.appDirectory)
-}
+internal fun matchesAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
+    matchesNestedAppDirectory(directory, settings.appDirectory)
 
 /**
  * Check if a directory matches a potentially nested path.

@@ -107,14 +107,13 @@ class TableLocatorCompletionContributor : CompletionContributor() {
             return stringLiteral.text.substring(valueRange.startOffset, caretInLiteral)
         }
 
-        private fun hasRequiredType(type: PhpType): Boolean {
-            return type.types.any {
+        private fun hasRequiredType(type: PhpType): Boolean =
+            type.types.any {
                 it.isTableLocatorInterface() ||
-                        it.isAnyControllerClass() ||
-                        it.isAnyCellClass() ||
-                            it.hasGetTableLocatorMethodCall() ||
-                                it.isTableRegistryClass()
+                    it.isAnyControllerClass() ||
+                    it.isAnyCellClass() ||
+                    it.hasGetTableLocatorMethodCall() ||
+                    it.isTableRegistryClass()
             }
-        }
     }
 }

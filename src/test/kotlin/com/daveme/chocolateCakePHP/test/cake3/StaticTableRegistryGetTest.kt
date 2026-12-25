@@ -34,7 +34,7 @@ class StaticTableRegistryGetTest : Cake3BaseTestCase() {
             body = """
                 ${'$'}articles = TableRegistry::get('Articles');
                 ${'$'}articles-><caret>
-                """.trimIndent(),
+            """.trimIndent(),
         ))
 
         val result = completions()

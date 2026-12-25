@@ -33,9 +33,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         const val TYPE_PROVIDER_END_CHAR = '\u8301'
     }
 
-    override fun getKey(): Char {
-        return TYPE_PROVIDER_CHAR
-    }
+    override fun getKey(): Char = TYPE_PROVIDER_CHAR
 
     override fun getType(psiElement: PsiElement): PhpType? {
         val fieldReference = psiElement as? FieldReference ?: return null
@@ -83,8 +81,8 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 val variable = fieldReference.firstChild as Variable
                 val variableSignature = variable.signature
                 val hasFetchTable = variableSignature.hasFetchTableMethodCall() ||
-                        variableSignature.hasGetTableLocatorMethodCall() ||
-                        variableSignature.hasTableRegistryGetCall()
+                    variableSignature.hasGetTableLocatorMethodCall() ||
+                    variableSignature.hasTableRegistryGetCall()
                 val endChar = TYPE_PROVIDER_END_CHAR
                 if (hasFetchTable)  {
                     return PhpType().add("#${key}.v2.${fieldName}.${variableSignature}${endChar}")
@@ -303,6 +301,6 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
     private fun isTableRegistryGetCall(methodReference: MethodReference): Boolean {
         val classReference = methodReference.classReference ?: return false
         return methodReference.name.equals("get", ignoreCase = true) &&
-                classReference.type.isProbablyTableRegistryClass()
+            classReference.type.isProbablyTableRegistryClass()
     }
 }

@@ -16,9 +16,7 @@ import com.jetbrains.php.lang.PhpFileType
  */
 class ASTParsingTest : BasePlatformTestCase() {
 
-    override fun getTestDataPath(): String {
-        return "src/test/fixtures"
-    }
+    override fun getTestDataPath(): String = "src/test/fixtures"
 
     fun `test parse render method calls from AST`() {
         val phpCode = """
@@ -241,9 +239,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         }
     }
 
-    private fun isMethodReference(node: ASTNode): Boolean {
-        return node.isMethodReference()
-    }
+    private fun isMethodReference(node: ASTNode): Boolean = node.isMethodReference()
 
     private fun parseMethodCall(node: ASTNode, targetMethodName: String): MethodCallInfo? {
         // More precise parsing: find child nodes

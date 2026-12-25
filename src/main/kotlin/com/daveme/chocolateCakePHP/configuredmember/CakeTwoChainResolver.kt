@@ -59,8 +59,8 @@ internal class CakeTwoChainResolver(
         -1
     } else {
         indexOfClass {
-        it.equals("\\${pluginName}AppController", ignoreCase = true)
-    }
+            it.equals("\\${pluginName}AppController", ignoreCase = true)
+        }
     }
 
     override fun resolve(
@@ -174,7 +174,7 @@ internal class CakeTwoChainResolver(
             }
         }
         val loadsModels = own.declaration.value != DeclaredValue.NULL &&
-                own.declaration.value != DeclaredValue.FALSE
+            own.declaration.value != DeclaredValue.FALSE
         if (loadsModels) {
             for (parent in listOfNotNull(plugin, app).filter { it.isArray }) {
                 uses += parent.loads.filter { load -> uses.none { it.alias == load.alias } }
@@ -202,7 +202,7 @@ internal class CakeTwoChainResolver(
             }
             loads += declared.loads
             isKnown = isKnown && declared.declaration.isComplete &&
-                    declared.declaration.value != DeclaredValue.OTHER
+                declared.declaration.value != DeclaredValue.OTHER
         }
         loads += allLoads().filter { it.source == LoadSource.BIND_MODEL }
         return KindLoads(loads, isKnown)

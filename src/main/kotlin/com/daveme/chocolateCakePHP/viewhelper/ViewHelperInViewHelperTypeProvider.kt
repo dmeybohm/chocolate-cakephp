@@ -16,9 +16,7 @@ private const val VIEW_HELPER_IN_VIEW_SIGNATURE = "#\u8315"
 
 class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
 
-    override fun getKey(): Char {
-        return '茔'
-    }
+    override fun getKey(): Char = '茔'
 
     override fun complete(expression: String, project: Project): PhpType? {
         if (DumbService.getInstance(project).isDumb) {

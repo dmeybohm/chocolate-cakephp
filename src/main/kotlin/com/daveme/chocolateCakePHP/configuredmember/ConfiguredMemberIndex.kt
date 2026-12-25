@@ -25,17 +25,12 @@ class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration
     override fun getValueExternalizer(): DataExternalizer<ClassConfiguration> =
         ConfiguredMemberDataExternalizer
 
-    override fun getVersion(): Int {
-        return 6
-    }
+    override fun getVersion(): Int = 6
 
-    override fun getInputFilter(): FileBasedIndex.InputFilter {
-        return FileBasedIndex.InputFilter { file ->
+    override fun getInputFilter(): FileBasedIndex.InputFilter =
+        FileBasedIndex.InputFilter { file ->
             file.fileType.name == "PHP"
         }
-    }
 
-    override fun dependsOnFileContent(): Boolean {
-        return true
-    }
+    override fun dependsOnFileContent(): Boolean = true
 }

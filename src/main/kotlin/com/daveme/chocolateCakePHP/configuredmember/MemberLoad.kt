@@ -49,7 +49,7 @@ data class MemberLoad(
 ) {
     val isInitializeLoad: Boolean
         get() = source == LoadSource.PROPERTY_ARRAY ||
-                (source == LoadSource.METHOD_CALL && methodName.equals("initialize", ignoreCase = true))
+            (source == LoadSource.METHOD_CALL && methodName.equals("initialize", ignoreCase = true))
 }
 
 /**

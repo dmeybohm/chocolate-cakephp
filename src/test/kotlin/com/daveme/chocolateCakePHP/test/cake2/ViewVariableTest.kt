@@ -53,9 +53,9 @@ class ViewVariableTest : Cake2BaseTestCase() {
         // Verify variables are available (should have 2: $movieModel and $title)
         val result = completionsInView("Movie/direct_call_test", "echo \$<caret>")
         assertTrue("Should contain \$movieModel, but got: $result",
-                   result.contains("\$movieModel"))
+            result.contains("\$movieModel"))
         assertTrue("Should contain \$title, but got: $result",
-                   result.contains("\$title"))
+            result.contains("\$title"))
 
         // Verify type from direct method call is resolved
         val typeText = typeTextOf("\$movieModel")
@@ -63,7 +63,7 @@ class ViewVariableTest : Cake2BaseTestCase() {
         // Verify type is resolved correctly from direct ClassRegistry::init() call
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain Movie (from ClassRegistry::init call), but got: ${typeText}",
-                   typeText?.contains("Movie") == true)
+            typeText?.contains("Movie") == true)
     }
 
     fun `test property access in set resolves type correctly`() {
@@ -104,7 +104,7 @@ class ViewVariableTest : Cake2BaseTestCase() {
 
         assertNotNull(typeText)
         assertTrue("Type should be string or mixed, but got: ${typeText}",
-                   typeText == "string" || typeText == "mixed")
+            typeText == "string" || typeText == "mixed")
     }
 
     fun `test single variable in array set`() {

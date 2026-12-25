@@ -54,8 +54,8 @@ private fun knownLiterals(expression: PsiElement?, visited: MutableSet<Assignmen
                 null
             } else {
                 knownLiterals(expression.trueVariant, visited)?.let { trueLiterals ->
-                knownLiterals(expression.falseVariant, visited)?.let { trueLiterals + it }
-            }
+                    knownLiterals(expression.falseVariant, visited)?.let { trueLiterals + it }
+                }
             }
         is PhpMatchExpression -> (expression.matchArms + listOfNotNull(expression.defaultMatchArm)).distinct()
             .map { knownLiterals(it.bodyExpression, visited) ?: return null }

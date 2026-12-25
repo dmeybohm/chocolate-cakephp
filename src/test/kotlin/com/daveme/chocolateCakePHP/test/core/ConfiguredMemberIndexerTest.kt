@@ -210,7 +210,7 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
         )
         assertTrue(loads.all {
             it.kind == MemberKind.HELPER && it.source == LoadSource.PROPERTY_ARRAY &&
-                    it.methodName == null && it.isInitializeLoad
+                it.methodName == null && it.isInitializeLoad
         })
     }
 
@@ -244,7 +244,7 @@ class ConfiguredMemberIndexerTest : BasePlatformTestCase() {
         )
         assertTrue(loads.all {
             it.kind == MemberKind.ASSOCIATION && it.source == LoadSource.METHOD_CALL &&
-                    it.methodName == "initialize"
+                it.methodName == "initialize"
         })
     }
 

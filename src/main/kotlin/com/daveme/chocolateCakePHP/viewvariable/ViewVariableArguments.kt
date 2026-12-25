@@ -32,14 +32,13 @@ import com.intellij.lang.ASTNode
  * Only syntax facts and offsets are recorded, never types: the returned [RawViewVar]s are
  * resolved lazily with PSI in [RawViewVar.resolveType] once a consumer needs them.
  */
-internal fun parseDataArgument(node: ASTNode): List<RawViewVar> {
-    return when {
+internal fun parseDataArgument(node: ASTNode): List<RawViewVar> =
+    when {
         node.isArrayCreationExpression() -> parseArrayCreation(node)
         node.isCompactCall() -> parseCompactCall(node)
         node.isVariable() -> parseVariableIndirection(node)
         else -> emptyList()
     }
-}
 
 /**
  * `['name' => $value, 'title' => $pageTitle]` -> one ARRAY entry per string-keyed element.
@@ -108,8 +107,8 @@ internal fun valueHandle(valueNode: ASTNode): VarHandle {
     return VarHandle(sourceKind, symbolName, valueNode.startOffset)
 }
 
-private fun analyzeValueSource(valueNode: ASTNode): SourceKind {
-    return when {
+private fun analyzeValueSource(valueNode: ASTNode): SourceKind =
+    when {
         // $foo: could be a parameter or a local; resolveByHandle checks both
         valueNode.isVariable() -> SourceKind.LOCAL
         valueNode.isString() -> SourceKind.LITERAL
@@ -120,4 +119,3 @@ private fun analyzeValueSource(valueNode: ASTNode): SourceKind {
         valueNode.text.matches(Regex("\\d+")) -> SourceKind.LITERAL
         else -> SourceKind.UNKNOWN
     }
-}

@@ -24,9 +24,7 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         private const val VIEW_FILE_MARKER = 'v'
     }
 
-    override fun getKey(): Char {
-        return '茕'
-    }
+    override fun getKey(): Char = '茕'
 
     override fun complete(expression: String, project: Project): PhpType? {
         if (DumbService.getInstance(project).isDumb) {
@@ -70,13 +68,16 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         // file for complete() to find its receivers:
         return PhpType().add(
             "#" + getKey() + VIEW_FILE_MARKER + viewFile.encode(getKey()) +
-                    getKey() + fieldReferenceName
+                getKey() + fieldReferenceName
         )
     }
 
-    override fun getBySignature(s: String, set: Set<String>, i: Int, project: Project): Collection<PhpNamedElement>? {
-        return null
-    }
+    override fun getBySignature(
+        s: String,
+        set: Set<String>,
+        i: Int,
+        project: Project
+    ): Collection<PhpNamedElement>? = null
 }
 
 /**

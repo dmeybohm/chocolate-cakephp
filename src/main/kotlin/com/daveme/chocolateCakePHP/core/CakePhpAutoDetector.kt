@@ -48,7 +48,7 @@ class CakePhpAutoDetector(val project: Project) {
             cakeTwoPresent = majorVersions?.contains(2) == true,
             // An alternative with no version, such as a branch, is taken as CakePHP 3+:
             cakeThreeOrLaterPresent = majorVersions != null &&
-                    (composerInfo.cakePhpUnversionedAlternative || majorVersions.any { it >= 3 }),
+                (composerInfo.cakePhpUnversionedAlternative || majorVersions.any { it >= 3 }),
             cakeThreeOrLaterMajorVersion = composerInfo.cakePhpSpecificMajorVersion?.takeIf { it >= 3 },
             namespace = namespace,
             appDirectory = composerInfo.appDirectory ?: DEFAULT_APP_DIRECTORY,

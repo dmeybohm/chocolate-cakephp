@@ -59,7 +59,7 @@ private fun setTemplateNames(calls: List<SetTemplateCall>, paths: List<String>):
  */
 fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTemplateNames? {
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
-            as Collection<MethodReference>
+        as Collection<MethodReference>
     val templatePathSetters = templatePathSettersOf(method)
     val templatePaths = templatePathsOf(templatePathSetters)
 

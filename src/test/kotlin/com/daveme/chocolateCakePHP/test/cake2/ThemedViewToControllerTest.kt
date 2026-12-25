@@ -25,9 +25,9 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
     fun `test themed view receives variables from controller`() {
         val result = completionsInView("Themed/MyTheme/Movie/themed_index", "echo \$<caret>")
         assertTrue("Should contain \$title variable from controller, but got: $result",
-                   result.contains("\$title"))
+            result.contains("\$title"))
         assertTrue("Should contain \$subtitle variable from controller, but got: $result",
-                   result.contains("\$subtitle"))
+            result.contains("\$subtitle"))
     }
 
     fun `test themed view variable has correct type`() {
@@ -48,7 +48,7 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
 
         val methods = items.mapNotNull { (it.element as? Method)?.name }
         assertTrue("Should contain 'themed_index' method, found: $methods",
-                   methods.contains("themed_index"))
+            methods.contains("themed_index"))
     }
 
     fun `test controller line marker navigates to themed view`() {
@@ -75,6 +75,6 @@ class ThemedViewToControllerTest : Cake2BaseTestCase() {
 
         val infos = getRelatedItemInfos(items)
         assertTrue("Should navigate to themed_index.ctp in Movie dir, got: $infos",
-                   infos.contains(RelatedItemInfo(filename = "themed_index.ctp", containingDir = "Movie")))
+            infos.contains(RelatedItemInfo(filename = "themed_index.ctp", containingDir = "Movie")))
     }
 }

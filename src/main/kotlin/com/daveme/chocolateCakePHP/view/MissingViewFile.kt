@@ -229,7 +229,7 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
                     name in VIEW_BUILDER_SETTERS ||
                         (name in templatePathSetterMethods &&
                             PsiTreeUtil.getParentOfType(reference, Method::class.java) != method)
-                    )
+                )
             }
             // The `viewPath` assignments of the method are among these on the versions that read them:
             val readSetters = method?.let { templatePathSettersOf(it) }.orEmpty().map { it.element }

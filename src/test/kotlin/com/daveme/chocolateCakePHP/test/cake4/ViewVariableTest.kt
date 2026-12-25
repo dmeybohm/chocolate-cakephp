@@ -39,7 +39,7 @@ class ViewVariableTest : Cake4BaseTestCase() {
         // Should have MoviesTable type (from fetchTable type provider via PSI)
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain MoviesTable, but got: ${typeText}",
-                   typeText?.contains("MoviesTable") == true)
+            typeText?.contains("MoviesTable") == true)
     }
 
     fun `test variable list is communicated from nested controller to view`() {
@@ -100,9 +100,9 @@ class ViewVariableTest : Cake4BaseTestCase() {
         // Verify variables are available (should have 2: $moviesTable and $title)
         val result = completionsInView("Movie/direct_call_test", "echo \$<caret>")
         assertTrue("Should contain \$moviesTable, but got: $result",
-                   result.contains("\$moviesTable"))
+            result.contains("\$moviesTable"))
         assertTrue("Should contain \$title, but got: $result",
-                   result.contains("\$title"))
+            result.contains("\$title"))
 
         // Verify type from direct method call is resolved
         val typeText = typeTextOf("\$moviesTable")
@@ -110,7 +110,7 @@ class ViewVariableTest : Cake4BaseTestCase() {
         // Verify type is resolved correctly from direct method call
         assertNotNull("Should have type text", typeText)
         assertTrue("Type should contain MoviesTable (from direct fetchTable call), but got: ${typeText}",
-                   typeText?.contains("MoviesTable") == true)
+            typeText?.contains("MoviesTable") == true)
     }
 
     fun `test property access in set resolves type correctly`() {
@@ -151,7 +151,7 @@ class ViewVariableTest : Cake4BaseTestCase() {
 
         assertNotNull(typeText)
         assertTrue("Type should be string or mixed, but got: ${typeText}",
-                   typeText == "string" || typeText == "mixed")
+            typeText == "string" || typeText == "mixed")
     }
 
     fun `test single variable in array set`() {

@@ -103,9 +103,7 @@ private fun firstExpressionChild(node: ASTNode): ASTNode? =
     node.firstChildOrNull { isExpressionNode(it) }
 
 // Composite nodes are expressions; leaf tokens (operators, whitespace, comments) are not.
-internal fun isExpressionNode(node: ASTNode): Boolean {
-    return node.firstChildNode != null
-}
+internal fun isExpressionNode(node: ASTNode): Boolean = node.firstChildNode != null
 
 /**
  * The right-hand sides of the plain `$name = <expr>` assignments that textually precede a use

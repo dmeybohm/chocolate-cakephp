@@ -36,10 +36,9 @@ fun String.absoluteClassName(): String =
 /**
  * The part of this string between two indexes, or null when either is out of range.
  */
-fun String.substringOrNull(startIndex: Int, endIndex: Int = length): String? {
-    return if (startIndex in 0..length && endIndex in startIndex..length) {
+fun String.substringOrNull(startIndex: Int, endIndex: Int = length): String? =
+    if (startIndex in 0..length && endIndex in startIndex..length) {
         substring(startIndex, endIndex)
     } else {
         null
     }
-}

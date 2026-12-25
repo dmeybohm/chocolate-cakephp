@@ -106,7 +106,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
                 "cakephp/cakephp": "$constraint"
             }
         }
-    """.trimIndent()
+        """.trimIndent()
 
     fun `test changing the composer json path changes the detected version`() {
         writeFile("cake4app/composer.json", composerJsonRequiring("^4.0"))

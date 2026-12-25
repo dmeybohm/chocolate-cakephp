@@ -21,18 +21,13 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
     override fun getValueExternalizer(): DataExternalizer<ViewVariablesWithRawVars> =
         ViewVariableDataExternalizer
 
-    override fun getVersion(): Int {
-        return 30
-    }
+    override fun getVersion(): Int = 30
 
-    override fun getInputFilter(): FileBasedIndex.InputFilter {
-        return FileBasedIndex.InputFilter { file ->
+    override fun getInputFilter(): FileBasedIndex.InputFilter =
+        FileBasedIndex.InputFilter { file ->
             val isEqual = file.fileType.name == "PHP"
             isEqual
         }
-    }
 
-    override fun dependsOnFileContent(): Boolean {
-        return true
-    }
+    override fun dependsOnFileContent(): Boolean = true
 }

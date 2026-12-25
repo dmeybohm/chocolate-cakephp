@@ -21,13 +21,12 @@ class CakeGotoRelatedItem(
 
     override fun getCustomContainerName(): String? = containerName
 
-    override fun getCustomIcon(): Icon {
-        return if (iconPath == null) {
+    override fun getCustomIcon(): Icon =
+        if (iconPath == null) {
             PhpIcons.FUNCTION
         } else if (iconPath.contains("/Controller/")) {
             CakeIcons.LOGO_SVG
         } else {
             PhpIcons.PHP_FILE
         }
-    }
 }

@@ -133,18 +133,18 @@ class ViewVariableDataIndexerTest : Cake3BaseTestCase() {
 
         // Verify we got SOME result (not empty means the file was processed as a controller)
         assertFalse("Index result should not be empty - file should be recognized as controller. Path was: ${controllerFile.virtualFile.path}",
-                    indexResult.isEmpty())
+            indexResult.isEmpty())
 
         // Verify the controller method key exists
         val controllerKey = "Movies:paramTest"
         assertTrue("Index should contain key for Movies:paramTest, but got keys: ${indexResult.keys}",
-                   indexResult.containsKey(controllerKey))
+            indexResult.containsKey(controllerKey))
 
         val viewVariables = indexResult[controllerKey]!!
 
         // Verify movieId variable was indexed
         assertTrue("Should contain movieId variable, but got: ${viewVariables.keys}",
-                   viewVariables.containsKey("movieId"))
+            viewVariables.containsKey("movieId"))
 
         val movieIdVar = viewVariables["movieId"]!!
 
