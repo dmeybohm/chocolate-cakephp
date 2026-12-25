@@ -2,9 +2,10 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for three changes, each its own branch and PR, stacked in the order of the steps. See
+plan for three changes. Each was planned as its own branch and PR, and they are commits of one
+branch and PR instead, `code-organization-template-words`, in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -234,3 +235,24 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   was confirmed, and the size of `view`, `ViewCallResolution` and the two words were kept.
 - Changed after a review of the six plans: step 1 renamed the class in the three files that
   name it, and left `key.key` in the six files that hold a value of it. The locals follow now.
+
+### Session #2
+
+- The three steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used.
+- Step 1: done as planned. In `view/TemplateLookup.kt` three locals have a word more than
+  `anchoredKey`: `defaultAnchoredKey` and `actionAnchoredKeys` were `defaultKey` and
+  `actionKeys`, and `actionDefault` keeps its name, as it does not say key. An `it` whose `key` is
+  not read stays `it`. No doc comment of `cake/AnchoredTemplateKey.kt` said "template key" where
+  the class is meant, so none changed there. The lines that the longer names took over 120
+  characters are wrapped.
+- Step 2: done as planned, in two commits. The first moves lines only, but for the package line and
+  the import of `Settings` that the new file needs. `TemplateKeys.kt` is 106 lines and
+  `TemplateNames.kt` 34, after the second.
+- Step 3: done as planned.
+- Verified: after each step the main source and the tests compile, and `ktlintCheck` and
+  `check-package-layers.sh` pass. The tests that [Verification](#verification) names for the step
+  pass for CakePHP 5, then for 2, 3, 4 and 6. CakePHP 2 has no `ViewBuilderTemplatePathTest`, and
+  `StringsTest` is of no version. The searches for `TemplateKey` as a whole word, for `key.key`, and
+  for `convertCase` and `conditionalCamelCaseToUnderscore` find nothing in the source. The full
+  suite was left to CI.
