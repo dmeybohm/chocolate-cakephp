@@ -28,10 +28,7 @@ class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariable
     override fun getVersion(): Int = 30
 
     override fun getInputFilter(): FileBasedIndex.InputFilter =
-        FileBasedIndex.InputFilter { file ->
-            val isEqual = file.fileType.name == "PHP"
-            isEqual
-        }
+        FileBasedIndex.InputFilter { file -> file.fileType.name == "PHP" }
 
     override fun dependsOnFileContent(): Boolean = true
 }

@@ -32,9 +32,7 @@ class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration
     override fun getVersion(): Int = 6
 
     override fun getInputFilter(): FileBasedIndex.InputFilter =
-        FileBasedIndex.InputFilter { file ->
-            file.fileType.name == "PHP"
-        }
+        FileBasedIndex.InputFilter { file -> file.fileType.name == "PHP" }
 
     override fun dependsOnFileContent(): Boolean = true
 }
