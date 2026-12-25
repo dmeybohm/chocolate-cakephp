@@ -509,3 +509,9 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   which has no `entries` on an enum, so the kinds are read with `values()`.
 - Step 2, `code-organization-companion-helpers`: done as planned, with 15 functions to move, as step 1
   took `viewMethodOf`. The functions of `MissingViewFile` have their constants above them.
+- Step 3, `code-organization-slips`: done as planned. `ProjectFilesTest` passed before
+  `findRelativeFile` was rewritten and after it. The search for argument lists found six calls the
+  plan did not count, and they are wrapped too: the two of `navigateToViews` in
+  `TemplateGotoDeclarationHandler`, the three of `processValues` in the two index services, and that
+  of `RawViewVar` in `ViewVariableDataExternalizer`. An arrow with two spaces after it in
+  `core/Completion.kt` went with the others.
