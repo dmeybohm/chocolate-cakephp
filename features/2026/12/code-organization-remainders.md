@@ -521,3 +521,6 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   the 302 files that `LayoutNavigationTest`, `ViewFileDataIndexerVariableTest`,
   `ViewBuilderTemplatePathTest` and `ViewPathTest` index, for every version. The two logs are the
   same.
+- Step 5, `code-organization-or-later`: done as planned. The line planned for `AGENTS.md`, "No name says
+  `AndLater`", would have been the one thing the search for the spelling finds, so it says "No other
+  word is used for this" instead.
