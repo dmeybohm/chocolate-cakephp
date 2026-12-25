@@ -13,6 +13,7 @@ import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
+import com.daveme.chocolateCakePHP.viewfileindex.IndexedViewReference
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceData
@@ -189,6 +190,11 @@ fun ownDirectoryContext(
 }
 
 /**
+ * A relative `render()` call, with its place in the order the calls are looked at.
+ */
+private class OrderedRender(val order: Int, val render: IndexedViewReference)
+
+/**
  * The relative `render()` calls in view files whose name can be of [viewFile], those beside it
  * first and those that go through a parent directory last. Many files can render a common name, so
  * most of them may not reach it, and only the files of the calls [accepts] takes are opened.
@@ -204,19 +210,20 @@ private fun relativeRendersTo(
         .filter { (_, data) ->
             data.pluginPrefix == null || viewFile.plugin == null || data.pluginPrefix == viewFile.plugin
         }
-        .mapNotNull { (file, data) ->
-            val name = data.relativeName ?: return@mapNotNull null
-            val calling = viewFileOf(settings, file) ?: return@mapNotNull null
+        .mapNotNull { render ->
+            val name = render.data.relativeName ?: return@mapNotNull null
+            val calling = viewFileOf(settings, render.file) ?: return@mapNotNull null
             val order = when {
-                isBeside(settings, file, calling, name, viewFile) -> 0
+                isBeside(settings, render.file, calling, name, viewFile) -> 0
                 ".." !in name -> 1
                 else -> 2
             }
-            Triple(order, file, data)
+            OrderedRender(order, render)
         }
-        .sortedWith(compareBy({ it.first }, { it.second.path }, { it.third.offset }))
-        .filter { (_, file, data) -> accepts(file, data) }
-        .mapNotNull { (_, file, data) -> ViewFileIndexService.referencingElement(settings.project, file, data) }
+        .sortedWith(compareBy({ it.order }, { it.render.file.path }, { it.render.data.offset }))
+        .map { it.render }
+        .filter { (file, data) -> accepts(file, data) }
+        .mapNotNull { (file, data) -> ViewFileIndexService.referencingElement(settings.project, file, data) }
 }
 
 /**
