@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.entity
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.FieldReference
@@ -18,10 +17,7 @@ class EntityVirtualFieldGotoDeclarationHandler : GotoDeclarationHandler {
         val fieldReference = psiElement?.parent as? FieldReference ?: return PsiElement.EMPTY_ARRAY
         val fieldName = fieldReference.name ?: return PsiElement.EMPTY_ARRAY
         val project = fieldReference.project
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return PsiElement.EMPTY_ARRAY
         val phpIndex = PhpIndex.getInstance(project)
         val targets: List<PsiElement> = EntityAccessors.entitiesOfReceiver(phpIndex, fieldReference)
             .filter { it.findFieldByName(fieldName, false) == null }

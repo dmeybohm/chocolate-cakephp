@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.entity
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInspection.InspectionSuppressor
 import com.intellij.codeInspection.SuppressQuickFix
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
@@ -20,10 +19,7 @@ class EntityVirtualFieldInspectionSuppressor : InspectionSuppressor {
             return false
         }
         val project = element.project
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
-            return false
-        }
+        Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return false
         val fieldReference = PsiTreeUtil.getParentOfType(element, FieldReference::class.java, false) ?: return false
         val fieldName = fieldReference.name ?: return false
         val phpIndex = PhpIndex.getInstance(project)
