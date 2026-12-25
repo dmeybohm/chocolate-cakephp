@@ -23,6 +23,11 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
 /**
+ * What a call signature says: the name of the method, and the type it is called on.
+ */
+private data class CallSignatureParts(val methodName: String, val wrappedType: String)
+
+/**
  * Types the calls that lead from a table to its entities: `$this->fetchTable('Movies')` as the table
  * class, `$this->Movies->find()` as a query that knows its table, and `$this->Movies->get($id)` as
  * the entity.
@@ -41,10 +46,10 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         /**
          * The method name and the wrapped type of a signature [callSignature] gave.
          */
-        private fun callSignatureParts(signature: String): Pair<String, String> {
+        private fun callSignatureParts(signature: String): CallSignatureParts {
             // The wrapped type of an association signature has dots of its own:
             val (_, methodName, wrappedType) = signature.split('.', limit = 3)
-            return methodName to wrappedType
+            return CallSignatureParts(methodName, wrappedType)
         }
     }
 
@@ -77,7 +82,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
     // get() on a table locator gives a table, and on a table an entity:
     private fun typeOfGet(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType {
         for (type in receiver.type.types) {
-            val nestedTable = nestedTableSignatureParts(type)?.second
+            val nestedTable = nestedTableSignatureParts(type)?.fieldName
             if (
                 type.hasGetTableLocatorMethodCall() ||
                 (call.isStatic && type.isTableRegistryClass())

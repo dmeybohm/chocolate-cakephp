@@ -39,7 +39,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
     override fun complete(expression: String, project: Project): PhpType? {
         // PhpStorm reports an error for two providers sharing a key, so this one answers for entities too:
         val (receiver, fieldName) = fieldSignatureParts(expression)
-            ?.takeIf { it.second.startsWithUppercaseCharacter() }
+            ?.takeIf { it.fieldName.startsWithUppercaseCharacter() }
             ?: return completeEntityField(expression, project)
         val receiverClass = classOfReceiverSignature(receiver)
         val settings = Settings.getInstance(project)

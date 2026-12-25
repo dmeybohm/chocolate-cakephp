@@ -19,6 +19,11 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 
 /**
+ * What a helper signature says: the view file the helper is read in, and the name of the field.
+ */
+private data class ViewHelperSignatureParts(val viewFile: ViewFile, val fieldName: String)
+
+/**
  * Types the helpers read from a template's view, such as `$this->Html` in `templates/Movies/index.php`.
  */
 class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
@@ -33,12 +38,12 @@ class ViewHelperInViewTypeProvider : PhpTypeProvider4 {
         /**
          * The view file and the field name of a signature [helperSignature] gave.
          */
-        private fun helperSignatureParts(signature: String): Pair<ViewFile, String>? {
+        private fun helperSignatureParts(signature: String): ViewHelperSignatureParts? {
             val encoded = signature.removePrefix(VIEW_FILE_PREFIX)
             val viewFile = ViewFile.decode(encoded.substringBeforeLast(TYPE_PROVIDER_CHAR), TYPE_PROVIDER_CHAR)
                 ?: return null
             val fieldName = encoded.substringAfterLast(TYPE_PROVIDER_CHAR, "").ifEmpty { return null }
-            return viewFile to fieldName
+            return ViewHelperSignatureParts(viewFile, fieldName)
         }
     }
 

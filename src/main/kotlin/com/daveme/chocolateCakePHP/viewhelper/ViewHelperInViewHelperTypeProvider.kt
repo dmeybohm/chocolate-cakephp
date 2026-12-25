@@ -15,6 +15,12 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4
 private const val VIEW_HELPER_IN_VIEW_SIGNATURE = "#${ViewHelperInViewTypeProvider.TYPE_PROVIDER_CHAR}"
 
 /**
+ * What a nested helper signature says: the class of the helper it is read from, and the name of
+ * the field.
+ */
+private data class NestedHelperSignatureParts(val receiverClass: String, val fieldName: String)
+
+/**
  * Types the helpers read from another helper, such as `$this->Html` inside a helper class or
  * `$this->Form->Html` in a template.
  */
@@ -29,10 +35,13 @@ class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
         /**
          * The receiver class and the field name of a signature [helperSignature] gave.
          */
-        private fun helperSignatureParts(signature: String): Pair<String, String>? {
+        private fun helperSignatureParts(signature: String): NestedHelperSignatureParts? {
             val receiverClass = signature.substring(2).substringBefore(TYPE_PROVIDER_CHAR)
             val fieldName = signature.substring(2).substringAfter(TYPE_PROVIDER_CHAR, "")
-            return if (receiverClass.isEmpty() || fieldName.isEmpty()) null else receiverClass to fieldName
+            if (receiverClass.isEmpty() || fieldName.isEmpty()) {
+                return null
+            }
+            return NestedHelperSignatureParts(receiverClass, fieldName)
         }
     }
 

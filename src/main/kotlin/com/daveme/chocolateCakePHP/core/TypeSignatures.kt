@@ -23,11 +23,16 @@ val PhpTypeSignatureKey.keyChar: Char
     get() = sign("")[1]
 
 /**
+ * What a native field signature says: the signature of the receiver, and the name of the field.
+ */
+data class FieldSignatureParts(val receiver: String, val fieldName: String)
+
+/**
  * The receiver signature and field name of a native field signature, such as
  * `#C\\App\\Controller\\MoviesController` and `Movies` for
  * `#P#C\\App\\Controller\\MoviesController.Movies`.
  */
-fun fieldSignatureParts(expression: String): Pair<String, String>? {
+fun fieldSignatureParts(expression: String): FieldSignatureParts? {
     if (expression.length < 6 || expression[2] != '#') {
         return null
     }
@@ -35,7 +40,7 @@ fun fieldSignatureParts(expression: String): Pair<String, String>? {
     if (separator < 5) {
         return null
     }
-    return expression.substring(2, separator) to expression.substring(separator + 1)
+    return FieldSignatureParts(expression.substring(2, separator), expression.substring(separator + 1))
 }
 
 /**
