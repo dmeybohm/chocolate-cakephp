@@ -82,7 +82,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                         constant == "null" || constant == "false" -> RouteKey.None
                         literal != null -> RouteKey.Named(literal)
                         else -> RouteKey.Absent
-                    }
+                    },
                 )
                 key == "controller" -> target.copy(controller = literal)
                 key == "action" -> target.copy(action = literal)
@@ -131,7 +131,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                     prefix = prefix,
                     controller = target.controller,
                     action = target.action?.let { stripPrefix(it, prefix) },
-                )
+                ),
             )
         }
         val formCreate = position.call.takeIf { it.name == "create" }

@@ -32,7 +32,7 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
     }
     return ControllerPath(
         prefix = prefix.reversed().joinToString("/"),
-        name = baseName
+        name = baseName,
     )
 }
 

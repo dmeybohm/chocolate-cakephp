@@ -87,7 +87,7 @@ data class ViewReference(
                     .drop(1)
                     .takeWhile { it != "Controller" }
                     .joinToString("/"),
-                name = nameWithoutExtension.controllerBaseName() ?: return null
+                name = nameWithoutExtension.controllerBaseName() ?: return null,
             )
         } else {
             null

@@ -115,7 +115,7 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
         receiverText = receiverName,
         firstParameterValues = parameterValues,
         offset = node.startOffset,
-        secondParameterValues = secondParameterValues
+        secondParameterValues = secondParameterValues,
     )
 }
 
@@ -145,7 +145,7 @@ private fun findFieldAssignmentsRecursive(
         if (fieldAssignment != null) {
             result.add(fieldAssignment.copy(
                 containingMethodStartOffset = currentMethodOffset,
-                containingMethodName = currentMethodName
+                containingMethodName = currentMethodName,
             ))
         }
     }
@@ -194,7 +194,7 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
         fieldName = assignedName,
         receiverText = receiverName,
         assignedValues = assignedValues,
-        offset = field.startOffset
+        offset = field.startOffset,
     )
 }
 

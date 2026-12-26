@@ -19,7 +19,7 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 val PRIMITIVE_TYPES: Set<String> = setOf(
     "int", "float", "string", "bool", "array", "object",
     "callable", "iterable", "void", "mixed", "null",
-    "integer", "boolean", "double"
+    "integer", "boolean", "double",
 )
 
 /**

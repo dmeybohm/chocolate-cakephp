@@ -300,7 +300,7 @@ private class SourceFileReferences(
                         methodName = renderCall.methodName,
                         kind = ViewReferenceKind.METHOD_REFERENCE,
                         offset = renderCall.offset,
-                        pluginPrefix = anchoredKey.plugin
+                        pluginPrefix = anchoredKey.plugin,
                     ))
                 }
             }
@@ -320,7 +320,7 @@ private class SourceFileReferences(
                 kind = ViewReferenceKind.METHOD_REFERENCE,
                 offset = renderCall.offset,
                 pluginPrefix = plugin,
-                relativeName = name
+                relativeName = name,
             ))
         }
         return true
@@ -357,7 +357,7 @@ private class SourceFileReferences(
                     methodName = elementCall.methodName,
                     kind = ViewReferenceKind.METHOD_REFERENCE,
                     offset = elementCall.offset,
-                    pluginPrefix = plugin
+                    pluginPrefix = plugin,
                 ))
             }
         }
@@ -381,7 +381,7 @@ private class SourceFileReferences(
                         methodName = assignment.fieldName,
                         kind = ViewReferenceKind.FIELD_ASSIGNMENT,
                         offset = assignment.offset,
-                        pluginPrefix = anchoredKey.plugin
+                        pluginPrefix = anchoredKey.plugin,
                     ))
                 }
             }
@@ -405,7 +405,7 @@ private class SourceFileReferences(
                 kind = ViewReferenceKind.VIEW_BUILDER,
                 offset = call.offset,
                 pluginPrefix = plugin,
-                containingMethod = call.containingMethodName
+                containingMethod = call.containingMethodName,
             ))
         }
 
@@ -439,7 +439,7 @@ private class SourceFileReferences(
                     methodName = setter.name,
                     kind = ViewReferenceKind.TEMPLATE_PATH,
                     offset = setter.offset,
-                    containingMethod = methodName
+                    containingMethod = methodName,
                 ))
             }
         }
@@ -466,7 +466,7 @@ private class SourceFileReferences(
                         methodName = reference.methodName,
                         kind = ViewReferenceKind.CELL_RENDER,
                         offset = reference.offset,
-                        pluginPrefix = cellName.plugin
+                        pluginPrefix = cellName.plugin,
                     ))
                 }
             }
@@ -487,7 +487,7 @@ private class SourceFileReferences(
                 methodName = method.name,
                 kind = ViewReferenceKind.METHOD,
                 offset = method.offset,
-                pluginPrefix = null
+                pluginPrefix = null,
             ))
         }
     }

@@ -59,12 +59,12 @@ object ViewVariableIndexService {
 
     // A source has an offset in a file, which an edit moves before the file is saved:
     private val sourcesCache = ViewFileCache<List<ViewVariableSource>>(
-        "com.daveme.chocolateCakePHP.viewvariable.ViewVariableSourceWalk"
+        "com.daveme.chocolateCakePHP.viewvariable.ViewVariableSourceWalk",
     ) { project -> listOf(PsiModificationTracker.getInstance(project).forLanguage(PhpLanguage.INSTANCE)) }
 
     // The names come from the index and from the PSI of the sources, which both follow unsaved edits:
     private val namesCache = ViewFileCache<Set<ViewVariableName>>(
-        "com.daveme.chocolateCakePHP.viewvariable.ViewVariableNames"
+        "com.daveme.chocolateCakePHP.viewvariable.ViewVariableNames",
     ) { project -> listOf(PsiModificationTracker.getInstance(project).forLanguage(PhpLanguage.INSTANCE)) }
 
     /**
@@ -210,7 +210,7 @@ object ViewVariableIndexService {
                     }
                     result[entry.variableName] = ViewVariableValue(
                         resolvedType.toString(),
-                        previous?.startOffset ?: entry.offset
+                        previous?.startOffset ?: entry.offset,
                     )
                 }
             }

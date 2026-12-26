@@ -230,7 +230,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
                 project,
                 tableTypes,
                 setOf(MemberKind.ASSOCIATION),
-                association.name
+                association.name,
             )
             val resultClasses = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {
@@ -254,7 +254,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             settings.project,
             receiverTables,
             setOf(MemberKind.ASSOCIATION),
-            associationName
+            associationName,
         )
         val result = PhpType()
         if (configured != null && configured.classFqns.isNotEmpty()) {

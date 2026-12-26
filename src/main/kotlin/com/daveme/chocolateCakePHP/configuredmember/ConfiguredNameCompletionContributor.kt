@@ -88,7 +88,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
                     LookupElementBuilder.create(name)
                         .withIcon(PhpIcons.CLASS)
                         .withTypeText(classFqn.removePrefix("\\"))
-                        .withInsertHandler(CompleteStringParameter())
+                        .withInsertHandler(CompleteStringParameter()),
                 )
             }
         }

@@ -32,6 +32,8 @@ all but wildcard imports and long lines, which are done by hand.
 - A line is at most 120 characters, except in the tests. A chain breaks
   before its `.`, an argument list goes one argument to a line, and a
   long condition breaks after its `&&` or `||`, or gets a name.
+- An argument list that closes on a line of its own ends with a comma,
+  except in the tests.
 - A function that only returns has an expression body, on the line of
   its signature when it fits.
 - A line that continues another is indented by four.

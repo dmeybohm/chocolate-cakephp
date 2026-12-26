@@ -93,7 +93,7 @@ fun viewFileOf(settings: Settings, file: PsiFile): ViewFile? {
                 settings.project.getService(CakePhpFilesModificationTracker::class.java),
             )
         },
-        false
+        false,
     )
 }
 

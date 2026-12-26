@@ -206,8 +206,8 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
                     variableName = name,
                     varKind = VarKind.PAIR,
                     offset = callNode.startOffset,
-                    varHandle = valueHandle(values)
-                )
+                    varHandle = valueHandle(values),
+                ),
             )
         }
         // $this->set(['name1', 'name2'], [$val1, $val2])
@@ -257,7 +257,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
                     variableName = keyNames[i],
                     varKind = VarKind.TUPLE,
                     offset = keysArray.startOffset,
-                    varHandle = valueHandle(valueNodes[i])
+                    varHandle = valueHandle(valueNodes[i]),
                 ))
             }
         }
@@ -289,8 +289,8 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             varHandle = VarHandle(
                 sourceKind = SourceKind.MIXED_ASSIGNMENT,
                 symbolName = "${keysVariableName ?: ""}|${valsVariableName ?: ""}",
-                offset = keysParam.startOffset
-            )
+                offset = keysParam.startOffset,
+            ),
         ))
     }
 }

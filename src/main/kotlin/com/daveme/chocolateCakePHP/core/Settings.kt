@@ -20,7 +20,7 @@ import com.intellij.util.xmlb.XmlSerializerUtil
 @Service(Service.Level.PROJECT)
 @State(
     name = "ChocolateCakePHPSettings",
-    storages = [Storage("ChocolateCakePHP.xml")]
+    storages = [Storage("ChocolateCakePHP.xml")],
 )
 class Settings(val project: Project) : PersistentStateComponent<SettingsState>, Disposable {
 

@@ -220,7 +220,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val relatedLookupInfo = RelatedLookupInfo(
             file = file,
             settings = settings,
-            ownerPath = ownerPath
+            ownerPath = ownerPath,
         )
 
         val allViewFilesMarker = markerForAllViewFilesInAction(relatedLookupInfo, element)

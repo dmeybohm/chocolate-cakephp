@@ -67,7 +67,7 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
             group = group,
             customName = customName,
             containerName = containerName,
-            iconPath = iconPath
+            iconPath = iconPath,
         )
     }
 

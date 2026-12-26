@@ -27,12 +27,12 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withParent(FieldReference::class.java),
-            ViewHelperCompletionProvider()
+            ViewHelperCompletionProvider(),
         )
         extend(
             CompletionType.SMART,
             PlatformPatterns.psiElement().withParent(FieldReference::class.java),
-            ViewHelperCompletionProvider()
+            ViewHelperCompletionProvider(),
         )
     }
 
@@ -48,7 +48,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
 
             val parent = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                FieldReference::class.java
+                FieldReference::class.java,
             ) ?: return
             val classReference = parent.classReference ?: return
 
@@ -72,7 +72,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
             val loaded = ConfiguredMemberService.loadedMembers(
                 psiElement.project,
                 type.types.filter { it.startsWith("\\") && it.contains("Helper") },
-                setOf(MemberKind.HELPER)
+                setOf(MemberKind.HELPER),
             )
             completionResultSet.completeFromLoadedMembers(loaded.members)
             if (MemberKind.HELPER in loaded.initializeKinds) {
@@ -81,7 +81,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
 
             completionResultSet.completeFromClasses(
                 filtered.filter { it.name.removeFromEnd("Helper", ignoreCase = true) !in loaded.members },
-                "Helper"
+                "Helper",
             )
         }
     }

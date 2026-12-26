@@ -100,7 +100,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                     "The composer.json of the CakePHP application, relative to the project " +
                         "directory (e.g. <code>app/composer.json</code>). CakePHP is auto-detected " +
                         "from it, and plugin and theme paths are relative to the directory " +
-                        "containing it."
+                        "containing it.",
                 )
             defaultButton(composerJsonPathTextField, defaults.composerJsonPath)
         }
@@ -120,7 +120,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                     .columns(COLUMNS_LARGE)
                     .comment(
                         "Classes under this namespace will be available for autocomplete. " +
-                            "This is auto-detected. Force enable Cake 3 support to edit."
+                            "This is auto-detected. Force enable Cake 3 support to edit.",
                     )
                 defaultButton(appNamespaceTextField, defaults.appNamespace)
             }
@@ -136,7 +136,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                     .comment(
                         "This is the extension used for view files. By default this is " +
                             "<b>ctp</b>. <b>NOTE:</b> this is only for CakePHP 3. For CakePHP 4+, " +
-                            "<b>php</b> extension is used."
+                            "<b>php</b> extension is used.",
                     )
                 defaultButton(templateExtensionTextField, defaults.cakeTemplateExtension)
             }
@@ -145,7 +145,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                 cell(cakeVersionComboBox)
                     .comment(
                         "The major version to assume when composer.json does not give one. " +
-                            "Routing prefixes are read case-sensitively from CakePHP 5 on."
+                            "Routing prefixes are read case-sensitively from CakePHP 5 on.",
                     )
             }
         }
@@ -243,7 +243,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
 
     private fun updateCakeThreeOrLaterSettingsVisibility() {
         cakeThreeOrLaterRows.visible(
-            enableAutoDetectCheckBox.isSelected || forceEnableCakeThreeOrLaterCheckBox.isSelected
+            enableAutoDetectCheckBox.isSelected || forceEnableCakeThreeOrLaterCheckBox.isSelected,
         )
         updateCakeThreeOrLaterSettingEditability()
     }

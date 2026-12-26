@@ -69,7 +69,7 @@ internal object CakeTwoClassConventions : ClassConventions() {
         "TestPluginAppHelper",
         "TimeHelperTestObject",
         "NumberHelperTestObject",
-        "TextHelperTestObject"
+        "TextHelperTestObject",
     )
 
     override fun helperFqns(settings: Settings, name: String) = listOf("\\${name}Helper")

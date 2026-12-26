@@ -24,7 +24,7 @@ class ContainCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             ContainMethodPatterns.stringForCompletion,
-            ContainCompletionProvider()
+            ContainCompletionProvider(),
         )
     }
 

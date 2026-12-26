@@ -197,7 +197,7 @@ private fun templateNameNodes(
             namesOf(
                 node.getChildren(null)
                     .filter { it.isMatchArm() || it.isDefaultMatchArm() }
-                    .flatMap { matchArmBody(it) }
+                    .flatMap { matchArmBody(it) },
             )
         node.isParenthesizedExpression() -> namesOf(node.getChildren(null).filter { isExpressionNode(it) })
         else -> emptyList()

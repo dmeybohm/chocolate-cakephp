@@ -135,7 +135,7 @@ private fun addMissingCellAction(project: Project, missingAction: MissingCellAct
     val returnType = if (missingAction.returnsVoid) ": void" else ""
     val method = PhpPsiElementFactory.createMethod(
         project,
-        "public function ${missingAction.action}(${missingAction.parameters.joinToString(", ")})$returnType\n{\n}"
+        "public function ${missingAction.action}(${missingAction.parameters.joinToString(", ")})$returnType\n{\n}",
     )
     val file = cellClass.containingFile
     val documentManager = PsiDocumentManager.getInstance(project)

@@ -73,7 +73,7 @@ private fun parseCompactCall(compactNode: ASTNode): List<RawViewVar> {
             variableName = name,
             varKind = VarKind.COMPACT,
             offset = paramNode.startOffset,
-            varHandle = VarHandle(SourceKind.LOCAL, name, paramNode.startOffset)
+            varHandle = VarHandle(SourceKind.LOCAL, name, paramNode.startOffset),
         )
     }
 }
@@ -89,8 +89,8 @@ private fun parseVariableIndirection(variableNode: ASTNode): List<RawViewVar> {
             variableName = name,
             varKind = VarKind.VARIABLE_ARRAY,
             offset = variableNode.startOffset,
-            varHandle = VarHandle(SourceKind.LOCAL, name, variableNode.startOffset)
-        )
+            varHandle = VarHandle(SourceKind.LOCAL, name, variableNode.startOffset),
+        ),
     )
 }
 

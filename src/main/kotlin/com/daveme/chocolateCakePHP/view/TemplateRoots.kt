@@ -49,7 +49,7 @@ internal class TemplateRoots(
                 ViewConventions.CakeTwo -> root(findRelativeFile(root, settings.cakeTwoAppDir), "View")
                 ViewConventions.cakeThree -> root(findRelativeFile(root, settings.appDir), "Template")
                 else -> root(findRelativeFile(root, settings.appDir)?.parent, "templates")
-            }
+            },
         )
     }
 

@@ -44,9 +44,9 @@ class TableLocatorCompletionContributor : CompletionContributor() {
                         psiElement(ParameterList::class.java)
                             .withParent(
                                 psiElement(MethodReference::class.java)
-                                    .with(TableLocatorMethodPattern)
-                            )
-                    )
+                                    .with(TableLocatorMethodPattern),
+                            ),
+                    ),
             )
         extend(
             CompletionType.BASIC,
@@ -68,7 +68,7 @@ class TableLocatorCompletionContributor : CompletionContributor() {
         ) {
             val methodReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                MethodReference::class.java
+                MethodReference::class.java,
             ) ?: return
 
             val settings = Settings.whenIndexed(methodReference.project)?.takeIf { it.cakeThreeOrLaterEnabled }
@@ -89,7 +89,7 @@ class TableLocatorCompletionContributor : CompletionContributor() {
                         LookupElementBuilder.create(alias)
                             .withIcon(PhpIcons.FIELD)
                             .withTypeText(tableClass.fqn.removePrefix("\\"))
-                            .withInsertHandler(CompleteStringParameter(advanceBeyondClosingParen = true))
+                            .withInsertHandler(CompleteStringParameter(advanceBeyondClosingParen = true)),
                     )
                 }
             }

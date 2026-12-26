@@ -245,7 +245,7 @@ object ConfiguredMemberService {
             ClassConfiguration(
                 values.flatMap { it.loads }
                     .filter { (it.source != LoadSource.PROPERTY_ARRAY || it.property !in ignored) && keepLoad(it) },
-                values.flatMap { it.declarations }.filter { it.property !in ignored }
+                values.flatMap { it.declarations }.filter { it.property !in ignored },
             )
         }
         val cakeTwoBase = if (settings.cakeTwoEnabled) CakeTwoBase.ofChain(phpIndex, chain) else null

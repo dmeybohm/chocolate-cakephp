@@ -130,7 +130,7 @@ private fun parseViewBuilderCall(
         offset = node.startOffset,
         containingMethodStartOffset = containingMethodOffset,
         containingMethodName = containingMethodName,
-        methodNameOffset = methodNameOffset
+        methodNameOffset = methodNameOffset,
     )
 }
 

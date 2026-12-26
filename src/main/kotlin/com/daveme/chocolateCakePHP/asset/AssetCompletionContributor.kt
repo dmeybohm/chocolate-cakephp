@@ -28,14 +28,14 @@ class AssetCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.stringForCompletion,
-            AssetCompletionProvider()
+            AssetCompletionProvider(),
         )
 
         // $this->Html->css(['movie', 'forms'])
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.arrayForCompletion,
-            AssetCompletionProvider()
+            AssetCompletionProvider(),
         )
     }
 
@@ -105,7 +105,7 @@ class AssetCompletionContributor : CompletionContributor() {
                     LookupElementBuilder.create(displayName as Any)
                         .withIcon(file.fileType.icon)
                         .withTypeText(file.name)
-                        .withTailText(if (pluginName != null) " (plugin)" else null, true)
+                        .withTailText(if (pluginName != null) " (plugin)" else null, true),
                 )
             }
         }

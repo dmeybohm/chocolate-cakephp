@@ -34,9 +34,9 @@ class CustomFinderCompletionContributor : CompletionContributor() {
                         psiElement(ParameterList::class.java)
                             .withParent(
                                 psiElement(MethodReference::class.java)
-                                    .with(FindMethodPattern)
-                            )
-                    )
+                                    .with(FindMethodPattern),
+                            ),
+                    ),
             )
 
         extend(
@@ -59,7 +59,7 @@ class CustomFinderCompletionContributor : CompletionContributor() {
         ) {
             val methodReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                MethodReference::class.java
+                MethodReference::class.java,
             ) ?: return
 
             Settings.whenIndexed(methodReference.project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return

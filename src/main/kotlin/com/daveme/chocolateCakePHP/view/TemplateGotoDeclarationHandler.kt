@@ -130,7 +130,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
             val containingMethod = PsiTreeUtil.getParentOfType(
                 methodRef,
-                Method::class.java
+                Method::class.java,
             )
             val chainedSetTemplate = findChainedSetTemplate(methodRef, containingMethod)
 

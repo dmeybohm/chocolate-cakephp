@@ -53,7 +53,7 @@ class EntityVirtualFieldCompletionContributor : CompletionContributor() {
                     result.addElement(
                         LookupElementBuilder.create(method, field)
                             .withIcon(method.getIcon(0))
-                            .withTypeText(typeText)
+                            .withTypeText(typeText),
                     )
                 }
                 for ((field, property) in associationPropertiesOf(project, phpIndex, entity)) {
@@ -63,7 +63,7 @@ class EntityVirtualFieldCompletionContributor : CompletionContributor() {
                     result.addElement(
                         LookupElementBuilder.create(field)
                             .withIcon(PhpIcons.FIELD)
-                            .withTypeText(property.type.toString())
+                            .withTypeText(property.type.toString()),
                     )
                 }
             }

@@ -118,7 +118,7 @@ private fun callsOf(element: PsiElement, depth: Int = 0): List<PsiElement> {
     val argument = templateArgumentFromLiteral(element) ?: return emptyList()
     return when (val parent = argument.parent) {
         is ParameterList -> listOfNotNull(
-            (parent.parent as? MethodReference)?.takeIf { parent.parameters.firstOrNull() == argument }
+            (parent.parent as? MethodReference)?.takeIf { parent.parameters.firstOrNull() == argument },
         )
         is AssignmentExpression -> when {
             parent.value != argument -> emptyList()

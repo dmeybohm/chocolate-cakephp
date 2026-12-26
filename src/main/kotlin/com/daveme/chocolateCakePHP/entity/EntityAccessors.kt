@@ -40,7 +40,7 @@ class EntityAccessorTable(
 object EntityAccessors {
 
     private val CACHE_KEY = Key.create<CachedValue<ConcurrentHashMap<String, EntityAccessorTable>>>(
-        "com.daveme.chocolateCakePHP.entity.EntityAccessors"
+        "com.daveme.chocolateCakePHP.entity.EntityAccessors",
     )
 
     fun tableOf(project: Project, phpClass: PhpClass): EntityAccessorTable {
@@ -49,7 +49,7 @@ object EntityAccessors {
             project,
             CACHE_KEY,
             { CachedValueProvider.Result.create(ConcurrentHashMap<String, EntityAccessorTable>(), tracker) },
-            false
+            false,
         )
         return cache.getOrPut(phpClass.fqn) { buildTable(phpClass) }
     }

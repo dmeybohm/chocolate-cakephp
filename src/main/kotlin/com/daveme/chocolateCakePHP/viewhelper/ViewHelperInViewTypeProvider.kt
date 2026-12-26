@@ -111,7 +111,7 @@ fun configuredHelperType(
 ): PhpType = withConventionType(
     settings,
     ConfiguredMemberService.memberType(settings.project, receiverClasses, setOf(MemberKind.HELPER), fieldName),
-    fieldName
+    fieldName,
 )
 
 private fun withConventionType(settings: Settings, configured: MemberTypeResult?, fieldName: String): PhpType {

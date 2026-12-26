@@ -142,7 +142,7 @@ private class CakePhpNavigationPresentationProvider : PsiTargetPresentationRende
             if (virtualFile != null) {
                 return PhpPresentationUtil.getPresentablePathForFile(
                     virtualFile,
-                    element.project
+                    element.project,
                 )
             }
         }

@@ -71,7 +71,7 @@ class ConfiguredNameGotoDeclarationHandler : GotoDeclarationHandler {
             field.project,
             listOf(phpClass.fqn),
             setOf(position.kind),
-            position.load.alias
+            position.load.alias,
         )?.classes?.takeIf { it.isNotEmpty() }?.toTypedArray()
     }
 }

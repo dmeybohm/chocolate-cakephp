@@ -8,7 +8,7 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 private val stringRouteTarget =
     Regex(
         """^(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)\.)?(?:([A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)/)?""" +
-            """([A-Za-z0-9]+)::([A-Za-z0-9_]+)$"""
+            """([A-Za-z0-9]+)::([A-Za-z0-9_]+)$""",
     )
 
 /**

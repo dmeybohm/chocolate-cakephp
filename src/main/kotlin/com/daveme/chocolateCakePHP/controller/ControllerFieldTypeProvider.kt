@@ -188,7 +188,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             project,
             listOf(receiverClass),
             setOf(MemberKind.COMPONENT, MemberKind.TABLE),
-            fieldName
+            fieldName,
         )
         if (configured != null) {
             result.add(configured.type)

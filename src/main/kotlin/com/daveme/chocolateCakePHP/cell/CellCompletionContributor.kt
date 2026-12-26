@@ -38,9 +38,9 @@ class CellCompletionContributor : CompletionContributor() {
                         psiElement(ParameterList::class.java)
                             .withParent(
                                 psiElement(MethodReference::class.java)
-                                    .with(CellMethodPattern)
-                            )
-                    )
+                                    .with(CellMethodPattern),
+                            ),
+                    ),
             )
         extend(CompletionType.BASIC, stringLiteralPattern, completionProvider)
         extend(CompletionType.SMART, stringLiteralPattern, completionProvider)
@@ -90,7 +90,7 @@ class CellCompletionContributor : CompletionContributor() {
                             resultSet.addElement(
                                 LookupElementBuilder.create(lookupString)
                                     .withIcon(PhpIcons.CLASS)
-                                    .withTypeText(cellClass.fqn.removePrefix("\\"))
+                                    .withTypeText(cellClass.fqn.removePrefix("\\")),
                             )
                         } else {
                             resultSet.addElement(actionLookupElement(lookupString, action))

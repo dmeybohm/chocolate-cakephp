@@ -63,7 +63,7 @@ class CreateViewFileAction(
                 object : InputValidator {
                     override fun checkInput(inputString: String?): Boolean = true
                     override fun canClose(inputString: String?): Boolean = true
-                }
+                },
             )
             if (userInput != null) userInput else null
         } else {
@@ -152,7 +152,7 @@ fun createViewActionPopupFromLocations(
             destinationPath = locations.default.fullPath,
             allowEdit = false,
             onCreated = onCreated,
-        )
+        ),
     )
     locations.others.distinctBy { it.label }.map { other ->
         defaultActionGroup.add(
@@ -161,7 +161,7 @@ fun createViewActionPopupFromLocations(
                 destinationPath = other.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
-            )
+            ),
         )
     }
     defaultActionGroup.addSeparator()
@@ -171,7 +171,7 @@ fun createViewActionPopupFromLocations(
             destinationPath = locations.default.fullPath,
             allowEdit = true,
             onCreated = onCreated,
-        )
+        ),
     )
     // A label that can be created in several places has an action for each, spelled out in full:
     val dataViews = locations.dataViews.distinctBy { it.fullPath }
@@ -188,7 +188,7 @@ fun createViewActionPopupFromLocations(
                 destinationPath = dataView.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
-            )
+            ),
         )
     }
     return defaultActionGroup

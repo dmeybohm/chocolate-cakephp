@@ -80,7 +80,7 @@ fun templatesDirOfViewFile(
 ): TemplatesDir? {
     return templatesDirOfViewFile(
         settings,
-        file.originalFile.virtualFile ?: return null
+        file.originalFile.virtualFile ?: return null,
     )
 }
 

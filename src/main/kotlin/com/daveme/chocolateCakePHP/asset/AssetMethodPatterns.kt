@@ -61,9 +61,9 @@ object AssetMethodPatterns {
                     psiElement(ParameterList::class.java)
                         .withParent(
                             psiElement(MethodReference::class.java)
-                                .with(AssetMethodCondition)
-                        )
-                )
+                                .with(AssetMethodCondition),
+                        ),
+                ),
         )
 
     /**
@@ -77,8 +77,8 @@ object AssetMethodPatterns {
                 psiElement(ParameterList::class.java)
                     .withParent(
                         psiElement(MethodReference::class.java)
-                            .with(AssetMethodCondition)
-                    )
+                            .with(AssetMethodCondition),
+                    ),
             )
 
     /**
@@ -97,11 +97,11 @@ object AssetMethodPatterns {
                                     psiElement(ParameterList::class.java)
                                         .withParent(
                                             psiElement(MethodReference::class.java)
-                                                .with(AssetMethodCondition)
-                                        )
-                                )
-                        )
-                )
+                                                .with(AssetMethodCondition),
+                                        ),
+                                ),
+                        ),
+                ),
         )
 
     /**
@@ -119,9 +119,9 @@ object AssetMethodPatterns {
                                 psiElement(ParameterList::class.java)
                                     .withParent(
                                         psiElement(MethodReference::class.java)
-                                            .with(AssetMethodCondition)
-                                    )
-                            )
-                    )
+                                            .with(AssetMethodCondition),
+                                    ),
+                            ),
+                    ),
             )
 }

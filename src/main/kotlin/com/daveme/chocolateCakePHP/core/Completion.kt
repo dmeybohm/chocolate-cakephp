@@ -23,7 +23,7 @@ class CompleteStringParameter(
         document.replaceString(
             context.startOffset,
             context.tailOffset,
-            lookupString
+            lookupString,
         )
 
         context.editor.caretModel.moveToOffset(context.tailOffset)
