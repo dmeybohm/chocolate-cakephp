@@ -14,16 +14,12 @@ import com.intellij.psi.SmartPsiElementPointer
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileBasedIndex
-import com.intellij.util.indexing.ID
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Field
 import com.jetbrains.php.lang.psi.elements.FieldReference
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import java.io.File
-
-val VIEW_FILE_INDEX_KEY: ID<String, List<ViewReferenceData>> =
-    ID.create("com.daveme.chocolateCakePHP.view.viewfileindex.ViewFileIndex.v2")
 
 /**
  * The kind of code that names a template.
