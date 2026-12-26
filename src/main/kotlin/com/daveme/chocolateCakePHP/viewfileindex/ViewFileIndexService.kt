@@ -47,7 +47,10 @@ data class ViewReferenceData(
     val offset: Int,
     val pluginPrefix: String? = null,
     val containingMethod: String? = null,
-    val relativeName: String? = null    // The name as written, of a view file's relative render()
+    /**
+     * The name as written of a view file's relative `render()`, or null for any other reference.
+     */
+    val relativeName: String? = null
 )
 
 /**

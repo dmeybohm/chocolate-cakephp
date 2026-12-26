@@ -23,8 +23,14 @@ data class MethodTemplateNames(val actionName: GivenTemplateName?, val names: Li
  * A setTemplate() call on the view builder.
  */
 private data class SetTemplateCall(
-    val templateNames: List<String>, // Several for ternary / match
-    val endOffset: Int               // Text offset where the call ends, which orders the calls
+    /**
+     * Several for ternary / match.
+     */
+    val templateNames: List<String>,
+    /**
+     * Text offset where the call ends, which orders the calls.
+     */
+    val endOffset: Int
 )
 
 // In the order they are called:

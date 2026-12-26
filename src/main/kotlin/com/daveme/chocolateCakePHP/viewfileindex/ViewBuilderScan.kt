@@ -20,20 +20,38 @@ private val viewBuilderMethods = templatePathSetterMethods + setOf("setTemplate"
  * A call on the view builder that sets a template, a layout or a template path.
  */
 data class ScannedViewBuilderCall(
-    val methodName: String,            // One of viewBuilderMethods, as spelled there
-    val parameterValues: List<String>, // All literal names or paths the parameter can take
+    /**
+     * One of viewBuilderMethods, as spelled there.
+     */
+    val methodName: String,
+    /**
+     * All literal names or paths the parameter can take.
+     */
+    val parameterValues: List<String>,
     val offset: Int,
-    val containingMethodStartOffset: Int,  // Offset of containing CLASS_METHOD node
-    val containingMethodName: String?,     // Name of the containing method, if any
-    val methodNameOffset: Int             // Offset of the method name, so a reference resolves to this call
+    /**
+     * Offset of containing CLASS_METHOD node.
+     */
+    val containingMethodStartOffset: Int,
+    val containingMethodName: String?,
+    /**
+     * Offset of the method name, so a reference resolves to this call.
+     */
+    val methodNameOffset: Int
 )
 
 /**
  * A place in a method where code sets the template path.
  */
 data class ScannedTemplatePathSetter(
-    val name: String,                  // The method called, or the field assigned
-    val values: List<String>,          // All literal paths it can set
+    /**
+     * The method called, or the field assigned.
+     */
+    val name: String,
+    /**
+     * All literal paths it can set.
+     */
+    val values: List<String>,
     val offset: Int,
     val containingMethodStartOffset: Int,
     val containingMethodName: String?

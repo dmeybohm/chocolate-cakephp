@@ -47,8 +47,14 @@ enum class SourceKind {
  */
 data class VarHandle(
     val sourceKind: SourceKind,
-    val symbolName: String,      // The symbol to resolve (e.g. "foo" for $foo)
-    val offset: Int              // Location for navigation
+    /**
+     * The symbol to resolve (e.g. "foo" for $foo).
+     */
+    val symbolName: String,
+    /**
+     * Location for navigation.
+     */
+    val offset: Int
 )
 
 /**
@@ -58,7 +64,10 @@ data class RawViewVar(
     val variableName: String,
     val varKind: VarKind,
     val offset: Int,
-    val varHandle: VarHandle // Describes where the value comes from for type resolution
+    /**
+     * Describes where the value comes from for type resolution.
+     */
+    val varHandle: VarHandle
 ) {
     /**
      * The type of the variable, read from [sourceFile], the file that sets it.

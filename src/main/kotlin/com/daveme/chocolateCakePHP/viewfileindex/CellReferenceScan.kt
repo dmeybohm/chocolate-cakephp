@@ -18,10 +18,22 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
  * A `cell()` call, or a `render()` call on the cell it gives.
  */
 data class ScannedCellReference(
-    val methodName: String,            // "cell" or "render"
-    val cellNames: List<String>,       // All literal cell strings, such as "Plugin.Name::action"
-    val templates: List<String>?,      // The render() templates, or null for the action's own template
-    val offset: Int                    // Offset of the method name, so the reference resolves to this call
+    /**
+     * "cell" or "render".
+     */
+    val methodName: String,
+    /**
+     * All literal cell strings, such as "Plugin.Name::action".
+     */
+    val cellNames: List<String>,
+    /**
+     * The render() templates, or null for the action's own template.
+     */
+    val templates: List<String>?,
+    /**
+     * Offset of the method name, so the reference resolves to this call.
+     */
+    val offset: Int
 )
 
 /**

@@ -22,10 +22,16 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 data class ScannedMethodCall(
     val methodName: String,
     val receiverText: String?,
-    val firstParameterValues: List<String>,  // All literal values the first parameter can take
+    /**
+     * All literal values the first parameter can take.
+     */
+    val firstParameterValues: List<String>,
     val offset: Int,
     val secondParameterValues: List<String> = emptyList(),
-    val containingMethodStartOffset: Int = -1  // Offset of containing CLASS_METHOD node, or -1 outside one
+    /**
+     * Offset of containing CLASS_METHOD node, or -1 outside one.
+     */
+    val containingMethodStartOffset: Int = -1
 )
 
 /**
@@ -34,10 +40,16 @@ data class ScannedMethodCall(
 data class ScannedFieldAssignment(
     val fieldName: String,
     val receiverText: String?,
-    val assignedValues: List<String>,  // All literal values the assigned expression can take
+    /**
+     * All literal values the assigned expression can take.
+     */
+    val assignedValues: List<String>,
     val offset: Int,
-    val containingMethodStartOffset: Int = -1,  // Offset of containing CLASS_METHOD node, or -1 outside one
-    val containingMethodName: String? = null    // Name of the containing method, if any
+    /**
+     * Offset of containing CLASS_METHOD node, or -1 outside one.
+     */
+    val containingMethodStartOffset: Int = -1,
+    val containingMethodName: String? = null
 )
 
 /**
