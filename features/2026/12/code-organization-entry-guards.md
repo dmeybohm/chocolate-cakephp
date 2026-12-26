@@ -2,9 +2,10 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for two changes, each its own branch and PR, the second stacked on the first. See
+plan for two changes. Each was planned as its own branch and PR, and they are commits of one
+branch and PR instead, `code-organization-entry-guards`, in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -240,3 +241,40 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after a review of the six plans: step 1 put `whenIndexed` and the flag at the top of
   every site. Six sites reject a signature or an element before they read the settings, and a
   flag can start the detection of CakePHP, so those six keep their lines.
+
+### Session #2
+
+- The two steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used.
+- Step 1: done as planned, in a commit for the function and its test and one for each of ten
+  packages, the root among them. The name `whenIndexed` was kept. 38 of the 45 sites, in 37
+  files, open with it now. What differed from the plan:
+  - Seven guards use `settings` for nothing but the flag: the four of `entity`,
+    `ContainGotoDeclarationHandler` and the two of the custom finder. They are the same
+    expression without the `val`, which would be a variable nothing reads.
+  - `ConfiguredMemberFieldTypeProvider` reads `cakeTwoEnabled` to turn away a field that is not
+    its own, and tested dumb mode and `enabled` after that. It takes the settings from
+    `whenIndexed` with no flag, and tests `enabled` where it did. With `enabled` in a
+    `takeIf` before the first test, a project with CakePHP 2 force-enabled would start the
+    detection for fields that are not its own.
+  - `ContainCompletionContributor` tested its flag in one `if` and dumb mode in the next too, as
+    the plan says of `ContainGotoDeclarationHandler`. It is changed the same way.
+  - `MissingCell.of` tested `CellMethodPattern` in the condition of the flag. The pattern is an
+    `if` of its own after the settings, in the same order.
+  - The second provider of `ControllerModelOrTableCompletionContributor` tests `enabled` and
+    `cakeTwoEnabled`, where the second implies the first. The plan names only the four of
+    `entity`, so it keeps both.
+- Seven sites keep their test of `isDumb`: the six of the table, and
+  `TableLocatorTypeProvider.complete`. That one reads the settings further down, for the table
+  classes and not for a flag, after the signatures it resolves without them.
+- Step 2: done as planned. In the sources of the platform the plugin builds against,
+  232.8660.185, `GotoDeclarationAction` asks the handlers through
+  `GotoDeclarationUtil.findTargetElementsFromProviders`, which takes a result only if
+  `result != null && result.length > 0`. `fromGTDProvidersInner`, in `gtdProviders.kt`, asks them
+  too, and goes on to the next handler if `fromProvider.isNullOrEmpty()`. The bytecode of both in
+  PhpStorm 2026.2 has the same tests. So null and an empty array mean the same.
+- Verified: `SettingsTest` passes. After the change to each package its tests pass, for CakePHP 5
+  and then for the copies of 2, 3, 4 and 6, among them all that [Verification](#verification)
+  names. `ktlintCheck` and `check-package-layers.sh` pass for each commit of code. A search of
+  the main source for `isDumb` finds `Settings.kt` and the seven sites above, and one of the two
+  handlers of step 2 for `return null` finds nothing. The full suite was left to CI.
