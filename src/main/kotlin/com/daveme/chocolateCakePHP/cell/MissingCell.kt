@@ -98,7 +98,7 @@ data class MissingCell(
                 .joinToString("/")
 
             val templateKeys = CellCallTemplates.of(call)
-                .templateKeys(cellDir, cellName, settings) { emptyList() }
+                .templateKeys(settings, cellDir, cellName) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
                 templateOf(settings, projectDir, templatesDir, cellName, key)
             }

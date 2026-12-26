@@ -14,7 +14,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
  * The template key a cell's `render()` reaches with [name], with the cell templates in
  * [cellDir], or null when the name reaches none.
  */
-fun cellRenderTemplateKey(cellDir: String, cellName: CellName, name: String, settings: Settings): String? {
+fun cellRenderTemplateKey(settings: Settings, cellDir: String, cellName: CellName, name: String): String? {
     val template = renderedTemplateName(settings, name)
     if (template.isEmpty() || template.startsWith("/")) {
         return null
@@ -34,12 +34,12 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
      * action's templates, or nothing when it does not know them.
      */
     fun templateKeys(
+        settings: Settings,
         cellDir: String,
         cellName: CellName,
-        settings: Settings,
         actionTemplateKeys: () -> List<String>,
     ): List<String> {
-        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDir, cellName, it, settings) }
+        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(settings, cellDir, cellName, it) }
         val action = if (rendersActionTemplate) {
             actionTemplateKeys().ifEmpty {
                 listOf("$cellDir/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")

@@ -77,7 +77,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
                     cellName.actionOrDefault,
                 )
             }
-            templates.templateKeys(cellDir, cellName, settings, actionTemplateKeys)
+            templates.templateKeys(settings, cellDir, cellName, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(settings, file, cellName, it) }
                 .map { CellResolution(cellName, it) }
         }
