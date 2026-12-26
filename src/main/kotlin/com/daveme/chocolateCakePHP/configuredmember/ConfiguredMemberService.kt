@@ -145,7 +145,7 @@ object ConfiguredMemberService {
      */
     fun loadClasses(project: Project, load: MemberLoad): List<PhpClass> {
         val phpIndex = PhpIndex.getInstance(project)
-        return resolveLoad(phpIndex, Settings.getInstance(project), load)
+        return resolveLoad(Settings.getInstance(project), phpIndex, load)
             .flatMap { phpIndex.getClassesByFQN(it) }
     }
 
@@ -251,7 +251,7 @@ object ConfiguredMemberService {
         val cakeTwoBase = if (settings.cakeTwoEnabled) CakeTwoBase.ofChain(phpIndex, chain) else null
         if (cakeTwoBase != null) {
             val pluginName = if (cakeTwoBase == CakeTwoBase.CONTROLLER) {
-                cakeTwoPluginOfClass(phpIndex, settings, classFqn)
+                cakeTwoPluginOfClass(settings, phpIndex, classFqn)
             } else {
                 null
             }
@@ -259,7 +259,7 @@ object ConfiguredMemberService {
                 .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
         }
         return CakeThreeOrLaterChainResolver(configurations)
-            .resolve(kinds, alias) { resolveLoad(phpIndex, settings, it) }
+            .resolve(kinds, alias) { resolveLoad(settings, phpIndex, it) }
     }
 
     /**
@@ -292,7 +292,7 @@ object ConfiguredMemberService {
         return result.distinct()
     }
 
-    private fun resolveLoad(phpIndex: PhpIndex, settings: Settings, load: MemberLoad): List<String> {
+    private fun resolveLoad(settings: Settings, phpIndex: PhpIndex, load: MemberLoad): List<String> {
         val className = load.className
         if (className != null && className.contains('\\')) {
             return listOf(className.absoluteClassName())
@@ -306,12 +306,12 @@ object ConfiguredMemberService {
             if (pluginConfig is CakeThreeOrLaterPluginConfig) {
                 return listOf(classFqn(pluginConfig.namespace, load.kind, pluginPrefix.rest))
             }
-            return conventionCandidates(phpIndex, settings, load.kind, shortName)
+            return conventionCandidates(settings, phpIndex, load.kind, shortName)
         }
-        return conventionCandidates(phpIndex, settings, load.kind, name)
+        return conventionCandidates(settings, phpIndex, load.kind, name)
     }
 
-    private fun cakeTwoPluginOfClass(phpIndex: PhpIndex, settings: Settings, classFqn: String): String? =
+    private fun cakeTwoPluginOfClass(settings: Settings, phpIndex: PhpIndex, classFqn: String): String? =
         phpIndex.getClassesByFQN(classFqn).firstNotNullOfOrNull { phpClass ->
             phpClass.containingFile?.virtualFile?.let { cakeTwoUnitOf(settings, it) }?.plugin
         }
@@ -320,8 +320,8 @@ object ConfiguredMemberService {
         listOf(cakeTwoClassFqn(load.kind, (load.className ?: load.loadedName).substringAfterLast('.')))
 
     private fun conventionCandidates(
-        phpIndex: PhpIndex,
         settings: Settings,
+        phpIndex: PhpIndex,
         kind: MemberKind,
         name: String
     ): List<String> {

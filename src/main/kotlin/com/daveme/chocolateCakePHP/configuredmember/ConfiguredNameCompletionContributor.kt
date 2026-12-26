@@ -80,7 +80,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
             }
 
             val prefixed = resultSet.withPrefixMatcher(literalPrefix(literal, parameters))
-            for ((name, classFqn) in candidates(phpIndex, settings, position.kind, isCakeTwo)) {
+            for ((name, classFqn) in candidates(settings, phpIndex, position.kind, isCakeTwo)) {
                 if (aliasOf(name) in excludedAliases) {
                     continue
                 }
@@ -206,8 +206,8 @@ private data class LoadableName(val name: String, val classFqn: String)
 
 // The names of the classes of [kind] that can be loaded.
 private fun candidates(
-    phpIndex: PhpIndex,
     settings: Settings,
+    phpIndex: PhpIndex,
     kind: MemberKind,
     isCakeTwo: Boolean
 ): List<LoadableName> {
