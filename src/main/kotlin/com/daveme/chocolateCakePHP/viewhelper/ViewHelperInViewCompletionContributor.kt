@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.isCakeViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.cake.viewType
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
@@ -66,7 +66,7 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
             val loaded = if (viewFile != null) {
                 ViewHelperReceivers.loadedHelpers(psiElement.project, viewFile)
             } else {
-                ConfiguredMemberService.loadedMembers(
+                ConfiguredMemberIndex.loadedMembers(
                     psiElement.project,
                     viewType(settings).types,
                     setOf(MemberKind.HELPER),

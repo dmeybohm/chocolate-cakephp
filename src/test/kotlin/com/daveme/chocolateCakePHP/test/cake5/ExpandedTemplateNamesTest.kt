@@ -12,7 +12,7 @@ import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.view.actionNamesOfControllerMethod
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
@@ -67,7 +67,7 @@ class ExpandedTemplateNamesTest : Cake5BaseTestCase() {
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
-        ViewFileIndexService.referencesTo(project, key)
+        ViewFileIndex.referencesTo(project, key)
             .filter { it.kind == ViewReferenceKind.METHOD_REFERENCE }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }
@@ -343,7 +343,7 @@ class ExpandedTemplateNamesTest : Cake5BaseTestCase() {
     fun `test an expanded render on a cell is indexed under its template`() {
         configure(template("Movie/index", "\$x = 'pact';\necho \$this->cell('Inventory')->render(\"com\$x\");"))
         val references = ReadAction.compute<List<String>, Nothing> {
-            ViewFileIndexService.referencesTo(project, "cell/Inventory/compact")
+            ViewFileIndex.referencesTo(project, "cell/Inventory/compact")
                 .filter { it.kind == ViewReferenceKind.CELL_RENDER }
                 .mapNotNull { it.psiElement?.text }
         }

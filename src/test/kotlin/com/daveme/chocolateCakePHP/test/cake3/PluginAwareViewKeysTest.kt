@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider
 import com.daveme.chocolateCakePHP.view.directReferencesTo
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -56,7 +56,7 @@ class PluginAwareViewKeysTest : Cake3BaseTestCase() {
         sourceController(blogSource, "Blog", "public function index() { \$this->set('$variable', 1); }")
 
     private fun exists(file: PsiFile, name: String) =
-        ViewVariableIndexService.hasVariable(settings, viewFile(file), name)
+        ViewVariableIndex.hasVariable(settings, viewFile(file), name)
 
     private fun relatedOwners(file: PsiFile): Set<String> =
         ViewToControllerGotoRelatedProvider().getItems(file.firstChild).mapNotNull { item ->

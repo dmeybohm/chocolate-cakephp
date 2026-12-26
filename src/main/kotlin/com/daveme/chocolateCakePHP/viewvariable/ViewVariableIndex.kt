@@ -55,7 +55,7 @@ private data class FileRecords(val file: VirtualFile, val records: ViewVariables
 /**
  * The variables a view file is given and their types, read from [ViewVariableIndexExtension].
  */
-object ViewVariableIndexService {
+object ViewVariableIndex {
 
     // A source has an offset in a file, which an edit moves before the file is saved:
     private val sourcesCache = ViewFileCache<List<ViewVariableSource>>(

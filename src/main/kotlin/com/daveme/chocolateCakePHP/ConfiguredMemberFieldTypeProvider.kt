@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
@@ -81,7 +81,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
         val isView = receiverClass.isViewClassName()
-        val configured = ConfiguredMemberService.memberType(settings.project, listOf(receiverClass), kinds, fieldName)
+        val configured = ConfiguredMemberIndex.memberType(settings.project, listOf(receiverClass), kinds, fieldName)
         val determined = configured?.hasInitializeLoad == true
         if (configured != null && determined && configured.classFqns.isNotEmpty()) {
             return configured.type

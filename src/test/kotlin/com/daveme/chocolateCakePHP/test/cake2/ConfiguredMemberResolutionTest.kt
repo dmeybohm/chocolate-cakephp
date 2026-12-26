@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 
@@ -17,7 +17,7 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
         addClasses("class AppController extends Controller {\n$body\n}")
 
     private fun memberType(receiver: String, kind: MemberKind, alias: String): MemberTypeResult? =
-        ConfiguredMemberService.memberType(project, listOf(receiver), setOf(kind), alias)
+        ConfiguredMemberIndex.memberType(project, listOf(receiver), setOf(kind), alias)
 
     private fun assertResolves(expected: String, result: MemberTypeResult?, authoritative: Boolean = true) {
         assertNotNull(result)
@@ -32,7 +32,7 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
     }
 
     private fun loadedAliases(receiver: String, kind: MemberKind): Set<String> =
-        ConfiguredMemberService.loadedMembers(project, listOf(receiver), setOf(kind)).members.keys
+        ConfiguredMemberIndex.loadedMembers(project, listOf(receiver), setOf(kind)).members.keys
 
     fun `test aliased component resolves to its className only`() {
         appController()
@@ -137,7 +137,7 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
             authoritative = false
         )
         assertNull(memberType("\\MoviesController", MemberKind.COMPONENT, "Unloaded"))
-        val loaded = ConfiguredMemberService.loadedMembers(project, listOf("\\MoviesController"), setOf(MemberKind.COMPONENT))
+        val loaded = ConfiguredMemberIndex.loadedMembers(project, listOf("\\MoviesController"), setOf(MemberKind.COMPONENT))
         assertFalse(MemberKind.COMPONENT in loaded.initializeKinds)
     }
 
@@ -224,7 +224,7 @@ class ConfiguredMemberResolutionTest : Cake2BaseTestCase() {
         assertEquals(setOf("Director", "Review", "Rating"), loadedAliases("\\Movie", MemberKind.ASSOCIATION))
         assertEquals(setOf("Review", "Rating"), loadedAliases("\\Remake", MemberKind.ASSOCIATION))
 
-        val loaded = ConfiguredMemberService.loadedMembers(project, listOf("\\Movie"), setOf(MemberKind.ASSOCIATION))
+        val loaded = ConfiguredMemberIndex.loadedMembers(project, listOf("\\Movie"), setOf(MemberKind.ASSOCIATION))
         assertTrue(MemberKind.ASSOCIATION in loaded.initializeKinds)
     }
 

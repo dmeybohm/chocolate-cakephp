@@ -14,7 +14,7 @@ import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.viewfileindex.IndexedViewReference
-import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceData
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
@@ -206,7 +206,7 @@ private fun relativeRendersTo(
 ): List<ViewReference> {
     val parts = viewFile.templateKey.split('/')
     return parts.indices
-        .flatMap { ViewFileIndexService.relativeRenders(settings.project, parts.drop(it).joinToString("/")) }
+        .flatMap { ViewFileIndex.relativeRenders(settings.project, parts.drop(it).joinToString("/")) }
         .filter { (_, data) ->
             data.pluginPrefix == null || viewFile.plugin == null || data.pluginPrefix == viewFile.plugin
         }
@@ -223,7 +223,7 @@ private fun relativeRendersTo(
         .sortedWith(compareBy({ it.order }, { it.render.file.path }, { it.render.data.offset }))
         .map { it.render }
         .filter { (file, data) -> accepts(file, data) }
-        .mapNotNull { (file, data) -> ViewFileIndexService.referencingElement(settings.project, file, data) }
+        .mapNotNull { (file, data) -> ViewFileIndex.referencingElement(settings.project, file, data) }
 }
 
 /**
@@ -236,10 +236,10 @@ fun indexedReferencesTo(
     viewFile: ViewFile,
     acceptsRelative: (VirtualFile, ViewReferenceData) -> Boolean,
 ): List<ViewReference> {
-    val direct = ViewFileIndexService.referencesTo(settings.project, viewFile.templateKey)
+    val direct = ViewFileIndex.referencesTo(settings.project, viewFile.templateKey)
     // Only a controller's names are found under a key without the data view directory:
     val throughDataView = viewFile.dataViewSourceKeys(settings)
-        .flatMap { ViewFileIndexService.referencesTo(settings.project, it) }
+        .flatMap { ViewFileIndex.referencesTo(settings.project, it) }
         .filter { hasDataView(settings, it, viewFile) }
     return (direct + throughDataView + relativeRendersTo(settings, viewFile, acceptsRelative))
         .distinctBy { listOf(it.path, it.offset, it.kind, it.pluginPrefix, it.relativeName) }

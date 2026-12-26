@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake3
 
 import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex
 import com.jetbrains.php.lang.psi.elements.MethodReference
 
 class LayoutNavigationTest : Cake3BaseTestCase() {
@@ -174,7 +174,7 @@ class LayoutNavigationTest : Cake3BaseTestCase() {
 
     fun `test controller indexed before the template directory exists reaches its layout`() {
         controller("Articles", members = "public function index() { \$this->viewBuilder()->setLayout('admin'); }")
-        assertEmpty(ViewFileIndexService.referencesTo(project, "Layout/none"))
+        assertEmpty(ViewFileIndex.referencesTo(project, "Layout/none"))
         val layout = template("$layouts/admin")
 
         assertEquals(setOf("Controllers: ArticlesController::index()"), navigation.related(layout))

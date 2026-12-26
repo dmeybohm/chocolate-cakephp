@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.openapi.project.Project
@@ -77,9 +77,9 @@ fun associationPathTables(project: Project, tables: Collection<String>, hops: Li
  */
 fun associationTargetTables(project: Project, tables: Collection<String>, alias: String): List<String> {
     val kinds = setOf(MemberKind.ASSOCIATION)
-    val configured = ConfiguredMemberService.memberType(project, tables, kinds, alias)
+    val configured = ConfiguredMemberIndex.memberType(project, tables, kinds, alias)
     if (configured == null &&
-        MemberKind.ASSOCIATION in ConfiguredMemberService.loadedMembers(project, tables, kinds).initializeKinds
+        MemberKind.ASSOCIATION in ConfiguredMemberIndex.loadedMembers(project, tables, kinds).initializeKinds
     ) {
         return emptyList()
     }

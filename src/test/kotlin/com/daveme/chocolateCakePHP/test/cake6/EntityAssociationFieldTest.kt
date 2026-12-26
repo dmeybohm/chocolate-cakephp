@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
 import com.daveme.chocolateCakePHP.configuredmember.AssociationType
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.entity.associationPropertyName
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -98,7 +98,7 @@ class EntityAssociationFieldTest : Cake6BaseTestCase() {
         assertFieldType("Critique", "author", "\\string")
         assertFieldType("Critique", "movie", "$entities\\Movie", "\\null")
 
-        val authors = ConfiguredMemberService.associationLoads(project, listOf("\\App\\Model\\Table\\CritiquesTable"))
+        val authors = ConfiguredMemberIndex.associationLoads(project, listOf("\\App\\Model\\Table\\CritiquesTable"))
             .map { it.load }
             .single { it.alias == "Authors" }
         assertEquals(AssociationType.BELONGS_TO, authors.associationType)
@@ -106,7 +106,7 @@ class EntityAssociationFieldTest : Cake6BaseTestCase() {
         assertEquals("author", associationPropertyName(authors))
         assertEquals(
             listOf("\\App\\Model\\Table\\UsersTable"),
-            ConfiguredMemberService.loadClasses(project, authors).map { it.fqn }
+            ConfiguredMemberIndex.loadClasses(project, authors).map { it.fqn }
         )
 
         configureEntityParameter("Critique", "\$entity-><caret>;")

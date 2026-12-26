@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
-import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperGotoDeclarationHandler
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.util.Disposer
@@ -101,7 +101,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
         template("Movie/index", "echo \$this->element('nav');")
         assertNull(myFixture.tempDirFixture.getFile("cake5/templates/element"))
 
-        val references = ViewFileIndexService.referencesTo(project, "element/nav")
+        val references = ViewFileIndex.referencesTo(project, "element/nav")
         assertEquals(1, references.size)
         assertTrue(references[0].path, references[0].path.endsWith("cake5/templates/Movie/index.php"))
 
@@ -277,7 +277,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 }
             }
         """.trimIndent())
-        val result = ConfiguredMemberService.memberType(
+        val result = ConfiguredMemberIndex.memberType(
             project, listOf("\\App\\View\\AppView"), setOf(MemberKind.HELPER), "MovieFormatter"
         )
         assertNotNull(result)
@@ -308,7 +308,7 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 protected array ${'$'}helpers = ['ArtistFormatter', self::X];
             }
         """.trimIndent())
-        val result = ConfiguredMemberService.memberType(
+        val result = ConfiguredMemberIndex.memberType(
             project, listOf("\\App\\View\\Helper\\IncompleteHelper"), setOf(MemberKind.HELPER), "ArtistFormatter"
         )
         assertNotNull(result)
@@ -401,14 +401,14 @@ class ControllerSideHelperTest : Cake5BaseTestCase() {
                 protected array ${'$'}helpers = ['Fmt' => ['className' => 'MovieFormatter']];
             }
         """.trimIndent())
-        assertNull(ConfiguredMemberService.memberType(
+        assertNull(ConfiguredMemberIndex.memberType(
             project, listOf("\\App\\View\\AppView"), setOf(MemberKind.HELPER), "Fmt"
         ))
     }
 
     fun `test the service keeps a load in a view class's initialize`() {
         appView("\$this->loadHelper('Fmt', ['className' => 'MovieFormatter']);")
-        val result = ConfiguredMemberService.memberType(
+        val result = ConfiguredMemberIndex.memberType(
             project, listOf("\\App\\View\\AppView"), setOf(MemberKind.HELPER), "Fmt"
         )
         assertNotNull(result)

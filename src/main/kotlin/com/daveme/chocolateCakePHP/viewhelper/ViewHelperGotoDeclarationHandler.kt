@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.cake.viewHelperClassesOfFieldName
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -50,7 +50,7 @@ class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
             val configured = if (viewFile != null) {
                 ViewHelperReceivers.helperMemberType(project, viewFile, fieldName)
             } else {
-                ConfiguredMemberService.memberType(project, helperTypes, setOf(MemberKind.HELPER), fieldName)
+                ConfiguredMemberIndex.memberType(project, helperTypes, setOf(MemberKind.HELPER), fieldName)
             }
             val result = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {

@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.viewvariable.VarHandle
 import com.daveme.chocolateCakePHP.viewvariable.VarKind
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableCall
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataExternalizer
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariablesWithRawVars
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
 import java.io.ByteArrayInputStream
@@ -33,9 +33,9 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     private fun view(key: String) = ViewFile(ViewConventions.ofId('2')!!, key, null)
     private fun caller(code: String) = writeFile("$root/Movie/review.$extension", "<?php " + code)
     private fun variables(key: String = elementKey) =
-        ViewVariableIndexService.variables(settings, view(key))
+        ViewVariableIndex.variables(settings, view(key))
     private fun exists(name: String) =
-        ViewVariableIndexService.hasVariable(settings, view(elementKey), name)
+        ViewVariableIndex.hasVariable(settings, view(elementKey), name)
 
     fun `test reused array container retains both calls`() {
         caller("""
@@ -95,7 +95,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         val vars = variables()
         assertEquals(setOf("first", "second"), vars.keys)
         assertEquals(setOf("int", "string"), vars["first"]!!.phpType.concreteTypeNames())
-        assertEquals(setOf("int", "string"), ViewVariableIndexService
+        assertEquals(setOf("int", "string"), ViewVariableIndex
             .variableType(settings, view(elementKey), "first").concreteTypeNames())
     }
 
@@ -114,14 +114,14 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         assertEquals(setOf("title", "first", "second", "data"), vars.keys)
         assertEquals(setOf("string"), vars["title"]!!.phpType.concreteTypeNames())
         assertEquals(setOf("string"), vars["first"]!!.phpType.concreteTypeNames())
-        assertEquals(setOf("string"), ViewVariableIndexService
+        assertEquals(setOf("string"), ViewVariableIndex
             .variableType(settings, view(elementKey), "title").concreteTypeNames())
     }
 
     fun `test set reaches rendered elements but not the setting file`() {
         caller("${'$'}this->set('title', 1); ${'$'}this->element('review');")
         assertFalse(variables("Movie/review").containsKey("title"))
-        assertFalse(ViewVariableIndexService.hasVariable(settings, view("Movie/review"), "title"))
+        assertFalse(ViewVariableIndex.hasVariable(settings, view("Movie/review"), "title"))
         assertTrue(variables().containsKey("title"))
     }
 
@@ -131,7 +131,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             ${'$'}this->element('review', /* vars */ ['title' => 'x']);
         """)
         assertTrue(exists("title"))
-        assertEquals(setOf("int"), ViewVariableIndexService
+        assertEquals(setOf("int"), ViewVariableIndex
             .variableType(settings, view(elementKey), "fromSet").concreteTypeNames())
     }
 
@@ -153,7 +153,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
     fun `test compact forwards inherited variable without local reference`() {
         controller(body = "${'$'}this->set('movie', 42);", action = "review")
         caller("${'$'}this->element('review', compact('movie'));")
-        assertEquals(setOf("int"), ViewVariableIndexService
+        assertEquals(setOf("int"), ViewVariableIndex
             .variableType(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
@@ -163,7 +163,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             ${'$'}format = function (\DateTime ${'$'}movie) { return ${'$'}movie; };
             ${'$'}this->element('review', compact('movie'));
         """)
-        assertEquals(setOf("int"), ViewVariableIndexService
+        assertEquals(setOf("int"), ViewVariableIndex
             .variableType(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
@@ -173,7 +173,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
             ${'$'}this->element('review', compact('movie'));
             ${'$'}movie = new \\DateTime();
         """)
-        assertEquals(setOf("int"), ViewVariableIndexService
+        assertEquals(setOf("int"), ViewVariableIndex
             .variableType(settings, view(elementKey), "movie").concreteTypeNames())
     }
 
@@ -199,7 +199,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         myFixture.checkHighlighting(true, false, false)
     }
 
-    private fun typeOf(name: String, key: String = elementKey) = ViewVariableIndexService
+    private fun typeOf(name: String, key: String = elementKey) = ViewVariableIndex
         .variableType(settings, view(key), name).concreteTypeNames()
 
     fun `test set after element call is not visible`() {
@@ -214,7 +214,7 @@ class ViewVariableCallsTest : Cake2BaseTestCase() {
         writeFile("$root/Movie/other.$extension", "<?php echo 1;")
         caller("${'$'}this->set('early', 1); ${'$'}this->render('other'); ${'$'}this->set('late', 2);")
         assertEquals(setOf("early"), variables("Movie/other").keys)
-        assertFalse(ViewVariableIndexService.hasVariable(settings, view("Movie/other"), "late"))
+        assertFalse(ViewVariableIndex.hasVariable(settings, view("Movie/other"), "late"))
         assertEquals(emptySet<String>(), typeOf("late", "Movie/other"))
     }
 

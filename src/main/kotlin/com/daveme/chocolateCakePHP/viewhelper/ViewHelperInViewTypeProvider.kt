@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
 import com.daveme.chocolateCakePHP.core.Settings
@@ -110,7 +110,7 @@ fun configuredHelperType(
     fieldName: String
 ): PhpType = withConventionType(
     settings,
-    ConfiguredMemberService.memberType(settings.project, receiverClasses, setOf(MemberKind.HELPER), fieldName),
+    ConfiguredMemberIndex.memberType(settings.project, receiverClasses, setOf(MemberKind.HELPER), fieldName),
     fieldName,
 )
 

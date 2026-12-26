@@ -17,7 +17,7 @@ import com.daveme.chocolateCakePHP.view.NavigateToViewPopupHandler
 import com.daveme.chocolateCakePHP.view.TemplateRoots
 import com.daveme.chocolateCakePHP.view.directReferencesTo
 import com.daveme.chocolateCakePHP.view.templateKeysOf
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.codeInsight.daemon.LineMarkerProviders
@@ -515,7 +515,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
      * The names of the view variables the index has for the template [file].
      */
     protected fun viewVariablesOf(file: PsiFile): Set<String> =
-        ViewVariableIndexService.variables(
+        ViewVariableIndex.variables(
             Settings.getInstance(project), viewFile(file)
         ).keys
 
