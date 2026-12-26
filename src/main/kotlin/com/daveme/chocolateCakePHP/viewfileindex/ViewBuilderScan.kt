@@ -42,16 +42,16 @@ data class ScannedTemplatePathSetter(
 /**
  * The calls on `$this->viewBuilder()` at or below [node], in source order.
  */
-internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ScannedViewBuilderCall> {
+internal fun findViewBuilderCalls(node: ASTNode, scopeAssignments: ScopeAssignments): List<ScannedViewBuilderCall> {
     val result = mutableListOf<ScannedViewBuilderCall>()
-    findViewBuilderCallsRecursive(node, result, ctx, -1, null)
+    findViewBuilderCallsRecursive(node, result, scopeAssignments, -1, null)
     return result
 }
 
 private fun findViewBuilderCallsRecursive(
     node: ASTNode,
     result: MutableList<ScannedViewBuilderCall>,
-    ctx: ScopeAssignments,
+    scopeAssignments: ScopeAssignments,
     containingMethodOffset: Int,
     containingMethodName: String?
 ) {
@@ -60,12 +60,12 @@ private fun findViewBuilderCallsRecursive(
     val currentMethodName = if (isMethod) node.methodDeclaration()?.name else containingMethodName
 
     node.forEachChild { child ->
-        findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset, currentMethodName)
+        findViewBuilderCallsRecursive(child, result, scopeAssignments, currentMethodOffset, currentMethodName)
     }
 
     // Calls in a chain share a start offset, so the receivers go first to keep source order
     if (node.isMethodReference()) {
-        val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, currentMethodName, ctx)
+        val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, currentMethodName, scopeAssignments)
         if (viewBuilderCall != null) {
             result.add(viewBuilderCall)
         }
@@ -76,7 +76,7 @@ private fun parseViewBuilderCall(
     node: ASTNode,
     containingMethodOffset: Int,
     containingMethodName: String?,
-    ctx: ScopeAssignments
+    scopeAssignments: ScopeAssignments
 ): ScannedViewBuilderCall? {
     // Look for a view builder method whose receiver chain ends at $this->viewBuilder(),
     // through any setters:
@@ -113,7 +113,7 @@ private fun parseViewBuilderCall(
                     }
                 }
                 if (significantChildren.size == 1) {
-                    parameterValues = extractTemplateNames(significantChildren[0], ctx)
+                    parameterValues = extractTemplateNames(significantChildren[0], scopeAssignments)
                 }
             }
         }

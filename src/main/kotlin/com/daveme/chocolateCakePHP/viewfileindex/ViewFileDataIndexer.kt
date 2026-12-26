@@ -54,9 +54,9 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         }
 
         val rootNode = psiFile.node ?: return mutableMapOf()
-        val ctx = ScopeAssignments()
+        val scopeAssignments = ScopeAssignments()
         val text = inputData.contentAsText
-        val scan = scanViewReferences(settings, rootNode, text, ctx)
+        val scan = scanViewReferences(settings, rootNode, text, scopeAssignments)
 
         val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
         val isController = actionOwnerKind != null
@@ -77,7 +77,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         ) {
             emptyList()
         } else {
-            findFieldAssignments(rootNode, "viewPath", ctx)
+            findFieldAssignments(rootNode, "viewPath", scopeAssignments)
                 .filter { it.fieldName == "viewPath" }
         }
         val templatePathSetters = scannedTemplatePathSetters(scan.viewBuilderCalls, viewPathAssignments)
@@ -133,13 +133,13 @@ private fun scanViewReferences(
     settings: Settings,
     rootNode: ASTNode,
     text: CharSequence,
-    ctx: ScopeAssignments
+    scopeAssignments: ScopeAssignments
 ): ScannedReferences {
     fun callsOnThis(methodName: String) =
-        findMethodCallsByName(rootNode, methodName, ctx).filter { it.receiverText == "this" }
+        findMethodCallsByName(rootNode, methodName, scopeAssignments).filter { it.receiverText == "this" }
 
     fun assignmentsOnThis(fieldName: String) =
-        findFieldAssignments(rootNode, fieldName, ctx)
+        findFieldAssignments(rootNode, fieldName, scopeAssignments)
             .filter { it.receiverText == "this" && it.assignedValues.isNotEmpty() }
 
     val hasLayout = text.contains("layout", ignoreCase = true)
@@ -160,11 +160,11 @@ private fun scanViewReferences(
         viewFieldAssignments = assignmentsOnThis("view"),
         layoutAssignments = assignmentsOnThis("layout"),
         viewBuilderCalls = if (hasViewBuilder) {
-            findViewBuilderCalls(rootNode, ctx).filter { it.parameterValues.isNotEmpty() }
+            findViewBuilderCalls(rootNode, scopeAssignments).filter { it.parameterValues.isNotEmpty() }
         } else {
             emptyList()
         },
-        cellReferences = if (hasCell) findCellReferences(rootNode, ctx) else emptyList(),
+        cellReferences = if (hasCell) findCellReferences(rootNode, scopeAssignments) else emptyList(),
     )
 }
 
