@@ -2,6 +2,7 @@ package com.daveme.chocolateCakePHP.test.cake4
 
 import com.daveme.chocolateCakePHP.configuredmember.AssociationType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
+import com.daveme.chocolateCakePHP.configuredmember.classesOfLoad
 import com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.entity.associationPropertyName
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -106,7 +107,7 @@ class EntityAssociationFieldTest : Cake4BaseTestCase() {
         assertEquals("author", associationPropertyName(authors))
         assertEquals(
             listOf("\\App\\Model\\Table\\UsersTable"),
-            ConfiguredMemberIndex.loadClasses(project, authors).map { it.fqn }
+            classesOfLoad(project, authors).map { it.fqn }
         )
 
         configureEntityParameter("Critique", "\$entity-><caret>;")

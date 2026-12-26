@@ -8,6 +8,7 @@ import com.daveme.chocolateCakePHP.configuredmember.AssociationType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberLoad
 import com.daveme.chocolateCakePHP.configuredmember.TableAssociationLoad
+import com.daveme.chocolateCakePHP.configuredmember.classesOfLoad
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -79,7 +80,7 @@ private fun propertyOf(
     val type = PhpType()
     val targets = mutableListOf<String>()
     for ((_, load) in loads) {
-        val entities = ConfiguredMemberIndex.loadClasses(project, load)
+        val entities = classesOfLoad(project, load)
             .map { it.fqn.tableToEntityClass() }
             .filter { phpIndex.getClassesByFQN(it).isNotEmpty() }
         targets += entities

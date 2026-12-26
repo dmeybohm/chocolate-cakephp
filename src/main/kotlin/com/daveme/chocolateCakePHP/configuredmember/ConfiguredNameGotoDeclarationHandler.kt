@@ -39,7 +39,7 @@ class ConfiguredNameGotoDeclarationHandler : GotoDeclarationHandler {
             ) {
                 propertyArrayTargets(position)
             } else {
-                ConfiguredMemberIndex.loadClasses(psiElement.project, position.load).toTypedArray<PsiElement>()
+                classesOfLoad(psiElement.project, position.load).toTypedArray<PsiElement>()
             }
             if (targets != null) {
                 return targets

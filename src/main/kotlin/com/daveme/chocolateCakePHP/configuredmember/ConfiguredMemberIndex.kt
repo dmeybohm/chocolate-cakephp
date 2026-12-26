@@ -1,16 +1,11 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
-import com.daveme.chocolateCakePHP.cake.CakeTwoClassConventions
 import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
-import com.daveme.chocolateCakePHP.cake.componentOrModelTypeOfFieldName
-import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.absoluteClassName
-import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.search.GlobalSearchScope
@@ -56,14 +51,6 @@ data class TableAssociationLoad(
  * from [ConfiguredMemberIndexExtension].
  */
 object ConfiguredMemberIndex {
-
-    private val frameworkBaseClasses = setOf(
-        CONTROLLER_PARENT_CLASS,
-        VIEW_CLASS,
-        HELPER_PARENT_CLASS,
-        TABLE_PARENT_CLASS,
-    ).map { it.lowercase() }.toSet()
-
     /**
      * The type of [alias] on receivers of type [classFqns], or null when no class in any
      * receiver's chain loads it. [ignoredProperties] gives the configuring properties that have
@@ -119,15 +106,6 @@ object ConfiguredMemberIndex {
     }
 
     /**
-     * The classes a single load resolves to.
-     */
-    fun loadClasses(project: Project, load: MemberLoad): List<PhpClass> {
-        val phpIndex = PhpIndex.getInstance(project)
-        return resolveLoad(Settings.getInstance(project), phpIndex, load)
-            .flatMap { phpIndex.getClassesByFQN(it) }
-    }
-
-    /**
      * The associations configured by the chains of [tableFqns]. As in [CakeThreeOrLaterChainResolver],
      * the nearest class's `initialize()` loads of an alias replace its ancestors', and loads
      * outside `initialize()` are kept from every class.
@@ -165,43 +143,6 @@ object ConfiguredMemberIndex {
         }.toSet()
     }
 
-    // The framework base classes say nothing about which members a receiver has.
-    private fun specificReceivers(classFqns: Collection<String>): List<String> =
-        classFqns.filter { it.lowercase() !in frameworkBaseClasses }
-
-    // A receiver whose chain does not load the alias falls back to convention, unless its
-    // configuration rules the alias out, so the result only counts as an initialize load when
-    // every receiver had one or ruled it out.
-    private fun combine(
-        project: Project,
-        resolutions: List<ChainResolution>,
-        kinds: Set<MemberKind>,
-        alias: String
-    ): MemberTypeResult? {
-        val perReceiver = resolutions.map { it.members[alias] }
-        val excluded = resolutions.map { it.excludesUnloaded.containsAll(kinds) }
-        val excludedKinds = if (perReceiver.all { it == null }) {
-            resolutions.map { it.excludesUnloaded intersect kinds }
-                .reduceOrNull { all, other -> all intersect other }
-                .orEmpty()
-        } else {
-            emptySet()
-        }
-        if (perReceiver.all { it == null } && excludedKinds.isEmpty()) {
-            return null
-        }
-        val fqns = perReceiver.filterNotNull().flatMap { it.classFqns }.toSet()
-        val phpIndex = PhpIndex.getInstance(project)
-        return MemberTypeResult(
-            classFqns = fqns,
-            classes = fqns.flatMap { phpIndex.getClassesByFQN(it) },
-            hasInitializeLoad = perReceiver.indices.all { index ->
-                perReceiver[index]?.isDetermined ?: excluded[index]
-            },
-            excludedKinds = excludedKinds,
-        )
-    }
-
     private fun resolveChain(
         project: Project,
         classFqn: String,
@@ -234,125 +175,88 @@ object ConfiguredMemberIndex {
                 null
             }
             return CakeTwoChainResolver(cakeTwoBase, chain, configurations, pluginName)
-                .resolve(kinds, alias) { resolveCakeTwoLoad(it) }
+                .resolve(kinds, alias) { cakeTwoClassFqnsOfLoad(it) }
         }
         return CakeThreeOrLaterChainResolver(configurations)
-            .resolve(kinds, alias) { resolveLoad(settings, phpIndex, it) }
+            .resolve(kinds, alias) { classFqnsOfLoad(settings, phpIndex, it) }
     }
+}
 
-    /**
-     * Whether [chain] extends the framework's view class. A view class resolves as the framework
-     * renders it: the view builder always passes helpers, which replaces its `$helpers` property.
-     */
-    private fun isViewChain(phpIndex: PhpIndex, chain: List<String>): Boolean =
-        chain.any { fqn ->
-            phpIndex.getClassesByFQN(fqn).any { it.superFQN.equals(VIEW_CLASS, ignoreCase = true) }
-        }
+private val frameworkBaseClasses = setOf(
+    CONTROLLER_PARENT_CLASS,
+    VIEW_CLASS,
+    HELPER_PARENT_CLASS,
+    TABLE_PARENT_CLASS,
+).map { it.lowercase() }.toSet()
 
-    private fun classChain(phpIndex: PhpIndex, classFqn: String): List<String> {
-        val result = mutableListOf<String>()
-        val visited = mutableSetOf<String>()
-        var current = listOf(classFqn)
-        while (current.isNotEmpty()) {
-            ProgressManager.checkCanceled()
-            val next = mutableListOf<String>()
-            for (fqn in current) {
-                val lowerFqn = fqn.lowercase()
-                if (lowerFqn in frameworkBaseClasses || !visited.add(lowerFqn)) {
-                    continue
-                }
-                val classes = phpIndex.getClassesByFQN(fqn)
-                classes.mapTo(result) { it.fqn }
-                classes.mapNotNullTo(next) { it.superFQN }
-            }
-            current = next
-        }
-        return result.distinct()
+// The framework base classes say nothing about which members a receiver has.
+private fun specificReceivers(classFqns: Collection<String>): List<String> =
+    classFqns.filter { it.lowercase() !in frameworkBaseClasses }
+
+// A receiver whose chain does not load the alias falls back to convention, unless its
+// configuration rules the alias out, so the result only counts as an initialize load when
+// every receiver had one or ruled it out.
+private fun combine(
+    project: Project,
+    resolutions: List<ChainResolution>,
+    kinds: Set<MemberKind>,
+    alias: String
+): MemberTypeResult? {
+    val perReceiver = resolutions.map { it.members[alias] }
+    val excluded = resolutions.map { it.excludesUnloaded.containsAll(kinds) }
+    val excludedKinds = if (perReceiver.all { it == null }) {
+        resolutions.map { it.excludesUnloaded intersect kinds }
+            .reduceOrNull { all, other -> all intersect other }
+            .orEmpty()
+    } else {
+        emptySet()
     }
-
-    private fun resolveLoad(settings: Settings, phpIndex: PhpIndex, load: MemberLoad): List<String> {
-        val className = load.className
-        if (className != null && className.contains('\\')) {
-            return listOf(className.absoluteClassName())
-        }
-        val name = className ?: load.loadedName
-        val dotIndex = name.indexOf('.')
-        if (dotIndex > 0) {
-            val shortName = name.substring(dotIndex + 1)
-            val pluginPrefix = settings.pluginPrefixOf(name)
-            val pluginConfig = pluginPrefix?.config
-            if (pluginConfig is CakeThreeOrLaterPluginConfig) {
-                return listOf(classFqn(pluginConfig.namespace, load.kind, pluginPrefix.rest))
-            }
-            return conventionCandidates(settings, phpIndex, load.kind, shortName)
-        }
-        return conventionCandidates(settings, phpIndex, load.kind, name)
+    if (perReceiver.all { it == null } && excludedKinds.isEmpty()) {
+        return null
     }
-
-    private fun cakeTwoPluginOfClass(settings: Settings, phpIndex: PhpIndex, classFqn: String): String? =
-        phpIndex.getClassesByFQN(classFqn).firstNotNullOfOrNull { phpClass ->
-            phpClass.containingFile?.virtualFile?.let { cakeTwoUnitOf(settings, it) }?.plugin
-        }
-
-    private fun resolveCakeTwoLoad(load: MemberLoad): List<String> =
-        listOf(cakeTwoClassFqn(load.kind, (load.className ?: load.loadedName).substringAfterLast('.')))
-
-    private fun conventionCandidates(
-        settings: Settings,
-        phpIndex: PhpIndex,
-        kind: MemberKind,
-        name: String
-    ): List<String> {
-        val namespaces = mutableListOf<String>()
-        if (kind == MemberKind.COMPONENT || kind == MemberKind.HELPER) {
-            namespaces += "\\Cake"
-        }
-        namespaces += settings.appNamespace
-        settings.cakeThreeOrLaterPluginConfigs.mapTo(namespaces) { it.namespace }
-
-        val candidates = namespaces.map { classFqn(it, kind, name) }.toMutableList()
-        if (settings.cakeTwoEnabled) {
-            candidates += cakeTwoClassFqn(kind, name)
-        }
-        val distinct = candidates.distinct()
-        val existing = distinct.filter { phpIndex.getClassesByFQN(it).isNotEmpty() }
-        return existing.ifEmpty { distinct }
-    }
-
-    // CakePHP 2 classes are global, whichever plugin they come from.
-    private fun cakeTwoClassFqn(kind: MemberKind, name: String): String =
-        when (kind) {
-            MemberKind.COMPONENT -> "\\${name}Component"
-            MemberKind.HELPER -> "\\${name}Helper"
-            MemberKind.TABLE, MemberKind.ASSOCIATION -> "\\$name"
-        }
-
-    // A slash in the name selects a sub-namespace:
-    private fun classFqn(namespace: String, kind: MemberKind, slashedName: String): String {
-        val name = slashedName.replace('/', '\\')
-        val path = when (kind) {
-            MemberKind.COMPONENT -> "Controller\\Component\\${name}Component"
-            MemberKind.HELPER -> "View\\Helper\\${name}Helper"
-            MemberKind.TABLE, MemberKind.ASSOCIATION -> "Model\\Table\\${name}Table"
-        }
-        return "${namespace.absoluteClassName()}\\$path"
-    }
+    val fqns = perReceiver.filterNotNull().flatMap { it.classFqns }.toSet()
+    val phpIndex = PhpIndex.getInstance(project)
+    return MemberTypeResult(
+        classFqns = fqns,
+        classes = fqns.flatMap { phpIndex.getClassesByFQN(it) },
+        hasInitializeLoad = perReceiver.indices.all { index ->
+            perReceiver[index]?.isDetermined ?: excluded[index]
+        },
+        excludedKinds = excludedKinds,
+    )
 }
 
 /**
- * The type a controller field has by convention, leaving out [excludedKinds]. Only CakePHP 2
- * configuration rules kinds out, and its classes are global.
+ * Whether [chain] extends the framework's view class. A view class resolves as the framework
+ * renders it: the view builder always passes helpers, which replaces its `$helpers` property.
  */
-fun controllerConventionType(settings: Settings, fieldName: String, excludedKinds: Set<MemberKind>): PhpType {
-    if (excludedKinds.isEmpty()) {
-        return componentOrModelTypeOfFieldName(settings, fieldName)
+private fun isViewChain(phpIndex: PhpIndex, chain: List<String>): Boolean =
+    chain.any { fqn ->
+        phpIndex.getClassesByFQN(fqn).any { it.superFQN.equals(VIEW_CLASS, ignoreCase = true) }
     }
-    val result = PhpType()
-    if (MemberKind.COMPONENT !in excludedKinds) {
-        CakeTwoClassConventions.componentFqns(settings, fieldName).forEach { result.add(it) }
+
+private fun classChain(phpIndex: PhpIndex, classFqn: String): List<String> {
+    val result = mutableListOf<String>()
+    val visited = mutableSetOf<String>()
+    var current = listOf(classFqn)
+    while (current.isNotEmpty()) {
+        ProgressManager.checkCanceled()
+        val next = mutableListOf<String>()
+        for (fqn in current) {
+            val lowerFqn = fqn.lowercase()
+            if (lowerFqn in frameworkBaseClasses || !visited.add(lowerFqn)) {
+                continue
+            }
+            val classes = phpIndex.getClassesByFQN(fqn)
+            classes.mapTo(result) { it.fqn }
+            classes.mapNotNullTo(next) { it.superFQN }
+        }
+        current = next
     }
-    if (MemberKind.TABLE !in excludedKinds) {
-        CakeTwoClassConventions.modelFqns(settings, fieldName).forEach { result.add(it) }
-    }
-    return result
+    return result.distinct()
 }
+
+private fun cakeTwoPluginOfClass(settings: Settings, phpIndex: PhpIndex, classFqn: String): String? =
+    phpIndex.getClassesByFQN(classFqn).firstNotNullOfOrNull { phpClass ->
+        phpClass.containingFile?.virtualFile?.let { cakeTwoUnitOf(settings, it) }?.plugin
+    }
