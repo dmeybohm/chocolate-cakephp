@@ -487,7 +487,8 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   which has no `viewBuilder()` from CakePHP 4 on, and the test required a reference from it. The file
   is a controller now, and the reference required is that of the `setTemplate` in its action. The
   setter and a second `setTemplate` are both outside a method, as the case needs: with the only
-  call in the action the test passes without the filter. With the filter taken out it fails in all
+  call in the action the test passes without the filter. The second names another template, so that
+  it cannot stand in for the action's reference. With the filter taken out it fails in all
   four versions.
 - Step 5: done as planned.
 - Step 6: done as planned, in two commits. `ViewVariableKeys.kt` says "its ViewFileIndex key" twice,

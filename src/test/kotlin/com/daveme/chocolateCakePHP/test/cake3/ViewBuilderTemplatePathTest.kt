@@ -480,10 +480,10 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
             }
 
             ${'$'}this->viewBuilder()->setTemplatePath('Wrong');
-            ${'$'}this->viewBuilder()->setTemplate('target');
+            ${'$'}this->viewBuilder()->setTemplate('outside');
         """.trimIndent())
 
         assertEquals(setOf(fixturePath(caller.virtualFile.path)), referringPaths(template("Widgets/target")))
-        assertEmpty(referringPaths(template("Wrong/target")))
+        assertEmpty(referringPaths(template("Wrong/outside")))
     }
 }
