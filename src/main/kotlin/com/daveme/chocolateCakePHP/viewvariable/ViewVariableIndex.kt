@@ -168,25 +168,6 @@ object ViewVariableIndex {
     }
 
     /**
-     * set() calls overwrite in source order; separate element renderings are alternatives.
-     */
-    private fun sourceEntries(
-        records: ViewVariablesWithRawVars,
-        psiFile: PsiFile?,
-        elementData: Boolean
-    ): List<RawViewVar> {
-        val calls = records.calls.map { call ->
-            call.entries.flatMap { concreteEntries(it, psiFile) }
-                .associateBy { it.variableName }.values.toList()
-        }
-        return if (elementData) {
-            calls.flatten()
-        } else {
-            calls.flatten().associateBy { it.variableName }.values.toList()
-        }
-    }
-
-    /**
      * Every variable available in [viewFile], with its resolved type.
      *
      * Sources are alternatives: a `set()` in another file or passed element data may not apply
@@ -262,5 +243,24 @@ object ViewVariableIndex {
                 indirect.flatMap { concreteEntries(it, psiFile) }.mapTo(names) { it.variableName }
             }
         }
+    }
+}
+
+/**
+ * set() calls overwrite in source order; separate element renderings are alternatives.
+ */
+private fun sourceEntries(
+    records: ViewVariablesWithRawVars,
+    psiFile: PsiFile?,
+    elementData: Boolean
+): List<RawViewVar> {
+    val calls = records.calls.map { call ->
+        call.entries.flatMap { concreteEntries(it, psiFile) }
+            .associateBy { it.variableName }.values.toList()
+    }
+    return if (elementData) {
+        calls.flatten()
+    } else {
+        calls.flatten().associateBy { it.variableName }.values.toList()
     }
 }
