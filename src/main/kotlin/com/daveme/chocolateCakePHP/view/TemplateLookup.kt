@@ -2,15 +2,15 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerPath
 import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
-import com.daveme.chocolateCakePHP.cake.AppDirectory
+import com.daveme.chocolateCakePHP.cake.AppDir
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.daveme.chocolateCakePHP.cake.SrcDirectory
+import com.daveme.chocolateCakePHP.cake.SrcDir
 import com.daveme.chocolateCakePHP.cake.TemplateAnchor
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.TopSourceDirectory
+import com.daveme.chocolateCakePHP.cake.TopSourceDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
@@ -175,16 +175,16 @@ private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<T
  * The templates directories of the app of the version [topSourceDirectory] is of, or of the first
  * enabled version that has any when it is null.
  */
-private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDirectory?): List<TemplatesDir> {
+private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDir?): List<TemplatesDir> {
     val root = settings.rootDirectory ?: return emptyList()
     val topDirectories = listOfNotNull(
-        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDirectory) {
-            findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory)
+        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDir) {
+            findRelativeFile(root, settings.appDirectory)?.let(::SrcDir)
         } else {
             null
         },
-        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDirectory) {
-            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory)
+        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDir) {
+            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDir)
         } else {
             null
         },

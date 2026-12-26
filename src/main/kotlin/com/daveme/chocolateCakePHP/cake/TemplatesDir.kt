@@ -14,12 +14,12 @@ data class TemplatesDir(val directory: VirtualFile, val conventions: ViewConvent
 /**
  * The templates directories of the app whose top source directory is [topDir].
  */
-fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
+fun mainTemplatesDirs(topDir: TopSourceDir): List<TemplatesDir> =
     when (topDir) {
-        is AppDirectory -> listOfNotNull(
+        is AppDir -> listOfNotNull(
             findRelativeFile(topDir.directory, "View")?.let { TemplatesDir(it, ViewConventions.CakeTwo) },
         )
-        is SrcDirectory -> listOfNotNull(
+        is SrcDir -> listOfNotNull(
             findRelativeFile(topDir.directory.parent, "templates")
                 ?.let { TemplatesDir(it, ViewConventions.cakeFourOrLater) },
             findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },

@@ -9,18 +9,18 @@ import com.intellij.psi.PsiFile
  * The directory the classes of an app or plugin are under: the app directory or the plugin's own
  * in CakePHP 2, and the `src` directory in CakePHP 3 and later.
  */
-sealed interface TopSourceDirectory {
+sealed interface TopSourceDir {
     val directory: VirtualFile
 }
-class AppDirectory(override val directory: VirtualFile) : TopSourceDirectory
-class SrcDirectory(override val directory: VirtualFile) : TopSourceDirectory
+class AppDir(override val directory: VirtualFile) : TopSourceDir
+class SrcDir(override val directory: VirtualFile) : TopSourceDir
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDirectory? {
+fun topSourceDirectoryFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
     val originalFile = virtualFile.parent
     return appOrSrcDirectoryFromSourceFile(settings, originalFile)
 }
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSourceDirectory? {
+fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
     return topSourceDirectoryFromSourceFile(settings, file.virtualFile ?: return null)
 }
 
@@ -63,20 +63,20 @@ private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String
 private fun appOrSrcDirectoryFromSourceFile(
     settings: Settings,
     dir: VirtualFile?
-): TopSourceDirectory? {
+): TopSourceDir? {
     var child: VirtualFile? = dir
     while (child != null) {
         if (settings.cakeThreeOrLaterEnabled) {
             val appDirChild = findRelativeFile(child, settings.appDirectory)
             if (appDirChild != null) {
-                return SrcDirectory(appDirChild)
+                return SrcDir(appDirChild)
             }
         }
         if (settings.cakeTwoEnabled) {
             if (matchesCakeTwoAppDirectory(child, settings) ||
                 configuredCakeTwoPluginOfDirectory(child, settings) != null
             ) {
-                return AppDirectory(child)
+                return AppDir(child)
             }
         }
         child = child.parent
