@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
-import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
+import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
 import com.daveme.chocolateCakePHP.viewvariable.ViewVariableDataIndexer
 import com.daveme.chocolateCakePHP.viewvariable.elementDataKey
@@ -55,7 +55,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
     private fun warnings(file: PsiFile) = highlights(file, HighlightSeverity.WEAK_WARNING, "View file")
 
     private fun elementReferences(key: String): List<String> = ReadAction.compute<List<String>, Nothing> {
-        ViewFileIndexService.referencesTo(project, key)
+        ViewFileIndex.referencesTo(project, key)
             .filter { it.kind == ViewReferenceKind.METHOD_REFERENCE }
             .mapNotNull { (it.psiElement as? MethodReference)?.text }
     }

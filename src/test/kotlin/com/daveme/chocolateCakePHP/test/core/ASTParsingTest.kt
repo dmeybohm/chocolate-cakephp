@@ -218,13 +218,13 @@ class ASTParsingTest : BasePlatformTestCase() {
     }
 
     // AST-based parsing implementation
-    private fun findMethodCallsByName(node: ASTNode, methodName: String): List<MethodCallInfo> {
-        val result = mutableListOf<MethodCallInfo>()
+    private fun findMethodCallsByName(node: ASTNode, methodName: String): List<ScannedMethodCall> {
+        val result = mutableListOf<ScannedMethodCall>()
         findMethodCallsRecursive(node, methodName, result)
         return result
     }
 
-    private fun findMethodCallsRecursive(node: ASTNode, targetMethodName: String, result: MutableList<MethodCallInfo>) {
+    private fun findMethodCallsRecursive(node: ASTNode, targetMethodName: String, result: MutableList<ScannedMethodCall>) {
         // Check if this node represents a method reference
         if (isMethodReference(node)) {
             val methodCall = parseMethodCall(node, targetMethodName)
@@ -241,7 +241,7 @@ class ASTParsingTest : BasePlatformTestCase() {
 
     private fun isMethodReference(node: ASTNode): Boolean = node.isMethodReference()
 
-    private fun parseMethodCall(node: ASTNode, targetMethodName: String): MethodCallInfo? {
+    private fun parseMethodCall(node: ASTNode, targetMethodName: String): ScannedMethodCall? {
         // More precise parsing: find child nodes
         val children = node.getChildren(null).toList()
 
@@ -281,7 +281,7 @@ class ASTParsingTest : BasePlatformTestCase() {
         // Only return if method name matches target and we have all required parts
         if (methodName?.equals(targetMethodName, ignoreCase = true) == true &&
             receiverName != null && parameterValue != null) {
-            return MethodCallInfo(
+            return ScannedMethodCall(
                 methodName = methodName,
                 receiverText = receiverName,
                 firstParameterText = parameterValue,
@@ -293,7 +293,7 @@ class ASTParsingTest : BasePlatformTestCase() {
     }
 
     // Data classes for test results
-    data class MethodCallInfo(
+    data class ScannedMethodCall(
         val methodName: String,
         val receiverText: String?,
         val firstParameterText: String?,

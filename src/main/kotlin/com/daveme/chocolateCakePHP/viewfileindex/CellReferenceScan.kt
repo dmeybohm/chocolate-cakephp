@@ -17,39 +17,51 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 /**
  * A `cell()` call, or a `render()` call on the cell it gives.
  */
-data class CellReferenceInfo(
-    val methodName: String,            // "cell" or "render"
-    val cellNames: List<String>,       // All literal cell strings, such as "Plugin.Name::action"
-    val templates: List<String>?,      // The render() templates, or null for the action's own template
-    val offset: Int                    // Offset of the method name, so the reference resolves to this call
+data class ScannedCellReference(
+    /**
+     * "cell" or "render".
+     */
+    val methodName: String,
+    /**
+     * All literal cell strings, such as "Plugin.Name::action".
+     */
+    val cellNames: List<String>,
+    /**
+     * The render() templates, or null for the action's own template.
+     */
+    val templates: List<String>?,
+    /**
+     * Offset of the method name, so the reference resolves to this call.
+     */
+    val offset: Int
 )
 
 /**
  * The `cell()` calls and the `render()` calls on cells at or below [node].
  */
-internal fun findCellReferences(node: ASTNode, ctx: ScopeAssignments): List<CellReferenceInfo> {
-    val result = mutableListOf<CellReferenceInfo>()
-    findCellReferencesRecursive(node, result, ctx)
+internal fun findCellReferences(node: ASTNode, scopeAssignments: ScopeAssignments): List<ScannedCellReference> {
+    val result = mutableListOf<ScannedCellReference>()
+    findCellReferencesRecursive(node, result, scopeAssignments)
     return result
 }
 
 private fun findCellReferencesRecursive(
     node: ASTNode,
-    result: MutableList<CellReferenceInfo>,
-    ctx: ScopeAssignments
+    result: MutableList<ScannedCellReference>,
+    scopeAssignments: ScopeAssignments
 ) {
     if (node.isMethodReference()) {
-        val cellReference = parseCellReference(node, ctx)
+        val cellReference = parseCellReference(node, scopeAssignments)
         if (cellReference != null) {
             result.add(cellReference)
         }
     }
     node.forEachChild { child ->
-        findCellReferencesRecursive(child, result, ctx)
+        findCellReferencesRecursive(child, result, scopeAssignments)
     }
 }
 
-private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellReferenceInfo? {
+private fun parseCellReference(node: ASTNode, scopeAssignments: ScopeAssignments): ScannedCellReference? {
     // Look for:
     //   1. $this->cell('Name') or $this->_View->cell('Name')
     //   2. $this->cell('Name')->render('template')
@@ -60,14 +72,17 @@ private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellRefere
     val methodName = methodNameOf(node) ?: return null
     val offset = methodNameOffsetOf(node) ?: return null
     if (methodName.equals("cell", ignoreCase = true)) {
-        if (!isCellCall(node) || isReceiverOfIndexedRender(node, ctx) || isOnlyRenderedThroughVariable(node, ctx)) {
+        if (!isCellCall(node) ||
+            isReceiverOfIndexedRender(node, scopeAssignments) ||
+            isOnlyRenderedThroughVariable(node, scopeAssignments)
+        ) {
             return null
         }
-        val cellNames = firstParameterValues(node, ctx)
+        val cellNames = firstParameterValues(node, scopeAssignments)
         if (cellNames.isEmpty()) {
             return null
         }
-        return CellReferenceInfo(methodName, cellNames, null, offset)
+        return ScannedCellReference(methodName, cellNames, null, offset)
     }
     if (!methodName.equals("render", ignoreCase = true)) {
         return null
@@ -75,24 +90,24 @@ private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellRefere
     val receiver = node.firstChildNode ?: return null
     val cellCalls = when {
         receiver.isMethodReference() -> listOf(receiver)
-        receiver.isVariable() -> assignedValueNodes(receiver, ctx)
+        receiver.isVariable() -> assignedValueNodes(receiver, scopeAssignments)
         else -> emptyList()
     }.filter { it.isMethodReference() && isCellCall(it) }
-    val cellNames = cellCalls.flatMap { firstParameterValues(it, ctx) }.distinct()
-    val templates = renderTemplates(node, ctx)
+    val cellNames = cellCalls.flatMap { firstParameterValues(it, scopeAssignments) }.distinct()
+    val templates = renderTemplates(node, scopeAssignments)
     if (cellNames.isEmpty() || templates == null) {
         return null
     }
-    return CellReferenceInfo(methodName, cellNames, templates.ifEmpty { null }, offset)
+    return ScannedCellReference(methodName, cellNames, templates.ifEmpty { null }, offset)
 }
 
 /**
  * The templates a render() call names: empty when it has no template argument, and null
  * when the argument does not resolve to any template name.
  */
-private fun renderTemplates(renderNode: ASTNode, ctx: ScopeAssignments): List<String>? {
+private fun renderTemplates(renderNode: ASTNode, scopeAssignments: ScopeAssignments): List<String>? {
     val argument = firstParameterNode(renderNode) ?: return emptyList()
-    return extractTemplateNames(argument, ctx).ifEmpty { null }
+    return extractTemplateNames(argument, scopeAssignments).ifEmpty { null }
 }
 
 private fun isCellCall(node: ASTNode): Boolean {
@@ -111,23 +126,23 @@ private fun isCellCall(node: ASTNode): Boolean {
     }
 }
 
-private fun isReceiverOfIndexedRender(node: ASTNode, ctx: ScopeAssignments): Boolean {
+private fun isReceiverOfIndexedRender(node: ASTNode, scopeAssignments: ScopeAssignments): Boolean {
     val parent = node.treeParent ?: return false
     return parent.isMethodReference() &&
         parent.firstChildNode == node &&
         methodNameOf(parent)?.equals("render", ignoreCase = true) == true &&
-        renderTemplates(parent, ctx) != null
+        renderTemplates(parent, scopeAssignments) != null
 }
 
 // $cell = $this->cell('Name'), where every later use of $cell is an indexed $cell->render()
-private fun isOnlyRenderedThroughVariable(node: ASTNode, ctx: ScopeAssignments): Boolean {
+private fun isOnlyRenderedThroughVariable(node: ASTNode, scopeAssignments: ScopeAssignments): Boolean {
     val uses = laterUsesOfAssignedVariable(node) ?: return false
-    return uses.isNotEmpty() && uses.all { isReceiverOfIndexedRender(it, ctx) }
+    return uses.isNotEmpty() && uses.all { isReceiverOfIndexedRender(it, scopeAssignments) }
 }
 
-private fun firstParameterValues(node: ASTNode, ctx: ScopeAssignments): List<String> {
+private fun firstParameterValues(node: ASTNode, scopeAssignments: ScopeAssignments): List<String> {
     val parameter = firstParameterNode(node) ?: return emptyList()
-    return extractTemplateNames(parameter, ctx)
+    return extractTemplateNames(parameter, scopeAssignments)
 }
 
 private fun firstParameterNode(node: ASTNode): ASTNode? =

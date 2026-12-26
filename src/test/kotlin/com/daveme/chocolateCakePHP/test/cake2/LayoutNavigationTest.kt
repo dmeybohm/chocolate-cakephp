@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.test.ViewNavigation
-import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexService
+import com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex
 import com.intellij.psi.PsiFile
 
 class LayoutNavigationTest : Cake2BaseTestCase() {
@@ -100,7 +100,7 @@ class LayoutNavigationTest : Cake2BaseTestCase() {
         val layout = template("Layouts/admin", "echo \$this->element('shared', ['passed' => 1]);")
         val element = template("Elements/shared")
         val settings = Settings.getInstance(project)
-        fun variables(file: PsiFile) = ViewVariableIndexService.variables(
+        fun variables(file: PsiFile) = ViewVariableIndex.variables(
             settings, viewFileOf(settings, file.virtualFile)!!
         ).keys
 

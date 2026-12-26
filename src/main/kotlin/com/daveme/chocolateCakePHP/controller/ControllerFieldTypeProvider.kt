@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
 import com.daveme.chocolateCakePHP.cake.nestedTableSignature
 import com.daveme.chocolateCakePHP.cake.nestedTableSignatureParts
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.controllerConventionType
 import com.daveme.chocolateCakePHP.core.Settings
@@ -184,7 +184,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
     private fun configuredFieldType(receiverClass: String, fieldName: String, project: Project): PhpType {
         val settings = Settings.getInstance(project)
         val result = PhpType()
-        val configured = ConfiguredMemberService.memberType(
+        val configured = ConfiguredMemberIndex.memberType(
             project,
             listOf(receiverClass),
             setOf(MemberKind.COMPONENT, MemberKind.TABLE),
@@ -230,7 +230,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             .forEach { result.add(configuredFieldType(it, fieldName, project)) }
         val models = receivers.filter { phpIndex.isCakeTwoModel(it) }
         if (models.isNotEmpty()) {
-            val configured = ConfiguredMemberService.memberType(
+            val configured = ConfiguredMemberIndex.memberType(
                 project,
                 models,
                 setOf(MemberKind.ASSOCIATION),

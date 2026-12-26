@@ -465,4 +465,25 @@ class ViewBuilderTemplatePathTest : Cake3BaseTestCase() {
         """.trimIndent()))
         assertNoGotoTargets<TemplateGotoDeclarationHandler>()
     }
+
+    fun `test setTemplatePath outside a method does not apply to setTemplate`() {
+        val caller = writeFile("$controllerDirectory/WidgetsController.php", """
+            <?php
+            namespace App\Controller;
+
+            class WidgetsController extends AppController
+            {
+                public function index()
+                {
+                    ${'$'}this->viewBuilder()->setTemplate('target');
+                }
+            }
+
+            ${'$'}this->viewBuilder()->setTemplatePath('Wrong');
+            ${'$'}this->viewBuilder()->setTemplate('outside');
+        """.trimIndent())
+
+        assertEquals(setOf(fixturePath(caller.virtualFile.path)), referringPaths(template("Widgets/target")))
+        assertEmpty(referringPaths(template("Wrong/outside")))
+    }
 }

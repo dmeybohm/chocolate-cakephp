@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isDefinitelyTableClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -226,7 +226,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
 
         if (completeType.isDefinitelyTableClass()) {
             val tableTypes = completeType.types.filter { it.startsWith("\\") && it.isAnyTableClass() }
-            val configured = ConfiguredMemberService.memberType(
+            val configured = ConfiguredMemberIndex.memberType(
                 project,
                 tableTypes,
                 setOf(MemberKind.ASSOCIATION),
@@ -250,7 +250,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         associationName: String,
         receiverTables: List<String>
     ): PhpType? {
-        val configured = ConfiguredMemberService.memberType(
+        val configured = ConfiguredMemberIndex.memberType(
             settings.project,
             receiverTables,
             setOf(MemberKind.ASSOCIATION),

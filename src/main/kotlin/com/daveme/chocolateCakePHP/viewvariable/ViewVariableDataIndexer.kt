@@ -91,7 +91,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         }
         val ownKey = templateKeyOfPath(settings, templatesDir, virtualFile.path)
         val rootNode = psiFile.node ?: return
-        val ctx = ScopeAssignments()
+        val scopeAssignments = ScopeAssignments()
         val conventions = templatesDir.conventions
 
         val calls = rootNode.collectMethodCalls { it.isThisCall("element") || it.isThisCall("set") }
@@ -99,7 +99,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(settings, result, call, ctx, conventions)
+                indexElementCall(settings, result, call, scopeAssignments, conventions)
             }
         }
     }
@@ -108,13 +108,13 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         settings: Settings,
         result: MutableMap<String, ViewVariablesWithRawVars>,
         call: MethodCallParts,
-        ctx: ScopeAssignments,
+        scopeAssignments: ScopeAssignments,
         conventions: ViewConventions
     ) {
         if (call.parameters.size < 2) {
             return
         }
-        val names = extractTemplateNames(call.parameters[0], ctx)
+        val names = extractTemplateNames(call.parameters[0], scopeAssignments)
         if (names.isEmpty()) {
             return
         }

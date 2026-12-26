@@ -61,7 +61,7 @@ class ViewVariableCompletionContributor : CompletionContributor() {
             val viewFile = viewFileOf(settings, file)
                 ?: return
 
-            val viewVarValues = ViewVariableIndexService.variables(settings, viewFile)
+            val viewVarValues = ViewVariableIndex.variables(settings, viewFile)
             val phpIndex = PhpIndex.getInstance(project)
             viewVarValues.forEach { (viewVarName, viewVarType) ->
                 // Primitive types are not classes, so they are not looked up:

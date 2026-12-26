@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
@@ -121,7 +121,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             if (controllerClassNames.size > 0) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
                 val containingClasses = phpIndex.allAncestorTypesOfFqns(controllerClassNames)
-                val loaded = ConfiguredMemberService.loadedMembers(
+                val loaded = ConfiguredMemberIndex.loadedMembers(
                     fieldReference.project,
                     controllerClassNames,
                     setOf(MemberKind.TABLE),
@@ -163,7 +163,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             if (tableTypes.isEmpty()) {
                 return
             }
-            val loaded = ConfiguredMemberService.loadedMembers(project, tableTypes, setOf(MemberKind.ASSOCIATION))
+            val loaded = ConfiguredMemberIndex.loadedMembers(project, tableTypes, setOf(MemberKind.ASSOCIATION))
             completionResultSet.completeFromLoadedMembers(loaded.members)
             if (MemberKind.ASSOCIATION in loaded.initializeKinds) {
                 return
@@ -199,7 +199,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             if (models.isEmpty()) {
                 return
             }
-            val loaded = ConfiguredMemberService.loadedMembers(project, models, setOf(MemberKind.ASSOCIATION))
+            val loaded = ConfiguredMemberIndex.loadedMembers(project, models, setOf(MemberKind.ASSOCIATION))
             completionResultSet.completeFromLoadedMembers(loaded.members)
             if (MemberKind.ASSOCIATION in loaded.initializeKinds) {
                 return

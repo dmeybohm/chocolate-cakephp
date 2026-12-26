@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
@@ -79,7 +79,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
                 val containingClasses = phpIndex.allAncestorTypesOfFqns(controllerClassNames)
 
-                val loaded = ConfiguredMemberService.loadedMembers(
+                val loaded = ConfiguredMemberIndex.loadedMembers(
                     fieldReference.project,
                     controllerClassNames,
                     setOf(MemberKind.COMPONENT),

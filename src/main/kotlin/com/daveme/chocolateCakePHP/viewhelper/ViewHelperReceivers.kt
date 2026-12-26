@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.HELPERS_PROPERTY
 import com.daveme.chocolateCakePHP.configuredmember.LoadedMembers
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
@@ -45,7 +45,7 @@ object ViewHelperReceivers {
                     .flatMap { phpIndex.allSubclassesRecursively(it) }
                     .map { it.fqn }
                     .distinct()
-                val aliases = ConfiguredMemberService.loadedMembers(project, classes, setOf(MemberKind.HELPER))
+                val aliases = ConfiguredMemberIndex.loadedMembers(project, classes, setOf(MemberKind.HELPER))
                     .members.keys
                 CachedValueProvider.Result.create(aliases, tracker)
             },
@@ -68,7 +68,7 @@ object ViewHelperReceivers {
      * The helpers the receivers of [viewFile] load.
      */
     fun loadedHelpers(project: Project, viewFile: ViewFile): LoadedMembers {
-        val loaded = ConfiguredMemberService.loadedMembers(
+        val loaded = ConfiguredMemberIndex.loadedMembers(
             project,
             of(project, viewFile),
             setOf(MemberKind.HELPER),
@@ -103,7 +103,7 @@ object ViewHelperReceivers {
         // The caller's helpers reach a cell's builder after its initialize() has run, so they win:
         val cellFqns = if (callersDetermine) {
             cells.keys.flatMap { cell ->
-                ConfiguredMemberService.memberTypeOutsideInitialize(
+                ConfiguredMemberIndex.memberTypeOutsideInitialize(
                     project,
                     cell,
                     setOf(MemberKind.HELPER),
@@ -137,7 +137,7 @@ object ViewHelperReceivers {
         fieldName: String,
         ignoredProperties: (String) -> Set<String>
     ): MemberTypeResult? =
-        ConfiguredMemberService.memberType(project, receivers, setOf(MemberKind.HELPER), fieldName, ignoredProperties)
+        ConfiguredMemberIndex.memberType(project, receivers, setOf(MemberKind.HELPER), fieldName, ignoredProperties)
             ?.takeIf { it.classFqns.isNotEmpty() }
 
     private fun ignoredProperties(viewFile: ViewFile): (String) -> Set<String> {

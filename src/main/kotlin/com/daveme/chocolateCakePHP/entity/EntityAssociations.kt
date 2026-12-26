@@ -5,9 +5,10 @@ import com.daveme.chocolateCakePHP.cake.entityToTableClass
 import com.daveme.chocolateCakePHP.cake.singularize
 import com.daveme.chocolateCakePHP.cake.tableToEntityClass
 import com.daveme.chocolateCakePHP.configuredmember.AssociationType
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberLoad
 import com.daveme.chocolateCakePHP.configuredmember.TableAssociationLoad
+import com.daveme.chocolateCakePHP.configuredmember.classesOfLoad
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -64,7 +65,7 @@ fun associationPropertiesOf(
     if (phpIndex.getClassesByFQN(tableFqn).isEmpty()) {
         return emptyMap()
     }
-    return ConfiguredMemberService.associationLoads(project, listOf(tableFqn))
+    return ConfiguredMemberIndex.associationLoads(project, listOf(tableFqn))
         .filter { !it.load.hasUnreadClassName }
         .groupBy { associationPropertyName(it.load) }
         .mapNotNull { (name, loads) -> name?.let { it to propertyOf(project, phpIndex, loads) } }
@@ -79,7 +80,7 @@ private fun propertyOf(
     val type = PhpType()
     val targets = mutableListOf<String>()
     for ((_, load) in loads) {
-        val entities = ConfiguredMemberService.loadClasses(project, load)
+        val entities = classesOfLoad(project, load)
             .map { it.fqn.tableToEntityClass() }
             .filter { phpIndex.getClassesByFQN(it).isNotEmpty() }
         targets += entities

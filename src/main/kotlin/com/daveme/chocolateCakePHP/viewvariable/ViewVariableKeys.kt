@@ -1,7 +1,6 @@
 package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.intellij.util.indexing.ID
 
 /**
  * What the variables of one source are indexed under, by the kind of source:
@@ -18,9 +17,6 @@ typealias ViewVariablesKey = String
  * The name of a view variable, without its `$`.
  */
 typealias ViewVariableName = String
-
-val VIEW_VARIABLE_INDEX_KEY: ID<ViewVariablesKey, ViewVariablesWithRawVars> =
-    ID.create("com.daveme.chocolateCakePHP.viewvariableindex.v4")
 
 /**
  * Key under which the `$this->set()` calls of a controller method are indexed.

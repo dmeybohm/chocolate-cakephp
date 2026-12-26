@@ -54,9 +54,9 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         }
 
         val rootNode = psiFile.node ?: return mutableMapOf()
-        val ctx = ScopeAssignments()
+        val scopeAssignments = ScopeAssignments()
         val text = inputData.contentAsText
-        val scan = scanViewReferences(settings, rootNode, text, ctx)
+        val scan = scanViewReferences(settings, rootNode, text, scopeAssignments)
 
         val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
         val isController = actionOwnerKind != null
@@ -77,10 +77,10 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         ) {
             emptyList()
         } else {
-            findFieldAssignments(rootNode, "viewPath", ctx)
+            findFieldAssignments(rootNode, "viewPath", scopeAssignments)
                 .filter { it.fieldName == "viewPath" }
         }
-        val templatePathSetters = templatePathSettersOf(scan.viewBuilderCalls, viewPathAssignments)
+        val templatePathSetters = scannedTemplatePathSetters(scan.viewBuilderCalls, viewPathAssignments)
 
         val references = SourceFileReferences(
             projectDir,
@@ -110,13 +110,13 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
  * The calls and assignments of one file that name a view, a layout, an element or a cell.
  */
 private class ScannedReferences(
-    val renderCalls: List<MethodCallInfo>,
-    val elementCalls: List<MethodCallInfo>,
-    val viewLayoutCalls: List<MethodCallInfo>,
-    val viewFieldAssignments: List<FieldAssignmentInfo>,
-    val layoutAssignments: List<FieldAssignmentInfo>,
-    val viewBuilderCalls: List<ViewBuilderCallInfo>,
-    val cellReferences: List<CellReferenceInfo>,
+    val renderCalls: List<ScannedMethodCall>,
+    val elementCalls: List<ScannedMethodCall>,
+    val viewLayoutCalls: List<ScannedMethodCall>,
+    val viewFieldAssignments: List<ScannedFieldAssignment>,
+    val layoutAssignments: List<ScannedFieldAssignment>,
+    val viewBuilderCalls: List<ScannedViewBuilderCall>,
+    val cellReferences: List<ScannedCellReference>,
 ) {
     fun isEmpty(): Boolean =
         renderCalls.isEmpty() &&
@@ -133,13 +133,13 @@ private fun scanViewReferences(
     settings: Settings,
     rootNode: ASTNode,
     text: CharSequence,
-    ctx: ScopeAssignments
+    scopeAssignments: ScopeAssignments
 ): ScannedReferences {
     fun callsOnThis(methodName: String) =
-        findMethodCallsByName(rootNode, methodName, ctx).filter { it.receiverText == "this" }
+        findMethodCallsByName(rootNode, methodName, scopeAssignments).filter { it.receiverText == "this" }
 
     fun assignmentsOnThis(fieldName: String) =
-        findFieldAssignments(rootNode, fieldName, ctx)
+        findFieldAssignments(rootNode, fieldName, scopeAssignments)
             .filter { it.receiverText == "this" && it.assignedValues.isNotEmpty() }
 
     val hasLayout = text.contains("layout", ignoreCase = true)
@@ -160,20 +160,20 @@ private fun scanViewReferences(
         viewFieldAssignments = assignmentsOnThis("view"),
         layoutAssignments = assignmentsOnThis("layout"),
         viewBuilderCalls = if (hasViewBuilder) {
-            findViewBuilderCalls(rootNode, ctx).filter { it.parameterValues.isNotEmpty() }
+            findViewBuilderCalls(rootNode, scopeAssignments).filter { it.parameterValues.isNotEmpty() }
         } else {
             emptyList()
         },
-        cellReferences = if (hasCell) findCellReferences(rootNode, ctx) else emptyList(),
+        cellReferences = if (hasCell) findCellReferences(rootNode, scopeAssignments) else emptyList(),
     )
 }
 
-private fun templatePathSettersOf(
-    builderCalls: List<ViewBuilderCallInfo>,
-    viewPathAssignments: List<FieldAssignmentInfo>
-): List<TemplatePathSetterInfo> {
+private fun scannedTemplatePathSetters(
+    builderCalls: List<ScannedViewBuilderCall>,
+    viewPathAssignments: List<ScannedFieldAssignment>
+): List<ScannedTemplatePathSetter> {
     val calls = builderCalls.filter { it.methodName in templatePathSetterMethods }.map {
-        TemplatePathSetterInfo(
+        ScannedTemplatePathSetter(
             it.methodName,
             it.parameterValues,
             it.offset,
@@ -182,7 +182,7 @@ private fun templatePathSettersOf(
         )
     }
     val assignments = viewPathAssignments.map {
-        TemplatePathSetterInfo(
+        ScannedTemplatePathSetter(
             it.fieldName,
             it.assignedValues,
             it.offset,
@@ -190,10 +190,10 @@ private fun templatePathSettersOf(
             it.containingMethodName,
         )
     }
-    return (calls + assignments).filter { it.containingMethodStartOffset >= 0 }
+    return (calls + assignments).filter { it.containingMethodStartOffset != null }
 }
 
-private fun pathsOf(templatePathSetters: List<TemplatePathSetterInfo>): List<String> =
+private fun pathsOf(templatePathSetters: List<ScannedTemplatePathSetter>): List<String> =
     templatePathSetters.flatMap { it.values }.distinct()
 
 /**
@@ -210,7 +210,7 @@ private class SourceFileReferences(
     private val psiFile: PsiFile,
     private val isController: Boolean,
     private val conventions: ViewConventions,
-    private val templatePathsByMethod: Map<Int, List<TemplatePathSetterInfo>>,
+    private val templatePathsByMethod: Map<Int?, List<ScannedTemplatePathSetter>>,
 ) {
     val byTemplateKey = mutableMapOf<String, List<ViewReferenceData>>()
 
@@ -277,7 +277,7 @@ private class SourceFileReferences(
         return viewFile.conventions.isCellKey(viewFile.templateKey) && !viewFile.conventions.cellTemplatesNameLayouts
     }
 
-    fun indexRenderCalls(renderCalls: List<MethodCallInfo>) {
+    fun indexRenderCalls(renderCalls: List<ScannedMethodCall>) {
         if (renderCalls.isEmpty()) {
             return
         }
@@ -308,7 +308,7 @@ private class SourceFileReferences(
     }
 
     // Adds a view file's render() of the relative name [name], or returns false for any other name:
-    private fun addRelativeRender(renderCall: MethodCallInfo, name: String): Boolean {
+    private fun addRelativeRender(renderCall: ScannedMethodCall, name: String): Boolean {
         val (path, plugin) = conventions.resolveName(settings, name)
         if (path.startsWith("/") || conventions.dotRootedPath(path) != null) {
             return false
@@ -336,7 +336,7 @@ private class SourceFileReferences(
             controllerName = controllerPathOfControllerFile(file)?.name,
         )
 
-    fun indexElementCalls(elementCalls: List<MethodCallInfo>) {
+    fun indexElementCalls(elementCalls: List<ScannedMethodCall>) {
         if (elementCalls.isEmpty()) {
             return
         }
@@ -363,7 +363,7 @@ private class SourceFileReferences(
         }
     }
 
-    fun indexViewFieldAssignments(fieldAssignments: List<FieldAssignmentInfo>) {
+    fun indexViewFieldAssignments(fieldAssignments: List<ScannedFieldAssignment>) {
         if (fieldAssignments.isEmpty()) {
             return
         }
@@ -388,7 +388,7 @@ private class SourceFileReferences(
         }
     }
 
-    fun indexViewBuilderCalls(builderCalls: List<ViewBuilderCallInfo>) {
+    fun indexViewBuilderCalls(builderCalls: List<ScannedViewBuilderCall>) {
         if (builderCalls.isEmpty()) {
             return
         }
@@ -396,7 +396,7 @@ private class SourceFileReferences(
         val defaultPath = defaultPathOfSourceFile(projectDir, file)
             ?: return
 
-        fun addCall(call: ViewBuilderCallInfo, path: String, plugin: String? = null) {
+        fun addCall(call: ScannedViewBuilderCall, path: String, plugin: String? = null) {
             if (path.isEmpty() || path == "/") {
                 return
             }
@@ -424,7 +424,7 @@ private class SourceFileReferences(
 
     // An action that renders by default may end up with its own name under the path:
     fun indexActionsUnderTemplatePaths(
-        templatePathSetters: List<TemplatePathSetterInfo>,
+        templatePathSetters: List<ScannedTemplatePathSetter>,
         renderingMethods: List<MethodDeclaration>,
     ) {
         val renderingMethodOffsets = renderingMethods.map { it.offset }.toSet()
@@ -445,7 +445,7 @@ private class SourceFileReferences(
         }
     }
 
-    fun indexCellReferences(cellReferences: List<CellReferenceInfo>) {
+    fun indexCellReferences(cellReferences: List<ScannedCellReference>) {
         if (cellReferences.isEmpty()) {
             return
         }

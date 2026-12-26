@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
@@ -69,7 +69,7 @@ class ViewHelperInViewHelperCompletionContributor : CompletionContributor() {
                 return
             }
 
-            val loaded = ConfiguredMemberService.loadedMembers(
+            val loaded = ConfiguredMemberIndex.loadedMembers(
                 psiElement.project,
                 type.types.filter { it.startsWith("\\") && it.contains("Helper") },
                 setOf(MemberKind.HELPER),

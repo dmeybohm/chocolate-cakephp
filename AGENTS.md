@@ -80,7 +80,11 @@ An `object` needs one of these reasons:
   of a sealed class, or `plugin.xml` names it.
 - It keeps what it builds: a cache, a set of patterns or a table of
   rules.
-- It is where an index is read. Each index is read in one file.
+- It is where an index is read. Each index is read in one file. The
+  object is named for the index, as `ViewFileIndex` is, and the
+  platform's class is `ViewFileIndexExtension`. The object holds what
+  reads the index, itself or through a call, or reads a cache the object
+  keeps. What reads none is a function, in the file of its subject.
 
 A constant that only the object's own functions read is not a reason.
 If taking away the `object` line and its closing brace would lose

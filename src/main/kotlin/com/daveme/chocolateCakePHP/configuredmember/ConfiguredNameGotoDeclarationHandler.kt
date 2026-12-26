@@ -39,7 +39,7 @@ class ConfiguredNameGotoDeclarationHandler : GotoDeclarationHandler {
             ) {
                 propertyArrayTargets(position)
             } else {
-                ConfiguredMemberService.loadClasses(psiElement.project, position.load).toTypedArray<PsiElement>()
+                classesOfLoad(psiElement.project, position.load).toTypedArray<PsiElement>()
             }
             if (targets != null) {
                 return targets
@@ -67,7 +67,7 @@ class ConfiguredNameGotoDeclarationHandler : GotoDeclarationHandler {
     private fun propertyArrayTargets(position: ConfiguredNamePosition): Array<PsiElement>? {
         val field = position.field ?: return null
         val phpClass = field.containingClass ?: return null
-        return ConfiguredMemberService.memberType(
+        return ConfiguredMemberIndex.memberType(
             field.project,
             listOf(phpClass.fqn),
             setOf(position.kind),

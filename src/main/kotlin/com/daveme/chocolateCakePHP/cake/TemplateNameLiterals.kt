@@ -116,8 +116,8 @@ fun isInConcatenation(stringLiteral: StringLiteralExpression, argument: PsiEleme
  * Every name a template expression can evaluate to, by the rules of [templateNameNodes], each
  * once.
  */
-internal fun extractTemplateNames(node: ASTNode, ctx: ScopeAssignments): List<String> =
-    templateNameNodes(node, ctx).map { it.name }.distinct()
+internal fun extractTemplateNames(node: ASTNode, scopeAssignments: ScopeAssignments): List<String> =
+    templateNameNodes(node, scopeAssignments).map { it.name }.distinct()
 
 /**
  * A template name, given by the node of the string or concatenation that spells it.
@@ -163,32 +163,33 @@ private data class TemplateNameNode(
  * The walk reads the AST and touches neither PSI nor the project, so the indexes run it as
  * well as the gutter markers, and they always agree.
  */
-private fun templateNameNodes(node: ASTNode, ctx: ScopeAssignments): List<TemplateNameNode> =
-    templateNameNodes(node, ctx, HashSet(), throughVariable = false)
+private fun templateNameNodes(node: ASTNode, scopeAssignments: ScopeAssignments): List<TemplateNameNode> =
+    templateNameNodes(node, scopeAssignments, HashSet(), throughVariable = false)
 
 // [visited] holds the assigned values already expanded on the current path, and stops cycles
 // such as `$a = $b; $b = $a;` or `$a = $a ?: 'x'`.
 private fun templateNameNodes(
     node: ASTNode,
-    ctx: ScopeAssignments,
+    scopeAssignments: ScopeAssignments,
     visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
 ): List<TemplateNameNode> {
-    fun namesOf(nodes: List<ASTNode>) = nodes.flatMap { templateNameNodes(it, ctx, visited, throughVariable) }
+    fun namesOf(nodes: List<ASTNode>) =
+        nodes.flatMap { templateNameNodes(it, scopeAssignments, visited, throughVariable) }
     return when {
         node.isString() || node.isHeredoc() || node.isConcatenation() -> {
             val plain = node.plainStringValue()
             if (plain != null) {
                 listOf(TemplateNameNode(node, throughVariable, plain))
             } else {
-                expandedNames(node, ctx, visited, throughVariable)
+                expandedNames(node, scopeAssignments, visited, throughVariable)
             }
         }
-        node.isVariable() -> assignedValueNodes(node, ctx).flatMap { value ->
+        node.isVariable() -> assignedValueNodes(node, scopeAssignments).flatMap { value ->
             if (!visited.add(value)) {
                 return@flatMap emptyList()
             }
-            val names = templateNameNodes(value, ctx, visited, throughVariable = true)
+            val names = templateNameNodes(value, scopeAssignments, visited, throughVariable = true)
             visited.remove(value)
             names
         }
@@ -211,7 +212,7 @@ private class PartValue(val text: String, val nodes: List<ASTNode>)
 // a concatenation, is joined from:
 private fun expandedNames(
     joined: ASTNode,
-    ctx: ScopeAssignments,
+    scopeAssignments: ScopeAssignments,
     visited: MutableSet<ASTNode>,
     throughVariable: Boolean,
 ): List<TemplateNameNode> {
@@ -220,7 +221,7 @@ private fun expandedNames(
         when (part) {
             is StringPart.Text -> listOf(PartValue(part.text, emptyList()))
             is StringPart.Hole ->
-                templateNameNodes(part.node, ctx, visited, throughVariable)
+                templateNameNodes(part.node, scopeAssignments, visited, throughVariable)
                     .map { PartValue(it.name, listOf(it.node) + it.holeNodes) }
         }
     }

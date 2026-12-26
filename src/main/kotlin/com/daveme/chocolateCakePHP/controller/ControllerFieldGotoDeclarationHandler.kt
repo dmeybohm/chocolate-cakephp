@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
 import com.daveme.chocolateCakePHP.cake.modelFieldClassesOfFieldName
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -54,13 +54,13 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
             it.isAnyTableClass() || (settings.cakeTwoEnabled && phpIndex.isCakeTwoModel(it))
         }
         val configured = when {
-            controllerTypes.isNotEmpty() -> ConfiguredMemberService.memberType(
+            controllerTypes.isNotEmpty() -> ConfiguredMemberIndex.memberType(
                 project,
                 controllerTypes,
                 setOf(MemberKind.COMPONENT, MemberKind.TABLE),
                 fieldName,
             )
-            tableTypes.isNotEmpty() -> ConfiguredMemberService.memberType(
+            tableTypes.isNotEmpty() -> ConfiguredMemberIndex.memberType(
                 project,
                 tableTypes,
                 setOf(MemberKind.ASSOCIATION),

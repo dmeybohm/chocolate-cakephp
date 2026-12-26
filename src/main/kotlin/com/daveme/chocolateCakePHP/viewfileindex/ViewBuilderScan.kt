@@ -19,40 +19,58 @@ private val viewBuilderMethods = templatePathSetterMethods + setOf("setTemplate"
 /**
  * A call on the view builder that sets a template, a layout or a template path.
  */
-data class ViewBuilderCallInfo(
-    val methodName: String,            // One of viewBuilderMethods, as spelled there
-    val parameterValues: List<String>, // All literal names or paths the parameter can take
+data class ScannedViewBuilderCall(
+    /**
+     * One of viewBuilderMethods, as spelled there.
+     */
+    val methodName: String,
+    /**
+     * All literal names or paths the parameter can take.
+     */
+    val parameterValues: List<String>,
     val offset: Int,
-    val containingMethodStartOffset: Int,  // Offset of containing CLASS_METHOD node
-    val containingMethodName: String?,     // Name of the containing method, if any
-    val methodNameOffset: Int             // Offset of the method name, so a reference resolves to this call
+    /**
+     * Offset of containing CLASS_METHOD node, or null outside one.
+     */
+    val containingMethodStartOffset: Int?,
+    val containingMethodName: String?,
+    /**
+     * Offset of the method name, so a reference resolves to this call.
+     */
+    val methodNameOffset: Int
 )
 
 /**
  * A place in a method where code sets the template path.
  */
-data class TemplatePathSetterInfo(
-    val name: String,                  // The method called, or the field assigned
-    val values: List<String>,          // All literal paths it can set
+data class ScannedTemplatePathSetter(
+    /**
+     * The method called, or the field assigned.
+     */
+    val name: String,
+    /**
+     * All literal paths it can set.
+     */
+    val values: List<String>,
     val offset: Int,
-    val containingMethodStartOffset: Int,
+    val containingMethodStartOffset: Int?,
     val containingMethodName: String?
 )
 
 /**
  * The calls on `$this->viewBuilder()` at or below [node], in source order.
  */
-internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ViewBuilderCallInfo> {
-    val result = mutableListOf<ViewBuilderCallInfo>()
-    findViewBuilderCallsRecursive(node, result, ctx, -1, null)
+internal fun findViewBuilderCalls(node: ASTNode, scopeAssignments: ScopeAssignments): List<ScannedViewBuilderCall> {
+    val result = mutableListOf<ScannedViewBuilderCall>()
+    findViewBuilderCallsRecursive(node, result, scopeAssignments, null, null)
     return result
 }
 
 private fun findViewBuilderCallsRecursive(
     node: ASTNode,
-    result: MutableList<ViewBuilderCallInfo>,
-    ctx: ScopeAssignments,
-    containingMethodOffset: Int,
+    result: MutableList<ScannedViewBuilderCall>,
+    scopeAssignments: ScopeAssignments,
+    containingMethodOffset: Int?,
     containingMethodName: String?
 ) {
     val isMethod = node.isClassMethod()
@@ -60,12 +78,12 @@ private fun findViewBuilderCallsRecursive(
     val currentMethodName = if (isMethod) node.methodDeclaration()?.name else containingMethodName
 
     node.forEachChild { child ->
-        findViewBuilderCallsRecursive(child, result, ctx, currentMethodOffset, currentMethodName)
+        findViewBuilderCallsRecursive(child, result, scopeAssignments, currentMethodOffset, currentMethodName)
     }
 
     // Calls in a chain share a start offset, so the receivers go first to keep source order
     if (node.isMethodReference()) {
-        val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, currentMethodName, ctx)
+        val viewBuilderCall = parseViewBuilderCall(node, currentMethodOffset, currentMethodName, scopeAssignments)
         if (viewBuilderCall != null) {
             result.add(viewBuilderCall)
         }
@@ -74,10 +92,10 @@ private fun findViewBuilderCallsRecursive(
 
 private fun parseViewBuilderCall(
     node: ASTNode,
-    containingMethodOffset: Int,
+    containingMethodOffset: Int?,
     containingMethodName: String?,
-    ctx: ScopeAssignments
-): ViewBuilderCallInfo? {
+    scopeAssignments: ScopeAssignments
+): ScannedViewBuilderCall? {
     // Look for a view builder method whose receiver chain ends at $this->viewBuilder(),
     // through any setters:
     //   1. $this->viewBuilder()->setTemplate('name')
@@ -113,7 +131,7 @@ private fun parseViewBuilderCall(
                     }
                 }
                 if (significantChildren.size == 1) {
-                    parameterValues = extractTemplateNames(significantChildren[0], ctx)
+                    parameterValues = extractTemplateNames(significantChildren[0], scopeAssignments)
                 }
             }
         }
@@ -124,7 +142,7 @@ private fun parseViewBuilderCall(
     }
     val methodNameOffset = methodNameOffsetOf(node) ?: return null
 
-    return ViewBuilderCallInfo(
+    return ScannedViewBuilderCall(
         methodName = methodName,
         parameterValues = parameterValues,
         offset = node.startOffset,

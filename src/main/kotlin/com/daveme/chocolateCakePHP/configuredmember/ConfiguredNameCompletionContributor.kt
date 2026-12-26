@@ -71,7 +71,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
                 position.role == ConfiguredNameRole.CLASS_NAME -> emptySet()
                 position.isInArray -> position.listedNames.map { aliasOf(it) }.toSet()
                 phpClass == null -> emptySet()
-                else -> ConfiguredMemberService.loadedAliases(
+                else -> ConfiguredMemberIndex.loadedAliases(
                     project,
                     phpClass.fqn,
                     setOf(position.kind),

@@ -116,14 +116,14 @@ internal fun isExpressionNode(node: ASTNode): Boolean = node.firstChildNode != n
  * own scope like closures, so a variable assigned in the enclosing method is not found inside
  * one even though PHP captures it by value. This is a known simplification.
  */
-internal fun assignedValueNodes(variableNode: ASTNode, ctx: ScopeAssignments): List<ASTNode> {
+internal fun assignedValueNodes(variableNode: ASTNode, scopeAssignments: ScopeAssignments): List<ASTNode> {
     // The text of a braced variable in a string is not `$name`:
     val name = variableNode.plainVariableName() ?: variableNode.text.removePrefix("$")
     if (name == "this") {
         return emptyList()
     }
     val scope = scopeNodeOf(variableNode)
-    val assignmentsByName = ctx.assignmentsByScope.getOrPut(scope) { collectAssignmentsInScope(scope) }
+    val assignmentsByName = scopeAssignments.assignmentsByScope.getOrPut(scope) { collectAssignmentsInScope(scope) }
     val assignments = assignmentsByName[name] ?: return emptyList()
     return assignments
         .takeWhile { it.startOffset < variableNode.startOffset }

@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.model
 
 import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.allSubclassesRecursively
@@ -50,7 +50,7 @@ class ContainCompletionContributor : CompletionContributor() {
             if (tables.isEmpty() && hops.isNotEmpty()) {
                 return
             }
-            val loaded = ConfiguredMemberService.loadedMembers(project, tables, setOf(MemberKind.ASSOCIATION))
+            val loaded = ConfiguredMemberIndex.loadedMembers(project, tables, setOf(MemberKind.ASSOCIATION))
             for ((alias, member) in loaded.members) {
                 val tableNames = member.classFqns.joinToString("|") { it.substringAfterLast('\\') }
                 prefixed.addElement(LookupElementBuilder.create(alias).withTypeText(tableNames))
