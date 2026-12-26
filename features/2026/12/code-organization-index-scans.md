@@ -2,9 +2,10 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for seven changes, each its own branch and PR, stacked in the order of the steps. See
+plan for seven changes. Each was planned as its own branch and PR, and they are commits of one
+branch and PR instead, `code-organization-index-scans`, in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -465,3 +466,34 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   and a call in a view file, which are two files and two maps, so it could not fail. It is one
   file now. The tests of steps 5 and 6 were ones that do not go through a registration, and
   the asset index had none.
+
+### Session #2
+
+- The seven steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used. The names the earlier branches of the stack had changed keep their newer
+  form.
+- Step 1: done as planned. `ASTParsingTest` declares a `MethodCallInfo` of its own, which has the
+  new name too. Two signatures passed 120 characters with the longer names, and are wrapped.
+- Step 2: done as planned. Two signatures, a call, a condition and an expression body are wrapped.
+- Step 3: of the 22 comments, 20 are doc comments and two are gone, both on
+  `containingMethodName`. `ViewReferenceData.relativeName` has the words of
+  `ViewReference.relativeName`, which also say when it is null.
+- Step 4: the test is in `ViewBuilderTemplatePathTest`, for CakePHP 3 to 6, since CakePHP 2 has no
+  view builder. It reads the index with `referringPaths`. It passed before the change and after it.
+  With the filter taken out it failed in all four, where nothing should be under `Wrong/target` and
+  the calling file was. The comment on the offset of `ScannedViewBuilderCall` did not say what it is
+  outside a method, and does now.
+- Step 5: done as planned.
+- Step 6: done as planned, in two commits. `ViewVariableKeys.kt` says "its ViewFileIndex key" twice,
+  and was left: it is a key of the index, and the name is now that of the object that reads it.
+- Step 7: done as planned, in four commits. `resolveLoad` took the settings first already, so it is
+  `classFqnsOfLoad(settings, phpIndex, load)`. Two branches of the `when` in `ViewReference.of` pass
+  120 characters with the deeper indent of a companion, and break after their arrow as the last one
+  does. The line of `AGENTS.md` also names a cache the object keeps, which is why
+  `forEachContributingSource` stays.
+- Verified: the ids of the four indexes, the types of their keys and their versions are the same
+  lines before and after the branch, and no externalizer changed. The lines that left the three
+  objects are the lines that came, but for their indent, the new names, the imports and the two
+  breaks. The targeted tests of each step pass, for CakePHP 5 and for the other versions' copies.
+  `ktlintCheck` and `check-package-layers.sh` pass for each commit of code, and the searches of the
+  Verification section find what it says. The full suite was left to CI.
