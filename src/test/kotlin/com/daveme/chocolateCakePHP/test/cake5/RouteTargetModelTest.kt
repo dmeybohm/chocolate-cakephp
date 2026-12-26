@@ -270,22 +270,22 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
 
     fun `test a target with unknown parts matches controllers by name across them`() {
         val fqns = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Unknown, RouteValue.Unknown, "Widgets", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Unknown, RouteValue.Unknown, "Widgets", null)
         ).map { it.fqn }
         assertEquals(listOf("\\TestPlugin\\Controller\\WidgetsController"), fqns)
 
         val known = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("Admin"), "Reports", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("Admin"), "Reports", null)
         ).map { it.fqn }
         assertEquals(listOf("\\App\\Controller\\Admin\\ReportsController"), known)
 
         val lowerCase = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("admin"), "Reports", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("admin"), "Reports", null)
         )
         assertEmpty(lowerCase)
 
         val none = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known(null), "Widgets", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known(null), "Widgets", null)
         )
         assertEmpty(none)
     }
@@ -299,11 +299,11 @@ class RouteTargetModelTest : Cake5BaseTestCase() {
 
     fun `test a lower case controller key names no class`() {
         val found = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known(null), "movie", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known(null), "movie", null)
         )
         assertEmpty(found)
         val unknown = routeTargetControllers(
-            phpIndex, settings, ResolvedRouteTarget(RouteValue.Unknown, RouteValue.Unknown, "widgets", null)
+            settings, phpIndex, ResolvedRouteTarget(RouteValue.Unknown, RouteValue.Unknown, "widgets", null)
         )
         assertEmpty(unknown)
     }

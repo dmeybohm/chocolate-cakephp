@@ -50,7 +50,7 @@ internal class CakeThreeOrLaterRouteRules(settings: Settings) : RouteRules(setti
         target.matches(settings, name)
 
     override fun controllersOf(target: ResolvedRouteTarget): List<PhpClass> =
-        routeTargetControllers(phpIndex, settings, target.copy(action = null)).toList()
+        routeTargetControllers(settings, phpIndex, target.copy(action = null)).toList()
 
     override fun actionsOf(controllerClass: PhpClass, target: ResolvedRouteTarget): List<RouteAction> =
         routeActions(phpIndex, controllerClass).map { RouteAction(it, it.name) }
@@ -306,7 +306,7 @@ fun ResolvedRouteTarget.matches(settings: Settings, name: RouteControllerName): 
  * The controller classes [target] resolves to: by name when the target is fully known, and
  * otherwise every controller the unknown parts allow.
  */
-fun routeTargetControllers(phpIndex: PhpIndex, settings: Settings, target: ResolvedRouteTarget): Collection<PhpClass> {
+fun routeTargetControllers(settings: Settings, phpIndex: PhpIndex, target: ResolvedRouteTarget): Collection<PhpClass> {
     controllerClassFqn(settings, target)?.let { fqn ->
         // The index finds classes case-insensitively, as PHP does, but the autoloader maps the
         // namespace to a path, so only the exact spelling loads:
