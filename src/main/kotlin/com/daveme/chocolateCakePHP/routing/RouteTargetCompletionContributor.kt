@@ -8,7 +8,6 @@ import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.icons.AllIcons
-import com.intellij.openapi.project.DumbService
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIcons
 import com.jetbrains.php.lang.psi.elements.PhpClass
@@ -36,10 +35,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
         ) {
             val literal = parameters.position.parent as? StringLiteralExpression ?: return
             val project = literal.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
+            val settings = Settings.whenIndexed(project) ?: return
             val rules = routeRulesOf(settings, literal.containingFile?.originalFile?.virtualFile) ?: return
             val position = routeTargetPositionOf(literal) ?: return
 
