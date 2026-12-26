@@ -25,8 +25,8 @@ class BothVersionsTemplateLookupTest : BaseTestCase() {
             cakeTwoForceEnabled = true
             cakeThreeOrLaterForceEnabled = true
             cakeMajorVersion = 5
-            cakeTwoAppDirectory = "app"
-            appDirectory = "src"
+            cakeTwoAppDir = "app"
+            appDir = "src"
             appNamespace = "\\App"
             composerJsonPath = "cake2/composer.json"
         }

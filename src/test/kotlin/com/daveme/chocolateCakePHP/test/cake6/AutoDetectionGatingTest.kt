@@ -20,7 +20,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
             autoDetect = true
             cakeThreeOrLaterForceEnabled = false  // Rely on detection
             cakeTwoForceEnabled = false
-            // appDirectory left at its default; the nested path must come from composer.json.
+            // appDir left at its default; the nested path must come from composer.json.
         }
 
         myFixture.configureByFiles(
@@ -68,7 +68,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
 
         val settings = Settings.getInstance(myFixture.project)
         assertTrue("CakePHP should be detected from composer.json", settings.cakeThreeOrLaterEnabled)
-        assertEquals("app/src6", settings.appDirectory)
+        assertEquals("app/src6", settings.appDir)
 
         val strings = completions()
         assertTrue("Should contain Movies table", strings.contains("Movies"))
@@ -92,7 +92,7 @@ class AutoDetectionGatingTest : BaseTestCase() {
 
         val settings = Settings.getInstance(myFixture.project)
         assertTrue("CakePHP should be detected from the fixture composer.json", settings.cakeThreeOrLaterEnabled)
-        assertEquals("src", settings.appDirectory)
+        assertEquals("src", settings.appDir)
         assertEquals("\\App", settings.appNamespace)
     }
 
@@ -127,14 +127,14 @@ class AutoDetectionGatingTest : BaseTestCase() {
         val projectDir = myFixture.project.guessProjectDir()
         setComposerJsonPath("cake6/composer.json")
         assertFalse(settings.cakeThreeOrLaterDetected)
-        assertEquals(projectDir, settings.rootDirectory)
+        assertEquals(projectDir, settings.rootDir)
 
         val composerJson = writeFile("cake6/composer.json", composerJsonRequiring("^6.0")).virtualFile
         assertTrue(settings.cakeThreeOrLaterDetected)
-        assertEquals(composerJson.parent, settings.rootDirectory)
+        assertEquals(composerJson.parent, settings.rootDir)
 
         WriteAction.runAndWait<RuntimeException> { composerJson.delete(this) }
         assertFalse(settings.cakeThreeOrLaterDetected)
-        assertEquals(projectDir, settings.rootDirectory)
+        assertEquals(projectDir, settings.rootDir)
     }
 }

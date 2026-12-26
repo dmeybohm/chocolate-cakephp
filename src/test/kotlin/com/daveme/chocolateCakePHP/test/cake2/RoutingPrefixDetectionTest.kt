@@ -30,7 +30,7 @@ class RoutingPrefixDetectionTest : Cake2BaseTestCase() {
     }
 
     fun `test detects nothing without an app directory`() {
-        updateSettings { cakeTwoAppDirectory = "missing" }
+        updateSettings { cakeTwoAppDir = "missing" }
         assertEquals(emptySet<String>(), detected())
     }
 }

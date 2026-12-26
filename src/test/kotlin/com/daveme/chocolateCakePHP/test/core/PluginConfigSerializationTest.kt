@@ -94,7 +94,7 @@ class PluginConfigSerializationTest : TestCase() {
             </SettingsState>
         """.trimIndent())
         val expected = SettingsState(
-            cakeTwoAppDirectory = "legacy",
+            cakeTwoAppDir = "legacy",
             cakeTwoTemplateExtension = "thtml",
             cakeTwoRoutingPrefixes = "admin,manager",
             cakeTwoForceEnabled = true,
@@ -119,7 +119,7 @@ class PluginConfigSerializationTest : TestCase() {
               <option name="cake2AppDirectory" value="legacy" />
             </SettingsState>
         """.trimIndent())
-        val expected = SettingsState(appDirectory = "lib", cakeTwoAppDirectory = "legacy")
+        val expected = SettingsState(appDir = "lib", cakeTwoAppDir = "legacy")
         assertEquals(expected, XmlSerializer.deserialize(saved, SettingsState::class.java))
 
         val written = JDOMUtil.write(XmlSerializer.serialize(expected))

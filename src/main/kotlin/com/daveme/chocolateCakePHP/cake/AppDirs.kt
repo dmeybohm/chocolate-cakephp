@@ -25,19 +25,19 @@ fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSour
 }
 
 /**
- * Check if the directory matches the cakeTwoAppDirectory setting.
+ * Check if the directory matches the cakeTwoAppDir setting.
  * Handles both simple ("app") and nested ("src/app") paths.
  * For nested paths, verifies the directory hierarchy from bottom to top.
  */
 internal fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.cakeTwoAppDirectory)
+    matchesNestedAppDirectory(directory, settings.cakeTwoAppDir)
 
 /**
- * Check if the directory matches the appDirectory setting (CakePHP 3+).
+ * Check if the directory matches the appDir setting (CakePHP 3+).
  * Handles both simple ("src") and nested ("foo/src") paths.
  */
 internal fun matchesAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.appDirectory)
+    matchesNestedAppDirectory(directory, settings.appDir)
 
 /**
  * Check if a directory matches a potentially nested path.
@@ -67,7 +67,7 @@ private fun appOrSrcDirectoryFromSourceFile(
     var child: VirtualFile? = dir
     while (child != null) {
         if (settings.cakeThreeOrLaterEnabled) {
-            val appDirChild = findRelativeFile(child, settings.appDirectory)
+            val appDirChild = findRelativeFile(child, settings.appDir)
             if (appDirChild != null) {
                 return SrcDir(appDirChild)
             }

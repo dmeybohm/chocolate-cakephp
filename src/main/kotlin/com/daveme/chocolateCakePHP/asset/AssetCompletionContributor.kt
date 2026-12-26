@@ -72,9 +72,9 @@ class AssetCompletionContributor : CompletionContributor() {
             val virtualFile = completionParameters.originalFile.virtualFile ?: return
             val kind = AssetKind.fromMethodName(methodName) ?: return
 
-            val appDirectory = appWebrootOfViewFile(settings, virtualFile)?.findChild(kind.directory)
-            if (appDirectory != null) {
-                addFilesOf(appDirectory, kind, null, result)
+            val appDir = appWebrootOfViewFile(settings, virtualFile)?.findChild(kind.directory)
+            if (appDir != null) {
+                addFilesOf(appDir, kind, null, result)
             }
 
             // Plugin paths are relative to the app root:

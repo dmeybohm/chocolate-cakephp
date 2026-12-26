@@ -17,8 +17,8 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
         resetSettings {
             cakeTwoForceEnabled = true
             cakeThreeOrLaterForceEnabled = true
-            cakeTwoAppDirectory = "app"
-            appDirectory = "src"
+            cakeTwoAppDir = "app"
+            appDir = "src"
             composerJsonPath = "cake2/composer.json"
         }
         myFixture.copyFileToProject("cake2/composer.json")
@@ -100,8 +100,8 @@ class BothVersionsLayoutNavigationTest : BaseTestCase() {
 
     private fun layoutKeysOfControllerIn(appPath: String, cakeTwoAppDirectory: String, appDirectory: String): Set<String> {
         updateSettings {
-            this.cakeTwoAppDirectory = cakeTwoAppDirectory
-            this.appDirectory = appDirectory
+            this.cakeTwoAppDir = cakeTwoAppDirectory
+            this.appDir = appDirectory
         }
         val controller = writeFile("cake2/$appPath/Controller/PostsController.php", """
             <?php

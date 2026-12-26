@@ -40,13 +40,13 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
     private val cakeThreeOrLaterDetectedLabel = JBLabel()
     private val forceEnableCakeThreeOrLaterCheckBox = JBCheckBox("Force enable CakePHP 3+ for this project")
     private val appNamespaceTextField = JBTextField()
-    private val appDirectoryTextField = JBTextField()
+    private val appDirTextField = JBTextField()
     private val templateExtensionTextField = JBTextField()
     private val cakeVersionComboBox = ComboBox(arrayOf(3, 4, 5, 6))
 
     private val cakeTwoDetectedLabel = JBLabel()
     private val enableCakeTwoSupportCheckBox = JBCheckBox("Force enable CakePHP 2 for this project")
-    private val cakeTwoAppDirectoryTextField = JBTextField()
+    private val cakeTwoAppDirTextField = JBTextField()
     private val cakeTwoTemplateExtensionTextField = JBTextField()
 
     // One prefix per line when expanded, comma separated when not:
@@ -124,11 +124,11 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                     )
                 defaultButton(appNamespaceTextField, defaults.appNamespace)
             }
-            val directoryRow = row("App Directory") {
-                cell(appDirectoryTextField)
+            val dirRow = row("App Directory") {
+                cell(appDirTextField)
                     .columns(COLUMNS_LARGE)
                     .comment("This is the top-level directory where your source code is located.")
-                defaultButton(appDirectoryTextField, defaults.appDirectory)
+                defaultButton(appDirTextField, defaults.appDir)
             }
             val extensionRow = row("Template Extension") {
                 cell(templateExtensionTextField)
@@ -140,7 +140,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
                     )
                 defaultButton(templateExtensionTextField, defaults.cakeTemplateExtension)
             }
-            cakeThreeOrLaterEditableRows = listOf(namespaceRow, directoryRow, extensionRow)
+            cakeThreeOrLaterEditableRows = listOf(namespaceRow, dirRow, extensionRow)
             row("CakePHP Version") {
                 cell(cakeVersionComboBox)
                     .comment(
@@ -158,8 +158,8 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         }
         cakeTwoRows = rowsRange {
             row("App Directory") {
-                cell(cakeTwoAppDirectoryTextField).columns(COLUMNS_LARGE)
-                defaultButton(cakeTwoAppDirectoryTextField, defaults.cakeTwoAppDirectory)
+                cell(cakeTwoAppDirTextField).columns(COLUMNS_LARGE)
+                defaultButton(cakeTwoAppDirTextField, defaults.cakeTwoAppDir)
             }
             row("Template Extension") {
                 cell(cakeTwoTemplateExtensionTextField).columns(COLUMNS_LARGE)
@@ -197,7 +197,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         )
         updateCakeThreeOrLaterSettingsVisibility()
         cakeVersionComboBox.selectedItem = settings.state.cakeMajorVersion
-        appDirectoryTextField.text = settings.appDirectory
+        appDirTextField.text = settings.appDir
         appNamespaceTextField.text = settings.appNamespace
         templateExtensionTextField.text = settings.cakeTemplateExtension
 
@@ -205,7 +205,7 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         enableCakeTwoSupportCheckBox.isSelected = settings.cakeTwoForceEnabled
         updateCakeTwoSettingsVisibility()
         cakeTwoTemplateExtensionTextField.text = settings.cakeTwoTemplateExtension
-        cakeTwoAppDirectoryTextField.text = settings.cakeTwoAppDirectory
+        cakeTwoAppDirTextField.text = settings.cakeTwoAppDir
         cakeTwoRoutingPrefixesTextField.text = settings.state.cakeTwoRoutingPrefixes
         val detectedPrefixes = ApplicationManager.getApplication().runReadAction(Computable {
             detectedCakeTwoRoutingPrefixes(settings)
@@ -228,12 +228,12 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
             composerJsonPath = composerJsonPathTextField.text.pathNormalize(),
             autoDetect = enableAutoDetectCheckBox.isSelected,
             cakeThreeOrLaterForceEnabled = forceEnableCakeThreeOrLaterCheckBox.isSelected,
-            appDirectory = appDirectoryTextField.text.pathNormalize(),
+            appDir = appDirTextField.text.pathNormalize(),
             cakeTemplateExtension = templateExtensionTextField.text,
             appNamespace = appNamespaceTextField.text,
             cakeTwoForceEnabled = enableCakeTwoSupportCheckBox.isSelected,
             cakeTwoTemplateExtension = cakeTwoTemplateExtensionTextField.text,
-            cakeTwoAppDirectory = cakeTwoAppDirectoryTextField.text.pathNormalize(),
+            cakeTwoAppDir = cakeTwoAppDirTextField.text.pathNormalize(),
             cakeTwoRoutingPrefixes = cakeTwoRoutingPrefixesTextField.text.trim(),
         )
         (cakeVersionComboBox.selectedItem as Int?)?.let { newState.cakeMajorVersion = it }
@@ -273,8 +273,8 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         val wasCakeThreeOrLaterForceEnabled = settings.cakeThreeOrLaterForceEnabled
         val oldTemplateExt = settings.cakeTemplateExtension
         val oldCakeTwoTemplateExt = settings.cakeTwoTemplateExtension
-        val oldAppDir = settings.appDirectory
-        val oldCakeTwoAppDir = settings.cakeTwoAppDirectory
+        val oldAppDir = settings.appDir
+        val oldCakeTwoAppDir = settings.cakeTwoAppDir
         val oldAppNamespace = settings.appNamespace
         val oldComposerJsonPath = settings.composerJsonPath
 
@@ -292,8 +292,8 @@ class ConfigForm(private val project: Project) : SearchableConfigurable {
         val indexedSettingsChanged = settings.enabled && (
             oldTemplateExt != settings.cakeTemplateExtension ||
                 oldCakeTwoTemplateExt != settings.cakeTwoTemplateExtension ||
-                oldAppDir != settings.appDirectory ||
-                oldCakeTwoAppDir != settings.cakeTwoAppDirectory ||
+                oldAppDir != settings.appDir ||
+                oldCakeTwoAppDir != settings.cakeTwoAppDir ||
                 oldAppNamespace != settings.appNamespace ||
                 oldComposerJsonPath != settings.composerJsonPath
         )

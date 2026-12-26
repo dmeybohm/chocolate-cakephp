@@ -38,7 +38,7 @@ internal class TemplateRoots(
     private val settings: Settings,
     private val conventions: ViewConventions,
 ) {
-    private val root = settings.rootDirectory
+    private val root = settings.rootDir
 
     private fun root(base: VirtualFile?, subPath: String): TemplateRoot? =
         base?.let { TemplateRoot(it, subPath, conventions) }
@@ -46,15 +46,15 @@ internal class TemplateRoots(
     val app: List<TemplateRoot> by lazy {
         listOfNotNull(
             when (conventions) {
-                ViewConventions.CakeTwo -> root(findRelativeFile(root, settings.cakeTwoAppDirectory), "View")
-                ViewConventions.cakeThree -> root(findRelativeFile(root, settings.appDirectory), "Template")
-                else -> root(findRelativeFile(root, settings.appDirectory)?.parent, "templates")
+                ViewConventions.CakeTwo -> root(findRelativeFile(root, settings.cakeTwoAppDir), "View")
+                ViewConventions.cakeThree -> root(findRelativeFile(root, settings.appDir), "Template")
+                else -> root(findRelativeFile(root, settings.appDir)?.parent, "templates")
             }
         )
     }
 
     val themes: List<TemplateRoot> by lazy {
-        val configured = settings.themeConfigs.mapNotNull { settings.configuredDirectory(it.pluginPath) }
+        val configured = settings.themeConfigs.mapNotNull { settings.configuredDir(it.pluginPath) }
         when (conventions) {
             ViewConventions.CakeTwo -> {
                 val themed = app.firstOrNull()?.templatesDir()?.directory?.findChild("Themed")
@@ -108,7 +108,7 @@ internal class TemplateRoots(
 
     fun plugin(plugin: String): List<TemplateRoot> {
         val config = settings.findPluginConfigByName(plugin)
-        val configured = config?.let { settings.configuredDirectory(it.pluginPath) }
+        val configured = config?.let { settings.configuredDir(it.pluginPath) }
         val directories = listOfNotNull(configured, findRelativeFile(root, "plugins/$plugin"))
         return when (conventions) {
             ViewConventions.CakeTwo -> cakeTwoUnits(settings)

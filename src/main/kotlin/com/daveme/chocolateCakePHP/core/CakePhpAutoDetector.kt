@@ -17,7 +17,7 @@ data class CakeAutoDetectedValues(
     // has no upper bound:
     val cakeThreeOrLaterMajorVersion: Int? = null,
     val namespace: String = DEFAULT_NAMESPACE,
-    val appDirectory: String = DEFAULT_APP_DIRECTORY,
+    val appDir: String = DEFAULT_APP_DIR,
 )
 
 /**
@@ -58,7 +58,7 @@ class CakePhpAutoDetector(val project: Project) {
                 (composerInfo.cakePhpUnversionedAlternative || majorVersions.any { it >= 3 }),
             cakeThreeOrLaterMajorVersion = composerInfo.cakePhpSpecificMajorVersion?.takeIf { it >= 3 },
             namespace = namespace,
-            appDirectory = composerInfo.appDirectory ?: DEFAULT_APP_DIRECTORY,
+            appDir = composerInfo.appDir ?: DEFAULT_APP_DIR,
         )
     }
 

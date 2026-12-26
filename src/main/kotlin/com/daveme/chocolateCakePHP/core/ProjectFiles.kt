@@ -26,14 +26,14 @@ fun findRelativeFile(dir: VirtualFile?, childPath: String): VirtualFile? {
 }
 
 /**
- * The directory a configured path names under [rootDirectory], or null for a blank path, which
+ * The directory a configured path names under [rootDir], or null for a blank path, which
  * names no directory.
  */
-fun configuredDirectory(rootDirectory: VirtualFile?, path: String): VirtualFile? {
+fun configuredDir(rootDir: VirtualFile?, path: String): VirtualFile? {
     if (path.trim('/').isBlank()) {
         return null
     }
-    return findRelativeFile(rootDirectory, path)
+    return findRelativeFile(rootDir, path)
 }
 
 /**

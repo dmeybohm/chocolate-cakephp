@@ -126,7 +126,7 @@ internal fun isCakeTwoController(
     }
     // Both settings match by trailing components, so when one nests the other the longer one names the directory:
     return !matchesAppDirectory(topSourceDir, settings) ||
-        pathComponentCount(settings.cakeTwoAppDirectory) > pathComponentCount(settings.appDirectory)
+        pathComponentCount(settings.cakeTwoAppDir) > pathComponentCount(settings.appDir)
 }
 
 private fun pathComponentCount(path: String): Int = path.split("/").size

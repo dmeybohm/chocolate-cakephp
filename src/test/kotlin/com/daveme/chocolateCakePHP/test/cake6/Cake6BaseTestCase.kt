@@ -19,7 +19,7 @@ abstract class Cake6BaseTestCase : BaseTestCase()  {
         resetSettings {
             cakeThreeOrLaterForceEnabled = true
             cakeTwoForceEnabled = false
-            appDirectory = "src6"
+            appDir = "src6"
             pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(
                 namespace = "\\TestPlugin",
                 pluginPath = "vendor/test/test_plugin"

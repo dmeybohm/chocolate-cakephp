@@ -18,7 +18,7 @@ abstract class Cake2BaseTestCase : BaseTestCase() {
         resetSettings {
             cakeTwoForceEnabled = true
             autoDetect = false
-            cakeTwoAppDirectory = "app"
+            cakeTwoAppDir = "app"
             composerJsonPath = "cake2/composer.json"
         }
         myFixture.copyFileToProject("cake2/composer.json")

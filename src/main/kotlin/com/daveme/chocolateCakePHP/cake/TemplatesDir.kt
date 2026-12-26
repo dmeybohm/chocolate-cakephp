@@ -114,7 +114,7 @@ fun appRootDirectoryFromViewFile(
     virtualFile: VirtualFile
 ): VirtualFile? {
     pluginRootDirectoryFromViewFile(settings, virtualFile) ?: return null
-    return settings.rootDirectory
+    return settings.rootDir
 }
 
 fun isCakeViewFile(settings: Settings, file: PsiFile): Boolean =

@@ -34,7 +34,7 @@ fun cakeTwoPluginName(file: VirtualFile, projectDir: VirtualFile?, settings: Set
  */
 fun configuredCakeTwoPluginOfDirectory(directory: VirtualFile, settings: Settings): CakeTwoPluginConfig? =
     settings.pluginConfigs.filterIsInstance<CakeTwoPluginConfig>()
-        .firstOrNull { settings.configuredDirectory(it.pluginPath) == directory }
+        .firstOrNull { settings.configuredDir(it.pluginPath) == directory }
 
 /**
  * A directory CakePHP 2 loads classes from as one application or plugin: the app directory, or
@@ -48,21 +48,21 @@ data class CakeTwoUnit(val directory: VirtualFile, val plugin: String?)
  * and a configured CakePHP 2 plugin's directory that contains it. Null when there is none.
  */
 fun cakeTwoUnitOf(settings: Settings, file: VirtualFile): CakeTwoUnit? {
-    val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return null
+    val appDir = settings.configuredDir(settings.cakeTwoAppDir) ?: return null
     val configured = cakeTwoConfiguredPlugins(settings)
     var current: VirtualFile? = if (file.isDirectory) file else file.parent
     while (current != null) {
         val directory = current
         configured.firstOrNull { it.directory == directory }?.let { return it }
-        if (directory == appDirectory) {
+        if (directory == appDir) {
             return CakeTwoUnit(directory, null)
         }
         val parent = directory.parent
         if (parent != null) {
-            if (parent.name == "Plugin" && parent.parent == appDirectory) {
+            if (parent.name == "Plugin" && parent.parent == appDir) {
                 return CakeTwoUnit(directory, directory.name)
             }
-            if (parent.name == "plugins" && parent.parent == appDirectory.parent &&
+            if (parent.name == "plugins" && parent.parent == appDir.parent &&
                 directory.findChild("src")?.isDirectory != true
             ) {
                 return CakeTwoUnit(directory, directory.name)
@@ -78,9 +78,9 @@ fun cakeTwoUnitOf(settings: Settings, file: VirtualFile): CakeTwoUnit? {
  * `plugins` directory beside it, and the configured CakePHP 2 plugins.
  */
 fun cakeTwoUnits(settings: Settings): List<CakeTwoUnit> {
-    val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return emptyList()
-    val result = mutableListOf(CakeTwoUnit(appDirectory, null))
-    val pluginRoots = listOfNotNull(appDirectory.findChild("Plugin"), appDirectory.parent?.findChild("plugins"))
+    val appDir = settings.configuredDir(settings.cakeTwoAppDir) ?: return emptyList()
+    val result = mutableListOf(CakeTwoUnit(appDir, null))
+    val pluginRoots = listOfNotNull(appDir.findChild("Plugin"), appDir.parent?.findChild("plugins"))
     for (root in pluginRoots.filter { it.isDirectory }) {
         for (child in root.children.filter { it.isDirectory }) {
             cakeTwoUnitOf(settings, child)?.takeIf { it.directory == child }?.let { result.add(it) }
@@ -98,7 +98,7 @@ private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
     settings.pluginConfigs.filterIsInstance<CakeTwoPluginConfig>()
         .filter { it.pluginName.isNotBlank() }
         .mapNotNull { config ->
-            settings.configuredDirectory(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) }
+            settings.configuredDir(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) }
         }
 
 private val cakeThreeOrLaterTemplateDirectoryNames = setOf("templates", "Template")
@@ -126,13 +126,13 @@ fun cakeThreeOrLaterPluginName(
     settings: Settings,
     overrideDirectory: String
 ): String? {
-    val configuredDirectories = settings.cakeThreeOrLaterPluginConfigs
+    val configuredDirs = settings.cakeThreeOrLaterPluginConfigs
         .filter { it.effectivePluginName().isNotBlank() }
-        .mapNotNull { config -> settings.configuredDirectory(config.pluginPath)?.let { it to config } }
+        .mapNotNull { config -> settings.configuredDir(config.pluginPath)?.let { it to config } }
     var current: VirtualFile? = file.parent
     while (current != null && current != projectDir) {
         val directory = current
-        configuredDirectories.firstOrNull { (configuredDirectory, _) -> configuredDirectory == directory }
+        configuredDirs.firstOrNull { (configuredDir, _) -> configuredDir == directory }
             ?.let { (_, config) -> return config.effectivePluginName() }
         val parent = directory.parent
         if (parent?.name == "plugins") {
@@ -151,5 +151,5 @@ fun cakeThreeOrLaterPluginName(
  */
 fun isInConfiguredPlugin(file: VirtualFile, settings: Settings): Boolean =
     settings.pluginConfigs.any { config ->
-        settings.configuredDirectory(config.pluginPath)?.let { VfsUtil.isAncestor(it, file, true) } == true
+        settings.configuredDir(config.pluginPath)?.let { VfsUtil.isAncestor(it, file, true) } == true
     }

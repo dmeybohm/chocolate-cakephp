@@ -176,15 +176,15 @@ private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<T
  * enabled version that has any when it is null.
  */
 private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDir?): List<TemplatesDir> {
-    val root = settings.rootDirectory ?: return emptyList()
+    val root = settings.rootDir ?: return emptyList()
     val topDirectories = listOfNotNull(
         if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDir) {
-            findRelativeFile(root, settings.appDirectory)?.let(::SrcDir)
+            findRelativeFile(root, settings.appDir)?.let(::SrcDir)
         } else {
             null
         },
         if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDir) {
-            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDir)
+            findRelativeFile(root, settings.cakeTwoAppDir)?.let(::AppDir)
         } else {
             null
         },

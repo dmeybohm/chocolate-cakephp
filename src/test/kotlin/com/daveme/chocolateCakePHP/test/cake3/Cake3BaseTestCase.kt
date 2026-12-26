@@ -20,7 +20,7 @@ abstract class Cake3BaseTestCase : BaseTestCase() {
         resetSettings {
             cakeThreeOrLaterForceEnabled = true
             cakeTwoForceEnabled = false
-            appDirectory = "src"
+            appDir = "src"
             pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(
                 pluginName = "TestPlugin",
                 namespace = "\\TestPlugin",
