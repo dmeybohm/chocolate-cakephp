@@ -31,10 +31,12 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        val stringLiteralArg = sourceElement.context as? StringLiteralExpression ?: return null
-        val method = PsiTreeUtil.getParentOfType(stringLiteralArg, MethodReference::class.java) ?: return null
+        val stringLiteralArg = sourceElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
+        val method = PsiTreeUtil.getParentOfType(stringLiteralArg, MethodReference::class.java)
+            ?: return PsiElement.EMPTY_ARRAY
 
-        val parameterList = PsiTreeUtil.getParentOfType(stringLiteralArg, ParameterList::class.java) ?: return null
+        val parameterList = PsiTreeUtil.getParentOfType(stringLiteralArg, ParameterList::class.java)
+            ?: return PsiElement.EMPTY_ARRAY
         val parameters = parameterList.parameters
         val paramIndex = parameters.indexOfFirst { param ->
             PsiTreeUtil.isAncestor(param, stringLiteralArg, false)
@@ -50,7 +52,7 @@ class AssetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
 
-        val viewFile = sourceElement.containingFile.virtualFile ?: return null
+        val viewFile = sourceElement.containingFile.virtualFile ?: return PsiElement.EMPTY_ARRAY
         val kind = AssetKind.fromMethodName(method.name) ?: return PsiElement.EMPTY_ARRAY
         val files = resolveAssetFiles(settings, viewFile, kind, name)
         return virtualFilesToPsiFiles(project, files).toTypedArray()

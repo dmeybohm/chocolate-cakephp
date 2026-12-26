@@ -27,8 +27,8 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
         if (!ContainMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context)) {
             return PsiElement.EMPTY_ARRAY
         }
-        val literal = sourceElement.context as? StringLiteralExpression ?: return null
-        val position = associationPathPosition(literal) ?: return null
+        val literal = sourceElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
+        val position = associationPathPosition(literal) ?: return PsiElement.EMPTY_ARRAY
 
         val contentsStart = literal.textRange.startOffset + literal.valueRange.startOffset
         val segments = literal.contents.split('.')
