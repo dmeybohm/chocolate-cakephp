@@ -59,7 +59,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
-            indexViewFile(result, inputData, psiFile, virtualFile, settings)
+            indexViewFile(settings, result, inputData, psiFile, virtualFile)
         }
 
         return result
@@ -77,11 +77,11 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
      * argument is recorded as an indirection and read from its assignment at lookup time.
      */
     private fun indexViewFile(
+        settings: Settings,
         result: MutableMap<String, ViewVariablesWithRawVars>,
         inputData: FileContent,
         psiFile: PsiFile,
-        virtualFile: VirtualFile,
-        settings: Settings
+        virtualFile: VirtualFile
     ) {
         // VFS-only checks first: most PHP files are not under a templates directory
         val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return
@@ -99,17 +99,17 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(result, call, ctx, conventions, settings)
+                indexElementCall(settings, result, call, ctx, conventions)
             }
         }
     }
 
     private fun indexElementCall(
+        settings: Settings,
         result: MutableMap<String, ViewVariablesWithRawVars>,
         call: MethodCallParts,
         ctx: ScopeAssignments,
-        conventions: ViewConventions,
-        settings: Settings
+        conventions: ViewConventions
     ) {
         if (call.parameters.size < 2) {
             return
