@@ -92,6 +92,30 @@ data class ViewReference(
             null
         }
     }
+
+    companion object {
+        /**
+         * The element the entry [data] of [file] refers to, or null when it is not there.
+         */
+        fun of(project: Project, file: VirtualFile, data: ViewReferenceData): ViewReference? {
+            ProgressManager.checkCanceled()
+            val leaf = PsiManager.getInstance(project).findFile(file)?.findElementAt(data.offset) ?: return null
+            val element = when (data.kind) {
+                ViewReferenceKind.METHOD_REFERENCE ->
+                    PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+                ViewReferenceKind.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
+                ViewReferenceKind.FIELD_ASSIGNMENT ->
+                    PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
+                ViewReferenceKind.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+                ViewReferenceKind.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
+                ViewReferenceKind.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
+                ViewReferenceKind.TEMPLATE_PATH ->
+                    PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
+            } ?: return null
+            val pointer = SmartPointerManager.getInstance(project).createSmartPsiElementPointer<PsiElement>(element)
+            return ViewReference(file.path, file, pointer, data.offset, data.kind, data.pluginPrefix, data.relativeName)
+        }
+    }
 }
 
 /**
@@ -120,7 +144,7 @@ object ViewFileIndex {
             null,
             { indexedFile, referenceDataList ->
                 ProgressManager.checkCanceled()
-                referenceDataList.mapNotNullTo(result) { referencingElement(project, indexedFile, it) }
+                referenceDataList.mapNotNullTo(result) { ViewReference.of(project, indexedFile, it) }
                 true
             },
             GlobalSearchScope.projectScope(project),
@@ -146,26 +170,6 @@ object ViewFileIndex {
             GlobalSearchScope.projectScope(project),
         )
         return result
-    }
-
-    /**
-     * The element the entry [data] of [file] refers to, or null when it is not there.
-     */
-    fun referencingElement(project: Project, file: VirtualFile, data: ViewReferenceData): ViewReference? {
-        ProgressManager.checkCanceled()
-        val leaf = PsiManager.getInstance(project).findFile(file)?.findElementAt(data.offset) ?: return null
-        val element = when (data.kind) {
-            ViewReferenceKind.METHOD_REFERENCE -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ViewReferenceKind.METHOD -> PsiTreeUtil.getParentOfType(leaf, Method::class.java, false)
-            ViewReferenceKind.FIELD_ASSIGNMENT -> PsiTreeUtil.getParentOfType(leaf, FieldReference::class.java, false)
-            ViewReferenceKind.VIEW_BUILDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ViewReferenceKind.FIELD -> PsiTreeUtil.getParentOfType(leaf, Field::class.java, false)
-            ViewReferenceKind.CELL_RENDER -> PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, false)
-            ViewReferenceKind.TEMPLATE_PATH ->
-                PsiTreeUtil.getParentOfType(leaf, MethodReference::class.java, FieldReference::class.java)
-        } ?: return null
-        val pointer = SmartPointerManager.getInstance(project).createSmartPsiElementPointer<PsiElement>(element)
-        return ViewReference(file.path, file, pointer, data.offset, data.kind, data.pluginPrefix, data.relativeName)
     }
 
     /**

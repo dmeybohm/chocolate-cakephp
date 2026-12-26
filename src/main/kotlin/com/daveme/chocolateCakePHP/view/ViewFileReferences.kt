@@ -223,7 +223,7 @@ private fun relativeRendersTo(
         .sortedWith(compareBy({ it.order }, { it.render.file.path }, { it.render.data.offset }))
         .map { it.render }
         .filter { (file, data) -> accepts(file, data) }
-        .mapNotNull { (file, data) -> ViewFileIndex.referencingElement(settings.project, file, data) }
+        .mapNotNull { (file, data) -> ViewReference.of(settings.project, file, data) }
 }
 
 /**
