@@ -2,9 +2,10 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for two changes, each its own branch and PR. See
+plan for two changes. Each was planned as its own branch and PR, and they are commits of one
+branch and PR instead, `code-organization-homes`, in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -171,3 +172,28 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after a review of the six plans: the plan said only the contributor reads
   `ConfiguredNamePosition.kt`. The handler calls `configuredNamePosition` too. The move is the
   same, with one more reason for it.
+
+### Session #2
+
+- The two steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used.
+- Step 1: done as planned, in a commit for the move and one for the rename. The 11 imports from
+  `configuredmember` went, and `plugin.xml` changed on the two lines of the registrations only,
+  which stay where they were in the order. The move changed the import in the 14 test files, and
+  the rename the name.
+- The sizes differ from the table of step 1, since the entry guards had shortened both packages:
+  `controller` is 8 files and 962 lines, and `configuredmember` 11 files and 1,922 lines.
+- Step 2: done as planned, and the diff is one comment. What the comment says was checked against
+  the patterns with a test that was not kept: they match on any field of `$this` and not `Html`
+  alone, any argument and not the first alone, and a value of an array only where it has no
+  key. The old comment said that goto declaration works on expressions. The platform gives the
+  handler a token too, and the pattern is tested on the string literal around it, so the new
+  one says that.
+- The doc comment of `ContainMethodPatterns`, in `model`, has the same note in the older form. It
+  names no class of another feature, and the plan does not name it, so it was left.
+- Verified: `ConfiguredNameCompletionTest`, `ConfiguredHelperTest` and `ConfiguredComponentTest`
+  pass for CakePHP 5 after the move, and for 3, 4, 5 and 6 after the rename, with
+  `ConfiguredControllerTest` and `ConfiguredNameCompletionTest` of CakePHP 2. For step 2
+  `AssetCompletionTest` and `AssetGotoDeclarationTest` of CakePHP 5 pass. `ktlintCheck` and
+  `check-package-layers.sh` pass for each commit of code. A search of the source for
+  `ControllerComponentsGotoDeclarationHandler` finds nothing. The full suite was left to CI.
