@@ -4,7 +4,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.virtualFilesToPsiFiles
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -23,13 +22,7 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val project = sourceElement.project
-        val settings = Settings.getInstance(project)
-        if (!settings.cakeThreeOrLaterEnabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
-        if (DumbService.getInstance(project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return PsiElement.EMPTY_ARRAY
 
         if (!ContainMethodPatterns.stringForGotoDeclaration.accepts(sourceElement.context)) {
             return PsiElement.EMPTY_ARRAY

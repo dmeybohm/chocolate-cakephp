@@ -198,14 +198,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
         depth: Int,
         project: Project
     ): Collection<PhpNamedElement?> {
-        if (DumbService.getInstance(project).isDumb) {
-            return emptyList()
-        }
-
-        val settings = Settings.getInstance(project)
-        if (!settings.cakeThreeOrLaterEnabled) {
-            return emptyList()
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return emptyList()
         val association = associationBySignature(expression) as? DeferredAssociation.OfTable
             ?: return emptyList()
         return associationTableClasses(settings, association, visited)

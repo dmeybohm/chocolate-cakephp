@@ -9,7 +9,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -63,14 +62,7 @@ class CustomFinderCompletionContributor : CompletionContributor() {
                 MethodReference::class.java
             ) ?: return
 
-            if (DumbService.getInstance(methodReference.project).isDumb) {
-                return
-            }
-
-            val settings = Settings.getInstance(methodReference.project)
-            if (!settings.cakeThreeOrLaterEnabled) {
-                return
-            }
+            Settings.whenIndexed(methodReference.project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return
 
             val project = methodReference.project
             val phpIndex = PhpIndex.getInstance(project)

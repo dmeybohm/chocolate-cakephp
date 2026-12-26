@@ -11,7 +11,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
@@ -37,14 +36,7 @@ class ContainCompletionContributor : CompletionContributor() {
         ) {
             val position = completionParameters.position
             val project = position.project
-            val settings = Settings.getInstance(project)
-
-            if (!settings.cakeThreeOrLaterEnabled) {
-                return
-            }
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return
 
             val literal = PsiTreeUtil.getParentOfType(position, StringLiteralExpression::class.java) ?: return
             val pathPosition = associationPathPosition(literal) ?: return
