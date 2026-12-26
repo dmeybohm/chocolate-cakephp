@@ -56,7 +56,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val rootNode = psiFile.node ?: return mutableMapOf()
         val ctx = ScopeAssignments()
         val text = inputData.contentAsText
-        val scan = scanViewReferences(rootNode, text, settings, ctx)
+        val scan = scanViewReferences(settings, rootNode, text, ctx)
 
         val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
         val isController = actionOwnerKind != null
@@ -130,9 +130,9 @@ private class ScannedReferences(
 
 // The text of the file is searched first, to not walk it for calls it does not have:
 private fun scanViewReferences(
+    settings: Settings,
     rootNode: ASTNode,
     text: CharSequence,
-    settings: Settings,
     ctx: ScopeAssignments
 ): ScannedReferences {
     fun callsOnThis(methodName: String) =
