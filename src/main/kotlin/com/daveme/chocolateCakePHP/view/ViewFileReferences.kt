@@ -90,11 +90,11 @@ class ViewReferenceMatcher(private val settings: Settings) {
         if (renderers.isEmpty()) {
             return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
                 ownDirContext(settings, calling, callingFile)
-                    ?.let { render.reachesIn(it, settings) } == true
+                    ?.let { render.reachesIn(settings, it) } == true
         }
         return renderers.any { renderer ->
             resolvesTo(call.pluginPrefix ?: renderer.plugin, viewFile) &&
-                (renderer.context(calling.conventions)?.let { render.reachesIn(it, settings) }
+                (renderer.context(calling.conventions)?.let { render.reachesIn(settings, it) }
                     ?: (acceptsUnreadablePaths && render.isBesideTemplate))
         }
     }
@@ -131,8 +131,8 @@ data class RelativeRender(
     /**
      * Whether the call reaches the template when the calling file renders in [context].
      */
-    fun reachesIn(context: TemplateContext, settings: Settings): Boolean =
-        relativePathOf(name, context, dataViewDir, settings) == templateKey
+    fun reachesIn(settings: Settings, context: TemplateContext): Boolean =
+        relativePathOf(settings, name, context, dataViewDir) == templateKey
 }
 
 /**
@@ -148,7 +148,7 @@ fun relativeRenderOf(
 ): RelativeRender? {
     val name = relativeName ?: return null
     return RelativeRender(
-        dataViewDirOf(callingFile, settings),
+        dataViewDirOf(settings, callingFile),
         name,
         viewFile.templateKey,
         isBeside(settings, callingFile, calling, name, viewFile),
@@ -167,7 +167,7 @@ private fun isBeside(
         return false
     }
     val context = ownDirContext(settings, calling, callingFile) ?: return false
-    return relativePathOf(name, context, dataViewDirOf(callingFile, settings), settings) == viewFile.templateKey
+    return relativePathOf(settings, name, context, dataViewDirOf(settings, callingFile)) == viewFile.templateKey
 }
 
 /**

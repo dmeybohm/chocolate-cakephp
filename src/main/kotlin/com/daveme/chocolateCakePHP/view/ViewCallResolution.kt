@@ -120,8 +120,8 @@ fun viewCallResolution(
         } else {
             renderers.mapNotNull { it.context(conventions) }
         }
-        val dataViewDir = dataViewDirOf(callingFile, settings)
-        contexts.groupBy({ relativePathOf(name, it, dataViewDir, settings) }, { it.plugin })
+        val dataViewDir = dataViewDirOf(settings, callingFile)
+        contexts.groupBy({ relativePathOf(settings, name, it, dataViewDir) }, { it.plugin })
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
 
@@ -263,10 +263,10 @@ fun cellCallResolution(
  * is of no template there.
  */
 internal fun relativePathOf(
+    settings: Settings,
     name: String,
     context: TemplateContext,
     dataViewDir: String?,
-    settings: Settings,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
     val anchoredKey = unresolvedTemplateKeysOf(settings, name, context).first()
@@ -285,7 +285,7 @@ internal fun relativePathOf(
 /**
  * The data view subdirectory the view file [file] is in, or null when it is in none.
  */
-internal fun dataViewDirOf(file: VirtualFile, settings: Settings): String? =
+internal fun dataViewDirOf(settings: Settings, file: VirtualFile): String? =
     file.parent?.name?.takeIf { it in settings.dataViewExtensions }
 
 /**

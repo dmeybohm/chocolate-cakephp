@@ -36,17 +36,17 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
 
-        val renderTargets = handleRenderCall(psiElement, settings)
+        val renderTargets = handleRenderCall(settings, psiElement)
         if (renderTargets != null) {
             return renderTargets
         }
 
-        val viewFieldTargets = handleViewFieldAssignment(psiElement, settings)
+        val viewFieldTargets = handleViewFieldAssignment(settings, psiElement)
         if (viewFieldTargets != null) {
             return viewFieldTargets
         }
 
-        val viewBuilderTargets = handleViewBuilderCall(psiElement, settings)
+        val viewBuilderTargets = handleViewBuilderCall(settings, psiElement)
         if (viewBuilderTargets != null) {
             return viewBuilderTargets
         }
@@ -54,7 +54,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         return PsiElement.EMPTY_ARRAY
     }
 
-    private fun handleRenderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleRenderCall(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Pattern: $this->render('template_name')
         // The literal may sit inside a ternary / match / parentheses in the first parameter.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
@@ -70,7 +70,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
         // Navigate to the branch that was clicked, not every branch
         val names = templateNamesOfClickedLiteral(stringLiteral, argument)
-        navigateToViews(psiElement, settings, names, templatePathsBefore(method))
+        navigateToViews(settings, psiElement, names, templatePathsBefore(method))
             ?.let { return it }
 
         // A view file rendering another view file:
@@ -81,7 +81,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }.distinct().toTypedArray<PsiElement>()
     }
 
-    private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleViewFieldAssignment(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Pattern: $this->view = 'template_name'
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
@@ -98,14 +98,14 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         controllerPathFromControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
 
         return navigateToViews(
-            psiElement,
             settings,
+            psiElement,
             templateNamesOfClickedLiteral(stringLiteral, argument),
             templatePathsOfContainingMethod(assignment),
         )
     }
 
-    private fun handleViewBuilderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleViewBuilderCall(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Patterns:
         // 1. $this->viewBuilder()->setTemplate('template_name')
         // 2. $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')  (chained)
@@ -141,7 +141,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
                 if (templateValues.isEmpty()) return null
                 // The clicked path is the only one, so a name is not looked up under the default path:
                 return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { path ->
-                    navigateToViews(psiElement, settings, templateValues, listOf(path)) { !it.anchor.fromDefaultPath }
+                    navigateToViews(settings, psiElement, templateValues, listOf(path)) { !it.anchor.fromDefaultPath }
                         ?.toList().orEmpty()
                 }.distinct().toTypedArray()
             }
@@ -155,8 +155,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         return navigateToViews(
-            psiElement,
             settings,
+            psiElement,
             templateNamesOfClickedLiteral(stringLiteral, argument),
             templatePathsOfContainingMethod(methodRef),
         )
@@ -190,8 +190,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
      * [isLookedUp] accepts are looked up.
      */
     private fun navigateToViews(
-        psiElement: PsiElement,
         settings: Settings,
+        psiElement: PsiElement,
         names: List<String>,
         paths: List<String>,
         isLookedUp: (AnchoredTemplateKey) -> Boolean = { true },

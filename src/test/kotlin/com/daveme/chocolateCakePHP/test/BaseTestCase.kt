@@ -371,7 +371,7 @@ abstract class BaseTestCase : BasePlatformTestCase() {
         // A class's templates are looked up only with a templates directory to render from:
         writeFile("$templatesDirectory/.keep", "")
         val settings = Settings.getInstance(project)
-        return ClassTemplateLookup.of(settings, file)!!.templateKeysOf(names, settings).map { it.key }
+        return ClassTemplateLookup.of(settings, file)!!.templateKeysOf(settings, names).map { it.key }
     }
 
     /**

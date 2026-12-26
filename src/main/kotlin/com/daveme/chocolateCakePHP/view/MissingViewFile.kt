@@ -66,7 +66,7 @@ class MissingViewFile(val literal: PsiElement, val createLocations: List<ViewFil
             }
             val file = call.containingFile?.originalFile?.virtualFile ?: return emptyList()
             val known = knownVariableLiterals(templateArgumentOf(call))
-            val isReported = { literal: TemplateNameLiteral -> isReported(literal, known, settings) }
+            val isReported = { literal: TemplateNameLiteral -> isReported(settings, literal, known) }
             val names = if (viewFileOf(settings, file) != null) {
                 val reference = call as? MethodReference ?: return emptyList()
                 val kind = ViewCallKind.of(reference) ?: return emptyList()
@@ -159,9 +159,9 @@ private fun knownVariableLiterals(argument: PsiElement?): Set<PsiElement> = when
 // be rendered, and a dotted prefix that names no configured plugin may name one the
 // settings do not list:
 private fun isReported(
+    settings: Settings,
     literal: TemplateNameLiteral,
     knownVariableLiterals: Set<PsiElement>,
-    settings: Settings,
 ): Boolean {
     if (literal.throughVariable && literal.literal !in knownVariableLiterals) {
         return false

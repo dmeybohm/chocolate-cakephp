@@ -166,7 +166,7 @@ internal class ViewVariableSourceWalk(
                 // A path that can't be read may be the directory of the calling file:
                 TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }
                 is TemplatePath.Known -> path.context(root.conventions, plugin, controllerName).let { context ->
-                    renders.all { it.reachesIn(context, settings) }
+                    renders.all { it.reachesIn(settings, context) }
                 }
             }
         }

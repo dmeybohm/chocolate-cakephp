@@ -91,7 +91,7 @@ class ClassTemplateLookup private constructor(
         dataViewKey: String,
         conventions: ViewConventions,
     ): Boolean =
-        ownerPath !is CellPath && templateKeysOf(names, settings).any { anchoredKey ->
+        ownerPath !is CellPath && templateKeysOf(settings, names).any { anchoredKey ->
             anchoredKey.plugin == prefix &&
                 settings.dataViewExtensions.any { anchoredKey.dataViewKey(it, conventions) == dataViewKey }
         }
@@ -201,7 +201,7 @@ data class ActionViewFiles(val files: List<PsiFile>, val locations: ViewFileLoca
  * The keys of the template names [names], the default first: an action's own template, then the
  * names its calls give, then an action's own template under each template path.
  */
-fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<AnchoredTemplateKey> {
+fun ClassTemplateLookup.templateKeysOf(settings: Settings, names: MethodTemplateNames): List<AnchoredTemplateKey> {
     fun keysOf(name: GivenTemplateName) = templateKeysOf(settings, name.name, context(name.templatePaths))
     val actionAnchoredKeys = names.actionName?.let(::keysOf).orEmpty()
     val actionDefault = actionAnchoredKeys.filter { it.anchor.fromDefaultPath }
@@ -214,7 +214,7 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
  * is the default, and under each template path after the other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
-    val anchoredKeys = templateKeysOf(names, settings)
+    val anchoredKeys = templateKeysOf(settings, names)
     val defaultAnchoredKey = anchoredKeys.firstOrNull() ?: return null
     val defaultResolution = resolution(defaultAnchoredKey) ?: return null
     val others = anchoredKeys.drop(1)

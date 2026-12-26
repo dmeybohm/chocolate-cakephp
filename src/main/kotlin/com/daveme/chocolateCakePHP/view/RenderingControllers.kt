@@ -143,7 +143,7 @@ object RenderingControllers {
                     val next = when {
                         reference.isCellRender ->
                             if (matcher.resolvesTo(prefix, current) &&
-                                renders.all { it.reachesIn(cellContext(current), settings) }
+                                renders.all { it.reachesIn(settings, cellContext(current)) }
                             ) {
                                 Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
                             } else {
@@ -184,7 +184,7 @@ object RenderingControllers {
         ): Boolean =
             renders.isEmpty() ||
                 renderer.context(conventions)
-                    ?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
+                    ?.let { context -> renders.all { it.reachesIn(settings, context) } } == true
 
         private fun cellPathOf(cellTemplate: ViewFile): TemplatePath.Known =
             TemplatePath.Known(cellTemplate.directory.removeSuffix("/"))
