@@ -2,9 +2,10 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for five changes, each its own branch and PR, stacked in the order of the steps. See
+plan for five changes. Each was planned as its own branch and PR, and they are commits of one
+branch and PR instead, `code-organization-spellings`, in the order of the steps. See
 [Implementation Progress](#implementation-progress).
 
 ## The problem
@@ -305,3 +306,43 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   tag that keeps what is saved.
 - Changed after a review of the six plans: the test of step 1 said to read the saved names. It
   says to write them back as well.
+
+### Session #2
+
+- The five steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used. No earlier branch of the stack had added a name for a step to take in.
+- Step 1: done as planned, after a commit that adds the missing test. `PluginConfigSerializationTest`
+  read and wrote `cake2AppDirectory` already, and nothing did for `appDirectory`. The new test reads
+  both options and writes them back, and passed before the rename and after it. The other thing
+  saved of these settings is the state the indexes were built in, which holds their values and not
+  their names.
+- Two names went with the 40, since the rule covers them and the count had looked for a capital:
+  `directoryInTemplatesDir` is `dirInTemplatesDir`, and the local `directoryRow` of `ConfigForm` is
+  `dirRow`.
+- The tests follow for three names and not four. The `cellDirectory` of `CellActionMethodTest` is a
+  property the tests declare, and stays, as do two parameters of `BothVersionsLayoutNavigationTest`.
+- No rename met a name in the same scope. `MissingCell.kt` has a local `appDir` made from
+  `settings.appDir`, which is qualified, and the `cellDir` of `Cells.kt` is a local of another
+  function than the one that reads the property. The other three are in files the renames did not
+  bring the name to.
+- Step 2: 94 went, in 18 files, and the 5 stay. Three of the 94 are in `Settings` and one in
+  `ViewFileLocation`, which are members and not extension functions.
+- Step 3: cut down to the call sites, by the rule of the step. The trial of both rules added 282
+  commas, and the rule for declarations also moved a line in four places: it puts the `;` after the
+  last constant of three enums on a line of its own, in `AssetFiles.kt`, `CakeTwoChainResolver.kt`
+  and `ViewCallKind.kt`, and the arrow of a `when` entry of two conditions in `MethodNodes.kt`. So
+  `trailing-comma-on-declaration-site` and `ij_kotlin_allow_trailing_comma` are not set, and
+  parameter lists are still written both ways. The rule for call sites added 153 commas in 58
+  files, one of them `build.gradle.kts`, and moved nothing. The line of `AGENTS.md` speaks of
+  argument lists.
+- Step 4: the 49 functions, in ten commits and one for `AGENTS.md`. The private class
+  `SourceFileReferences` of `ViewFileDataIndexer.kt` takes the settings second, and was left, since
+  the step is about functions.
+- Step 5: the 33 names, and the 14 and `projectClassesFrom` keep theirs. One import of
+  `TemplateGotoDeclarationHandler.kt` moved to stay in order. Every other line changes by the word.
+- Verified: the compiled classes of the main source were compared before and after steps 1, 2, 3
+  and 5. But for the names that were renamed, and the text of the null checks Kotlin writes, their
+  instructions are the same, so no rename or missing `this.` reads anything else. The targeted tests
+  of each step pass, for CakePHP 5 and for the other versions' copies. `ktlintCheck` and
+  `check-package-layers.sh` pass for each commit of code, and the searches of the Verification
+  section find what it says. The full suite was left to CI.
