@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.cell
 import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
 import com.daveme.chocolateCakePHP.cake.parseCellName
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ViewCallResolution
@@ -44,7 +44,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
-        val names = templateNamesFromExpression(call.parameters.firstOrNull())
+        val names = templateNamesOfExpression(call.parameters.firstOrNull())
         val cellResolutions = cellResolutions(settings, file, call, names)
         val resolutions = cellResolutions.map { it.resolution }
         val locations = createLocationsOf(resolutions) ?: return
@@ -67,7 +67,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
         call: MethodReference,
         names: List<String>,
     ): List<CellResolution> {
-        val cellDirectory = viewFileOf(settings, file)?.conventions?.cellDirectory ?: return emptyList()
+        val cellDir = viewFileOf(settings, file)?.conventions?.cellDir ?: return emptyList()
         val templates = CellCallTemplates.of(call)
         return names.mapNotNull { parseCellName(it) }.flatMap { cellName ->
             val actionTemplateKeys = {
@@ -77,7 +77,7 @@ class CellCallLineMarker : RelatedItemLineMarkerProvider() {
                     cellName.actionOrDefault,
                 )
             }
-            templates.templateKeys(cellDirectory, cellName, settings, actionTemplateKeys)
+            templates.templateKeys(settings, cellDir, cellName, actionTemplateKeys)
                 .mapNotNull { cellCallResolution(settings, file, cellName, it) }
                 .map { CellResolution(cellName, it) }
         }

@@ -3,10 +3,10 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
-import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathOfFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -84,7 +84,7 @@ fun templatePathSettersOf(method: Method): List<TemplatePathSetter> {
             assignment.variable?.let { it to if (assignment is SelfAssignmentExpression) null else assignment.value }
         }
     return (calls + assignments)
-        .map { (element, value) -> TemplatePathSetter(element, value, templateNamesFromExpression(value)) }
+        .map { (element, value) -> TemplatePathSetter(element, value, templateNamesOfExpression(value)) }
         .sortedBy { it.element.textRange.endOffset }
 }
 
@@ -137,7 +137,7 @@ fun templatePathCandidatesAt(element: PsiElement): List<TemplatePath> {
     val project = element.project
     val settings = Settings.getInstance(project)
     val file = phpClass.containingFile?.originalFile?.virtualFile ?: return unreadable
-    val ownerPath = actionOwnerPathFromFile(settings, file) ?: return unreadable
+    val ownerPath = actionOwnerPathOfFile(settings, file) ?: return unreadable
     val kind = actionOwnerKindOf(settings, file) ?: return unreadable
     val readsProperty = readsViewPathProperty(phpClass)
     val hooks = if (readsProperty) listOf("beforeFilter") else listOf("initialize", "beforeFilter")
@@ -247,7 +247,7 @@ private fun declaredViewPath(phpClass: PhpClass, readsProperty: Boolean): Templa
     return when {
         !readsProperty -> TemplatePathSetter(field, null, emptyList())
         value == null || value.text.equals("null", ignoreCase = true) -> null
-        else -> TemplatePathSetter(field, value, templateNamesFromExpression(value))
+        else -> TemplatePathSetter(field, value, templateNamesOfExpression(value))
     }
 }
 
@@ -282,7 +282,7 @@ private fun projectClassesFrom(phpClass: PhpClass?): Sequence<PhpClass> {
     val visited = mutableSetOf<PhpClass>()
     return generateSequence(phpClass) { it.superClass }.takeWhile { cls ->
         visited.add(cls) && cls.containingFile?.originalFile?.virtualFile?.let {
-            fileIndex.isInContent(it) || isInConfiguredPlugin(it, settings)
+            fileIndex.isInContent(it) || isInConfiguredPlugin(settings, it)
         } == true
     }
 }

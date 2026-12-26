@@ -5,7 +5,7 @@ import com.intellij.util.xmlb.annotations.XCollection
 
 internal const val DEFAULT_NAMESPACE = "\\App"
 
-internal const val DEFAULT_APP_DIRECTORY = "src"
+internal const val DEFAULT_APP_DIR = "src"
 
 internal const val DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION = "ctp"
 
@@ -19,12 +19,13 @@ const val DEFAULT_COMPOSER_JSON_PATH = "composer.json"
 data class SettingsState(
     var composerJsonPath: String = DEFAULT_COMPOSER_JSON_PATH,
     var cakeTemplateExtension: String = DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION,
-    var appDirectory: String = DEFAULT_APP_DIRECTORY,
+    @OptionTag("appDirectory")
+    var appDir: String = DEFAULT_APP_DIR,
     var appNamespace: String = DEFAULT_NAMESPACE,
     var pluginPath: String = "plugins",
-    // These and cakeThreeOrLaterForceEnabled are saved under their old names:
+    // These, appDir and cakeThreeOrLaterForceEnabled are saved under their old names:
     @OptionTag("cake2AppDirectory")
-    var cakeTwoAppDirectory: String =  "app",
+    var cakeTwoAppDir: String =  "app",
     @OptionTag("cake2TemplateExtension")
     var cakeTwoTemplateExtension: String = "ctp",
     /**

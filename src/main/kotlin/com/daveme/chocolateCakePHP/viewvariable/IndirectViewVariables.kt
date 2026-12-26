@@ -15,7 +15,7 @@ internal val DYNAMIC_KINDS = setOf(
     VarKind.VARIABLE_ARRAY,
     VarKind.VARIABLE_COMPACT,
     VarKind.VARIABLE_PAIR,
-    VarKind.MIXED_TUPLE
+    VarKind.MIXED_TUPLE,
 )
 
 /**

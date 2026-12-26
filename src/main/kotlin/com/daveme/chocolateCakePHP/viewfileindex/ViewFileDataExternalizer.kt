@@ -30,7 +30,7 @@ object ViewFileDataExternalizer : DataExternalizer<List<ViewReferenceData>> {
                 offset = `in`.readInt(),
                 pluginPrefix = if (`in`.readBoolean()) `in`.readUTF() else null,
                 containingMethod = if (`in`.readBoolean()) `in`.readUTF() else null,
-                relativeName = if (`in`.readBoolean()) `in`.readUTF() else null
+                relativeName = if (`in`.readBoolean()) `in`.readUTF() else null,
             )
         }
     }

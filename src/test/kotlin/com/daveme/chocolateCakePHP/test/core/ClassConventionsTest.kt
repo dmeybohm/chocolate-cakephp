@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.test.core
 
-import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
-import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentFieldClassesOfFieldName
+import com.daveme.chocolateCakePHP.cake.componentOrModelTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.componentSubclasses
-import com.daveme.chocolateCakePHP.cake.modelFieldClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.modelFieldClassesOfFieldName
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
-import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperClassesOfFieldName
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
-import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
@@ -72,8 +72,8 @@ class ClassConventionsTest : BaseTestCase() {
     fun `test types with only CakePHP 2 enabled`() {
         enable(cakeTwo = true, cakeThreeOrLater = false)
 
-        assertTypes(viewHelperTypeFromFieldName(settings, "Lamp"), "\\LampHelper")
-        assertTypes(componentOrModelTypeFromFieldName(settings, "Lamp"), "\\Lamp", "\\LampComponent")
+        assertTypes(viewHelperTypeOfFieldName(settings, "Lamp"), "\\LampHelper")
+        assertTypes(componentOrModelTypeOfFieldName(settings, "Lamp"), "\\Lamp", "\\LampComponent")
         assertTypes(viewType(settings), "\\AppView")
     }
 
@@ -81,11 +81,11 @@ class ClassConventionsTest : BaseTestCase() {
         enable(cakeTwo = false, cakeThreeOrLater = true)
 
         assertTypes(
-            viewHelperTypeFromFieldName(settings, "Lamp"),
+            viewHelperTypeOfFieldName(settings, "Lamp"),
             "\\Cake\\View\\Helper\\LampHelper", "\\App\\View\\Helper\\LampHelper", "\\Blog\\View\\Helper\\LampHelper",
         )
         assertTypes(
-            componentOrModelTypeFromFieldName(settings, "Lamp"),
+            componentOrModelTypeOfFieldName(settings, "Lamp"),
             "\\Cake\\Controller\\Component\\LampComponent",
             "\\App\\Controller\\Component\\LampComponent",
             "\\App\\Model\\Table\\LampsTable",
@@ -100,7 +100,7 @@ class ClassConventionsTest : BaseTestCase() {
 
         assertTypes(viewType(settings), "\\AppView", "\\App\\View\\AppView")
         assertTypes(
-            viewHelperTypeFromFieldName(settings, "Lamp"),
+            viewHelperTypeOfFieldName(settings, "Lamp"),
             "\\LampHelper",
             "\\Cake\\View\\Helper\\LampHelper", "\\App\\View\\Helper\\LampHelper", "\\Blog\\View\\Helper\\LampHelper",
         )
@@ -111,8 +111,8 @@ class ClassConventionsTest : BaseTestCase() {
         enable(cakeTwo = false, cakeThreeOrLater = false)
 
         assertTypes(viewType(settings))
-        assertTypes(componentOrModelTypeFromFieldName(settings, "Lamp"))
-        assertClasses(phpIndex.viewHelperClassesFromFieldName(settings, "Lamp"))
+        assertTypes(componentOrModelTypeOfFieldName(settings, "Lamp"))
+        assertClasses(phpIndex.viewHelperClassesOfFieldName(settings, "Lamp"))
         assertClasses(phpIndex.componentSubclasses(settings))
     }
 
@@ -121,19 +121,19 @@ class ClassConventionsTest : BaseTestCase() {
         enable(cakeTwo = true, cakeThreeOrLater = true)
 
         assertClasses(
-            phpIndex.viewHelperClassesFromFieldName(settings, "Lamp"),
+            phpIndex.viewHelperClassesOfFieldName(settings, "Lamp"),
             "\\LampHelper",
             "\\Cake\\View\\Helper\\LampHelper", "\\App\\View\\Helper\\LampHelper", "\\Blog\\View\\Helper\\LampHelper",
         )
         assertClasses(
-            phpIndex.componentFieldClassesFromFieldName(settings, "Lamp"),
+            phpIndex.componentFieldClassesOfFieldName(settings, "Lamp"),
             "\\LampComponent",
             "\\Cake\\Controller\\Component\\LampComponent",
             "\\App\\Controller\\Component\\LampComponent",
             "\\Blog\\Controller\\Component\\LampComponent",
         )
         assertClasses(
-            phpIndex.modelFieldClassesFromFieldName(settings, "Lamp"),
+            phpIndex.modelFieldClassesOfFieldName(settings, "Lamp"),
             "\\Lamp", "\\App\\Model\\Table\\Lamp", "\\Blog\\Model\\Table\\Lamp",
         )
     }

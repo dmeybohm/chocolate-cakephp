@@ -32,6 +32,8 @@ all but wildcard imports and long lines, which are done by hand.
 - A line is at most 120 characters, except in the tests. A chain breaks
   before its `.`, an argument list goes one argument to a line, and a
   long condition breaks after its `&&` or `||`, or gets a name.
+- An argument list that closes on a line of its own ends with a comma,
+  except in the tests.
 - A function that only returns has an expression body, on the line of
   its signature when it fits.
 - A line that continues another is indented by four.
@@ -86,12 +88,14 @@ nothing but the prefix at the call sites, write functions.
 
 A declaration that only its own file uses is `private`.
 
+An extension function names its receiver's members without `this.`.
+
 Within an extension point, the registrations of `plugin.xml` are in the
 order of their packages, and then of their classes, with the root first.
 Two whose order matters keep it, with a comment that says why.
 
 A function that takes the settings takes no `project` beside them, and
-reads `settings.project`.
+reads `settings.project`. It takes them first.
 
 ## Names
 
@@ -100,6 +104,10 @@ reads `settings.project`.
 - A name that covers a version and those after it says `OrLater`:
   `cakeThreeOrLaterEnabled`, `CakeThreeOrLaterRouteRules`,
   `CAKE_THREE_OR_LATER_VERSION`. No other word is used for this.
+- A name of several words says `Dir` for a directory: `TemplatesDir`,
+  `projectDir`, `appDir`. The word alone is `directory`.
+- What a function gives of its argument says `Of`: `viewFileOf`,
+  `templatesDirOfViewFile`.
 - A name does not say when to call the function or whose type it gives.
   The doc comment does.
 

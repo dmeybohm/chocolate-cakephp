@@ -53,7 +53,7 @@ class DataViewsForm(private val project: Project) : SearchableConfigurable {
                     text(
                         "Add any custom data view file extensions you want to check for below. " +
                             "This will be checked when navigating from a controller to a view file " +
-                            "corresponding to an action."
+                            "corresponding to an action.",
                     )
                 }
                 row {

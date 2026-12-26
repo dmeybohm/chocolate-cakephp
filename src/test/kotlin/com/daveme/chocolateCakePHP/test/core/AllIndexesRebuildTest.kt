@@ -110,7 +110,7 @@ class AllIndexesRebuildTest : BasePlatformTestCase() {
     fun `test a changed app directory rebuilds once while enabled`() {
         setEnabled(true)
         sync()
-        setEnabled(true) { appDirectory = "lib" }
+        setEnabled(true) { appDir = "lib" }
         sync()
         sync()
 

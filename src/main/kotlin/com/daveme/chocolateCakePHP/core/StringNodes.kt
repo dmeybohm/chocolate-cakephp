@@ -144,7 +144,7 @@ private fun ASTNode.plainVariableNames(): List<String> {
     return if (name != null) listOf(name) else getChildren(null).flatMap { it.plainVariableNames() }
 }
 
-fun ASTNode.isConcatenation() = this.elementType == PhpElementTypes.CONCATENATION_EXPRESSION
+fun ASTNode.isConcatenation() = elementType == PhpElementTypes.CONCATENATION_EXPRESSION
 
 /**
  * The operands of a concatenation in order, with those of a concatenation nested in it in its

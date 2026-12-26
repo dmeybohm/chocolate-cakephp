@@ -14,7 +14,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
             autoDetect = true
             cakeThreeOrLaterForceEnabled = true  // Force enable to bypass auto-detection
             cakeTwoForceEnabled = false
-            appDirectory = "app/src5"  // Nested path
+            appDir = "app/src5"  // Nested path
             composerJsonPath = "cake5_nested/composer.json"
         }
         myFixture.copyFileToProject("cake5_nested/composer.json")

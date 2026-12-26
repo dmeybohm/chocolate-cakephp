@@ -1,10 +1,10 @@
 package com.daveme.chocolateCakePHP.controller
 
-import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentFieldClassesOfFieldName
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isAnyTableClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
-import com.daveme.chocolateCakePHP.cake.modelFieldClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.modelFieldClassesOfFieldName
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
@@ -73,10 +73,10 @@ class ControllerFieldGotoDeclarationHandler : GotoDeclarationHandler {
         if (configured == null || !configured.hasInitializeLoad) {
             val excludedKinds = configured?.excludedKinds.orEmpty()
             if (MemberKind.COMPONENT !in excludedKinds) {
-                result += phpIndex.componentFieldClassesFromFieldName(settings, fieldName)
+                result += phpIndex.componentFieldClassesOfFieldName(settings, fieldName)
             }
             if (MemberKind.TABLE !in excludedKinds) {
-                result += phpIndex.modelFieldClassesFromFieldName(settings, fieldName)
+                result += phpIndex.modelFieldClassesOfFieldName(settings, fieldName)
             }
         }
         return result.distinct().toTypedArray()

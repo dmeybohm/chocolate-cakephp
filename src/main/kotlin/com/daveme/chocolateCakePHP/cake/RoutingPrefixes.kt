@@ -18,9 +18,9 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 fun detectedCakeTwoRoutingPrefixes(settings: Settings): Set<String> {
     val psiManager = PsiManager.getInstance(settings.project)
     val result = linkedSetOf<String>()
-    val appDirectory = settings.configuredDirectory(settings.cakeTwoAppDirectory) ?: return result
+    val appDir = settings.configuredDir(settings.cakeTwoAppDir) ?: return result
     for (path in listOf("Config/core.php", "Config/bootstrap.php")) {
-        val config = appDirectory.findFileByRelativePath(path)?.let { psiManager.findFile(it) } ?: continue
+        val config = appDir.findFileByRelativePath(path)?.let { psiManager.findFile(it) } ?: continue
         for (call in PsiTreeUtil.findChildrenOfType(config, MethodReference::class.java)) {
             if (call.name != "write") {
                 continue

@@ -9,41 +9,41 @@ import com.intellij.psi.PsiFile
  * The directory the classes of an app or plugin are under: the app directory or the plugin's own
  * in CakePHP 2, and the `src` directory in CakePHP 3 and later.
  */
-sealed interface TopSourceDirectory {
+sealed interface TopSourceDir {
     val directory: VirtualFile
 }
-class AppDirectory(override val directory: VirtualFile) : TopSourceDirectory
-class SrcDirectory(override val directory: VirtualFile) : TopSourceDirectory
+class AppDir(override val directory: VirtualFile) : TopSourceDir
+class SrcDir(override val directory: VirtualFile) : TopSourceDir
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDirectory? {
+fun topSourceDirOfSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
     val originalFile = virtualFile.parent
-    return appOrSrcDirectoryFromSourceFile(settings, originalFile)
+    return appOrSrcDirOfSourceFile(settings, originalFile)
 }
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSourceDirectory? {
-    return topSourceDirectoryFromSourceFile(settings, file.virtualFile ?: return null)
+fun topSourceDirOfSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
+    return topSourceDirOfSourceFile(settings, file.virtualFile ?: return null)
 }
 
 /**
- * Check if the directory matches the cakeTwoAppDirectory setting.
+ * Check if the directory matches the cakeTwoAppDir setting.
  * Handles both simple ("app") and nested ("src/app") paths.
  * For nested paths, verifies the directory hierarchy from bottom to top.
  */
-internal fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.cakeTwoAppDirectory)
+internal fun matchesCakeTwoAppDir(settings: Settings, directory: VirtualFile): Boolean =
+    matchesNestedAppDir(directory, settings.cakeTwoAppDir)
 
 /**
- * Check if the directory matches the appDirectory setting (CakePHP 3+).
+ * Check if the directory matches the appDir setting (CakePHP 3+).
  * Handles both simple ("src") and nested ("foo/src") paths.
  */
-internal fun matchesAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.appDirectory)
+internal fun matchesAppDir(settings: Settings, directory: VirtualFile): Boolean =
+    matchesNestedAppDir(directory, settings.appDir)
 
 /**
  * Check if a directory matches a potentially nested path.
  * For "src/app", verifies the directory is "app" and its parent is "src".
  */
-private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String): Boolean {
+private fun matchesNestedAppDir(directory: VirtualFile, appDirPath: String): Boolean {
     if (!appDirPath.contains("/")) {
         // Simple case: just compare the directory name
         return directory.name == appDirPath
@@ -60,23 +60,23 @@ private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String
     return true
 }
 
-private fun appOrSrcDirectoryFromSourceFile(
+private fun appOrSrcDirOfSourceFile(
     settings: Settings,
     dir: VirtualFile?
-): TopSourceDirectory? {
+): TopSourceDir? {
     var child: VirtualFile? = dir
     while (child != null) {
         if (settings.cakeThreeOrLaterEnabled) {
-            val appDirChild = findRelativeFile(child, settings.appDirectory)
+            val appDirChild = findRelativeFile(child, settings.appDir)
             if (appDirChild != null) {
-                return SrcDirectory(appDirChild)
+                return SrcDir(appDirChild)
             }
         }
         if (settings.cakeTwoEnabled) {
-            if (matchesCakeTwoAppDirectory(child, settings) ||
-                configuredCakeTwoPluginOfDirectory(child, settings) != null
+            if (matchesCakeTwoAppDir(settings, child) ||
+                configuredCakeTwoPluginOfDir(settings, child) != null
             ) {
-                return AppDirectory(child)
+                return AppDir(child)
             }
         }
         child = child.parent

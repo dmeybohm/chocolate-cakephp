@@ -26,22 +26,22 @@ class ViewVariableCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withParent(ConstantReference::class.java),
-            ViewVariableCompletionProvider()
+            ViewVariableCompletionProvider(),
         )
         extend(
             CompletionType.SMART,
             PlatformPatterns.psiElement().withParent(ConstantReference::class.java),
-            ViewVariableCompletionProvider()
+            ViewVariableCompletionProvider(),
         )
         extend(
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withParent(Variable::class.java),
-            ViewVariableCompletionProvider()
+            ViewVariableCompletionProvider(),
         )
         extend(
             CompletionType.SMART,
             PlatformPatterns.psiElement().withParent(Variable::class.java),
-            ViewVariableCompletionProvider()
+            ViewVariableCompletionProvider(),
         )
     }
 
@@ -75,7 +75,7 @@ class ViewVariableCompletionContributor : CompletionContributor() {
                     viewVarType.phpType.lookupCompleteType(
                         project,
                         phpIndex,
-                        null
+                        null,
                     ).filterUnknown()
                 }
 

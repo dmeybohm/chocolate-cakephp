@@ -13,7 +13,7 @@ class NestedAppDirectoryTest : BaseTestCase() {
         resetSettings {
             cakeTwoForceEnabled = true
             autoDetect = false
-            cakeTwoAppDirectory = "src/app"  // Nested path
+            cakeTwoAppDir = "src/app"  // Nested path
             composerJsonPath = "cake2_nested/composer.json"
         }
         myFixture.copyFileToProject("cake2_nested/composer.json")

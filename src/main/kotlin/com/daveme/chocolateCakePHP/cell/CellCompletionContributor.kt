@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.cake.cellActions
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
-import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
+import com.daveme.chocolateCakePHP.cake.cellNameOfClassFqn
 import com.daveme.chocolateCakePHP.cake.cellSubclasses
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.unitNamespaces
@@ -38,9 +38,9 @@ class CellCompletionContributor : CompletionContributor() {
                         psiElement(ParameterList::class.java)
                             .withParent(
                                 psiElement(MethodReference::class.java)
-                                    .with(CellMethodPattern)
-                            )
-                    )
+                                    .with(CellMethodPattern),
+                            ),
+                    ),
             )
         extend(CompletionType.BASIC, stringLiteralPattern, completionProvider)
         extend(CompletionType.SMART, stringLiteralPattern, completionProvider)
@@ -83,14 +83,14 @@ class CellCompletionContributor : CompletionContributor() {
             val namespaces = unitNamespaces(settings)
             for (cellClass in phpIndex.cellSubclasses(settings)) {
                 for ((plugin, namespace) in namespaces) {
-                    val name = cellNameFromClassFqn(namespace, cellClass.fqn) ?: continue
+                    val name = cellNameOfClassFqn(namespace, cellClass.fqn) ?: continue
                     val lookupString = if (plugin == null) name else "${plugin}.${name}"
                     for (action in cellActions(cellClass)) {
                         if (action.name.equals("display", ignoreCase = true)) {
                             resultSet.addElement(
                                 LookupElementBuilder.create(lookupString)
                                     .withIcon(PhpIcons.CLASS)
-                                    .withTypeText(cellClass.fqn.removePrefix("\\"))
+                                    .withTypeText(cellClass.fqn.removePrefix("\\")),
                             )
                         } else {
                             resultSet.addElement(actionLookupElement(lookupString, action))

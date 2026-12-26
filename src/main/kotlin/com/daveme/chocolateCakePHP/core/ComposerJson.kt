@@ -7,7 +7,7 @@ data class ComposerInfo(
     val cakePhpMajorVersions: Set<Int>? = null,
     val cakePhpSpecificMajorVersion: Int? = null,
     val cakePhpUnversionedAlternative: Boolean = false,
-    val appDirectory: String? = null,
+    val appDir: String? = null,
 )
 
 private val REQUIRE_PATH = listOf("require")
@@ -22,7 +22,7 @@ private val PSR4_PATH = listOf("autoload", "psr-4")
  *   the constraint allows, or null when an alternative has no upper bound.
  * - [ComposerInfo.cakePhpUnversionedAlternative] is true when that constraint
  *   has an alternative with no version number, such as `dev-master`.
- * - [ComposerInfo.appDirectory] is the directory mapped to [namespace] under
+ * - [ComposerInfo.appDir] is the directory mapped to [namespace] under
  *   `autoload.psr-4`, with any trailing slash removed, or null if absent.
  *
  * Uses [scanJsonEntries], so malformed input yields whatever facts survive
@@ -41,7 +41,7 @@ fun parseComposerJson(contents: String, namespace: String): ComposerInfo {
         cakePhpSpecificMajorVersion = cakePhpConstraint?.let { constraintSpecificMajorVersion(it) },
         cakePhpUnversionedAlternative = cakePhpConstraint
             ?.let { hasUnversionedAlternative(it) } ?: false,
-        appDirectory = membersOfLastObject(entries, PSR4_PATH)
+        appDir = membersOfLastObject(entries, PSR4_PATH)
             .lastOrNull { canonicalNamespace(it.key) == targetNamespace }
             ?.value
             ?.removeFromEnd("/"),

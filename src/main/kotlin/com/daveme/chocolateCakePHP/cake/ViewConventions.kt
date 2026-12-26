@@ -29,7 +29,7 @@ sealed class ViewConventions(val id: Char) {
     /**
      * The plugin [file] belongs to, or null for a file of the app.
      */
-    abstract fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings): String?
+    abstract fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?): String?
 
     /**
      * The prefix a template key has in the app's override directory for [plugin].
@@ -40,7 +40,7 @@ sealed class ViewConventions(val id: Char) {
      * The view name [name] with its plugin prefix read, if it names a configured plugin. Without a
      * prefix, the name resolves in the plugin of whatever renders the view.
      */
-    open fun resolveName(name: String, settings: Settings): ViewName {
+    open fun resolveName(settings: Settings, name: String): ViewName {
         val prefix = settings.pluginPrefixOf(name) ?: return ViewName(name, null)
         return ViewName(prefix.rest, prefix.pluginName)
     }
@@ -54,34 +54,34 @@ sealed class ViewConventions(val id: Char) {
     /**
      * The directory elements are in, under the templates directory.
      */
-    abstract val elementDirectory: String
+    abstract val elementDir: String
 
     /**
      * The directory layouts are in, under the templates directory, when layouts are tracked.
      */
-    open val layoutDirectory: String? = null
+    open val layoutDir: String? = null
 
     /**
      * Whether [templateKey] is the key of a layout.
      */
     fun isLayoutKey(templateKey: String): Boolean =
-        layoutDirectory?.let { templateKey.startsWith("$it/") } ?: false
+        layoutDir?.let { templateKey.startsWith("$it/") } ?: false
 
     /**
      * The directory cell templates are in, under the templates directory, on versions with cells.
      */
-    open val cellDirectory: String? = null
+    open val cellDir: String? = null
 
     /**
      * Whether [templateKey] is the key of a cell's template.
      */
     fun isCellKey(templateKey: String): Boolean =
-        cellDirectory?.let { templateKey.startsWith("$it/") } ?: false
+        cellDir?.let { templateKey.startsWith("$it/") } ?: false
 
     /**
      * Whether the routing prefix of a request adds template directories of its own.
      */
-    open val hasRoutingPrefixDirectories: Boolean = true
+    open val hasRoutingPrefixDirs: Boolean = true
 
     /**
      * Whether a `viewPath` property assigned in a controller sets its template path.
@@ -133,8 +133,8 @@ sealed class ViewConventions(val id: Char) {
 
         override val templatesDirDepth = 1
 
-        override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeTwoPluginName(file, projectDir, settings)
+        override fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?) =
+            cakeTwoPluginName(settings, file, projectDir)
 
         override fun overridePrefix(plugin: String) = "Plugin/$plugin/"
 
@@ -142,11 +142,11 @@ sealed class ViewConventions(val id: Char) {
         override fun dotRootedPath(path: String): String? =
             if (path.startsWith('.') && path.contains('/')) path.drop(3) else null
 
-        override val elementDirectory = "Elements"
+        override val elementDir = "Elements"
 
-        override val layoutDirectory = "Layouts"
+        override val layoutDir = "Layouts"
 
-        override val hasRoutingPrefixDirectories = false
+        override val hasRoutingPrefixDirs = false
 
         override val readsViewPathProperty = true
 
@@ -170,10 +170,10 @@ sealed class ViewConventions(val id: Char) {
         id: Char,
         private val fixedExtension: String?,
         override val templatesDirDepth: Int,
-        private val overrideDirectory: String,
-        override val elementDirectory: String,
-        override val layoutDirectory: String,
-        override val cellDirectory: String,
+        private val overrideDir: String,
+        override val elementDir: String,
+        override val layoutDir: String,
+        override val cellDir: String,
         override val readsLayoutProperty: Boolean,
         override val layoutSetters: Set<String>,
         override val cellTemplatesNameLayouts: Boolean,
@@ -181,10 +181,10 @@ sealed class ViewConventions(val id: Char) {
     ) : ViewConventions(id) {
         override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
 
-        override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeThreeOrLaterPluginName(file, projectDir, settings, overrideDirectory)
+        override fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?) =
+            cakeThreeOrLaterPluginName(settings, file, projectDir, overrideDir)
 
-        override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
+        override fun overridePrefix(plugin: String) = "$overrideDir/$plugin/"
 
         override val frameworkControllerClass = CONTROLLER_PARENT_CLASS
 
@@ -197,10 +197,10 @@ sealed class ViewConventions(val id: Char) {
                 '3',
                 fixedExtension = null,
                 templatesDirDepth = 2,
-                overrideDirectory = "Plugin",
-                elementDirectory = "Element",
-                layoutDirectory = "Layout",
-                cellDirectory = "Cell",
+                overrideDir = "Plugin",
+                elementDir = "Element",
+                layoutDir = "Layout",
+                cellDir = "Cell",
                 readsLayoutProperty = true,
                 layoutSetters = setOf("setLayout", "layout"),
                 cellTemplatesNameLayouts = true,
@@ -211,10 +211,10 @@ sealed class ViewConventions(val id: Char) {
                 '4',
                 fixedExtension = "php",
                 templatesDirDepth = 1,
-                overrideDirectory = "plugin",
-                elementDirectory = "element",
-                layoutDirectory = "layout",
-                cellDirectory = "cell",
+                overrideDir = "plugin",
+                elementDir = "element",
+                layoutDir = "layout",
+                cellDir = "cell",
                 readsLayoutProperty = false,
                 layoutSetters = setOf("setLayout"),
                 cellTemplatesNameLayouts = false,
@@ -233,7 +233,7 @@ sealed class ViewConventions(val id: Char) {
          * The plugin of a controller or cell class file, or null for the app.
          */
         fun pluginOfClassFile(settings: Settings, file: VirtualFile): String? =
-            ofRenderingFile(settings, file).pluginOf(file, settings.project.guessProjectDir(), settings)
+            ofRenderingFile(settings, file).pluginOf(settings, file, settings.project.guessProjectDir())
 
         /**
          * The conventions of a file that renders templates: a view file, or a controller or cell class.

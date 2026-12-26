@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
+import com.daveme.chocolateCakePHP.cake.templateArgumentOfLiteral
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.templateNamesOfClickedLiteral
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
@@ -36,17 +36,17 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
 
-        val renderTargets = handleRenderCall(psiElement, settings)
+        val renderTargets = handleRenderCall(settings, psiElement)
         if (renderTargets != null) {
             return renderTargets
         }
 
-        val viewFieldTargets = handleViewFieldAssignment(psiElement, settings)
+        val viewFieldTargets = handleViewFieldAssignment(settings, psiElement)
         if (viewFieldTargets != null) {
             return viewFieldTargets
         }
 
-        val viewBuilderTargets = handleViewBuilderCall(psiElement, settings)
+        val viewBuilderTargets = handleViewBuilderCall(settings, psiElement)
         if (viewBuilderTargets != null) {
             return viewBuilderTargets
         }
@@ -54,11 +54,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         return PsiElement.EMPTY_ARRAY
     }
 
-    private fun handleRenderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleRenderCall(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Pattern: $this->render('template_name')
         // The literal may sit inside a ternary / match / parentheses in the first parameter.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val parameterList = argument.parent as? ParameterList ?: return null
         val method = parameterList.parent as? MethodReference ?: return null
         if (ViewCallKind.of(method) != ViewCallKind.RENDER) {
@@ -70,7 +70,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
         // Navigate to the branch that was clicked, not every branch
         val names = templateNamesOfClickedLiteral(stringLiteral, argument)
-        navigateToViews(psiElement, settings, names, templatePathsBefore(method))
+        navigateToViews(settings, psiElement, names, templatePathsBefore(method))
             ?.let { return it }
 
         // A view file rendering another view file:
@@ -81,11 +81,11 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }.distinct().toTypedArray<PsiElement>()
     }
 
-    private fun handleViewFieldAssignment(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleViewFieldAssignment(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Pattern: $this->view = 'template_name'
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val assignment = argument.parent as? AssignmentExpression ?: return null
         if (assignment.value != argument) {
             return null
@@ -95,23 +95,23 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // The property names no template in a cell:
-        controllerPathFromControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
+        controllerPathOfControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
 
         return navigateToViews(
-            psiElement,
             settings,
+            psiElement,
             templateNamesOfClickedLiteral(stringLiteral, argument),
             templatePathsOfContainingMethod(assignment),
         )
     }
 
-    private fun handleViewBuilderCall(psiElement: PsiElement, settings: Settings): Array<PsiElement>? {
+    private fun handleViewBuilderCall(settings: Settings, psiElement: PsiElement): Array<PsiElement>? {
         // Patterns:
         // 1. $this->viewBuilder()->setTemplate('template_name')
         // 2. $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')  (chained)
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val parameterList = argument.parent as? ParameterList ?: return null
         val methodRef = parameterList.parent as? MethodReference ?: return null
 
@@ -130,18 +130,18 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
 
             val containingMethod = PsiTreeUtil.getParentOfType(
                 methodRef,
-                Method::class.java
+                Method::class.java,
             )
             val chainedSetTemplate = findChainedSetTemplate(methodRef, containingMethod)
 
             if (chainedSetTemplate != null) {
                 // This is chained - navigate to the final view(s). The template may be a ternary / match.
                 val templateName = chainedSetTemplate.parameterList?.parameters?.getOrNull(0)
-                val templateValues = templateNamesFromExpression(templateName)
+                val templateValues = templateNamesOfExpression(templateName)
                 if (templateValues.isEmpty()) return null
                 // The clicked path is the only one, so a name is not looked up under the default path:
                 return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { path ->
-                    navigateToViews(psiElement, settings, templateValues, listOf(path)) { !it.anchor.fromDefaultPath }
+                    navigateToViews(settings, psiElement, templateValues, listOf(path)) { !it.anchor.fromDefaultPath }
                         ?.toList().orEmpty()
                 }.distinct().toTypedArray()
             }
@@ -155,8 +155,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         return navigateToViews(
-            psiElement,
             settings,
+            psiElement,
             templateNamesOfClickedLiteral(stringLiteral, argument),
             templatePathsOfContainingMethod(methodRef),
         )
@@ -190,8 +190,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
      * [isLookedUp] accepts are looked up.
      */
     private fun navigateToViews(
-        psiElement: PsiElement,
         settings: Settings,
+        psiElement: PsiElement,
         names: List<String>,
         paths: List<String>,
         isLookedUp: (AnchoredTemplateKey) -> Boolean = { true },
@@ -200,7 +200,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val lookup = ClassTemplateLookup.of(settings, containingFile) ?: return null
         val context = lookup.context(paths)
-        val anchoredKeys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
+        val anchoredKeys = names.flatMap { templateKeysOf(settings, it, context) }.filter(isLookedUp)
         val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) } +
             anchoredKeys.flatMap { anchoredKey -> lookup.dataViewResolutions(anchoredKey).map { it.resolution } }
         return resolutions.flatMap { it.files(project) }

@@ -94,7 +94,7 @@ class PluginConfigSerializationTest : TestCase() {
             </SettingsState>
         """.trimIndent())
         val expected = SettingsState(
-            cakeTwoAppDirectory = "legacy",
+            cakeTwoAppDir = "legacy",
             cakeTwoTemplateExtension = "thtml",
             cakeTwoRoutingPrefixes = "admin,manager",
             cakeTwoForceEnabled = true,
@@ -110,6 +110,21 @@ class PluginConfigSerializationTest : TestCase() {
             assertTrue(written, written.contains("name=\"$name\""))
         }
         assertTrue(written, written.contains("<CakeThreePluginConfig>"))
+    }
+
+    fun `test app directories load from and are saved under their option names`() {
+        val saved = JDOMUtil.load("""
+            <SettingsState>
+              <option name="appDirectory" value="lib" />
+              <option name="cake2AppDirectory" value="legacy" />
+            </SettingsState>
+        """.trimIndent())
+        val expected = SettingsState(appDir = "lib", cakeTwoAppDir = "legacy")
+        assertEquals(expected, XmlSerializer.deserialize(saved, SettingsState::class.java))
+
+        val written = JDOMUtil.write(XmlSerializer.serialize(expected))
+        assertTrue(written, written.contains("<option name=\"appDirectory\" value=\"lib\" />"))
+        assertTrue(written, written.contains("<option name=\"cake2AppDirectory\" value=\"legacy\" />"))
     }
 }
 

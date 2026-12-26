@@ -86,7 +86,7 @@ data class MissingCell(
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             val templatesDir = cellCallTemplatesDir(settings, file) ?: return null
-            val cellDirectory = templatesDir.conventions.cellDirectory ?: return null
+            val cellDir = templatesDir.conventions.cellDir ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
             val classFqn = cellClassFqn(settings, cellName)
@@ -98,7 +98,7 @@ data class MissingCell(
                 .joinToString("/")
 
             val templateKeys = CellCallTemplates.of(call)
-                .templateKeys(cellDirectory, cellName, settings) { emptyList() }
+                .templateKeys(settings, cellDir, cellName) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
                 templateOf(settings, projectDir, templatesDir, cellName, key)
             }
@@ -119,14 +119,14 @@ data class MissingCell(
 private fun sourcePath(settings: Settings, projectDir: VirtualFile, cellName: CellName): String? {
     val plugin = cellName.plugin
     if (plugin == null) {
-        val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
+        val appDir = findRelativeFile(settings.rootDir, settings.appDir) ?: return null
         return pathRelativeToProjectRoot(projectDir, appDir)
     }
     val config = settings.findPluginConfigByName(plugin) as? CakeThreeOrLaterPluginConfig ?: return null
     if (config.namespace.trim('\\').isBlank()) {
         return null
     }
-    val pluginDir = settings.configuredDirectory(config.pluginPath) ?: return null
+    val pluginDir = settings.configuredDir(config.pluginPath) ?: return null
     return listOf(pathRelativeToProjectRoot(projectDir, pluginDir), config.srcPath.trim('/'))
         .filter { it.isNotEmpty() }
         .joinToString("/")
@@ -156,7 +156,7 @@ fun cellCallTemplatesDir(settings: Settings, file: VirtualFile): TemplatesDir? =
     templatesDirOfViewFile(settings, file) ?: appTemplatesDir(settings)
 
 private fun appTemplatesDir(settings: Settings): TemplatesDir? {
-    val appDir = findRelativeFile(settings.rootDirectory, settings.appDirectory) ?: return null
+    val appDir = findRelativeFile(settings.rootDir, settings.appDir) ?: return null
     appDir.parent?.findChild("templates")?.takeIf { it.isDirectory }
         ?.let { return TemplatesDir(it, ViewConventions.cakeFourOrLater) }
     appDir.findChild("Template")?.takeIf { it.isDirectory }?.let { return TemplatesDir(it, ViewConventions.cakeThree) }

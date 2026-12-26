@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
+import com.daveme.chocolateCakePHP.core.allAncestorTypesOfFqns
 import com.daveme.chocolateCakePHP.core.completeFromClasses
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.removeFromEnd
@@ -31,18 +31,18 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
         val fieldInControllerPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
             .withParent(
                 PlatformPatterns.psiElement(FieldReference::class.java)
-                    .with(ControllerFieldPattern)
+                    .with(ControllerFieldPattern),
             )
 
         extend(
             CompletionType.BASIC,
             fieldInControllerPattern,
-            ControllerCompletionProvider()
+            ControllerCompletionProvider(),
         )
         extend(
             CompletionType.SMART,
             fieldInControllerPattern,
-            ControllerCompletionProvider()
+            ControllerCompletionProvider(),
         )
     }
 
@@ -55,7 +55,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
         ) {
             val fieldReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                FieldReference::class.java
+                FieldReference::class.java,
             ) ?: return
 
             val settings = Settings.whenIndexed(fieldReference.project)?.takeIf { it.enabled } ?: return
@@ -77,12 +77,12 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
             val controllerClassNames = type.types.filter { it.isAnyControllerClass() }
             if (controllerClassNames.isNotEmpty()) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
-                val containingClasses = phpIndex.allAncestorTypesFromFQNs(controllerClassNames)
+                val containingClasses = phpIndex.allAncestorTypesOfFqns(controllerClassNames)
 
                 val loaded = ConfiguredMemberService.loadedMembers(
                     fieldReference.project,
                     controllerClassNames,
-                    setOf(MemberKind.COMPONENT)
+                    setOf(MemberKind.COMPONENT),
                 )
                 completionResultSet.completeFromLoadedMembers(loaded.members, containingClasses)
                 if (MemberKind.COMPONENT in loaded.initializeKinds) {
@@ -95,7 +95,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
                 completionResultSet.completeFromClasses(
                     componentSubclasses,
                     removeFromEnd = "Component",
-                    containingClasses = containingClasses
+                    containingClasses = containingClasses,
                 )
             }
         }

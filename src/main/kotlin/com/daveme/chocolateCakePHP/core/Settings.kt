@@ -20,7 +20,7 @@ import com.intellij.util.xmlb.XmlSerializerUtil
 @Service(Service.Level.PROJECT)
 @State(
     name = "ChocolateCakePHPSettings",
-    storages = [Storage("ChocolateCakePHP.xml")]
+    storages = [Storage("ChocolateCakePHP.xml")],
 )
 class Settings(val project: Project) : PersistentStateComponent<SettingsState>, Disposable {
 
@@ -81,20 +81,20 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
      * The directory of the CakePHP application, which configured paths are relative to: the
      * directory of the configured composer.json, or the project directory when it is missing.
      */
-    val rootDirectory: VirtualFile?
+    val rootDir: VirtualFile?
         get() = composerJsonFile?.parent ?: project.guessProjectDir()
 
     /**
-     * The directory a configured path names under [rootDirectory].
+     * The directory a configured path names under [rootDir].
      */
-    fun configuredDirectory(path: String): VirtualFile? =
-        configuredDirectory(rootDirectory, path)
+    fun configuredDir(path: String): VirtualFile? =
+        configuredDir(rootDir, path)
 
     // Force enabling CakePHP 3+ takes the app's directory, namespace and extension from the settings:
     private val usesDetectedApp: Boolean get() = state.autoDetect && !state.cakeThreeOrLaterForceEnabled
 
-    val appDirectory: String
-        get() = if (usesDetectedApp) autoDetectedValues().appDirectory else state.appDirectory
+    val appDir: String
+        get() = if (usesDetectedApp) autoDetectedValues().appDir else state.appDir
 
     val appNamespace: String
         get() = (if (usesDetectedApp) autoDetectedValues().namespace else state.appNamespace).absoluteClassName()
@@ -102,7 +102,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
     val cakeTemplateExtension: String
         get() = if (usesDetectedApp) DEFAULT_CAKE_THREE_TEMPLATE_EXTENSION else state.cakeTemplateExtension
 
-    val cakeTwoAppDirectory: String get() = state.cakeTwoAppDirectory
+    val cakeTwoAppDir: String get() = state.cakeTwoAppDir
 
     val cakeTwoTemplateExtension: String get() = state.cakeTwoTemplateExtension
 
@@ -148,7 +148,7 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
      * Whether a plugin at [pluginPath] with no namespace is taken as a CakePHP 2 plugin.
      */
     fun pluginPathIsCakeTwo(pluginPath: String): Boolean =
-        pluginPath.startsWith(cakeTwoAppDirectory.trimEnd('/') + "/") ||
+        pluginPath.startsWith(cakeTwoAppDir.trimEnd('/') + "/") ||
             (cakeTwoEnabled && !cakeThreeOrLaterEnabled)
 
     /**
@@ -182,17 +182,17 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     override fun equals(other: Any?): Boolean =
         if (other is Settings) {
-            this.state == other.state
+            state == other.state
         } else {
             false
         }
 
     override fun hashCode(): Int = state.hashCode()
 
-    override fun getState(): SettingsState = this.state
+    override fun getState(): SettingsState = state
 
     override fun loadState(newState: SettingsState) {
-        XmlSerializerUtil.copyBean(newState, this.state)
+        XmlSerializerUtil.copyBean(newState, state)
         tracker.incModificationCount()
     }
 

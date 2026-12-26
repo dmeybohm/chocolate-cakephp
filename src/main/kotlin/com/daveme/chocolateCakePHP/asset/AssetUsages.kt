@@ -30,7 +30,7 @@ fun assetUsages(settings: Settings, assetFile: VirtualFile): List<StringLiteralE
                 val literal = PsiTreeUtil.getParentOfType(
                     psiFile.findElementAt(usage.offset),
                     StringLiteralExpression::class.java,
-                    false
+                    false,
                 ) ?: continue
                 if (literal.textRange.startOffset != usage.offset || !isAssetCallArgument(literal, usage.kind)) {
                     continue
@@ -42,7 +42,7 @@ fun assetUsages(settings: Settings, assetFile: VirtualFile): List<StringLiteralE
             }
             true
         },
-        GlobalSearchScope.projectScope(settings.project)
+        GlobalSearchScope.projectScope(settings.project),
     )
     return result.sortedWith(compareBy({ it.containingFile.virtualFile.path }, { it.textOffset }))
 }

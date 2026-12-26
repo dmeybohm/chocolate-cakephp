@@ -5,7 +5,7 @@ import com.daveme.chocolateCakePHP.cake.isProbablyCellClass
 import com.daveme.chocolateCakePHP.cake.isProbablyControllerClass
 import com.daveme.chocolateCakePHP.cake.isProbablyTableLocatorClass
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
-import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
+import com.daveme.chocolateCakePHP.cake.tableClassFqnOfLocatorCall
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
@@ -78,7 +78,7 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
             }
         }
 
-        val tableClass = tableClassFqnFromLocatorCall(settings, methodReference)
+        val tableClass = tableClassFqnOfLocatorCall(settings, methodReference)
             ?: return PsiElement.EMPTY_ARRAY
         return PhpIndex.getInstance(sourceElement.project)
             .getClassesByFQN(tableClass)

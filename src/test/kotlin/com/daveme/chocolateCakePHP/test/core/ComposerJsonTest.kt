@@ -12,7 +12,7 @@ class ComposerJsonTest : TestCase() {
     fun `test cakephp detected in require`() {
         val info = parseComposerJson("""{"require": {"cakephp/cakephp": "^5.0"}}""", "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertNull(info.appDirectory)
+        assertNull(info.appDir)
     }
 
     fun `test cakephp only in require-dev is not detected`() {
@@ -27,47 +27,47 @@ class ComposerJsonTest : TestCase() {
 
     fun `test app directory from psr-4 with trailing slash removed`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": "src/"}}}""", "\\App")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test app directory from psr-4 without trailing slash`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": "application"}}}""", "\\App")
-        assertEquals("application", info.appDirectory)
+        assertEquals("application", info.appDir)
     }
 
     fun `test autoload-dev psr-4 is not used`() {
         val json = """{"autoload-dev": {"psr-4": {"App\\": "tests/"}}}"""
-        assertNull(parseComposerJson(json, "\\App").appDirectory)
+        assertNull(parseComposerJson(json, "\\App").appDir)
     }
 
     fun `test namespace without leading backslash matches`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": "src/"}}}""", "App")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test namespace with trailing backslash matches`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": "src/"}}}""", "App\\")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test namespace with leading and trailing backslash matches`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": "src/"}}}""", "\\App\\")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test psr-4 key with leading backslash matches`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"\\App\\": "src/"}}}""", "\\App")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test psr-4 key without trailing backslash matches`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App": "src/"}}}""", "\\App")
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test duplicate psr-4 key is last-wins`() {
         val json = """{"autoload": {"psr-4": {"App\\": "src/", "App\\": "app/"}}}"""
-        assertEquals("app", parseComposerJson(json, "\\App").appDirectory)
+        assertEquals("app", parseComposerJson(json, "\\App").appDir)
     }
 
     fun `test duplicate autoload block is last-wins`() {
@@ -77,7 +77,7 @@ class ComposerJsonTest : TestCase() {
                 "autoload": {"psr-4": {"Other\\": "lib/"}}
             }
         """.trimIndent()
-        assertNull(parseComposerJson(json, "\\App").appDirectory)
+        assertNull(parseComposerJson(json, "\\App").appDir)
     }
 
     fun `test duplicate require block is last-wins`() {
@@ -103,17 +103,17 @@ class ComposerJsonTest : TestCase() {
 
     fun `test custom nested namespace and directory`() {
         val json = """{"autoload": {"psr-4": {"Acme\\Shop\\": "apps/shop/src/"}}}"""
-        assertEquals("apps/shop/src", parseComposerJson(json, "\\Acme\\Shop").appDirectory)
+        assertEquals("apps/shop/src", parseComposerJson(json, "\\Acme\\Shop").appDir)
     }
 
     fun `test app directory null when namespace not in psr-4`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"Other\\": "lib/"}}}""", "\\App")
-        assertNull(info.appDirectory)
+        assertNull(info.appDir)
     }
 
     fun `test app directory null when psr-4 value is not a string`() {
         val info = parseComposerJson("""{"autoload": {"psr-4": {"App\\": ["src/", "lib/"]}}}""", "\\App")
-        assertNull(info.appDirectory)
+        assertNull(info.appDir)
     }
 
     fun `test error after require keeps both facts`() {
@@ -126,7 +126,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(json, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test missing value directly above cakephp keeps both facts`() {
@@ -141,7 +141,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(json, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test half-typed entry inside require keeps both facts`() {
@@ -157,7 +157,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(json, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test unterminated string above autoload keeps both facts`() {
@@ -172,7 +172,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(json, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("app/src", info.appDirectory)
+        assertEquals("app/src", info.appDir)
     }
 
     fun `test extra closing brace above require keeps both facts`() {
@@ -184,7 +184,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(json, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("app/src", info.appDirectory)
+        assertEquals("app/src", info.appDir)
     }
 
     fun `test empty and invalid input yields empty info`() {
@@ -257,7 +257,7 @@ class ComposerJsonTest : TestCase() {
         """.trimIndent()
         val info = parseComposerJson(jsonString, "\\App")
         assertNotNull(info.cakePhpMajorVersions)
-        assertEquals("src", info.appDirectory)
+        assertEquals("src", info.appDir)
     }
 
     fun `test major versions of cakephp constraint in require`() {

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
-import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.intellij.openapi.project.DumbService
@@ -82,7 +82,7 @@ class ViewHelperInViewHelperTypeProvider : PhpTypeProvider4 {
                 // Defer lookup to complete() to consult the helpers the helper loads.
                 result.add(helperSignature(type, fieldReferenceName))
             } else {
-                result.add(viewHelperTypeFromFieldName(settings, fieldReferenceName))
+                result.add(viewHelperTypeOfFieldName(settings, fieldReferenceName))
             }
         }
         return if (result.isEmpty) null else result

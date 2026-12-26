@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.asset
 
-import com.daveme.chocolateCakePHP.cake.appRootDirectoryFromViewFile
+import com.daveme.chocolateCakePHP.cake.appRootDirOfViewFile
 import com.daveme.chocolateCakePHP.core.PluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
@@ -28,14 +28,14 @@ class AssetCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.stringForCompletion,
-            AssetCompletionProvider()
+            AssetCompletionProvider(),
         )
 
         // $this->Html->css(['movie', 'forms'])
         extend(
             CompletionType.BASIC,
             AssetMethodPatterns.arrayForCompletion,
-            AssetCompletionProvider()
+            AssetCompletionProvider(),
         )
     }
 
@@ -72,19 +72,19 @@ class AssetCompletionContributor : CompletionContributor() {
             val virtualFile = completionParameters.originalFile.virtualFile ?: return
             val kind = AssetKind.fromMethodName(methodName) ?: return
 
-            val appDirectory = appWebrootOfViewFile(settings, virtualFile)?.findChild(kind.directory)
-            if (appDirectory != null) {
-                addFilesOf(appDirectory, kind, null, result)
+            val appDir = appWebrootOfViewFile(settings, virtualFile)?.findChild(kind.directory)
+            if (appDir != null) {
+                addFilesOf(appDir, kind, null, result)
             }
 
             // Plugin paths are relative to the app root:
-            val appRoot = appRootDirectoryFromViewFile(settings, virtualFile) ?: return
+            val appRoot = appRootDirOfViewFile(settings, virtualFile) ?: return
             for (config in settings.pluginAndThemeConfigs) {
                 val path = "${config.pluginPath}/${config.assetPath}/${kind.directory}"
-                val pluginDirectory = findRelativeFile(appRoot, path) ?: continue
+                val pluginDir = findRelativeFile(appRoot, path) ?: continue
                 // A theme has no plugin name, and its assets are named without a prefix:
                 val pluginName = (config as? PluginConfig)?.effectivePluginName()?.ifEmpty { null }
-                addFilesOf(pluginDirectory, kind, pluginName, result)
+                addFilesOf(pluginDir, kind, pluginName, result)
             }
         }
 
@@ -105,7 +105,7 @@ class AssetCompletionContributor : CompletionContributor() {
                     LookupElementBuilder.create(displayName as Any)
                         .withIcon(file.fileType.icon)
                         .withTypeText(file.name)
-                        .withTailText(if (pluginName != null) " (plugin)" else null, true)
+                        .withTailText(if (pluginName != null) " (plugin)" else null, true),
                 )
             }
         }

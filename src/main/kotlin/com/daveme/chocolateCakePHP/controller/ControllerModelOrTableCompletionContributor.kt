@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
+import com.daveme.chocolateCakePHP.core.allAncestorTypesOfFqns
 import com.daveme.chocolateCakePHP.core.completeFromClasses
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.removeFromEnd
@@ -38,7 +38,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         val fieldInControllerPattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
             .withParent(
                 PlatformPatterns.psiElement(FieldReference::class.java)
-                    .with(ControllerFieldPattern)
+                    .with(ControllerFieldPattern),
             )
 
         // When typing $this->Movie-><caret>
@@ -47,15 +47,15 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 PlatformPatterns.psiElement(FieldReference::class.java)
                     .withFirstChild(
                         PlatformPatterns.psiElement(FieldReference::class.java)
-                            .with(UpperCaseFieldPattern)
-                    )
+                            .with(UpperCaseFieldPattern),
+                    ),
             )
 
         // When typing $this-><caret> inside a CakePHP 2 model
         val fieldOnVariablePattern = PlatformPatterns.psiElement(LeafPsiElement::class.java)
             .withParent(
                 PlatformPatterns.psiElement(FieldReference::class.java)
-                    .withFirstChild(PlatformPatterns.psiElement(Variable::class.java))
+                    .withFirstChild(PlatformPatterns.psiElement(Variable::class.java)),
             )
         val modelProvider = CakeTwoModelAssociationCompletionProvider()
         extend(CompletionType.BASIC, fieldOnVariablePattern, modelProvider)
@@ -64,23 +64,23 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             fieldInControllerPattern,
-            completionProvider
+            completionProvider,
         )
         extend(
             CompletionType.SMART,
             fieldInControllerPattern,
-            completionProvider
+            completionProvider,
         )
 
         extend(
             CompletionType.BASIC,
             nestedPattern,
-            completionProvider
+            completionProvider,
         )
         extend(
             CompletionType.SMART,
             nestedPattern,
-            completionProvider
+            completionProvider,
         )
     }
 
@@ -93,7 +93,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         ) {
             val fieldReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                FieldReference::class.java
+                FieldReference::class.java,
             ) ?: return
 
             val settings = Settings.whenIndexed(fieldReference.project)?.takeIf { it.enabled } ?: return
@@ -120,11 +120,11 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             val controllerClassNames = type.types.filter { it.isAnyControllerClass() }
             if (controllerClassNames.size > 0) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
-                val containingClasses = phpIndex.allAncestorTypesFromFQNs(controllerClassNames)
+                val containingClasses = phpIndex.allAncestorTypesOfFqns(controllerClassNames)
                 val loaded = ConfiguredMemberService.loadedMembers(
                     fieldReference.project,
                     controllerClassNames,
-                    setOf(MemberKind.TABLE)
+                    setOf(MemberKind.TABLE),
                 )
                 completionResultSet.completeFromLoadedMembers(loaded.members, containingClasses)
                 if (MemberKind.TABLE in loaded.initializeKinds) {
@@ -171,7 +171,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             val loadedAliases = loaded.members.keys
             completionResultSet.completeFromClasses(
                 modelClasses.filter { it.name.removeFromEnd("Table", ignoreCase = true) !in loadedAliases },
-                removeFromEnd = "Table"
+                removeFromEnd = "Table",
             )
         }
     }
@@ -185,7 +185,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
         ) {
             val fieldReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                FieldReference::class.java
+                FieldReference::class.java,
             ) ?: return
             val variable = fieldReference.classReference as? Variable ?: return
             if (variable.name != "this") {
@@ -206,7 +206,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
             }
             completionResultSet.completeFromClasses(
                 phpIndex.modelSubclasses(settings).filter { it.name !in loaded.members },
-                removeFromEnd = "Table"
+                removeFromEnd = "Table",
             )
         }
     }

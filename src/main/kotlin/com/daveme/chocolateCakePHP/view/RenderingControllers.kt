@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.viewFileOf
@@ -143,7 +143,7 @@ object RenderingControllers {
                     val next = when {
                         reference.isCellRender ->
                             if (matcher.resolvesTo(prefix, current) &&
-                                renders.all { it.reachesIn(cellContext(current), settings) }
+                                renders.all { it.reachesIn(settings, cellContext(current)) }
                             ) {
                                 Step(including, emptySet(), emptySet(), cellPath ?: cellPathOf(current))
                             } else {
@@ -170,7 +170,7 @@ object RenderingControllers {
             Renderer(
                 phpClass.fqn,
                 plugin,
-                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name,
+                phpClass.containingFile?.virtualFile?.let { controllerPathOfControllerFile(it) }?.name,
                 path,
             )
 
@@ -184,7 +184,7 @@ object RenderingControllers {
         ): Boolean =
             renders.isEmpty() ||
                 renderer.context(conventions)
-                    ?.let { context -> renders.all { it.reachesIn(context, settings) } } == true
+                    ?.let { context -> renders.all { it.reachesIn(settings, context) } } == true
 
         private fun cellPathOf(cellTemplate: ViewFile): TemplatePath.Known =
             TemplatePath.Known(cellTemplate.directory.removeSuffix("/"))

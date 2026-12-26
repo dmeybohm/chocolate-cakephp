@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.core.CakeTwoPluginConfig
 import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
@@ -37,7 +37,7 @@ class ExpandedTemplateNamesTest : Cake2BaseTestCase() {
     // The names of the element() call in [code], which the markers and the index must agree on:
     private fun elementNames(code: String): Set<String> {
         val file = template("Movie/index${templateCount++}", code)
-        val names = templateNamesFromExpression(callOf(file, "element").parameters.first()).toSet()
+        val names = templateNamesOfExpression(callOf(file, "element").parameters.first()).toSet()
         val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project)).keys
             .filter { it.startsWith("Elements/") }
             .map { it.removePrefix("Elements/") }

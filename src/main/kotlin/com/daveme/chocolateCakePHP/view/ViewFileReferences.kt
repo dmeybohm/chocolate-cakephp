@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
@@ -40,14 +40,14 @@ class ViewReferenceMatcher(private val settings: Settings) {
      * The plugin [file] belongs to, by [conventions].
      */
     fun pluginOf(conventions: ViewConventions, file: VirtualFile): String? =
-        conventions.pluginOf(file, projectDir, settings)
+        conventions.pluginOf(settings, file, projectDir)
 
     /**
      * Whether [file] belongs to the project rather than to one of its libraries: it is in project
      * content, or under a configured plugin's path.
      */
     fun isProjectFile(file: VirtualFile): Boolean =
-        fileIndex.isInContent(file) || isInConfiguredPlugin(file, settings)
+        fileIndex.isInContent(file) || isInConfiguredPlugin(settings, file)
 
     /**
      * Whether a name resolving in [referencePlugin], or in the app when null, finds [viewFile]:
@@ -89,12 +89,12 @@ class ViewReferenceMatcher(private val settings: Settings) {
         val renderers = RenderingControllers.renderers(settings.project, calling)
         if (renderers.isEmpty()) {
             return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
-                ownDirectoryContext(settings, calling, callingFile)
-                    ?.let { render.reachesIn(it, settings) } == true
+                ownDirContext(settings, calling, callingFile)
+                    ?.let { render.reachesIn(settings, it) } == true
         }
         return renderers.any { renderer ->
             resolvesTo(call.pluginPrefix ?: renderer.plugin, viewFile) &&
-                (renderer.context(calling.conventions)?.let { render.reachesIn(it, settings) }
+                (renderer.context(calling.conventions)?.let { render.reachesIn(settings, it) }
                     ?: (acceptsUnreadablePaths && render.isBesideTemplate))
         }
     }
@@ -119,7 +119,7 @@ data class RelativeRender(
     /**
      * The data view subdirectory the calling file is in, or null when it is in none.
      */
-    val dataViewDirectory: String?,
+    val dataViewDir: String?,
     val name: String,
     val templateKey: String,
     /**
@@ -131,8 +131,8 @@ data class RelativeRender(
     /**
      * Whether the call reaches the template when the calling file renders in [context].
      */
-    fun reachesIn(context: TemplateContext, settings: Settings): Boolean =
-        relativePathOf(name, context, dataViewDirectory, settings) == templateKey
+    fun reachesIn(settings: Settings, context: TemplateContext): Boolean =
+        relativePathOf(settings, name, context, dataViewDir) == templateKey
 }
 
 /**
@@ -148,7 +148,7 @@ fun relativeRenderOf(
 ): RelativeRender? {
     val name = relativeName ?: return null
     return RelativeRender(
-        dataViewDirectoryOf(callingFile, settings),
+        dataViewDirOf(settings, callingFile),
         name,
         viewFile.templateKey,
         isBeside(settings, callingFile, calling, name, viewFile),
@@ -163,11 +163,11 @@ private fun isBeside(
     name: String,
     viewFile: ViewFile,
 ): Boolean {
-    if (".." in calling.conventions.resolveName(name, settings).name.split('/')) {
+    if (".." in calling.conventions.resolveName(settings, name).name.split('/')) {
         return false
     }
-    val context = ownDirectoryContext(settings, calling, callingFile) ?: return false
-    return relativePathOf(name, context, dataViewDirectoryOf(callingFile, settings), settings) == viewFile.templateKey
+    val context = ownDirContext(settings, calling, callingFile) ?: return false
+    return relativePathOf(settings, name, context, dataViewDirOf(settings, callingFile)) == viewFile.templateKey
 }
 
 /**
@@ -175,13 +175,13 @@ private fun isBeside(
  * it: its own plugin and directory. An element or a layout has none, as it is in no controller's
  * directory.
  */
-fun ownDirectoryContext(
+fun ownDirContext(
     settings: Settings,
     calling: ViewFile,
     callingFile: VirtualFile,
 ): TemplateContext? {
     val elementPrefix = templatesDirOfViewFile(settings, callingFile)
-        ?.let { "${it.conventions.elementDirectory}/" }
+        ?.let { "${it.conventions.elementDir}/" }
         ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
         return null
@@ -259,12 +259,12 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
     return when (reference.kind) {
         ViewReferenceKind.METHOD ->
             (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
-        ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
-        ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
+        ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesOfCall(it) }
+        ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesOfCall(it) }
         // The reference is to the start of the call chain, which the calls of the chain share:
         ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.TEMPLATE_PATH ->
             PsiTreeUtil.getParentOfType(element, Method::class.java)
-                ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
+                ?.let { actionNamesOfControllerMethod(it, isActionMethod(it, kind)) }
         ViewReferenceKind.FIELD, ViewReferenceKind.CELL_RENDER -> null
     }
 }
@@ -286,11 +286,11 @@ fun renderingTemplatePaths(
         return candidates
     }
     val names = templateNamesOf(settings, reference)?.let { listOfNotNull(it.actionName) + it.names }.orEmpty()
-    val controllerName = controllerPathFromControllerFile(reference.file)?.name
+    val controllerName = controllerPathOfControllerFile(reference.file)?.name
     val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
         val context = path.context(viewFile.conventions, plugin, controllerName)
         names.any { name ->
-            val anchoredKey = templateKeysOf(name.name, context, settings).firstOrNull()
+            val anchoredKey = templateKeysOf(settings, name.name, context).firstOrNull()
             (anchoredKey?.anchor is TemplateAnchor.UnderPath || anchoredKey?.anchor is TemplateAnchor.ByRootRule) &&
                 (anchoredKey.key == viewFile.templateKey ||
                     settings.dataViewExtensions.any {

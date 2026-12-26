@@ -41,13 +41,13 @@ fun PhpIndex.controllerSubclasses(settings: Settings): Collection<PhpClass> {
 /**
  * The helper classes the field [fieldName] of a view can hold.
  */
-fun PhpIndex.viewHelperClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
+fun PhpIndex.viewHelperClassesOfFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.helperFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
 /**
  * The component classes the field [fieldName] of a controller can hold.
  */
-fun PhpIndex.componentFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
+fun PhpIndex.componentFieldClassesOfFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.componentFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
 /**
@@ -64,21 +64,21 @@ fun PhpIndex.customFinderMethods(types: List<String>, customFinderName: String):
 /**
  * The model and table classes whose short name is [fieldName].
  */
-fun PhpIndex.modelFieldClassesFromFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
+fun PhpIndex.modelFieldClassesOfFieldName(settings: Settings, fieldName: String): Collection<PhpClass> =
     settings.classConventions.flatMap { it.modelFqns(settings, fieldName) }.flatMap { getClassesByFQN(it) }
 
 /**
  * The type of the field [fieldName] of a view: every helper class it can hold, whether or not the
  * class exists.
  */
-fun viewHelperTypeFromFieldName(settings: Settings, fieldName: String): PhpType =
+fun viewHelperTypeOfFieldName(settings: Settings, fieldName: String): PhpType =
     typeOf(settings.classConventions.flatMap { it.helperFqns(settings, fieldName) })
 
 /**
  * The type of the field [fieldName] of a controller: every component, model or table class it can
  * hold, whether or not the class exists.
  */
-fun componentOrModelTypeFromFieldName(settings: Settings, fieldName: String): PhpType =
+fun componentOrModelTypeOfFieldName(settings: Settings, fieldName: String): PhpType =
     typeOf(settings.classConventions.flatMap { it.controllerFieldFqns(settings, fieldName) })
 
 /**

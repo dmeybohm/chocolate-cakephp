@@ -68,7 +68,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
      * null flag is an explicit none, and the `prefix` key is not read. `'plugin' => false` is an
      * explicit none like `null`.
      */
-    override fun targetFromArray(position: RouteTargetPosition.ArrayKey): RouteTarget {
+    override fun targetOfArray(position: RouteTargetPosition.ArrayKey): RouteTarget {
         val inConnect = position.kind == RouteTargetCallKind.ROUTE_BUILDER && position.call.name == "connect"
         var target = RouteTarget()
         for (element in position.array.hashElements) {
@@ -82,7 +82,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                         constant == "null" || constant == "false" -> RouteKey.None
                         literal != null -> RouteKey.Named(literal)
                         else -> RouteKey.Absent
-                    }
+                    },
                 )
                 key == "controller" -> target.copy(controller = literal)
                 key == "action" -> target.copy(action = literal)
@@ -131,7 +131,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
                     prefix = prefix,
                     controller = target.controller,
                     action = target.action?.let { stripPrefix(it, prefix) },
-                )
+                ),
             )
         }
         val formCreate = position.call.takeIf { it.name == "create" }
@@ -256,7 +256,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
 
     override fun prefixNames(targets: List<ResolvedRouteTarget>): Collection<String> = prefixes
 
-    override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
+    override fun prefixDirsOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
 
     // Router::connect() reads the `prefix` key; Router::redirect() builds its target as a URL:
     override fun targetKeys(kind: RouteTargetCallKind, method: String): List<RouteTargetKey> {

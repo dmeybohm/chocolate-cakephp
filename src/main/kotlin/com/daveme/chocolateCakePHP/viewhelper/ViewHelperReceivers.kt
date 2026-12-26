@@ -28,7 +28,7 @@ object ViewHelperReceivers {
     private val helpersProperty = setOf(HELPERS_PROPERTY)
 
     private val RENDERING_ALIASES_KEY = Key.create<CachedValue<Set<String>>>(
-        "com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers.renderingAliases"
+        "com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers.renderingAliases",
     )
 
     /**
@@ -49,7 +49,7 @@ object ViewHelperReceivers {
                     .members.keys
                 CachedValueProvider.Result.create(aliases, tracker)
             },
-            false
+            false,
         )
     }
 

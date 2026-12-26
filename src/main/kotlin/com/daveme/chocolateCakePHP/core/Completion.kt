@@ -23,7 +23,7 @@ class CompleteStringParameter(
         document.replaceString(
             context.startOffset,
             context.tailOffset,
-            lookupString
+            lookupString,
         )
 
         context.editor.caretModel.moveToOffset(context.tailOffset)
@@ -73,7 +73,7 @@ fun CompletionResultSet.completeFromClasses(
         val lookupElement = LookupElementBuilder.create(targetName)
             .withIcon(PhpIcons.FIELD)
             .withTypeText(klass.type.toString().substring(1))
-        this.addElement(lookupElement)
+        addElement(lookupElement)
     }
 }
 

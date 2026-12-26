@@ -1,13 +1,13 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
-import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathOfFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.view.ClassTemplateLookup
 import com.daveme.chocolateCakePHP.view.MethodTemplateNames
-import com.daveme.chocolateCakePHP.view.actionNamesFromCall
-import com.daveme.chocolateCakePHP.view.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.actionNamesOfCall
+import com.daveme.chocolateCakePHP.view.actionNamesOfControllerMethod
 import com.daveme.chocolateCakePHP.view.actionViewFiles
 import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
@@ -49,7 +49,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val virtualFile = relatedLookupInfo.file.virtualFile ?: return null
         val kind = actionOwnerKindOf(relatedLookupInfo.settings, virtualFile) ?: return null
         val isAction = isActionMethod(method, kind)
-        val actionNames = actionNamesFromControllerMethod(method, isAction)
+        val actionNames = actionNamesOfControllerMethod(method, isAction)
             ?: return null
         // A method that is not an action has only the templates it names, so its default is a template name:
         return relatedItemLineMarkerInfo(
@@ -75,7 +75,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
         val methodReference = variable.parent as? MethodReference ?: return null
-        val actionNames = actionNamesFromCall(methodReference)
+        val actionNames = actionNamesOfCall(methodReference)
             ?: return null
 
         return relatedItemLineMarkerInfo(
@@ -111,7 +111,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         // For chained calls: $this->viewBuilder()->setTemplatePath()->setTemplate()
         val setTemplateRef = findSetTemplateInChain(viewBuilderMethodRef) ?: return null
 
-        val actionNames = actionNamesFromCall(setTemplateRef)
+        val actionNames = actionNamesOfCall(setTemplateRef)
             ?: return null
 
         return relatedItemLineMarkerInfo(
@@ -165,7 +165,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
             return null
         }
 
-        val actionNames = actionNamesFromCall(assignment)
+        val actionNames = actionNamesOfCall(assignment)
             ?: return null
 
         return relatedItemLineMarkerInfo(
@@ -216,11 +216,11 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         val file = element.containingFile ?: return
         val virtualFile = file.virtualFile ?: return
 
-        val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return
+        val ownerPath = actionOwnerPathOfFile(settings, virtualFile) ?: return
         val relatedLookupInfo = RelatedLookupInfo(
             file = file,
             settings = settings,
-            ownerPath = ownerPath
+            ownerPath = ownerPath,
         )
 
         val allViewFilesMarker = markerForAllViewFilesInAction(relatedLookupInfo, element)

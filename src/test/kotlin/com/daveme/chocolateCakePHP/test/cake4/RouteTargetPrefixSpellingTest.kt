@@ -35,7 +35,7 @@ class RouteTargetPrefixSpellingTest : Cake4BaseTestCase() {
             controllerClassFqn(settings, ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("admin/reports"), "Things", null))
         )
         val found = routeTargetControllers(
-            PhpIndex.getInstance(myFixture.project), settings,
+            settings, PhpIndex.getInstance(myFixture.project),
             ResolvedRouteTarget(RouteValue.Known(null), RouteValue.Known("admin"), "Reports", null)
         ).map { it.fqn }
         assertEquals(listOf("\\App\\Controller\\Admin\\ReportsController"), found)

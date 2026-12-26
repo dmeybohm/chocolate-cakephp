@@ -74,8 +74,8 @@ class RouteTargetCompletionContributor : CompletionContributor() {
                         when (position.kind) {
                             RouteTargetCallKind.ROUTE_BUILDER -> routeScopeOf(position.array)
                             RouteTargetCallKind.URL_BUILDER -> null
-                        }
-                    )
+                        },
+                    ),
                 )
                 "prefix" -> folders(rules.prefixNames(targets))
             }
@@ -100,7 +100,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
                                 LookupElementBuilder.create(spelling(action.name))
                                     .withPresentableText(action.name)
                                     .withIcon(PhpIcons.METHOD)
-                                    .withTypeText(action.method.containingClass?.name)
+                                    .withTypeText(action.method.containingClass?.name),
                             )
                         }
                     }
@@ -119,7 +119,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
             val scope = routeScopeOf(position.call)
             if (typed.contains("::")) {
                 val controllerPart = typed.substringBefore("::")
-                val target = routeTargetFromString("$controllerPart::index") ?: return
+                val target = routeTargetOfString("$controllerPart::index") ?: return
                 val resolved = rules.resolveInScope(target, scope) ?: return
                 actions(listOf(resolved)) { "$controllerPart::$it" }
                 return
@@ -143,7 +143,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
             resultSet.addElement(
                 LookupElementBuilder.create(lookupString)
                     .withIcon(PhpIcons.CLASS)
-                    .withTypeText(rules.controllerTypeText(phpClass, name))
+                    .withTypeText(rules.controllerTypeText(phpClass, name)),
             )
         }
     }

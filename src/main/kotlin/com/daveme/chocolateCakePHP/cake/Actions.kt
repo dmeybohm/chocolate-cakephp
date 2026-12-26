@@ -89,7 +89,7 @@ fun isCakeControllerFile(file: PsiFile): Boolean {
 fun isCakeTwoControllerFile(settings: Settings, file: VirtualFile): Boolean =
     // A plugin controller is not under the app directory, so with only CakePHP 2
     // enabled every controller is a CakePHP 2 one:
-    settings.cakeTwoEnabled && (!settings.cakeThreeOrLaterEnabled || isCakeTwoController(file, settings))
+    settings.cakeTwoEnabled && (!settings.cakeThreeOrLaterEnabled || isCakeTwoController(settings, file))
 
 /**
  * The kind of action owner a file holds, or null when it is neither a controller nor a cell.
@@ -107,8 +107,8 @@ fun actionOwnerKindOf(settings: Settings, file: VirtualFile): ActionOwnerKind? =
     }
 
 internal fun isCakeTwoController(
-    controllerFile: VirtualFile,
-    settings: Settings
+    settings: Settings,
+    controllerFile: VirtualFile
 ): Boolean {
     var controllerDir: VirtualFile? = controllerFile.parent
     while (controllerDir != null && controllerDir.name != "Controller") {
@@ -118,25 +118,25 @@ internal fun isCakeTwoController(
         return false
     }
     val topSourceDir = controllerDir.parent ?: return false
-    if (isCakeTwoPluginDirectory(topSourceDir, settings)) {
+    if (isCakeTwoPluginDir(settings, topSourceDir)) {
         return true
     }
-    if (!matchesCakeTwoAppDirectory(topSourceDir, settings)) {
+    if (!matchesCakeTwoAppDir(settings, topSourceDir)) {
         return false
     }
     // Both settings match by trailing components, so when one nests the other the longer one names the directory:
-    return !matchesAppDirectory(topSourceDir, settings) ||
-        pathComponentCount(settings.cakeTwoAppDirectory) > pathComponentCount(settings.appDirectory)
+    return !matchesAppDir(settings, topSourceDir) ||
+        pathComponentCount(settings.cakeTwoAppDir) > pathComponentCount(settings.appDir)
 }
 
 private fun pathComponentCount(path: String): Int = path.split("/").size
 
 // CakePHP 3+ plugins have `src` between the plugin and its `Controller` directory, so they don't match:
-private fun isCakeTwoPluginDirectory(directory: VirtualFile, settings: Settings): Boolean {
+private fun isCakeTwoPluginDir(settings: Settings, directory: VirtualFile): Boolean {
     val pluginsDir = directory.parent
-    if (pluginsDir != null && pluginsDir.name in cakeTwoPluginDirectoryNames &&
-        pluginsDir.parent?.let { matchesCakeTwoAppDirectory(it, settings) } == true) {
+    if (pluginsDir != null && pluginsDir.name in cakeTwoPluginDirNames &&
+        pluginsDir.parent?.let { matchesCakeTwoAppDir(settings, it) } == true) {
         return true
     }
-    return configuredCakeTwoPluginOfDirectory(directory, settings) != null
+    return configuredCakeTwoPluginOfDir(settings, directory) != null
 }

@@ -24,7 +24,7 @@ class ContainCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             ContainMethodPatterns.stringForCompletion,
-            ContainCompletionProvider()
+            ContainCompletionProvider(),
         )
     }
 
@@ -56,13 +56,13 @@ class ContainCompletionContributor : CompletionContributor() {
                 prefixed.addElement(LookupElementBuilder.create(alias).withTypeText(tableNames))
             }
             if (MemberKind.ASSOCIATION !in loaded.initializeKinds) {
-                addAllTables(prefixed, settings, PhpIndex.getInstance(project), loaded.members.keys)
+                addAllTables(settings, prefixed, PhpIndex.getInstance(project), loaded.members.keys)
             }
         }
 
         private fun addAllTables(
-            result: CompletionResultSet,
             settings: Settings,
+            result: CompletionResultSet,
             phpIndex: PhpIndex,
             excludedNames: Set<String>
         ) {

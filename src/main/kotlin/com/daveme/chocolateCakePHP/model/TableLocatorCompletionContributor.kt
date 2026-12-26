@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isTableLocatorInterface
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
-import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
+import com.daveme.chocolateCakePHP.cake.tableAliasesOfClassFqn
 import com.daveme.chocolateCakePHP.core.CompleteStringParameter
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -44,9 +44,9 @@ class TableLocatorCompletionContributor : CompletionContributor() {
                         psiElement(ParameterList::class.java)
                             .withParent(
                                 psiElement(MethodReference::class.java)
-                                    .with(TableLocatorMethodPattern)
-                            )
-                    )
+                                    .with(TableLocatorMethodPattern),
+                            ),
+                    ),
             )
         extend(
             CompletionType.BASIC,
@@ -68,7 +68,7 @@ class TableLocatorCompletionContributor : CompletionContributor() {
         ) {
             val methodReference = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                MethodReference::class.java
+                MethodReference::class.java,
             ) ?: return
 
             val settings = Settings.whenIndexed(methodReference.project)?.takeIf { it.cakeThreeOrLaterEnabled }
@@ -84,12 +84,12 @@ class TableLocatorCompletionContributor : CompletionContributor() {
             val stringLiteral = completionParameters.position.parent as? StringLiteralExpression ?: return
             val resultSet = completionResultSet.withPrefixMatcher(literalPrefix(stringLiteral, completionParameters))
             for (tableClass in phpIndex.modelSubclasses(settings)) {
-                for (alias in tableAliasesFromClassFqn(settings, tableClass.fqn)) {
+                for (alias in tableAliasesOfClassFqn(settings, tableClass.fqn)) {
                     resultSet.addElement(
                         LookupElementBuilder.create(alias)
                             .withIcon(PhpIcons.FIELD)
                             .withTypeText(tableClass.fqn.removePrefix("\\"))
-                            .withInsertHandler(CompleteStringParameter(advanceBeyondClosingParen = true))
+                            .withInsertHandler(CompleteStringParameter(advanceBeyondClosingParen = true)),
                     )
                 }
             }

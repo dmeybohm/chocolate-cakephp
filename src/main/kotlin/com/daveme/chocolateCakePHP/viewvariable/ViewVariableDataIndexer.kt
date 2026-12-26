@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.cellNameOfCellFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
@@ -46,7 +46,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         }
 
         if (isCakeControllerFile(psiFile)) {
-            val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
+            val controllerPath = controllerPathOfControllerFile(virtualFile) ?: return result
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             val kind = if (isCakeTwoControllerFile(settings, virtualFile)) {
                 ActionOwnerKind.CakeTwoController
@@ -55,11 +55,11 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             }
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
-            val cellName = cellNameFromCellFile(virtualFile) ?: return result
+            val cellName = cellNameOfCellFile(virtualFile) ?: return result
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {
-            indexViewFile(result, inputData, psiFile, virtualFile, settings)
+            indexViewFile(settings, result, inputData, psiFile, virtualFile)
         }
 
         return result
@@ -77,11 +77,11 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
      * argument is recorded as an indirection and read from its assignment at lookup time.
      */
     private fun indexViewFile(
+        settings: Settings,
         result: MutableMap<String, ViewVariablesWithRawVars>,
         inputData: FileContent,
         psiFile: PsiFile,
-        virtualFile: VirtualFile,
-        settings: Settings
+        virtualFile: VirtualFile
     ) {
         // VFS-only checks first: most PHP files are not under a templates directory
         val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return
@@ -89,7 +89,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return
         }
-        val ownKey = templateKeyOfPath(templatesDir, settings, virtualFile.path)
+        val ownKey = templateKeyOfPath(settings, templatesDir, virtualFile.path)
         val rootNode = psiFile.node ?: return
         val ctx = ScopeAssignments()
         val conventions = templatesDir.conventions
@@ -99,17 +99,17 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             if (call.isThisCall("set")) {
                 addAll(result, viewSetKey(ownKey), call.node.startOffset, parseSetCall(call))
             } else {
-                indexElementCall(result, call, ctx, conventions, settings)
+                indexElementCall(settings, result, call, ctx, conventions)
             }
         }
     }
 
     private fun indexElementCall(
+        settings: Settings,
         result: MutableMap<String, ViewVariablesWithRawVars>,
         call: MethodCallParts,
         ctx: ScopeAssignments,
-        conventions: ViewConventions,
-        settings: Settings
+        conventions: ViewConventions
     ) {
         if (call.parameters.size < 2) {
             return
@@ -123,11 +123,11 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             return
         }
         for (name in names) {
-            val elementName = conventions.resolveName(name, settings).name
+            val elementName = conventions.resolveName(settings, name).name
             if (elementName.isEmpty()) {
                 continue
             }
-            val key = resolveTemplateKey(templateKeyOfName(conventions.elementDirectory + "/", elementName)) ?: continue
+            val key = resolveTemplateKey(templateKeyOfName(conventions.elementDir + "/", elementName)) ?: continue
             addAll(result, elementDataKey(key), call.node.startOffset, vars)
         }
     }
@@ -206,8 +206,8 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
                     variableName = name,
                     varKind = VarKind.PAIR,
                     offset = callNode.startOffset,
-                    varHandle = valueHandle(values)
-                )
+                    varHandle = valueHandle(values),
+                ),
             )
         }
         // $this->set(['name1', 'name2'], [$val1, $val2])
@@ -257,7 +257,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
                     variableName = keyNames[i],
                     varKind = VarKind.TUPLE,
                     offset = keysArray.startOffset,
-                    varHandle = valueHandle(valueNodes[i])
+                    varHandle = valueHandle(valueNodes[i]),
                 ))
             }
         }
@@ -289,8 +289,8 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             varHandle = VarHandle(
                 sourceKind = SourceKind.MIXED_ASSIGNMENT,
                 symbolName = "${keysVariableName ?: ""}|${valsVariableName ?: ""}",
-                offset = keysParam.startOffset
-            )
+                offset = keysParam.startOffset,
+            ),
         ))
     }
 }

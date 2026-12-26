@@ -40,10 +40,10 @@ class ViewFileCache<T : Any>(
                         ProjectRootManager.getInstance(project),
                         project.getService(CakePhpFilesModificationTracker::class.java),
                         Settings.getInstance(project).modificationTracker,
-                    ) + otherTrackers(project)
+                    ) + otherTrackers(project),
                 )
             },
-            false
+            false,
         )
         return values.getOrPut(viewFile, compute)
     }

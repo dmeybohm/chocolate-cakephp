@@ -29,12 +29,12 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
         extend(
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withParent(FieldReference::class.java),
-            ViewHelperCompletionProvider()
+            ViewHelperCompletionProvider(),
         )
         extend(
             CompletionType.SMART,
             PlatformPatterns.psiElement().withParent(FieldReference::class.java),
-            ViewHelperCompletionProvider()
+            ViewHelperCompletionProvider(),
         )
     }
 
@@ -50,7 +50,7 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
 
             val parent = PsiTreeUtil.getParentOfType(
                 completionParameters.position,
-                FieldReference::class.java
+                FieldReference::class.java,
             ) ?: return
             val classReference = parent.classReference ?: return
             if (!classReference.textMatches("\$this")) {

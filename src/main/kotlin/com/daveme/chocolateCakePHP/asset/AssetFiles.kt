@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.asset
 
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
-import com.daveme.chocolateCakePHP.cake.matchesCakeTwoAppDirectory
-import com.daveme.chocolateCakePHP.cake.pluginRootDirectoryFromTemplatesDir
+import com.daveme.chocolateCakePHP.cake.matchesCakeTwoAppDir
+import com.daveme.chocolateCakePHP.cake.pluginRootDirOfTemplatesDir
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeOrPluginConfig
@@ -79,18 +79,18 @@ fun assetFileNameCandidates(kind: AssetKind, name: String): Set<String> {
 }
 
 private fun configuredWebroot(settings: Settings, config: ThemeOrPluginConfig): VirtualFile? {
-    val directory = settings.configuredDirectory(config.pluginPath) ?: return null
+    val directory = settings.configuredDir(config.pluginPath) ?: return null
     return findRelativeFile(directory, config.assetPath)?.takeIf { it.isDirectory }
 }
 
 /**
  * The CakePHP 2 app directory at or above [directory].
  */
-private fun cakeTwoAppDirectoryAbove(directory: VirtualFile?, settings: Settings): VirtualFile? =
-    generateSequence(directory) { it.parent }.firstOrNull { matchesCakeTwoAppDirectory(it, settings) }
+private fun cakeTwoAppDirAbove(settings: Settings, directory: VirtualFile?): VirtualFile? =
+    generateSequence(directory) { it.parent }.firstOrNull { matchesCakeTwoAppDir(settings, it) }
 
-private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> {
-    val themed = findRelativeFile(appDirectory, "View/Themed") ?: return emptyList()
+private fun cakeTwoThemedWebroots(appDir: VirtualFile): List<VirtualFile> {
+    val themed = findRelativeFile(appDir, "View/Themed") ?: return emptyList()
     return themed.children.mapNotNull { theme ->
         theme.findChild("webroot")?.takeIf { it.isDirectory }
     }
@@ -103,15 +103,15 @@ private fun cakeTwoThemedWebroots(appDirectory: VirtualFile): List<VirtualFile> 
 fun appWebrootOfViewFile(settings: Settings, viewFile: VirtualFile): VirtualFile? {
     val templatesDir = templatesDirOfViewFile(settings, viewFile) ?: return null
     if (templatesDir.conventions == ViewConventions.CakeTwo) {
-        val appDirectory = cakeTwoAppDirectoryAbove(templatesDir.directory, settings)
-            ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
-        return appDirectory?.findChild("webroot")?.takeIf { it.isDirectory }
+        val appDir = cakeTwoAppDirAbove(settings, templatesDir.directory)
+            ?: settings.configuredDir(settings.cakeTwoAppDir)
+        return appDir?.findChild("webroot")?.takeIf { it.isDirectory }
     }
-    settings.rootDirectory?.findChild("webroot")?.takeIf { it.isDirectory }?.let { return it }
-    if (isInConfiguredPlugin(viewFile, settings)) {
+    settings.rootDir?.findChild("webroot")?.takeIf { it.isDirectory }?.let { return it }
+    if (isInConfiguredPlugin(settings, viewFile)) {
         return null
     }
-    val pluginRoot = pluginRootDirectoryFromTemplatesDir(templatesDir) ?: return null
+    val pluginRoot = pluginRootDirOfTemplatesDir(templatesDir) ?: return null
     return pluginRoot.findChild("webroot")?.takeIf { it.isDirectory }
 }
 
@@ -120,10 +120,10 @@ private fun themeWebroots(settings: Settings, appWebroot: VirtualFile?): List<Vi
     if (!settings.cakeTwoEnabled) {
         return configured
     }
-    val appDirectory = appWebroot?.parent?.takeIf { matchesCakeTwoAppDirectory(it, settings) }
-        ?: settings.configuredDirectory(settings.cakeTwoAppDirectory)
+    val appDir = appWebroot?.parent?.takeIf { matchesCakeTwoAppDir(settings, it) }
+        ?: settings.configuredDir(settings.cakeTwoAppDir)
         ?: return configured
-    return (configured + cakeTwoThemedWebroots(appDirectory)).distinct()
+    return (configured + cakeTwoThemedWebroots(appDir)).distinct()
 }
 
 /**
@@ -176,24 +176,24 @@ fun webrootOfFile(settings: Settings, file: VirtualFile): VirtualFile? {
         configuredWebroot(settings, config)?.let { knownWebroots.add(it) }
     }
     if (settings.cakeThreeOrLaterEnabled) {
-        settings.rootDirectory?.findChild("webroot")?.let { knownWebroots.add(it) }
+        settings.rootDir?.findChild("webroot")?.let { knownWebroots.add(it) }
     }
     return generateSequence(file.parent) { it.parent }.firstOrNull { directory ->
         directory in knownWebroots ||
-            (settings.cakeTwoEnabled && directory.name == "webroot" && isCakeTwoWebroot(directory, settings))
+            (settings.cakeTwoEnabled && directory.name == "webroot" && isCakeTwoWebroot(settings, directory))
     }
 }
 
-private fun isCakeTwoWebroot(webroot: VirtualFile, settings: Settings): Boolean {
+private fun isCakeTwoWebroot(settings: Settings, webroot: VirtualFile): Boolean {
     val parent = webroot.parent ?: return false
-    if (matchesCakeTwoAppDirectory(parent, settings)) {
+    if (matchesCakeTwoAppDir(settings, parent)) {
         return true
     }
     // View/Themed/{Name}/webroot
     val themed = parent.parent ?: return false
     val view = themed.parent ?: return false
     val app = view.parent ?: return false
-    return themed.name == "Themed" && view.name == "View" && matchesCakeTwoAppDirectory(app, settings)
+    return themed.name == "Themed" && view.name == "View" && matchesCakeTwoAppDir(settings, app)
 }
 
 /**

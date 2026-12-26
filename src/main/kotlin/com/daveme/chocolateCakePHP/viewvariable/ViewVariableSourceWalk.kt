@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.viewvariable
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.templateKeyOfPath
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
@@ -160,13 +160,13 @@ internal class ViewVariableSourceWalk(
         if (renders.isEmpty()) {
             return true
         }
-        val controllerName = controllerPathFromControllerFile(step.reference.file)?.name
+        val controllerName = controllerPathOfControllerFile(step.reference.file)?.name
         return renderingTemplatePaths(settings, step.reference, plugin, step.node.viewFile).any { path ->
             when (path) {
                 // A path that can't be read may be the directory of the calling file:
                 TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }
                 is TemplatePath.Known -> path.context(root.conventions, plugin, controllerName).let { context ->
-                    renders.all { it.reachesIn(context, settings) }
+                    renders.all { it.reachesIn(settings, context) }
                 }
             }
         }
@@ -183,7 +183,7 @@ internal class ViewVariableSourceWalk(
         return if (!reference.nameWithoutExtension.isAnyControllerClass() && cellName != null) {
             cellActionKey(cellName, method.name, plugin)
         } else {
-            val controllerPath = controllerPathFromControllerFile(reference.file) ?: return null
+            val controllerPath = controllerPathOfControllerFile(reference.file) ?: return null
             controllerMethodKey(controllerPath, method.name, plugin)
         }
     }
@@ -221,7 +221,7 @@ internal class ViewVariableSourceWalk(
             return null
         }
         val templatesDir = templatesDirOfViewFile(settings, reference.file) ?: return null
-        val key = templateKeyOfPath(templatesDir, settings, reference.path)
+        val key = templateKeyOfPath(settings, templatesDir, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }
 

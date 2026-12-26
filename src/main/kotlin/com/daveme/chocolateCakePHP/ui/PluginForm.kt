@@ -55,7 +55,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
                     comment(
                         "Plugin paths are relative to the directory containing composer.json " +
                             "(e.g. <code>plugins/MyPlugin</code> for CakePHP 3+, " +
-                            "<code>app/Plugin/MyPlugin</code> for CakePHP 2)."
+                            "<code>app/Plugin/MyPlugin</code> for CakePHP 2).",
                     )
                 }
                 row {
@@ -69,7 +69,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
                 row {
                     comment(
                         "Theme paths are relative to the directory containing composer.json " +
-                            "(e.g. <code>app/View/Themed/MyTheme</code> for CakePHP 2)."
+                            "(e.g. <code>app/View/Themed/MyTheme</code> for CakePHP 2).",
                     )
                 }
                 row {
@@ -164,7 +164,7 @@ class PluginForm(private val project: Project) : SearchableConfigurable {
                 themeConfigs = themeTableModel.items.map { it.toThemeConfig() },
                 // Clear legacy lists:
                 pluginNamespaces = listOf(),
-            )
+            ),
         )
     }
 

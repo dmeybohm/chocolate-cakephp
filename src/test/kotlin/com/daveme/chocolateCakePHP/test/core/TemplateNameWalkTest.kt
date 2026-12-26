@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.test.core
 
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -94,7 +94,7 @@ class TemplateNameWalkTest : BasePlatformTestCase() {
     )
 
     fun `test the names an expression can have`() {
-        val differing = cases.map { it to templateNamesFromExpression(argumentOf(it.code)) }
+        val differing = cases.map { it to templateNamesOfExpression(argumentOf(it.code)) }
             .filter { (case, names) -> names != case.names.toList() }
             .map { (case, names) -> "${case.label}: expected ${case.names.toList()}, read $names" }
         assertEquals("", differing.joinToString("\n"))

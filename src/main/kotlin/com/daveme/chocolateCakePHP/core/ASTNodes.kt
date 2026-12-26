@@ -46,36 +46,36 @@ private fun Char.isAsciiLetter(): Boolean =
 private fun Char.lowerAscii(): Char =
     if (this in 'A'..'Z') (this + 32) else this
 
-fun ASTNode.isVariable() = equalsAlphaIgnoreCase(this.elementType.toString(), VARIABLE)
-fun ASTNode.isClass() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS)
-fun ASTNode.isClassMethod() = equalsAlphaIgnoreCase(this.elementType.toString(), CLASS_METHOD)
-fun ASTNode.isIdentifier() = equalsAlphaIgnoreCase(this.elementType.toString(), IDENTIFIER)
-fun ASTNode.isMethodReference() = this.elementType == PhpElementTypes.METHOD_REFERENCE
-fun ASTNode.isParameterList() = this.elementType == PhpElementTypes.PARAMETER_LIST
-fun ASTNode.isAssignmentExpression() = this.elementType == PhpElementTypes.ASSIGNMENT_EXPRESSION
-fun ASTNode.isFieldReference() = this.elementType == PhpElementTypes.FIELD_REFERENCE
-fun ASTNode.isString() = this.elementType == PhpElementTypes.STRING
-fun ASTNode.isHeredoc() = this.elementType == PhpElementTypes.HEREDOC
-fun ASTNode.isArrayCreationExpression() = this.elementType == PhpElementTypes.ARRAY_CREATION_EXPRESSION
-fun ASTNode.isFunctionCall() = this.elementType == PhpElementTypes.FUNCTION_CALL
-fun ASTNode.isArrayAccessExpression() = this.elementType == PhpElementTypes.ARRAY_ACCESS_EXPRESSION
-fun ASTNode.isHashArrayElement() = this.elementType == PhpElementTypes.HASH_ARRAY_ELEMENT
-fun ASTNode.isArrayKey() = this.elementType == PhpElementTypes.ARRAY_KEY
-fun ASTNode.isArrayValue() = this.elementType == PhpElementTypes.ARRAY_VALUE
-fun ASTNode.isTernaryExpression() = this.elementType == PhpElementTypes.TERNARY_EXPRESSION
-fun ASTNode.isMatchExpression() = this.elementType == PhpElementTypes.MATCH_EXPRESSION
-fun ASTNode.isMatchArm() = this.elementType == PhpElementTypes.MATCH_ARM
-fun ASTNode.isParenthesizedExpression() = this.elementType == PhpElementTypes.PARENTHESIZED_EXPRESSION
-fun ASTNode.isDefaultMatchArm() = this.elementType == PhpElementTypes.DEFAULT_MATCH_ARM
-private fun ASTNode.isFunction() = equalsAlphaIgnoreCase(this.elementType.toString(), FUNCTION)
-private fun ASTNode.isClosure() = this.elementType == PhpElementTypes.CLOSURE
+fun ASTNode.isVariable() = equalsAlphaIgnoreCase(elementType.toString(), VARIABLE)
+fun ASTNode.isClass() = equalsAlphaIgnoreCase(elementType.toString(), CLASS)
+fun ASTNode.isClassMethod() = equalsAlphaIgnoreCase(elementType.toString(), CLASS_METHOD)
+fun ASTNode.isIdentifier() = equalsAlphaIgnoreCase(elementType.toString(), IDENTIFIER)
+fun ASTNode.isMethodReference() = elementType == PhpElementTypes.METHOD_REFERENCE
+fun ASTNode.isParameterList() = elementType == PhpElementTypes.PARAMETER_LIST
+fun ASTNode.isAssignmentExpression() = elementType == PhpElementTypes.ASSIGNMENT_EXPRESSION
+fun ASTNode.isFieldReference() = elementType == PhpElementTypes.FIELD_REFERENCE
+fun ASTNode.isString() = elementType == PhpElementTypes.STRING
+fun ASTNode.isHeredoc() = elementType == PhpElementTypes.HEREDOC
+fun ASTNode.isArrayCreationExpression() = elementType == PhpElementTypes.ARRAY_CREATION_EXPRESSION
+fun ASTNode.isFunctionCall() = elementType == PhpElementTypes.FUNCTION_CALL
+fun ASTNode.isArrayAccessExpression() = elementType == PhpElementTypes.ARRAY_ACCESS_EXPRESSION
+fun ASTNode.isHashArrayElement() = elementType == PhpElementTypes.HASH_ARRAY_ELEMENT
+fun ASTNode.isArrayKey() = elementType == PhpElementTypes.ARRAY_KEY
+fun ASTNode.isArrayValue() = elementType == PhpElementTypes.ARRAY_VALUE
+fun ASTNode.isTernaryExpression() = elementType == PhpElementTypes.TERNARY_EXPRESSION
+fun ASTNode.isMatchExpression() = elementType == PhpElementTypes.MATCH_EXPRESSION
+fun ASTNode.isMatchArm() = elementType == PhpElementTypes.MATCH_ARM
+fun ASTNode.isParenthesizedExpression() = elementType == PhpElementTypes.PARENTHESIZED_EXPRESSION
+fun ASTNode.isDefaultMatchArm() = elementType == PhpElementTypes.DEFAULT_MATCH_ARM
+private fun ASTNode.isFunction() = equalsAlphaIgnoreCase(elementType.toString(), FUNCTION)
+private fun ASTNode.isClosure() = elementType == PhpElementTypes.CLOSURE
 
 /**
  * A node that introduces a new local variable scope: a method, a function, or a closure.
  * Arrow functions (`fn() => ...`) count as a scope too, even though PHP captures the
  * enclosing scope by value. This is a known simplification.
  */
-fun ASTNode.isScopeNode() = this.isClassMethod() || this.isFunction() || this.isClosure()
+fun ASTNode.isScopeNode() = isClassMethod() || isFunction() || isClosure()
 
 /**
  * Calls [action] on each direct child of this node, in order, without making a list of them.

@@ -5,8 +5,8 @@ import com.daveme.chocolateCakePHP.cake.cellDirName
 import com.daveme.chocolateCakePHP.cake.isInConcatenation
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateArgumentOfLiteral
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
@@ -37,7 +37,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
             ?: return PsiElement.EMPTY_ARRAY
 
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY
         val parameterList = argument.parent as? ParameterList ?: return PsiElement.EMPTY_ARRAY
         val methodRef = parameterList.parent as? MethodReference ?: return PsiElement.EMPTY_ARRAY
         if (parameterList.parameters.getOrNull(0) != argument) {
@@ -73,8 +73,8 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         renderRef: MethodReference,
         template: String,
     ): Array<PsiElement> {
-        val cellNames = cellCallsFromReceiver(renderRef.classReference)
-            .flatMap { templateNamesFromExpression(it.parameterList?.parameters?.getOrNull(0)) }
+        val cellNames = cellCallsOfReceiver(renderRef.classReference)
+            .flatMap { templateNamesOfExpression(it.parameterList?.parameters?.getOrNull(0)) }
             .mapNotNull { parseCellName(it) }
             .distinct()
         if (cellNames.isEmpty()) {
@@ -82,17 +82,17 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         }
         val project = psiElement.project
         val file = psiElement.containingFile?.originalFile?.virtualFile ?: return PsiElement.EMPTY_ARRAY
-        val cellDirectory = viewFileOf(settings, file)?.conventions?.cellDirectory
-        if (cellDirectory != null) {
+        val cellDir = viewFileOf(settings, file)?.conventions?.cellDir
+        if (cellDir != null) {
             return cellNames.flatMap { cellName ->
-                val key = cellRenderTemplateKey(cellDirectory, cellName, template, settings)
+                val key = cellRenderTemplateKey(settings, cellDir, cellName, template)
                     ?: return@flatMap emptyList()
                 cellCallResolution(settings, file, cellName, key)?.files(project).orEmpty()
             }.distinct().toTypedArray()
         }
         // Outside a view file, such as in a helper:
         val containingFile = psiElement.containingFile ?: return PsiElement.EMPTY_ARRAY
-        val renderedTemplate = renderedTemplateName(template, settings)
+        val renderedTemplate = renderedTemplateName(settings, template)
         return cellNames.flatMap { cellName ->
             val plugin = cellName.plugin?.takeIf { settings.findPluginConfigByName(it) != null }
             outsideViewResolution(settings, containingFile, plugin) {

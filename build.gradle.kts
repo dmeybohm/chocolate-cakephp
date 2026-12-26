@@ -107,7 +107,7 @@ intellijPlatform {
         }
         freeArgs = listOf(
             "-mute",
-            "TemplateWordInPluginId"
+            "TemplateWordInPluginId",
         )
         failureLevel = listOf(
             VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
@@ -134,7 +134,7 @@ intellijPlatformTesting {
                         "-Drobot-server.port=8082",
                         "-Dide.mac.message.dialogs.as.sheets=false",
                         "-Djb.privacy.policy.text=<!--999.999-->",
-                        "-Djb.consents.confirmation.enabled=false"
+                        "-Djb.consents.confirmation.enabled=false",
                     )
                 }
             }
@@ -204,7 +204,7 @@ tasks {
                 throw GradleException(
                     "No Marketplace plugin jars were found to remove from the test classpath, " +
                         "so plugins may be on it twice. " +
-                        "See features/2026/12/dedupe-php-plugin-test-classpath.md."
+                        "See features/2026/12/dedupe-php-plugin-test-classpath.md.",
                 )
             }
         }
@@ -226,7 +226,7 @@ tasks {
             dependsOn(fetch)
             systemProperty(
                 "chocolateCakePHP.vendor.cake$major",
-                fetch.get().outputDir.get().asFile.absolutePath
+                fetch.get().outputDir.get().asFile.absolutePath,
             )
         }
         // -PtestCake=N runs one CakePHP version's tests, so that CI can run each version as its

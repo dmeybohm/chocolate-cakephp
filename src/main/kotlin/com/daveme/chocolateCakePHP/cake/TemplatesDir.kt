@@ -14,12 +14,12 @@ data class TemplatesDir(val directory: VirtualFile, val conventions: ViewConvent
 /**
  * The templates directories of the app whose top source directory is [topDir].
  */
-fun mainTemplatesDirs(topDir: TopSourceDirectory): List<TemplatesDir> =
+fun mainTemplatesDirs(topDir: TopSourceDir): List<TemplatesDir> =
     when (topDir) {
-        is AppDirectory -> listOfNotNull(
+        is AppDir -> listOfNotNull(
             findRelativeFile(topDir.directory, "View")?.let { TemplatesDir(it, ViewConventions.CakeTwo) },
         )
-        is SrcDirectory -> listOfNotNull(
+        is SrcDir -> listOfNotNull(
             findRelativeFile(topDir.directory.parent, "templates")
                 ?.let { TemplatesDir(it, ViewConventions.cakeFourOrLater) },
             findRelativeFile(topDir.directory, "Template")?.let { TemplatesDir(it, ViewConventions.cakeThree) },
@@ -45,10 +45,10 @@ fun templatesDirOfViewFile(
         if (hasCakeFourOrLater && parent?.name == "templates") {
             return TemplatesDir(parent, ViewConventions.cakeFourOrLater)
         }
-        if (hasCakeThree && parent != null && matchesAppDirectory(parent, settings) && child.name == "Template") {
+        if (hasCakeThree && parent != null && matchesAppDir(settings, parent) && child.name == "Template") {
             return TemplatesDir(child, ViewConventions.cakeThree)
         }
-        if (hasCakeTwo && isCakeTwoTemplatesDirectory(child, settings)) {
+        if (hasCakeTwo && isCakeTwoTemplatesDir(settings, child)) {
             return TemplatesDir(child, ViewConventions.CakeTwo)
         }
         child = parent
@@ -61,15 +61,15 @@ fun templatesDirOfViewFile(
  * Whether [directory] is the `View` directory of a CakePHP 2 app or plugin, or the directory of
  * one theme, such as `app/View/Themed/MyTheme`.
  */
-private fun isCakeTwoTemplatesDirectory(directory: VirtualFile, settings: Settings): Boolean {
+private fun isCakeTwoTemplatesDir(settings: Settings, directory: VirtualFile): Boolean {
     val parent = directory.parent ?: return false
     val grandparent = parent.parent
     val greatGrandparent = grandparent?.parent
-    val isBelowApp = greatGrandparent != null && matchesCakeTwoAppDirectory(greatGrandparent, settings)
+    val isBelowApp = greatGrandparent != null && matchesCakeTwoAppDir(settings, greatGrandparent)
     if (directory.name == "View") {
-        return matchesCakeTwoAppDirectory(parent, settings) ||
+        return matchesCakeTwoAppDir(settings, parent) ||
             isBelowApp ||
-            configuredCakeTwoPluginOfDirectory(parent, settings) != null
+            configuredCakeTwoPluginOfDir(settings, parent) != null
     }
     return isBelowApp && parent.name == "Themed" && grandparent?.name == "View"
 }
@@ -80,11 +80,11 @@ fun templatesDirOfViewFile(
 ): TemplatesDir? {
     return templatesDirOfViewFile(
         settings,
-        file.originalFile.virtualFile ?: return null
+        file.originalFile.virtualFile ?: return null,
     )
 }
 
-fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
+fun pluginRootDirOfTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
     var directory = templatesDir.directory
     repeat(templatesDir.conventions.templatesDirDepth) {
         directory = directory.parent ?: return null
@@ -98,23 +98,23 @@ fun pluginRootDirectoryFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile
  * For CakePHP 3, this is the parent of the parent of the Template directory (parent of src).
  * For CakePHP 2, this is the parent of the View directory.
  */
-private fun pluginRootDirectoryFromViewFile(
+private fun pluginRootDirOfViewFile(
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
     val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return null
-    return pluginRootDirectoryFromTemplatesDir(templatesDir)
+    return pluginRootDirOfTemplatesDir(templatesDir)
 }
 
 /**
  * The application root directory, which configured plugin and theme paths are relative to.
  */
-fun appRootDirectoryFromViewFile(
+fun appRootDirOfViewFile(
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
-    pluginRootDirectoryFromViewFile(settings, virtualFile) ?: return null
-    return settings.rootDirectory
+    pluginRootDirOfViewFile(settings, virtualFile) ?: return null
+    return settings.rootDir
 }
 
 fun isCakeViewFile(settings: Settings, file: PsiFile): Boolean =
@@ -134,24 +134,24 @@ fun defaultPathOfSourceFile(
     projectDir: VirtualFile,
     sourceFile: VirtualFile,
 ): String? {
-    val controllerPath = controllerPathFromControllerFile(sourceFile)
+    val controllerPath = controllerPathOfControllerFile(sourceFile)
     if (controllerPath != null) {
         return controllerPath.defaultTemplatePath
     }
-    val cellPath = cellPathFromCellFile(projectDir, sourceFile)
+    val cellPath = cellPathOfCellFile(projectDir, sourceFile)
     if (cellPath != null) {
         return cellPath.defaultTemplatePath
     }
 
     val containingDir = sourceFile.parent ?: return null
-    return directoryInTemplatesDir(projectDir, containingDir)
+    return dirInTemplatesDir(projectDir, containingDir)
 }
 
 /**
  * The path of the directory [sourceFile] under the templates directory it is in, with a trailing
  * slash, or null when it is in none.
  */
-private fun directoryInTemplatesDir(
+private fun dirInTemplatesDir(
     projectDir: VirtualFile,
     sourceFile: VirtualFile
 ): String? {

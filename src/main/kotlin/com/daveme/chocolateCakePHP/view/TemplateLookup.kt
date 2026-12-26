@@ -2,23 +2,23 @@ package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerPath
 import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
-import com.daveme.chocolateCakePHP.cake.AppDirectory
+import com.daveme.chocolateCakePHP.cake.AppDir
 import com.daveme.chocolateCakePHP.cake.CellPath
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.daveme.chocolateCakePHP.cake.SrcDirectory
+import com.daveme.chocolateCakePHP.cake.SrcDir
 import com.daveme.chocolateCakePHP.cake.TemplateAnchor
 import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
-import com.daveme.chocolateCakePHP.cake.TopSourceDirectory
+import com.daveme.chocolateCakePHP.cake.TopSourceDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathOfFile
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.mainTemplatesDirs
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
+import com.daveme.chocolateCakePHP.cake.topSourceDirOfSourceFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.intellij.openapi.project.guessProjectDir
@@ -91,14 +91,14 @@ class ClassTemplateLookup private constructor(
         dataViewKey: String,
         conventions: ViewConventions,
     ): Boolean =
-        ownerPath !is CellPath && templateKeysOf(names, settings).any { anchoredKey ->
+        ownerPath !is CellPath && templateKeysOf(settings, names).any { anchoredKey ->
             anchoredKey.plugin == prefix &&
                 settings.dataViewExtensions.any { anchoredKey.dataViewKey(it, conventions) == dataViewKey }
         }
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
+        val templatePath = addViewFilenameExtension(settings, dirConventions, key)
         val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(
             dirConventions,
@@ -117,13 +117,13 @@ class ClassTemplateLookup private constructor(
          */
         fun of(settings: Settings, file: PsiFile): ClassTemplateLookup? {
             val virtualFile = file.originalFile.virtualFile ?: return null
-            val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return null
+            val ownerPath = actionOwnerPathOfFile(settings, virtualFile) ?: return null
             val projectDir = settings.project.guessProjectDir() ?: return null
             val templatesDirConventions = templatesDirsOfSourceFile(settings, file.originalFile)
                 .map { it.conventions }
                 .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(settings, virtualFile)
-            val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
+            val plugin = conventions.pluginOf(settings, virtualFile, projectDir)
             return ClassTemplateLookup(
                 settings,
                 projectDir,
@@ -155,7 +155,7 @@ fun outsideViewResolution(
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
+        val templatePath = addViewFilenameExtension(settings, dirConventions, key)
         val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
@@ -166,30 +166,30 @@ fun outsideViewResolution(
  * belongs to, or the app's of the same version when that has none.
  */
 private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
-    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file)
-    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty()
-        .ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
+    val topSourceDir = topSourceDirOfSourceFile(settings, file)
+    return topSourceDir?.let(::mainTemplatesDirs).orEmpty()
+        .ifEmpty { appTemplatesDirs(settings, topSourceDir) }
 }
 
 /**
- * The templates directories of the app of the version [topSourceDirectory] is of, or of the first
+ * The templates directories of the app of the version [topSourceDir] is of, or of the first
  * enabled version that has any when it is null.
  */
-private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDirectory?): List<TemplatesDir> {
-    val root = settings.rootDirectory ?: return emptyList()
-    val topDirectories = listOfNotNull(
-        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDirectory) {
-            findRelativeFile(root, settings.appDirectory)?.let(::SrcDirectory)
+private fun appTemplatesDirs(settings: Settings, topSourceDir: TopSourceDir?): List<TemplatesDir> {
+    val root = settings.rootDir ?: return emptyList()
+    val topDirs = listOfNotNull(
+        if (settings.cakeThreeOrLaterEnabled && topSourceDir !is AppDir) {
+            findRelativeFile(root, settings.appDir)?.let(::SrcDir)
         } else {
             null
         },
-        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDirectory) {
-            findRelativeFile(root, settings.cakeTwoAppDirectory)?.let(::AppDirectory)
+        if (settings.cakeTwoEnabled && topSourceDir !is SrcDir) {
+            findRelativeFile(root, settings.cakeTwoAppDir)?.let(::AppDir)
         } else {
             null
         },
     )
-    return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
+    return topDirs.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
 }
 
 /**
@@ -201,8 +201,8 @@ data class ActionViewFiles(val files: List<PsiFile>, val locations: ViewFileLoca
  * The keys of the template names [names], the default first: an action's own template, then the
  * names its calls give, then an action's own template under each template path.
  */
-fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<AnchoredTemplateKey> {
-    fun keysOf(name: GivenTemplateName) = templateKeysOf(name.name, context(name.templatePaths), settings)
+fun ClassTemplateLookup.templateKeysOf(settings: Settings, names: MethodTemplateNames): List<AnchoredTemplateKey> {
+    fun keysOf(name: GivenTemplateName) = templateKeysOf(settings, name.name, context(name.templatePaths))
     val actionAnchoredKeys = names.actionName?.let(::keysOf).orEmpty()
     val actionDefault = actionAnchoredKeys.filter { it.anchor.fromDefaultPath }
     return actionDefault + names.names.flatMap(::keysOf) + (actionAnchoredKeys - actionDefault.toSet())
@@ -214,7 +214,7 @@ fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Set
  * is the default, and under each template path after the other names.
  */
 fun ClassTemplateLookup.actionViewFiles(settings: Settings, names: MethodTemplateNames): ActionViewFiles? {
-    val anchoredKeys = templateKeysOf(names, settings)
+    val anchoredKeys = templateKeysOf(settings, names)
     val defaultAnchoredKey = anchoredKeys.firstOrNull() ?: return null
     val defaultResolution = resolution(defaultAnchoredKey) ?: return null
     val others = anchoredKeys.drop(1)
@@ -260,7 +260,7 @@ fun controllerTemplateNames(settings: Settings, call: PsiElement): List<Controll
     val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
     val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
-        val anchoredKeys = templateKeysOf(literal.name, context, settings)
+        val anchoredKeys = templateKeysOf(settings, literal.name, context)
         val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) }.ifEmpty { null }
             ?: return@mapNotNull null
         // A data view of the name renders in its place:

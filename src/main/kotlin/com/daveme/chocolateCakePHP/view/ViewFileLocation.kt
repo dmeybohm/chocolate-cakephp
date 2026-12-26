@@ -21,7 +21,7 @@ data class ViewFileLocation(
         get() = "${templatesDirPath}/${pathInTemplatesDir}"
 
     fun toVirtualFile(templatesDir: TemplatesDir): VirtualFile? =
-        findRelativeFile(templatesDir.directory, this.pathInTemplatesDir)
+        findRelativeFile(templatesDir.directory, pathInTemplatesDir)
 }
 
 /**

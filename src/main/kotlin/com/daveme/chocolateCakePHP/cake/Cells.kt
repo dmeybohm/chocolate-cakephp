@@ -62,7 +62,7 @@ fun cellClassFqn(settings: Settings, cellName: CellName): String {
  * The name `cell()` takes for a cell class, or null when the class is not under the
  * `View\Cell` namespace of the given namespace.
  */
-fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
+fun cellNameOfClassFqn(namespace: String, classFqn: String): String? {
     val prefix = "${namespace}\\View\\Cell\\"
     if (!classFqn.startsWith(prefix, ignoreCase = true) || !classFqn.endsWith("Cell")) {
         return null
@@ -78,7 +78,7 @@ fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
  * The name of the directory that cells' templates are under.
  */
 val ViewConventions.cellDirName: String
-    get() = cellDirectory ?: "Cell"
+    get() = cellDir ?: "Cell"
 
 /**
  * The template path of a cell's templates, such as `cell/Admin/Inventory/`.
@@ -94,13 +94,13 @@ data class CellPath(
  * The name `cell()` takes for a cell class file under a `View/Cell` directory, such as
  * `Admin/Inventory` for `View/Cell/Admin/InventoryCell.php`, or null for any other file.
  */
-fun cellNameFromCellFile(cellFile: VirtualFile): String? =
-    cellNameFromPath(cellFile.path)
+fun cellNameOfCellFile(cellFile: VirtualFile): String? =
+    cellNameOfPath(cellFile.path)
 
 /**
  * The name `cell()` takes for the cell class file at [path], or null for any other path.
  */
-fun cellNameFromPath(path: String): String? {
+fun cellNameOfPath(path: String): String? {
     val parts = path.split("/")
     val cellDirIndex = (parts.size - 2 downTo 1).firstOrNull {
         parts[it] == "Cell" && parts[it - 1] == "View"
@@ -114,21 +114,21 @@ fun cellNameFromPath(path: String): String? {
 }
 
 fun isCakeCellFile(file: VirtualFile): Boolean =
-    cellNameFromCellFile(file) != null
+    cellNameOfCellFile(file) != null
 
 /**
  * The template path of the cell class in [cellFile], or null for any other file.
  */
-fun cellPathFromCellFile(projectDir: VirtualFile, cellFile: VirtualFile): CellPath? {
-    val name = cellNameFromCellFile(cellFile) ?: return null
-    return CellPath(name, cellDirNameFromSourceFile(projectDir, cellFile))
+fun cellPathOfCellFile(projectDir: VirtualFile, cellFile: VirtualFile): CellPath? {
+    val name = cellNameOfCellFile(cellFile) ?: return null
+    return CellPath(name, cellDirNameOfSourceFile(projectDir, cellFile))
 }
 
 /**
  * The cell template directory name for a source file: `cell` in CakePHP 4+ and `Cell` in
  * CakePHP 3, found from the templates directory the file belongs to.
  */
-fun cellDirNameFromSourceFile(projectDir: VirtualFile, sourceFile: VirtualFile): String {
+fun cellDirNameOfSourceFile(projectDir: VirtualFile, sourceFile: VirtualFile): String {
     var currentDir: VirtualFile? = sourceFile.parent
     while (currentDir != null) {
         val templatesDir = if (currentDir.name == "templates" || currentDir.name == "Template") {

@@ -19,7 +19,7 @@ abstract class Cake4BaseTestCase : BaseTestCase() {
         resetSettings {
             cakeThreeOrLaterForceEnabled = true
             cakeTwoForceEnabled = false
-            appDirectory = "src4"
+            appDir = "src4"
             pluginConfigs = listOf(CakeThreeOrLaterPluginConfig(
                 pluginName = "TestPlugin",
                 namespace = "\\TestPlugin",

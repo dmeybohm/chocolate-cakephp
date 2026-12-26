@@ -40,7 +40,7 @@ object Inflector {
         "(ax|cris|test)is$" to "$1es",
         "s$" to "s",
         "^$" to "",
-        "$" to "s"
+        "$" to "s",
     )
 
     private val singular = listOf(
@@ -78,7 +78,7 @@ object Inflector {
         "(n)ews$" to "$1ews",
         "eaus$" to "eau",
         "^(.*us)$" to "$1",
-        "s$" to ""
+        "s$" to "",
     )
 
     private val uninflectedPatterns = listOf(
@@ -112,7 +112,7 @@ object Inflector {
         "sea[- ]bass",
         "series",
         "species",
-        "weather"
+        "weather",
     )
 
     private val irregular = hashMapOf(
@@ -182,7 +182,7 @@ object Inflector {
 
     private val uninflectedRegex = Regex(
         "^(" + uninflectedPatterns.joinToString("|") + ")$",
-        RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE,
     )
 
     fun singularize(plural: String): String {
@@ -242,7 +242,7 @@ private val matchUpperCase = Regex("([A-Z])")
  * `movie_reviews` for `MovieReviews`.
  */
 fun String.camelCaseToUnderscore(): String {
-    val removeFirst = this.isNotEmpty() && this[0].isUpperCase()
+    val removeFirst = isNotEmpty() && this[0].isUpperCase()
     val result = matchUpperCase.replace(this, "_$1")
     return if (removeFirst) {
         result.substring(1).lowercase()
@@ -267,7 +267,7 @@ fun String.latinCapitalize(): String =
  * This name with each word after the first capitalized, such as `movieReviews` for `movie_reviews`.
  */
 fun String.underscoreToCamelCase(): String =
-    this.split('_')
+    split('_')
         .mapIndexed { index, s ->
             if (index == 0) {
                 s

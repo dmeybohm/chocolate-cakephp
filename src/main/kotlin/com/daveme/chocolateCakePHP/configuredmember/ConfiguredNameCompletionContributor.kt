@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
-import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
+import com.daveme.chocolateCakePHP.cake.tableAliasesOfClassFqn
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.core.CompleteStringParameter
 import com.daveme.chocolateCakePHP.core.Settings
@@ -80,7 +80,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
             }
 
             val prefixed = resultSet.withPrefixMatcher(literalPrefix(literal, parameters))
-            for ((name, classFqn) in candidates(phpIndex, settings, position.kind, isCakeTwo)) {
+            for ((name, classFqn) in candidates(settings, phpIndex, position.kind, isCakeTwo)) {
                 if (aliasOf(name) in excludedAliases) {
                     continue
                 }
@@ -88,7 +88,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
                     LookupElementBuilder.create(name)
                         .withIcon(PhpIcons.CLASS)
                         .withTypeText(classFqn.removePrefix("\\"))
-                        .withInsertHandler(CompleteStringParameter())
+                        .withInsertHandler(CompleteStringParameter()),
                 )
             }
         }
@@ -206,8 +206,8 @@ private data class LoadableName(val name: String, val classFqn: String)
 
 // The names of the classes of [kind] that can be loaded.
 private fun candidates(
-    phpIndex: PhpIndex,
     settings: Settings,
+    phpIndex: PhpIndex,
     kind: MemberKind,
     isCakeTwo: Boolean
 ): List<LoadableName> {
@@ -258,7 +258,7 @@ private fun cakeThreeOrLaterNames(settings: Settings, classFqn: String, kind: Me
     val subNamespace = when (kind) {
         MemberKind.COMPONENT -> "Controller\\Component"
         MemberKind.HELPER -> "View\\Helper"
-        MemberKind.TABLE, MemberKind.ASSOCIATION -> return tableAliasesFromClassFqn(settings, classFqn)
+        MemberKind.TABLE, MemberKind.ASSOCIATION -> return tableAliasesOfClassFqn(settings, classFqn)
     }
     val suffix = suffixOf(kind)
     val namespaces = listOf(null to "\\Cake", null to settings.appNamespace) +

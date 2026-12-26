@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.core.CakeIcons
-import com.daveme.chocolateCakePHP.core.createDirectoriesIfMissing
+import com.daveme.chocolateCakePHP.core.createDirsIfMissing
 import com.daveme.chocolateCakePHP.core.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -63,7 +63,7 @@ class CreateViewFileAction(
                 object : InputValidator {
                     override fun checkInput(inputString: String?): Boolean = true
                     override fun canClose(inputString: String?): Boolean = true
-                }
+                },
             )
             if (userInput != null) userInput else null
         } else {
@@ -111,7 +111,7 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
         return null
     }
     val filename = filePath.substringAfterLast('/')
-    val parentDir = createDirectoriesIfMissing(baseDir, filePath.substringBeforeLast('/'))
+    val parentDir = createDirsIfMissing(baseDir, filePath.substringBeforeLast('/'))
     if (parentDir == null) {
         showErrorDialog("Failed to create directories", errorTitle)
         return null
@@ -133,7 +133,7 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
 }
 
 private fun String.mnemonicEscape(): String =
-    this.replace("_", "__")
+    replace("_", "__")
 
 fun createViewActionPopupFromLocations(
     locations: ViewFileLocations,
@@ -152,7 +152,7 @@ fun createViewActionPopupFromLocations(
             destinationPath = locations.default.fullPath,
             allowEdit = false,
             onCreated = onCreated,
-        )
+        ),
     )
     locations.others.distinctBy { it.label }.map { other ->
         defaultActionGroup.add(
@@ -161,7 +161,7 @@ fun createViewActionPopupFromLocations(
                 destinationPath = other.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
-            )
+            ),
         )
     }
     defaultActionGroup.addSeparator()
@@ -171,7 +171,7 @@ fun createViewActionPopupFromLocations(
             destinationPath = locations.default.fullPath,
             allowEdit = true,
             onCreated = onCreated,
-        )
+        ),
     )
     // A label that can be created in several places has an action for each, spelled out in full:
     val dataViews = locations.dataViews.distinctBy { it.fullPath }
@@ -188,7 +188,7 @@ fun createViewActionPopupFromLocations(
                 destinationPath = dataView.fullPath,
                 allowEdit = false,
                 onCreated = onCreated,
-            )
+            ),
         )
     }
     return defaultActionGroup

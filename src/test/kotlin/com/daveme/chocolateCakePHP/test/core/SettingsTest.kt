@@ -105,13 +105,13 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test root directory is the directory of the configured composer json`() {
         val composerJson = writeProjectFile("app/composer.json", composerJson())
         setComposerJsonPath("app/composer.json")
-        assertEquals(composerJson.parent, Settings.getInstance(project).rootDirectory)
+        assertEquals(composerJson.parent, Settings.getInstance(project).rootDir)
     }
 
     fun `test root directory is the project directory when the configured composer json is missing`() {
         writeProjectFile("composer.json", composerJson())
         setComposerJsonPath("app/composer.json")
-        assertEquals(orCreateProjectBaseDir, Settings.getInstance(project).rootDirectory)
+        assertEquals(orCreateProjectBaseDir, Settings.getInstance(project).rootDir)
     }
 
     // ========== Auto-detection tests ==========
@@ -129,7 +129,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
         val values = detected()
         assertTrue("CakePHP should be detected after composer.json creation", values.cakeThreeOrLaterPresent)
-        assertEquals("src", values.appDirectory)
+        assertEquals("src", values.appDir)
         assertTrue(settings.cakeThreeOrLaterEnabled)
     }
 
@@ -146,7 +146,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         """.trimIndent()))
         val halfTyped = detected()
         assertTrue("Detection must survive a half-typed composer.json", halfTyped.cakeThreeOrLaterPresent)
-        assertEquals("src", halfTyped.appDirectory)
+        assertEquals("src", halfTyped.appDir)
 
         writeProjectFile("composer.json", composerJson())
         assertTrue(detected().cakeThreeOrLaterPresent)
@@ -164,10 +164,10 @@ class SettingsTest() : HeavyPlatformTestCase() {
     fun `test app directory follows psr-4 change`() {
         primeDetector()
         writeProjectFile("composer.json", composerJson())
-        assertEquals("src", detected().appDirectory)
+        assertEquals("src", detected().appDir)
 
         writeProjectFile("composer.json", composerJson(psr4 = "\"App\\\\\": \"application/\""))
-        assertEquals("application", detected().appDirectory)
+        assertEquals("application", detected().appDir)
     }
 
     fun `test deleting composer json disables detection`() {
@@ -178,7 +178,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         deleteProjectFile(file)
         val values = detected()
         assertFalse(values.cakeThreeOrLaterPresent)
-        assertEquals("src", values.appDirectory)
+        assertEquals("src", values.appDir)
     }
 
     fun `test namespace is read from config app php`() {
@@ -194,7 +194,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
         val values = detected()
         assertEquals("Acme\\Shop", values.namespace)
-        assertEquals("apps/shop", values.appDirectory)
+        assertEquals("apps/shop", values.appDir)
         assertEquals("\\Acme\\Shop", Settings.getInstance(project).appNamespace)
 
         // A namespace change is picked up, and the psr-4 lookup follows it.
@@ -206,7 +206,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
         """.trimIndent())
         val changed = detected()
         assertEquals("Other", changed.namespace)
-        assertEquals("src", changed.appDirectory)
+        assertEquals("src", changed.appDir)
     }
 
     fun `test settings getters reflect detection unless forced`() {
@@ -215,15 +215,15 @@ class SettingsTest() : HeavyPlatformTestCase() {
         writeProjectFile("composer.json", composerJson(psr4 = "\"App\\\\\": \"application/\""))
 
         assertTrue(settings.cakeThreeOrLaterEnabled)
-        assertEquals("application", settings.appDirectory)
+        assertEquals("application", settings.appDir)
         assertEquals("\\App", settings.appNamespace)
 
         val forced = Settings.getDefaults(project).state.copy()
         forced.cakeThreeOrLaterForceEnabled = true
-        forced.appDirectory = "forced"
+        forced.appDir = "forced"
         settings.loadState(forced)
         assertTrue(settings.cakeThreeOrLaterEnabled)
-        assertEquals("forced", settings.appDirectory)
+        assertEquals("forced", settings.appDir)
 
         settings.loadState(Settings.getDefaults(project).state.copy())
     }
@@ -388,7 +388,7 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test legacy entry follows a custom cakephp 2 app directory`() {
         val settings = loadedWith {
-            it.cakeTwoAppDirectory = "legacy"
+            it.cakeTwoAppDir = "legacy"
             it.pluginConfigs = listOf(
                 LegacyPluginConfig(pluginName = "Blog", pluginPath = "legacy/Plugin/Blog"),
                 LegacyPluginConfig(pluginName = "Other", pluginPath = "app/Plugin/Other"),

@@ -45,7 +45,7 @@ class ContainGotoDeclarationHandler : GotoDeclarationHandler {
         val tables = associationPathTables(
             project,
             queryReceiverTables(position.method),
-            position.enclosingSegments + segments.take(caretIndex)
+            position.enclosingSegments + segments.take(caretIndex),
         )
         val hasHops = position.enclosingSegments.isNotEmpty() || caretIndex > 0
         if (tables.isEmpty() && hasHops) {

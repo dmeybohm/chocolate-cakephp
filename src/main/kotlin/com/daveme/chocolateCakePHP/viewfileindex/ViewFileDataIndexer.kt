@@ -5,8 +5,8 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewName
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
-import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.cellDirNameOfSourceFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.defaultPathOfSourceFile
 import com.daveme.chocolateCakePHP.cake.endOfRelativeName
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
@@ -56,7 +56,7 @@ object ViewFileDataIndexer : DataIndexer<String, List<ViewReferenceData>, FileCo
         val rootNode = psiFile.node ?: return mutableMapOf()
         val ctx = ScopeAssignments()
         val text = inputData.contentAsText
-        val scan = scanViewReferences(rootNode, text, settings, ctx)
+        val scan = scanViewReferences(settings, rootNode, text, ctx)
 
         val actionOwnerKind = actionOwnerKindOf(settings, virtualFile)
         val isController = actionOwnerKind != null
@@ -130,9 +130,9 @@ private class ScannedReferences(
 
 // The text of the file is searched first, to not walk it for calls it does not have:
 private fun scanViewReferences(
+    settings: Settings,
     rootNode: ASTNode,
     text: CharSequence,
-    settings: Settings,
     ctx: ScopeAssignments
 ): ScannedReferences {
     fun callsOnThis(methodName: String) =
@@ -215,7 +215,7 @@ private class SourceFileReferences(
     val byTemplateKey = mutableMapOf<String, List<ViewReferenceData>>()
 
     private val file = psiFile.virtualFile
-    private val plugin = conventions.pluginOf(file, projectDir, settings)
+    private val plugin = conventions.pluginOf(settings, file, projectDir)
 
     // Layout names are relative to the layout directory, whatever file names them:
     fun indexLayoutReferences(scan: ScannedReferences) {
@@ -223,13 +223,13 @@ private class SourceFileReferences(
             return
         }
         for (conventions in ViewConventions.layoutConventionsOf(settings, file, isController)) {
-            val layoutDirectory = conventions.layoutDirectory ?: continue
+            val layoutDir = conventions.layoutDir ?: continue
             for (layout in layoutNamesOf(scan, conventions)) {
-                val (layoutName, pluginPrefix) = conventions.resolveName(layout.name, settings)
+                val (layoutName, pluginPrefix) = conventions.resolveName(settings, layout.name)
                 if (layoutName.isEmpty() || layoutName.startsWith("/")) {
                     continue
                 }
-                val key = resolveTemplateKey("$layoutDirectory/$layoutName") ?: continue
+                val key = resolveTemplateKey("$layoutDir/$layoutName") ?: continue
                 add(key, layout.reference(pluginPrefix))
             }
         }
@@ -295,12 +295,12 @@ private class SourceFileReferences(
                 if (isViewFile && addRelativeRender(renderCall, name)) {
                     continue
                 }
-                for (anchoredKey in templateKeysOf(name, context, settings)) {
+                for (anchoredKey in templateKeysOf(settings, name, context)) {
                     add(anchoredKey.key, ViewReferenceData(
                         methodName = renderCall.methodName,
                         kind = ViewReferenceKind.METHOD_REFERENCE,
                         offset = renderCall.offset,
-                        pluginPrefix = anchoredKey.plugin
+                        pluginPrefix = anchoredKey.plugin,
                     ))
                 }
             }
@@ -309,7 +309,7 @@ private class SourceFileReferences(
 
     // Adds a view file's render() of the relative name [name], or returns false for any other name:
     private fun addRelativeRender(renderCall: MethodCallInfo, name: String): Boolean {
-        val (path, plugin) = conventions.resolveName(name, settings)
+        val (path, plugin) = conventions.resolveName(settings, name)
         if (path.startsWith("/") || conventions.dotRootedPath(path) != null) {
             return false
         }
@@ -320,7 +320,7 @@ private class SourceFileReferences(
                 kind = ViewReferenceKind.METHOD_REFERENCE,
                 offset = renderCall.offset,
                 pluginPrefix = plugin,
-                relativeName = name
+                relativeName = name,
             ))
         }
         return true
@@ -333,7 +333,7 @@ private class SourceFileReferences(
             plugin = plugin,
             templatePaths = paths,
             defaultPath = defaultPath,
-            controllerName = controllerPathFromControllerFile(file)?.name,
+            controllerName = controllerPathOfControllerFile(file)?.name,
         )
 
     fun indexElementCalls(elementCalls: List<MethodCallInfo>) {
@@ -342,12 +342,12 @@ private class SourceFileReferences(
         }
 
         val templatesDir = templatesDirOfViewFile(settings, file) ?: return
-        val directory = templatesDir.conventions.elementDirectory + "/"
+        val directory = templatesDir.conventions.elementDir + "/"
         val sourceConventions = ViewConventions.ofSourceFile(settings, file, isController)
 
         for (elementCall in elementCalls) {
             for (parameterText in elementCall.firstParameterValues) {
-                val (name, plugin) = sourceConventions?.resolveName(parameterText, settings)
+                val (name, plugin) = sourceConventions?.resolveName(settings, parameterText)
                     ?: ViewName(parameterText, null)
                 if (name.isEmpty()) {
                     continue
@@ -357,7 +357,7 @@ private class SourceFileReferences(
                     methodName = elementCall.methodName,
                     kind = ViewReferenceKind.METHOD_REFERENCE,
                     offset = elementCall.offset,
-                    pluginPrefix = plugin
+                    pluginPrefix = plugin,
                 ))
             }
         }
@@ -376,12 +376,12 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[assignment.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (assignedValue in assignment.assignedValues) {
-                for (anchoredKey in templateKeysOf(assignedValue, context, settings)) {
+                for (anchoredKey in templateKeysOf(settings, assignedValue, context)) {
                     add(anchoredKey.key, ViewReferenceData(
                         methodName = assignment.fieldName,
                         kind = ViewReferenceKind.FIELD_ASSIGNMENT,
                         offset = assignment.offset,
-                        pluginPrefix = anchoredKey.plugin
+                        pluginPrefix = anchoredKey.plugin,
                     ))
                 }
             }
@@ -405,7 +405,7 @@ private class SourceFileReferences(
                 kind = ViewReferenceKind.VIEW_BUILDER,
                 offset = call.offset,
                 pluginPrefix = plugin,
-                containingMethod = call.containingMethodName
+                containingMethod = call.containingMethodName,
             ))
         }
 
@@ -415,7 +415,7 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[call.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (name in call.parameterValues) {
-                templateKeysOf(name, context, settings).forEach { anchoredKey ->
+                templateKeysOf(settings, name, context).forEach { anchoredKey ->
                     addCall(call, "/" + anchoredKey.key, anchoredKey.plugin)
                 }
             }
@@ -439,7 +439,7 @@ private class SourceFileReferences(
                     methodName = setter.name,
                     kind = ViewReferenceKind.TEMPLATE_PATH,
                     offset = setter.offset,
-                    containingMethod = methodName
+                    containingMethod = methodName,
                 ))
             }
         }
@@ -450,12 +450,12 @@ private class SourceFileReferences(
             return
         }
 
-        val cellDirName = cellDirNameFromSourceFile(projectDir, file)
+        val cellDirName = cellDirNameOfSourceFile(projectDir, file)
 
         for (reference in cellReferences) {
             for (cellString in reference.cellNames) {
                 val cellName = parseCellName(cellString) ?: continue
-                val templates = reference.templates?.map { renderedTemplateName(it, settings) }
+                val templates = reference.templates?.map { renderedTemplateName(settings, it) }
                     ?: listOf(cellName.actionOrDefault.camelCaseToUnderscore())
                 for (template in templates) {
                     if (template.isEmpty() || template.startsWith("/")) {
@@ -466,7 +466,7 @@ private class SourceFileReferences(
                         methodName = reference.methodName,
                         kind = ViewReferenceKind.CELL_RENDER,
                         offset = reference.offset,
-                        pluginPrefix = cellName.plugin
+                        pluginPrefix = cellName.plugin,
                     ))
                 }
             }
@@ -487,7 +487,7 @@ private class SourceFileReferences(
                 methodName = method.name,
                 kind = ViewReferenceKind.METHOD,
                 offset = method.offset,
-                pluginPrefix = null
+                pluginPrefix = null,
             ))
         }
     }

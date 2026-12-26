@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
@@ -31,7 +31,7 @@ private data class SetTemplateCall(
 private fun findSetTemplateCalls(element: PsiElement): List<SetTemplateCall> =
     PsiTreeUtil.findChildrenOfType(element, MethodReference::class.java)
         .filter { it.name == "setTemplate" && isCalledOnViewBuilder(it) }
-        .map { SetTemplateCall(templateNamesFromExpression(it.parameterList?.getParameter(0)), it.textRange.endOffset) }
+        .map { SetTemplateCall(templateNamesOfExpression(it.parameterList?.getParameter(0)), it.textRange.endOffset) }
         .filter { it.templateNames.isNotEmpty() }
         // A chained call ends before the call made on it, though both start at the same `$this`:
         .sortedBy { it.endOffset }
@@ -56,7 +56,7 @@ private fun setTemplateNames(calls: List<SetTemplateCall>, paths: List<String>):
  * Only literal string parameters are included (dynamic values like $this->render($var) are filtered out).
  * The result is null for a method that is not an action and names no template.
  */
-fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTemplateNames? {
+fun actionNamesOfControllerMethod(method: Method, isAction: Boolean): MethodTemplateNames? {
     val renderCalls = PsiTreeUtil.findChildrenOfAnyType(method, false, MethodReference::class.java)
         as Collection<MethodReference>
     val templatePathSetters = templatePathSettersOf(method)
@@ -65,7 +65,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTe
     // A render() renders at once, so only the paths before it apply:
     val renderNames = renderCalls.filter { it.name == ViewCallKind.RENDER.methodName }.flatMap { call ->
         val pathsBefore = templatePathsBefore(templatePathSetters, call.textRange.startOffset)
-        templateNamesFromExpression(call.parameterList?.getParameter(0)).map { GivenTemplateName(it, pathsBefore) }
+        templateNamesOfExpression(call.parameterList?.getParameter(0)).map { GivenTemplateName(it, pathsBefore) }
     }
     val viewBuilderNames = setTemplateNames(findSetTemplateCalls(method), templatePaths)
 
@@ -73,7 +73,7 @@ fun actionNamesFromControllerMethod(method: Method, isAction: Boolean): MethodTe
     val fieldAssignments = PsiTreeUtil.findChildrenOfType(method, AssignmentExpression::class.java)
     val fieldAssignmentNames = fieldAssignments.flatMap { assignment ->
         if (isFieldOfThis(assignment.variable, "view")) {
-            templateNamesFromExpression(assignment.value).map { GivenTemplateName(it, templatePaths) }
+            templateNamesOfExpression(assignment.value).map { GivenTemplateName(it, templatePaths) }
         } else {
             emptyList()
         }
@@ -114,8 +114,8 @@ internal fun templateExpressionOf(call: PsiElement): TemplateExpression? =
  * `setTemplate()` call on the view builder, or a `$this->view` assignment. Null for anything
  * else, and when it gives no literal name.
  */
-fun actionNamesFromCall(call: PsiElement): MethodTemplateNames? {
+fun actionNamesOfCall(call: PsiElement): MethodTemplateNames? {
     val (expression, paths) = templateExpressionOf(call) ?: return null
-    val names = templateNamesFromExpression(expression).map { GivenTemplateName(it, paths) }
+    val names = templateNamesOfExpression(expression).map { GivenTemplateName(it, paths) }
     return names.ifEmpty { null }?.let { MethodTemplateNames(null, it) }
 }

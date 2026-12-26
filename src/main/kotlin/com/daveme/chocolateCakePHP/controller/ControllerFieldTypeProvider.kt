@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
-import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentOrModelTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignature
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignatureParts
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
@@ -89,7 +89,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
 
         val childReference = psiElement.firstChild as? FieldReference
         if (childReference != null) {
-            return nestedPropertyType(psiElement, settings)
+            return nestedPropertyType(settings, psiElement)
         }
 
         // Each controller the receiver may be is resolved against its own configured members:
@@ -103,7 +103,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
                 // Defer lookup to complete() to consult the configured members of the controller.
                 result.add(configuredFieldSignature(type, fieldReferenceName))
             } else {
-                result.add(componentOrModelTypeFromFieldName(settings, fieldReferenceName))
+                result.add(componentOrModelTypeOfFieldName(settings, fieldReferenceName))
             }
         }
         if (result.isEmpty && settings.cakeTwoEnabled && isThisInPossibleModel(psiElement)) {
@@ -117,8 +117,8 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
      * The type of a chain of model references, such as `$this->Movie->Writer->Script`.
      */
     private fun nestedPropertyType(
-        psiElement: FieldReference,
-        settings: Settings
+        settings: Settings,
+        psiElement: FieldReference
     ): PhpType? {
         var element = psiElement
         val fieldNames = mutableListOf<String>()
@@ -176,7 +176,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             return null
         }
         val result = PhpType()
-        cakeThreeOrLaterClasses(PhpIndex.getInstance(project), settings, firstFieldName, targetFieldName)
+        cakeThreeOrLaterClasses(settings, PhpIndex.getInstance(project), firstFieldName, targetFieldName)
             .forEach { result.add(it.fqn) }
         return result.takeUnless { it.isEmpty }
     }
@@ -188,7 +188,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
             project,
             listOf(receiverClass),
             setOf(MemberKind.COMPONENT, MemberKind.TABLE),
-            fieldName
+            fieldName,
         )
         if (configured != null) {
             result.add(configured.type)
@@ -246,8 +246,8 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
     }
 
     private fun cakeThreeOrLaterClasses(
-        phpIndex: PhpIndex,
         settings: Settings,
+        phpIndex: PhpIndex,
         firstFieldName: String,
         targetFieldName: String
     ): Collection<PhpClass> {

@@ -161,4 +161,4 @@ fun ASTNode.isCompactCall(): Boolean {
     return false
 }
 
-private fun ASTNode.isModifierList() = this.elementType == PhpElementTypes.MODIFIER_LIST
+private fun ASTNode.isModifierList() = elementType == PhpElementTypes.MODIFIER_LIST

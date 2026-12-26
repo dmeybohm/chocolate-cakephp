@@ -13,29 +13,29 @@ const val VIEW_CLASS = "\\Cake\\View\\View"
  * Whether this class is a controller, going by its name.
  */
 fun String.isAnyControllerClass(): Boolean =
-    this.endsWith("Controller", ignoreCase = true)
+    endsWith("Controller", ignoreCase = true)
 
 /**
  * Whether this class is a cell, going by its name.
  */
 fun String.isAnyCellClass(): Boolean =
-    this.endsWith("Cell", ignoreCase = true)
+    endsWith("Cell", ignoreCase = true)
 
 /**
  * Whether this class is a table, going by its name.
  */
 fun String.isAnyTableClass(): Boolean =
-    this.endsWith("Table", ignoreCase = true)
+    endsWith("Table", ignoreCase = true)
 
 fun String.isTableRegistryClass(): Boolean =
-    this.equals("\\Cake\\ORM\\TableRegistry", ignoreCase = true)
+    equals("\\Cake\\ORM\\TableRegistry", ignoreCase = true)
 
 /**
  * The conventional entity class of a table class, such as `\App\Model\Entity\Movie` for
  * `\App\Model\Table\MoviesTable`.
  */
 fun String.tableToEntityClass(): String {
-    val parts = this.removeFromEnd("Table", ignoreCase = true)
+    val parts = removeFromEnd("Table", ignoreCase = true)
         .split('\\')
     if (parts.size < 2) {
         return this
@@ -50,7 +50,7 @@ fun String.tableToEntityClass(): String {
  * namespace.
  */
 fun String.entityToTableClass(): String? {
-    val parts = this.split('\\')
+    val parts = split('\\')
     if (parts.size < 2 || !parts[parts.size - 2].equals("Entity", ignoreCase = true)) {
         return null
     }
@@ -58,40 +58,40 @@ fun String.entityToTableClass(): String? {
 }
 
 fun String.isTableLocatorInterface(): Boolean =
-    this.equals("\\Cake\\ORM\\Locator\\LocatorInterface", ignoreCase = true)
+    equals("\\Cake\\ORM\\Locator\\LocatorInterface", ignoreCase = true)
 
 /**
  * Whether this class is the framework's own table class, which every table extends.
  */
 fun String.isTopLevelTableClass(): Boolean =
-    this.equals(TABLE_PARENT_CLASS, ignoreCase = true)
+    equals(TABLE_PARENT_CLASS, ignoreCase = true)
 
 /**
  * Whether this class is one of the framework's select queries, in any version.
  */
 fun String.isQueryObject(): Boolean =
-    this.equals("\\Cake\\ORM\\Query\\SelectQuery", ignoreCase = true) ||  // CakePHP 5
-        this.equals("\\Cake\\ORM\\Query", ignoreCase = true) ||               // CakePHP 3/4
-        this.equals("\\Cake\\Database\\Query\\SelectQuery", ignoreCase = true) ||  // CakePHP 5 base
-        this.equals("\\Cake\\Database\\Query", ignoreCase = true)             // CakePHP 3
+    equals("\\Cake\\ORM\\Query\\SelectQuery", ignoreCase = true) ||  // CakePHP 5
+        equals("\\Cake\\ORM\\Query", ignoreCase = true) ||               // CakePHP 3/4
+        equals("\\Cake\\Database\\Query\\SelectQuery", ignoreCase = true) ||  // CakePHP 5 base
+        equals("\\Cake\\Database\\Query", ignoreCase = true)             // CakePHP 3
 
 /**
  * Whether this type signature has a call to `getTableLocator()` in it.
  */
 fun String.hasGetTableLocatorMethodCall(): Boolean =
-    this.contains(".getTableLocator", ignoreCase = true)
+    contains(".getTableLocator", ignoreCase = true)
 
 /**
  * Whether this type signature has a call to `fetchTable()` in it.
  */
 fun String.hasFetchTableMethodCall(): Boolean =
-    this.contains(".fetchTable", ignoreCase = true)
+    contains(".fetchTable", ignoreCase = true)
 
 /**
  * Whether this type signature has a call to `TableRegistry::get()` in it.
  */
 fun String.hasTableRegistryGetCall(): Boolean =
-    this.contains("TableRegistry.get", ignoreCase = true)
+    contains("TableRegistry.get", ignoreCase = true)
 
 /**
  * The name of a controller class without its `Controller` suffix, or null if it has none.

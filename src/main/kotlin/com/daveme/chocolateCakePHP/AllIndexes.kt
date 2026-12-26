@@ -48,8 +48,8 @@ private fun indexedStateOf(settings: Settings): String =
         settings.cakeThreeOrLaterEnabled,
         settings.cakeMajorVersion,
         settings.appNamespace,
-        settings.appDirectory,
-        settings.cakeTwoAppDirectory,
+        settings.appDir,
+        settings.cakeTwoAppDir,
     ).joinToString("|")
 
 /**

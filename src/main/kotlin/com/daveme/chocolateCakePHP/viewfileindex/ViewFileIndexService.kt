@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.viewfileindex
 
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.daveme.chocolateCakePHP.cake.cellNameFromPath
+import com.daveme.chocolateCakePHP.cake.cellNameOfPath
 import com.daveme.chocolateCakePHP.cake.controllerBaseName
 import com.daveme.chocolateCakePHP.core.findElementAt
 import com.intellij.openapi.progress.ProgressManager
@@ -71,12 +71,12 @@ data class ViewReference(
     val relativeName: String? = null
 ) {
     val nameWithoutExtension: String by lazy { File(path).nameWithoutExtension }
-    val cellName: String? by lazy { cellNameFromPath(path) }
-    val controllerPath: ControllerPath? by lazy { controllerPathFromPath() }
+    val cellName: String? by lazy { cellNameOfPath(path) }
+    val controllerPath: ControllerPath? by lazy { controllerPathOfPath() }
     val psiElement: PsiElement? get() = elementPointer.element
     val isCellRender: Boolean get() = kind == ViewReferenceKind.CELL_RENDER
 
-    private fun controllerPathFromPath(): ControllerPath? {
+    private fun controllerPathOfPath(): ControllerPath? {
         val parts = path.split("/")
         if (parts.size < 2) {
             return null
@@ -87,7 +87,7 @@ data class ViewReference(
                     .drop(1)
                     .takeWhile { it != "Controller" }
                     .joinToString("/"),
-                name = nameWithoutExtension.controllerBaseName() ?: return null
+                name = nameWithoutExtension.controllerBaseName() ?: return null,
             )
         } else {
             null
@@ -187,9 +187,9 @@ object ViewFileIndexService {
         val default = keysWhere {
             it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true)
         }
-        val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
+        val ownDir = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
-        val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })
+        val order = compareBy<String>({ ownDir != null && it.startsWith(ownDir) }, { it })
         fun keysOfAction(kind: ViewReferenceKind): List<String> = keysWhere {
             it.kind == kind && it.containingMethod.equals(action, ignoreCase = true)
         }.sortedWith(order)

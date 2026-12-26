@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
@@ -96,11 +96,11 @@ fun viewCallResolution(
     val calling = viewFileOf(settings, callingFile) ?: return null
     val projectDir = settings.project.guessProjectDir() ?: return null
     val conventions = calling.conventions
-    val (path, prefixPlugin) = conventions.resolveName(name, settings)
+    val (path, prefixPlugin) = conventions.resolveName(settings, name)
     if (path.isEmpty()) {
         return null
     }
-    val elementPrefix = "${conventions.elementDirectory}/"
+    val elementPrefix = "${conventions.elementDir}/"
     val isElement = kind == ViewCallKind.ELEMENT
     val renderers = RenderingControllers.renderers(settings.project, calling)
     val rootedPath = when {
@@ -116,12 +116,12 @@ fun viewCallResolution(
             return null
         }
         val contexts = if (renderers.isEmpty()) {
-            listOf(ownDirectoryContext(settings, calling, callingFile) ?: return null)
+            listOf(ownDirContext(settings, calling, callingFile) ?: return null)
         } else {
             renderers.mapNotNull { it.context(conventions) }
         }
-        val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
-        contexts.groupBy({ relativePathOf(name, it, dataViewDirectory, settings) }, { it.plugin })
+        val dataViewDir = dataViewDirOf(settings, callingFile)
+        contexts.groupBy({ relativePathOf(settings, name, it, dataViewDir) }, { it.plugin })
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
 
@@ -130,10 +130,10 @@ fun viewCallResolution(
         if (relativePath == null) {
             return@mapNotNull null
         }
-        val filename = addViewFilenameExtension(conventions, relativePath, settings)
+        val filename = addViewFilenameExtension(settings, conventions, relativePath)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
-        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
+        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirs) {
             routingPrefixesOf(settings.project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
         } else {
             emptyList()
@@ -252,31 +252,31 @@ fun cellCallResolution(
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
-    val filename = addViewFilenameExtension(conventions, templateKey, settings)
+    val filename = addViewFilenameExtension(settings, conventions, templateKey)
     val paths = TemplateRootPaths(projectDir, filename)
     return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
 
 /**
  * The path under a templates directory of the relative name [name] given in a view file, in the data
- * view subdirectory [dataViewDirectory] if any, when it renders in [context], or null when the name
+ * view subdirectory [dataViewDir] if any, when it renders in [context], or null when the name
  * is of no template there.
  */
 internal fun relativePathOf(
+    settings: Settings,
     name: String,
     context: TemplateContext,
-    dataViewDirectory: String?,
-    settings: Settings,
+    dataViewDir: String?,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
-    val anchoredKey = unresolvedTemplateKeysOf(name, context, settings).first()
-    val takesDataViewDirectory = when (val anchor = anchoredKey.anchor) {
-        is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDirectory/")
+    val anchoredKey = unresolvedTemplateKeysOf(settings, name, context).first()
+    val takesDataViewDir = when (val anchor = anchoredKey.anchor) {
+        is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDir/")
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
-    return if (dataViewDirectory != null && takesDataViewDirectory) {
-        anchoredKey.dataViewKey(dataViewDirectory, context.conventions)
+    return if (dataViewDir != null && takesDataViewDir) {
+        anchoredKey.dataViewKey(dataViewDir, context.conventions)
     } else {
         resolveTemplateKey(anchoredKey.key)
     }
@@ -285,7 +285,7 @@ internal fun relativePathOf(
 /**
  * The data view subdirectory the view file [file] is in, or null when it is in none.
  */
-internal fun dataViewDirectoryOf(file: VirtualFile, settings: Settings): String? =
+internal fun dataViewDirOf(settings: Settings, file: VirtualFile): String? =
     file.parent?.name?.takeIf { it in settings.dataViewExtensions }
 
 /**
@@ -299,7 +299,7 @@ private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String>
     val prefixes = if (renderers.isNotEmpty()) {
         renderers.flatMap { phpIndex.getClassesByFQN(it) }
             .mapNotNull { phpClass ->
-                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }
+                phpClass.containingFile?.virtualFile?.let { controllerPathOfControllerFile(it) }
             }
             .map { it.prefix }
     } else if (calling.conventions.isLayoutKey(calling.templateKey) ||

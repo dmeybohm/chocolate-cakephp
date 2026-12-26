@@ -19,7 +19,7 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 val PRIMITIVE_TYPES: Set<String> = setOf(
     "int", "float", "string", "bool", "array", "object",
     "callable", "iterable", "void", "mixed", "null",
-    "integer", "boolean", "double"
+    "integer", "boolean", "double",
 )
 
 /**
@@ -56,7 +56,7 @@ fun PhpIndex.allSubclassesRecursively(
  * The classes named in [classes], each with its parent class, its traits and the interfaces it
  * implements.
  */
-fun PhpIndex.allAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
+fun PhpIndex.allAncestorTypesOfFqns(classes: List<String>): List<PhpClass> {
     val result = ArrayList<PhpClass>()
     classes.forEach {
         val directClasses = getClassesByFQN(it)
@@ -102,8 +102,8 @@ fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiE
  * The class a string literal or a `::class` constant names, or null for any other element.
  */
 fun PsiElement.stringifiedClassOrNull(): String? = when (this) {
-    is StringLiteralExpression -> this.contents.absoluteClassName()
-    is ClassConstantReference -> this.staticClassRefOrNull()
+    is StringLiteralExpression -> contents.absoluteClassName()
+    is ClassConstantReference -> staticClassRefOrNull()
     else -> null
 }
 
@@ -111,10 +111,10 @@ fun PsiElement.stringifiedClassOrNull(): String? = when (this) {
  * The class a `::class` constant names, or null for any other constant.
  */
 fun ClassConstantReference.staticClassRefOrNull(): String? {
-    if (!PhpLangUtil.equalsClassConstantNames(this.name, "class")) {
+    if (!PhpLangUtil.equalsClassConstantNames(name, "class")) {
         return null
     }
-    val reference = this.classReference as? ClassReference ?: return null
+    val reference = classReference as? ClassReference ?: return null
     return reference.fqn
 }
 
