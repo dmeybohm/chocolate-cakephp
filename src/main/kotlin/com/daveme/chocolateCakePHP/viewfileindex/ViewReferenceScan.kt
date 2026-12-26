@@ -19,7 +19,7 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 /**
  * A method call on a plain variable, with the literal values of its first two parameters.
  */
-data class MethodCallInfo(
+data class ScannedMethodCall(
     val methodName: String,
     val receiverText: String?,
     val firstParameterValues: List<String>,  // All literal values the first parameter can take
@@ -31,7 +31,7 @@ data class MethodCallInfo(
 /**
  * An assignment of literal values to a field of `$this`.
  */
-data class FieldAssignmentInfo(
+data class ScannedFieldAssignment(
     val fieldName: String,
     val receiverText: String?,
     val assignedValues: List<String>,  // All literal values the assigned expression can take
@@ -43,8 +43,8 @@ data class FieldAssignmentInfo(
 /**
  * The calls of [methodName] at or below [node] whose first or second parameter has a literal value.
  */
-internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: ScopeAssignments): List<MethodCallInfo> {
-    val result = mutableListOf<MethodCallInfo>()
+internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: ScopeAssignments): List<ScannedMethodCall> {
+    val result = mutableListOf<ScannedMethodCall>()
     findMethodCallsRecursive(node, methodName, result, ctx, -1)
     return result
 }
@@ -52,13 +52,13 @@ internal fun findMethodCallsByName(node: ASTNode, methodName: String, ctx: Scope
 private fun findMethodCallsRecursive(
     node: ASTNode,
     targetMethodName: String,
-    result: MutableList<MethodCallInfo>,
+    result: MutableList<ScannedMethodCall>,
     ctx: ScopeAssignments,
     containingMethodOffset: Int
 ) {
     val currentMethodOffset = if (node.isClassMethod()) node.startOffset else containingMethodOffset
 
-    if (isMethodReference(node)) {
+    if (node.isMethodReference()) {
         val methodCall = parseMethodCall(node, targetMethodName, ctx)
         if (methodCall != null) {
             result.add(methodCall.copy(containingMethodStartOffset = currentMethodOffset))
@@ -70,9 +70,7 @@ private fun findMethodCallsRecursive(
     }
 }
 
-private fun isMethodReference(node: ASTNode): Boolean = node.isMethodReference()
-
-private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeAssignments): MethodCallInfo? {
+private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeAssignments): ScannedMethodCall? {
     var receiverName: String? = null
     var methodName: String? = null
     var parameterValues: List<String> = emptyList()
@@ -110,7 +108,7 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
     if (receiverName == null || (parameterValues.isEmpty() && secondParameterValues.isEmpty())) {
         return null
     }
-    return MethodCallInfo(
+    return ScannedMethodCall(
         methodName = calledName,
         receiverText = receiverName,
         firstParameterValues = parameterValues,
@@ -122,8 +120,12 @@ private fun parseMethodCall(node: ASTNode, targetMethodName: String, ctx: ScopeA
 /**
  * The assignments to the field [fieldName] of `$this` at or below [node] that have a literal value.
  */
-internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: ScopeAssignments): List<FieldAssignmentInfo> {
-    val result = mutableListOf<FieldAssignmentInfo>()
+internal fun findFieldAssignments(
+    node: ASTNode,
+    fieldName: String,
+    ctx: ScopeAssignments
+): List<ScannedFieldAssignment> {
+    val result = mutableListOf<ScannedFieldAssignment>()
     findFieldAssignmentsRecursive(node, fieldName, result, ctx, -1, null)
     return result
 }
@@ -131,7 +133,7 @@ internal fun findFieldAssignments(node: ASTNode, fieldName: String, ctx: ScopeAs
 private fun findFieldAssignmentsRecursive(
     node: ASTNode,
     targetFieldName: String,
-    result: MutableList<FieldAssignmentInfo>,
+    result: MutableList<ScannedFieldAssignment>,
     ctx: ScopeAssignments,
     containingMethodOffset: Int,
     containingMethodName: String?
@@ -155,7 +157,11 @@ private fun findFieldAssignmentsRecursive(
     }
 }
 
-private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: ScopeAssignments): FieldAssignmentInfo? {
+private fun parseFieldAssignment(
+    node: ASTNode,
+    targetFieldName: String,
+    ctx: ScopeAssignments
+): ScannedFieldAssignment? {
     // Look for: $this->view = 'template_name'   (or a ternary / match of template names)
     // AST structure: ASSIGNMENT_EXPRESSION -> FIELD_REFERENCE (left) -> "=" -> <expression> (right)
     var fieldReference: ASTNode? = null
@@ -190,7 +196,7 @@ private fun parseFieldAssignment(node: ASTNode, targetFieldName: String, ctx: Sc
     if (receiverName != "this") {
         return null
     }
-    return FieldAssignmentInfo(
+    return ScannedFieldAssignment(
         fieldName = assignedName,
         receiverText = receiverName,
         assignedValues = assignedValues,

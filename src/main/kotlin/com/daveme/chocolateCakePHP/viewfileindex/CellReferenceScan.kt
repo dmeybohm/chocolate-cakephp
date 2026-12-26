@@ -17,7 +17,7 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 /**
  * A `cell()` call, or a `render()` call on the cell it gives.
  */
-data class CellReferenceInfo(
+data class ScannedCellReference(
     val methodName: String,            // "cell" or "render"
     val cellNames: List<String>,       // All literal cell strings, such as "Plugin.Name::action"
     val templates: List<String>?,      // The render() templates, or null for the action's own template
@@ -27,15 +27,15 @@ data class CellReferenceInfo(
 /**
  * The `cell()` calls and the `render()` calls on cells at or below [node].
  */
-internal fun findCellReferences(node: ASTNode, ctx: ScopeAssignments): List<CellReferenceInfo> {
-    val result = mutableListOf<CellReferenceInfo>()
+internal fun findCellReferences(node: ASTNode, ctx: ScopeAssignments): List<ScannedCellReference> {
+    val result = mutableListOf<ScannedCellReference>()
     findCellReferencesRecursive(node, result, ctx)
     return result
 }
 
 private fun findCellReferencesRecursive(
     node: ASTNode,
-    result: MutableList<CellReferenceInfo>,
+    result: MutableList<ScannedCellReference>,
     ctx: ScopeAssignments
 ) {
     if (node.isMethodReference()) {
@@ -49,7 +49,7 @@ private fun findCellReferencesRecursive(
     }
 }
 
-private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellReferenceInfo? {
+private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): ScannedCellReference? {
     // Look for:
     //   1. $this->cell('Name') or $this->_View->cell('Name')
     //   2. $this->cell('Name')->render('template')
@@ -67,7 +67,7 @@ private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellRefere
         if (cellNames.isEmpty()) {
             return null
         }
-        return CellReferenceInfo(methodName, cellNames, null, offset)
+        return ScannedCellReference(methodName, cellNames, null, offset)
     }
     if (!methodName.equals("render", ignoreCase = true)) {
         return null
@@ -83,7 +83,7 @@ private fun parseCellReference(node: ASTNode, ctx: ScopeAssignments): CellRefere
     if (cellNames.isEmpty() || templates == null) {
         return null
     }
-    return CellReferenceInfo(methodName, cellNames, templates.ifEmpty { null }, offset)
+    return ScannedCellReference(methodName, cellNames, templates.ifEmpty { null }, offset)
 }
 
 /**

@@ -19,7 +19,7 @@ private val viewBuilderMethods = templatePathSetterMethods + setOf("setTemplate"
 /**
  * A call on the view builder that sets a template, a layout or a template path.
  */
-data class ViewBuilderCallInfo(
+data class ScannedViewBuilderCall(
     val methodName: String,            // One of viewBuilderMethods, as spelled there
     val parameterValues: List<String>, // All literal names or paths the parameter can take
     val offset: Int,
@@ -31,7 +31,7 @@ data class ViewBuilderCallInfo(
 /**
  * A place in a method where code sets the template path.
  */
-data class TemplatePathSetterInfo(
+data class ScannedTemplatePathSetter(
     val name: String,                  // The method called, or the field assigned
     val values: List<String>,          // All literal paths it can set
     val offset: Int,
@@ -42,15 +42,15 @@ data class TemplatePathSetterInfo(
 /**
  * The calls on `$this->viewBuilder()` at or below [node], in source order.
  */
-internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ViewBuilderCallInfo> {
-    val result = mutableListOf<ViewBuilderCallInfo>()
+internal fun findViewBuilderCalls(node: ASTNode, ctx: ScopeAssignments): List<ScannedViewBuilderCall> {
+    val result = mutableListOf<ScannedViewBuilderCall>()
     findViewBuilderCallsRecursive(node, result, ctx, -1, null)
     return result
 }
 
 private fun findViewBuilderCallsRecursive(
     node: ASTNode,
-    result: MutableList<ViewBuilderCallInfo>,
+    result: MutableList<ScannedViewBuilderCall>,
     ctx: ScopeAssignments,
     containingMethodOffset: Int,
     containingMethodName: String?
@@ -77,7 +77,7 @@ private fun parseViewBuilderCall(
     containingMethodOffset: Int,
     containingMethodName: String?,
     ctx: ScopeAssignments
-): ViewBuilderCallInfo? {
+): ScannedViewBuilderCall? {
     // Look for a view builder method whose receiver chain ends at $this->viewBuilder(),
     // through any setters:
     //   1. $this->viewBuilder()->setTemplate('name')
@@ -124,7 +124,7 @@ private fun parseViewBuilderCall(
     }
     val methodNameOffset = methodNameOffsetOf(node) ?: return null
 
-    return ViewBuilderCallInfo(
+    return ScannedViewBuilderCall(
         methodName = methodName,
         parameterValues = parameterValues,
         offset = node.startOffset,
