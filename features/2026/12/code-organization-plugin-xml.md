@@ -2,10 +2,11 @@
 
 ## Status
 
-Planned 2026-12-25. Not implemented yet. This follows
+Planned and implemented 2026-12-25. This follows
 [code-organization-remainders](code-organization-remainders.md), whose steps are merged. It is a
-plan for two changes, each its own branch and PR, and one thing to check. See
-[Implementation Progress](#implementation-progress).
+plan for two changes, and one thing to check. Each change was planned as its own branch and PR,
+and they are commits of one branch and PR instead, `code-organization-plugin-xml`, in the order
+of the steps. See [Implementation Progress](#implementation-progress).
 
 ## The problem
 
@@ -266,3 +267,71 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
 - Changed after a fourth review: the comparison of step 2 looked only inside the extension
   points it reorders, so the two actions could have changed places unseen. It is of the whole
   descriptor, with the order left out only where the step moves it.
+
+### Session #2
+
+- The two steps are commits of this one branch, for one PR. The branch names in the headings of
+  the steps were not used.
+- Step 1: done as planned.
+- Step 2: the registrations are in order by package and class, but for the pairs below. The
+  "Objects and functions" section of `AGENTS.md` says so.
+- How the platform puts the answers together was read before a line moved, in the sources of
+  IntelliJ 232.8660.185, and for the type providers in the classes of the PHP plugin
+  232.8660.205, decompiled:
+
+  | Extension point | How the answers are put together | Read in |
+  |---|---|---|
+  | `completion.contributor` | All run in order, and the finished list is sorted. The popup can open while they run, and what it showed on top stays there, so the order can show. | `CompletionService.getVariantsFromContributors`, `CompletionProgressIndicator.addItemToLookup`, `BaseCompletionLookupArranger.groupItemsBySorter` and `freezeTopItems` |
+  | `gotoDeclarationHandler` | The first with a target wins. | `fromGTDProvidersInner` in `gtdProviders.kt`, `GotoDeclarationUtil.findTargetElementsFromProviders` |
+  | `typeProvider4` | The types of all go into one hash set, and a signature is completed by the provider of its key. The order of the set is mostly that of the hashes, but two that collide are in the order they were added. | `PhpTypeInfo.getTypeFromAST`, `PhpIndexImpl.doCompleteType`, `PhpType`, `CollectionFactory.createCaseInsensitiveStringSet` |
+  | `fileBasedIndex` | Each is registered and read by its id. The order is free. | `FileBasedIndexDataInitialization.initAssociatedDataForExtensions`, `IndexConfiguration.registerIndex` |
+  | `codeInsight.lineMarkerProvider` | The markers of all are shown. Those on one line with one icon are merged in the order of the providers. | `LineMarkersPass.queryProviders` and `mergeLineMarkers`, `MergeableLineMarkerInfo.merge` |
+  | `gotoRelatedProvider` | The items are listed in the order given, by group, and the first item for an element is the one kept. | `NavigationUtil.collectRelatedItems` and `getRelatedItemsPopup`, `GotoRelatedItem.equals` |
+  | `localInspection` | Each has its own short name and runs on its own, and the problems of all are shown. The order is free. | `InspectionToolRegistrar.registerInspections`, `InspectionProfileImpl`, `LocalInspectionsPass` |
+  | `lang.inspectionSuppressor` | One that says yes is enough. The order is free. | `InspectionProfileEntry.getSuppressors` and `isSuppressedFor` |
+
+- These can answer for one element or one line, and sorting would have changed their order. Each
+  keeps the order it had, with a comment in the file, so no test was added:
+  - `ControllerModelOrTableCompletionContributor` before
+    `ControllerComponentCompletionContributor`: both complete `$this->` in a controller.
+  - `ViewHelperGotoDeclarationHandler` before `EntityVirtualFieldGotoDeclarationHandler`: both
+    answer for `$this->Url` in an entity with `_getUrl()`.
+  - `ViewFileLineMarker` before `CellCallLineMarker`: they mark different calls, which can be on
+    one line.
+  - `ViewToControllerGotoRelatedProvider` before `ElementToUsagesGotoRelatedProvider`: both list
+    the usages of an element.
+  - `ViewHelperInViewTypeProvider`, `ViewHelperInViewHelperTypeProvider` and
+    `AssociatedTableTypeProvider`, in this order. The last two type `$this->Form->Html`. The
+    second takes any type with `Helper` in it, so in an app whose namespace has the word, all
+    three can answer for `$this->Html`.
+- A test that was not kept ran three of the points in the order of step 1 and with every line
+  sorted. Sorted, goto declaration on `$this->Url` in the entity went to `_getUrl()` and not to
+  `UrlHelper`, an element's controller was listed as a view named `MovieController.php`, and two
+  of the signatures of `$this->Form->Html` changed places. So those three orders matter. The
+  finished list of completions was the same, and the popup that opens early was read in the
+  source and not run, as was the merging of markers.
+- Goto declaration goes to the helper for `$this->Url` in an entity, where the accessor is what
+  the entity has. It did so before, and is left, since no behaviour changes here.
+- The other registrations that change places do not overlap:
+  - The goto declaration handlers and the completion contributors of strings each read the
+    arguments of methods of their own names.
+  - Completion of an entity's fields needs a receiver that is an entity, and completion of
+    helpers needs `$this` of a template or of a helper class.
+  - `AssetToUsagesGotoRelatedProvider` answers in asset files only.
+  - Of the inspections of cells, one reports a class that is missing, and the other a method of
+    a class that is there.
+- The ids of the settings pages: `getId()` of the instance is not read for these pages.
+  `ConfigurableWrapper` stands for each registered page, and its `getId()` and
+  `getDisplayName()` give the `id` and the `displayName` of the registration, and ask the
+  instance only where there is none. The settings tree, the last page the IDE remembers
+  (`SettingsEditor`) and the settings search ask the wrapper. The searchable options the build
+  makes have the ids of `plugin.xml` and the name "Data Views". So the three ids and the name
+  can become those of `plugin.xml` with no effect. This was read in the platform at 232 only.
+  Nothing was changed.
+- Verified, for both steps: the comparison of the parsed file finds the two versions the same, as
+  [Verification](#verification) says. The script fails on two inspections whose short names
+  change places, on two actions or two settings pages that do, and on a registration written
+  twice or dropped. `buildPlugin`, `verifyPlugin`, `ktlintCheck` and `check-package-layers.sh`
+  pass, as do the five test classes the plan names, for CakePHP 5. After step 2, 18 more classes
+  of CakePHP 5 pass, for the completions, the types, the line markers, the goto related
+  providers and the inspections. The full suite was left to CI.
