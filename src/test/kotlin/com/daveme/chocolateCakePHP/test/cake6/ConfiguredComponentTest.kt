@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ControllerComponentsGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 

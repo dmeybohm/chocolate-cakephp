@@ -1,4 +1,4 @@
-package com.daveme.chocolateCakePHP.controller
+package com.daveme.chocolateCakePHP.configuredmember
 
 import com.daveme.chocolateCakePHP.cake.CELL_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.COMPONENT_PARENT_CLASS
@@ -11,12 +11,6 @@ import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
 import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNamePosition
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameRole
-import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameSource
-import com.daveme.chocolateCakePHP.configuredmember.MemberKind
-import com.daveme.chocolateCakePHP.configuredmember.configuredNamePosition
 import com.daveme.chocolateCakePHP.core.CompleteStringParameter
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.absoluteClassName

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake5
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ControllerComponentsGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredNameCompletionTest : Cake5BaseTestCase() {
