@@ -189,7 +189,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             is DeferredAssociation.OfThis -> listOf(association.tableClass)
             is DeferredAssociation.OfTable -> return null
         }
-        return configuredAssociationType(phpIndex, settings, association.name, receiverTables)
+        return configuredAssociationType(settings, phpIndex, association.name, receiverTables)
     }
 
     override fun getBySignature(
@@ -245,8 +245,8 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
     }
 
     private fun configuredAssociationType(
-        phpIndex: PhpIndex,
         settings: Settings,
+        phpIndex: PhpIndex,
         associationName: String,
         receiverTables: List<String>
     ): PhpType? {
@@ -262,7 +262,7 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
             result.add(configured.type)
         }
         if (configured == null || !configured.hasInitializeLoad) {
-            possibleAssociationTableClasses(phpIndex, settings, associationName)
+            possibleAssociationTableClasses(settings, phpIndex, associationName)
                 ?.let { result.add(it) }
         }
         return if (result.isEmpty) null else result
@@ -291,8 +291,8 @@ class AssociatedTableTypeProvider : PhpTypeProvider4 {
     }
 
     private fun possibleAssociationTableClasses(
-        phpIndex: PhpIndex,
         settings: Settings,
+        phpIndex: PhpIndex,
         possibleTableName: String
     ): PhpType? {
         val resultClasses = phpIndex.possibleTableClasses(settings, possibleTableName)

@@ -67,20 +67,20 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         val receiver = psiElement.classReference ?: return null
         val name = psiElement.name
         return when {
-            name.equals("fetchTable", ignoreCase = true) -> typeOfFetchTable(psiElement, receiver, settings)
-            name.equals("get", ignoreCase = true) -> typeOfGet(psiElement, receiver, settings)
+            name.equals("fetchTable", ignoreCase = true) -> typeOfFetchTable(settings, psiElement, receiver)
+            name.equals("get", ignoreCase = true) -> typeOfGet(settings, psiElement, receiver)
             else -> typeOfQueryOrTableCall(psiElement, receiver)
         }
     }
 
-    private fun typeOfFetchTable(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType? {
+    private fun typeOfFetchTable(settings: Settings, call: MethodReference, receiver: PhpExpression): PhpType? {
         val isOnControllerOrCell = receiver.type.filterUnknown().types
             .any { it.isAnyControllerClass() || it.isAnyCellClass() }
-        return if (isOnControllerOrCell) tableClassOf(call, settings) else null
+        return if (isOnControllerOrCell) tableClassOf(settings, call) else null
     }
 
     // get() on a table locator gives a table, and on a table an entity:
-    private fun typeOfGet(call: MethodReference, receiver: PhpExpression, settings: Settings): PhpType {
+    private fun typeOfGet(settings: Settings, call: MethodReference, receiver: PhpExpression): PhpType {
         for (type in receiver.type.types) {
             val nestedTable = nestedTableSignatureParts(type)?.fieldName
             if (
@@ -89,7 +89,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
             ) {
                 // $this->getTableLocator()->get("Movies")
                 // TableRegistry::get("Movies")
-                val tableClass = tableClassOf(call, settings)
+                val tableClass = tableClassOf(settings, call)
                 if (tableClass != null) {
                     return tableClass
                 }
@@ -151,7 +151,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
         return result
     }
 
-    private fun tableClassOf(methodRef: MethodReference, settings: Settings): PhpType? {
+    private fun tableClassOf(settings: Settings, methodRef: MethodReference): PhpType? {
         val tableClass = tableClassFqnFromLocatorCall(settings, methodRef) ?: return null
         return PhpType().add(tableClass)
     }
