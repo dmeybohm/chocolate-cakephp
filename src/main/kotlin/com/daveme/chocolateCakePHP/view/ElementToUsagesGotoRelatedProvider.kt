@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.core.CakeGotoRelatedItem
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 
 /**
@@ -24,14 +23,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
     override fun getItems(psiElement: PsiElement): List<GotoRelatedItem> {
         val project = psiElement.project
 
-        if (DumbService.getInstance(project).isDumb) {
-            return emptyList()
-        }
-
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return emptyList()
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return emptyList()
 
         val file = psiElement.containingFile ?: return emptyList()
 

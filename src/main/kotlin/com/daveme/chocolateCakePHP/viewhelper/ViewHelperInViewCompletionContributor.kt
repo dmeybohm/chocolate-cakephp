@@ -15,7 +15,6 @@ import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
@@ -47,13 +46,7 @@ class ViewHelperInViewCompletionContributor : CompletionContributor() {
             completionResultSet: CompletionResultSet
         ) {
             val psiElement = completionParameters.position
-            if (DumbService.getInstance(psiElement.project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(psiElement.project)
-            if (!settings.enabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(psiElement.project)?.takeIf { it.enabled } ?: return
 
             val parent = PsiTreeUtil.getParentOfType(
                 completionParameters.position,

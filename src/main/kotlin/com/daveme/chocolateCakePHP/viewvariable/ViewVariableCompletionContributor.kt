@@ -10,7 +10,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIcons
@@ -54,13 +53,7 @@ class ViewVariableCompletionContributor : CompletionContributor() {
         ) {
             val element = parameters.position
             val project = element.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.enabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
             val psiFile = element.containingFile
                 ?: return
             val file = psiFile.originalFile.virtualFile

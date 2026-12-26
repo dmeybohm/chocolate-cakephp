@@ -15,7 +15,6 @@ import com.daveme.chocolateCakePHP.view.cellCallResolution
 import com.daveme.chocolateCakePHP.view.outsideViewResolution
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.PhpIndex
@@ -33,14 +32,9 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         if (psiElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(psiElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
         val project = psiElement.project
-        val settings = Settings.getInstance(project)
-        if (!settings.cakeThreeOrLaterEnabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled }
+            ?: return PsiElement.EMPTY_ARRAY
 
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
         val argument = templateArgumentFromLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY

@@ -11,7 +11,6 @@ import com.daveme.chocolateCakePHP.core.isInterpolatedString
 import com.daveme.chocolateCakePHP.view.ViewFileCreatedHandler
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.pom.Navigatable
@@ -62,13 +61,7 @@ data class MissingCellAction(
          */
         fun of(call: MethodReference, cellName: CellName): MissingCellAction? {
             val project = call.project
-            if (DumbService.getInstance(project).isDumb) {
-                return null
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.cakeThreeOrLaterEnabled) {
-                return null
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return null
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val templatesDir = cellCallTemplatesDir(settings, file) ?: return null
             val cellClass = PhpIndex.getInstance(project)

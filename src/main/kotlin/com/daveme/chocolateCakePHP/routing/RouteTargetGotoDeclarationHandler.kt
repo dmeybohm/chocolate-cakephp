@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.routing
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 
@@ -19,10 +18,7 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
             return PsiElement.EMPTY_ARRAY
         }
         val project = psiElement.project
-        if (DumbService.getInstance(project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
-        val settings = Settings.getInstance(project)
+        val settings = Settings.whenIndexed(project) ?: return PsiElement.EMPTY_ARRAY
         val literal = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
         val rules = routeRulesOf(settings, literal.containingFile?.virtualFile)
             ?: return PsiElement.EMPTY_ARRAY

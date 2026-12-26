@@ -26,7 +26,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -58,13 +57,7 @@ class ConfiguredNameCompletionContributor : CompletionContributor() {
         ) {
             val literal = parameters.position.parent as? StringLiteralExpression ?: return
             val project = literal.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.enabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
             val position = configuredNamePosition(literal) ?: return
             if (position.role == ConfiguredNameRole.ALIAS_KEY) {
                 return

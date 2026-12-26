@@ -6,7 +6,6 @@ import com.daveme.chocolateCakePHP.core.classOfReceiverSignature
 import com.daveme.chocolateCakePHP.core.classesOfReceiverSignature
 import com.daveme.chocolateCakePHP.core.fieldSignatureParts
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Method
@@ -30,10 +29,7 @@ fun completeEntityField(expression: String, project: Project): PhpType? {
     if (receiverClass != null && receiverClass.isNeverAnEntity()) {
         return null
     }
-    val settings = Settings.getInstance(project)
-    if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
-        return null
-    }
+    Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return null
     val phpIndex = PhpIndex.getInstance(project)
     val classNames = if (receiverClass != null) {
         listOf(receiverClass)

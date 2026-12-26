@@ -7,7 +7,6 @@ import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.util.ProcessingContext
@@ -36,10 +35,7 @@ class EntityVirtualFieldCompletionContributor : CompletionContributor() {
         ) {
             val fieldReference = parameters.position.parent as? FieldReference ?: return
             val project = fieldReference.project
-            val settings = Settings.getInstance(project)
-            if (!settings.enabled || !settings.cakeThreeOrLaterEnabled || DumbService.getInstance(project).isDumb) {
-                return
-            }
+            Settings.whenIndexed(project)?.takeIf { it.cakeThreeOrLaterEnabled } ?: return
             val phpIndex = PhpIndex.getInstance(project)
             val offered = mutableSetOf<String>()
             for (entity in EntityAccessors.entitiesOfReceiver(phpIndex, fieldReference)) {

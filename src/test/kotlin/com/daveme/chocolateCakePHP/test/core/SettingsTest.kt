@@ -12,6 +12,7 @@ import com.daveme.chocolateCakePHP.core.StoredPluginConfig
 import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.daveme.chocolateCakePHP.core.findPluginConfigByName
 import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.project.DumbServiceImpl
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.HeavyPlatformTestCase
@@ -31,6 +32,17 @@ class SettingsTest() : HeavyPlatformTestCase() {
 
     fun `test getting settings service`() {
         assertNotNull(Settings.getInstance(this.project))
+    }
+
+    fun `test settings when indexed are the settings of the project`() {
+        assertSame(Settings.getInstance(project), Settings.whenIndexed(project))
+    }
+
+    fun `test settings when indexed are null in dumb mode`() {
+        DumbServiceImpl.getInstance(project).runInDumbMode {
+            assertNull(Settings.whenIndexed(project))
+        }
+        assertNotNull(Settings.whenIndexed(project))
     }
 
     // ========== Auto-detection helpers ==========

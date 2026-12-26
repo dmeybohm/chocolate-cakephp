@@ -9,7 +9,6 @@ import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -32,13 +31,8 @@ class TableLocatorGotoDeclarationHandler : GotoDeclarationHandler {
         if (sourceElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(sourceElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
-        val settings = Settings.getInstance(sourceElement.project)
-        if (!settings.cakeThreeOrLaterEnabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(sourceElement.project)?.takeIf { it.cakeThreeOrLaterEnabled }
+            ?: return PsiElement.EMPTY_ARRAY
 
         if (!psiElement(StringLiteralExpression::class.java)
                 .withLanguage(PhpLanguage.INSTANCE)

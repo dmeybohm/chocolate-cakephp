@@ -3,7 +3,6 @@ package com.daveme.chocolateCakePHP.view
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 
 /**
@@ -20,13 +19,7 @@ class ViewFileLineMarker : RelatedItemLineMarkerProvider() {
         val kind = ViewCallKind.of(call) ?: return
 
         val project = element.project
-        if (DumbService.getInstance(project).isDumb) {
-            return
-        }
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
         val file = element.containingFile?.originalFile?.virtualFile ?: return
 
         val resolutions = viewCallNames(settings, file, kind, call)

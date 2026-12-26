@@ -10,7 +10,6 @@ import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
@@ -34,14 +33,8 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         if (psiElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(psiElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
         val project = psiElement.project
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
 
         val renderTargets = handleRenderCall(psiElement, settings)
         if (renderTargets != null) {

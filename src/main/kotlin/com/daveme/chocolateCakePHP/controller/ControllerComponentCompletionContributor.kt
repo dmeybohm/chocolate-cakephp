@@ -15,7 +15,6 @@ import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -59,14 +58,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
                 FieldReference::class.java
             ) ?: return
 
-            if (DumbService.getInstance(fieldReference.project).isDumb) {
-                return
-            }
-
-            val settings = Settings.getInstance(fieldReference.project)
-            if (!settings.enabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(fieldReference.project)?.takeIf { it.enabled } ?: return
 
             directLookup(settings, completionResultSet, fieldReference)
         }

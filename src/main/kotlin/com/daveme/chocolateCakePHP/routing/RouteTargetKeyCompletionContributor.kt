@@ -13,7 +13,6 @@ import com.intellij.codeInsight.completion.PrioritizedLookupElement
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.icons.AllIcons
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.jetbrains.php.lang.psi.elements.ArrayHashElement
@@ -39,10 +38,7 @@ class RouteTargetKeyCompletionContributor : CompletionContributor() {
         ) {
             val literal = parameters.position.parent as? StringLiteralExpression ?: return
             val project = literal.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
+            val settings = Settings.whenIndexed(project) ?: return
             val rules = routeRulesOf(settings, literal.containingFile?.originalFile?.virtualFile) ?: return
             val position = routeTargetKeyPositionOf(literal) ?: return
             val method = position.call.name ?: return

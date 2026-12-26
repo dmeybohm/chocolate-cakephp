@@ -7,7 +7,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.ParameterList
@@ -22,14 +21,8 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         if (psiElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(psiElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
         val project = psiElement.project
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
 
         // Pattern: $this->element('name')
         // The literal may sit inside a ternary / match / parentheses in the first parameter.

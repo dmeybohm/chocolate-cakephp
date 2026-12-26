@@ -5,6 +5,7 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.util.ModificationTracker
@@ -199,6 +200,12 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
         @JvmStatic
         fun getInstance(project: Project): Settings = project.getService(Settings::class.java)
+
+        /**
+         * The settings of [project], or null while its indexes are being built.
+         */
+        fun whenIndexed(project: Project): Settings? =
+            if (DumbService.getInstance(project).isDumb) null else getInstance(project)
 
         @JvmStatic
         fun getDefaults(project: Project): Settings = Settings(project)
