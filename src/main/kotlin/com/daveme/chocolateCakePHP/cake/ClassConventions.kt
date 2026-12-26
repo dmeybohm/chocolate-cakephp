@@ -58,7 +58,8 @@ internal object CakeTwoClassConventions : ClassConventions() {
     private const val APP_COMPONENT_CLASS = "\\AppComponent"
     private const val COMPONENT_BASE_CLASS = "\\Component"
 
-    private val helperBlackList = hashSetOf(
+    // The helpers of CakePHP 2's own tests:
+    private val testHelperNames = hashSetOf(
         "Html5TestHelper",
         "OtherHelperHelper",
         "OptionEngineHelper",
@@ -83,7 +84,7 @@ internal object CakeTwoClassConventions : ClassConventions() {
     override fun viewFqn(settings: Settings) = "\\AppView"
 
     override fun helperSubclasses(phpIndex: PhpIndex) =
-        phpIndex.allSubclassesRecursively(APP_HELPER_CLASS).filter { it.name !in helperBlackList }
+        phpIndex.allSubclassesRecursively(APP_HELPER_CLASS).filter { it.name !in testHelperNames }
 
     override fun modelSubclasses(phpIndex: PhpIndex) =
         phpIndex.allSubclassesRecursively(APP_MODEL_CLASS)
