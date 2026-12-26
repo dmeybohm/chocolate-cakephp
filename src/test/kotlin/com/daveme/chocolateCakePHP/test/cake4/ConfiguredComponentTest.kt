@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake4
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -160,7 +160,7 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent()))
-        val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
+        val targets = gotoDeclarationHandlerTargets(ConfiguredNameGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("MovieMetadataComponent"), targets!!.map { (it as PhpClass).name })
     }
@@ -177,7 +177,7 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent()))
-        val targets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
+        val targets = gotoDeclarationHandlerTargets(ConfiguredNameGotoDeclarationHandler())
         assertNotNull(targets)
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"),
             targets!!.map { (it as PhpClass).fqn })
@@ -195,13 +195,13 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent()))
-        val aliasTargets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
+        val aliasTargets = gotoDeclarationHandlerTargets(ConfiguredNameGotoDeclarationHandler())
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\ConditionalComponent"),
             aliasTargets!!.map { (it as PhpClass).fqn })
 
         val offset = myFixture.file.text.indexOf("Conditional'")
         myFixture.editor.caretModel.moveToOffset(offset + 2)
-        val classNameTargets = gotoDeclarationHandlerTargets(ControllerComponentsGotoDeclarationHandler())
+        val classNameTargets = gotoDeclarationHandlerTargets(ConfiguredNameGotoDeclarationHandler())
         assertEquals(listOf("\\TestPlugin\\Controller\\Component\\ConditionalComponent"),
             classNameTargets!!.map { (it as PhpClass).fqn })
     }
@@ -216,20 +216,20 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
 
     fun `test goto declaration on a components property string in a component`() {
         configureDeclaringComponent("['MovieMeta<caret>data', 'Unloaded']")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on a plugin prefixed components property string in a component`() {
         configureDeclaringComponent("['TestPlugin.Inside<caret>Plugin']")
-        assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\TestPlugin\\Controller\\Component\\InsidePluginComponent"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on the alias and className strings of a components property in a component`() {
         configureDeclaringComponent("['Al<caret>ias' => ['className' => 'MovieMetadata']]")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configureDeclaringComponent("['Alias' => ['className' => 'MovieMeta<caret>data']]")
-        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\Controller\\Component\\MovieMetadataComponent"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     private fun configureUnionReceiver(body: String) {
@@ -276,6 +276,6 @@ class ConfiguredComponentTest : Cake4BaseTestCase() {
             }
         }
         """.trimIndent()))
-        assertNoGotoTargets<ControllerComponentsGotoDeclarationHandler>()
+        assertNoGotoTargets<ConfiguredNameGotoDeclarationHandler>()
     }
 }

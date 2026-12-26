@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredNameCompletionTest : Cake2BaseTestCase() {
@@ -118,7 +118,7 @@ class ConfiguredNameCompletionTest : Cake2BaseTestCase() {
 
     fun `test go to declaration on an association property`() {
         configure(model("Probe", "public \$belongsTo = array('Probe.Gi<caret>zmo');"))
-        val targets = gotoTargets<ControllerComponentsGotoDeclarationHandler>()
+        val targets = gotoTargets<ConfiguredNameGotoDeclarationHandler>()
         assertEquals(listOf("\\Gizmo"), targets.map { (it as PhpClass).fqn })
     }
 
@@ -129,7 +129,7 @@ class ConfiguredNameCompletionTest : Cake2BaseTestCase() {
                 ${'$'}this->bindModel(array('belongsTo' => array('Dir<caret>ector')));
             }
         """))
-        val targets = gotoTargets<ControllerComponentsGotoDeclarationHandler>()
+        val targets = gotoTargets<ConfiguredNameGotoDeclarationHandler>()
         assertEquals(listOf("\\Director"), targets.map { (it as PhpClass).fqn })
     }
 }

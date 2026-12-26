@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -100,25 +100,25 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
 
     fun `test goto declaration on a helpers property string in a helper`() {
         configure(helper("Declaring", "public \$helpers = ['MovieForm<caret>atter', 'ArtistFormatter'];"))
-        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on a plugin prefixed helpers property string in a helper`() {
         configure(helper("Declaring", "public \$helpers = ['TestPlugin.Sha<caret>red'];"))
-        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on the alias and className strings of a helpers property in a helper`() {
         configure(helper("Declaring", "public \$helpers = ['Al<caret>ias' => ['className' => 'ArtistFormatter']];"))
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configure(helper("Declaring", "public \$helpers = ['Alias' => ['className' => 'ArtistForm<caret>atter']];"))
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on an alias named after another helper goes to its className only`() {
         configure(helper("Declaring", "public \$helpers = ['MovieForm<caret>atter' => ['className' => 'ArtistFormatter']];"))
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test an alias named after another helper resolves to its className only in a helper`() {
@@ -136,15 +136,15 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
 
     fun `test goto declaration on an alias with a plugin prefixed className`() {
         configure(helper("Declaring", "public \$helpers = ['Al<caret>ias' => ['className' => 'TestPlugin.Shared']];"))
-        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configure(helper("Declaring", "public \$helpers = ['Alias' => ['className' => 'TestPlugin.Sha<caret>red']];"))
-        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on an alias with a class constant className`() {
         configure(helper("Declaring", "public \$helpers = ['Al<caret>ias' => ['className' => ArtistFormatterHelper::class]];"))
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on the alias and className strings of a loadHelper call`() {
@@ -153,14 +153,14 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
             "public function initialize() { \$this->loadHelper('Fm<caret>t', ['className' => 'MovieFormatter']); }",
             parent = "\\Cake\\View\\View"
         ))
-        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configure(sourceClass(
             "View/LoadingView",
             "public function initialize() { \$this->loadHelper('Fmt', ['className' => 'MovieForm<caret>atter']); }",
             parent = "\\Cake\\View\\View"
         ))
-        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     private fun configureViewBuilderCall(call: String) {
@@ -169,26 +169,26 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
 
     fun `test goto declaration on the strings of a view builder helpers array`() {
         configureViewBuilderCall("setHelpers(['MovieForm<caret>atter', 'Fmt' => ['className' => 'ArtistFormatter']])")
-        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\MovieFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configureViewBuilderCall("setHelpers(['MovieFormatter', 'Fm<caret>t' => ['className' => 'ArtistFormatter']])")
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configureViewBuilderCall("helpers(['Fmt' => ['className' => 'ArtistForm<caret>atter']])")
-        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\App\\View\\Helper\\ArtistFormatterHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration on a view builder helpers array later in a chain`() {
         configureViewBuilderCall("setLayout('wide')->setHelpers(['TestPlugin.Sha<caret>red'])")
-        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(listOf("\\TestPlugin\\View\\Helper\\SharedHelper"), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration ignores the strings of other view builder calls`() {
         configureViewBuilderCall("setLayout('MovieForm<caret>atter')")
-        assertEquals(emptyList<String>(), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(emptyList<String>(), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
 
         configureViewBuilderCall("setOptions(['MovieForm<caret>atter'])")
-        assertEquals(emptyList<String>(), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(emptyList<String>(), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test goto declaration ignores a helpers array that is not on the view builder`() {
@@ -196,7 +196,7 @@ class ConfiguredHelperTest : Cake3BaseTestCase() {
             body = "\$this->getRequest()->setHelpers(['MovieForm<caret>atter']);",
             parent = "\\Cake\\Controller\\Controller"
         ))
-        assertEquals(emptyList<String>(), gotoClassNames<ControllerComponentsGotoDeclarationHandler>())
+        assertEquals(emptyList<String>(), gotoClassNames<ConfiguredNameGotoDeclarationHandler>())
     }
 
     fun `test union receiver resolves each helper against its own helpers array`() {

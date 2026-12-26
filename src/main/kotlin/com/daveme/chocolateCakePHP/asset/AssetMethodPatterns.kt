@@ -14,16 +14,15 @@ import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
 import com.jetbrains.php.lang.psi.elements.Variable
 
 /**
- * Patterns for matching asset methods ($this->Html->css, script, image) and their parameters.
+ * Patterns for a string literal passed to `css()`, `script()` or `image()` on a field of `$this`, as an
+ * argument or as a value without a key in an array argument:
  *
- * Note on pattern element types:
- * - Completion patterns start with LeafPsiElement because CompletionContributor works at the
- *   character/token level where the caret is positioned during typing.
- * - Goto declaration patterns start with StringLiteralExpression because GotoDeclarationHandler
- *   works at the expression level where navigation occurs from an already-formed element.
+ *     $this->Html->css('movie')
+ *     $this->Html->css(['movie', 'forms'])
  *
- * This is standard IntelliJ Platform API behavior, not an artifact of our implementation.
- * See CustomFinderCompletionContributor for another example of this pattern.
+ * A pattern for completion starts at a leaf, since completion matches the token at the caret. A
+ * pattern for goto declaration starts at the string literal around that token, which has the
+ * whole name.
  */
 object AssetMethodPatterns {
 

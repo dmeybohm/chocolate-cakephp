@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake2
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
@@ -126,7 +126,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
 
     fun `test goto on property array strings resolves through the configuration`() {
         appController("public \$components = array('Auth' => array('className' => 'MyAuth'));")
-        val handler = ControllerComponentsGotoDeclarationHandler()
+        val handler = ConfiguredNameGotoDeclarationHandler()
 
         configureController("public \$components = array('Me<caret>ta' => array('className' => 'MovieMetadata'));", "")
         assertEquals(setOf("MovieMetadataComponent"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
@@ -146,7 +146,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
         helper("App", parent = "Helper")
         helper("MovieFormatter", "public function format(array \$movies) {}")
         helper("ArtistFormatter", "public function format(array \$artist) {}")
-        val handler = ControllerComponentsGotoDeclarationHandler()
+        val handler = ConfiguredNameGotoDeclarationHandler()
 
         configureController("public \$helpers = array('MovieForm<caret>atter', 'ArtistFormatter');", "")
         assertEquals(setOf("MovieFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
@@ -162,7 +162,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
         helper("App", parent = "Helper")
         helper("MovieFormatter", "public function format(array \$movies) {}")
         helper("ArtistFormatter", "public function format(array \$artist) {}")
-        val handler = ControllerComponentsGotoDeclarationHandler()
+        val handler = ConfiguredNameGotoDeclarationHandler()
 
         configure(helper("Share", "public \$helpers = array('MovieForm<caret>atter', 'ArtistFormatter');"))
         assertEquals(setOf("MovieFormatterHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
@@ -178,7 +178,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
         appController()
         helper("App", parent = "Helper")
         helper("BootstrapHtml", "public function badge() {}")
-        val handler = ControllerComponentsGotoDeclarationHandler()
+        val handler = ConfiguredNameGotoDeclarationHandler()
 
         configureController("public \$helpers = array('Ht<caret>ml' => array('className' => 'BootstrapHtml'));", "")
         assertEquals(setOf("BootstrapHtmlHelper"), gotoClassNames(gotoDeclarationHandlerTargets(handler)))
@@ -191,7 +191,7 @@ class ConfiguredControllerTest : ConfiguredControllerFixtureTestCase() {
     }
 
     fun `test goto on components property strings in a component`() {
-        val handler = ControllerComponentsGotoDeclarationHandler()
+        val handler = ConfiguredNameGotoDeclarationHandler()
         fun configureComponent(components: String) = configure(writeFile("app/Controller/Component/ShareComponent.php", """
             <?php
             class ShareComponent extends AppComponent {

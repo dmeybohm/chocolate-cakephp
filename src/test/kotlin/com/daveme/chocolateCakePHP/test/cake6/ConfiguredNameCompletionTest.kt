@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake6
 
-import com.daveme.chocolateCakePHP.controller.ControllerComponentsGotoDeclarationHandler
+import com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
 class ConfiguredNameCompletionTest : Cake6BaseTestCase() {
@@ -83,7 +83,7 @@ class ConfiguredNameCompletionTest : Cake6BaseTestCase() {
         assertContainsElements(result, "Admin/Audit")
 
         configure(controller(body = "\$this->loadComponent('Admin/Au<caret>dit');"))
-        val targets = gotoTargets<ControllerComponentsGotoDeclarationHandler>()
+        val targets = gotoTargets<ConfiguredNameGotoDeclarationHandler>()
         assertEquals(listOf("\\App\\Controller\\Component\\Admin\\AuditComponent"), targets.map { (it as PhpClass).fqn })
     }
 
@@ -212,7 +212,7 @@ class ConfiguredNameCompletionTest : Cake6BaseTestCase() {
         configure(table("Probes", initialize(
             "\$this->addAssociations(['belongsTo' => ['TestPlugin.Rat<caret>ings']]);"
         )))
-        val targets = gotoTargets<ControllerComponentsGotoDeclarationHandler>()
+        val targets = gotoTargets<ConfiguredNameGotoDeclarationHandler>()
         assertEquals(listOf("\\TestPlugin\\Model\\Table\\RatingsTable"), targets.map { (it as PhpClass).fqn })
     }
 
