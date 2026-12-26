@@ -9,9 +9,11 @@
     ]]>
     </description>
 
+    <depends>com.jetbrains.php</depends>
+    <depends>com.intellij.modules.platform</depends>
 
-    <!-- please see http://confluence.jetbrains.net/display/IDEADEV/Build+Number+Ranges for description -->
     <idea-version since-build="PATCHED_SINCE_BUILD"/>
+
     <extensions defaultExtensionNs="com.intellij">
         <projectConfigurable parentId="reference.webide.settings.project.settings.php"
                              displayName="Chocolate CakePHP"
@@ -63,6 +65,7 @@
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCallLineMarker" />
+
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.asset.AssetToUsagesGotoRelatedProvider" />
@@ -71,6 +74,7 @@
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex" />
+
         <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
 
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.UndefinedViewVariableInspectionSuppressor" />
@@ -99,7 +103,6 @@
                          enabledByDefault="true"
                          level="WEAK WARNING"
                          implementationClass="com.daveme.chocolateCakePHP.view.MissingViewFileInspection" />
-
     </extensions>
 
     <extensions defaultExtensionNs="com.jetbrains.php">
@@ -111,7 +114,7 @@
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.AssociatedTableTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.ConfiguredMemberFieldTypeProvider" />
 
-        <libraryRoot id="chocolate_cake_files" path="/chocolate-cakephp/" runtime="false"  />
+        <libraryRoot id="chocolate_cake_files" path="/chocolate-cakephp/" runtime="false" />
     </extensions>
 
     <actions>
@@ -139,8 +142,4 @@
             <keyboard-shortcut first-keystroke="control meta shift UP" keymap="Mac OS X 10.5+" />
         </action>
     </actions>
-
-
-    <depends>com.jetbrains.php</depends>
-    <depends>com.intellij.modules.platform</depends>
 </idea-plugin>
