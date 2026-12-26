@@ -318,6 +318,9 @@ No assumption tests are needed, since no step depends on what CakePHP does at ru
   - Completion of an entity's fields needs a receiver that is an entity, and completion of
     helpers needs `$this` of a template or of a helper class.
   - `AssetToUsagesGotoRelatedProvider` answers in asset files only.
+  - `ConfiguredMemberFieldTypeProvider` gives no type of its own: its `getType` returns null, and it
+    completes the signatures of its key alone. `ViewVariableTypeProvider` answers for variables
+    and `TableLocatorTypeProvider` for method calls, and the other four for fields.
   - Of the inspections of cells, one reports a class that is missing, and the other a method of
     a class that is there.
 - The ids of the settings pages: `getId()` of the instance is not read for these pages.
