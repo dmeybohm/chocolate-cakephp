@@ -74,10 +74,10 @@
         <!-- After the controllers: both list the usages of an element, and the first item for a usage is the one shown. -->
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
 
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndexExtension" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndexExtension" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexExtension" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndexExtension" />
 
         <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
 

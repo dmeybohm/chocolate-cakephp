@@ -102,7 +102,7 @@ data class ViewReference(
 fun relativeRenderKey(end: String): String = "render:$end"
 
 /**
- * What renders a template, read from [ViewFileIndex].
+ * What renders a template, read from [ViewFileIndexExtension].
  */
 object ViewFileIndexService {
     /**

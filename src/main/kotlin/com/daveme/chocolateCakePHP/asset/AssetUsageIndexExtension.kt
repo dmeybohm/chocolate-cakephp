@@ -23,7 +23,7 @@ data class AssetUsageData(
 /**
  * The asset helper calls in PHP files, keyed by the name of the file each one can end up at.
  */
-class AssetUsageIndex : FileBasedIndexExtension<String, List<AssetUsageData>>() {
+class AssetUsageIndexExtension : FileBasedIndexExtension<String, List<AssetUsageData>>() {
 
     override fun getName() = ASSET_USAGE_INDEX_KEY
 

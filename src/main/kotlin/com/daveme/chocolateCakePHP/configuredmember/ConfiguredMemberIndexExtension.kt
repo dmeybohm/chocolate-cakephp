@@ -16,7 +16,7 @@ val CONFIGURED_MEMBER_INDEX_KEY: ID<String, ClassConfiguration> =
  * The members each class is configured to load, by the name of the class, from calls such as
  * `$this->loadComponent('Flash')` and properties such as `$components`.
  */
-class ConfiguredMemberIndex : FileBasedIndexExtension<String, ClassConfiguration>() {
+class ConfiguredMemberIndexExtension : FileBasedIndexExtension<String, ClassConfiguration>() {
 
     override fun getName() = CONFIGURED_MEMBER_INDEX_KEY
 

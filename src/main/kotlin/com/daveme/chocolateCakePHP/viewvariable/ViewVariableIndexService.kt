@@ -53,7 +53,7 @@ data class ViewVariablesWithRawVars(val calls: MutableList<ViewVariableCall> = m
 private data class FileRecords(val file: VirtualFile, val records: ViewVariablesWithRawVars)
 
 /**
- * The variables a view file is given and their types, read from [ViewVariableIndex].
+ * The variables a view file is given and their types, read from [ViewVariableIndexExtension].
  */
 object ViewVariableIndexService {
 

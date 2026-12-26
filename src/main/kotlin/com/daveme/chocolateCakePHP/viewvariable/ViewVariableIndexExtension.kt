@@ -16,7 +16,7 @@ val VIEW_VARIABLE_INDEX_KEY: ID<ViewVariablesKey, ViewVariablesWithRawVars> =
  * The variables each action and view file sets with calls such as `$this->set('movies', $movies)`, and
  * those passed to each element.
  */
-class ViewVariableIndex : FileBasedIndexExtension<ViewVariablesKey, ViewVariablesWithRawVars>() {
+class ViewVariableIndexExtension : FileBasedIndexExtension<ViewVariablesKey, ViewVariablesWithRawVars>() {
 
     override fun getName() = VIEW_VARIABLE_INDEX_KEY
 
