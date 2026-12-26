@@ -467,7 +467,18 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     }
 
     fun `test setTemplatePath outside a method does not apply to setTemplate`() {
-        val caller = template("Widgets/caller", """
+        val caller = writeFile("$controllerDirectory/WidgetsController.php", """
+            <?php
+            namespace App\Controller;
+
+            class WidgetsController extends AppController
+            {
+                public function index()
+                {
+                    ${'$'}this->viewBuilder()->setTemplate('target');
+                }
+            }
+
             ${'$'}this->viewBuilder()->setTemplatePath('Wrong');
             ${'$'}this->viewBuilder()->setTemplate('target');
         """.trimIndent())
