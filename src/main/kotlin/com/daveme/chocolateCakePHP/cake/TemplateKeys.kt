@@ -94,7 +94,7 @@ fun templateKeyOfAction(defaultPath: String, action: String): String =
  * This path without the directory its file is in, when that directory is [dirName].
  */
 fun String.removeImmediateParentDir(dirName: String): String {
-    val parts = this.split('/')
+    val parts = split('/')
     if (parts.size < 2) {
         return this
     }

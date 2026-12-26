@@ -86,6 +86,8 @@ nothing but the prefix at the call sites, write functions.
 
 A declaration that only its own file uses is `private`.
 
+An extension function names its receiver's members without `this.`.
+
 Within an extension point, the registrations of `plugin.xml` are in the
 order of their packages, and then of their classes, with the root first.
 Two whose order matters keep it, with a comment that says why.

@@ -37,10 +37,10 @@ fun PhpIndex.isCakeTwoModel(fqn: String): Boolean {
 fun PhpIndex.possibleTableClasses(settings: Settings, possibleTableName: String): Collection<PhpClass> {
     val resultClasses = mutableListOf<PhpClass>()
     val possibleAppNamespaceClass = "${settings.appNamespace}\\Model\\Table\\${possibleTableName}Table"
-    resultClasses += this.getClassesByFQN(possibleAppNamespaceClass)
+    resultClasses += getClassesByFQN(possibleAppNamespaceClass)
 
     settings.cakeThreeOrLaterPluginConfigs.forEach { pluginConfig ->
-        resultClasses += this.getClassesByFQN("${pluginConfig.namespace}\\Model\\Table\\${possibleTableName}Table")
+        resultClasses += getClassesByFQN("${pluginConfig.namespace}\\Model\\Table\\${possibleTableName}Table")
     }
     return resultClasses
 }

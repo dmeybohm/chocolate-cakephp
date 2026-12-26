@@ -182,17 +182,17 @@ class Settings(val project: Project) : PersistentStateComponent<SettingsState>, 
 
     override fun equals(other: Any?): Boolean =
         if (other is Settings) {
-            this.state == other.state
+            state == other.state
         } else {
             false
         }
 
     override fun hashCode(): Int = state.hashCode()
 
-    override fun getState(): SettingsState = this.state
+    override fun getState(): SettingsState = state
 
     override fun loadState(newState: SettingsState) {
-        XmlSerializerUtil.copyBean(newState, this.state)
+        XmlSerializerUtil.copyBean(newState, state)
         tracker.incModificationCount()
     }
 

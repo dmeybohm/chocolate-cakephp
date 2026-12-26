@@ -20,6 +20,6 @@ fun CompletionResultSet.completeFromLoadedMembers(
         val lookupElement = LookupElementBuilder.create(alias)
             .withIcon(PhpIcons.FIELD)
             .withTypeText(member.classFqns.joinToString("|") { it.removePrefix("\\") })
-        this.addElement(lookupElement)
+        addElement(lookupElement)
     }
 }

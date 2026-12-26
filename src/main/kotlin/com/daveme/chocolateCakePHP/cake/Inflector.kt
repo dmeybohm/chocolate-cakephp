@@ -242,7 +242,7 @@ private val matchUpperCase = Regex("([A-Z])")
  * `movie_reviews` for `MovieReviews`.
  */
 fun String.camelCaseToUnderscore(): String {
-    val removeFirst = this.isNotEmpty() && this[0].isUpperCase()
+    val removeFirst = isNotEmpty() && this[0].isUpperCase()
     val result = matchUpperCase.replace(this, "_$1")
     return if (removeFirst) {
         result.substring(1).lowercase()
@@ -267,7 +267,7 @@ fun String.latinCapitalize(): String =
  * This name with each word after the first capitalized, such as `movieReviews` for `movie_reviews`.
  */
 fun String.underscoreToCamelCase(): String =
-    this.split('_')
+    split('_')
         .mapIndexed { index, s ->
             if (index == 0) {
                 s

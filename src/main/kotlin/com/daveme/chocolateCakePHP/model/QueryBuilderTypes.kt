@@ -22,8 +22,8 @@ fun String.asQueryBuilderType(): String = QUERY_BUILDER_PREFIX + this
  * type.
  */
 fun String.tableOfQueryBuilderType(): String =
-    if (this.startsWith(QUERY_BUILDER_PREFIX)) {
-        this.substring(QUERY_BUILDER_PREFIX.length)
+    if (startsWith(QUERY_BUILDER_PREFIX)) {
+        substring(QUERY_BUILDER_PREFIX.length)
     } else {
         this
     }
@@ -31,4 +31,4 @@ fun String.tableOfQueryBuilderType(): String =
 /**
  * Whether this type marks which table a query was built from.
  */
-fun String.isQueryBuilderType(): Boolean = this.startsWith(QUERY_BUILDER_PREFIX)
+fun String.isQueryBuilderType(): Boolean = startsWith(QUERY_BUILDER_PREFIX)

@@ -102,8 +102,8 @@ fun findParentWithClass(element: PsiElement, clazz: Class<out PsiElement>): PsiE
  * The class a string literal or a `::class` constant names, or null for any other element.
  */
 fun PsiElement.stringifiedClassOrNull(): String? = when (this) {
-    is StringLiteralExpression -> this.contents.absoluteClassName()
-    is ClassConstantReference -> this.staticClassRefOrNull()
+    is StringLiteralExpression -> contents.absoluteClassName()
+    is ClassConstantReference -> staticClassRefOrNull()
     else -> null
 }
 
@@ -111,10 +111,10 @@ fun PsiElement.stringifiedClassOrNull(): String? = when (this) {
  * The class a `::class` constant names, or null for any other constant.
  */
 fun ClassConstantReference.staticClassRefOrNull(): String? {
-    if (!PhpLangUtil.equalsClassConstantNames(this.name, "class")) {
+    if (!PhpLangUtil.equalsClassConstantNames(name, "class")) {
         return null
     }
-    val reference = this.classReference as? ClassReference ?: return null
+    val reference = classReference as? ClassReference ?: return null
     return reference.fqn
 }
 

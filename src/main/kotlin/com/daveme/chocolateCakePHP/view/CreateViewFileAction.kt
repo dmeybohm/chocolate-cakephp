@@ -133,7 +133,7 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
 }
 
 private fun String.mnemonicEscape(): String =
-    this.replace("_", "__")
+    replace("_", "__")
 
 fun createViewActionPopupFromLocations(
     locations: ViewFileLocations,
