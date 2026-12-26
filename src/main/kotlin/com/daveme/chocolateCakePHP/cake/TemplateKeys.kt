@@ -54,8 +54,8 @@ fun resolveTemplateKey(path: String): String? {
  * view has the key of the template it goes with.
  */
 fun templateKeyOfPath(
-    templatesDir: TemplatesDir,
     settings: Settings,
+    templatesDir: TemplatesDir,
     filename: String
 ): String {
     val extension = "." + templatesDir.conventions.templateExtension(settings)

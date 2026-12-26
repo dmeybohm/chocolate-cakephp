@@ -92,7 +92,7 @@ class CellGotoDeclarationHandler : GotoDeclarationHandler {
         }
         // Outside a view file, such as in a helper:
         val containingFile = psiElement.containingFile ?: return PsiElement.EMPTY_ARRAY
-        val renderedTemplate = renderedTemplateName(template, settings)
+        val renderedTemplate = renderedTemplateName(settings, template)
         return cellNames.flatMap { cellName ->
             val plugin = cellName.plugin?.takeIf { settings.findPluginConfigByName(it) != null }
             outsideViewResolution(settings, containingFile, plugin) {

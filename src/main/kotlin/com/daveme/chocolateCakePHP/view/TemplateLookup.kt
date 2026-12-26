@@ -98,7 +98,7 @@ class ClassTemplateLookup private constructor(
 
     private fun resolution(dirConventions: ViewConventions, key: String, keyPlugin: String?): ViewCallResolution {
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
+        val templatePath = addViewFilenameExtension(settings, dirConventions, key)
         val paths = TemplateRootPaths(projectDir, templatePath)
         return roots.lookUp(
             dirConventions,
@@ -123,7 +123,7 @@ class ClassTemplateLookup private constructor(
                 .map { it.conventions }
                 .ifEmpty { return null }
             val conventions = ViewConventions.ofRenderingFile(settings, virtualFile)
-            val plugin = conventions.pluginOf(virtualFile, projectDir, settings)
+            val plugin = conventions.pluginOf(settings, virtualFile, projectDir)
             return ClassTemplateLookup(
                 settings,
                 projectDir,
@@ -155,7 +155,7 @@ fun outsideViewResolution(
     return templatesDirConventions.mapNotNull { dirConventions ->
         val key = resolveTemplateKey(keyOf(dirConventions)) ?: return@mapNotNull null
         val roots = TemplateRoots(settings, dirConventions)
-        val templatePath = addViewFilenameExtension(dirConventions, key, settings)
+        val templatePath = addViewFilenameExtension(settings, dirConventions, key)
         val paths = TemplateRootPaths(projectDir, templatePath)
         roots.lookUp(dirConventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
     }.reduceOrNull { a, b -> a + b }
@@ -202,7 +202,7 @@ data class ActionViewFiles(val files: List<PsiFile>, val locations: ViewFileLoca
  * names its calls give, then an action's own template under each template path.
  */
 fun ClassTemplateLookup.templateKeysOf(names: MethodTemplateNames, settings: Settings): List<AnchoredTemplateKey> {
-    fun keysOf(name: GivenTemplateName) = templateKeysOf(name.name, context(name.templatePaths), settings)
+    fun keysOf(name: GivenTemplateName) = templateKeysOf(settings, name.name, context(name.templatePaths))
     val actionAnchoredKeys = names.actionName?.let(::keysOf).orEmpty()
     val actionDefault = actionAnchoredKeys.filter { it.anchor.fromDefaultPath }
     return actionDefault + names.names.flatMap(::keysOf) + (actionAnchoredKeys - actionDefault.toSet())
@@ -260,7 +260,7 @@ fun controllerTemplateNames(settings: Settings, call: PsiElement): List<Controll
     val (expression, paths) = templateExpressionOf(call) ?: return emptyList()
     val context = lookup.context(paths)
     return templateNameLiterals(expression).mapNotNull { literal ->
-        val anchoredKeys = templateKeysOf(literal.name, context, settings)
+        val anchoredKeys = templateKeysOf(settings, literal.name, context)
         val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) }.ifEmpty { null }
             ?: return@mapNotNull null
         // A data view of the name renders in its place:

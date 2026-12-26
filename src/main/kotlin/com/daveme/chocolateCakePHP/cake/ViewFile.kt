@@ -66,8 +66,8 @@ fun viewFileOf(settings: Settings, file: VirtualFile): ViewFile? {
     val templatesDir = templatesDirOfViewFile(settings, file) ?: return null
     val conventions = templatesDir.conventions
     val relativePath = VfsUtil.getRelativePath(file, templatesDir.directory) ?: return null
-    val key = templateKeyOfPath(templatesDir, settings, relativePath)
-    val plugin = conventions.pluginOf(file, settings.project.guessProjectDir(), settings)
+    val key = templateKeyOfPath(settings, templatesDir, relativePath)
+    val plugin = conventions.pluginOf(settings, file, settings.project.guessProjectDir())
         ?: return ViewFile(conventions, key, null)
     return ViewFile(conventions, key.removePrefix(conventions.overridePrefix(plugin)), plugin)
 }
@@ -100,7 +100,7 @@ fun viewFileOf(settings: Settings, file: PsiFile): ViewFile? {
 /**
  * Whether [file] is in the element directory of its templates directory.
  */
-internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
+internal fun isElementFile(settings: Settings, file: PsiFile): Boolean {
     val templatesDir = templatesDirOfViewFile(settings, file)
         ?: return false
 

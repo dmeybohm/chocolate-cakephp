@@ -215,7 +215,7 @@ private class SourceFileReferences(
     val byTemplateKey = mutableMapOf<String, List<ViewReferenceData>>()
 
     private val file = psiFile.virtualFile
-    private val plugin = conventions.pluginOf(file, projectDir, settings)
+    private val plugin = conventions.pluginOf(settings, file, projectDir)
 
     // Layout names are relative to the layout directory, whatever file names them:
     fun indexLayoutReferences(scan: ScannedReferences) {
@@ -225,7 +225,7 @@ private class SourceFileReferences(
         for (conventions in ViewConventions.layoutConventionsOf(settings, file, isController)) {
             val layoutDir = conventions.layoutDir ?: continue
             for (layout in layoutNamesOf(scan, conventions)) {
-                val (layoutName, pluginPrefix) = conventions.resolveName(layout.name, settings)
+                val (layoutName, pluginPrefix) = conventions.resolveName(settings, layout.name)
                 if (layoutName.isEmpty() || layoutName.startsWith("/")) {
                     continue
                 }
@@ -295,7 +295,7 @@ private class SourceFileReferences(
                 if (isViewFile && addRelativeRender(renderCall, name)) {
                     continue
                 }
-                for (anchoredKey in templateKeysOf(name, context, settings)) {
+                for (anchoredKey in templateKeysOf(settings, name, context)) {
                     add(anchoredKey.key, ViewReferenceData(
                         methodName = renderCall.methodName,
                         kind = ViewReferenceKind.METHOD_REFERENCE,
@@ -309,7 +309,7 @@ private class SourceFileReferences(
 
     // Adds a view file's render() of the relative name [name], or returns false for any other name:
     private fun addRelativeRender(renderCall: MethodCallInfo, name: String): Boolean {
-        val (path, plugin) = conventions.resolveName(name, settings)
+        val (path, plugin) = conventions.resolveName(settings, name)
         if (path.startsWith("/") || conventions.dotRootedPath(path) != null) {
             return false
         }
@@ -347,7 +347,7 @@ private class SourceFileReferences(
 
         for (elementCall in elementCalls) {
             for (parameterText in elementCall.firstParameterValues) {
-                val (name, plugin) = sourceConventions?.resolveName(parameterText, settings)
+                val (name, plugin) = sourceConventions?.resolveName(settings, parameterText)
                     ?: ViewName(parameterText, null)
                 if (name.isEmpty()) {
                     continue
@@ -376,7 +376,7 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[assignment.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (assignedValue in assignment.assignedValues) {
-                for (anchoredKey in templateKeysOf(assignedValue, context, settings)) {
+                for (anchoredKey in templateKeysOf(settings, assignedValue, context)) {
                     add(anchoredKey.key, ViewReferenceData(
                         methodName = assignment.fieldName,
                         kind = ViewReferenceKind.FIELD_ASSIGNMENT,
@@ -415,7 +415,7 @@ private class SourceFileReferences(
             val paths = pathsOf(templatePathsByMethod[call.containingMethodStartOffset].orEmpty())
             val context = templateContextOf(defaultPath, paths)
             for (name in call.parameterValues) {
-                templateKeysOf(name, context, settings).forEach { anchoredKey ->
+                templateKeysOf(settings, name, context).forEach { anchoredKey ->
                     addCall(call, "/" + anchoredKey.key, anchoredKey.plugin)
                 }
             }
@@ -455,7 +455,7 @@ private class SourceFileReferences(
         for (reference in cellReferences) {
             for (cellString in reference.cellNames) {
                 val cellName = parseCellName(cellString) ?: continue
-                val templates = reference.templates?.map { renderedTemplateName(it, settings) }
+                val templates = reference.templates?.map { renderedTemplateName(settings, it) }
                     ?: listOf(cellName.actionOrDefault.camelCaseToUnderscore())
                 for (template in templates) {
                     if (template.isEmpty() || template.startsWith("/")) {

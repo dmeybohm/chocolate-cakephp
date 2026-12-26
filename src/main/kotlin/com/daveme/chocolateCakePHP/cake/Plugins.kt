@@ -14,7 +14,7 @@ internal val cakeTwoPluginDirNames = setOf("Plugin", "plugins")
  * `View/Plugin/{Name}` override directory), or a configured plugin's path. Null for a file
  * of the app itself.
  */
-fun cakeTwoPluginName(file: VirtualFile, projectDir: VirtualFile?, settings: Settings): String? {
+fun cakeTwoPluginName(settings: Settings, file: VirtualFile, projectDir: VirtualFile?): String? {
     var current: VirtualFile? = file.parent
     while (current != null && current != projectDir) {
         val parent = current.parent
@@ -25,14 +25,14 @@ fun cakeTwoPluginName(file: VirtualFile, projectDir: VirtualFile?, settings: Set
     }
     return generateSequence(file.parent) { it.parent }
         .takeWhile { it != projectDir }
-        .firstNotNullOfOrNull { configuredCakeTwoPluginOfDir(it, settings) }
+        .firstNotNullOfOrNull { configuredCakeTwoPluginOfDir(settings, it) }
         ?.pluginName
 }
 
 /**
  * The configured CakePHP 2 plugin whose directory [directory] is.
  */
-fun configuredCakeTwoPluginOfDir(directory: VirtualFile, settings: Settings): CakeTwoPluginConfig? =
+fun configuredCakeTwoPluginOfDir(settings: Settings, directory: VirtualFile): CakeTwoPluginConfig? =
     settings.pluginConfigs.filterIsInstance<CakeTwoPluginConfig>()
         .firstOrNull { settings.configuredDir(it.pluginPath) == directory }
 
@@ -121,9 +121,9 @@ fun unitNamespaces(settings: Settings): List<UnitNamespace> =
  * the app itself.
  */
 fun cakeThreeOrLaterPluginName(
+    settings: Settings,
     file: VirtualFile,
     projectDir: VirtualFile?,
-    settings: Settings,
     overrideDir: String
 ): String? {
     val configuredDirs = settings.cakeThreeOrLaterPluginConfigs
@@ -149,7 +149,7 @@ fun cakeThreeOrLaterPluginName(
 /**
  * Whether [file] is under the directory of a configured plugin.
  */
-fun isInConfiguredPlugin(file: VirtualFile, settings: Settings): Boolean =
+fun isInConfiguredPlugin(settings: Settings, file: VirtualFile): Boolean =
     settings.pluginConfigs.any { config ->
         settings.configuredDir(config.pluginPath)?.let { VfsUtil.isAncestor(it, file, true) } == true
     }

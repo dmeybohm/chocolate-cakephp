@@ -200,7 +200,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         val project = psiElement.project
         val lookup = ClassTemplateLookup.of(settings, containingFile) ?: return null
         val context = lookup.context(paths)
-        val anchoredKeys = names.flatMap { templateKeysOf(it, context, settings) }.filter(isLookedUp)
+        val anchoredKeys = names.flatMap { templateKeysOf(settings, it, context) }.filter(isLookedUp)
         val resolutions = anchoredKeys.mapNotNull { lookup.resolution(it) } +
             anchoredKeys.flatMap { anchoredKey -> lookup.dataViewResolutions(anchoredKey).map { it.resolution } }
         return resolutions.flatMap { it.files(project) }

@@ -29,7 +29,7 @@ sealed class ViewConventions(val id: Char) {
     /**
      * The plugin [file] belongs to, or null for a file of the app.
      */
-    abstract fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings): String?
+    abstract fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?): String?
 
     /**
      * The prefix a template key has in the app's override directory for [plugin].
@@ -40,7 +40,7 @@ sealed class ViewConventions(val id: Char) {
      * The view name [name] with its plugin prefix read, if it names a configured plugin. Without a
      * prefix, the name resolves in the plugin of whatever renders the view.
      */
-    open fun resolveName(name: String, settings: Settings): ViewName {
+    open fun resolveName(settings: Settings, name: String): ViewName {
         val prefix = settings.pluginPrefixOf(name) ?: return ViewName(name, null)
         return ViewName(prefix.rest, prefix.pluginName)
     }
@@ -133,8 +133,8 @@ sealed class ViewConventions(val id: Char) {
 
         override val templatesDirDepth = 1
 
-        override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeTwoPluginName(file, projectDir, settings)
+        override fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?) =
+            cakeTwoPluginName(settings, file, projectDir)
 
         override fun overridePrefix(plugin: String) = "Plugin/$plugin/"
 
@@ -181,8 +181,8 @@ sealed class ViewConventions(val id: Char) {
     ) : ViewConventions(id) {
         override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
 
-        override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeThreeOrLaterPluginName(file, projectDir, settings, overrideDir)
+        override fun pluginOf(settings: Settings, file: VirtualFile, projectDir: VirtualFile?) =
+            cakeThreeOrLaterPluginName(settings, file, projectDir, overrideDir)
 
         override fun overridePrefix(plugin: String) = "$overrideDir/$plugin/"
 
@@ -233,7 +233,7 @@ sealed class ViewConventions(val id: Char) {
          * The plugin of a controller or cell class file, or null for the app.
          */
         fun pluginOfClassFile(settings: Settings, file: VirtualFile): String? =
-            ofRenderingFile(settings, file).pluginOf(file, settings.project.guessProjectDir(), settings)
+            ofRenderingFile(settings, file).pluginOf(settings, file, settings.project.guessProjectDir())
 
         /**
          * The conventions of a file that renders templates: a view file, or a controller or cell class.

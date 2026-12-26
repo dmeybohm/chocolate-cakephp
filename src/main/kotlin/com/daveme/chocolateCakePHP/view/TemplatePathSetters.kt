@@ -282,7 +282,7 @@ private fun projectClassesFrom(phpClass: PhpClass?): Sequence<PhpClass> {
     val visited = mutableSetOf<PhpClass>()
     return generateSequence(phpClass) { it.superClass }.takeWhile { cls ->
         visited.add(cls) && cls.containingFile?.originalFile?.virtualFile?.let {
-            fileIndex.isInContent(it) || isInConfiguredPlugin(it, settings)
+            fileIndex.isInContent(it) || isInConfiguredPlugin(settings, it)
         } == true
     }
 }

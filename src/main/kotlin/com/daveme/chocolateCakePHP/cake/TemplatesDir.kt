@@ -45,10 +45,10 @@ fun templatesDirOfViewFile(
         if (hasCakeFourOrLater && parent?.name == "templates") {
             return TemplatesDir(parent, ViewConventions.cakeFourOrLater)
         }
-        if (hasCakeThree && parent != null && matchesAppDir(parent, settings) && child.name == "Template") {
+        if (hasCakeThree && parent != null && matchesAppDir(settings, parent) && child.name == "Template") {
             return TemplatesDir(child, ViewConventions.cakeThree)
         }
-        if (hasCakeTwo && isCakeTwoTemplatesDir(child, settings)) {
+        if (hasCakeTwo && isCakeTwoTemplatesDir(settings, child)) {
             return TemplatesDir(child, ViewConventions.CakeTwo)
         }
         child = parent
@@ -61,15 +61,15 @@ fun templatesDirOfViewFile(
  * Whether [directory] is the `View` directory of a CakePHP 2 app or plugin, or the directory of
  * one theme, such as `app/View/Themed/MyTheme`.
  */
-private fun isCakeTwoTemplatesDir(directory: VirtualFile, settings: Settings): Boolean {
+private fun isCakeTwoTemplatesDir(settings: Settings, directory: VirtualFile): Boolean {
     val parent = directory.parent ?: return false
     val grandparent = parent.parent
     val greatGrandparent = grandparent?.parent
-    val isBelowApp = greatGrandparent != null && matchesCakeTwoAppDir(greatGrandparent, settings)
+    val isBelowApp = greatGrandparent != null && matchesCakeTwoAppDir(settings, greatGrandparent)
     if (directory.name == "View") {
-        return matchesCakeTwoAppDir(parent, settings) ||
+        return matchesCakeTwoAppDir(settings, parent) ||
             isBelowApp ||
-            configuredCakeTwoPluginOfDir(parent, settings) != null
+            configuredCakeTwoPluginOfDir(settings, parent) != null
     }
     return isBelowApp && parent.name == "Themed" && grandparent?.name == "View"
 }

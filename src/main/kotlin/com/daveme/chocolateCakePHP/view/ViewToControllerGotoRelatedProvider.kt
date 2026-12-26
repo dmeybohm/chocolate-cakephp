@@ -47,7 +47,7 @@ class ViewToControllerGotoRelatedProvider : GotoRelatedProvider() {
                     val containingFile = element.containingFile
                     when {
                         containingFile == null || !isCakeViewFile(settings, containingFile) -> "Controllers"
-                        isElementFile(containingFile, settings) -> "Elements"
+                        isElementFile(settings, containingFile) -> "Elements"
                         else -> "Views"
                     }
                 }

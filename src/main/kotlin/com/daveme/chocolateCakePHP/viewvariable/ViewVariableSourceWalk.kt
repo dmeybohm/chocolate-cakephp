@@ -221,7 +221,7 @@ internal class ViewVariableSourceWalk(
             return null
         }
         val templatesDir = templatesDirOfViewFile(settings, reference.file) ?: return null
-        val key = templateKeyOfPath(templatesDir, settings, reference.path)
+        val key = templateKeyOfPath(settings, templatesDir, reference.path)
         return ViewVariableSource.ViewSet(viewSetKey(key), reference.file, reference.offset)
     }
 

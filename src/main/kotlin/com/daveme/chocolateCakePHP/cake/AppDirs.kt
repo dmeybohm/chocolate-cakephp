@@ -29,14 +29,14 @@ fun topSourceDirFromSourceFile(settings: Settings, file: PsiFile): TopSourceDir?
  * Handles both simple ("app") and nested ("src/app") paths.
  * For nested paths, verifies the directory hierarchy from bottom to top.
  */
-internal fun matchesCakeTwoAppDir(directory: VirtualFile, settings: Settings): Boolean =
+internal fun matchesCakeTwoAppDir(settings: Settings, directory: VirtualFile): Boolean =
     matchesNestedAppDir(directory, settings.cakeTwoAppDir)
 
 /**
  * Check if the directory matches the appDir setting (CakePHP 3+).
  * Handles both simple ("src") and nested ("foo/src") paths.
  */
-internal fun matchesAppDir(directory: VirtualFile, settings: Settings): Boolean =
+internal fun matchesAppDir(settings: Settings, directory: VirtualFile): Boolean =
     matchesNestedAppDir(directory, settings.appDir)
 
 /**
@@ -73,8 +73,8 @@ private fun appOrSrcDirFromSourceFile(
             }
         }
         if (settings.cakeTwoEnabled) {
-            if (matchesCakeTwoAppDir(child, settings) ||
-                configuredCakeTwoPluginOfDir(child, settings) != null
+            if (matchesCakeTwoAppDir(settings, child) ||
+                configuredCakeTwoPluginOfDir(settings, child) != null
             ) {
                 return AppDir(child)
             }

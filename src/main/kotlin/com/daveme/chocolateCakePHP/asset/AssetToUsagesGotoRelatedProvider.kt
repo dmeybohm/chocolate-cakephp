@@ -24,7 +24,7 @@ class AssetToUsagesGotoRelatedProvider : GotoRelatedProvider() {
             val viewFile = viewFileOf(settings, virtualFile)
             val group = when {
                 viewFile != null && viewFile.conventions.isLayoutKey(viewFile.templateKey) -> "Layouts"
-                isElementFile(callingFile, settings) -> "Elements"
+                isElementFile(settings, callingFile) -> "Elements"
                 else -> "Views"
             }
             CakeGotoRelatedItem(

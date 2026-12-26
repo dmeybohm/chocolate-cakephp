@@ -96,7 +96,7 @@ fun viewCallResolution(
     val calling = viewFileOf(settings, callingFile) ?: return null
     val projectDir = settings.project.guessProjectDir() ?: return null
     val conventions = calling.conventions
-    val (path, prefixPlugin) = conventions.resolveName(name, settings)
+    val (path, prefixPlugin) = conventions.resolveName(settings, name)
     if (path.isEmpty()) {
         return null
     }
@@ -130,7 +130,7 @@ fun viewCallResolution(
         if (relativePath == null) {
             return@mapNotNull null
         }
-        val filename = addViewFilenameExtension(conventions, relativePath, settings)
+        val filename = addViewFilenameExtension(settings, conventions, relativePath)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
         val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirs) {
@@ -252,7 +252,7 @@ fun cellCallResolution(
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
-    val filename = addViewFilenameExtension(conventions, templateKey, settings)
+    val filename = addViewFilenameExtension(settings, conventions, templateKey)
     val paths = TemplateRootPaths(projectDir, filename)
     return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
@@ -269,7 +269,7 @@ internal fun relativePathOf(
     settings: Settings,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
-    val anchoredKey = unresolvedTemplateKeysOf(name, context, settings).first()
+    val anchoredKey = unresolvedTemplateKeysOf(settings, name, context).first()
     val takesDataViewDir = when (val anchor = anchoredKey.anchor) {
         is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDir/")
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo

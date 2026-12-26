@@ -349,7 +349,7 @@ class ViewVariableDataIndexerTest : Cake2BaseTestCase() {
         """.trimIndent())
         val viewFile = myFixture.findFileInTempDir("cake2/app/View/Movie/json/index.ctp")!!
         val templatesDir = templatesDirOfViewFile(settings, viewFile)!!
-        val canonical = templateKeyOfPath(templatesDir, settings, viewFile.path)
+        val canonical = templateKeyOfPath(settings, templatesDir, viewFile.path)
 
         assertEquals(setOf(viewSetKey(canonical)), index.keys)
         assertEquals(viewSetKey("Movie/index"), index.keys.single())

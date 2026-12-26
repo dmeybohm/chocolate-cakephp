@@ -33,9 +33,9 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         val view = view(pluginDir)
         assertNotNull(templatesDirOfViewFile(settings, view))
         assertEquals("Shop", viewFileOf(settings, view)?.plugin)
-        assertTrue(isInConfiguredPlugin(view, settings))
+        assertTrue(isInConfiguredPlugin(settings, view))
         val controller = controller("Posts", directory = "$pluginDir/Controller").virtualFile
-        assertTrue(isCakeTwoController(controller, settings))
+        assertTrue(isCakeTwoController(settings, controller))
     }
 
     fun `test configured plugin under the root is recognised`() {
@@ -47,17 +47,17 @@ class AnchoredPluginPathTest : Cake2BaseTestCase() {
         val controller = controller("Posts", directory = "examples/lib/Shop/Controller").virtualFile
 
         assertNull(templatesDirOfViewFile(settings, view))
-        assertNull(cakeTwoPluginName(view, projectDir, settings))
-        assertFalse(isInConfiguredPlugin(view, settings))
-        assertFalse(isCakeTwoController(controller, settings))
-        assertFalse(isInConfiguredPlugin(controller, settings))
+        assertNull(cakeTwoPluginName(settings, view, projectDir))
+        assertFalse(isInConfiguredPlugin(settings, view))
+        assertFalse(isCakeTwoController(settings, controller))
+        assertFalse(isInConfiguredPlugin(settings, controller))
     }
 
     fun `test copy of the configured path under another app is not the plugin`() {
         writeFile("examples/app/Controller/AppController.php", "<?php class AppController {}")
         val view = view("examples/lib/Shop")
-        assertNull(cakeTwoPluginName(view, projectDir, settings))
-        assertFalse(isInConfiguredPlugin(view, settings))
+        assertNull(cakeTwoPluginName(settings, view, projectDir))
+        assertFalse(isInConfiguredPlugin(settings, view))
     }
 
     fun `test nested app directory setting resolves its configured plugin from the root`() {

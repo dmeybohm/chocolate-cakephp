@@ -87,7 +87,7 @@ private fun configuredWebroot(settings: Settings, config: ThemeOrPluginConfig): 
  * The CakePHP 2 app directory at or above [directory].
  */
 private fun cakeTwoAppDirAbove(directory: VirtualFile?, settings: Settings): VirtualFile? =
-    generateSequence(directory) { it.parent }.firstOrNull { matchesCakeTwoAppDir(it, settings) }
+    generateSequence(directory) { it.parent }.firstOrNull { matchesCakeTwoAppDir(settings, it) }
 
 private fun cakeTwoThemedWebroots(appDir: VirtualFile): List<VirtualFile> {
     val themed = findRelativeFile(appDir, "View/Themed") ?: return emptyList()
@@ -108,7 +108,7 @@ fun appWebrootOfViewFile(settings: Settings, viewFile: VirtualFile): VirtualFile
         return appDir?.findChild("webroot")?.takeIf { it.isDirectory }
     }
     settings.rootDir?.findChild("webroot")?.takeIf { it.isDirectory }?.let { return it }
-    if (isInConfiguredPlugin(viewFile, settings)) {
+    if (isInConfiguredPlugin(settings, viewFile)) {
         return null
     }
     val pluginRoot = pluginRootDirFromTemplatesDir(templatesDir) ?: return null
@@ -120,7 +120,7 @@ private fun themeWebroots(settings: Settings, appWebroot: VirtualFile?): List<Vi
     if (!settings.cakeTwoEnabled) {
         return configured
     }
-    val appDir = appWebroot?.parent?.takeIf { matchesCakeTwoAppDir(it, settings) }
+    val appDir = appWebroot?.parent?.takeIf { matchesCakeTwoAppDir(settings, it) }
         ?: settings.configuredDir(settings.cakeTwoAppDir)
         ?: return configured
     return (configured + cakeTwoThemedWebroots(appDir)).distinct()
@@ -186,14 +186,14 @@ fun webrootOfFile(settings: Settings, file: VirtualFile): VirtualFile? {
 
 private fun isCakeTwoWebroot(webroot: VirtualFile, settings: Settings): Boolean {
     val parent = webroot.parent ?: return false
-    if (matchesCakeTwoAppDir(parent, settings)) {
+    if (matchesCakeTwoAppDir(settings, parent)) {
         return true
     }
     // View/Themed/{Name}/webroot
     val themed = parent.parent ?: return false
     val view = themed.parent ?: return false
     val app = view.parent ?: return false
-    return themed.name == "Themed" && view.name == "View" && matchesCakeTwoAppDir(app, settings)
+    return themed.name == "Themed" && view.name == "View" && matchesCakeTwoAppDir(settings, app)
 }
 
 /**

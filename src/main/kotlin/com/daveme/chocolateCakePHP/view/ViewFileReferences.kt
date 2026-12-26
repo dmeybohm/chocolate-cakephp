@@ -40,14 +40,14 @@ class ViewReferenceMatcher(private val settings: Settings) {
      * The plugin [file] belongs to, by [conventions].
      */
     fun pluginOf(conventions: ViewConventions, file: VirtualFile): String? =
-        conventions.pluginOf(file, projectDir, settings)
+        conventions.pluginOf(settings, file, projectDir)
 
     /**
      * Whether [file] belongs to the project rather than to one of its libraries: it is in project
      * content, or under a configured plugin's path.
      */
     fun isProjectFile(file: VirtualFile): Boolean =
-        fileIndex.isInContent(file) || isInConfiguredPlugin(file, settings)
+        fileIndex.isInContent(file) || isInConfiguredPlugin(settings, file)
 
     /**
      * Whether a name resolving in [referencePlugin], or in the app when null, finds [viewFile]:
@@ -163,7 +163,7 @@ private fun isBeside(
     name: String,
     viewFile: ViewFile,
 ): Boolean {
-    if (".." in calling.conventions.resolveName(name, settings).name.split('/')) {
+    if (".." in calling.conventions.resolveName(settings, name).name.split('/')) {
         return false
     }
     val context = ownDirContext(settings, calling, callingFile) ?: return false
@@ -290,7 +290,7 @@ fun renderingTemplatePaths(
     val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
         val context = path.context(viewFile.conventions, plugin, controllerName)
         names.any { name ->
-            val anchoredKey = templateKeysOf(name.name, context, settings).firstOrNull()
+            val anchoredKey = templateKeysOf(settings, name.name, context).firstOrNull()
             (anchoredKey?.anchor is TemplateAnchor.UnderPath || anchoredKey?.anchor is TemplateAnchor.ByRootRule) &&
                 (anchoredKey.key == viewFile.templateKey ||
                     settings.dataViewExtensions.any {

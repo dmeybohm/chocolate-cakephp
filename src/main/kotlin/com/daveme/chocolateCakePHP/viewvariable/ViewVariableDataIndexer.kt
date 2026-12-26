@@ -89,7 +89,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         if (!text.contains("element", ignoreCase = true) && !text.contains("set", ignoreCase = true)) {
             return
         }
-        val ownKey = templateKeyOfPath(templatesDir, settings, virtualFile.path)
+        val ownKey = templateKeyOfPath(settings, templatesDir, virtualFile.path)
         val rootNode = psiFile.node ?: return
         val ctx = ScopeAssignments()
         val conventions = templatesDir.conventions
@@ -123,7 +123,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             return
         }
         for (name in names) {
-            val elementName = conventions.resolveName(name, settings).name
+            val elementName = conventions.resolveName(settings, name).name
             if (elementName.isEmpty()) {
                 continue
             }

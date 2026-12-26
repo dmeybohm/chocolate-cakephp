@@ -15,7 +15,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
  * [cellDir], or null when the name reaches none.
  */
 fun cellRenderTemplateKey(cellDir: String, cellName: CellName, name: String, settings: Settings): String? {
-    val template = renderedTemplateName(name, settings)
+    val template = renderedTemplateName(settings, name)
     if (template.isEmpty() || template.startsWith("/")) {
         return null
     }

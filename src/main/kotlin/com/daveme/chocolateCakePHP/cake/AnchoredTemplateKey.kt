@@ -72,8 +72,8 @@ data class AnchoredTemplateKey(
  * for a template path equal to the controller's name, compared as written. The parts of each path are
  * resolved after that, and a path above the templates directory is left out.
  */
-fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): List<AnchoredTemplateKey> =
-    unresolvedTemplateKeysOf(name, context, settings)
+fun templateKeysOf(settings: Settings, name: String, context: TemplateContext): List<AnchoredTemplateKey> =
+    unresolvedTemplateKeysOf(settings, name, context)
         .mapNotNull { anchoredKey -> resolveTemplateKey(anchoredKey.key)?.let { anchoredKey.copy(key = it) } }
 
 /**
@@ -81,9 +81,9 @@ fun templateKeysOf(name: String, context: TemplateContext, settings: Settings): 
  * are above the templates directory.
  */
 internal fun unresolvedTemplateKeysOf(
+    settings: Settings,
     name: String,
     context: TemplateContext,
-    settings: Settings,
 ): List<AnchoredTemplateKey> {
     val prefix = settings.pluginPrefixOf(name)
     val plugin = prefix?.pluginName

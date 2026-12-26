@@ -27,7 +27,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
 
         val file = psiElement.containingFile ?: return emptyList()
 
-        if (!isElementFile(file, settings)) {
+        if (!isElementFile(settings, file)) {
             return emptyList()
         }
 
@@ -51,7 +51,7 @@ class ElementToUsagesGotoRelatedProvider : GotoRelatedProvider() {
     private fun createGotoRelatedItem(element: PsiElement, settings: Settings): GotoRelatedItem {
         // Pre-compute all data from PSI elements to avoid EDT access violations
         val containingFile = element.containingFile
-        val group = if (containingFile != null && isElementFile(containingFile, settings)) {
+        val group = if (containingFile != null && isElementFile(settings, containingFile)) {
             "Elements"
         } else {
             "Views"

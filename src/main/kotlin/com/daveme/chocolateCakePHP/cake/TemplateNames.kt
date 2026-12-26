@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.core.pluginPrefixOf
 /**
  * [name] as written, with the extension of a view file by [conventions].
  */
-fun addViewFilenameExtension(conventions: ViewConventions, name: String, settings: Settings): String =
+fun addViewFilenameExtension(settings: Settings, conventions: ViewConventions, name: String): String =
     "$name.${conventions.templateExtension(settings)}"
 
 /**
@@ -14,7 +14,7 @@ fun addViewFilenameExtension(conventions: ViewConventions, name: String, setting
  * is underscored when it has no slash and used as written otherwise. A dotted prefix that names
  * no configured plugin is part of the name.
  */
-fun renderedTemplateName(name: String, settings: Settings): String {
+fun renderedTemplateName(settings: Settings, name: String): String {
     val prefix = settings.pluginPrefixOf(name) ?: return inflectedTemplateName(name)
     return name.substring(0, name.length - prefix.rest.length) + inflectedTemplateName(prefix.rest)
 }
