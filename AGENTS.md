@@ -95,7 +95,7 @@ order of their packages, and then of their classes, with the root first.
 Two whose order matters keep it, with a comment that says why.
 
 A function that takes the settings takes no `project` beside them, and
-reads `settings.project`.
+reads `settings.project`. It takes them first.
 
 ## Names
 
