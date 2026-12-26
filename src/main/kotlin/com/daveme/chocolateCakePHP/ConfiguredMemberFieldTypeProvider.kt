@@ -16,7 +16,6 @@ import com.daveme.chocolateCakePHP.core.keyChar
 import com.daveme.chocolateCakePHP.core.startsWithUppercaseCharacter
 import com.daveme.chocolateCakePHP.entity.completeEntityField
 import com.daveme.chocolateCakePHP.viewhelper.ViewHelperReceivers
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -42,11 +41,11 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
             ?.takeIf { it.fieldName.startsWithUppercaseCharacter() }
             ?: return completeEntityField(expression, project)
         val receiverClass = classOfReceiverSignature(receiver)
-        val settings = Settings.getInstance(project)
+        val settings = Settings.whenIndexed(project) ?: return null
         if (receiverClass == null && !(settings.cakeTwoEnabled && isChainWithinBounds(expression))) {
             return null
         }
-        if (DumbService.getInstance(project).isDumb || !settings.enabled) {
+        if (!settings.enabled) {
             return null
         }
         val phpIndex = PhpIndex.getInstance(project)
