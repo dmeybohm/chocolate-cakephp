@@ -29,9 +29,9 @@ data class ScannedMethodCall(
     val offset: Int,
     val secondParameterValues: List<String> = emptyList(),
     /**
-     * Offset of containing CLASS_METHOD node, or -1 outside one.
+     * Offset of containing CLASS_METHOD node, or null outside one.
      */
-    val containingMethodStartOffset: Int = -1
+    val containingMethodStartOffset: Int? = null
 )
 
 /**
@@ -46,9 +46,9 @@ data class ScannedFieldAssignment(
     val assignedValues: List<String>,
     val offset: Int,
     /**
-     * Offset of containing CLASS_METHOD node, or -1 outside one.
+     * Offset of containing CLASS_METHOD node, or null outside one.
      */
-    val containingMethodStartOffset: Int = -1,
+    val containingMethodStartOffset: Int? = null,
     val containingMethodName: String? = null
 )
 
@@ -61,7 +61,7 @@ internal fun findMethodCallsByName(
     scopeAssignments: ScopeAssignments
 ): List<ScannedMethodCall> {
     val result = mutableListOf<ScannedMethodCall>()
-    findMethodCallsRecursive(node, methodName, result, scopeAssignments, -1)
+    findMethodCallsRecursive(node, methodName, result, scopeAssignments, null)
     return result
 }
 
@@ -70,7 +70,7 @@ private fun findMethodCallsRecursive(
     targetMethodName: String,
     result: MutableList<ScannedMethodCall>,
     scopeAssignments: ScopeAssignments,
-    containingMethodOffset: Int
+    containingMethodOffset: Int?
 ) {
     val currentMethodOffset = if (node.isClassMethod()) node.startOffset else containingMethodOffset
 
@@ -146,7 +146,7 @@ internal fun findFieldAssignments(
     scopeAssignments: ScopeAssignments
 ): List<ScannedFieldAssignment> {
     val result = mutableListOf<ScannedFieldAssignment>()
-    findFieldAssignmentsRecursive(node, fieldName, result, scopeAssignments, -1, null)
+    findFieldAssignmentsRecursive(node, fieldName, result, scopeAssignments, null, null)
     return result
 }
 
@@ -155,7 +155,7 @@ private fun findFieldAssignmentsRecursive(
     targetFieldName: String,
     result: MutableList<ScannedFieldAssignment>,
     scopeAssignments: ScopeAssignments,
-    containingMethodOffset: Int,
+    containingMethodOffset: Int?,
     containingMethodName: String?
 ) {
     val isMethod = node.isClassMethod()

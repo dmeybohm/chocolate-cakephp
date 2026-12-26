@@ -190,7 +190,7 @@ private fun scannedTemplatePathSetters(
             it.containingMethodName,
         )
     }
-    return (calls + assignments).filter { it.containingMethodStartOffset >= 0 }
+    return (calls + assignments).filter { it.containingMethodStartOffset != null }
 }
 
 private fun pathsOf(templatePathSetters: List<ScannedTemplatePathSetter>): List<String> =
@@ -210,7 +210,7 @@ private class SourceFileReferences(
     private val psiFile: PsiFile,
     private val isController: Boolean,
     private val conventions: ViewConventions,
-    private val templatePathsByMethod: Map<Int, List<ScannedTemplatePathSetter>>,
+    private val templatePathsByMethod: Map<Int?, List<ScannedTemplatePathSetter>>,
 ) {
     val byTemplateKey = mutableMapOf<String, List<ViewReferenceData>>()
 

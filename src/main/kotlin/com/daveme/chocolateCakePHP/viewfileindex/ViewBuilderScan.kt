@@ -30,9 +30,9 @@ data class ScannedViewBuilderCall(
     val parameterValues: List<String>,
     val offset: Int,
     /**
-     * Offset of containing CLASS_METHOD node.
+     * Offset of containing CLASS_METHOD node, or null outside one.
      */
-    val containingMethodStartOffset: Int,
+    val containingMethodStartOffset: Int?,
     val containingMethodName: String?,
     /**
      * Offset of the method name, so a reference resolves to this call.
@@ -53,7 +53,7 @@ data class ScannedTemplatePathSetter(
      */
     val values: List<String>,
     val offset: Int,
-    val containingMethodStartOffset: Int,
+    val containingMethodStartOffset: Int?,
     val containingMethodName: String?
 )
 
@@ -62,7 +62,7 @@ data class ScannedTemplatePathSetter(
  */
 internal fun findViewBuilderCalls(node: ASTNode, scopeAssignments: ScopeAssignments): List<ScannedViewBuilderCall> {
     val result = mutableListOf<ScannedViewBuilderCall>()
-    findViewBuilderCallsRecursive(node, result, scopeAssignments, -1, null)
+    findViewBuilderCallsRecursive(node, result, scopeAssignments, null, null)
     return result
 }
 
@@ -70,7 +70,7 @@ private fun findViewBuilderCallsRecursive(
     node: ASTNode,
     result: MutableList<ScannedViewBuilderCall>,
     scopeAssignments: ScopeAssignments,
-    containingMethodOffset: Int,
+    containingMethodOffset: Int?,
     containingMethodName: String?
 ) {
     val isMethod = node.isClassMethod()
@@ -92,7 +92,7 @@ private fun findViewBuilderCallsRecursive(
 
 private fun parseViewBuilderCall(
     node: ASTNode,
-    containingMethodOffset: Int,
+    containingMethodOffset: Int?,
     containingMethodName: String?,
     scopeAssignments: ScopeAssignments
 ): ScannedViewBuilderCall? {
