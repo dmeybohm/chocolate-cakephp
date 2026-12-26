@@ -13,7 +13,7 @@ import com.daveme.chocolateCakePHP.view.RelativeRender
 import com.daveme.chocolateCakePHP.view.ViewReferenceMatcher
 import com.daveme.chocolateCakePHP.view.indexedReferencesTo
 import com.daveme.chocolateCakePHP.view.relativeRenderOf
-import com.daveme.chocolateCakePHP.view.templatePathsOf
+import com.daveme.chocolateCakePHP.view.renderingTemplatePaths
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReference
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -161,7 +161,7 @@ internal class ViewVariableSourceWalk(
             return true
         }
         val controllerName = controllerPathFromControllerFile(step.reference.file)?.name
-        return templatePathsOf(settings, step.reference, plugin, step.node.viewFile).any { path ->
+        return renderingTemplatePaths(settings, step.reference, plugin, step.node.viewFile).any { path ->
             when (path) {
                 // A path that can't be read may be the directory of the calling file:
                 TemplatePath.Unreadable -> renders.all { it.isBesideTemplate }

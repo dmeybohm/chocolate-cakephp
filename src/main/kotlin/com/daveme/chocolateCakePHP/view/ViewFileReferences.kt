@@ -274,7 +274,7 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
  * of the app when null, renders [viewFile]: those that put the name it gives at [viewFile], or all
  * of them when none does, as for a name with a leading slash.
  */
-fun templatePathsOf(
+fun renderingTemplatePaths(
     settings: Settings,
     reference: ViewReference,
     plugin: String?,
@@ -290,11 +290,11 @@ fun templatePathsOf(
     val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
         val context = path.context(viewFile.conventions, plugin, controllerName)
         names.any { name ->
-            val key = templateKeysOf(name.name, context, settings).firstOrNull()
-            (key?.anchor is TemplateAnchor.UnderPath || key?.anchor is TemplateAnchor.ByRootRule) &&
-                (key.key == viewFile.templateKey ||
+            val anchoredKey = templateKeysOf(name.name, context, settings).firstOrNull()
+            (anchoredKey?.anchor is TemplateAnchor.UnderPath || anchoredKey?.anchor is TemplateAnchor.ByRootRule) &&
+                (anchoredKey.key == viewFile.templateKey ||
                     settings.dataViewExtensions.any {
-                        key.dataViewKey(it, viewFile.conventions) == viewFile.templateKey
+                        anchoredKey.dataViewKey(it, viewFile.conventions) == viewFile.templateKey
                     })
         }
     }

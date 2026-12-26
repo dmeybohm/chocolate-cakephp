@@ -130,7 +130,7 @@ fun viewCallResolution(
         if (relativePath == null) {
             return@mapNotNull null
         }
-        val filename = addViewFilenameExtension(conventions, relativePath, settings, convertCase = false)
+        val filename = addViewFilenameExtension(conventions, relativePath, settings)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
         val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
@@ -252,7 +252,7 @@ fun cellCallResolution(
     if (plugin != null && !isKnownPlugin(settings, roots, conventions.overridePrefix(plugin), plugin)) {
         return null
     }
-    val filename = addViewFilenameExtension(conventions, templateKey, settings, convertCase = false)
+    val filename = addViewFilenameExtension(conventions, templateKey, settings)
     val paths = TemplateRootPaths(projectDir, filename)
     return roots.lookUp(conventions, listOfNotNull(plugin), listOf(paths), paths, createInApp = true)
 }
@@ -269,16 +269,16 @@ internal fun relativePathOf(
     settings: Settings,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
-    val key = unresolvedTemplateKeysOf(name, context, settings).first()
-    val takesDataViewDirectory = when (val anchor = key.anchor) {
+    val anchoredKey = unresolvedTemplateKeysOf(name, context, settings).first()
+    val takesDataViewDirectory = when (val anchor = anchoredKey.anchor) {
         is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDirectory/")
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
     return if (dataViewDirectory != null && takesDataViewDirectory) {
-        key.dataViewKey(dataViewDirectory, context.conventions)
+        anchoredKey.dataViewKey(dataViewDirectory, context.conventions)
     } else {
-        resolveTemplateKey(key.key)
+        resolveTemplateKey(anchoredKey.key)
     }
 }
 
