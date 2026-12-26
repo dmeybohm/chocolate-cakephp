@@ -33,60 +33,56 @@
                              id="chocolatecakephp.DataViewsForm"
                              instance="com.daveme.chocolateCakePHP.ui.DataViewsForm" />
 
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.asset.AssetCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellDataKeyCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerModelOrTableCompletionContributor" />
+        <!-- After the models and tables: both complete `$this->` in a controller, and what the popup opens with stays on top. -->
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerComponentCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.ContainCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.CustomFinderCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.TableLocatorCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetCompletionContributor" />
+        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetKeyCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewHelperCompletionContributor" />
         <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.ViewVariableCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.asset.AssetCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.TableLocatorCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.CustomFinderCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.model.ContainCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellDataKeyCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetCompletionContributor" />
-        <completion.contributor language="PHP" implementationClass="com.daveme.chocolateCakePHP.routing.RouteTargetKeyCompletionContributor" />
 
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.asset.AssetGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.ContainGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.CustomFinderGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.TableLocatorGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.model.ContainGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.controller.ControllerFieldGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredNameGotoDeclarationHandler" />
-        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler" />
         <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.routing.RouteTargetGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler" />
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperGotoDeclarationHandler" />
+        <!-- After the view helpers: both answer for `$this->Url` in an entity, and the first handler with a target wins. -->
+        <gotoDeclarationHandler implementation="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldGotoDeclarationHandler" />
 
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker" />
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.view.ViewFileLineMarker" />
+        <!-- After the view files: both can mark one line, whose markers are merged in the order of the providers. -->
         <codeInsight.lineMarkerProvider language="PHP" implementationClass="com.daveme.chocolateCakePHP.cell.CellCallLineMarker" />
 
-        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
-        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
         <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.asset.AssetToUsagesGotoRelatedProvider" />
+        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ViewToControllerGotoRelatedProvider" />
+        <!-- After the controllers: both list the usages of an element, and the first item for a usage is the one shown. -->
+        <gotoRelatedProvider implementation="com.daveme.chocolateCakePHP.view.ElementToUsagesGotoRelatedProvider" />
 
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.asset.AssetUsageIndex" />
-        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex" />
         <fileBasedIndex implementation="com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndex" />
+        <fileBasedIndex implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableIndex" />
 
         <postStartupActivity implementation="com.daveme.chocolateCakePHP.AllIndexesStartupActivity" />
 
-        <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.UndefinedViewVariableInspectionSuppressor" />
         <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.entity.EntityVirtualFieldInspectionSuppressor" />
-
-        <localInspection language="PHP"
-                         shortName="CakePHPMissingCell"
-                         displayName="Missing CakePHP cell class"
-                         groupName="CakePHP"
-                         enabledByDefault="true"
-                         level="WARNING"
-                         implementationClass="com.daveme.chocolateCakePHP.cell.MissingCellInspection" />
+        <lang.inspectionSuppressor language="PHP" implementationClass="com.daveme.chocolateCakePHP.viewvariable.UndefinedViewVariableInspectionSuppressor" />
 
         <localInspection language="PHP"
                          shortName="CakePHPMissingCellAction"
@@ -95,6 +91,14 @@
                          enabledByDefault="true"
                          level="WARNING"
                          implementationClass="com.daveme.chocolateCakePHP.cell.MissingCellActionInspection" />
+
+        <localInspection language="PHP"
+                         shortName="CakePHPMissingCell"
+                         displayName="Missing CakePHP cell class"
+                         groupName="CakePHP"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.daveme.chocolateCakePHP.cell.MissingCellInspection" />
 
         <localInspection language="PHP"
                          shortName="CakePHPMissingViewFile"
@@ -106,13 +110,14 @@
     </extensions>
 
     <extensions defaultExtensionNs="com.jetbrains.php">
+        <typeProvider4 implementation="com.daveme.chocolateCakePHP.ConfiguredMemberFieldTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.controller.ControllerFieldTypeProvider" />
+        <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.TableLocatorTypeProvider" />
+        <!-- These three keep their order: they can type one field, and the order of its types can follow theirs. -->
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewhelper.ViewHelperInViewHelperTypeProvider" />
-        <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableTypeProvider" />
-        <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.TableLocatorTypeProvider" />
         <typeProvider4 implementation="com.daveme.chocolateCakePHP.model.AssociatedTableTypeProvider" />
-        <typeProvider4 implementation="com.daveme.chocolateCakePHP.ConfiguredMemberFieldTypeProvider" />
+        <typeProvider4 implementation="com.daveme.chocolateCakePHP.viewvariable.ViewVariableTypeProvider" />
 
         <libraryRoot id="chocolate_cake_files" path="/chocolate-cakephp/" runtime="false" />
     </extensions>
