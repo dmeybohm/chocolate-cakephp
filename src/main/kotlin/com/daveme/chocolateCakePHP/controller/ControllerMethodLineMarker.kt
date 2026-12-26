@@ -12,7 +12,6 @@ import com.daveme.chocolateCakePHP.view.actionViewFiles
 import com.daveme.chocolateCakePHP.view.viewFileGutterMarker
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider
-import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.FieldReference
@@ -212,14 +211,7 @@ class ControllerMethodLineMarker : RelatedItemLineMarkerProvider() {
         result: MutableCollection<in RelatedItemLineMarkerInfo<*>>
     ) {
         val project = element.project
-        if (DumbService.getInstance(project).isDumb) {
-            return
-        }
-
-        val settings = Settings.getInstance(project)
-        if (!settings.enabled) {
-            return
-        }
+        val settings = Settings.whenIndexed(project)?.takeIf { it.enabled } ?: return
 
         val file = element.containingFile ?: return
         val virtualFile = file.virtualFile ?: return

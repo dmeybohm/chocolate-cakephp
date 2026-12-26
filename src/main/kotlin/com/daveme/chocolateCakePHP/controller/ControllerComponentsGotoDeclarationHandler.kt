@@ -11,7 +11,6 @@ import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findParentWithClass
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.PsiElement
 import com.jetbrains.php.PhpIndex
@@ -29,13 +28,7 @@ class ControllerComponentsGotoDeclarationHandler : GotoDeclarationHandler {
         if (psiElement == null) {
             return PsiElement.EMPTY_ARRAY
         }
-        if (DumbService.getInstance(psiElement.project).isDumb) {
-            return PsiElement.EMPTY_ARRAY
-        }
-        val settings = Settings.getInstance(psiElement.project)
-        if (!settings.enabled) {
-            return PsiElement.EMPTY_ARRAY
-        }
+        val settings = Settings.whenIndexed(psiElement.project)?.takeIf { it.enabled } ?: return PsiElement.EMPTY_ARRAY
         if (!PlatformPatterns
                 .psiElement(StringLiteralExpression::class.java)
                 .withLanguage(PhpLanguage.INSTANCE)

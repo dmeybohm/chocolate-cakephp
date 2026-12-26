@@ -17,7 +17,6 @@ import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
-import com.intellij.openapi.project.DumbService
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -97,14 +96,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 FieldReference::class.java
             ) ?: return
 
-            if (DumbService.getInstance(fieldReference.project).isDumb) {
-                return
-            }
-
-            val settings = Settings.getInstance(fieldReference.project)
-            if (!settings.enabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(fieldReference.project)?.takeIf { it.enabled } ?: return
 
             val childElement = fieldReference.firstChild
             return if (childElement is FieldReference) {
@@ -200,13 +192,7 @@ class ControllerModelOrTableCompletionContributor : CompletionContributor() {
                 return
             }
             val project = fieldReference.project
-            if (DumbService.getInstance(project).isDumb) {
-                return
-            }
-            val settings = Settings.getInstance(project)
-            if (!settings.enabled || !settings.cakeTwoEnabled) {
-                return
-            }
+            val settings = Settings.whenIndexed(project)?.takeIf { it.enabled && it.cakeTwoEnabled } ?: return
             val phpIndex = PhpIndex.getInstance(project)
             val models = variable.type.lookupCompleteType(project, phpIndex, null).types
                 .filter { it.startsWith("\\") && phpIndex.isCakeTwoModel(it) }
