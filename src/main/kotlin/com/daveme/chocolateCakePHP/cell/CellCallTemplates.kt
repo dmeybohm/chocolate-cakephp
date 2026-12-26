@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.CellName
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
 import com.daveme.chocolateCakePHP.cake.renderedTemplateName
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.laterUsesOfAssignedVariable
 import com.intellij.psi.PsiElement
@@ -59,7 +59,7 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
             val chained = renderOf(cellCall)
             val uses = if (chained != null) emptyList() else laterUsesOfAssignedVariable(cellCall.node).orEmpty()
             val renders = listOfNotNull(chained) + uses.mapNotNull { renderOf(it.psi) }
-            val names = renders.map { templateNamesFromExpression(it.parameters.firstOrNull()) }
+            val names = renders.map { templateNamesOfExpression(it.parameters.firstOrNull()) }
             // A render() with no name, or a use of the variable that is no render(), renders the
             // action's template:
             val rendersActionTemplate = renders.isEmpty() || renders.size < uses.size || names.any { it.isEmpty() }

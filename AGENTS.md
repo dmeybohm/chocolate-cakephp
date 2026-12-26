@@ -106,6 +106,8 @@ reads `settings.project`. It takes them first.
   `CAKE_THREE_OR_LATER_VERSION`. No other word is used for this.
 - A name of several words says `Dir` for a directory: `TemplatesDir`,
   `projectDir`, `appDir`. The word alone is `directory`.
+- What a function gives of its argument says `Of`: `viewFileOf`,
+  `templatesDirOfViewFile`.
 - A name does not say when to call the function or whose type it gives.
   The doc comment does.
 

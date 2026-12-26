@@ -3,7 +3,7 @@ package com.daveme.chocolateCakePHP.asset
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.matchesCakeTwoAppDir
-import com.daveme.chocolateCakePHP.cake.pluginRootDirFromTemplatesDir
+import com.daveme.chocolateCakePHP.cake.pluginRootDirOfTemplatesDir
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.ThemeOrPluginConfig
@@ -111,7 +111,7 @@ fun appWebrootOfViewFile(settings: Settings, viewFile: VirtualFile): VirtualFile
     if (isInConfiguredPlugin(settings, viewFile)) {
         return null
     }
-    val pluginRoot = pluginRootDirFromTemplatesDir(templatesDir) ?: return null
+    val pluginRoot = pluginRootDirOfTemplatesDir(templatesDir) ?: return null
     return pluginRoot.findChild("webroot")?.takeIf { it.isDirectory }
 }
 

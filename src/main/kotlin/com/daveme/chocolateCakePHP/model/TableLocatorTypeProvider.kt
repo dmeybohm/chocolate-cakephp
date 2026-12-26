@@ -8,7 +8,7 @@ import com.daveme.chocolateCakePHP.cake.isConfiguredFieldSignature
 import com.daveme.chocolateCakePHP.cake.isTableRegistryClass
 import com.daveme.chocolateCakePHP.cake.nestedTableSignatureParts
 import com.daveme.chocolateCakePHP.cake.possibleTableClasses
-import com.daveme.chocolateCakePHP.cake.tableClassFqnFromLocatorCall
+import com.daveme.chocolateCakePHP.cake.tableClassFqnOfLocatorCall
 import com.daveme.chocolateCakePHP.cake.tableToEntityClass
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
@@ -152,7 +152,7 @@ class TableLocatorTypeProvider : PhpTypeProvider4 {
     }
 
     private fun tableClassOf(settings: Settings, methodRef: MethodReference): PhpType? {
-        val tableClass = tableClassFqnFromLocatorCall(settings, methodRef) ?: return null
+        val tableClass = tableClassFqnOfLocatorCall(settings, methodRef) ?: return null
         return PhpType().add(tableClass)
     }
 

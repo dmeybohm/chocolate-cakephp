@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.completeFromLoadedMembers
 import com.daveme.chocolateCakePHP.core.Settings
-import com.daveme.chocolateCakePHP.core.allAncestorTypesFromFQNs
+import com.daveme.chocolateCakePHP.core.allAncestorTypesOfFqns
 import com.daveme.chocolateCakePHP.core.completeFromClasses
 import com.daveme.chocolateCakePHP.core.lookupCompleteType
 import com.daveme.chocolateCakePHP.core.removeFromEnd
@@ -77,7 +77,7 @@ class ControllerComponentCompletionContributor : CompletionContributor() {
             val controllerClassNames = type.types.filter { it.isAnyControllerClass() }
             if (controllerClassNames.isNotEmpty()) {
                 val phpIndex = PhpIndex.getInstance(fieldReference.project)
-                val containingClasses = phpIndex.allAncestorTypesFromFQNs(controllerClassNames)
+                val containingClasses = phpIndex.allAncestorTypesOfFqns(controllerClassNames)
 
                 val loaded = ConfiguredMemberService.loadedMembers(
                     fieldReference.project,

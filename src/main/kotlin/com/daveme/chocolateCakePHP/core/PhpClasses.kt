@@ -56,7 +56,7 @@ fun PhpIndex.allSubclassesRecursively(
  * The classes named in [classes], each with its parent class, its traits and the interfaces it
  * implements.
  */
-fun PhpIndex.allAncestorTypesFromFQNs(classes: List<String>): List<PhpClass> {
+fun PhpIndex.allAncestorTypesOfFqns(classes: List<String>): List<PhpClass> {
     val result = ArrayList<PhpClass>()
     classes.forEach {
         val directClasses = getClassesByFQN(it)

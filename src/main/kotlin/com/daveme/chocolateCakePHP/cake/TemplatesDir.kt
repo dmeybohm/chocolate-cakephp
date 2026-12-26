@@ -84,7 +84,7 @@ fun templatesDirOfViewFile(
     )
 }
 
-fun pluginRootDirFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
+fun pluginRootDirOfTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
     var directory = templatesDir.directory
     repeat(templatesDir.conventions.templatesDirDepth) {
         directory = directory.parent ?: return null
@@ -98,22 +98,22 @@ fun pluginRootDirFromTemplatesDir(templatesDir: TemplatesDir): VirtualFile? {
  * For CakePHP 3, this is the parent of the parent of the Template directory (parent of src).
  * For CakePHP 2, this is the parent of the View directory.
  */
-private fun pluginRootDirFromViewFile(
+private fun pluginRootDirOfViewFile(
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
     val templatesDir = templatesDirOfViewFile(settings, virtualFile) ?: return null
-    return pluginRootDirFromTemplatesDir(templatesDir)
+    return pluginRootDirOfTemplatesDir(templatesDir)
 }
 
 /**
  * The application root directory, which configured plugin and theme paths are relative to.
  */
-fun appRootDirFromViewFile(
+fun appRootDirOfViewFile(
     settings: Settings,
     virtualFile: VirtualFile
 ): VirtualFile? {
-    pluginRootDirFromViewFile(settings, virtualFile) ?: return null
+    pluginRootDirOfViewFile(settings, virtualFile) ?: return null
     return settings.rootDir
 }
 
@@ -134,11 +134,11 @@ fun defaultPathOfSourceFile(
     projectDir: VirtualFile,
     sourceFile: VirtualFile,
 ): String? {
-    val controllerPath = controllerPathFromControllerFile(sourceFile)
+    val controllerPath = controllerPathOfControllerFile(sourceFile)
     if (controllerPath != null) {
         return controllerPath.defaultTemplatePath
     }
-    val cellPath = cellPathFromCellFile(projectDir, sourceFile)
+    val cellPath = cellPathOfCellFile(projectDir, sourceFile)
     if (cellPath != null) {
         return cellPath.defaultTemplatePath
     }

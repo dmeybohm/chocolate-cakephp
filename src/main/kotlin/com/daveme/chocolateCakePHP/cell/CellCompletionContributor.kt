@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.cell
 
 import com.daveme.chocolateCakePHP.cake.cellActions
 import com.daveme.chocolateCakePHP.cake.cellClassFqn
-import com.daveme.chocolateCakePHP.cake.cellNameFromClassFqn
+import com.daveme.chocolateCakePHP.cake.cellNameOfClassFqn
 import com.daveme.chocolateCakePHP.cake.cellSubclasses
 import com.daveme.chocolateCakePHP.cake.parseCellName
 import com.daveme.chocolateCakePHP.cake.unitNamespaces
@@ -83,7 +83,7 @@ class CellCompletionContributor : CompletionContributor() {
             val namespaces = unitNamespaces(settings)
             for (cellClass in phpIndex.cellSubclasses(settings)) {
                 for ((plugin, namespace) in namespaces) {
-                    val name = cellNameFromClassFqn(namespace, cellClass.fqn) ?: continue
+                    val name = cellNameOfClassFqn(namespace, cellClass.fqn) ?: continue
                     val lookupString = if (plugin == null) name else "${plugin}.${name}"
                     for (action in cellActions(cellClass)) {
                         if (action.name.equals("display", ignoreCase = true)) {

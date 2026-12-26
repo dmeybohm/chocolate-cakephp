@@ -1,11 +1,11 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.AnchoredTemplateKey
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
+import com.daveme.chocolateCakePHP.cake.templateArgumentOfLiteral
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
 import com.daveme.chocolateCakePHP.cake.templateNamesOfClickedLiteral
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.core.Settings
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
@@ -58,7 +58,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // Pattern: $this->render('template_name')
         // The literal may sit inside a ternary / match / parentheses in the first parameter.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val parameterList = argument.parent as? ParameterList ?: return null
         val method = parameterList.parent as? MethodReference ?: return null
         if (ViewCallKind.of(method) != ViewCallKind.RENDER) {
@@ -85,7 +85,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // Pattern: $this->view = 'template_name'
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val assignment = argument.parent as? AssignmentExpression ?: return null
         if (assignment.value != argument) {
             return null
@@ -95,7 +95,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         }
 
         // The property names no template in a cell:
-        controllerPathFromControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
+        controllerPathOfControllerFile(psiElement.containingFile.virtualFile ?: return null) ?: return null
 
         return navigateToViews(
             settings,
@@ -111,7 +111,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
         // 2. $this->viewBuilder()->setTemplatePath('path')->setTemplate('name')  (chained)
         // The literal may sit inside a ternary / match / parentheses.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return null
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return null
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return null
         val parameterList = argument.parent as? ParameterList ?: return null
         val methodRef = parameterList.parent as? MethodReference ?: return null
 
@@ -137,7 +137,7 @@ class TemplateGotoDeclarationHandler : GotoDeclarationHandler {
             if (chainedSetTemplate != null) {
                 // This is chained - navigate to the final view(s). The template may be a ternary / match.
                 val templateName = chainedSetTemplate.parameterList?.parameters?.getOrNull(0)
-                val templateValues = templateNamesFromExpression(templateName)
+                val templateValues = templateNamesOfExpression(templateName)
                 if (templateValues.isEmpty()) return null
                 // The clicked path is the only one, so a name is not looked up under the default path:
                 return templateNamesOfClickedLiteral(stringLiteral, argument).flatMap { path ->

@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.HELPER_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.TABLE_PARENT_CLASS
 import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
-import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentOrModelTypeOfFieldName
 import com.daveme.chocolateCakePHP.core.CakeThreeOrLaterPluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.absoluteClassName
@@ -367,7 +367,7 @@ object ConfiguredMemberService {
  */
 fun controllerConventionType(settings: Settings, fieldName: String, excludedKinds: Set<MemberKind>): PhpType {
     if (excludedKinds.isEmpty()) {
-        return componentOrModelTypeFromFieldName(settings, fieldName)
+        return componentOrModelTypeOfFieldName(settings, fieldName)
     }
     val result = PhpType()
     if (MemberKind.COMPONENT !in excludedKinds) {

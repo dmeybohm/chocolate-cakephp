@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.VIEW_CLASS
 import com.daveme.chocolateCakePHP.cake.cakeTwoUnitOf
 import com.daveme.chocolateCakePHP.cake.componentSubclasses
 import com.daveme.chocolateCakePHP.cake.modelSubclasses
-import com.daveme.chocolateCakePHP.cake.tableAliasesFromClassFqn
+import com.daveme.chocolateCakePHP.cake.tableAliasesOfClassFqn
 import com.daveme.chocolateCakePHP.cake.viewHelperSubclasses
 import com.daveme.chocolateCakePHP.core.CompleteStringParameter
 import com.daveme.chocolateCakePHP.core.Settings
@@ -258,7 +258,7 @@ private fun cakeThreeOrLaterNames(settings: Settings, classFqn: String, kind: Me
     val subNamespace = when (kind) {
         MemberKind.COMPONENT -> "Controller\\Component"
         MemberKind.HELPER -> "View\\Helper"
-        MemberKind.TABLE, MemberKind.ASSOCIATION -> return tableAliasesFromClassFqn(settings, classFqn)
+        MemberKind.TABLE, MemberKind.ASSOCIATION -> return tableAliasesOfClassFqn(settings, classFqn)
     }
     val suffix = suffixOf(kind)
     val namespaces = listOf(null to "\\Cake", null to settings.appNamespace) +

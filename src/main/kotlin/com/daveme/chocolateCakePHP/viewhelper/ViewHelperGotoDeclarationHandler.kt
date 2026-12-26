@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.viewFileOf
-import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperClassesOfFieldName
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.core.Settings
@@ -54,7 +54,7 @@ class ViewHelperGotoDeclarationHandler : GotoDeclarationHandler {
             }
             val result = configured?.classes.orEmpty().toMutableList()
             if (configured == null || !configured.hasInitializeLoad) {
-                result += phpIndex.viewHelperClassesFromFieldName(settings, fieldName)
+                result += phpIndex.viewHelperClassesOfFieldName(settings, fieldName)
             }
             return result.distinct().toTypedArray()
         }

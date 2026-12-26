@@ -2,8 +2,8 @@ package com.daveme.chocolateCakePHP.viewvariable
 
 import com.daveme.chocolateCakePHP.cake.ActionOwnerKind
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.cellNameFromCellFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.cellNameOfCellFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.extractTemplateNames
 import com.daveme.chocolateCakePHP.cake.isActionName
 import com.daveme.chocolateCakePHP.cake.isCakeCellFile
@@ -46,7 +46,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
         }
 
         if (isCakeControllerFile(psiFile)) {
-            val controllerPath = controllerPathFromControllerFile(virtualFile) ?: return result
+            val controllerPath = controllerPathOfControllerFile(virtualFile) ?: return result
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             val kind = if (isCakeTwoControllerFile(settings, virtualFile)) {
                 ActionOwnerKind.CakeTwoController
@@ -55,7 +55,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             }
             indexActions(result, psiFile, kind) { controllerMethodKey(controllerPath, it, plugin) }
         } else if (settings.cakeThreeOrLaterEnabled && isCakeCellFile(virtualFile)) {
-            val cellName = cellNameFromCellFile(virtualFile) ?: return result
+            val cellName = cellNameOfCellFile(virtualFile) ?: return result
             val plugin = ViewConventions.pluginOfClassFile(settings, virtualFile)
             indexActions(result, psiFile, ActionOwnerKind.Cell) { cellActionKey(cellName, it, plugin) }
         } else {

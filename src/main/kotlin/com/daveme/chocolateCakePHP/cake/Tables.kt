@@ -48,7 +48,7 @@ fun PhpIndex.possibleTableClasses(settings: Settings, possibleTableName: String)
 /**
  * The class a table locator alias names, or null if the alias can't name a class.
  */
-private fun tableClassFqnFromAlias(settings: Settings, alias: String): String? {
+private fun tableClassFqnOfAlias(settings: Settings, alias: String): String? {
     if (alias.isEmpty() || alias.length >= 255) {
         return null
     }
@@ -67,21 +67,21 @@ private fun tableClassFqnFromAlias(settings: Settings, alias: String): String? {
 /**
  * The class a table locator call loads, or null if its arguments don't name one.
  */
-fun tableClassFqnFromLocatorCall(settings: Settings, methodReference: MethodReference): String? {
+fun tableClassFqnOfLocatorCall(settings: Settings, methodReference: MethodReference): String? {
     val parameters = methodReference.parameters
     val options = parameters.getOrNull(1) as? ArrayCreationExpression
     val classNameOption = options?.hashElements
         ?.firstOrNull { (it.key as? StringLiteralExpression)?.contents == "className" }
         ?.value
     val fromOption = when (classNameOption) {
-        is StringLiteralExpression -> tableClassFqnFromAlias(settings, classNameOption.contents)
+        is StringLiteralExpression -> tableClassFqnOfAlias(settings, classNameOption.contents)
         else -> classNameOption?.stringifiedClassOrNull()
     }
     if (fromOption != null && fromOption.length < 255) {
         return fromOption
     }
     val alias = parameters.firstOrNull() as? StringLiteralExpression ?: return null
-    return tableClassFqnFromAlias(settings, alias.contents)
+    return tableClassFqnOfAlias(settings, alias.contents)
 }
 
 /**
@@ -89,16 +89,16 @@ fun tableClassFqnFromLocatorCall(settings: Settings, methodReference: MethodRefe
  * `Plugin.Table` name in each configured plugin namespace. CakePHP reads the plugin part as a
  * namespace, so it comes from the namespace and not from the configured plugin name.
  */
-fun tableAliasesFromClassFqn(settings: Settings, classFqn: String): List<String> {
-    val appName = tableNameFromClassFqn(settings.appNamespace, classFqn)
+fun tableAliasesOfClassFqn(settings: Settings, classFqn: String): List<String> {
+    val appName = tableNameOfClassFqn(settings.appNamespace, classFqn)
     val pluginAliases = settings.cakeThreeOrLaterPluginConfigs.mapNotNull { pluginConfig ->
-        val name = tableNameFromClassFqn(pluginConfig.namespace, classFqn) ?: return@mapNotNull null
+        val name = tableNameOfClassFqn(pluginConfig.namespace, classFqn) ?: return@mapNotNull null
         "${pluginConfig.namespace.trim('\\').replace('\\', '/')}.${name}"
     }
     return listOfNotNull(appName) + pluginAliases
 }
 
-private fun tableNameFromClassFqn(namespace: String, classFqn: String): String? {
+private fun tableNameOfClassFqn(namespace: String, classFqn: String): String? {
     val prefix = "${namespace.absoluteClassName()}\\Model\\Table\\"
     if (!classFqn.startsWith(prefix, ignoreCase = true) || !classFqn.endsWith("Table")) {
         return null

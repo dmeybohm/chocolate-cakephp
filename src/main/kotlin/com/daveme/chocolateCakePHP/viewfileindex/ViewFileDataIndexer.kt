@@ -5,8 +5,8 @@ import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewName
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
 import com.daveme.chocolateCakePHP.cake.camelCaseToUnderscore
-import com.daveme.chocolateCakePHP.cake.cellDirNameFromSourceFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.cellDirNameOfSourceFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.defaultPathOfSourceFile
 import com.daveme.chocolateCakePHP.cake.endOfRelativeName
 import com.daveme.chocolateCakePHP.cake.inflectedTemplateName
@@ -333,7 +333,7 @@ private class SourceFileReferences(
             plugin = plugin,
             templatePaths = paths,
             defaultPath = defaultPath,
-            controllerName = controllerPathFromControllerFile(file)?.name,
+            controllerName = controllerPathOfControllerFile(file)?.name,
         )
 
     fun indexElementCalls(elementCalls: List<MethodCallInfo>) {
@@ -450,7 +450,7 @@ private class SourceFileReferences(
             return
         }
 
-        val cellDirName = cellDirNameFromSourceFile(projectDir, file)
+        val cellDirName = cellDirNameOfSourceFile(projectDir, file)
 
         for (reference in cellReferences) {
             for (cellString in reference.cellNames) {

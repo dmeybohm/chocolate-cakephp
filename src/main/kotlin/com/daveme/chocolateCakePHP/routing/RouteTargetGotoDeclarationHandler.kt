@@ -50,7 +50,7 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
         offset: Int,
     ): List<PsiElement> {
         val contents = literal.contents
-        val target = routeTargetFromString(contents) ?: return emptyList()
+        val target = routeTargetOfString(contents) ?: return emptyList()
         val resolved = rules.resolveInScope(target, routeScopeOf(position.call)) ?: return emptyList()
         val separator = contents.indexOf("::")
         val caretInValue = offset - literal.textRange.startOffset - literal.valueRange.startOffset

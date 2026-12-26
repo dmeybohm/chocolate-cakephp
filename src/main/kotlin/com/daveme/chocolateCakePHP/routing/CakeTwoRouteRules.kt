@@ -68,7 +68,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
      * null flag is an explicit none, and the `prefix` key is not read. `'plugin' => false` is an
      * explicit none like `null`.
      */
-    override fun targetFromArray(position: RouteTargetPosition.ArrayKey): RouteTarget {
+    override fun targetOfArray(position: RouteTargetPosition.ArrayKey): RouteTarget {
         val inConnect = position.kind == RouteTargetCallKind.ROUTE_BUILDER && position.call.name == "connect"
         var target = RouteTarget()
         for (element in position.array.hashElements) {

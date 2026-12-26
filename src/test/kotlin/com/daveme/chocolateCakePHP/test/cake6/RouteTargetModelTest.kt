@@ -14,11 +14,11 @@ import com.daveme.chocolateCakePHP.routing.resolveInContext
 import com.daveme.chocolateCakePHP.routing.resolveInScope
 import com.daveme.chocolateCakePHP.routing.routeActions
 import com.daveme.chocolateCakePHP.routing.routeContextOf
-import com.daveme.chocolateCakePHP.routing.routeControllerNameFromClass
+import com.daveme.chocolateCakePHP.routing.routeControllerNameOfClass
 import com.daveme.chocolateCakePHP.routing.routeScopeOf
 import com.daveme.chocolateCakePHP.routing.routeTargetControllers
-import com.daveme.chocolateCakePHP.routing.routeTargetFromArray
-import com.daveme.chocolateCakePHP.routing.routeTargetFromString
+import com.daveme.chocolateCakePHP.routing.routeTargetOfArray
+import com.daveme.chocolateCakePHP.routing.routeTargetOfString
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIndex
@@ -55,7 +55,7 @@ class RouteTargetModelTest : Cake6BaseTestCase() {
         """)
         assertEquals(
             RouteTarget(RouteKey.Named("Probe"), RouteKey.Named("Admin"), "Reports", "index"),
-            routeTargetFromArray(arrayAtCaret())
+            routeTargetOfArray(arrayAtCaret())
         )
     }
 
@@ -65,18 +65,18 @@ class RouteTargetModelTest : Cake6BaseTestCase() {
         """)
         assertEquals(
             RouteTarget(RouteKey.None, RouteKey.False, "Reports", null),
-            routeTargetFromArray(arrayAtCaret())
+            routeTargetOfArray(arrayAtCaret())
         )
     }
 
     fun `test string targets are parsed`() {
-        assertEquals(RouteTarget(controller = "Reports", action = "index"), routeTargetFromString("Reports::index"))
+        assertEquals(RouteTarget(controller = "Reports", action = "index"), routeTargetOfString("Reports::index"))
         assertEquals(
             RouteTarget(RouteKey.Named("Acme/Vendored"), RouteKey.Named("Admin/Reports"), "Reports", "view_all"),
-            routeTargetFromString("Acme/Vendored.Admin/Reports/Reports::view_all")
+            routeTargetOfString("Acme/Vendored.Admin/Reports/Reports::view_all")
         )
-        assertNull(routeTargetFromString("Reports"))
-        assertNull(routeTargetFromString("/reports/index"))
+        assertNull(routeTargetOfString("Reports"))
+        assertNull(routeTargetOfString("/reports/index"))
     }
 
     fun `test nested prefix and plugin closures give the scope`() {
@@ -241,7 +241,7 @@ class RouteTargetModelTest : Cake6BaseTestCase() {
     }
 
     fun `test controller classes are named as a route target names them`() {
-        fun nameOf(fqn: String) = routeControllerNameFromClass(settings, phpIndex.getClassesByFQN(fqn).first())
+        fun nameOf(fqn: String) = routeControllerNameOfClass(settings, phpIndex.getClassesByFQN(fqn).first())
         assertEquals(RouteControllerName(null, null, "Movie"), nameOf("\\App\\Controller\\MovieController"))
         assertEquals(RouteControllerName(null, "Admin", "Reports"), nameOf("\\App\\Controller\\Admin\\ReportsController"))
         assertEquals(RouteControllerName("TestPlugin", null, "Widgets"), nameOf("\\TestPlugin\\Controller\\WidgetsController"))

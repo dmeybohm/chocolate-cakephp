@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.controller
 
 import com.daveme.chocolateCakePHP.cake.CONTROLLER_FIELD_SIGNATURE_KEY
-import com.daveme.chocolateCakePHP.cake.componentOrModelTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentOrModelTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignature
 import com.daveme.chocolateCakePHP.cake.configuredFieldSignatureParts
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
@@ -103,7 +103,7 @@ class ControllerFieldTypeProvider : PhpTypeProvider4 {
                 // Defer lookup to complete() to consult the configured members of the controller.
                 result.add(configuredFieldSignature(type, fieldReferenceName))
             } else {
-                result.add(componentOrModelTypeFromFieldName(settings, fieldReferenceName))
+                result.add(componentOrModelTypeOfFieldName(settings, fieldReferenceName))
             }
         }
         if (result.isEmpty && settings.cakeTwoEnabled && isThisInPossibleModel(psiElement)) {

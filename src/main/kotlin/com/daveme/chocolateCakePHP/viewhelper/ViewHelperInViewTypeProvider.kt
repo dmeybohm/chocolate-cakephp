@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP.viewhelper
 
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.viewFileOf
-import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
 import com.daveme.chocolateCakePHP.cake.viewType
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
@@ -120,7 +120,7 @@ private fun withConventionType(settings: Settings, configured: MemberTypeResult?
         result.add(configured.type)
     }
     if (configured == null || !configured.hasInitializeLoad) {
-        result.add(viewHelperTypeFromFieldName(settings, fieldName))
+        result.add(viewHelperTypeOfFieldName(settings, fieldName))
     }
     return result
 }

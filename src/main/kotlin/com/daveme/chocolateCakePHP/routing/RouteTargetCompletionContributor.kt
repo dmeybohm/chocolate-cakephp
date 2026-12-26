@@ -119,7 +119,7 @@ class RouteTargetCompletionContributor : CompletionContributor() {
             val scope = routeScopeOf(position.call)
             if (typed.contains("::")) {
                 val controllerPart = typed.substringBefore("::")
-                val target = routeTargetFromString("$controllerPart::index") ?: return
+                val target = routeTargetOfString("$controllerPart::index") ?: return
                 val resolved = rules.resolveInScope(target, scope) ?: return
                 actions(listOf(resolved)) { "$controllerPart::$it" }
                 return

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.test.cake3
 
-import com.daveme.chocolateCakePHP.cake.templateNamesFromExpression
+import com.daveme.chocolateCakePHP.cake.templateNamesOfExpression
 import com.daveme.chocolateCakePHP.cell.CellCallLineMarker
 import com.daveme.chocolateCakePHP.cell.CellGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.cell.MissingCell
@@ -10,7 +10,7 @@ import com.daveme.chocolateCakePHP.view.ElementGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.MissingViewFileInspection
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
 import com.daveme.chocolateCakePHP.view.ViewFileLineMarker
-import com.daveme.chocolateCakePHP.view.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.actionNamesOfControllerMethod
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileDataIndexer
 import com.daveme.chocolateCakePHP.viewfileindex.ViewFileIndexService
 import com.daveme.chocolateCakePHP.viewfileindex.ViewReferenceKind
@@ -48,7 +48,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
     // The names of the element() call in [code], which the markers and the index must agree on:
     private fun elementNames(code: String): Set<String> {
         val file = template("Movie/index${templateCount++}", code)
-        val names = templateNamesFromExpression(callOf(file, "element").parameters.first()).toSet()
+        val names = templateNamesOfExpression(callOf(file, "element").parameters.first()).toSet()
         val indexed = ViewFileDataIndexer.map(FileContentImpl.createByFile(file.virtualFile, project)).keys
             .filter { it.startsWith("Element/") }
             .map { it.removePrefix("Element/") }
@@ -293,7 +293,7 @@ class ExpandedTemplateNamesTest : Cake3BaseTestCase() {
             }
         """.trimIndent())
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == "viewAll" }
-        assertContainsElements(templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = true)!!), "x_a/view_all")
+        assertContainsElements(templateKeysIn(file, actionNamesOfControllerMethod(method, isAction = true)!!), "x_a/view_all")
     }
 
     // Goto

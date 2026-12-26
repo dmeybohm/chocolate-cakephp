@@ -15,13 +15,13 @@ sealed interface TopSourceDir {
 class AppDir(override val directory: VirtualFile) : TopSourceDir
 class SrcDir(override val directory: VirtualFile) : TopSourceDir
 
-fun topSourceDirFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
+fun topSourceDirOfSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
     val originalFile = virtualFile.parent
-    return appOrSrcDirFromSourceFile(settings, originalFile)
+    return appOrSrcDirOfSourceFile(settings, originalFile)
 }
 
-fun topSourceDirFromSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
-    return topSourceDirFromSourceFile(settings, file.virtualFile ?: return null)
+fun topSourceDirOfSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
+    return topSourceDirOfSourceFile(settings, file.virtualFile ?: return null)
 }
 
 /**
@@ -60,7 +60,7 @@ private fun matchesNestedAppDir(directory: VirtualFile, appDirPath: String): Boo
     return true
 }
 
-private fun appOrSrcDirFromSourceFile(
+private fun appOrSrcDirOfSourceFile(
     settings: Settings,
     dir: VirtualFile?
 ): TopSourceDir? {

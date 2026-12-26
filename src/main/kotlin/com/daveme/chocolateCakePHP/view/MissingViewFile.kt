@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.cake.templateArgumentOfLiteral
 import com.daveme.chocolateCakePHP.cake.templatePathSetterMethods
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
@@ -115,7 +115,7 @@ private fun callsOf(element: PsiElement, depth: Int = 0): List<PsiElement> {
     if (depth > MAX_ASSIGNMENT_CHAIN) {
         return emptyList()
     }
-    val argument = templateArgumentFromLiteral(element) ?: return emptyList()
+    val argument = templateArgumentOfLiteral(element) ?: return emptyList()
     return when (val parent = argument.parent) {
         is ParameterList -> listOfNotNull(
             (parent.parent as? MethodReference)?.takeIf { parent.parameters.firstOrNull() == argument },

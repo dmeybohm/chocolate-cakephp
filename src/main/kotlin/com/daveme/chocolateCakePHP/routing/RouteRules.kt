@@ -65,7 +65,7 @@ internal abstract class RouteRules(protected val settings: Settings) {
     /**
      * The route target the array of [position] spells out.
      */
-    protected abstract fun targetFromArray(position: RouteTargetPosition.ArrayKey): RouteTarget
+    protected abstract fun targetOfArray(position: RouteTargetPosition.ArrayKey): RouteTarget
 
     /**
      * [target] as a route builder call connects it inside [scope], or null for a target the
@@ -157,7 +157,7 @@ internal abstract class RouteRules(protected val settings: Settings) {
         position: RouteTargetPosition.ArrayKey,
         edit: (RouteTarget) -> RouteTarget = { it },
     ): List<ResolvedRouteTarget> {
-        val target = edit(targetFromArray(position))
+        val target = edit(targetOfArray(position))
         return when (position.kind) {
             RouteTargetCallKind.ROUTE_BUILDER -> listOfNotNull(resolveInScope(target, routeScopeOf(position.array)))
             RouteTargetCallKind.URL_BUILDER -> resolveInContext(position, target)

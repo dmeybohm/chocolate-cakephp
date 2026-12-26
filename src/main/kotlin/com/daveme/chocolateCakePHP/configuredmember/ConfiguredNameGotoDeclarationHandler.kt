@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.configuredmember
 
-import com.daveme.chocolateCakePHP.cake.componentFieldClassesFromFieldName
-import com.daveme.chocolateCakePHP.cake.viewHelperClassesFromFieldName
+import com.daveme.chocolateCakePHP.cake.componentFieldClassesOfFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperClassesOfFieldName
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findParentWithClass
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
@@ -53,10 +53,10 @@ class ConfiguredNameGotoDeclarationHandler : GotoDeclarationHandler {
         // we only need to check for the components and helpers properties:
         return when {
             field.textMatches("\$components") ->
-                phpIndex.componentFieldClassesFromFieldName(settings, psiElement.text).toTypedArray()
+                phpIndex.componentFieldClassesOfFieldName(settings, psiElement.text).toTypedArray()
 
             field.textMatches("\$helpers") ->
-                phpIndex.viewHelperClassesFromFieldName(settings, psiElement.text).toTypedArray()
+                phpIndex.viewHelperClassesOfFieldName(settings, psiElement.text).toTypedArray()
 
             else ->
                 PsiElement.EMPTY_ARRAY

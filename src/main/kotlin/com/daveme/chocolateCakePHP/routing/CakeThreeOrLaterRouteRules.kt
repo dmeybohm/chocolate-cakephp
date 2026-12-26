@@ -28,12 +28,12 @@ internal class CakeThreeOrLaterRouteRules(settings: Settings) : RouteRules(setti
 
     override val controllers: List<NamedController> by lazy {
         phpIndex.controllerSubclasses(settings).mapNotNull { phpClass ->
-            routeControllerNameFromClass(settings, phpClass)?.let { NamedController(phpClass, it) }
+            routeControllerNameOfClass(settings, phpClass)?.let { NamedController(phpClass, it) }
         }
     }
 
-    override fun targetFromArray(position: RouteTargetPosition.ArrayKey): RouteTarget =
-        routeTargetFromArray(position.array)
+    override fun targetOfArray(position: RouteTargetPosition.ArrayKey): RouteTarget =
+        routeTargetOfArray(position.array)
 
     override fun resolveInScope(target: RouteTarget, scope: RouteScope): ResolvedRouteTarget? =
         resolveInScope(settings, target, scope)
@@ -161,7 +161,7 @@ fun routeContextOf(settings: Settings, element: PsiElement): List<RouteContextCo
         if (!enclosingClass.fqn.isAnyControllerClass()) {
             return emptyList()
         }
-        val name = routeControllerNameFromClass(settings, enclosingClass) ?: return emptyList()
+        val name = routeControllerNameOfClass(settings, enclosingClass) ?: return emptyList()
         val method = PsiTreeUtil.getParentOfType(element, Method::class.java)
             ?.takeIf { it.access.isPublic && !it.isStatic }
         return listOf(RouteContextController(name.plugin, name.prefix, name.name, method?.name))
@@ -173,7 +173,7 @@ fun routeContextOf(settings: Settings, element: PsiElement): List<RouteContextCo
     return RenderingControllers.of(project, viewFile)
         .filter { it.isAnyControllerClass() && !it.isAnyCellClass() }
         .flatMap { phpIndex.getClassesByFQN(it) }
-        .mapNotNull { routeControllerNameFromClass(settings, it) }
+        .mapNotNull { routeControllerNameOfClass(settings, it) }
         .map { RouteContextController(it.plugin, it.prefix, it.name, null) }
 }
 
@@ -230,7 +230,7 @@ fun resolveInContext(target: RouteTarget, candidates: List<RouteContextControlle
  * `Controller` namespace. A namespace not configured as a plugin is taken as the plugin's name
  * with `\` as `/`, which is how CakePHP maps a plugin name to its namespace.
  */
-fun routeControllerNameFromClass(settings: Settings, phpClass: PhpClass): RouteControllerName? {
+fun routeControllerNameOfClass(settings: Settings, phpClass: PhpClass): RouteControllerName? {
     val fqn = phpClass.fqn
     if (!fqn.endsWith("Controller") || fqn.length <= "Controller".length) {
         return null
@@ -316,7 +316,7 @@ fun routeTargetControllers(settings: Settings, phpIndex: PhpIndex, target: Resol
         return emptyList()
     }
     return phpIndex.controllerSubclasses(settings).filter { phpClass ->
-        routeControllerNameFromClass(settings, phpClass)?.let { target.matches(settings, it) } ?: false
+        routeControllerNameOfClass(settings, phpClass)?.let { target.matches(settings, it) } ?: false
     }
 }
 

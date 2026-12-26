@@ -102,14 +102,14 @@ object ViewVariableIndexService {
         return RecursionManager.doPreventingRecursion(Pair(viewFile, variableName), false) {
             val result = PhpType()
             forEachContributingSource(settings, viewFile) { source ->
-                variableTypeFromSource(settings.project, source, variableName)?.let { result.add(it) }
+                variableTypeOfSource(settings.project, source, variableName)?.let { result.add(it) }
                 true
             }
             result
         } ?: PhpType()
     }
 
-    private fun variableTypeFromSource(
+    private fun variableTypeOfSource(
         project: Project,
         source: ViewVariableSource,
         variableName: String

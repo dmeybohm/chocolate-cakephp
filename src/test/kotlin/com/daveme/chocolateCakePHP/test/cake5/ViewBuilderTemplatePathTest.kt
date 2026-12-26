@@ -3,8 +3,8 @@ package com.daveme.chocolateCakePHP.test.cake5
 import com.daveme.chocolateCakePHP.controller.ControllerMethodLineMarker
 import com.daveme.chocolateCakePHP.test.ViewNavigation
 import com.daveme.chocolateCakePHP.view.TemplateGotoDeclarationHandler
-import com.daveme.chocolateCakePHP.view.actionNamesFromCall
-import com.daveme.chocolateCakePHP.view.actionNamesFromControllerMethod
+import com.daveme.chocolateCakePHP.view.actionNamesOfCall
+import com.daveme.chocolateCakePHP.view.actionNamesOfControllerMethod
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.lang.psi.elements.Method
@@ -335,7 +335,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     // The default template of the setTemplate() call in [file], then the others
     private fun setTemplateNames(file: PsiFile): List<String> {
         val call = PsiTreeUtil.findChildrenOfType(file, MethodReference::class.java).first { it.name == "setTemplate" }
-        return templateKeysIn(file, actionNamesFromCall(call)!!)
+        return templateKeysIn(file, actionNamesOfCall(call)!!)
     }
 
     fun `test the last setTemplatePath is the default for a setTemplate`() {
@@ -361,7 +361,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     // The default template of the method [name] in [file] when it is not an action, then the others
     private fun nonActionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        return templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = false)!!)
+        return templateKeysIn(file, actionNamesOfControllerMethod(method, isAction = false)!!)
     }
 
     fun `test the last setTemplate is the default of a method that is not an action`() {
@@ -397,7 +397,7 @@ class ViewBuilderTemplatePathTest : Cake5BaseTestCase() {
     // The default template of the action [name] in [file], then the others
     private fun actionTemplateNames(file: PsiFile, name: String): List<String> {
         val method = PsiTreeUtil.findChildrenOfType(file, Method::class.java).first { it.name == name }
-        return templateKeysIn(file, actionNamesFromControllerMethod(method, isAction = true)!!)
+        return templateKeysIn(file, actionNamesOfControllerMethod(method, isAction = true)!!)
     }
 
     fun `test an interpolated setTemplatePath adds no path`() {

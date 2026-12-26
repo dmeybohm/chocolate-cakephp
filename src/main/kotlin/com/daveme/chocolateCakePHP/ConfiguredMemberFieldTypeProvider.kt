@@ -2,7 +2,7 @@ package com.daveme.chocolateCakePHP
 
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.isCakeTwoModel
-import com.daveme.chocolateCakePHP.cake.viewHelperTypeFromFieldName
+import com.daveme.chocolateCakePHP.cake.viewHelperTypeOfFieldName
 import com.daveme.chocolateCakePHP.configuredmember.ConfiguredMemberService
 import com.daveme.chocolateCakePHP.configuredmember.MemberKind
 import com.daveme.chocolateCakePHP.configuredmember.MemberTypeResult
@@ -125,7 +125,7 @@ class ConfiguredMemberFieldTypeProvider : PhpTypeProvider4 {
         val convention = if (receiverClass.isAnyControllerClass()) {
             controllerConventionType(settings, fieldName, configured?.excludedKinds.orEmpty())
         } else {
-            viewHelperTypeFromFieldName(settings, fieldName)
+            viewHelperTypeOfFieldName(settings, fieldName)
         }
         // Without a class to show for it, the convention says less than the __get() type does:
         val hasClass = configured?.classFqns.orEmpty().isNotEmpty() ||

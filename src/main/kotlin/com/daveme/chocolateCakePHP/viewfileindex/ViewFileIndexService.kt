@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.viewfileindex
 
 import com.daveme.chocolateCakePHP.cake.ControllerPath
-import com.daveme.chocolateCakePHP.cake.cellNameFromPath
+import com.daveme.chocolateCakePHP.cake.cellNameOfPath
 import com.daveme.chocolateCakePHP.cake.controllerBaseName
 import com.daveme.chocolateCakePHP.core.findElementAt
 import com.intellij.openapi.progress.ProgressManager
@@ -71,12 +71,12 @@ data class ViewReference(
     val relativeName: String? = null
 ) {
     val nameWithoutExtension: String by lazy { File(path).nameWithoutExtension }
-    val cellName: String? by lazy { cellNameFromPath(path) }
-    val controllerPath: ControllerPath? by lazy { controllerPathFromPath() }
+    val cellName: String? by lazy { cellNameOfPath(path) }
+    val controllerPath: ControllerPath? by lazy { controllerPathOfPath() }
     val psiElement: PsiElement? get() = elementPointer.element
     val isCellRender: Boolean get() = kind == ViewReferenceKind.CELL_RENDER
 
-    private fun controllerPathFromPath(): ControllerPath? {
+    private fun controllerPathOfPath(): ControllerPath? {
         val parts = path.split("/")
         if (parts.size < 2) {
             return null

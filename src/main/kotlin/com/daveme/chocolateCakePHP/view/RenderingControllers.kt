@@ -4,7 +4,7 @@ import com.daveme.chocolateCakePHP.cake.TemplateContext
 import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.isAnyCellClass
 import com.daveme.chocolateCakePHP.cake.isAnyControllerClass
 import com.daveme.chocolateCakePHP.cake.viewFileOf
@@ -170,7 +170,7 @@ object RenderingControllers {
             Renderer(
                 phpClass.fqn,
                 plugin,
-                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }?.name,
+                phpClass.containingFile?.virtualFile?.let { controllerPathOfControllerFile(it) }?.name,
                 path,
             )
 

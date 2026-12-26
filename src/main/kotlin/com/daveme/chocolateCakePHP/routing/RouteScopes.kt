@@ -30,7 +30,7 @@ fun routeScopeOf(element: PsiElement): RouteScope {
                 "prefix" -> firstArgument?.let { prefixes.addFirst(it) }
                 "plugin" -> if (plugin == null) plugin = firstArgument
                 "scope" -> {
-                    val target = params?.let { routeTargetFromArray(it) } ?: RouteTarget()
+                    val target = params?.let { routeTargetOfArray(it) } ?: RouteTarget()
                     (target.prefix as? RouteKey.Named)?.let { prefixes.addFirst(it.name) }
                     if (plugin == null) {
                         plugin = (target.plugin as? RouteKey.Named)?.name

@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.view
 
-import com.daveme.chocolateCakePHP.cake.templateArgumentFromLiteral
+import com.daveme.chocolateCakePHP.cake.templateArgumentOfLiteral
 import com.daveme.chocolateCakePHP.cake.templateNamesOfClickedLiteral
 import com.daveme.chocolateCakePHP.cake.viewFileOf
 import com.daveme.chocolateCakePHP.core.Settings
@@ -27,7 +27,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
         // Pattern: $this->element('name')
         // The literal may sit inside a ternary / match / parentheses in the first parameter.
         val stringLiteral = psiElement.context as? StringLiteralExpression ?: return PsiElement.EMPTY_ARRAY
-        val argument = templateArgumentFromLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY
+        val argument = templateArgumentOfLiteral(stringLiteral) ?: return PsiElement.EMPTY_ARRAY
         val parameterList = argument.parent as? ParameterList ?: return PsiElement.EMPTY_ARRAY
         val methodRef = parameterList.parent as? MethodReference ?: return PsiElement.EMPTY_ARRAY
         if (ViewCallKind.of(methodRef) != ViewCallKind.ELEMENT) {

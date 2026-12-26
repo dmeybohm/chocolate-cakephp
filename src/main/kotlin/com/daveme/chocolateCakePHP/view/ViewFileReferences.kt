@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatePath
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.actionOwnerKindOf
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.isActionMethod
 import com.daveme.chocolateCakePHP.cake.isInConfiguredPlugin
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
@@ -259,12 +259,12 @@ private fun templateNamesOf(settings: Settings, reference: ViewReference): Metho
     return when (reference.kind) {
         ViewReferenceKind.METHOD ->
             (element as? Method)?.let { MethodTemplateNames(GivenTemplateName(it.name), emptyList()) }
-        ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesFromCall(it) }
-        ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesFromCall(it) }
+        ViewReferenceKind.METHOD_REFERENCE -> (element as? MethodReference)?.let { actionNamesOfCall(it) }
+        ViewReferenceKind.FIELD_ASSIGNMENT -> (element.parent as? AssignmentExpression)?.let { actionNamesOfCall(it) }
         // The reference is to the start of the call chain, which the calls of the chain share:
         ViewReferenceKind.VIEW_BUILDER, ViewReferenceKind.TEMPLATE_PATH ->
             PsiTreeUtil.getParentOfType(element, Method::class.java)
-                ?.let { actionNamesFromControllerMethod(it, isActionMethod(it, kind)) }
+                ?.let { actionNamesOfControllerMethod(it, isActionMethod(it, kind)) }
         ViewReferenceKind.FIELD, ViewReferenceKind.CELL_RENDER -> null
     }
 }
@@ -286,7 +286,7 @@ fun renderingTemplatePaths(
         return candidates
     }
     val names = templateNamesOf(settings, reference)?.let { listOfNotNull(it.actionName) + it.names }.orEmpty()
-    val controllerName = controllerPathFromControllerFile(reference.file)?.name
+    val controllerName = controllerPathOfControllerFile(reference.file)?.name
     val reaching = candidates.filterIsInstance<TemplatePath.Known>().filter { path ->
         val context = path.context(viewFile.conventions, plugin, controllerName)
         names.any { name ->

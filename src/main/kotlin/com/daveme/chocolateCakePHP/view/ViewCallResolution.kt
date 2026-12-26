@@ -9,7 +9,7 @@ import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
 import com.daveme.chocolateCakePHP.cake.ViewFile
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
-import com.daveme.chocolateCakePHP.cake.controllerPathFromControllerFile
+import com.daveme.chocolateCakePHP.cake.controllerPathOfControllerFile
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
 import com.daveme.chocolateCakePHP.cake.templatesDirOfViewFile
@@ -299,7 +299,7 @@ private fun routingPrefixesOf(project: Project, calling: ViewFile): List<String>
     val prefixes = if (renderers.isNotEmpty()) {
         renderers.flatMap { phpIndex.getClassesByFQN(it) }
             .mapNotNull { phpClass ->
-                phpClass.containingFile?.virtualFile?.let { controllerPathFromControllerFile(it) }
+                phpClass.containingFile?.virtualFile?.let { controllerPathOfControllerFile(it) }
             }
             .map { it.prefix }
     } else if (calling.conventions.isLayoutKey(calling.templateKey) ||

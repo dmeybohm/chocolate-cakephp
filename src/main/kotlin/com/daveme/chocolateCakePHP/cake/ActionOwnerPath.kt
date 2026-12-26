@@ -19,7 +19,7 @@ data class ControllerPath(
         listOf(prefix, name).filter { it.isNotEmpty() }.joinToString("") { "$it/" }
 }
 
-fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPath? {
+fun controllerPathOfControllerFile(controllerFile: VirtualFile): ControllerPath? {
     val baseName = controllerFile.nameWithoutExtension.controllerBaseName()
     if (baseName.isNullOrEmpty()) {
         return null
@@ -36,11 +36,11 @@ fun controllerPathFromControllerFile(controllerFile: VirtualFile): ControllerPat
     )
 }
 
-fun actionOwnerPathFromFile(settings: Settings, file: VirtualFile): ActionOwnerPath? {
-    controllerPathFromControllerFile(file)?.let { return it }
+fun actionOwnerPathOfFile(settings: Settings, file: VirtualFile): ActionOwnerPath? {
+    controllerPathOfControllerFile(file)?.let { return it }
     if (!settings.cakeThreeOrLaterEnabled) {
         return null
     }
     val projectDir = settings.project.guessProjectDir() ?: return null
-    return cellPathFromCellFile(projectDir, file)
+    return cellPathOfCellFile(projectDir, file)
 }

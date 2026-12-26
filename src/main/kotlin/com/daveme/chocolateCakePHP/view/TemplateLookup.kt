@@ -12,13 +12,13 @@ import com.daveme.chocolateCakePHP.cake.TemplateNameLiteral
 import com.daveme.chocolateCakePHP.cake.TemplatesDir
 import com.daveme.chocolateCakePHP.cake.TopSourceDir
 import com.daveme.chocolateCakePHP.cake.ViewConventions
-import com.daveme.chocolateCakePHP.cake.actionOwnerPathFromFile
+import com.daveme.chocolateCakePHP.cake.actionOwnerPathOfFile
 import com.daveme.chocolateCakePHP.cake.addViewFilenameExtension
 import com.daveme.chocolateCakePHP.cake.mainTemplatesDirs
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.topSourceDirFromSourceFile
+import com.daveme.chocolateCakePHP.cake.topSourceDirOfSourceFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.intellij.openapi.project.guessProjectDir
@@ -117,7 +117,7 @@ class ClassTemplateLookup private constructor(
          */
         fun of(settings: Settings, file: PsiFile): ClassTemplateLookup? {
             val virtualFile = file.originalFile.virtualFile ?: return null
-            val ownerPath = actionOwnerPathFromFile(settings, virtualFile) ?: return null
+            val ownerPath = actionOwnerPathOfFile(settings, virtualFile) ?: return null
             val projectDir = settings.project.guessProjectDir() ?: return null
             val templatesDirConventions = templatesDirsOfSourceFile(settings, file.originalFile)
                 .map { it.conventions }
@@ -166,7 +166,7 @@ fun outsideViewResolution(
  * belongs to, or the app's of the same version when that has none.
  */
 private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
-    val topSourceDir = topSourceDirFromSourceFile(settings, file)
+    val topSourceDir = topSourceDirOfSourceFile(settings, file)
     return topSourceDir?.let(::mainTemplatesDirs).orEmpty()
         .ifEmpty { appTemplatesDirs(settings, topSourceDir) }
 }

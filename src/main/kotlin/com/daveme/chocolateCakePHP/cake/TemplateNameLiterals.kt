@@ -27,7 +27,7 @@ import com.jetbrains.php.lang.psi.elements.TernaryExpression
  * Every name a template expression can evaluate to, by the rules of [templateNameNodes], each
  * once.
  */
-fun templateNamesFromExpression(expression: PsiElement?): List<String> =
+fun templateNamesOfExpression(expression: PsiElement?): List<String> =
     expression?.node?.let { extractTemplateNames(it, ScopeAssignments()) }.orEmpty()
 
 /**
@@ -72,7 +72,7 @@ fun templateNameLiterals(expression: PsiElement?): List<TemplateNameLiteral> {
  * Null when [element] is in a position that is never a template name, such as the condition
  * of a full ternary or of a match arm.
  */
-fun templateArgumentFromLiteral(element: PsiElement): PsiElement? {
+fun templateArgumentOfLiteral(element: PsiElement): PsiElement? {
     var current = element
     while (true) {
         val parent = current.parent ?: return null

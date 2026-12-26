@@ -83,7 +83,7 @@ data class RouteAction(val method: Method, val name: String)
  * The route target an array literal spells out. Keys and values that are not literals are left
  * out.
  */
-fun routeTargetFromArray(array: ArrayCreationExpression): RouteTarget {
+fun routeTargetOfArray(array: ArrayCreationExpression): RouteTarget {
     var target = RouteTarget()
     for (element in array.hashElements) {
         val key = (element.key as? StringLiteralExpression)?.contents ?: continue
@@ -112,7 +112,7 @@ private fun routeKey(literal: String?, constant: String?): RouteKey = when {
  * The route target a `[Plugin.][Prefix/]Controller::action` string spells out, or null when the
  * string is not one.
  */
-fun routeTargetFromString(target: String): RouteTarget? {
+fun routeTargetOfString(target: String): RouteTarget? {
     val match = stringRouteTarget.matchEntire(target) ?: return null
     val (plugin, prefix, controller, action) = match.destructured
     return RouteTarget(
