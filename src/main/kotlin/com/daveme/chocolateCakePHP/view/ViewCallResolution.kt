@@ -100,7 +100,7 @@ fun viewCallResolution(
     if (path.isEmpty()) {
         return null
     }
-    val elementPrefix = "${conventions.elementDirectory}/"
+    val elementPrefix = "${conventions.elementDir}/"
     val isElement = kind == ViewCallKind.ELEMENT
     val renderers = RenderingControllers.renderers(settings.project, calling)
     val rootedPath = when {
@@ -120,8 +120,8 @@ fun viewCallResolution(
         } else {
             renderers.mapNotNull { it.context(conventions) }
         }
-        val dataViewDirectory = dataViewDirectoryOf(callingFile, settings)
-        contexts.groupBy({ relativePathOf(name, it, dataViewDirectory, settings) }, { it.plugin })
+        val dataViewDir = dataViewDirectoryOf(callingFile, settings)
+        contexts.groupBy({ relativePathOf(name, it, dataViewDir, settings) }, { it.plugin })
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
 
@@ -133,7 +133,7 @@ fun viewCallResolution(
         val filename = addViewFilenameExtension(conventions, relativePath, settings)
         val paths = TemplateRootPaths(projectDir, filename)
         // An element is looked for under each routing prefix of the request first, the innermost first:
-        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirectories) {
+        val prefixedPaths = if (isElement && conventions.hasRoutingPrefixDirs) {
             routingPrefixesOf(settings.project, calling).map { TemplateRootPaths(projectDir, "$it/$filename") }
         } else {
             emptyList()
@@ -259,24 +259,24 @@ fun cellCallResolution(
 
 /**
  * The path under a templates directory of the relative name [name] given in a view file, in the data
- * view subdirectory [dataViewDirectory] if any, when it renders in [context], or null when the name
+ * view subdirectory [dataViewDir] if any, when it renders in [context], or null when the name
  * is of no template there.
  */
 internal fun relativePathOf(
     name: String,
     context: TemplateContext,
-    dataViewDirectory: String?,
+    dataViewDir: String?,
     settings: Settings,
 ): String? {
     // The anchor decides where the name is, even when its path comes to nothing there:
     val anchoredKey = unresolvedTemplateKeysOf(name, context, settings).first()
-    val takesDataViewDirectory = when (val anchor = anchoredKey.anchor) {
-        is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDirectory/")
+    val takesDataViewDir = when (val anchor = anchoredKey.anchor) {
+        is TemplateAnchor.UnderPath -> !"/${anchor.path}".endsWith("/$dataViewDir/")
         is TemplateAnchor.ByRootRule -> context.conventions != ViewConventions.CakeTwo
         TemplateAnchor.ByLeadingSlash, TemplateAnchor.ByLeadingDot -> false
     }
-    return if (dataViewDirectory != null && takesDataViewDirectory) {
-        anchoredKey.dataViewKey(dataViewDirectory, context.conventions)
+    return if (dataViewDir != null && takesDataViewDir) {
+        anchoredKey.dataViewKey(dataViewDir, context.conventions)
     } else {
         resolveTemplateKey(anchoredKey.key)
     }

@@ -12,14 +12,14 @@ import com.jetbrains.php.lang.psi.elements.MethodReference
 
 /**
  * The template key a cell's `render()` reaches with [name], with the cell templates in
- * [cellDirectory], or null when the name reaches none.
+ * [cellDir], or null when the name reaches none.
  */
-fun cellRenderTemplateKey(cellDirectory: String, cellName: CellName, name: String, settings: Settings): String? {
+fun cellRenderTemplateKey(cellDir: String, cellName: CellName, name: String, settings: Settings): String? {
     val template = renderedTemplateName(name, settings)
     if (template.isEmpty() || template.startsWith("/")) {
         return null
     }
-    return resolveTemplateKey("$cellDirectory/${cellName.name}/$template")
+    return resolveTemplateKey("$cellDir/${cellName.name}/$template")
 }
 
 /**
@@ -30,19 +30,19 @@ data class CellCallTemplates(val renderedNames: List<String>, val rendersActionT
 
     /**
      * The template keys this call renders for [cellName], with its cell templates in
-     * [cellDirectory], the rendered names first. [actionTemplateKeys] gives the keys of the
+     * [cellDir], the rendered names first. [actionTemplateKeys] gives the keys of the
      * action's templates, or nothing when it does not know them.
      */
     fun templateKeys(
-        cellDirectory: String,
+        cellDir: String,
         cellName: CellName,
         settings: Settings,
         actionTemplateKeys: () -> List<String>,
     ): List<String> {
-        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDirectory, cellName, it, settings) }
+        val rendered = renderedNames.mapNotNull { cellRenderTemplateKey(cellDir, cellName, it, settings) }
         val action = if (rendersActionTemplate) {
             actionTemplateKeys().ifEmpty {
-                listOf("$cellDirectory/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")
+                listOf("$cellDir/${cellName.name}/${cellName.actionOrDefault.camelCaseToUnderscore()}")
             }
         } else {
             emptyList()

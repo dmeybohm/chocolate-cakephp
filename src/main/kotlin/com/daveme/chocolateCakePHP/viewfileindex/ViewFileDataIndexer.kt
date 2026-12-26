@@ -223,13 +223,13 @@ private class SourceFileReferences(
             return
         }
         for (conventions in ViewConventions.layoutConventionsOf(settings, file, isController)) {
-            val layoutDirectory = conventions.layoutDirectory ?: continue
+            val layoutDir = conventions.layoutDir ?: continue
             for (layout in layoutNamesOf(scan, conventions)) {
                 val (layoutName, pluginPrefix) = conventions.resolveName(layout.name, settings)
                 if (layoutName.isEmpty() || layoutName.startsWith("/")) {
                     continue
                 }
-                val key = resolveTemplateKey("$layoutDirectory/$layoutName") ?: continue
+                val key = resolveTemplateKey("$layoutDir/$layoutName") ?: continue
                 add(key, layout.reference(pluginPrefix))
             }
         }
@@ -342,7 +342,7 @@ private class SourceFileReferences(
         }
 
         val templatesDir = templatesDirOfViewFile(settings, file) ?: return
-        val directory = templatesDir.conventions.elementDirectory + "/"
+        val directory = templatesDir.conventions.elementDir + "/"
         val sourceConventions = ViewConventions.ofSourceFile(settings, file, isController)
 
         for (elementCall in elementCalls) {

@@ -117,14 +117,14 @@ fun unitNamespaces(settings: Settings): List<UnitNamespace> =
 
 /**
  * The CakePHP 3+ plugin [file] belongs to, from its path: a configured plugin's path, a directory
- * under the `plugins` directory, or the app's [overrideDirectory] for a plugin. Null for a file of
+ * under the `plugins` directory, or the app's [overrideDir] for a plugin. Null for a file of
  * the app itself.
  */
 fun cakeThreeOrLaterPluginName(
     file: VirtualFile,
     projectDir: VirtualFile?,
     settings: Settings,
-    overrideDirectory: String
+    overrideDir: String
 ): String? {
     val configuredDirs = settings.cakeThreeOrLaterPluginConfigs
         .filter { it.effectivePluginName().isNotBlank() }
@@ -138,7 +138,7 @@ fun cakeThreeOrLaterPluginName(
         if (parent?.name == "plugins") {
             return directory.name
         }
-        if (parent?.name == overrideDirectory && parent.parent?.name in cakeThreeOrLaterTemplateDirectoryNames) {
+        if (parent?.name == overrideDir && parent.parent?.name in cakeThreeOrLaterTemplateDirectoryNames) {
             return directory.name
         }
         current = parent

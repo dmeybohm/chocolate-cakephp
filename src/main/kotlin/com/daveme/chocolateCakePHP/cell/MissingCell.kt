@@ -86,7 +86,7 @@ data class MissingCell(
             val file = call.containingFile?.originalFile?.virtualFile ?: return null
             val projectDir = project.guessProjectDir() ?: return null
             val templatesDir = cellCallTemplatesDir(settings, file) ?: return null
-            val cellDirectory = templatesDir.conventions.cellDirectory ?: return null
+            val cellDir = templatesDir.conventions.cellDir ?: return null
 
             val sourcePath = sourcePath(settings, projectDir, cellName) ?: return null
             val classFqn = cellClassFqn(settings, cellName)
@@ -98,7 +98,7 @@ data class MissingCell(
                 .joinToString("/")
 
             val templateKeys = CellCallTemplates.of(call)
-                .templateKeys(cellDirectory, cellName, settings) { emptyList() }
+                .templateKeys(cellDir, cellName, settings) { emptyList() }
             val templates = templateKeys.mapNotNull { key ->
                 templateOf(settings, projectDir, templatesDir, cellName, key)
             }

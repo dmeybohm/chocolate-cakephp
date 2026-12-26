@@ -53,7 +53,7 @@ class ElementGotoDeclarationHandler : GotoDeclarationHandler {
             val prefix = settings.pluginPrefixOf(name)
             val elementName = prefix?.rest ?: name
             outsideViewResolution(settings, containingFile, prefix?.pluginName) {
-                "${it.elementDirectory}/$elementName"
+                "${it.elementDir}/$elementName"
             }?.files(project).orEmpty()
         }.distinct().toTypedArray()
     }

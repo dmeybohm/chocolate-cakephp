@@ -127,7 +127,7 @@ object ViewVariableDataIndexer : DataIndexer<ViewVariablesKey, ViewVariablesWith
             if (elementName.isEmpty()) {
                 continue
             }
-            val key = resolveTemplateKey(templateKeyOfName(conventions.elementDirectory + "/", elementName)) ?: continue
+            val key = resolveTemplateKey(templateKeyOfName(conventions.elementDir + "/", elementName)) ?: continue
             addAll(result, elementDataKey(key), call.node.startOffset, vars)
         }
     }

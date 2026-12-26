@@ -78,7 +78,7 @@ fun cellNameFromClassFqn(namespace: String, classFqn: String): String? {
  * The name of the directory that cells' templates are under.
  */
 val ViewConventions.cellDirName: String
-    get() = cellDirectory ?: "Cell"
+    get() = cellDir ?: "Cell"
 
 /**
  * The template path of a cell's templates, such as `cell/Admin/Inventory/`.

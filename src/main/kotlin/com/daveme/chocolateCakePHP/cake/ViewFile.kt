@@ -108,5 +108,5 @@ internal fun isElementFile(file: PsiFile, settings: Settings): Boolean {
     val viewFile = viewFileOf(settings, virtualFile)
         ?: return false
 
-    return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDirectory}/")
+    return viewFile.templateKey.startsWith("${templatesDir.conventions.elementDir}/")
 }

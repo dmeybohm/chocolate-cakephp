@@ -54,34 +54,34 @@ sealed class ViewConventions(val id: Char) {
     /**
      * The directory elements are in, under the templates directory.
      */
-    abstract val elementDirectory: String
+    abstract val elementDir: String
 
     /**
      * The directory layouts are in, under the templates directory, when layouts are tracked.
      */
-    open val layoutDirectory: String? = null
+    open val layoutDir: String? = null
 
     /**
      * Whether [templateKey] is the key of a layout.
      */
     fun isLayoutKey(templateKey: String): Boolean =
-        layoutDirectory?.let { templateKey.startsWith("$it/") } ?: false
+        layoutDir?.let { templateKey.startsWith("$it/") } ?: false
 
     /**
      * The directory cell templates are in, under the templates directory, on versions with cells.
      */
-    open val cellDirectory: String? = null
+    open val cellDir: String? = null
 
     /**
      * Whether [templateKey] is the key of a cell's template.
      */
     fun isCellKey(templateKey: String): Boolean =
-        cellDirectory?.let { templateKey.startsWith("$it/") } ?: false
+        cellDir?.let { templateKey.startsWith("$it/") } ?: false
 
     /**
      * Whether the routing prefix of a request adds template directories of its own.
      */
-    open val hasRoutingPrefixDirectories: Boolean = true
+    open val hasRoutingPrefixDirs: Boolean = true
 
     /**
      * Whether a `viewPath` property assigned in a controller sets its template path.
@@ -142,11 +142,11 @@ sealed class ViewConventions(val id: Char) {
         override fun dotRootedPath(path: String): String? =
             if (path.startsWith('.') && path.contains('/')) path.drop(3) else null
 
-        override val elementDirectory = "Elements"
+        override val elementDir = "Elements"
 
-        override val layoutDirectory = "Layouts"
+        override val layoutDir = "Layouts"
 
-        override val hasRoutingPrefixDirectories = false
+        override val hasRoutingPrefixDirs = false
 
         override val readsViewPathProperty = true
 
@@ -170,10 +170,10 @@ sealed class ViewConventions(val id: Char) {
         id: Char,
         private val fixedExtension: String?,
         override val templatesDirDepth: Int,
-        private val overrideDirectory: String,
-        override val elementDirectory: String,
-        override val layoutDirectory: String,
-        override val cellDirectory: String,
+        private val overrideDir: String,
+        override val elementDir: String,
+        override val layoutDir: String,
+        override val cellDir: String,
         override val readsLayoutProperty: Boolean,
         override val layoutSetters: Set<String>,
         override val cellTemplatesNameLayouts: Boolean,
@@ -182,9 +182,9 @@ sealed class ViewConventions(val id: Char) {
         override fun templateExtension(settings: Settings) = fixedExtension ?: settings.cakeTemplateExtension
 
         override fun pluginOf(file: VirtualFile, projectDir: VirtualFile?, settings: Settings) =
-            cakeThreeOrLaterPluginName(file, projectDir, settings, overrideDirectory)
+            cakeThreeOrLaterPluginName(file, projectDir, settings, overrideDir)
 
-        override fun overridePrefix(plugin: String) = "$overrideDirectory/$plugin/"
+        override fun overridePrefix(plugin: String) = "$overrideDir/$plugin/"
 
         override val frameworkControllerClass = CONTROLLER_PARENT_CLASS
 
@@ -197,10 +197,10 @@ sealed class ViewConventions(val id: Char) {
                 '3',
                 fixedExtension = null,
                 templatesDirDepth = 2,
-                overrideDirectory = "Plugin",
-                elementDirectory = "Element",
-                layoutDirectory = "Layout",
-                cellDirectory = "Cell",
+                overrideDir = "Plugin",
+                elementDir = "Element",
+                layoutDir = "Layout",
+                cellDir = "Cell",
                 readsLayoutProperty = true,
                 layoutSetters = setOf("setLayout", "layout"),
                 cellTemplatesNameLayouts = true,
@@ -211,10 +211,10 @@ sealed class ViewConventions(val id: Char) {
                 '4',
                 fixedExtension = "php",
                 templatesDirDepth = 1,
-                overrideDirectory = "plugin",
-                elementDirectory = "element",
-                layoutDirectory = "layout",
-                cellDirectory = "cell",
+                overrideDir = "plugin",
+                elementDir = "element",
+                layoutDir = "layout",
+                cellDir = "cell",
                 readsLayoutProperty = false,
                 layoutSetters = setOf("setLayout"),
                 cellTemplatesNameLayouts = false,

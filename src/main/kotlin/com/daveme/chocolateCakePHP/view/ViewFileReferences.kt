@@ -119,7 +119,7 @@ data class RelativeRender(
     /**
      * The data view subdirectory the calling file is in, or null when it is in none.
      */
-    val dataViewDirectory: String?,
+    val dataViewDir: String?,
     val name: String,
     val templateKey: String,
     /**
@@ -132,7 +132,7 @@ data class RelativeRender(
      * Whether the call reaches the template when the calling file renders in [context].
      */
     fun reachesIn(context: TemplateContext, settings: Settings): Boolean =
-        relativePathOf(name, context, dataViewDirectory, settings) == templateKey
+        relativePathOf(name, context, dataViewDir, settings) == templateKey
 }
 
 /**
@@ -181,7 +181,7 @@ fun ownDirectoryContext(
     callingFile: VirtualFile,
 ): TemplateContext? {
     val elementPrefix = templatesDirOfViewFile(settings, callingFile)
-        ?.let { "${it.conventions.elementDirectory}/" }
+        ?.let { "${it.conventions.elementDir}/" }
         ?: return null
     if (calling.conventions.isLayoutKey(calling.templateKey) || calling.templateKey.startsWith(elementPrefix)) {
         return null
