@@ -1,7 +1,7 @@
 package com.daveme.chocolateCakePHP.view
 
 import com.daveme.chocolateCakePHP.core.CakeIcons
-import com.daveme.chocolateCakePHP.core.createDirectoriesIfMissing
+import com.daveme.chocolateCakePHP.core.createDirsIfMissing
 import com.daveme.chocolateCakePHP.core.showErrorDialog
 import com.intellij.ide.fileTemplates.FileTemplateManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -111,7 +111,7 @@ fun createProjectFile(project: Project, filePath: String, text: String, errorTit
         return null
     }
     val filename = filePath.substringAfterLast('/')
-    val parentDir = createDirectoriesIfMissing(baseDir, filePath.substringBeforeLast('/'))
+    val parentDir = createDirsIfMissing(baseDir, filePath.substringBeforeLast('/'))
     if (parentDir == null) {
         showErrorDialog("Failed to create directories", errorTitle)
         return null

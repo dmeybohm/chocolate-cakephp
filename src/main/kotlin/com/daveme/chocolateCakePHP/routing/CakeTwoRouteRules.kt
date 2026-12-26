@@ -256,7 +256,7 @@ internal class CakeTwoRouteRules(settings: Settings) : RouteRules(settings) {
 
     override fun prefixNames(targets: List<ResolvedRouteTarget>): Collection<String> = prefixes
 
-    override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
+    override fun prefixDirsOf(target: ResolvedRouteTarget): List<PsiElement> = emptyList()
 
     // Router::connect() reads the `prefix` key; Router::redirect() builds its target as a URL:
     override fun targetKeys(kind: RouteTargetCallKind, method: String): List<RouteTargetKey> {

@@ -18,7 +18,7 @@ import com.daveme.chocolateCakePHP.cake.mainTemplatesDirs
 import com.daveme.chocolateCakePHP.cake.resolveTemplateKey
 import com.daveme.chocolateCakePHP.cake.templateKeysOf
 import com.daveme.chocolateCakePHP.cake.templateNameLiterals
-import com.daveme.chocolateCakePHP.cake.topSourceDirectoryFromSourceFile
+import com.daveme.chocolateCakePHP.cake.topSourceDirFromSourceFile
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.findRelativeFile
 import com.intellij.openapi.project.guessProjectDir
@@ -166,30 +166,30 @@ fun outsideViewResolution(
  * belongs to, or the app's of the same version when that has none.
  */
 private fun templatesDirsOfSourceFile(settings: Settings, file: PsiFile): List<TemplatesDir> {
-    val topSourceDirectory = topSourceDirectoryFromSourceFile(settings, file)
-    return topSourceDirectory?.let(::mainTemplatesDirs).orEmpty()
-        .ifEmpty { appTemplatesDirs(settings, topSourceDirectory) }
+    val topSourceDir = topSourceDirFromSourceFile(settings, file)
+    return topSourceDir?.let(::mainTemplatesDirs).orEmpty()
+        .ifEmpty { appTemplatesDirs(settings, topSourceDir) }
 }
 
 /**
- * The templates directories of the app of the version [topSourceDirectory] is of, or of the first
+ * The templates directories of the app of the version [topSourceDir] is of, or of the first
  * enabled version that has any when it is null.
  */
-private fun appTemplatesDirs(settings: Settings, topSourceDirectory: TopSourceDir?): List<TemplatesDir> {
+private fun appTemplatesDirs(settings: Settings, topSourceDir: TopSourceDir?): List<TemplatesDir> {
     val root = settings.rootDir ?: return emptyList()
-    val topDirectories = listOfNotNull(
-        if (settings.cakeThreeOrLaterEnabled && topSourceDirectory !is AppDir) {
+    val topDirs = listOfNotNull(
+        if (settings.cakeThreeOrLaterEnabled && topSourceDir !is AppDir) {
             findRelativeFile(root, settings.appDir)?.let(::SrcDir)
         } else {
             null
         },
-        if (settings.cakeTwoEnabled && topSourceDirectory !is SrcDir) {
+        if (settings.cakeTwoEnabled && topSourceDir !is SrcDir) {
             findRelativeFile(root, settings.cakeTwoAppDir)?.let(::AppDir)
         } else {
             null
         },
     )
-    return topDirectories.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
+    return topDirs.firstNotNullOfOrNull { topDir -> mainTemplatesDirs(topDir).ifEmpty { null } }.orEmpty()
 }
 
 /**

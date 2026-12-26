@@ -60,7 +60,7 @@ fun pathRelativeToProjectRoot(
  * The directory at [relativePath] under [baseDir], created if it is missing, or null when it cannot
  * be created.
  */
-fun createDirectoriesIfMissing(baseDir: VirtualFile, relativePath: String): VirtualFile? =
+fun createDirsIfMissing(baseDir: VirtualFile, relativePath: String): VirtualFile? =
     try {
         VfsUtil.createDirectoryIfMissing(baseDir, relativePath)
     } catch (e: IOException) {

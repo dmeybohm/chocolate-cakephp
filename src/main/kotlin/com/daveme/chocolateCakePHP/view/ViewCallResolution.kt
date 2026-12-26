@@ -116,11 +116,11 @@ fun viewCallResolution(
             return null
         }
         val contexts = if (renderers.isEmpty()) {
-            listOf(ownDirectoryContext(settings, calling, callingFile) ?: return null)
+            listOf(ownDirContext(settings, calling, callingFile) ?: return null)
         } else {
             renderers.mapNotNull { it.context(conventions) }
         }
-        val dataViewDir = dataViewDirectoryOf(callingFile, settings)
+        val dataViewDir = dataViewDirOf(callingFile, settings)
         contexts.groupBy({ relativePathOf(name, it, dataViewDir, settings) }, { it.plugin })
     }
     val isPartlyUnknown = rootedPath == null && renderers.any { it.path == TemplatePath.Unreadable }
@@ -285,7 +285,7 @@ internal fun relativePathOf(
 /**
  * The data view subdirectory the view file [file] is in, or null when it is in none.
  */
-internal fun dataViewDirectoryOf(file: VirtualFile, settings: Settings): String? =
+internal fun dataViewDirOf(file: VirtualFile, settings: Settings): String? =
     file.parent?.name?.takeIf { it in settings.dataViewExtensions }
 
 /**

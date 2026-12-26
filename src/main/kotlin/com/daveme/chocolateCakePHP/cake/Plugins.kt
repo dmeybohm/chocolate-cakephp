@@ -6,7 +6,7 @@ import com.daveme.chocolateCakePHP.core.effectivePluginName
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 
-internal val cakeTwoPluginDirectoryNames = setOf("Plugin", "plugins")
+internal val cakeTwoPluginDirNames = setOf("Plugin", "plugins")
 
 /**
  * The CakePHP 2 plugin [file] belongs to, from its path: a directory under a `Plugin` or
@@ -18,21 +18,21 @@ fun cakeTwoPluginName(file: VirtualFile, projectDir: VirtualFile?, settings: Set
     var current: VirtualFile? = file.parent
     while (current != null && current != projectDir) {
         val parent = current.parent
-        if (parent != null && parent.name in cakeTwoPluginDirectoryNames) {
+        if (parent != null && parent.name in cakeTwoPluginDirNames) {
             return current.name
         }
         current = parent
     }
     return generateSequence(file.parent) { it.parent }
         .takeWhile { it != projectDir }
-        .firstNotNullOfOrNull { configuredCakeTwoPluginOfDirectory(it, settings) }
+        .firstNotNullOfOrNull { configuredCakeTwoPluginOfDir(it, settings) }
         ?.pluginName
 }
 
 /**
  * The configured CakePHP 2 plugin whose directory [directory] is.
  */
-fun configuredCakeTwoPluginOfDirectory(directory: VirtualFile, settings: Settings): CakeTwoPluginConfig? =
+fun configuredCakeTwoPluginOfDir(directory: VirtualFile, settings: Settings): CakeTwoPluginConfig? =
     settings.pluginConfigs.filterIsInstance<CakeTwoPluginConfig>()
         .firstOrNull { settings.configuredDir(it.pluginPath) == directory }
 
@@ -101,7 +101,7 @@ private fun cakeTwoConfiguredPlugins(settings: Settings): List<CakeTwoUnit> =
             settings.configuredDir(config.pluginPath)?.let { CakeTwoUnit(it, config.pluginName) }
         }
 
-private val cakeThreeOrLaterTemplateDirectoryNames = setOf("templates", "Template")
+private val cakeThreeOrLaterTemplateDirNames = setOf("templates", "Template")
 
 /**
  * The namespace of the app, whose [plugin] is null, or of a CakePHP 3+ plugin.
@@ -138,7 +138,7 @@ fun cakeThreeOrLaterPluginName(
         if (parent?.name == "plugins") {
             return directory.name
         }
-        if (parent?.name == overrideDir && parent.parent?.name in cakeThreeOrLaterTemplateDirectoryNames) {
+        if (parent?.name == overrideDir && parent.parent?.name in cakeThreeOrLaterTemplateDirNames) {
             return directory.name
         }
         current = parent

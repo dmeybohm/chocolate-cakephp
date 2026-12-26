@@ -138,7 +138,7 @@ internal abstract class RouteRules(protected val settings: Settings) {
     /**
      * The directories the prefix of [target] stands for.
      */
-    abstract fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement>
+    abstract fun prefixDirsOf(target: ResolvedRouteTarget): List<PsiElement>
 
     /**
      * The keys the target array of a [kind] call to the method [method] can take.

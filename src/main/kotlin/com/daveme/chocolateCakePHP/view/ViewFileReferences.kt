@@ -89,7 +89,7 @@ class ViewReferenceMatcher(private val settings: Settings) {
         val renderers = RenderingControllers.renderers(settings.project, calling)
         if (renderers.isEmpty()) {
             return resolvesTo(call.pluginPrefix ?: calling.plugin, viewFile) &&
-                ownDirectoryContext(settings, calling, callingFile)
+                ownDirContext(settings, calling, callingFile)
                     ?.let { render.reachesIn(it, settings) } == true
         }
         return renderers.any { renderer ->
@@ -148,7 +148,7 @@ fun relativeRenderOf(
 ): RelativeRender? {
     val name = relativeName ?: return null
     return RelativeRender(
-        dataViewDirectoryOf(callingFile, settings),
+        dataViewDirOf(callingFile, settings),
         name,
         viewFile.templateKey,
         isBeside(settings, callingFile, calling, name, viewFile),
@@ -166,8 +166,8 @@ private fun isBeside(
     if (".." in calling.conventions.resolveName(name, settings).name.split('/')) {
         return false
     }
-    val context = ownDirectoryContext(settings, calling, callingFile) ?: return false
-    return relativePathOf(name, context, dataViewDirectoryOf(callingFile, settings), settings) == viewFile.templateKey
+    val context = ownDirContext(settings, calling, callingFile) ?: return false
+    return relativePathOf(name, context, dataViewDirOf(callingFile, settings), settings) == viewFile.templateKey
 }
 
 /**
@@ -175,7 +175,7 @@ private fun isBeside(
  * it: its own plugin and directory. An element or a layout has none, as it is in no controller's
  * directory.
  */
-fun ownDirectoryContext(
+fun ownDirContext(
     settings: Settings,
     calling: ViewFile,
     callingFile: VirtualFile,

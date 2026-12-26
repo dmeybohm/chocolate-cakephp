@@ -50,17 +50,17 @@ fun resolveTemplateKey(path: String): String? {
 }
 
 /**
- * The template key of the view file at the path [filename] under [templatesDirectory]. A data
+ * The template key of the view file at the path [filename] under [templatesDir]. A data
  * view has the key of the template it goes with.
  */
 fun templateKeyOfPath(
-    templatesDirectory: TemplatesDir,
+    templatesDir: TemplatesDir,
     settings: Settings,
     filename: String
 ): String {
-    val extension = "." + templatesDirectory.conventions.templateExtension(settings)
+    val extension = "." + templatesDir.conventions.templateExtension(settings)
     var result = filename
-        .removeFromStart(templatesDirectory.directory.path)
+        .removeFromStart(templatesDir.directory.path)
         .removeFromStart("/")
         .removeFromEnd(extension, ignoreCase = true)
     for (dataViewExtension in settings.dataViewExtensions) {

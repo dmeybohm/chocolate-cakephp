@@ -136,7 +136,7 @@ internal class CakeThreeOrLaterRouteRules(settings: Settings) : RouteRules(setti
     }
 
     // The directory of the prefix's namespace, found through the controllers in it:
-    override fun prefixDirectoriesOf(target: ResolvedRouteTarget): List<PsiElement> {
+    override fun prefixDirsOf(target: ResolvedRouteTarget): List<PsiElement> {
         if (target.prefix !is RouteValue.Known || target.prefix.name == null) {
             return emptyList()
         }

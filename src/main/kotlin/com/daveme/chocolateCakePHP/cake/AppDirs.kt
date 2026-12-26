@@ -15,13 +15,13 @@ sealed interface TopSourceDir {
 class AppDir(override val directory: VirtualFile) : TopSourceDir
 class SrcDir(override val directory: VirtualFile) : TopSourceDir
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
+fun topSourceDirFromSourceFile(settings: Settings, virtualFile: VirtualFile): TopSourceDir? {
     val originalFile = virtualFile.parent
-    return appOrSrcDirectoryFromSourceFile(settings, originalFile)
+    return appOrSrcDirFromSourceFile(settings, originalFile)
 }
 
-fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
-    return topSourceDirectoryFromSourceFile(settings, file.virtualFile ?: return null)
+fun topSourceDirFromSourceFile(settings: Settings, file: PsiFile): TopSourceDir? {
+    return topSourceDirFromSourceFile(settings, file.virtualFile ?: return null)
 }
 
 /**
@@ -29,21 +29,21 @@ fun topSourceDirectoryFromSourceFile(settings: Settings, file: PsiFile): TopSour
  * Handles both simple ("app") and nested ("src/app") paths.
  * For nested paths, verifies the directory hierarchy from bottom to top.
  */
-internal fun matchesCakeTwoAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.cakeTwoAppDir)
+internal fun matchesCakeTwoAppDir(directory: VirtualFile, settings: Settings): Boolean =
+    matchesNestedAppDir(directory, settings.cakeTwoAppDir)
 
 /**
  * Check if the directory matches the appDir setting (CakePHP 3+).
  * Handles both simple ("src") and nested ("foo/src") paths.
  */
-internal fun matchesAppDirectory(directory: VirtualFile, settings: Settings): Boolean =
-    matchesNestedAppDirectory(directory, settings.appDir)
+internal fun matchesAppDir(directory: VirtualFile, settings: Settings): Boolean =
+    matchesNestedAppDir(directory, settings.appDir)
 
 /**
  * Check if a directory matches a potentially nested path.
  * For "src/app", verifies the directory is "app" and its parent is "src".
  */
-private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String): Boolean {
+private fun matchesNestedAppDir(directory: VirtualFile, appDirPath: String): Boolean {
     if (!appDirPath.contains("/")) {
         // Simple case: just compare the directory name
         return directory.name == appDirPath
@@ -60,7 +60,7 @@ private fun matchesNestedAppDirectory(directory: VirtualFile, appDirPath: String
     return true
 }
 
-private fun appOrSrcDirectoryFromSourceFile(
+private fun appOrSrcDirFromSourceFile(
     settings: Settings,
     dir: VirtualFile?
 ): TopSourceDir? {
@@ -73,8 +73,8 @@ private fun appOrSrcDirectoryFromSourceFile(
             }
         }
         if (settings.cakeTwoEnabled) {
-            if (matchesCakeTwoAppDirectory(child, settings) ||
-                configuredCakeTwoPluginOfDirectory(child, settings) != null
+            if (matchesCakeTwoAppDir(child, settings) ||
+                configuredCakeTwoPluginOfDir(child, settings) != null
             ) {
                 return AppDir(child)
             }

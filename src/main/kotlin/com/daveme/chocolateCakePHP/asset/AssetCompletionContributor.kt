@@ -1,6 +1,6 @@
 package com.daveme.chocolateCakePHP.asset
 
-import com.daveme.chocolateCakePHP.cake.appRootDirectoryFromViewFile
+import com.daveme.chocolateCakePHP.cake.appRootDirFromViewFile
 import com.daveme.chocolateCakePHP.core.PluginConfig
 import com.daveme.chocolateCakePHP.core.Settings
 import com.daveme.chocolateCakePHP.core.effectivePluginName
@@ -78,13 +78,13 @@ class AssetCompletionContributor : CompletionContributor() {
             }
 
             // Plugin paths are relative to the app root:
-            val appRoot = appRootDirectoryFromViewFile(settings, virtualFile) ?: return
+            val appRoot = appRootDirFromViewFile(settings, virtualFile) ?: return
             for (config in settings.pluginAndThemeConfigs) {
                 val path = "${config.pluginPath}/${config.assetPath}/${kind.directory}"
-                val pluginDirectory = findRelativeFile(appRoot, path) ?: continue
+                val pluginDir = findRelativeFile(appRoot, path) ?: continue
                 // A theme has no plugin name, and its assets are named without a prefix:
                 val pluginName = (config as? PluginConfig)?.effectivePluginName()?.ifEmpty { null }
-                addFilesOf(pluginDirectory, kind, pluginName, result)
+                addFilesOf(pluginDir, kind, pluginName, result)
             }
         }
 

@@ -187,9 +187,9 @@ object ViewFileIndexService {
         val default = keysWhere {
             it.kind == ViewReferenceKind.METHOD && it.methodName.equals(action, ignoreCase = true)
         }
-        val ownDirectory = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
+        val ownDir = default.firstOrNull()?.substringBeforeLast('/', "")?.let { "$it/" }
         // The index does not keep the order its keys were added in:
-        val order = compareBy<String>({ ownDirectory != null && it.startsWith(ownDirectory) }, { it })
+        val order = compareBy<String>({ ownDir != null && it.startsWith(ownDir) }, { it })
         fun keysOfAction(kind: ViewReferenceKind): List<String> = keysWhere {
             it.kind == kind && it.containingMethod.equals(action, ignoreCase = true)
         }.sortedWith(order)

@@ -30,7 +30,7 @@ class RouteTargetGotoDeclarationHandler : GotoDeclarationHandler {
                 when (position.key) {
                     "controller" -> resolved.flatMap { rules.controllersOf(it) }
                     "action" -> resolved.flatMap { rules.actionMethodsOf(it) }
-                    "prefix" -> resolved.flatMap { rules.prefixDirectoriesOf(it) }
+                    "prefix" -> resolved.flatMap { rules.prefixDirsOf(it) }
                     else -> emptyList()
                 }
             }
